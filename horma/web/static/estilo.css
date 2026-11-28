@@ -283,7 +283,13 @@ details.grupo > .casillas{
 .tabla-ofertas th:nth-child(3){ width: 22%; } .tabla-ofertas th:nth-child(4){ width: 13%; }
 .tabla-ofertas th:nth-child(5){ width: 12%; } .tabla-ofertas th:nth-child(6){ width: 12%; }
 .tabla-ofertas th:last-child{ width: var(--tap); }
-.tabla-ofertas td.c-chevron{ padding: 12px 0 0; }
+.tabla-ofertas td.c-chevron{ padding: calc(var(--row-py) - 6px) 0 0; }
+/* Simetría (RF-6.5c): la primera línea de cada columna, centrada en la misma altura de 32 px. */
+@media (min-width: 901px){
+  .tabla-ofertas td > .titulo-oferta, .tabla-ofertas td.c-compat > .nota{ display: flex; align-items: center; min-height: 32px; }
+  .tabla-ofertas td.c-puesto > .etiqueta-puesto{ display: flex; width: fit-content; min-height: 32px; margin-bottom: 4px; }
+  .tabla-ofertas td.c-salario > span, .tabla-ofertas td.c-lugar > span, .tabla-ofertas td.c-publicado > span{ display: block; padding-top: calc((32px - 1lh) / 2); }
+}
 .detalle{ display: flex; gap: 40px; flex-wrap: wrap; justify-content: space-between; }
 .detalle .porque-cuerpo{ flex: 1 1 24rem; max-width: 64ch; display: grid; gap: 0.5rem; align-content: start; }
 .detalle .porque-cuerpo p{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; }
@@ -423,25 +429,27 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 
   .grupos{ grid-template-columns: 1fr; }
   .vista-rejilla{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #vista > label{ grid-column: 1 / -1; }
   details.grupo > .casillas{ position: static; max-height: 14rem; }
 
   .tabla-ofertas, .tabla-ofertas tbody, .tabla-ofertas tr, .tabla-ofertas td{ display: block; width: 100%; }
   .tabla-ofertas thead{ display: none; }
   .tabla-ofertas tr.fila-oferta{
-    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "oferta chevron" "puesto puesto" "compat compat" "salario salario" "lugar lugar" "publicado publicado";
-    border-bottom: var(--bw) solid var(--line); padding: 16px 0; gap: 8px 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "oferta oferta chevron" "puesto puesto puesto" "compat compat compat" "salario lugar lugar" "publicado publicado publicado";
+    border-bottom: var(--bw) solid var(--line); padding: 16px 0; gap: 12px;
   }
   .tabla-ofertas tr.fila-oferta:has([aria-expanded="true"]){ border-bottom: 0; padding-bottom: 8px; }
   .tabla-ofertas td{ padding: 0; border: 0 !important; }
   .tabla-ofertas tr.fila-oferta > td{ width: auto; min-width: 0; }
   .tabla-ofertas td.c-oferta{ grid-area: oferta; } .tabla-ofertas td.c-chevron{ grid-area: chevron; padding: 0; }
   .tabla-ofertas td.c-puesto{ grid-area: puesto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .tabla-ofertas td.c-publicado{ grid-area: publicado; color: var(--muted); font-size: 13px; }
-  .tabla-ofertas td.c-publicado::before{ content: "Publicado "; }
+  .tabla-ofertas td.c-publicado{ grid-area: publicado; }
   .tabla-ofertas td.c-compat{ grid-area: compat; }
-  .tabla-ofertas td.c-salario{ grid-area: salario; } .tabla-ofertas td.c-lugar{ grid-area: lugar; color: var(--muted); }
-  .tabla-ofertas td.c-compat::before, .tabla-ofertas td.c-salario::before{
-    content: attr(data-etiqueta); display: block; color: var(--muted); font-size: 12px;
+  .tabla-ofertas td.c-salario{ grid-area: salario; } .tabla-ofertas td.c-lugar{ grid-area: lugar; }
+  .tabla-ofertas td.c-compat::before, .tabla-ofertas td.c-salario::before,
+  .tabla-ofertas td.c-lugar::before, .tabla-ofertas td.c-publicado::before{
+    content: attr(data-etiqueta); display: block; margin-bottom: 4px; color: var(--muted); font-family: var(--f-mono);
+    font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--ls-label); text-transform: uppercase;
   }
   .tabla-ofertas td.c-compat{ display: block; }
   .tabla-ofertas tr.fila-detalle td{ padding: 8px 0 22px; border-top: 0; border-bottom: var(--bw) solid var(--line); }

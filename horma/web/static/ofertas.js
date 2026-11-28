@@ -215,6 +215,7 @@ function ordenar(lista) {
     const completa = (o) => (o.faltas?.length ? 0 : 1);   // a igual nota, antes la que cumple todo (RF-12.25)
     return [...lista].sort((a, b) => nota(b) - nota(a) || completa(b) - completa(a) || porFecha(a, b));
   }
+  if (vista.orden === "propias") return [...lista].sort((a, b) => !!b.propia - !!a.propia || porFecha(a, b));   // RF-11.33
   return [...lista].sort(porFecha);
 }
 
@@ -309,7 +310,7 @@ function detalle(o) {
   return cont;
 }
 
-// «Quitar la mía» (RF-12.26, D-118 y D-125): borra su corrección y vuelve la de Horma.
+// «Quitar mi valoración» (RF-12.26, D-118 y D-128): borra su corrección y vuelve la de Horma.
 function botonQuitarNota(o) {
   const b = nodo("button", TEXTOS.quitarNota, "secundario");
   b.type = "button";
@@ -459,13 +460,14 @@ function filaOferta(o) {
     const fila = nodo("div", null, "nota");
     fila.append(barraCompat, nodo("span", String(notaVista(o)), "numero"));
     comp.append(fila);
+    // Orden (RF-6.5c): veredicto, condiciones, y lo suyo junto al final.
     if (o.veredicto) comp.append(nodo("p", o.veredicto, "linea-compat veredicto"));
+    if (o.faltas?.length) comp.append(nodo("p", o.faltas.join(" · "), "linea-compat"));
+    if (o.pide_menos) comp.append(nodo("p", TEXTOS.pideMenos, "linea-compat"));
     if (o.nota_usuaria !== null && o.nota_usuaria !== undefined) {   // las dos notas y su motivo, sin abrir nada
       comp.append(nodo("p", TEXTOS.tuNota(o.nota_usuaria, o.nota), "linea-compat"));
       if (o.correccion?.comentario) comp.append(nodo("p", o.correccion.comentario, "linea-compat"));
     }
-    if (o.faltas?.length) comp.append(nodo("p", o.faltas.join(" · "), "linea-compat"));
-    if (o.pide_menos) comp.append(nodo("p", TEXTOS.pideMenos, "linea-compat"));
   }
   tr.append(comp);
 
@@ -474,7 +476,7 @@ function filaOferta(o) {
   const sitio = o.ubicacion || (String(o.pais || "").toLowerCase() === "remoto" ? null : nombrePais(o.pais));
   const lugar = [nombreModalidad(o.modalidad) || null, sitio].filter(Boolean).join(" · ") || "—";
   tr.append(celda("Lugar", "c-lugar", nodo("span", lugar)));
-  tr.append(celda("Publicado", "c-publicado suave", nodo("span", o.propia && !o.fecha_publicacion ? "No consta fecha de publicación" : fecha(o.fecha_publicacion || o.creada_en))));
+  tr.append(celda("Publicado", "c-publicado", nodo("span", o.propia && !o.fecha_publicacion ? "No consta fecha de publicación" : fecha(o.fecha_publicacion || o.creada_en))));
 
   const chevron = nodo("button", null, "chevron");
   chevron.type = "button";
