@@ -72,6 +72,9 @@ Pedidas por Mar el 23-nov. No dependen de la medición.
   última a la primera: la fecha en que la oferta entró en el catálogo o en que la usuaria la añadió. A igual llegada
   (un lote del catálogo), va antes la de id mayor. NO DEBERÁ usar la fecha de publicación, que en las añadidas es
   texto de la web («25/11/2026», «hace 23 horas»).
+- **RF-11.33** *(Mar, 28-nov, D-129)* «Ordenar por» DEBERÁ ofrecer, tras «Más compatibles», «Añadidas por mí
+  primero»: primero las que la usuaria añadió por URL o por texto y después el resto; dentro de cada grupo, por
+  llegada a Horma (RF-11.32). NO DEBERÁ cambiar lo que se muestra ni llamar al modelo.
 
 ## Criterios de aceptación
 - Con el catálogo real, Admin y la consola enseñan la tabla portal · ofertas · exige cuenta, sin coste.

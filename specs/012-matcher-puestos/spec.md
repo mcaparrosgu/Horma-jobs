@@ -166,10 +166,10 @@ pauta de Mar.
   dice que es por hora, con «por hora». SI no se puede comparar con el sueldo mínimo (por hora u otra moneda),
   ENTONCES la línea dirá «Sueldo que no se puede comparar: <sueldo>», nunca «No dice el sueldo».
 - **RF-12.26** CUANDO la usuaria corrija la nota de una oferta, su lista DEBERÁ usar su nota para ordenar, para
-  el rango y para el veredicto, y enseñar «La tuya: 40 · Horma: 75» (D-125) con el motivo que escribió, legible sin abrir
-  nada más. La corrección vale para esa oferta aunque cambie su perfil, hasta que pulse «Quitar la mía» (S9, D-125).
+  el rango y para el veredicto, y enseñar «Mi valoración: 40 · Horma: 75» (D-128) con el motivo que escribió, legible sin abrir
+  nada más. La corrección vale para esa oferta aunque cambie su perfil, hasta que pulse «Quitar mi valoración» (S9, D-128).
   No llama al modelo. *(Cambia RF-10.15e.)*
-  (D-118) «Quitar la mía» borra la corrección entera de esa oferta: nota, motivo e información nueva. (D-119) Otra
+  (D-118) «Quitar mi valoración» borra la corrección entera de esa oferta: nota, motivo e información nueva. (D-119) Otra
   corrección con la nota vacía conserva su nota y, si el motivo va vacío, también su motivo.
 - **RF-12.26b** (D-121) CUANDO su nota quede fuera del rango elegido, la oferta DEBERÁ seguir en la lista hasta que
   cambie los filtros o el orden, o recargue.

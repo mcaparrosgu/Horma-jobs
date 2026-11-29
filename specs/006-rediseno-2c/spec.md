@@ -116,7 +116,7 @@ mientras uno de estos sirva (RF-6.9).
 | **Plegable** | `<details>`/`<summary>` o botón con `aria-expanded`, con el mismo chevrón |
 | **Etiqueta de puesto** | 28 px de alto, borde de 1 px, fondo transparente, texto de 13 px y peso 600. El color sale del tono de la familia, con suficiente contraste. El texto siempre visible |
 | **Barra de compatibilidad** | 6 px de alto, sin radio y sin línea de borde (la pista ya contrasta 3:1), pista y relleno según el tema; `role="meter"` con valor, mínimo y máximo. A su lado, la nota en DM Mono |
-| **Línea de compatibilidad** (añadida por la spec 012) | una frase corta bajo la barra, en texto de 14 px y color apagado, alineada con la barra; dice qué pasa sin depender del color («Pide menos de lo que tienes»). No cambia la nota. La primera es el veredicto («Muy compatible»), en tinta y peso 600; debajo van las condiciones que faltan, unidas con « · ». Con nota de la usuaria, la barra y el número son los suyos y se añade «La tuya: 40 · Horma: 75» y su motivo |
+| **Línea de compatibilidad** (añadida por la spec 012) | una frase corta bajo la barra, en texto de 14 px y color apagado, alineada con la barra; dice qué pasa sin depender del color («Pide menos de lo que tienes»). No cambia la nota. La primera es el veredicto («Muy compatible»), en tinta y peso 600; debajo van las condiciones que faltan, unidas con « · ». Con nota de la usuaria, la barra y el número son los suyos y se añade, al final, «Mi valoración: 40 · Horma: 75» y su motivo. Orden: veredicto, condiciones que faltan, «Pide menos de lo que tienes», la valoración y el motivo |
 | **Ayuda «?»** | botón de 44 × 44 px con un círculo de 20 px; abre una ayuda propia con foco o clic (no basta con `title`) y lleva `aria-label` «Qué significa …» |
 | **Explicación plegable** | la ayuda «?» junto al título de un bloque, con la explicación del bloque dentro (`montarExplicaciones()` en `comun.js`, sobre un párrafo marcado con `data-explicacion`). Sustituye a los párrafos explicativos sueltos (RF-10.14m) |
 | **Aviso** | texto con `role="status"` (o `alert` si es un error), con el color de error y nunca solo con color: el texto dice qué pasó |
@@ -153,9 +153,12 @@ mientras uno de estos sirva (RF-6.9).
   - **Oferta:** título de 21 px, que enlaza a la oferta, y la empresa en apagado. Debajo, la
     atribución de la fuente, o «Añadida por ti» y el aviso del auditor si los hay. Sin logotipo.
   - **Puesto:** la etiqueta de la familia y el nivel.
-  - **Compatibilidad:** la barra y la nota. Sin nota, «Sin puntuar» en cursiva y apagado.
+  - **Compatibilidad:** la barra y la nota. Sin nota, «Sin puntuar» en cursiva y apagado. Debajo, en este orden:
+    veredicto, condiciones que faltan, «Pide menos de lo que tienes», «Mi valoración» y su motivo (D-130).
   - **Salario:** el literal de la oferta, o «No publicado» en apagado (P17 de la fase 2).
-  - **Lugar** y **Publicado:** este último, en apagado.
+  - **Lugar** y **Publicado.**
+  - Salario, lugar y fecha DEBERÁN llevar la misma letra y color (salvo «No publicado», en apagado), y la primera
+    línea de cada columna DEBERÁ quedar a la misma altura (RF-6.4b, D-130).
 - **RF-6.5d** Al desplegar una fila DEBERÁ verse:
   - **A la izquierda**, en un máximo de 64 caracteres de ancho:
     - la etiqueta «Por qué te la recomendamos»;
@@ -172,15 +175,17 @@ mientras uno de estos sirva (RF-6.9).
 - **RF-6.5e** En móvil (< 900 px), cada oferta DEBERÁ verse como una tarjeta (`<article>`) sin caja,
   con una línea inferior. Contenido, en este orden:
   1. Título y empresa, con el chevrón a la derecha.
-  2. La etiqueta de puesto y «Publicado …».
-  3. La fila «Compatibilidad», con la barra y la nota.
-  4. Salario.
-  5. Lugar.
+  2. La etiqueta de puesto y el nivel.
+  3. «Compatibilidad», con la barra, la nota y sus líneas (RF-6.5c).
+  4. «Salario» y «Lugar», en dos columnas iguales.
+  5. «Publicado».
+     Los cuatro datos DEBERÁN llevar el mismo rótulo que las cabeceras de la tabla y la misma letra (D-130).
   6. Al desplegar: la explicación y, a todo el ancho, «Preparar candidatura» y luego «Corregir
      explicación», ambos de 48 px.
 
   Los filtros, salvo el primero, DEBERÁN plegarse bajo «Más filtros» / «Menos filtros» (con
   `aria-expanded`), en la misma fila que «Buscar».
+  En Ofertas, «Ordenar por» y «Mostrar» DEBERÁN ocupar cada uno todo el ancho, para leerse enteros (D-130).
 - **RF-6.5f** *(sustituido por la spec 008)* Filtrar y ordenar NO DEBERÁN llamar al modelo (RF-2.15c). «Recomendar» sigue siendo un
   solo botón que puntúa lo pendiente (clarificaciones, «Supuestos»).
 
