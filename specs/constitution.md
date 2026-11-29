@@ -45,10 +45,14 @@ stale_after: null
 - LinkedIn e Indeed nunca se usan para enviar candidaturas. Como fuente de ofertas entran solo a través de
   conectores de Apify (decisión de Mar, 29-nov-2026; D-140): Horma no los rastrea por su cuenta ni usa cuentas
   en ellos. Es una excepción expresa a la regla siguiente, porque ninguno de los dos pasa la calificación de fuente.
+  InfoJobs, como fuente, tiene la misma excepción: solo a través de un conector de Apify (D-143), elegido
+  midiendo dos (D-147); nunca rastreo propio. Para enviar, InfoJobs sigue las reglas de cualquier portal.
 - La ingesta solo lee ofertas públicas de fuentes con calificación apta: sin iniciar sesión, sin
   eludir protecciones (captcha, bloqueos, límites de peticiones) y sin guardar datos personales de terceros.
 - Horma solo lee el correo que la usuaria le da a leer, y solo para seguir sus candidaturas. El correo se
-  clasifica; nunca desencadena otra acción.
+  clasifica; nunca desencadena otra acción. Excepción (decisión de Mar, 29-nov-2026; D-150): el buzón propio de
+  Horma puede suscribirse a boletines públicos de empleo que no pidan cuenta; la ingesta lee de ellos solo
+  ofertas, sin datos de personas, y cada oferta entra solo si su fuente original tiene calificación apta.
 - Los datos de prueba son inventados hasta cerrar privacidad y RGPD; el repo nunca guarda datos
   de una persona real.
 

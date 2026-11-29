@@ -181,7 +181,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 
 - **Por qué va ahí:** justo después del paso 2 (D-095): más ofertas solo sirven cuando ya se puntúan bien. Espera a la investigación
   del banco de ofertas (DEP-01), entregada el 25-nov, y a su ampliación sobre ingesta robusta (F10), entregada y
-  decidida el 28-nov (D-101 a D-107); la prueba práctica terminó el 29-nov (fases 0 a 3, 0 USD).
+  decidida el 28-nov (D-101 a D-107); la prueba práctica terminó el 29-nov (fases 0 a 3, 0 USD). El censo de canales (F5, 12) está entregado y
+  decidido (29-nov; D-144 a D-152); la repesca dirigida de ETT, comunidades y sanidad (D-152) está entregada (29-nov; F5, 12.6) y
+  decidida (29-nov; D-153 a D-159).
 - **Historia — US-005 [MUST HAVE / Riesgo Medio]: Más ofertas de España y vigentes.**
   Como candidata, quiero ver muchas ofertas de España que sigan abiertas, para tener donde elegir.
 
@@ -199,12 +201,15 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Cómo ampliar las ofertas (F7-D2; cambiada el 29-nov, D-136 y D-137): primero, leer enteras las fuentes
     actuales y medir el embudo por fuente. Base: feeds documentados de ATS y datos abiertos públicos. Apify, Zyte
     y Firecrawl, como vías condicionadas y con presupuesto, nunca para seguir tras un bloqueo. La compra de un
-    feed, solo para el hueco que quede y con muestra previa.
+    feed, solo para el hueco que quede y con muestra previa: se miden gratis Fantastic.jobs y Hirebase y se
+    compra, si acaso, la parte de ATS de la que más ofertas nuevas dé (D-151).
   - Webs de empleo españolas con Playwright (D-096): solo las que pasen el análisis previo; primero se mide en la
     prueba práctica cuántas ofertas nuevas aportan, en Nortempo, Lidl y McDonald's (D-101). Sin proxies, disfraces
-    ni saltar bloqueos. Única excepción en la ingesta: ScrapingBee (D-139; 7.2).
+    ni saltar bloqueos. Única excepción en la ingesta: ScrapingBee (D-139; 7.2). Candidatas por Playwright: el SAE de
+    Andalucía y Castilla-La Mancha, nunca por la API interna de su página (D-157).
   - ETT y grandes empleadores que se leen sin JavaScript (D-102): Imán, Eurofirms, Grupo Crit y Ananda;
-    SuccessFactors (Meliá, Mapfre y Vithas); y el JSON público de Murcia. Un conector por plataforma.
+    SuccessFactors (Meliá, Mapfre y Vithas); y el JSON público de Murcia. Un conector por plataforma. Prioritarias tras su calificación: Michael Page,
+    sin «Nombre del consultor», Adecco, fuera si la ficha pide captcha (D-148), y Gi Group (D-154).
   - Señales de IA al calificar una fuente (D-104): no apta si su `robots.txt` veta a agentes de IA o dice
     `ai-input=no`; un dato abierto con licencia expresa vale aunque el `robots.txt` vete (Lanbide, D-103).
   - Tope de gasto propio de la ingesta: 2 USD al día, con filtro por código antes del modelo (D-107). El importe con las vías de pago, la compra y un servidor
@@ -213,12 +218,15 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     webs de empleo propias. Nunca por su API interna.
   - Fuentes nuevas (punto 14; D-025): Feina Activa, Lanbide, ECyL (si se confirma su conjunto de datos) y,
     al final, Manfred, además de los ATS de F1. Solo con permiso escrito del portal: Welcome to the Jungle,
-    Turijobs, Infoempleo y Tecnoempleo. InfoJobs: su API es solo para empresas constituidas (D-067); entra a través de un conector de Apify (D-143). Adzuna, Jooble y Careerjet entran con extracto y enlace, marcadas «sin texto completo» (D-141). Fuera: EURES; SEPE, en vigilancia.
+    Turijobs, Infoempleo y Tecnoempleo; también Trabajos.com, Portalento y Hacesfalta (D-149), e Inforesidencias, Synergie e Ilunion (D-153; si esa tanda va bien, Interempleo, Faster, Agio, Proman y el Servicio Canario de Empleo). Los servicios de empleo de Navarra, La Rioja y Baleares, solo si confirman el uso (D-156). InfoJobs: su API es solo para empresas constituidas (D-067); entra a través de un conector de Apify (D-143); la muestra mide dos y se queda el más estable (D-147). Adzuna, Jooble y Careerjet entran con extracto y enlace, marcadas «sin texto completo» (D-141); SpainJobs.io y Jobgether, igual, tras una muestra, y sus listas de
+    empleadores sirven para descubrir tablones de ATS (D-145). Fuera: EURES, RemoteOK y Remotive (D-144; Remotive sale de la semilla); SEPE (Empléate), en vigilancia y sin excepción: su web bloquea a los clientes automáticos (D-146).
+    Telegram público y boletines en el buzón del robot, a prueba (D-150; 7.1).
     Ninguna se activa sin calificación apta. Con ella, cada fuente entra como cambio pequeño: conector, test
     y una línea en las tareas de la 014. Punto 8: todas las empresas de Greenhouse y, después, Lever.
   - Vigía diario (D-142; antes, semanal): un agente revisa cada día el estado de las herramientas y de las
     fuentes y busca plataformas, webs y portales nuevos. Propone; no activa nada sin calificación. Clasificar
-    solas las fuentes que no están en Horma.
+    solas las fuentes que no están en Horma. Semillas de la repesca: el registro oficial de ETT (SIGETT, D-158),
+    canaldeempleo.es y epreselec (D-155) y las convocatorias temporales de SERMAS y Sacyl (D-159).
   - Enseñar el texto de la oferta según las condiciones de cada fuente.
   - Corrección: Admin › Fuentes enseña «sin límite» en arbeitnow.
 - **Puerta de salida:** la ingesta corre sola 7 días seguidos, sin la administradora; 5.000 ofertas vigentes de
@@ -476,6 +484,9 @@ estructuradas, como un indexador de ofertas públicas.
   de conectores de Apify (D-140, 29-nov); Horma no los rastrea por su cuenta. Nunca para enviar.
 - Entran también las fuentes que solo dan extracto, con enlace al original, y el empleo público, etiquetado
   aparte (D-141).
+- Canales que no son webs (D-150, a prueba en la spec 014): Telegram público, sin cuenta, como extracto y
+  enlace; y boletines de empleo en el buzón del robot, solo con las ofertas cuya fuente original es apta.
+  Discord, Slack, WhatsApp, grupos de LinkedIn y Reddit, fuera.
 - Las vías de pago (Apify, Zyte, Firecrawl o un feed comprado) entran con presupuesto y coste por oferta (D-137).
 
 ### 7.2 Exclusiones que se mantienen
@@ -491,6 +502,8 @@ estructuradas, como un indexador de ofertas públicas.
 4. **No guarda contraseñas de portales.** Los portales con cuenta quedan como «Envíala tú».
 5. **No envía en Greenhouse ni por la API de Recruitee.**
 6. **No conecta el buzón de la usuaria** (Gmail, Outlook): solo lee la dirección de Horma que ella activa.
+   Excepción para la ingesta (D-150): el buzón propio del robot lee boletines públicos de empleo, solo para
+   sacar ofertas cuya fuente original es apta.
 7. **No es copiloto de entrevista en vivo,** ni hace entrevista por voz ni valora las respuestas.
 
 ### 7.3 Diferido (en `docs/mejoras-futuras.md`)
@@ -502,7 +515,7 @@ No son exclusiones de principio: no entran ahora.
 - Embeddings y taxonomías externas.
 - Precio y planes de pago: esperan a su estudio de mercado.
 - Alojamiento en la UE y despliegue fuera de local.
-- Compra de ofertas a proveedores.
+- Compra de ofertas a proveedores, salvo el hueco que quede tras la muestra (7.1; D-137, D-141 y D-151).
 
 Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 
