@@ -52,7 +52,9 @@ están en `specs/system.md`.
   Crawlee, Scrapy o Firecrawl. Siempre con ritmo por dominio, `Retry-After` y reintentos con espera,
   extracción incremental, sin datos personales de terceros, sin cuentas ni contraseñas, y sin eludir
   captchas ni bloqueos. LinkedIn e Indeed, solo como fuente y solo a través de conectores de Apify (D-140);
-  nunca rastreo propio ni envío.
+  nunca rastreo propio ni envío. InfoJobs, como fuente, también solo por un conector de Apify (D-143), elegido
+  midiendo dos (D-147); nunca rastreo propio. Telegram público (sin cuenta) y boletines de empleo en el buzón del robot
+  (D-150): solo ofertas cuya fuente original es apta, sin datos de personas.
 
 ## Frontend: simetría y alineación (prioridad alta, RF-6.4b)
 - Cada pantalla se construye con `tokens.css` y `estilo.css` (spec 006): sin colores ni medidas sueltas.
