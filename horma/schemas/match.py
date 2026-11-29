@@ -1,10 +1,10 @@
 """Resultado de puntuar una oferta para una usuaria (RF-2.12, RF-2.14).
 
 La nota (0-100) mide solo experiencia y formación; `condiciones` mide solo las condiciones de
-trabajo. La explicación son 2 o 3 motivos, uno por línea, que citan datos del perfil y de la oferta, y el código
-le antepone la frase de su franja (RF-12.18). `marcas` y `relacion` dicen qué requisitos cubre y cuánto se
-parece el puesto (RF-12.34). Una explicación retirada queda marcada: vacía si mencionaba un rasgo personal;
-con el aviso `SIN_COMPROBAR` si sus citas no existen (spec 012, RF-12.19)."""
+trabajo. La explicación son 2 o 3 motivos, uno por línea, que citan datos del perfil y de la oferta,
+y el código le antepone la frase de su franja (RF-12.18). `marcas` y `relacion` dicen qué requisitos
+cubre y cuánto se parece el puesto (RF-12.34). Una explicación retirada queda marcada: vacía si
+mencionaba un rasgo personal; con el aviso `SIN_COMPROBAR` si sus citas no existen (spec 012, RF-12.19)."""
 import re
 from typing import Literal
 

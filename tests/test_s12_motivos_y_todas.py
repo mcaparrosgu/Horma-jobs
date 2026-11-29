@@ -1,8 +1,8 @@
 """«Todas» en «Mostrar» (RF-11.34) y la explicación en motivos (RF-12.18, 29-nov)."""
+import json
 import re
 import shutil
 import subprocess
-import json
 from pathlib import Path
 
 import pytest
