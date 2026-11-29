@@ -75,6 +75,8 @@ Pedidas por Mar el 23-nov. No dependen de la medición.
 - **RF-11.33** *(Mar, 28-nov, D-129)* «Ordenar por» DEBERÁ ofrecer, tras «Más compatibles», «Añadidas por mí
   primero»: primero las que la usuaria añadió por URL o por texto y después el resto; dentro de cada grupo, por
   llegada a Horma (RF-11.32). NO DEBERÁ cambiar lo que se muestra ni llamar al modelo.
+- **RF-11.34** *(Mar, 29-nov, D-132)* «Mostrar» DEBERÁ ofrecer, la primera, «Todas (N)»: las nuevas y las que
+  tienen candidatura, sin las descartadas. «Nuevas» sigue siendo la opción por defecto (RF-8.6c).
 
 ## Criterios de aceptación
 - Con el catálogo real, Admin y la consola enseñan la tabla portal · ofertas · exige cuenta, sin coste.
@@ -85,6 +87,7 @@ Pedidas por Mar el 23-nov. No dependen de la medición.
 - Añadir dos veces la misma URL, con o sin `utm_*`, no la lee ni la analiza la segunda vez.
 - Añadir por URL enseña una sola barra que nunca baja.
 - «Mostrar: Añadidas por mí» enseña las suyas sin las descartadas, con su número.
+- «Mostrar: Todas» enseña las nuevas y las que tienen candidatura, sin las descartadas, con su número.
 - Con «Más recientes», la oferta recién añadida sale la primera.
 
 ## Fuera de alcance

@@ -123,7 +123,9 @@ pauta de Mar.
 - **RF-12.18** (D-080, D-087) La explicación DEBERÁ empezar por la frase de su franja, puesta por código con la nota ya
   acotada (RF-12.35): 70-100, por qué te la recomendamos; 50-69, por qué tienes opciones; 30-49, por qué no te la
   recomendamos, aunque puedes intentarlo; 0-29, por qué no te la recomendamos. El `matcher` DEBERÁ escribir solo
-  2 o 3 frases de hechos, sin la frase de franja.
+  2 o 3 motivos de hechos, sin la frase de franja: uno por línea, cada uno una frase de unas 15 palabras como
+  mucho (D-133). La pantalla DEBERÁ enseñarlos en lista, bajo la frase de franja. Las explicaciones anteriores se
+  ven como párrafo hasta que se vuelvan a puntuar.
   Frases: «Te la recomendamos por esto.», «Tienes opciones por esto.», «No te la recomendamos, aunque puedes
   intentarlo.» y «No te la recomendamos.». Una explicación retirada queda sin frase delante.
 - **RF-12.19** `cita_perfil` y `cita_oferta` DEBERÁN ser fragmentos literales, y un verificador en código DEBERÁ
@@ -243,7 +245,9 @@ pauta de Mar.
   nivel, deducir lo que no consta (se dice «no consta»), calcular años de experiencia (copia las fechas: «desde
   2019» solo si el puesto sigue; si acabó, «de 2015 a 2025»), contar los requisitos («los dos requisitos»), decir
   que algo «se acerca», «se relaciona» o «cubre en parte» un requisito (D-094), ni juntar las tareas de un puesto
-  con otro: se citan solo con su puesto (D-113).
+  con otro: se citan solo con su puesto (D-113). De un puesto sin descripción NO DEBERÁ decir que constan sus
+  tareas o funciones (D-134). Cada motivo DEBERÁ nombrar como mucho un puesto o título, con sus propias
+  fechas (D-135).
 - **RF-12.35** (D-080, D-081, D-085) El código DEBERÁ acotar la nota del `matcher` con las marcas, la relación y
   la taxonomía, sin llamar al modelo. Un requisito «no aplica» NO DEBERÁ cambiar la nota y dos perfiles gemelos
   (RF-12.30d) con las mismas marcas DEBERÁN recibir la misma. El veredicto y la franja usan la nota acotada.

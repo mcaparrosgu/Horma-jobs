@@ -11,7 +11,7 @@ const AYUDA = [
 const CLAVE_VISTA = "horma.vista.recomendadas";   // la clave no cambia: conserva la vista de quien ya la guardó
 const VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas" };
 // «Añadidas por mí» no es un estado: las suyas (por URL o por texto), menos las descartadas (RF-11.31, D-033).
-const ESTADOS_VISTA = [["nuevas", "Nuevas"], ["candidatura", "Con candidatura"], ["descartadas", "Descartadas"],
+const ESTADOS_VISTA = [["todas", "Todas"], ["nuevas", "Nuevas"], ["candidatura", "Con candidatura"], ["descartadas", "Descartadas"],
                        ["propias", "Añadidas por mí"]];
 let guardadas = null;
 let opciones = null;
@@ -184,6 +184,7 @@ function estadoDe(o) {
 
 // Si la oferta entra en lo que pide «Mostrar» (por defecto, lo elegido en la vista).
 function enVista(o, cual = vista.estado) {
+  if (cual === "todas") return !o.descartada;
   if (cual === "propias") return !!o.propia && !o.descartada;
   return estadoDe(o) === cual;
 }
@@ -249,6 +250,17 @@ function leerCamposVista() {
   pintarLista();
 }
 
+// La explicación llega con un motivo por línea (RF-12.18); delante, la frase de franja salvo si manda su nota.
+// Las de antes del 29-nov van en una sola línea y se ven como párrafo.
+function pintarMotivos(caja, explicacion, sinFranja) {
+  const lineas = (explicacion || "").split("\n");
+  if (lineas.length < 2) return caja.append(nodo("p", explicacion));
+  if (!sinFranja) caja.append(nodo("p", lineas.shift()));
+  const lista = nodo("ul", null, "motivos");
+  lista.append(...lineas.map((l) => nodo("li", l)));
+  caja.append(lista);
+}
+
 // --- Detalle de cada oferta ----------------------------------------------------------------------
 // Contenido de la fila desplegada (RF-6.5d): a la izquierda el porqué; a la derecha, las acciones.
 function detalle(o) {
@@ -266,7 +278,7 @@ function detalle(o) {
     if (o.retirada) {
       izq.append(nodo("p", o.explicacion || TEXTOS.explicacionRetirada, "suave"));
     } else {
-      izq.append(nodo("p", o.explicacion));
+      pintarMotivos(izq, o.explicacion, tuya);
       if (o.cita_perfil) izq.append(nodo("p", `De tu perfil: «${o.cita_perfil}»`, "suave"));
       if (o.cita_oferta) izq.append(nodo("p", `De la oferta: «${o.cita_oferta}»`, "suave"));
     }

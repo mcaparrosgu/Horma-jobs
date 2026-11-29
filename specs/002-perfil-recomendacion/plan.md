@@ -48,7 +48,7 @@ docker-compose.yml: volumen `horma_archivos` montado solo en la API
 | `extractor-perfil` | mayor | `{cvs: [{cv_id, nombre, texto}]}` → `{perfil, cv_maestro (Markdown), preguntas_pendientes[], instrucciones_embebidas[]}`; cada dato lleva `{cv_id, fragmento}` |
 | `clasificador-postulante` | pequeño | `{perfil}` → `Taxonomia` |
 | `generador-cv-base` | mayor | `{cv_maestro, perfil, destino: {sector, familia}, errores_previos[]}` → `{contenido (Markdown ATS), traza: [{frase, fragmento}]}` |
-| `matcher` | mayor | `{perfil, condiciones, ofertas[≤30]}` → `[{oferta_id, nota 0-100, condiciones: bajo·medio·alto, explicacion (2-3 frases), cita_perfil, cita_oferta}]` |
+| `matcher` | mayor | `{perfil, condiciones, ofertas[≤30]}` → `[{oferta_id, nota 0-100, condiciones: bajo·medio·alto, explicacion (2-3 motivos, uno por línea), cita_perfil, cita_oferta}]` |
 
 Cada agente nuevo se añade a la lista del contrato «independence» de `import-linter` (`pyproject.toml`) y a `horma/agents/registry.py`.
 

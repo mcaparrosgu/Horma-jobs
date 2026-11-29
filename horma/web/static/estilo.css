@@ -293,6 +293,7 @@ details.grupo > .casillas{
 .detalle{ display: flex; gap: 40px; flex-wrap: wrap; justify-content: space-between; }
 .detalle .porque-cuerpo{ flex: 1 1 24rem; max-width: 64ch; display: grid; gap: 0.5rem; align-content: start; }
 .detalle .porque-cuerpo p{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; }
+.detalle .porque-cuerpo .motivos{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; padding-left: 1.2rem; }
 .detalle .acciones{ display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 14rem; }
 details.porque > summary{ color: var(--accent-text); font-size: 0.9rem; }
 .porque-cuerpo{ margin-top: 0.4rem; display: grid; gap: 0.4rem; }
