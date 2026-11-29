@@ -42,7 +42,9 @@ stale_after: null
 - Nunca se infiere ni se guarda la edad, la nacionalidad ni las categorías del art. 9 del RGPD.
   El permiso de trabajo solo se guarda si lo escribe la usuaria, con su consentimiento, como sí o no
   por país; nunca se deduce ni entra en la nota.
-- Nunca se usan LinkedIn ni Indeed, ni como fuentes ni para enviar candidaturas.
+- LinkedIn e Indeed nunca se usan para enviar candidaturas. Como fuente de ofertas entran solo a través de
+  conectores de Apify (decisión de Mar, 29-nov-2026; D-140): Horma no los rastrea por su cuenta ni usa cuentas
+  en ellos. Es una excepción expresa a la regla siguiente, porque ninguno de los dos pasa la calificación de fuente.
 - La ingesta solo lee ofertas públicas de fuentes con calificación apta: sin iniciar sesión, sin
   eludir protecciones (captcha, bloqueos, límites de peticiones) y sin guardar datos personales de terceros.
 - Horma solo lee el correo que la usuaria le da a leer, y solo para seguir sus candidaturas. El correo se
@@ -55,7 +57,7 @@ stale_after: null
   consola Typer · PostgreSQL en Docker Compose (RLS + cola de tareas; sin Neon) · LangGraph (fase 4) ·
   Playwright (spec 011, envío con pasos fijos).
 - Ingesta: Horma agrega y normaliza ofertas públicas de portales, ATS y fuentes estructuradas (PRD, 7.1).
-  `httpx` por defecto. Apify, Zyte, Scrapy, Crawlee, Firecrawl y las API de índices públicos están
+  `httpx` por defecto. Apify, ScrapingBee (D-139), Zyte, Scrapy, Crawlee, Firecrawl y las API de índices públicos están
   permitidos con una línea en `tasks.md` que diga por qué `httpx` no basta; siempre bajo RT-15 a RT-19.
 - Identidad: Google OAuth 2.0 (sin email ni contraseña propios).
 - Sin RAG: ni embeddings ni búsqueda híbrida.

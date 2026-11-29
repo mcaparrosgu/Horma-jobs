@@ -181,7 +181,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 
 - **Por qué va ahí:** justo después del paso 2 (D-095): más ofertas solo sirven cuando ya se puntúan bien. Espera a la investigación
   del banco de ofertas (DEP-01), entregada el 25-nov, y a su ampliación sobre ingesta robusta (F10), entregada y
-  decidida el 28-nov (D-101 a D-107); la prueba práctica tiene hechas las fases 0 y 1 (28-nov).
+  decidida el 28-nov (D-101 a D-107); la prueba práctica terminó el 29-nov (fases 0 a 3, 0 USD).
 - **Historia — US-005 [MUST HAVE / Riesgo Medio]: Más ofertas de España y vigentes.**
   Como candidata, quiero ver muchas ofertas de España que sigan abiertas, para tener donde elegir.
 
@@ -196,24 +196,29 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (pausa por dominio, `Retry-After` y reintentos con espera, extracción incremental, sin datos personales
     de terceros). El estado incremental y el ritmo por dominio se guardan en Postgres, a través de la API.
   - Comprobar con código que la oferta sigue abierta antes de puntuarla, redactar o enviar (F7-D4).
-  - Cómo ampliar las ofertas (F7-D2, decidida el 25-nov): solo vías gratuitas, es decir, feeds documentados de
-    ATS y datos abiertos públicos. La compra de ofertas queda para el futuro.
+  - Cómo ampliar las ofertas (F7-D2; cambiada el 29-nov, D-136 y D-137): primero, leer enteras las fuentes
+    actuales y medir el embudo por fuente. Base: feeds documentados de ATS y datos abiertos públicos. Apify, Zyte
+    y Firecrawl, como vías condicionadas y con presupuesto, nunca para seguir tras un bloqueo. La compra de un
+    feed, solo para el hueco que quede y con muestra previa.
   - Webs de empleo españolas con Playwright (D-096): solo las que pasen el análisis previo; primero se mide en la
     prueba práctica cuántas ofertas nuevas aportan, en Nortempo, Lidl y McDonald's (D-101). Sin proxies, disfraces
-    ni saltar bloqueos.
+    ni saltar bloqueos. Única excepción en la ingesta: ScrapingBee (D-139; 7.2).
   - ETT y grandes empleadores que se leen sin JavaScript (D-102): Imán, Eurofirms, Grupo Crit y Ananda;
     SuccessFactors (Meliá, Mapfre y Vithas); y el JSON público de Murcia. Un conector por plataforma.
   - Señales de IA al calificar una fuente (D-104): no apta si su `robots.txt` veta a agentes de IA o dice
     `ai-input=no`; un dato abierto con licencia expresa vale aunque el `robots.txt` vete (Lanbide, D-103).
-  - Tope de gasto propio de la ingesta: 2 USD al día, con filtro por código antes del modelo (D-107).
+  - Tope de gasto propio de la ingesta: 2 USD al día, con filtro por código antes del modelo (D-107). El importe con las vías de pago, la compra y un servidor
+    está por decidir (D-137, D-141).
   - Workday (D-020): por el sitemap y el marcado `JobPosting` del tablón público de cada empresa y por sus
     webs de empleo propias. Nunca por su API interna.
   - Fuentes nuevas (punto 14; D-025): Feina Activa, Lanbide, ECyL (si se confirma su conjunto de datos) y,
     al final, Manfred, además de los ATS de F1. Solo con permiso escrito del portal: Welcome to the Jungle,
-    Turijobs, Infoempleo y Tecnoempleo. InfoJobs no: su API es solo para empresas constituidas (D-067). Fuera: Jooble, Adzuna, Careerjet y EURES; SEPE, en vigilancia.
+    Turijobs, Infoempleo y Tecnoempleo. InfoJobs: su API es solo para empresas constituidas (D-067); entra a través de un conector de Apify (D-143). Adzuna, Jooble y Careerjet entran con extracto y enlace, marcadas «sin texto completo» (D-141). Fuera: EURES; SEPE, en vigilancia.
     Ninguna se activa sin calificación apta. Con ella, cada fuente entra como cambio pequeño: conector, test
     y una línea en las tareas de la 014. Punto 8: todas las empresas de Greenhouse y, después, Lever.
-  - Vigía semanal de portales nuevos; clasificar solas las fuentes que no están en Horma.
+  - Vigía diario (D-142; antes, semanal): un agente revisa cada día el estado de las herramientas y de las
+    fuentes y busca plataformas, webs y portales nuevos. Propone; no activa nada sin calificación. Clasificar
+    solas las fuentes que no están en Horma.
   - Enseñar el texto de la oferta según las condiciones de cada fuente.
   - Corrección: Admin › Fuentes enseña «sin límite» en arbeitnow.
 - **Puerta de salida:** la ingesta corre sola 7 días seguidos, sin la administradora; 5.000 ofertas vigentes de
@@ -440,7 +445,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   (fuente: constitución, Mar).
 - RES-02 (Arquitectura): agentes sin estado ni E/S; el modelo solo se llama por `horma.llm`; la composición vive
   en los flujos (fuente: `system.md`, RT-01, RT-02, RT-12, RT-13).
-- RES-03 (Legal): las líneas rojas de la constitución, completas. Entre ellas: nunca LinkedIn ni Indeed, nunca
+- RES-03 (Legal): las líneas rojas de la constitución, completas. Entre ellas: nunca enviar por LinkedIn ni Indeed (como fuente, solo por Apify; D-140), nunca
   eludir un captcha y ninguna candidatura sin aprobación (fuente: Mar).
 - RES-04 (RGPD): datos de prueba inventados hasta cerrar la spec 015 y la evaluación de impacto (fuente:
   constitución; revisión de RGPD).
@@ -463,21 +468,26 @@ Horma ingiere, agrega y normaliza ofertas públicas de empleo de múltiples port
 estructuradas, como un indexador de ofertas públicas.
 
 - **Vías:** conectores, API, feeds, sitemaps, marcado `JobPosting` y API de índices públicos de ofertas.
-- **Herramientas:** `httpx` por defecto; Apify, Zyte, Crawlee, Scrapy y Firecrawl cuando hagan falta.
+- **Herramientas:** `httpx` por defecto; Apify, ScrapingBee (D-139), Zyte, Crawlee, Scrapy y Firecrawl cuando hagan falta.
 - **Condiciones, siempre:** ritmo limitado por dominio, espera con `Retry-After` y reintentos, extracción
   incremental y ningún dato personal de terceros (RT-15 a RT-19 de `system.md`); sin cuentas ni contraseñas;
   cada fuente, con calificación apta.
-- **Límite que no cambia:** las líneas rojas de la constitución (RES-03). Nunca LinkedIn ni Indeed, tampoco
-  cuando una oferta suya llega a través de un índice o de un tercero.
-- De momento, solo vías gratuitas (F7-D2).
+- **Límite:** las líneas rojas de la constitución (RES-03). LinkedIn e Indeed entran como fuente solo a través
+  de conectores de Apify (D-140, 29-nov); Horma no los rastrea por su cuenta. Nunca para enviar.
+- Entran también las fuentes que solo dan extracto, con enlace al original, y el empleo público, etiquetado
+  aparte (D-141).
+- Las vías de pago (Apify, Zyte, Firecrawl o un feed comprado) entran con presupuesto y coste por oferta (D-137).
 
 ### 7.2 Exclusiones que se mantienen
 
 1. **No hay lado empresas ni recruiters.** Abrirlo convertiría a Horma en sistema de alto riesgo.
-2. **No usa LinkedIn ni Indeed,** ni como fuente ni para enviar. InfoJobs y Welcome to the Jungle sí están en
+2. **No usa LinkedIn ni Indeed para enviar.** Como fuente, solo a través de conectores de Apify (D-140). InfoJobs y Welcome to the Jungle sí están en
    alcance, como fuente (7.1) y para enviar, con las mismas reglas que cualquier portal (puntos 3 y 4). InfoJobs,
-   como fuente, solo por su API, que es para empresas constituidas (D-067).
-3. **No resuelve captchas, no rota IP, no disfraza el navegador, no crea cuentas y no entra en áreas privadas.**
+   como fuente, por su API, que es para empresas constituidas (D-067), o a través de un conector de Apify
+   (D-143); nunca por rastreo propio.
+3. **No resuelve captchas, no disfraza el navegador, no crea cuentas y no entra en áreas privadas. No rota IP,**
+   con una excepción (D-139, 29-nov): en la ingesta se puede usar ScrapingBee, que reparte las peticiones entre
+   sus propias IP, solo sobre fuentes con calificación apta. Ante un captcha o un bloqueo, la fuente se para.
 4. **No guarda contraseñas de portales.** Los portales con cuenta quedan como «Envíala tú».
 5. **No envía en Greenhouse ni por la API de Recruitee.**
 6. **No conecta el buzón de la usuaria** (Gmail, Outlook): solo lee la dirección de Horma que ella activa.
@@ -512,7 +522,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 
 ## 9. Dependencias Críticas
 
-- DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet); desbloquean el paso 5 y RF-010.
+- DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet, terminada el 29-nov); desbloquean el paso 5 y RF-010.
 - DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio,
   pendiente (Fable); desbloquean el paso 8 y NFR-06.
 - DEP-03: evaluación de impacto en Gestiona RGPD (Mar), mientras se construye el paso 8 (D-066); desbloquea los
