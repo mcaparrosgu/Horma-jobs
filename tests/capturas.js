@@ -32,6 +32,8 @@ const pantallas = (candidatura) => [
   ['ofertas', '/ofertas'],
   ['ofertas-aviso', '/ofertas', { aviso: true }],
   ['ofertas-corregir', '/ofertas', { aviso: true, accion: pulsar('button:has-text("Corregir explicación")') }],
+  ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
+  ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#que-buscas > summary') }],
   ['ofertas-anadir', '/ofertas', { accion: pulsar('#abrir-anadir'), ventana: true }],
   ['candidaturas', '/candidaturas'],
@@ -65,7 +67,7 @@ const pantallas = (candidatura) => [
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));
           if (!anonima) await ctx.addCookies([{ name: 'horma_sesion', value: cookie, url: BASE }]);
-          // «Pide menos de lo que tienes», las condiciones que faltan y «La tuya» (RF-12.25, 12.26 y 12.36) se
+          // «Pide menos de lo que tienes», las condiciones que faltan y «Mi valoración» (RF-12.25, 12.26 y 12.36) se
           // fuerzan en la respuesta: el catálogo no se toca.
           if (aviso) await ctx.route('**/api/recomendaciones', async (r) => {
             const respuesta = await r.fetch();

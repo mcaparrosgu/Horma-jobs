@@ -154,7 +154,7 @@ def corregir(engine: Engine, usuaria_id: int, oferta_id: int, correccion: dict) 
 
 
 def quitar_correccion(engine: Engine, usuaria_id: int, oferta_id: int) -> None:
-    """«Quitar la mía» (D-118): vuelve la de Horma."""
+    """«Quitar mi valoración» (D-118): vuelve la de Horma."""
     with sesion_de(engine, usuaria_id) as s:
         if not repo.quitar_correccion(s, oferta_id):
             raise SinNota

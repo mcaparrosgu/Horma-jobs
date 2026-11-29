@@ -129,7 +129,7 @@ def corregir(oferta_id: int, datos: Correccion, request: Request,
 
 @router.delete("/api/matches/{oferta_id}/correccion", dependencies=[Depends(exigir_csrf)])
 def quitar_correccion(oferta_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    """«Quitar la mía» (spec 012, RF-12.26, D-118): borra la corrección entera. No llama al modelo."""
+    """«Quitar mi valoración» (spec 012, RF-12.26, D-118): borra la corrección entera. No llama al modelo."""
     try:
         servicio.quitar_correccion(request.app.state.engine, usuaria_id, oferta_id)
     except servicio.SinNota as e:
