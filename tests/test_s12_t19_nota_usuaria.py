@@ -132,9 +132,9 @@ def test_la_pantalla_ensena_las_dos_notas_quitar_y_el_rotulo_de_horma():
     for pieza in ("TEXTOS.tuNota", "TEXTOS.quitarNota", "TEXTOS.loQueVioHorma", "corregidas.has",
                   "corregidas.clear"):
         assert pieza in js
-    assert "La tuya: ${tuya} · Horma: ${horma}" in textos and "Quitar la mía" in textos
+    assert "Mi valoración: ${tuya} · Horma: ${horma}" in textos and "Quitar mi valoración" in textos
     assert "Lo que vio Horma (${n})" in textos
     ayuda = textos.split("corregirAyuda:")[1].split("\n")[0]
     assert "tu lista usa la tuya" in ayuda and "no cambian la compatibilidad" not in ayuda
     guia = (RAIZ / "specs" / "006-rediseno-2c" / "spec.md").read_text(encoding="utf-8")
-    assert "La tuya" in guia.split("**Línea de compatibilidad**")[1].split("\n")[0]
+    assert "Mi valoración" in guia.split("**Línea de compatibilidad**")[1].split("\n")[0]

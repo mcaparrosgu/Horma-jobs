@@ -252,15 +252,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     dice el sueldo» y conserva su nota; a igual nota, la que cumple todo va antes.
   - **Navegador:** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
   Hecho (28-nov, 0 USD; D-120 y D-123): `veredicto`, `faltas` y `tests/test_s12_t18_veredicto.py`; capturas miradas.
-- [x] T19 — La nota corregida manda en su lista, con su motivo y «Quitar la mía»; texto de ayuda de RF-10.15e.
+- [x] T19 — La nota corregida manda en su lista, con su motivo y «Quitar mi valoración»; texto de ayuda de RF-10.15e.
   - **Test:** corregir de 75 a 40 cambia orden, rango y veredicto; la corrección sigue tras una versión nueva del
-    perfil; «Quitar la mía» devuelve el 75. Ninguna llamada al modelo.
+    perfil; «Quitar mi valoración» devuelve el 75. Ninguna llamada al modelo.
   - **Navegador:** 1280 y 390 px, claro y oscuro.
   Hecho (28-nov, 0 USD; D-118, D-119, D-121, D-122 y D-125): `tests/test_s12_t19_nota_usuaria.py`; capturas miradas.
 - [x] T20 — Landing revisada: promete solo lo que funciona.
   Revisada (28-nov): lo que dice de la compatibilidad ya funciona; sin cambios.
 - [ ] T21 — **No se da por hecha (28-nov, D-127):** B11 sin aprobar (15 de 20 en la misma franja (mínimo 17), 3 a dos franjas o más y 0 datos inventados); B4 y V1 a V6 pasan (28-nov, 0 USD);
-  PR #48. El paso se cierra como «medido»; se vuelve al `matcher` antes de que entren usuarias reales.
+  PR #48, fusionado (28-nov). El paso se cierra como «medido»; se vuelve al `matcher` antes de que entren usuarias reales.
   Cierre del paso. 🛑 Revisión de Mar sobre 20 recomendaciones (a ciegas si T14 se cierra como «medida»:
   apunta la franja antes de ver la nota; D-113; aprueba con 17 de 20 en su franja, ninguna a dos y 0 datos
   inventados, D-116) y prueba manual (lote 2, con B4, D-124; al prepararlo, puntuar 26 ofertas agotó los 60 s de espera del
@@ -268,6 +268,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `docs/plan-pruebas-manuales.md`); `specs/index.md`, PRD y pauta al día; PR.
 
 ### Cambios pequeños
+- [x] Arreglos de Ofertas (pruebas de Mar, 28-nov; 0 USD): «Mi valoración» y «Quitar mi valoración» (D-128), y los
+  datos de cada oferta ordenados, con la misma letra y alineados (D-130; spec 006, RF-6.5c y 6.5e).
+  Test: `tests/test_s12_ofertas_arreglos.py`.
 - [x] 390 px: botones de la portada a todo el ancho, sin «Calificar todas» cuando no hay CV, y `tests/capturas.js` para
   comprobar pantallas. Test: `tests/test_s12_portada_movil_calificar.py`.
 - [x] `/favicon.ico` con el cuadrado de la marca. Test: `tests/test_s12_favicon.py`.
