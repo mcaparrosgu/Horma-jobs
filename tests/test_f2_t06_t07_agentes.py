@@ -102,7 +102,7 @@ def test_matcher_devuelve_matches_y_el_prompt_exige_citas_y_prohibe_rasgos():
     assert isinstance(r, SalidaMatcher) and r.matches[0].nota == 82
     p = Matcher.prompt()
     assert AGENTES["matcher"] is Matcher and Matcher.modelo == "mayor"
-    assert "2 o 3 frases" in p and "cita_perfil" in p and "cita_oferta" in p
+    assert "2 o 3 motivos" in p and "cita_perfil" in p and "cita_oferta" in p
     assert "edad" in p and "nacionalidad" in p and "no fiable" in p
 
 
