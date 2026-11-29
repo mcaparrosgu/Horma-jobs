@@ -1,5 +1,5 @@
 {
-  "_comentario": "Semilla de la tabla fuentes (RF-1.1). Todas empiezan inactivas: solo se activan con una calificación apta. Nunca LinkedIn ni Indeed. Fase 5: atribucion = cita que se muestra con cada oferta; cada_horas = intervalo mínimo entre ejecuciones; caduca = fecha tras la cual la fuente exige retirar la oferta.",
+  "_comentario": "Semilla de la tabla fuentes (RF-1.1). Todas empiezan inactivas: solo se activan con una calificación apta. Sin LinkedIn ni Indeed: solo entrarán por conectores de Apify, con la spec 014 (D-140). Fase 5: atribucion = cita que se muestra con cada oferta; cada_horas = intervalo mínimo entre ejecuciones; caduca = fecha tras la cual la fuente exige retirar la oferta.",
   "fuentes": [
     {
       "nombre": "arbeitnow",

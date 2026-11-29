@@ -48,10 +48,11 @@ están en `specs/system.md`.
 - Ingesta: los conectores, parsers y colas de fuentes viven en `horma/ingesta`, sin credenciales de
   BD (entregan por `POST /ofertas`) y cumplen RT-15 a RT-19.
 - Agregación de ofertas públicas, autorizada (PRD, 7.1): se pueden desarrollar conectores, parsers, colas
-  e integraciones con portales, ATS, feeds, sitemaps y API de índices públicos, con `httpx`, Apify, Zyte,
+  e integraciones con portales, ATS, feeds, sitemaps y API de índices públicos, con `httpx`, Apify, ScrapingBee (D-139), Zyte,
   Crawlee, Scrapy o Firecrawl. Siempre con ritmo por dominio, `Retry-After` y reintentos con espera,
   extracción incremental, sin datos personales de terceros, sin cuentas ni contraseñas, y sin eludir
-  captchas ni bloqueos. Nunca LinkedIn ni Indeed.
+  captchas ni bloqueos. LinkedIn e Indeed, solo como fuente y solo a través de conectores de Apify (D-140);
+  nunca rastreo propio ni envío.
 
 ## Frontend: simetría y alineación (prioridad alta, RF-6.4b)
 - Cada pantalla se construye con `tokens.css` y `estilo.css` (spec 006): sin colores ni medidas sueltas.
