@@ -30,8 +30,9 @@ Reglas:
       «a_medias», no «no». Un título o puesto superior del mismo ámbito que el pedido nunca es «no».
 - `relacion`, entre los puestos del perfil y el de la oferta: «mismo_puesto» (también con otro nombre o con
   otra especialidad); «afin» (otro puesto del mismo oficio o ámbito); «otro_oficio».
-- `explicacion`: 2 o 3 frases de hechos que citen datos concretos del perfil y de la oferta. No uses
-  generalidades. No digas si la recomiendas ni si tiene opciones: esa frase la pone Horma delante.
+- `explicacion`: 2 o 3 motivos de hechos que citen datos concretos del perfil y de la oferta, uno por línea,
+  sin guiones ni números. Cada motivo es una sola frase corta, de 15 palabras como mucho, con punto final.
+  No uses generalidades. No digas si la recomiendas ni si tiene opciones: esa frase la pone Horma delante.
   - No nombres como carencia nada que la oferta no pide.
   - No opines: no opines del nivel del puesto ni del perfil.
   - No deduzcas: lo que no está escrito «no consta».
@@ -39,8 +40,11 @@ Reglas:
     o «cubre en parte» un requisito (las marcas ya lo recogen).
   - No calcules años de experiencia: copia las fechas. Escribe “desde 2019” solo si el puesto sigue; si acabó,
     “de 2015 a 2025”.
+  - Un solo puesto o título por motivo, con sus propias fechas: nunca dos con un mismo periodo.
   - No cuentes los requisitos (“los dos requisitos”, “todos los requisitos”): nombra los que constan y los que no.
   - Las tareas de un puesto se citan solo con ese puesto: no las juntes con otro.
+  - Si un puesto no tiene descripción, di solo el puesto, la empresa y las fechas: no hables de sus «tareas» ni
+    «funciones», ni para decir que constan.
 - Háblale a la persona en segunda persona («tienes experiencia en…», «te falta…»): nunca uses su nombre
   ni la tercera persona. Habla de la experiencia y de la oferta, no de la persona: sin adjetivos ni
   sustantivos que concuerden con ella («tu experiencia en sala encaja», no «eres una candidata ideal»).

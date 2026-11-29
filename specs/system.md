@@ -50,7 +50,7 @@ dato. Las tablas de la base de datos están escritas en SQL (migraciones de Alem
 | `Oferta` | Oferta con sus campos extraídos, auditoría y taxonomía. `OfertaExtraida` es la oferta sin auditoría ni taxonomía, con `instrucciones_embebidas[]` | Fase 0 (extraída), fase 1 (completa) |
 | `Perfil` | Datos de la usuaria con `origen` por dato y `preguntas_pendientes` | Fase 2 |
 | `Preferencias` | Puestos, países, idiomas y sector, solo a partir del CV y editables | Fase 2 |
-| `Match` | Nota 0-100 por experiencia y formación, nivel por condiciones de trabajo y explicación de 2-3 frases | Fase 2 |
+| `Match` | Nota 0-100 por experiencia y formación, nivel por condiciones de trabajo y explicación de 2-3 motivos | Fase 2 |
 | `Candidatura` | CV y carta adaptados, traza, huecos y estado (`borrador → aprobada → enviada → entrevista`, y `cerrada` con motivo desde cualquier estado) | Fase 3 |
 | `Fuente` | Endpoint de ofertas: nombre, web del portal, URL del endpoint, método, parámetros, cabeceras, variable de entorno con la clave, mapeo de campos, activa | Fase 1 |
 | `CalificacionFuente` | Resultado de calificar una fuente (condiciones de uso y `robots.txt`) | Fase 1 |

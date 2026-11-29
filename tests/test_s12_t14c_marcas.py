@@ -12,6 +12,7 @@ PERFIL = {"experiencias": [{"puesto": "Camarera", "empresa": "Bar Sol",
                             "origen": {"fuente": "cv", "cv_id": 1, "fragmento": "Camarera"}}]}
 REQUISITOS = ["Experiencia en sala", "Menor de 30 años"]
 EXPLICACION = "Tienes experiencia en sala. La oferta pide experiencia en sala."
+MOTIVOS = EXPLICACION.replace(". ", ".\n")   # un motivo por línea (RF-12.18)
 
 
 def _oferta():
@@ -66,13 +67,13 @@ def test_un_rasgo_personal_sale_no_aplica_lo_marque_como_lo_marque_el_modelo():
     (29, "No te la recomendamos."), (0, "No te la recomendamos.")])
 def test_la_frase_de_franja_la_pone_el_codigo(nota, frase):
     [r] = _recomendar(_match(nota=nota))
-    assert r["explicacion"] == f"{frase} {EXPLICACION}"
-    assert sin_frase_de_franja(r["explicacion"]) == EXPLICACION
+    assert r["explicacion"] == f"{frase}\n{MOTIVOS}"
+    assert sin_frase_de_franja(r["explicacion"]) == MOTIVOS
 
 
 def test_si_el_modelo_escribe_una_frase_de_franja_no_se_repite():
     [r] = _recomendar(_match(explicacion=f"Tienes opciones por esto. {EXPLICACION}"))
-    assert r["explicacion"] == f"Te la recomendamos por esto. {EXPLICACION}"
+    assert r["explicacion"] == f"Te la recomendamos por esto.\n{MOTIVOS}"
 
 
 def test_una_explicacion_retirada_queda_sin_frase_delante():

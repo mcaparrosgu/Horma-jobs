@@ -270,7 +270,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### Cambios pequeños
 - [x] Arreglos de Ofertas (pruebas de Mar, 28-nov; 0 USD): «Mi valoración» y «Quitar mi valoración» (D-128), y los
   datos de cada oferta ordenados, con la misma letra y alineados (D-130; spec 006, RF-6.5c y 6.5e).
-  Test: `tests/test_s12_ofertas_arreglos.py`.
+  Test: `tests/test_s12_ofertas_arreglos.py`. PR #49, fusionado (29-nov).
+- [x] Explicación en 2 o 3 motivos cortos, en lista (Mar, 29-nov; D-133; RF-12.18).
+  Test: `tests/test_s12_motivos_y_todas.py`.
+  Cerrada como «medida» (29-nov, D-134 y D-135; tres pasadas sueltas, 2,40 USD). La última: nota 0,96, orden 1,0
+  y revisor 0,976, con dos rechazos graves (47: da por pedido lo que solo dice el título; 48: al grado, las fechas
+  del máster). Se retoma con el `matcher` antes de usuarias reales.
 - [x] 390 px: botones de la portada a todo el ancho, sin «Calificar todas» cuando no hay CV, y `tests/capturas.js` para
   comprobar pantallas. Test: `tests/test_s12_portada_movil_calificar.py`.
 - [x] `/favicon.ico` con el cuadrado de la marca. Test: `tests/test_s12_favicon.py`.
