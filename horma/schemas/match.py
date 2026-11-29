@@ -1,7 +1,7 @@
 """Resultado de puntuar una oferta para una usuaria (RF-2.12, RF-2.14).
 
 La nota (0-100) mide solo experiencia y formación; `condiciones` mide solo las condiciones de
-trabajo. La explicación tiene 2 o 3 frases de hechos que citan datos del perfil y de la oferta, y el código
+trabajo. La explicación son 2 o 3 motivos, uno por línea, que citan datos del perfil y de la oferta, y el código
 le antepone la frase de su franja (RF-12.18). `marcas` y `relacion` dicen qué requisitos cubre y cuánto se
 parece el puesto (RF-12.34). Una explicación retirada queda marcada: vacía si mencionaba un rasgo personal;
 con el aviso `SIN_COMPROBAR` si sus citas no existen (spec 012, RF-12.19)."""
@@ -44,6 +44,24 @@ def veredicto(nota: int) -> str:
     return next(texto for minimo, texto in VEREDICTOS if nota >= minimo)
 
 
+# Un motivo que llega pegado a otro: punto, espacio y mayúscula.
+_CORTE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«])")
+_PUNTO_DE_SIGLA = "\x00"
+
+
+def en_motivos(texto: str) -> list[str]:
+    """Los motivos de una explicación, uno por línea; si vienen seguidos, uno por frase (RF-12.18)."""
+    lineas = [linea.strip().lstrip("-•* ") for linea in texto.splitlines() if linea.strip()]
+    if len(lineas) != 1:
+        return lineas
+    protegido = _SIGLA.sub(lambda m: m.group(1) + _PUNTO_DE_SIGLA, lineas[0])
+    return [m.replace(_PUNTO_DE_SIGLA, ".") for m in _CORTE.split(protegido)]
+
+
+def con_frase_de_franja(nota: int, explicacion: str) -> str:
+    return f"{frase_de_franja(nota)}\n{sin_frase_de_franja(explicacion)}"
+
+
 def sin_frase_de_franja(explicacion: str) -> str:
     for _, frase in FRANJAS:
         if explicacion.startswith(frase):
@@ -80,7 +98,13 @@ class Match(BaseModel):
     nota_modelo: SkipJsonSchema[int | None] = None
 
     @model_validator(mode="after")
-    def _explicacion_de_2_o_3_frases(self):
-        if not self.retirada and not 2 <= contar_frases(sin_frase_de_franja(self.explicacion)) <= 3:
-            raise ValueError("la explicación debe tener 2 o 3 frases")
+    def _explicacion_de_2_o_3_motivos(self):
+        if self.retirada:
+            return self
+        cuerpo = sin_frase_de_franja(self.explicacion)
+        motivos = en_motivos(cuerpo)
+        if not 2 <= len(motivos) <= 3:
+            raise ValueError("la explicación debe tener 2 o 3 motivos, uno por línea")
+        franja = self.explicacion.removesuffix(cuerpo).strip()
+        self.explicacion = "\n".join([franja, *motivos] if franja else motivos)
         return self

@@ -86,4 +86,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** `tests/test_s11_barra_ritmo_tiempo_fuera.py` (en node, con reloj de mentira); `tests/test_s11_barra_nunca_parada.py` adaptado a la regla nueva. **Navegador:** simulada en Perfil, sin gasto, en claro y oscuro: 24 % a los 10 s; al irse a Candidaturas con 35 % y volver 22 s después, 62 % (antes, 35 %). Mar: M17 con un CV real, 1280 y 390 px, claro y oscuro (25-nov).
 - [x] T08t — «Ordenar por: Añadidas por mí primero», por llegada dentro de cada grupo (RF-11.33, D-129; pruebas de Mar del 28-nov).
   - **Test:** `tests/test_s12_ofertas_arreglos.py`.
+- [x] T08u — «Mostrar» tiene «Todas», sin las descartadas (RF-11.34, D-132; prueba de Mar del PR #49).
+  - **Test:** `tests/test_s12_motivos_y_todas.py`.
 - [x] T09 — Cierre de M. 🛑 Prueba manual de Mar; `specs/index.md` al día; PR. Tercera prueba (25-nov): M12a a M18 funcionan; «a trompicones» era solo M17 (la barra parecía congelada al volver de otra pestaña: T08s) y salen T08o a T08s. Cuarta prueba (25-nov): M17 y M19 a M22 bien, a 1280 y 390 px, en claro y oscuro. PR #44 fusionado, 25-nov.

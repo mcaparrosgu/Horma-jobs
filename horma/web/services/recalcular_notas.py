@@ -2,7 +2,7 @@
 tocar la huella del perfil."""
 from sqlalchemy.orm import Session
 
-from horma.schemas.match import Marca, frase_de_franja, sin_frase_de_franja
+from horma.schemas.match import Marca, con_frase_de_franja
 from horma.tools.acotar_nota import acotar_nota, relacion_que_cuenta
 from horma.web.repositories import matches, perfiles
 
@@ -24,5 +24,5 @@ def recalcular(s: Session) -> None:
         if nota == m["nota"]:
             continue
         explicacion = m["explicacion"] if m["retirada"] else \
-            f"{frase_de_franja(nota)} {sin_frase_de_franja(m['explicacion'])}"
+            con_frase_de_franja(nota, m["explicacion"])
         matches.cambiar_nota(s, m["oferta_id"], m["perfil_version"], nota, explicacion)
