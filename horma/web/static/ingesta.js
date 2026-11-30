@@ -29,11 +29,34 @@ function textoEjecucion(c) {
   return base;
 }
 
+// Estado de la fuente (RF-14.35): activa, pausada, no apta, con aviso o inactiva.
+function estadoFuente(f) {
+  if (f.estado === "pausada") return ["pausada", "estado error"];
+  if (f.estado === "no_apta" || (f.calificacion && !f.calificacion.apta)) return ["no apta", "estado error"];
+  if (f.estado === "aviso") return ["con aviso", "estado error"];
+  return f.activa ? ["activa", "estado"] : ["inactiva", "estado apagado"];
+}
+
+const PASOS_EMBUDO = [["descubiertas", "descubiertas"], ["espana", "de España"], ["nuevas", "nuevas"],
+  ["cambiadas", "cambiadas"], ["sin_cambios", "sin cambios"], ["con_texto", "con texto"], ["sin_lugar", "sin lugar"],
+  ["repetidas", "repetidas"], ["retiradas", "retiradas"], ["tablones", "tablones leídos"],
+  ["tablones_saltados", "tablones saltados"]];
+
+function textoEmbudo(e) {
+  if (!e) return "";
+  const pasos = PASOS_EMBUDO.filter(([c]) => typeof e[c] === "number").map(([c, t]) => `${e[c]} ${t}`);
+  const fuera = Object.values(e.descartadas || {}).reduce((a, b) => a + b, 0);
+  if (fuera) pasos.push(`${fuera} descartadas`);
+  return pasos.length ? `Embudo: ${pasos.join(" · ")}` : "";
+}
+
 function tarjetaFuente(f) {
   const li = nodo("li", null, "tarjeta");
-  li.append(nodo("span", f.activa ? "activa" : "inactiva", f.activa ? "estado" : "estado apagado"));
+  li.append(nodo("span", ...estadoFuente(f)));
   li.append(nodo("h3", f.nombre));
   li.append(nodo("p", f.web, "suave"));
+  li.append(nodo("p", `Vía: ${f.via}`, "suave"));
+  if (f.motivo_estado) li.append(nodo("p", f.motivo_estado, "alerta"));
   const c = f.calificacion;
   if (c) {
     li.append(nodo("p", `Calificación: ${c.apta ? "APTA" : "NO APTA"} (${fechaHora(c.calificada_en)})`, c.apta ? null : "alerta"));
@@ -41,10 +64,14 @@ function tarjetaFuente(f) {
   } else {
     li.append(nodo("p", "Sin calificar: no se puede activar.", "suave"));
   }
-  li.append(nodo("p", f.cada_horas ? `Intervalo: cada ${f.cada_horas} h` : "Intervalo: sin límite", "suave"));
+  li.append(nodo("p", f.cada_horas ? `Intervalo: cada ${f.cada_horas} h` : "Intervalo: cada 24 h (por defecto)", "suave"));
+  const completa = f.ultima_completa;
+  li.append(nodo("p", completa ? `Última pasada completa: ${fechaHora(completa.terminada_en)}` : "Sin ninguna pasada completa.", "suave"));
   const ejecucion = f.ultima_ejecucion;
   li.append(nodo("p", textoEjecucion(ejecucion), ejecucion && ejecucion.estado === "error" ? "alerta" : null));
   if (ejecucion && ejecucion.motivo_error) li.append(nodo("p", ejecucion.motivo_error, "alerta"));
+  const embudo = textoEmbudo(ejecucion && ejecucion.embudo);
+  if (embudo) li.append(nodo("p", embudo, "suave"));
 
   const acciones = nodo("div", null, "fila acciones-fuente");
   const limite = nodo("input");
@@ -78,7 +105,7 @@ function tarjetaFuente(f) {
 }
 
 async function cambiarActiva(f) {
-  const { id, calificacion, ultima_ejecucion, ...datos } = f;
+  const { id, calificacion, ultima_ejecucion, ultima_completa, ...datos } = f;
   try {
     await llamar("PUT", `/api/fuentes/${id}`, { ...datos, activa: !f.activa });
     avisar(`${f.nombre}: ${f.activa ? "desactivada" : "activada"}.`);
@@ -95,6 +122,7 @@ function abrirEditor(f) {
   conservados = f ? {
     auth_basica: f.auth_basica, detalle: f.detalle, atribucion: f.atribucion, conector: f.conector,
     via: f.via, pausa_s: f.pausa_s, licencia_abierta: f.licencia_abierta,
+    hosts: f.hosts, extracto: f.extracto, empleo_publico: f.empleo_publico,
   } : {};
   form.nombre.value = f ? f.nombre : "";
   form.metodo.value = f ? f.metodo : "GET";
@@ -250,6 +278,43 @@ function pintarFuentes() {
 $("buscar-fuente").addEventListener("input", pintarFuentes);
 $("filtro-fuente").addEventListener("change", pintarFuentes);
 
+// No pisa lo que se está escribiendo: la lista se refresca sola mientras hay ejecuciones en marcha.
+function pintarAjustes(ajustes) {
+  for (const a of ajustes) {
+    const campo = $("form-ajustes").elements[a.clave];
+    if (!campo.dataset.tocado) campo.value = a.valor;
+    campo.nextElementSibling.textContent = `De fábrica: ${a.fabrica.toLocaleString("es-ES")}`;
+  }
+}
+$("form-ajustes").addEventListener("input", (e) => { e.target.dataset.tocado = "1"; });
+$("form-ajustes").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    for (const campo of e.target.querySelectorAll("input")) {
+      if (!campo.dataset.tocado) continue;
+      await llamar("PUT", `/api/ingesta/ajustes/${campo.name}`, { valor: Number(campo.value) });
+      delete campo.dataset.tocado;
+    }
+    avisar("Ajustes guardados.");
+    await cargar();
+  } catch (err) {
+    avisar(err.message, true);
+  }
+});
+
+$("form-exclusion").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    const r = await llamar("POST", "/api/ingesta/exclusiones", { dominio: form.dominio.value.trim(), motivo: form.motivo.value.trim() });
+    avisar(`${r.dominio} excluido: ${r.borradas} ofertas borradas.`);
+    form.reset();
+    await cargar();
+  } catch (err) {
+    avisar(err.message, true);
+  }
+});
+
 async function cargar() {
   const r = await llamar("GET", "/api/ingesta/resumen");
   const estados = Object.entries(r.ofertas_por_estado);
@@ -258,6 +323,11 @@ async function cargar() {
   );
   fuentesCargadas = r.fuentes;
   pintarFuentes();
+  $("gasto-hoy").textContent = `Gasto de la ingesta hoy: ${r.gasto_hoy_usd.toFixed(2)} USD`;
+  pintarAjustes(r.ajustes);
+  $("exclusiones").replaceChildren(
+    ...(r.exclusiones.length ? r.exclusiones.map((d) => nodo("li", d, "chip")) : [nodo("li", "Ninguno.", "chip")]),
+  );
   const errores = [
     ...r.errores.map((o) => [`Oferta ${o.id}${o.fuente ? ` (${o.fuente})` : ""}: ${o.titulo || "sin título"}`, o.motivo_error]),
     ...r.ejecuciones_con_error.map((c) => [`Ejecución ${c.id} de ${c.fuente}`, c.motivo_error]),

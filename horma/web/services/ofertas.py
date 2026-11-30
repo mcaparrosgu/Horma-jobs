@@ -6,15 +6,18 @@ from datetime import datetime
 from sqlalchemy import Engine
 
 from horma.config import ajustes
+from horma.tools import candidatura_url
 from horma.tools.normalizar import huella
 from horma.tools.validar_url import url_canonica
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import importaciones, tareas
 from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import ofertas as repo
+from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import presupuesto
 
 TIPO_TAREA = "procesar_oferta"
+MAX_TEXTO_EXTRACTO = 1000  # la cabecera y el extracto de 500 caracteres
 
 
 class FuenteNoValida(Exception):
@@ -66,7 +69,8 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
             id_externo: str | None = None, url: str | None = None,
             usuaria_id: int | None = None, caduca_en: datetime | None = None,
             tope_coste: float | None = None,
-            tope_reintentos: int | None = None) -> dict:
+            tope_reintentos: int | None = None, url_candidatura: str | None = None,
+            lugar: dict | None = None) -> dict:
     """Guarda la oferta cruda y, si es nueva, encola su procesado. La carga de la cola es el id.
     Con `usuaria_id` la oferta es privada de esa usuaria (RF-5.3c)."""
     a = ajustes()
@@ -74,16 +78,33 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
         raise NoPareceOferta(MOTIVO_NO_OFERTA)
     with sesion_sistema(engine) as s:
         fuente_id = atribucion = None
+        marcas: dict = {}
         if fuente:
             f = repo_ingesta.fuente(s, nombre=fuente)
             if not f or not f["activa"]:
                 raise FuenteNoValida(fuente)
             fuente_id, atribucion = f["id"], f["atribucion"]
+            excluidos = repo_ingesta.excluidos(s)
+            if any(candidatura_url.excluida(u, excluidos) for u in (url, url_candidatura, f["web"])):
+                return {"id": None, "estado": None, "nueva": False, "excluida": True}
+            if f["extracto"]:  # nunca el texto entero (RF-14.16), venga como venga
+                texto = texto[:MAX_TEXTO_EXTRACTO]
+            marcas = {"sin_texto_completo": f["extracto"], "empleo_publico": f["empleo_publico"],
+                      "url_candidatura": candidatura_url.clave(url_candidatura or url),
+                      "cada_horas": f["cada_horas"] or repo_vigencia.CADA_HORAS, **(lugar or {})}
         oferta_id, estado, nueva = repo.crear(s, texto, fuente_id=fuente_id, clave_id=clave_id,
                                               id_externo=id_externo, url=url, usuaria_id=usuaria_id,
                                               caduca_en=caduca_en, atribucion=atribucion)
         aplazada = False
-        if nueva:
+        cambio = None
+        if nueva and fuente_id:
+            repo.marcar_ingesta(s, oferta_id, marcas)
+        if not nueva and fuente_id and id_externo:
+            cambio = repo.cambio_de_fuente(s, oferta_id, texto, url, caduca_en)
+        encolar = nueva or (cambio == "reanalizar" and not tareas.pendiente(s, TIPO_TAREA, oferta_id))
+        if fuente_id and a.horma_ingesta_lotes:  # la recoge el lote, dentro del tope (RF-14.17)
+            encolar = False
+        if encolar:
             tope = a.tope_coste_tarea if tope_coste is None else tope_coste
             reintentos = a.tope_reintentos_tarea if tope_reintentos is None else tope_reintentos
             if usuaria_id is None:  # catálogo común: gasto del sistema, sin presupuesto de usuaria
@@ -93,7 +114,8 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
                     presupuesto.encolar_oferta_propia(s, usuaria_id, oferta_id, tope, reintentos)
                 except presupuesto.SinPresupuesto:  # se guarda y se analiza en cuanto haya presupuesto
                     aplazada = True
-    return {"id": oferta_id, "estado": estado, "nueva": nueva, **({"aplazada": True} if aplazada else {})}
+    return {"id": oferta_id, "estado": estado, "nueva": nueva, **({"cambiada": True} if cambio else {}),
+            **({"aplazada": True} if aplazada else {})}
 
 
 def encolar_propias_aplazadas(engine: Engine) -> int:

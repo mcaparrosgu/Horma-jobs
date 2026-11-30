@@ -48,3 +48,7 @@ diseños/
 # comparativas, decisiones e investigación) es de trabajo y no se publica nunca
 docs/*
 !docs/revision-lineas-rojas.md
+
+# Registro local de la tarea programada
+ingesta-diaria.log
+*.log

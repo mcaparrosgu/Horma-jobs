@@ -6,18 +6,26 @@ import logging
 import os
 import re
 import sys
+import time
 from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
 
 import httpx
 
-from horma.ingesta import scrapy_base
+from horma.ingesta import filtro, scrapy_base
 from horma.ingesta.api import ClienteApi, ErrorApi
-from horma.ingesta.conectores.api_json import ApiJson, Trabajo
+from horma.ingesta.conectores import fichas, ficheros, tablones
+from horma.ingesta.conectores.api_json import ApiJson
+from horma.ingesta.conectores.base import Trabajo
 from horma.ingesta.middlewares import Parte
 from horma.schemas.fuente import Fuente
-from horma.tools import normalizar
+from horma.tools import lugar, normalizar
 
 log = logging.getLogger("horma.ingesta")
+MINUTOS_DE_LECTURA = 20  # el subproceso se corta a los 25 y la API da la ejecución por muerta a los 30
+CONECTORES = {c.name: c for c in (
+    ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
+    fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors)}
 _VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
@@ -43,6 +51,7 @@ def _sustituir(valor, permitidas: list[str], entorno: Mapping[str, str]):
 
 
 def leer(fuente: Fuente, *, limite: int, al_leer: Callable, al_pagina: Callable = lambda estado: None,
+         excluidos: list[str] | None = None,
          transporte: httpx.Client | None = None, entorno: Mapping[str, str] | None = None,
          estado: dict | None = None, conocidas=(), bucle=None) -> Parte:
     """Rastrea la fuente. `transporte`, `entorno` y `bucle` solo se cambian en los tests."""
@@ -55,10 +64,58 @@ def leer(fuente: Fuente, *, limite: int, al_leer: Callable, al_pagina: Callable 
         par = ":".join(_sustituir(fuente.auth_basica[k], variables, entorno) for k in ("usuario", "clave"))
         cabeceras["Authorization"] = "Basic " + base64.b64encode(par.encode()).decode()
     parte = Parte()
-    trabajo = Trabajo(fuente, parametros, cabeceras, limite, al_leer, al_pagina, estado or {}, set(conocidas))
-    scrapy_base.correr(ApiJson, fuente.pausa_s, transporte, bucle, trabajo=trabajo, parte=parte,
-                       licencia_abierta=fuente.licencia_abierta)
+    trabajo = Trabajo(fuente, parametros, cabeceras, limite, al_leer, al_pagina, estado or {}, set(conocidas),
+                      time.monotonic() + MINUTOS_DE_LECTURA * 60)
+    if fuente.conector not in CONECTORES:
+        raise ValueError(f"no hay conector «{fuente.conector}»")
+    scrapy_base.correr(CONECTORES[fuente.conector], fuente.pausa_s, transporte, bucle, trabajo=trabajo,
+                       parte=parte, licencia_abierta=fuente.licencia_abierta, excluidos=excluidos or [])
     return parte
+
+
+def _entrega(api: ClienteApi, fuente: Fuente, conocidas: dict, antiguedad: float, numeros: dict,
+             embudo: dict):
+    """Lo que se hace con cada oferta leída: filtro (RF-14.12), lugar (RF-14.14) y `POST /ofertas`."""
+    def al_leer(o: normalizar.OfertaNormalizada | None) -> str | None:
+        numeros["recibidas"] += 1
+        if o is None:
+            numeros["repetidas"] += 1
+            embudo["sin_cambios"] += 1
+            return
+        motivo = filtro.motivo(o, datetime.now(UTC), antiguedad, extracto=fuente.extracto)
+        if motivo:
+            embudo["descartadas"][motivo] = embudo["descartadas"].get(motivo, 0) + 1
+            if motivo != "fuera_espana":
+                embudo["espana"] += filtro.de_espana(o)
+            return motivo
+        embudo["espana"] += 1
+        embudo["con_texto"] += bool(o.datos.get("descripcion")) and not fuente.extracto
+        sitio = lugar.reconocer(o.datos.get("ubicacion"), o.datos.get("pais"))
+        embudo["sin_lugar"] += not (sitio.municipio or sitio.provincia or sitio.comunidad)
+        if conocidas.get(o.id_externo) == normalizar.huella(o.texto):
+            numeros["repetidas"] += 1
+            embudo["sin_cambios"] += 1
+            return
+        try:
+            r = api.publicar(o, fuente.nombre, {
+                "municipio_ine": sitio.municipio, "provincia_ine": sitio.provincia,
+                "comunidad_ine": sitio.comunidad, "url_candidatura": o.datos.get("url_candidatura")})
+            if r.get("excluida"):
+                embudo["descartadas"]["excluida"] = embudo["descartadas"].get("excluida", 0) + 1
+                return
+            numeros["nuevas" if r["nueva"] else "repetidas"] += 1
+            embudo["nuevas"] += r["nueva"]
+            embudo["cambiadas"] += bool(r.get("cambiada"))
+        except ErrorApi as e:
+            numeros["errores"] += 1
+            log.warning("oferta %s no entregada: %s", o.id_externo, e)
+    return al_leer
+
+
+def _tablones(fuente: Fuente, parte: Parte) -> dict | None:
+    if not getattr(CONECTORES.get(fuente.conector), "por_tablones", False):
+        return None
+    return {"leidos": parte.leidos, "saltados": parte.saltados}
 
 
 def ejecutar(api: ClienteApi, encargo: dict, transporte: httpx.Client | None = None,
@@ -66,39 +123,41 @@ def ejecutar(api: ClienteApi, encargo: dict, transporte: httpx.Client | None = N
     """Lee la fuente del encargo, entrega por la API y cierra la ejecución."""
     ejecucion, fuente = encargo["ejecucion"], Fuente.model_validate(encargo["fuente"])
     numeros = {"recibidas": 0, "nuevas": 0, "repetidas": 0, "errores": 0}
+    embudo = {"descubiertas": 0, "espana": 0, "nuevas": 0, "cambiadas": 0, "sin_cambios": 0, "con_texto": 0,
+              "sin_lugar": 0, "descartadas": {}}
+    parte = Parte()
     try:
         if not fuente.activa:
             motivo = "La fuente no está activa."
         else:
             previo = api.conocidas(fuente.nombre)
-            conocidas = previo["ofertas"]
-
-            def al_leer(o: normalizar.OfertaNormalizada | None) -> None:
-                numeros["recibidas"] += 1
-                if o is None or conocidas.get(o.id_externo) == normalizar.huella(o.texto):
-                    numeros["repetidas"] += 1
-                    return
-                try:
-                    r = api.publicar(o, fuente.nombre)
-                    numeros["nuevas" if r["nueva"] else "repetidas"] += 1
-                except ErrorApi as e:
-                    numeros["errores"] += 1
-                    log.warning("oferta %s no entregada: %s", o.id_externo, e)
 
             def al_pagina(estado: dict) -> None:
                 if not numeros["errores"]:  # sin entregar todo, la próxima vez se relee desde aquí
                     api.guardar_estado(fuente.nombre, estado)
 
-            parte = leer(fuente, limite=ejecucion["limite"], al_leer=al_leer, al_pagina=al_pagina,
-                         transporte=transporte, entorno=entorno, estado=previo["estado_incremental"],
-                         conocidas=conocidas, bucle=bucle)
+            al_leer = _entrega(api, fuente, previo["ofertas"], encargo.get("antiguedad_dias", 60), numeros,
+                               embudo)
+            parte = leer(fuente, limite=ejecucion["limite"] or float("inf"), al_leer=al_leer,
+                         al_pagina=al_pagina, transporte=transporte, entorno=entorno,
+                         excluidos=encargo.get("excluidos"),
+                         estado=previo["estado_incremental"], conocidas=previo["ofertas"], bucle=bucle)
             motivo = parte.motivo
             if parte.no_apta:
                 api.parar(fuente.nombre, motivo[:500])
     except Exception as e:  # noqa: BLE001 - la ejecución queda en error
         motivo = f"{type(e).__name__}: {e}"
     motivo = motivo[:500] if motivo else None
-    api.cerrar(ejecucion["id"], **numeros, motivo=motivo)
+    embudo["descubiertas"] = parte.descubiertas if parte.descubiertas is not None else (
+        len(parte.vistos) + parte.fuera)
+    if parte.fuera:
+        embudo["descartadas"]["fuera_espana"] = embudo["descartadas"].get("fuera_espana", 0) + parte.fuera
+    if parte.cortada:
+        embudo["cortada"] = True
+    api.cerrar(ejecucion["id"], **numeros, motivo=motivo, completa=parte.completa and not motivo,
+               sin_cambios=parte.sin_cambios, embudo=embudo, peticiones=parte.peticiones,
+               vistos=list(parte.vistos), tablones=_tablones(fuente, parte),
+               retiradas=parte.retiradas)
     return {**ejecucion, **numeros, "estado": "error" if motivo else "hecha", "motivo_error": motivo}
 
 

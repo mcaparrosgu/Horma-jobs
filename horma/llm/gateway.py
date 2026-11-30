@@ -74,12 +74,13 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     senales = tuple(dict.fromkeys(
         [*vigilancia.senales_entrada(usuario), *vigilancia.senales_entrada(_cadenas(entrada.model_dump()))]))
     t_in = t_out = 0
+    gastado = 0.0  # tokens por precio, ya con el factor de cada respuesta
     t0 = time.monotonic()
 
     def cerrar(resultado: str) -> None:
         metricas.registrar(metricas.Llamada(
             agente=agente, modelo=nombre_modelo, tokens_entrada=t_in, tokens_salida=t_out,
-            coste=round((t_in * p_in + t_out * p_out) / 1_000_000, 6),
+            coste=round(gastado / 1_000_000, 6),
             latencia_ms=int((time.monotonic() - t0) * 1000), resultado=resultado,
             senales_entrada=senales))
 
@@ -100,6 +101,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
                 dormir(2 ** intento)
         t_in += r.tokens_entrada
         t_out += r.tokens_salida
+        gastado += (r.tokens_entrada * p_in + r.tokens_salida * p_out) * r.factor
         try:
             salida = esquema_salida.model_validate(json.loads(r.texto))
         except (ValidationError, json.JSONDecodeError) as e:

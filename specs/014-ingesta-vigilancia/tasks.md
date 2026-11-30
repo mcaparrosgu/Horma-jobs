@@ -61,54 +61,60 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   arreglos, en `test_s14_t11_arreglos.py`. Analizar las 38 ofertas nuevas costó 0,05 USD.)*
 
 ### B · Programador, embudo, vigencia, lotes y tanda 1 (rama `ingesta-b`; RF-14.8 a 14.22 y 14.35)
-- [ ] T12 — Migración del plan (el resto de columnas de `fuentes`, además de las de la 0034; `ejecuciones_ingesta` y `ofertas`; tablas
+- [x] T12 — Migración del plan (el resto de columnas de `fuentes`, además de las de la 0034; `ejecuciones_ingesta` y `ofertas`; tablas
   `exclusiones_ingesta`, `ajustes_sistema` e `informes_vigia`).
   - **Test:** la migración sube y baja; RLS de `ofertas` sin cambios para las usuarias.
-- [ ] T13 — Programador en el worker (RF-14.8): crea las ejecuciones vencidas, una sola al despertar, sin dos fuentes
+- [x] T13 — Programador en el worker (RF-14.8): crea las ejecuciones vencidas, una sola al despertar, sin dos fuentes
   con hosts compartidos a la vez. El ingestor pasa de una ejecución a la vez (rama A) a hasta 4. Las cargas largas
   retoman por cursor: dar a cada pasada un límite que llegue a lo nuevo.
   - **Test:** con reloj falso, tras 3 días dormido crea una sola ejecución por fuente; no crea otra si hay una pendiente.
-- [ ] T14 — Script de la tarea programada de Windows (`scripts/ingesta-diaria.ps1`): despierta el PC, levanta Docker,
+- [ ] T14 — (script y test hechos; falta registrarlo) Script de la tarea programada de Windows (`scripts/ingesta-diaria.ps1`): despierta el PC, levanta Docker,
   espera al fin de la pasada y lo deja dormir. 🛑 Mar lo registra en su PC (permisos de administradora).
-- [ ] T15 — Pasada completa y embudo (RF-14.9 a 14.11): `completa` con evidencia, embudo por fuente, aviso por cero o
+- [x] T15 — Pasada completa y embudo (RF-14.9 a 14.11): `completa` con evidencia, embudo por fuente, aviso por cero o
   caída de más del 50 %, pausa tras 3 fallos.
   - **Test:** un listado truncado no es completo; un cero completo es válido; una caída del 60 % avisa y no retira nada.
-- [ ] T16 — Filtro por código (RF-14.12): España, título y URL, texto, fecha de cierre y antigüedad de 60 días.
+- [x] T16 — Filtro por código (RF-14.12): España, título y URL, texto, fecha de cierre y antigüedad de 60 días.
   - **Test:** las 94 de McDonald's de 2025 o antes (fixture) quedan fuera; una con cierre futuro y publicada hace 90
     días entra; una sin texto solo entra si la fuente es de extracto.
-- [ ] T17 — Duplicados (RF-14.13): misma URL de candidatura o mismo id de ATS → «repetida», agrupada, sin borrar.
+- [x] T17 — Duplicados (RF-14.13): misma URL de candidatura o mismo id de ATS → «repetida», agrupada, sin borrar.
   - **Test:** dos «Dependiente/a — Madrid» con distinta URL siguen siendo dos; la misma oferta en la ETT y en Workday,
     con la misma URL de candidatura, queda agrupada.
-- [ ] T18 — Lugar (RF-14.14): `horma/assets/ine/` generado desde el fichero del INE y `horma/tools/lugar.py`.
+- [x] T18 — Lugar (RF-14.14): `horma/assets/ine/` generado desde el fichero del INE y `horma/tools/lugar.py`.
   - **Test:** «Alcobendas» da Madrid y Comunidad de Madrid; «Bizkaia» y «Vizcaya», lo mismo; un texto sin lugar deja
     los códigos vacíos y suma en el embudo.
-- [ ] T19 — Empleo público y extracto (RF-14.15 y 14.16): marcas `empleo_publico` y «sin texto completo», y la
+- [x] T19 — Empleo público y extracto (RF-14.15 y 14.16): marcas `empleo_publico` y «sin texto completo», y la
   pantalla de la oferta enseña el texto según la fuente.
   - **Test:** una oferta de extracto nunca guarda más del extracto; el filtro de empleo público la separa.
-- [ ] T20 — Vigencia (RF-14.19): vistas al cerrar una ejecución completa, cierre tras 2 ausencias, fecha de cierre, 410
+- [x] T20 — Vigencia (RF-14.19): vistas al cerrar una ejecución completa, cierre tras 2 ausencias, fecha de cierre, 410
   o dos 404; reapertura; borrado a los 30 días sin candidatura (sustituye al de `caduca_en`).
   - **Test:** una oferta ausente en una pasada incompleta no suma ausencia; con dos completas, se cierra; si vuelve,
     se reabre con su historia.
-- [ ] T21 — «¿Sigue abierta?» (RF-14.20 y 14.21): condición en `buscar_ofertas`; petición antes de redactar o enviar,
+- [x] T21 — «¿Sigue abierta?» (RF-14.20 y 14.21): condición en `buscar_ofertas`; petición antes de redactar o enviar,
   salvo LinkedIn, Indeed e InfoJobs. Corrige `descargar_http`: valida cada salto con `validar_url`.
   - **Test:** una oferta cerrada no se puntúa ni se redacta y no llama al modelo; una redirección a `127.0.0.1` se
     corta; una oferta de LinkedIn no hace ninguna petición propia.
-- [ ] T22 — Exclusiones (RF-14.22): la administradora excluye un dominio; no se pide más y sus ofertas se borran.
+- [x] T22 — Exclusiones (RF-14.22): la administradora excluye un dominio; no se pide más y sus ofertas se borran.
   - **Test:** tras excluir, la siguiente ejecución no hace ninguna petición a ese dominio.
-- [ ] T23 — Lotes (RF-14.17 y 14.18): `horma/llm/lotes.py`, tarea del worker, tope diario de `ajustes_sistema`.
+- [x] T23 — Lotes (RF-14.17 y 14.18): `horma/llm/lotes.py`, tarea del worker, tope diario de `ajustes_sistema`.
   - **Test:** con el proveedor simulado, solo se manda lo que cabe en el tope; lo demás espera al día siguiente; una
     salida inválida va por una llamada normal; un lote sin volver en 24 h devuelve sus ofertas a la cola.
-- [ ] T24 — Panel de ingesta (RF-14.35): estado, vía, embudo, última pasada completa, gasto del día y bloque «Ajustes»
+- [x] T24 — Panel de ingesta (RF-14.35): estado, vía, embudo, última pasada completa, gasto del día y bloque «Ajustes»
   con su valor de fábrica. Corrección: «Intervalo: sin límite» en las fuentes sin `cada_horas` (RF-14.35). Comprobado a 1280 y 390 px, en claro y en oscuro.
-- [ ] T25 — Línea base del catálogo al empezar (consulta de solo lectura), para medir el antes y el después.
+- [x] T25 — Línea base del catálogo al empezar (consulta de solo lectura), para medir el antes y el después.
+  - **Línea base (30-nov-2026, Horma local):** 217 ofertas de catálogo, 203 vigentes; 32 de España y 37 en remoto.
+    Por fuente: himalayas 80, arbeitnow 62, jobicy 40, sin fuente 35. Fuentes activas: 3.
 - [ ] T26 — Tanda 1, ATS: Teamtailor y Personio con todos sus tablones (sin el tope de 300 de la prueba), Workable por su
   fichero global y Greenhouse con su lista. Una tarea y un test por conector.
+  - **Hecho salvo Personio:** los cuatro conectores con sus tests; Teamtailor con 1.078 tablones. Personio solo con 16
+    (los de la prueba): no hay una lista completa con licencia clara. En ambos, un «no» salta solo ese tablón (D-175).
 - [ ] T27 — Tanda 1, datos abiertos: Feina Activa y Lanbide (con más texto: la ficha de detalle, si la fuente la da;
   D-103) y ECyL (D-104, limpiando contactos). 🛑 Si el permiso automático frena la lectura de ECyL, Mar lo autoriza; no
   se fuerza.
-- [ ] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
+  - **Hecho salvo el texto de Lanbide:** los tres conectores con sus tests. Lanbide entra con el texto cortado de su
+    feed; leer su ficha web queda por decidir.
+- [x] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
   Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
-- [ ] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
+- [x] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
   - **Test:** la oferta de Ananda guarda el extracto y el enlace, nunca el texto entero.
 - [ ] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido.
 - [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
@@ -168,3 +174,4 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 
 ### Cambios pequeños
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
+- [x] Una oferta que cambia con el mismo `id_externo` se actualiza; se reanaliza solo si cambia algo más que la fecha, la URL o el cierre (D-174; fallo de `ingesta-a`; `tests/test_s14_cambiadas.py`).

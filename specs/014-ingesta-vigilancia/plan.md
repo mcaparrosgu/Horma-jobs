@@ -76,10 +76,15 @@ La 0034 (rama `ingesta-a`, D-172) añade a `fuentes` `conector`, `via`, `pausa_s
 |---|---|
 | `fuentes` | `conector`, `via`, `hosts`, `pausa_s`, `licencia_abierta` (D-104), `extracto`, `empleo_publico`, `estado` (activa, pausada, no apta, aviso) y `motivo_estado`, `estado_incremental` (cursor, `ETag`, `Last-Modified`) |
 | `ejecuciones_ingesta` | `completa`, `embudo`, `peticiones`, `coste_usd`; `limite` pasa a opcional y solo frena bucles |
-| `ofertas` | `vista_primera`, `vista_ultima`, `ausencias`, `cerrada_en`, `motivo_cierre`, `repetida_de`, `url_candidatura`, `sin_texto_completo`, `empleo_publico`, `municipio_ine`, `provincia_ine`, `comunidad_ine`, `analisis` (pendiente, en lote, hecho) |
+| `ofertas` | `vista_primera`, `vista_ultima`, `ausencias`, `cerrada_en`, `motivo_cierre`, `repetida_de`, `url_candidatura`, `sin_texto_completo`, `empleo_publico`, `municipio_ine`, `provincia_ine`, `comunidad_ine`, `analisis` (pendiente, en lote, hecho), `vigente_hasta`, `lote_id`, `lote_enviado_en` |
+| `alertas` | `detalle` (la fuente) y los tipos `ingesta_caida` e `ingesta_pausa` |
 | `exclusiones_ingesta` (nueva) | Dominio, motivo y fecha (RF-14.22) |
 | `ajustes_sistema` (nueva) | Clave, valor y valor de fábrica: topes de ingesta (3 USD) y de vigía (0,30 USD), antigüedad (60 días) |
 | `informes_vigia` (nueva) | Fecha, contenido y coste |
+
+La lista de tablones de Teamtailor (1.078) sale del directorio abierto «ATS Career Page URLs» (CC BY 4.0) y de la
+prueba práctica; la de Personio (16), solo de la prueba, porque no hay una lista con licencia clara
+(`scripts/generar_tablones.py`).
 
 La tabla del INE va en `horma/assets/ine/` (CSV, generado una vez desde el fichero oficial con un script que se
 versiona). Las preferencias ganan `lugares` (texto, tipo y código), con origen «usuaria».

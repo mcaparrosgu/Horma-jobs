@@ -25,7 +25,8 @@ pytestmark = pytest.mark.bd
 
 
 def _lista(request):
-    return httpx.Response(200, json={"data": [{"slug": "a", "title": "Dev"}]}, headers={"ETag": '"v1"'})
+    return httpx.Response(200, json={"data": [{"slug": "a", "title": "Dev", "location": "Madrid", "url": "https://x.es/a",
+                                          "description": "Python"}]}, headers={"ETag": '"v1"'})
 
 
 def _web(robots=None):

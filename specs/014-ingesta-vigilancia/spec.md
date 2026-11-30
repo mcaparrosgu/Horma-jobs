@@ -43,7 +43,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después, la ejecución queda en `error`.
   CUANDO responda 403, o una página 200 sea un captcha, un inicio de sesión o un esquema irreconocible, DEBERÁ parar
   esa fuente y dejarla «no apta» con el motivo, pendiente de revisión. Nunca cambia de identidad, IP ni proxy para
-  seguir.
+  seguir. (D-175) En una fuente con muchos tablones (Teamtailor, Personio), el veto de RF-14.2, el 403, el captcha o
+  el inicio de sesión de un tablón DEBERÁN saltar solo ese tablón: no se vuelve a pedir, sus ofertas se retiran, los
+  demás siguen y el panel dice cuántos se han saltado.
 - **RF-14.5** (RT-18) El ingestor DEBERÁ respetar `cada_horas`, pedir el detalle solo de las ofertas nuevas o
   cambiadas (por `id_externo` y huella de contenido; `ETag` o `If-Modified-Since` donde el servidor los dé) y retomar
   una carga inicial cortada donde quedó.
@@ -85,7 +87,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### C · Analizador con tope (D-107, D-160)
 - **RF-14.17** Cada oferta nueva DEBERÁ pasar una sola vez por `analizador-oferta`. El gasto de la ingesta (analizador
   y Apify) DEBERÁ tener un tope diario de 3 USD (día natural de Madrid), ajustable (RF-14.35); al llegar al tope,
-  las ofertas pendientes esperan al día siguiente, sin perderse.
+  las ofertas pendientes esperan al día siguiente, sin perderse. (D-174) CUANDO una fuente vuelva a entregar una oferta con otro contenido, DEBERÁ actualizarla y analizarla otra vez solo si cambia algo más que la fecha de publicación, la URL o el cierre; mientras, sigue visible con el análisis anterior.
 - **RF-14.18** El analizador de la ingesta DEBERÁ usar la API de lotes de Anthropic a través de `horma.llm` (RT-02), con
   el registro de RT-06 por cada oferta. SI un lote no vuelve en 24 horas, ENTONCES sus ofertas DEBERÁN volver a la cola.
 
@@ -95,9 +97,11 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   pasada incompleta ni aviso de RF-14.11. Una oferta cerrada sale de la recomendación y se conserva su historia; si
   vuelve a aparecer, se reabre. A los 30 días de cerrada, si no tiene candidatura, se borra (sustituye al borrado
   inmediato por `caduca_en` de la spec 005).
-- **RF-14.20** CUANDO Horma vaya a puntuar una oferta, DEBERÁ comprobar por código, sin red, que se vio en una pasada
-  completa de su fuente dentro de dos intervalos `cada_horas` (48 horas en las diarias) y que no pasó su fecha de
+- **RF-14.20** CUANDO Horma vaya a puntuar una oferta, DEBERÁ comprobar por código, sin red, que se vio en una pasada de su
+  fuente (D-176) dentro de dos intervalos `cada_horas` (48 horas en las diarias) y que no pasó su fecha de
   cierre; si no, la deja fuera sin gastar. Las ofertas que añade la usuaria se comprueban solo al redactar (RF-14.21).
+  (D-176) Cualquier pasada, completa o no, que vuelva a enseñar una oferta DEBERÁ contarla como vista: hay fuentes
+  que nunca se leen enteras (Jobicy enseña las últimas 50). Las ausencias solo cuentan en pasadas completas.
 - **RF-14.21** CUANDO Horma vaya a redactar o enviar una candidatura, DEBERÁ además pedir la URL original con las
   reglas de RT-15 a RT-17 y la guardia de red (`validar_url` en cada salto de redirección); SI responde 404, 410 o la página dice que está cerrada,
   ENTONCES la retira sin gastar y lo dice. En LinkedIn, Indeed e InfoJobs NO DEBERÁ pedir su página (D-140): vale la

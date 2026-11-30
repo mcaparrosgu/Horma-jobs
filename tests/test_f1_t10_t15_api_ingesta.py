@@ -2,6 +2,7 @@
 consola `fuente calificar`."""
 import hashlib
 import json
+import time
 
 import httpx
 import pytest
@@ -241,8 +242,8 @@ def test_el_boton_deja_una_ejecucion_pendiente_y_no_ingesta(cliente, motor_app):
 # --- T13: ingestor sin BD ----------------------------------------------------------------------
 RESPUESTA = {"data": [
     {"slug": f"dev-{i}", "title": f"Backend Developer {i}", "company_name": "Acme",
-     "location": "Berlin", "remote": True, "url": f"https://x.test/dev-{i}",
-     "created_at": 1767225600, "description": "<p>Python</p>"} for i in range(3)]}
+     "location": "Madrid", "remote": True, "url": f"https://x.test/dev-{i}",
+     "created_at": int(time.time()), "description": "<p>Python</p>"} for i in range(3)]}
 
 
 def _fuentes_http(peticiones: list):

@@ -28,23 +28,35 @@ class Prohibida(Exception):
     """La página respondió 403: el portal no deja el acceso automático."""
 
 
-def descargar_http(url: str, timeout: float = 15.0) -> str:
-    with httpx.Client(follow_redirects=True, timeout=timeout,
-                      headers={"User-Agent": AGENTE_HTTP}) as c, c.stream("GET", url) as r:
-        if r.status_code in (404, 410):
-            raise NoEncontrada(url)
-        if r.status_code == 403:
-            raise Prohibida(url)
-        r.raise_for_status()
-        cuerpo = b""
-        for trozo in r.iter_bytes():
-            cuerpo += trozo
-            if len(cuerpo) > MAX_BYTES:
-                break
-        return cuerpo[:MAX_BYTES].decode(r.encoding or "utf-8", errors="replace")
+def descargar_http(url: str, timeout: float = 15.0, *, transporte: httpx.BaseTransport | None = None,
+                   resolver: Resolvedor | None = None) -> str:
+    """El cuerpo de la página. Cada salto de redirección se valida antes de pedirlo (spec 014, T21)."""
+    actual = url
+    with httpx.Client(follow_redirects=False, timeout=timeout, transport=transporte,
+                      headers={"User-Agent": AGENTE_HTTP}) as c:
+        for _ in range(_MAX_SALTOS):
+            if validar_url(actual, resolver) is not None:
+                raise Prohibida(actual)
+            with c.stream("GET", actual) as r:
+                if r.status_code in _REDIRECCIONES and (destino := r.headers.get("location")):
+                    actual = urljoin(actual, destino)
+                    continue
+                if r.status_code in (404, 410):
+                    raise NoEncontrada(url)
+                if r.status_code == 403:
+                    raise Prohibida(url)
+                r.raise_for_status()
+                cuerpo = b""
+                for trozo in r.iter_bytes():
+                    cuerpo += trozo
+                    if len(cuerpo) > MAX_BYTES:
+                        break
+                return cuerpo[:MAX_BYTES].decode(r.encoding or "utf-8", errors="replace")
+    raise Prohibida(url)
 
 
 _REDIRECCIONES = {301, 302, 303, 307, 308}
+_MAX_SALTOS = 5
 
 
 def seguir_redireccion(url: str, *, timeout: float = 8.0, max_saltos: int = 5,

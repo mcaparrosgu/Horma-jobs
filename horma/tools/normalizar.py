@@ -2,7 +2,7 @@
 import hashlib
 import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 
@@ -51,6 +51,14 @@ def huella(texto: str) -> str:
     """Igual para dos textos que solo difieren en mayúsculas o espacios."""
     normal = re.sub(r"\s+", " ", texto.casefold()).strip()
     return hashlib.sha256(normal.encode("utf-8")).hexdigest()
+
+
+def huella_analisis(texto: str) -> str:
+    """La huella sin la fecha de publicación ni la URL de la cabecera: si no cambia, no hace falta reanalizar
+    (D-174)."""
+    cabecera, separador, resto = texto.partition("\n\n")
+    fijas = [x for x in cabecera.split("\n") if not x.startswith(("Publicada: ", "URL: "))]
+    return huella("\n".join(fijas) + separador + resto)
 
 
 def obtener(datos, ruta: str | None):
@@ -111,6 +119,8 @@ class OfertaNormalizada:
     id_externo: str
     url: str | None
     caduca: datetime | None = None
+    # Lo que el filtro y el lugar miran sin releer el texto (RF-14.12, RF-14.14).
+    datos: dict = field(default_factory=dict, compare=False)
 
 
 def oferta_a_texto(item: dict, mapeo: dict[str, str]) -> OfertaNormalizada:
@@ -128,5 +138,10 @@ def oferta_a_texto(item: dict, mapeo: dict[str, str]) -> OfertaNormalizada:
     id_bruto = obtener(item, mapeo["id"]) if "id" in mapeo else None
     url = _como_texto("url", obtener(item, mapeo["url"])) if "url" in mapeo else None
     caduca = a_fecha_hora(obtener(item, mapeo["caduca"])) if "caduca" in mapeo else None
+    datos = {campo: _como_texto(campo, _valor(item, mapeo[campo]))
+             for campo in ("titulo", "ubicacion", "pais", "url_candidatura") if campo in mapeo}
+    datos["fecha"] = _valor(item, mapeo["fecha"]) if "fecha" in mapeo else None
+    datos["remoto"] = _valor(item, mapeo["remoto"]) if "remoto" in mapeo else None
+    datos["descripcion"] = isinstance(descripcion, str) and bool(html_a_texto(descripcion))
     return OfertaNormalizada(texto=texto, id_externo=str(id_bruto) if id_bruto else huella(texto),
-                             url=url, caduca=caduca)
+                             url=url, caduca=caduca, datos=datos)
