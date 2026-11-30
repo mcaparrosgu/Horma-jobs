@@ -20,13 +20,13 @@ composición, en `horma/flows/`).
 |---|---|
 | RF-7.1 modalidad | migración `0019_fase7_modalidad.py`; `schemas/oferta.py`; `agents/extractor_oferta/prompt.md`; `tools/origen_oferta.py`; `repositories/ofertas.py` y `matches.py`; `evals.py` y `evals/ofertas/casos/` |
 | RF-7.1c filtro | `tools/buscar_ofertas.py`; `tools/evaluar_condiciones.py`; `routers/recomendaciones.py` (rango de nota) |
-| RF-7.1d-e pantalla | `preferencias.html`, `recomendadas.js`, `comun.js` |
-| RF-7.2 propias | `queue/worker.py` (pasa `propia`); `flows/procesar_oferta.py` (`componer`); `recomendadas.js`, `anadir-oferta.js` |
+| RF-7.1d-e pantalla | `ofertas.html`, `ofertas.js`, `comun.js` |
+| RF-7.2 propias | `queue/worker.py` (pasa `propia`); `flows/procesar_oferta.py` (`componer`); `ofertas.js` |
 | RF-7.3 segunda persona | `agents/matcher/prompt.md`; comprobación en `evals.py` |
 | RF-7.4 nombres | `comun.js` (`nombrePais`, `nombreIdioma`); quien pinte países o idiomas |
 | RF-7.5 Perfil | `perfil.html`, `perfil.js` |
 | RF-7.6 Ingesta | `ingesta.html`, `ingesta.js` |
-| RF-7.7 Admin | `comun.js` (`PESTANAS`), `index.html`, `app.js`, `ingesta.html`, `costes.html` |
+| RF-7.7 Admin | `comun.js` (`arrancar`), `ingesta.html`, `costes.html` |
 
 ## Modalidad (RF-7.1)
 - **Base de datos:** columna `ofertas.modalidad text NULL CHECK (modalidad IN ('remoto','hibrido','presencial'))`.
@@ -49,8 +49,8 @@ composición, en `horma/flows/`).
 ## Ofertas propias (RF-7.2)
 - El worker añade `propia: True` al estado de `procesar_oferta` cuando la oferta tiene `usuaria_id`.
 - `componer` no añade `sin_fecha` si `e.get("propia")`.
-- Pantalla: si `propia` y no hay `fecha_publicacion`, Recomendadas y Añadir oferta dicen «No consta fecha
-  de publicación» (se deja de usar `creada_en` como «Publicado»).
+- Pantalla: si `propia` y no hay `fecha_publicacion`, Ofertas dice «No consta fecha de publicación» (se deja
+  de usar `creada_en` como «Publicado»).
 
 ## Segunda persona (RF-7.3)
 - El prompt del `matcher` añade una regla: explicación en segunda persona, sin el nombre de la usuaria.
@@ -58,16 +58,16 @@ composición, en `horma/flows/`).
   del caso. Entra en la nota con el mismo umbral.
 
 ## Pantallas
-- **Nombres (RF-7.4):** `nombrePais` pasa de `recomendadas.js` a `comun.js`, y se añade `nombreIdioma`
-  (`Intl.DisplayNames` con `type: "language"`). «REMOTO» → «Remoto (cualquier país)». Se usan en las casillas
-  de `grupoCasillas`, en Recomendadas, Candidaturas y Perfil.
+- **Nombres (RF-7.4):** `nombrePais` y `nombreIdioma` viven en `comun.js` (`Intl.DisplayNames` con
+  `type: "language"` para los idiomas). «REMOTO» → «Remoto (cualquier país)». Se usan en las casillas de
+  `grupoCasillas`, en Ofertas, Candidaturas y Perfil.
 - **Perfil (RF-7.5):** se reordenan las secciones de `perfil.html`. Pendientes y Estilo se pliegan con el
   componente plegable que ya existe en la guía (RF-6.4); si no encaja, se añade antes a la guía (RF-6.9).
   En `perfil.js`, `resumirEstilo(guia)` pinta la frase, los dos «máx. 5» y el detalle.
 - **Ingesta (RF-7.6):** buscador y `select` en una fila de rejilla (`--tap`); se filtra en el navegador
   sobre la lista ya cargada, normalizando con `NFD` para ignorar tildes.
-- **Admin (RF-7.7):** `arrancar()` añade la pestaña «Admin» → `/ingesta` si `yo.admin`. Ingesta y Costes
-  llevan una fila de subpestañas «Ingesta · Costes». En la portada, `ir-ingesta` pasa a «Admin».
+- **Admin (RF-7.7):** `arrancar()` añade la pestaña «Admin» → `/ingesta` si `yo.admin`. Las pantallas de
+  Admin llevan una fila de subpestañas (hoy, las de RF-8.2b).
 
 ## Correcciones de la prueba manual (RF-7.1d, RF-7.5c-f, RF-7.8)
 Sin rutas, tablas ni migraciones nuevas. El esquema `GuiaEstilo` no cambia (`max_length=200`), para que las
@@ -79,14 +79,11 @@ guías ya guardadas sigan validando al editarlas.
 | RF-7.5e rasgos cortos | `agents/analizador_estilo/prompt.md`; criterio de longitud en `evals.py`, set `estilo` |
 | RF-7.5c párrafo | `perfil.js`: `resumirEstilo()` en tres `<p>`; se borra `rasgos()` si nada más lo usa |
 | RF-7.5d desplegables | `perfil.js`: `seccion()` envuelve esas cuatro en `details.grupo` con `summary > .estado`; `cargarPerfil()` guarda y restaura las abiertas |
-| RF-7.1d Condiciones | `preferencias.html`: cada casilla y su ayuda en `.casilla-con-ayuda`; `estilo.css`: esa clase y `p.ayuda` |
+| RF-7.1d Condiciones | `ofertas.html`: cada casilla y su ayuda en `.casilla-con-ayuda`; `estilo.css`: esa clase y `p.ayuda` |
 | RF-7.8 totales | `costes.js`: `tabla()` añade `<tfoot>` «Total»; `estilo.css`: `tfoot` con tokens |
 
-- **Bug del botón (P9):** el botón solo se deshabilita con `analizando || !hay_documentos` (`perfil.js`), y en
-  la base no se daba ninguna de las dos. La guía constaba con `origen = modelo`, así que el `PUT` no guardó.
-  Causa (20-nov): no se reproduce con el servidor; el `PUT` y el botón van bien. Una edición hecha mientras el
-  worker analizaba la pisaba al terminar (guardaba con `origen = modelo`). Ahora el `PUT` da 409 mientras hay un
-  análisis sin terminar y la pantalla oculta «Editar guía» hasta que acaba.
+- **Botón y guardado (P9):** el `PUT` de la guía da 409 mientras hay un análisis sin terminar y la pantalla
+  oculta «Editar guía» hasta que acaba; así el worker no pisa una edición hecha durante el análisis.
 - **Totales:** errores = Σ(tasa × llamadas) / Σ llamadas; latencia = Σ(latencia × llamadas) / Σ llamadas.
 
 ## Tests

@@ -6,7 +6,7 @@ tags: [spec, simplificacion, ux, frontend, costes, arquitectura, agentes]
 status: active
 sources: [./clarifications.md, ../system.md, ../constitution.md, ../002-perfil-recomendacion/spec.md, ../003-candidatura/spec.md, ../005-correcciones-profesor/spec.md, ../006-rediseno-2c/spec.md, ../007-ajustes-pantalla/spec.md, ../008-portada-ofertas/spec.md, ../009-cv-maestro-entrevista/spec.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-23 }  # S7 firmada el 21-nov; S8 (RF-10.14 a 10.14r) y S9 (RF-10.15 a 10.15e) firmadas el 22-nov; RF-5.3i, 10.4e, 10.6i, 10.8c, 10.16 y 10.17 pedidos por Mar en la prueba del 22-nov; S10 (RF-10.18 a 10.18i) firmada el 23-nov
+verified: { by: human, at: 2026-11-23 }
 stale_after: null
 ---
 
@@ -18,7 +18,8 @@ Ninguna línea roja cambia. Las respuestas del Clarify están en [clarifications
 citan como P1…P12.
 
 Esta spec **sustituye** a los requisitos anteriores que se listan en «Requisitos que sustituye». Las specs
-002-009 no se reescriben: cada requisito sustituido lleva una línea que apunta aquí.
+002-009 no se reescriben: cada requisito sustituido lleva una línea que apunta aquí. Los bloques S1-S10 que citan
+los requisitos están en [tasks.md](./tasks.md).
 
 ## Recorrido (una página)
 
@@ -73,7 +74,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   | **Ofertas** | Las que encajan, con su compatibilidad (0-100) y su porqué. | Recomendadas, Añadir oferta, nota, puntuación |
   | **Candidatura** | Tu CV y tu carta para una oferta. Nada sale sin tu aprobación. | CV adaptado, carta, preparación |
   | **Cómo escribes** | Tu forma de redactar, que Horma imita. | Guía de estilo |
-  | **Tu entrevista** | Preguntas de recruiter para conocerte mejor (fase 9b). | — |
+  | **Tu entrevista** | Sin construir: la define la spec 016 (RF-10.12). | — |
 
 - **RF-10.2b** «Compatibilidad» DEBERÁ ser la única palabra para el número 0-100; ningún texto de la usuaria
   DEBERÁ decir «nota», «puntuación» ni «match».
@@ -187,8 +188,8 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 
 ### Avance donde ocurre la acción (RF-10.8, reescrito en S7)
 - **RF-10.8** Mientras Horma trabaje en una tarea de la usuaria, la pantalla donde ocurre DEBERÁ mostrar una
-  sola barra con la frase y el porcentaje (RF-8.7): «Estamos leyendo tu CV… 40 %» en Perfil, «Preparando tu
-  candidatura… 40 %» en la candidatura, «Calculando la compatibilidad… 40 %» en Ofertas. La cabecera NO DEBERÁ
+  sola barra con la frase y el porcentaje (RF-8.7): «Estamos leyendo tu CV… 40 %» en Perfil, «Preparando tu CV
+  y tu carta… 40 %» en la candidatura, «Calculando la compatibilidad de las ofertas… 40 %» en Ofertas. La cabecera NO DEBERÁ
   mostrar ningún indicador: nunca se ven dos barras a la vez. Vuelve P8 de la 008 («sin aviso en la cabecera»).
 - **RF-10.8b** La barra DEBERÁ tener `role="status"` y no depender solo del color (RF-6.7e).
 - **RF-10.8c** *(prueba del 22-nov; revisado el 25-nov en la spec 011, T08g y T08s, D-035)* La barra DEBERÁ verse
@@ -241,12 +242,13 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   alertas.
 
 ### Fase 9b (RF-10.12)
-*Sin construir: la entrevista pasa a la spec 016 (paso 6 del [PRD](../prd.md)), que parte de estos dos requisitos.*
-- **RF-10.12** La 9b DEBERÁ hacerse solo con texto (P9): sin audio (RF-9.8 en lo del audio, RF-9.8b) ni
-  `valorador_entrevista` (RF-9.9 a RF-9.9d), que quedan aplazados hasta medir el uso.
-- **RF-10.12b** La entrevista sigue siendo la sesión de 20-30 minutos de RF-9.7i (P8), en su propio bloque
-  «Tu entrevista» de Perfil, debajo de «Por resolver». «Por resolver» sigue reuniendo preguntas, huecos y
-  avisos. Sustituye a RF-9.11 en dónde vive la entrevista. El plan de la 9b se escribe después de S6.
+- **RF-10.12** *(Pasa a la spec 016, paso 6 del [PRD](../prd.md).)* La 9b, solo con texto (P9): sin audio
+  (RF-9.8, RF-9.8b) ni `valorador_entrevista` (RF-9.9 a RF-9.9d).
+- **RF-10.12b** *(Pasa a la spec 016.)* La entrevista de 20-30 minutos (RF-9.7i, P8), en su bloque «Tu entrevista»
+  de Perfil; sustituye a RF-9.11.
+
+Los RF de la 9b que cita este bloque (RF-9.7i a RF-9.11) salieron de la 009 el 25-nov, al pasar la entrevista a la
+spec 016; su texto está en el historial de git (commit 85b95a5).
 
 ### Avisos agrupados (RF-10.13, S7)
 - **RF-10.13** Los avisos de una candidatura («Revisa esto») y los de Perfil («Avisos») NO DEBERÁN repetir el
@@ -262,9 +264,6 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   candidaturas antiguas, sin grupo guardado, DEBERÁN verse con sus avisos en «Revisa».
 
 ### Correcciones de la pasada del 22-nov (RF-10.14, S8)
-Salen de la prueba completa de Mar con la usuaria inventada Irene (C1-G1). Decisiones de Mar del 22-nov: C1, F1
-y E6.
-
 **Documentos y perfil**
 - **RF-10.14** CUANDO la usuaria elimine un CV, Horma DEBERÁ rehacer el perfil con los CV que queden,
   conservando lo que ella escribió o corrigió (origen «usuaria»), y quitar de «Por resolver» y de «Tu CV
@@ -325,8 +324,8 @@ y E6.
 - **RF-10.14r** Una ejecución de ingesta que lleve más de 30 minutos «en curso» DEBERÁ cerrarse sola como error,
   con el motivo «Se cortó sin terminar».
 
-### «Corregir explicación» que amplía la información (RF-10.15, S9 — firmada por Mar el 22-nov)
-Decisiones de Mar del 22-nov: revisar antes de que entre en el perfil; solo para candidaturas nuevas.
+### «Corregir explicación» que amplía la información (RF-10.15, S9)
+Decisiones de Mar: revisar antes de que entre en el perfil; solo para candidaturas nuevas.
 
 - **RF-10.15** El formulario de «Corregir explicación» DEBERÁ tener, además de la nota y el motivo, un campo
   opcional «Información nueva sobre ti» («Algo que no consta en tu CV y que Horma puede usar en esta oferta»).
@@ -341,8 +340,22 @@ Decisiones de Mar del 22-nov: revisar antes de que entre en el perfil; solo para
   entrar en el perfil hasta que ella la confirme. Al confirmar se aplica RF-10.14m (compatibilidades y
   candidaturas anteriores quedan «desfasadas»). CON «No», solo se usa en esa oferta.
 - **RF-10.15e** *(cambiado por la spec 012, RF-12.26: la nota corregida manda en su lista)* El texto de ayuda de «Corregir explicación» DEBERÁ decir qué toca cada cosa: la nota y el motivo
-  los revisa Mar; la nota cambia solo su lista (ordena, filtra y da el veredicto), no la que calcula Horma; la información nueva solo se usa en las candidaturas nuevas de
+  los revisa el equipo de Horma (RF-10.2d); la nota cambia solo su lista (ordena, filtra y da el veredicto), no la que calcula Horma; la información nueva solo se usa en las candidaturas nuevas de
   esa oferta; el perfil no cambia sin que ella lo confirme.
+
+#### Decisiones de diseño
+- La información viaja con la candidatura: migración `0029` (`candidaturas.informacion`), que se rellena al crearla.
+  Así una ya preparada no cambia, «Volver a preparar» usa la misma y, al editarla, los avisos se recalculan con las
+  mismas fuentes. Se toma de la última corrección de esa oferta, aunque la compatibilidad se haya recalculado después.
+- La sección («Información que añadiste para esta oferta», origen «usuaria») se añade a las fuentes con
+  `maestro_con_informacion()` (`flows/candidatura.py`), no al CV maestro guardado. La reciben `redactor_cv`,
+  `redactor_carta`, el juez y la trazabilidad; los prompts no cambian.
+- La propuesta es un pendiente más de `perfiles.preguntas_pendientes` (`campo` = `propuesta`, texto en `opciones`),
+  sin cambiar el esquema que ve el modelo. Endpoint: `POST /api/matches/{oferta_id}/informacion/perfil`. Se confirma
+  con `POST /api/perfil/respuestas` más `campo` (experiencias, habilidades, formacion u otros); descartarla la quita
+  sin crear versión. Al rehacer el perfil (subir o borrar un CV) las propuestas se conservan.
+- El motivo de la corrección es opcional («¿En qué nos hemos equivocado? Corrígenos (opcional)»): basta con rellenar
+  uno de motivo, compatibilidad o información nueva. La ayuda dice «el equipo de Horma», no «Mar» (RF-10.2d).
 
 ### Correcciones de la prueba manual del 22-nov (RF-10.16, RF-10.17, RF-5.3i)
 - **RF-5.3i** *(H5)* Además de RF-5.3g, un texto pegado o leído por una usuaria sin ninguna palabra propia de
@@ -360,8 +373,8 @@ Decisiones de Mar del 22-nov: revisar antes de que entre en el perfil; solo para
 - **RF-10.6i** *(H8)* `/ofertas#anadir` DEBERÁ abrir la ventana «Añadir oferta» también si ya se estaba en
   Ofertas; al cerrarla se quita el `#anadir`.
 
-### Subir varios documentos a la vez (RF-10.18, S10 — firmada el 23-nov)
-Decisiones de Mar del 23-nov: máximo 5; se suben los válidos; una sola pregunta al final para los dudosos; un solo
+### Subir varios documentos a la vez (RF-10.18, S10)
+Decisiones de Mar: máximo 5; se suben los válidos; una sola pregunta al final para los dudosos; un solo
 perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos se ignoran; vale en las dos pantallas.
 
 - **RF-10.18** «Sube tu CV» (sin perfil, RF-10.5) y «Subir archivo» (con perfil, RF-10.5b) DEBERÁN dejar elegir
@@ -393,21 +406,11 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - **RF-10.18i** Al terminar, Horma DEBERÁ decir el resultado en un solo mensaje (RF-10.14n): cuántos se han
   subido y, debajo, los ignorados y los fallidos, cada uno con su nombre y su motivo.
 
-## Bloques de construcción
-Cada bloque es una rama y un PR contra `main`; Mar prueba y firma cada uno. Cada bloque deja Horma funcionando.
-
-| Bloque | Requisitos | Coste de modelo |
-|---|---|---|
-| S1 · Palabras y menú | RF-10.1, RF-10.2, RF-10.6, RF-10.7 | 0 |
-| S2 · Candidatura sin CV base | RF-10.3 | ~0,5-1 USD (eval `cv`) |
-| S3 · Avance y subida | RF-10.5 (subida), RF-10.8 | 0 |
-| S4 · Perfil en una pantalla | RF-10.4, RF-10.5 | 0 |
-| S5 · Ahorro | RF-10.9, RF-10.10, RF-10.11c | ~1-2 USD (evals `ofertas` y `red-teaming`) |
-| S6 · Orden interno | RF-10.11 (salvo c) | 0 |
-| S7 · Correcciones tras la prueba | RF-10.3g, RF-10.4d-e, RF-10.5c, RF-10.5f, RF-10.6e-f, RF-10.8, RF-10.13, RF-6.4b | ~0,7-1,2 USD (eval `cv` y una candidatura) |
-| S8 · Correcciones de la pasada del 22-nov | RF-10.14 a RF-10.14r, RF-10.16, RF-10.17 | ~2,2-3,3 USD (eval `cv` y subir y borrar CV en la prueba) |
-| S9 · «Corregir explicación» amplía la información | RF-10.15 a RF-10.15e | ~0,2 USD (una candidatura de prueba); sin eval: los prompts no cambian |
-| S10 · Subir varios documentos a la vez | RF-10.18 a RF-10.18i | 0 al construir; ~0,1-0,3 USD la prueba (un lote = un perfil rehecho); sin eval: los prompts no cambian |
+#### Decisiones de diseño
+- `POST /api/cv` se mantiene (lo usan los tests) junto a `POST /api/cv/lote`; el límite de tamaño de la petición
+  admite 5 archivos en `/api/cv/lote`.
+- El `perfilar` de un lote con dudosos reserva su versión con la marca `esperando_respuesta`, y `rehacer_aplazados`
+  espera 15 minutos antes de rehacerla. Sin migración.
 
 ## Criterios de aceptación
 - Una usuaria nueva entra con Google, sube su CV y, sin pasar por ninguna otra pantalla, ve sus ofertas con
@@ -425,7 +428,8 @@ Cada bloque es una rama y un PR contra `main`; Mar prueba y firma cada uno. Cada
 - El PDF del CV tiene el diseño de RF-10.4d y su texto extraído sale en orden; la carta se ve como carta.
 - La carta de una candidatura real sigue la estructura de RF-10.3g y pasa el eval `cv`.
 - En «Qué buscas» no hay «Área» y los términos excluidos son lo último.
-- Los PDF de una candidatura aprobada se llaman `cv-puesto-empresa.pdf` y `carta-puesto-empresa.pdf`.
+- Los PDF de una candidatura aprobada se llaman `cv_nombre-apellidos_puesto_empresa.pdf` y
+  `carta_nombre-apellidos_puesto_empresa.pdf`; lo que no conste no sale (RF-10.4e).
 - Con 1 USD gastado hoy, no se encola ninguna tarea y se ve el aviso de RF-10.9c.
 - Una oferta nueva hace 1 llamada al modelo (Admin › Costes). Corregir una errata en el resumen del perfil no
   vuelve a puntuar.
@@ -447,22 +451,20 @@ Cada bloque es una rama y un PR contra `main`; Mar prueba y firma cada uno. Cada
 ## Requisitos que sustituye
 | Spec | Requisitos | Por |
 |---|---|---|
+| 001 | RF-1.4, RF-1.5 y RF-1.6 | RF-10.10 |
 | 002 | RF-2.1b (nombres de CV base y estético), RF-2.4 (CV base desfasados), RF-2.9 a RF-2.9e, RF-2.10 | RF-10.3, RF-10.5e |
-| 003 | RF-3.1b, RF-3.2 y RF-3.3 (CV base como fuente), RF-3.7b (pedir CV base), RF-3.8 («Detalles» del CV base), RF-3.8d | RF-10.3 |
-| 005 | RF-5.1e, RF-5.1g, RF-5.3b (pestaña «Añadir oferta»), RF-5.4 y RF-5.4d-e (en lo del CV base) | RF-10.3, RF-10.6b |
-| 008 | RF-8.1, RF-8.1b-e, RF-8.5b, RF-8.5c, RF-8.5e-g (P8 vuelve a valer desde S7) | RF-10.1, RF-10.9 |
-| 009 | RF-9.4 (nombre), RF-9.5, RF-9.8 y RF-9.8b (audio), RF-9.9-RF-9.9d, RF-9.11 | RF-10.4, RF-10.5b, RF-10.12 |
+| 003 | RF-3.1b, RF-3.2 y RF-3.3 (CV base como fuente), RF-3.7b (pedir CV base), RF-3.8 («Detalles» del CV base), RF-3.8d; RF-3.9b | RF-10.3; RF-10.11d |
+| 005 | RF-5.1e, RF-5.1g, RF-5.3b (pestaña «Añadir oferta»), RF-5.4 y RF-5.4d-e (en lo del CV base); RF-5.3e; el texto de RF-5.1d | RF-10.3, RF-10.6b; RF-10.6g; RF-10.14m |
+| 006 | RF-6.3b (pestañas), RF-6.3e | RF-10.1c, RF-10.1 |
+| 007 | RF-7.1f, RF-7.5, RF-7.5b (texto de P4); en parte, RF-7.5c | RF-10.6g, RF-10.5b, RF-10.14m, RF-10.14l |
+| 008 | RF-8.1, RF-8.1c-e, RF-8.5b, RF-8.5c, RF-8.5f, RF-8.5g (P8 vuelve a valer desde S7); en parte, RF-8.1b, RF-8.5e, RF-8.6 (estados) y RF-8.7 (frases) | RF-10.1 a RF-10.1e, RF-10.9, RF-10.9d-e, RF-10.6d, RF-10.7, RF-10.8 |
+| 009 | RF-9.4 (nombre), RF-9.5, RF-9.8 y RF-9.8b (audio), RF-9.9-RF-9.9d, RF-9.11; en parte, RF-9.2d y RF-9.3f | RF-10.4, RF-10.5b, RF-10.12, RF-10.3b, RF-10.9 |
 
 ## Fuera de alcance
-- **Mejoras próximas, prioridad alta, justo después de la simplificación:** el aplicador autónomo de ofertas y
-  leer el correo con `clasificador-respuesta` desaparcado. El aplicador toca una línea roja («Toda candidatura
-  necesita la aprobación de la usuaria antes de cualquier envío»): antes hay que cambiar la constitución y
-  volver a firmar las líneas rojas.
 - Puntuar al acabar de leer el CV (P5).
 - Entrevista por tandas (P8); audio y valoración en la 9b (P9).
 - Plantillas de CV para elegir y el CV estético (spec 013). El diseño sobrio único de RF-10.4d sí entra (S7).
 - Perfeccionar el `matcher` (spec 012, paso 2 del PRD): sigue siendo obligatorio antes de usuarias reales.
-- Prueba con cinco personas: las cinco las hace Mar (21-nov), con perfiles y casos distintos; no hay usuarias externas en esa prueba. Coincide con RF-4.8 y P8 de la spec 004.
 - Otras formas de entrar además de Google (tocan la constitución).
 
 ## Supuestos

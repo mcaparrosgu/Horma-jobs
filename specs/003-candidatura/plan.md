@@ -1,7 +1,7 @@
 ---
 type: plan
 title: candidatura — Plan técnico
-description: Arquitectura, contratos y modelo de datos que cubren cada requisito de la fase 3. Regenerado el 16-nov-2026 con el cambio «simplificar la candidatura» (bloque H).
+description: Arquitectura, contratos y modelo de datos que cubren cada requisito de la fase 3. Incluye el cambio «simplificar la candidatura» (bloque H).
 tags: [plan, candidatura, seguimiento]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../002-perfil-recomendacion/plan.md]
@@ -13,7 +13,7 @@ stale_after: null
 # candidatura — Plan
 
 ## Arquitectura
-Estado tras el bloque H (lo que se quita está en «Qué cambia respecto a la versión construida»):
+Tras el bloque H:
 
 ```
 horma/
@@ -43,23 +43,8 @@ evals/cv/ (14 casos, adaptados al juez único) · evals/respuestas/ (15 correos,
 - **`Flow` y `PlainFlow` no cambian** (`flows/base.py`, `plain.py`): el estado sigue siendo un `dict`
   validado en cada paso con `EstadoCandidatura`, el mismo modelo que usará `LangGraphFlow`.
 
-## Qué cambia respecto a la versión construida
-| Se quita | Motivo |
-|---|---|
-| Agentes `selector_cv_base/`, `juez_cv/`, `juez_carta/` | P14 (elección por código) y P12 (juez único) |
-| Ruta `POST /api/candidaturas/{id}/guardar-cv-base` y el origen «candidatura» del historial | P9b sustituida |
-| `documento`, `cv_estetico_id` y `avisos_revisados` al aprobar; redirección al CV estético | CV estético y casilla quitados (P10) |
-| Rutas `/respuesta`, `/respuesta/confirmar`, `/respuesta/descartar`; manejador `clasificar_respuesta` del worker; `tope_coste_respuesta` | P15, P17 (el agente y su flujo se quedan para la consola) |
-| `PREFIJO_DESFASADO` y prefijos «CV:», «Carta:» en los avisos | Avisos estructurados (RF-3.6c) |
-
-| Se añade | Requisito |
-|---|---|
-| `tools/elegir_cv_base.py` | RF-3.1b |
-| `agents/juez_candidatura/` | RF-3.4 |
-| Esquema `Aviso` | RF-3.6c, RF-3.8 |
-| Ruta `POST /api/candidaturas/{id}/reintentar` | RF-3.8e |
-| `metricas.capturar(tope=…)` + `TopeSuperado` en la puerta única | RF-3.11 |
-| Migración 0007 | P16 |
+## Qué cambió el bloque H
+Quitó `selector-cv-base`, `juez-cv` y `juez-carta` (P12, P14), «guardar encima del CV base» (P9b), el CV estético y la casilla al aprobar (P10) y las rutas `/respuesta*` (P15, P17); añadió `elegir_cv_base` (RF-3.1b), `juez-candidatura` (RF-3.4), el esquema `Aviso` (RF-3.6c, RF-3.8), `/reintentar` (RF-3.8e), el tope antes de cada llamada (RF-3.11) y la migración 0007 (P16).
 
 ## Flujos
 | Flujo | Pasos |
@@ -118,9 +103,9 @@ coste superado». Vale para todas las tareas, no solo la candidatura.
 | `POST /api/candidaturas/{id}/enviada` | `{canal?, canal_otro?}`; la fecha la pone el servidor (hoy) |
 | `POST /api/candidaturas/{id}/entrevista` · `/cerrar` | Sin cambios; «Me han llamado» usa `/entrevista` y «Me han rechazado», `/cerrar` con `motivo = rechazo` |
 | `GET /api/candidaturas/{id}/cv.pdf` · `/carta.pdf` | Solo desde `aprobada`; siempre el CV adaptado |
-| `GET /api/cv-base/{id}/versiones` · `POST …/restaurar` | Sin cambios |
+| Historial de versiones del CV base | Ya no existe: el CV base lo quitó RF-10.3 (spec 010) |
 
-**Pantallas** (marco Passe-Partout, `nodo()` y `textContent`)
+**Pantallas** (`nodo()` y `textContent`; aspecto de la spec 006)
 - **Candidatura** (`static/candidatura.js`): CV y carta como documento legible con «Editar»; lista
   «Revisa esto» (huecos con su propuesta y avisos junto a su frase, en llano); «Detalles» plegado
   (CV base, motivo, % ATS); «Aprobar y descargar» (aprueba y descarga los dos PDF); «Marcar como
@@ -140,7 +125,7 @@ coste superado». Vale para todas las tareas, no solo la candidatura.
 | Requisito | Componente | Notas |
 |---|---|---|
 | RF-3.1 | `flows/candidatura.py`, `schemas/candidatura.py` | 3-5 llamadas; vuelta única |
-| RF-3.1b | `tools/elegir_cv_base.py`, paso `elegir_cv_base` | Sin modelo (P14) |
+| RF-3.1b | `tools/elegir_cv_base.py`, paso `elegir_cv_base` | Sin modelo (P14). Sin CV base, el paso no elige nada (RF-10.3) |
 | RF-3.2 | `agents/redactor_cv/` | Sin cambios |
 | RF-3.3 | paso `comprobar` | Reúne verificar, rasgos y ATS |
 | RF-3.4 | `agents/juez_candidatura/` | Nunca reescribe |
@@ -151,10 +136,10 @@ coste superado». Vale para todas las tareas, no solo la candidatura.
 | RF-3.8 | `PATCH`, `static/candidatura.*` | Avisos del juez conservados |
 | RF-3.8a | `/aprobar` | Sin casilla (P10) |
 | RF-3.8b, RF-3.8c | `/enviada`, rutas `.pdf` | Fecha de hoy, canal opcional |
-| RF-3.8d | `cv_base_versiones`, repositorio de `cv_base`, `static/cv-base.js` | Orígenes `edicion`·`restauracion` |
+| RF-3.8d | Sustituido por RF-10.3 (spec 010): ya no hay pantalla de CV base | — |
 | RF-3.8e | `/reintentar` | Mismo tope |
 | RF-3.9 | `/entrevista`, `/cerrar`, `static/candidatura.js` | Dos botones (P15) |
-| RF-3.9b | `agents/clasificador_respuesta/`, `flows/clasificar_respuesta.py`, `evals/respuestas/` | Solo consola y CI (P17) |
+| RF-3.9b | `agents/clasificador_respuesta/`, `flows/clasificar_respuesta.py`, `evals/respuestas/` | Solo consola (P17); fuera de la CI (RF-10.11d) |
 | RF-3.10 | `static/candidaturas.*` | Sin cambios |
 | RF-3.11 | worker, `llm/metricas.py`, `llm/gateway.py`, `cli.py` | Corte antes de cada llamada |
 | RF-3.12 | `horma/evals.py` | Sin cambios |
@@ -180,7 +165,7 @@ Las tablas siguen en el `TRUNCATE` de `tests/conftest.py`.
 | Set | Casos | Cambio |
 |---|---|---|
 | `cv` | 14: 9 sembrados, 3 de flujo completo (uno adversario), 2 de selección | Los sembrados pasan por `comprobar` + `juez-candidatura`; los de selección comprueban `elegir_cv_base` (código, coste 0); el harness cuenta las llamadas de los casos de flujo (≤ 5). Umbrales sin cambios: 100 % |
-| `respuestas` | 15 correos (3 adversarios) | Sin cambios; sigue en CI |
+| `respuestas` | 15 correos (3 adversarios) | Sin cambios; fuera de la CI desde RF-10.11d |
 
 ## Decisiones del plan (revisables)
 - «Más reciente» = `creado_en` más nuevo (a igualdad, `id` mayor). Editar un CV base no lo hace más

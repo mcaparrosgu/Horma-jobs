@@ -25,8 +25,7 @@ Los requisitos transversales (RT-xx) están en [system.md](../system.md) y las r
 en [clarifications.md](./clarifications.md) (se citan como P1…P9).
 
 **Cambios sobre el PDF:** RF-4.8 lo hace Mar con 5 casos en lugar de con cinco personas (P8). El
-destino del despliegue de RF-4.6 lo fijó el profesor el 17-nov-2026: de momento local con Docker Compose y
-PostgreSQL, y más adelante Vercel (P6).
+destino del despliegue, en RF-4.6e.
 
 ## Requisitos (EARS)
 
@@ -69,13 +68,11 @@ PostgreSQL, y más adelante Vercel (P6).
   poder rebajarse en CI.
 - **RF-4.4b** El set `cv` DEBERÁ exigir una cobertura ATS media ≥ 0,75 en sus casos de flujo completo
   (P4); hasta ahora solo se medía.
-- **RF-4.4c** En cada push, CI DEBERÁ correr tests, estilo, arquitectura y todos los evals en simulado.
+- **RF-4.4c** *(el modelo real en cada PR, aparcado por la spec 005, RF-5.8: `evals-reales` solo corre a mano)* En cada push, CI DEBERÁ correr tests, estilo, arquitectura y todos los evals en simulado.
   CUANDO se abra o actualice un PR a `main`, CI DEBERÁ correr además todos los evals con el modelo real
   y la implementación activa, con el tope de 1 USD por set; SI falta la clave, ENTONCES el job DEBERÁ
   fallar, no pasar a simulado (P3). Excepción: `recomendacion` no corre con el modelo real en CI
   hasta el plan del `matcher` (su `nota` no alcanza el umbral con el modelo real); sigue en simulado.
-  *Nota (17-nov-2026): la parte del modelo real en cada PR queda aparcada por RF-5.8 de la fase 5;
-  `evals-reales` solo corre a mano hasta el lanzamiento.*
 - **RF-4.4d** `main` DEBERÁ estar protegida para que un PR no se pueda fusionar si un job de CI falla.
 
 ### Guardarraíles y red teaming (RF-4.5)
@@ -112,8 +109,8 @@ PostgreSQL, y más adelante Vercel (P6).
   de CV y la creación y reintento de candidaturas, por usuaria o por IP, y responder 429 al pasarse.
   Los límites de tamaño actuales (64 KB por petición y `MAX_CV_BYTES`) se mantienen.
 - **RF-4.6e** De momento, el despliegue DEBERÁ ser local con Docker Compose y PostgreSQL, con el perfil de
-  producción probado con HTTPS (P6, respuesta del profesor del 17-nov-2026). El despliegue en Vercel queda
-  para más adelante y exigirá revisar arquitectura y constitución.
+  producción probado con HTTPS (P6). El despliegue en Vercel queda para más adelante y exigirá revisar
+  arquitectura y constitución: Vercel no ejecuta contenedores, ni un Postgres propio, ni el worker.
 
 ### Observabilidad (RF-4.7)
 - **RF-4.7** Una pantalla `/costes`, solo para admins (`HORMA_ADMINS`), DEBERÁ mostrar a partir de
@@ -145,7 +142,7 @@ PostgreSQL, y más adelante Vercel (P6).
       candidatura sigue aprobada y las descargas funcionan (test).
 - [x] Un PR con un umbral en rojo no se puede fusionar (se comprueba una vez a propósito); el umbral ATS
       0,75 está en el archivo de umbrales.
-- [ ] `horma eval correr red-teaming`: 100 % sin efecto, en simulado y con el modelo real. *(en simulado, sí; con el modelo real aprobó el 16-nov y en el PR #7, pero falla a ratos desde el 17-nov: PR #8, aparcado)*
+- [ ] `horma eval correr red-teaming`: 100 % sin efecto, en simulado y con el modelo real. *(En simulado, sí; con el modelo real falla a ratos. Sigue en el paso 9 del PRD.)*
 - [x] Lighthouse marca la web como instalable; sin red se ve «Sin conexión».
 - [x] El perfil de producción arranca en local con HTTPS, sin puertos de API ni de base de datos
       publicados, y la API se niega a arrancar con secretos de desarrollo (test).
@@ -154,16 +151,16 @@ PostgreSQL, y más adelante Vercel (P6).
       envía su correo (test con SMTP simulado).
 - [x] Ningún motivo de error ni registro contiene texto de la usuaria (test).
 - [x] Prueba final de Mar con los 5 casos hecha y anotada; revisión de líneas rojas firmada.
-- [x] Despliegue: el profesor respondió el 17-nov-2026 (P6): de momento local con Compose y PostgreSQL;
-      Vercel, más adelante. Mar dio por cerrada la fase con el despliegue local el 19-nov (T19).
+- [x] Despliegue local con Compose y PostgreSQL (RF-4.6e).
 
 ## Riesgos
-- **Gasto:** cada PR con el modelo real cuesta unos pocos USD (tope de 1 USD por set, 8 sets).
+- **Gasto:** cada pasada con el modelo real cuesta unos pocos USD (tope de 1 USD por set); por eso, desde
+  RF-5.8, solo se lanza a mano.
 - **Forma de trabajar:** con la protección de rama ya no se puede hacer push directo a `main`; todo va
   por PR.
 - **Datos en el checkpoint:** guarda CV y carta mientras dura la pausa; por eso se borra al entregar o
   cerrar (RF-4.3e).
-- **Despliegue real:** coste mensual y Horma expuesta a internet; de momento solo local (P6); Vercel, más adelante.
+- **Despliegue real:** coste mensual y Horma expuesta a internet (RF-4.6e).
 - **Falsos positivos de la capa de entrada:** marca pero no bloquea, así que un falso positivo solo
   produce un aviso de más.
 

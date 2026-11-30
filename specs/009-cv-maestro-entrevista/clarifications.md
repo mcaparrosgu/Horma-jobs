@@ -87,7 +87,6 @@ Comprobado en el código (21-nov):
   - **Llamada de voz en vivo:** no; costaría varios euros por sesión frente a céntimos. Queda como idea futura.
 
 ## Fuera de alcance (decidido en el Clarify)
-- Accesibilidad específica para personas sordas o ciegas en la entrevista (P4).
-- Entrevista en otros idiomas oficiales de España (P4).
-- Simulacro de entrevista para una oferta concreta (P16).
-- Entrevista por llamada de voz en vivo (P18): idea futura, por coste.
+- La entrevista es la spec 016. El Clarify dejó fuera de ella: accesibilidad específica para personas sordas o
+  ciegas y otros idiomas oficiales de España (P4), un simulacro para una oferta concreta (P16) y la llamada de voz
+  en vivo (P18).

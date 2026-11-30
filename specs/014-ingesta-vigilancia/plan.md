@@ -31,7 +31,7 @@ worker: analizador por lotes, dentro del tope diario → catálogo · cierre de 
   errores, el panel `/ingesta`, `validar_url` y `seguir_redireccion`.
 - **Scrapy (D-136), en vez de seguir con `httpx`:** trae hechos `robots.txt`, la ranura por dominio, `AutoThrottle`,
   los reintentos y las peticiones condicionales; con `httpx` habría que escribirlos y probarlos a mano. Se reutiliza la
-  lógica de lectura de la prueba (`f5-prueba/ingesta`, fuera del repo): URL, selectores y mapeos, no su código de red.
+  lógica de lectura de la prueba (`Extra Horma jobs\f5-prueba\ingesta`, fuera del repo): URL, selectores y mapeos, no su código de red.
 - **Un subproceso por ejecución:** el reactor de Scrapy no se puede reiniciar en el mismo proceso, y así un fallo o una
   fuga de memoria tumba una fuente, no la pasada. Descartado un solo `CrawlerProcess` para todo (un fallo lo para todo)
   y un reactor permanente (más difícil de probar).

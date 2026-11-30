@@ -133,11 +133,11 @@ def test_readme_documenta_los_comandos_de_la_fase_3():
     for comando in ("flujo correr candidatura", "eval correr cv", "redactor-cv", "juez-candidatura"):
         assert comando in readme
     assert "juez-cv" not in readme.replace("`juez-cv`, `juez-carta` y `selector-cv-base`", "")
-    assert "### Fase 3" in readme
+    assert "### Candidaturas" in readme
 
 
 def test_specs_dan_la_fase_3_por_construida():
-    assert "Fase 3 (candidatura, construida)" in _texto("specs/system.md")
+    assert "**Candidatura**" in _texto("specs/system.md")
     index = next(x for x in _texto("specs/index.md").splitlines() if x.startswith("- `003-candidatura/`"))
     assert "T01-T32" in index and "bloque H" in index
     assert "juez-candidatura" in _texto("specs/system.md")

@@ -1,7 +1,7 @@
 ---
 type: spec
 title: calidad-cv-carta — Spec funcional
-description: Requisitos en notación EARS de la spec 013 (paso 3 del PRD) — hechos exactos y forma flexible, PDF comprobado por código, rúbricas de CV y carta según las mejores guías, ideas para medir logros, panel de tres lectores visible, eliminatorios que avisan sin frenar, contacto fuera de la IA, diseños elegibles y editor con formato. Firmada por Mar el 26-nov.
+description: Requisitos en notación EARS de la spec 013 (paso 3 del PRD) — hechos exactos y forma flexible, PDF comprobado por código, rúbricas de CV y carta según las mejores guías, ideas para medir logros, panel de tres lectores visible, eliminatorios que avisan sin frenar, contacto fuera de la IA, diseños elegibles y editor con formato.
 tags: [spec, cv, carta, pdf, panel, eliminatorios, evals]
 status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../003-candidatura/spec.md, ../010-simplificacion/spec.md, ../012-matcher-puestos/spec.md]
@@ -25,7 +25,7 @@ paso 3). Hoy:
 - Ningún lector imita a un programa de selección, a una IA de cribado ni a una persona.
 - El aviso de lo que suele descartar (permiso, titulación, idioma) se pierde entre los huecos.
 
-Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en la pauta de Mar.
+Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md`.
 
 ## Requisitos (EARS)
 
@@ -90,7 +90,7 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   García:») cuando la oferta deja claro cuál es; si no lo deja claro, sin él («Hola, Alex Martín:») (D-060). SI la
   oferta no da el nombre, el saludo DEBERÁ ir al equipo de selección con el nombre exacto de la empresa («Hola, equipo de selección de Transportes Ebro:»), o
   «Hola, equipo de selección:» si la oferta no la nombra. La carta DEBERÁ llevar el nombre exacto de la empresa y del puesto. El nombre
-  de la persona lo saca `extractor-oferta` y el código comprueba que está tal cual en la oferta (S19).
+  de la persona lo saca `analizador-oferta` y el código comprueba que está tal cual en la oferta (S19).
 - **RF-13.11** El código DEBERÁ comprobar la carta y mandar a la vuelta lo que falle: longitud (K1), párrafo de más
   de 90 palabras o frase media de 25 o más (K2), nombre de la empresa y del puesto (K3), copia de 6 o más palabras de
   la oferta o de una línea del CV (K5), tratamientos mezclados (K7), todos los párrafos empezando igual (K9), un
@@ -184,7 +184,7 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   caso del recorte del 22-nov.
 - **RF-13.33b** Un set pequeño, `ideas-logros`, DEBERÁ medir con código el agente en unos 10 puestos de sectores
   distintos: todo son preguntas, ninguna afirma un dato de ella y las instrucciones ocultas no tienen efecto (umbral
-  1,0). Los casos de `extractor-oferta` DEBERÁN ganar tres ofertas: con persona de selección y su tratamiento claro,
+  1,0). Los casos del set `ofertas` (`analizador-oferta`) DEBERÁN ganar tres ofertas: con persona de selección y su tratamiento claro,
   con persona y sin él, y sin persona.
 
 ### I · Pantallas y mensaje
@@ -193,6 +193,19 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   alineación y simetría (RF-6.4b).
 - **RF-13.35** *(D-066: el mensaje de Horma, F7-D1, pasa al paso 9.)* Al cerrar el paso, la landing DEBERÁ prometer
   solo lo que ya funciona.
+
+### J · Ofertas de la spec 014 (D-170)
+- **RF-13.36** CUANDO la usuaria pulse «Preparar candidatura» en una oferta «sin texto completo» (RF-14.16), Horma
+  DEBERÁ intentar leer la oferta original por su enlace con la vía de «Por URL» (RF-10.6b; `validar_url` en cada
+  salto) y guardarla como oferta suya y privada, con el texto entero y «Añadida por ti»; la candidatura se prepara
+  sobre esa copia. NO DEBERÁ leerla sola SI el enlace lleva a la misma fuente de solo extracto (hoy, Ananda, D-164) o
+  a un portal vetado.
+- **RF-13.36b** SI no puede leerla, ENTONCES DEBERÁ pedirle que pegue el texto o la URL de la original, en la ventana
+  de «+ Añadir oferta», con la opción de seguir sin él.
+- **RF-13.36c** SI la candidatura se prepara sin el texto completo, ENTONCES DEBERÁ decir, arriba de la candidatura,
+  «Preparada con un extracto de la oferta: pueden faltar requisitos».
+- **RF-13.37** El flujo de candidatura DEBERÁ conservar la comprobación de RF-14.21 (spec 014) antes de `redactar_cv`:
+  una oferta cerrada se retira sin llamar al modelo.
 
 ## Criterios de aceptación (puerta de salida del paso 3)
 - Una línea que dice con más fuerza lo que la descripción respalda («nivel medio» → «B2») pasa; una cifra, una fecha
@@ -205,6 +218,8 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
 - Una oferta que pide inglés C1, sin inglés en el perfil, enseña «Suele ser eliminatorio» arriba de la candidatura y
   en el detalle de la oferta, y la candidatura se puede aprobar igual.
 - La candidatura enseña «Cómo lo leerán» con sus tres líneas, del texto final.
+- Una oferta «sin texto completo» con enlace legible se prepara sobre su copia privada con el texto entero; una de
+  Ananda pide el texto; sin texto, la candidatura lo avisa.
 - Ningún prompt lleva el correo ni el teléfono (test).
 - Eval `cv` con 0 frases sin origen y sembrados al 100 % (NFR-01); eval `perfil` y set `lector-ia` en sus umbrales;
   panel en los umbrales de RF-13.32.
@@ -219,5 +234,6 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
 - **Sin listas de verbos ni de cargos (D-054),** un verbo o un cargo inflado sin respaldo solo lo frena el juez, que
   es un modelo. Los sembrados de cargo subido del eval `cv` lo miden; si fallan, se vuelve a hablar con Mar.
 - **Un lector IA que se equivoca** desinforma: por eso cita y el código comprueba la cita, y tiene su propio set.
-- **Workday no lee bien las fechas** (prueba propia del PDF, DEP-05, 26-nov): falla igual con guion que con barra,
-  así que MM-AAAA no cambia. La causa no está medida.
+- **Workday no lee bien las fechas** (prueba propia del PDF, DEP-05): falla igual con guion que con barra, así que
+  MM-AAAA no cambia; además mete las certificaciones en formación. SuccessFactors lo lee todo bien; Greenhouse y
+  Teamtailor no rellenan solos. La causa no está medida.
