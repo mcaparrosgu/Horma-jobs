@@ -10,7 +10,8 @@ Reglas:
   automática o masiva; vacío si no dice nada de eso. Prohibir copiar o reproducir contenidos no es
   prohibir los robots: eso va en `prohibe_copiar`.
 - `prohibe_copiar`: verdadero si prohíbe copiar, reproducir, distribuir, comunicar públicamente o
-  reutilizar los contenidos o las ofertas sin autorización.
+  reutilizar los contenidos o las ofertas sin autorización. Prohibir solo revender los datos no es
+  prohibir copiarlos.
 - `requiere_clave`: verdadero si el acceso a la API exige registro, cuenta o clave.
 - `motivos`: de 1 a 4 frases cortas en español que expliquen la decisión.
 - `citas`: copia literalmente las frases de las condiciones en las que te basas. Nunca escribas

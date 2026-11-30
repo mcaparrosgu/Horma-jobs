@@ -116,18 +116,25 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
 - [x] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
   - **Test:** la oferta de Ananda guarda el extracto y el enlace, nunca el texto entero.
-- **Calificación de las 25 fuentes de la tanda 1 (RF-14.23; 30-nov, 0,27 USD): ninguna apta; ninguna activada.** T30 y T31
-  esperan a tener fuentes aptas.
-  - No apta porque las condiciones lo prohíben (2): Vithas y Ananda (Ananda choca con D-164, «apta con extracto»).
-  - No apta porque las condiciones no dicen nada (1): Teamtailor.
-  - No apta sin haber leído las condiciones buenas (11): Workable, Feina Activa, Lanbide, ECyL, Imán, Grupo Crit,
-    Eurofirms, Meliá, Mapfre, Lidl y McDonald's. La búsqueda automática no encontró nada o tomó otra página.
-  - Sin veredicto (11): las 10 de Workday (la portada responde 406) y Personio (su `robots.txt` responde 429).
-  - Además: el `robots.txt` de los datos de Lanbide y ECyL veta la lectura (excepción de dato abierto, D-104, que la
+- **Calificación de las 25 fuentes de la tanda 1 (RF-14.23; 30-nov, con D-177): 13 aptas; ninguna activada ni
+  registrada en Horma** (se calificó en una copia de la base y con el flujo suelto). Resultados:
+  `Extra Horma jobs\copias\calificacion-30nov-d177.json` y `calificacion-30nov-condiciones.json` (con la URL de
+  condiciones puesta a mano; en Workday, el aviso legal de la web corporativa).
+  - Aptas (13): ECyL, Teamtailor, Vithas, Ananda, Workable, Imán, Eurofirms, McDonald's, y Santander, BBVA, Sanofi,
+    Roche y Novartis (Workday).
+  - No aptas (2): Repsol (prohíbe el «data mining») y HP (según el buscador, sus términos en inglés prohíben robots; no
+    se pasó por el modelo).
+  - Pendientes de revisar (9): Mapfre (la URL era un índice), Lidl, Feina Activa, Lanbide, Grupo Crit, Meliá, Acciona,
+    Airbus y AstraZeneca. En Feina Activa y Airbus lo impide el `robots.txt`; en Meliá y AstraZeneca, un 403 en la web
+    corporativa.
+  - Sin veredicto (1): Personio (su `robots.txt` responde 429).
+  - Por revisar con el abogado: Imán, Eurofirms, Novartis y Ananda limitan el uso a no comercial o privado; BBVA prohíbe
+    «extracción y/o reutilización»; Teamtailor, Workable y McDonald's se juzgaron con condiciones de la plataforma.
+  - El `robots.txt` de los datos de Lanbide y ECyL veta la lectura (excepción de dato abierto, D-104, que la
     calificación no aplica).
 - [x] Regla de calificación abierta y buscador de condiciones arreglado (D-177; `tos` casaba dentro de «datos»,
-  «contratos» o «eventos»; `tests/test_s14_regla_abierta.py`). Pendiente, con OK al gasto: evals reales de
-  `fuentes` (8 casos, ~0,25 USD) y repetir las calificaciones (~0,3-0,5 USD).
+  «contratos» o «eventos»; `tests/test_s14_regla_abierta.py`). Evals reales de `fuentes`: 8 de 8, aprobado (0,056 USD),
+  tras aclarar en el prompt que prohibir revender no es prohibir copiar (la primera pasada falló ese caso, 0,056 USD).
 - [ ] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido.
 - [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
   cuenta de 7 días al fusionar la rama.

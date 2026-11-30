@@ -34,7 +34,7 @@ están en [system.md](../system.md).
 
 ## Criterios de aceptación (puerta de salida)
 - [x] `horma eval correr ofertas` sobre 25 casos inventados: precisión ≥ 0,9 por campo y adversarias al 100 %.
-- [x] `horma eval correr fuentes` sobre 5 portales inventados con su calificación esperada. *(D-177: ahora son 8; el modelo real no se ha vuelto a pasar.)*
+- [x] `horma eval correr fuentes` sobre 5 portales inventados con su calificación esperada. *(D-177: ahora son 8; aprobados con el modelo real el 30-nov.)*
 - [x] Ambos sets corren en CI (simulado sin clave; real con clave de presupuesto limitado). *(El modelo real, solo a mano desde RF-5.8.)*
 - [x] Consola: `horma ingestar <fuente> --limite 20`, `horma agente correr auditor-oferta --entrada oferta.json`, `horma flujo correr procesar_oferta --entrada oferta.md --paso-a-paso`, `horma fuente calificar <url>`.
 
