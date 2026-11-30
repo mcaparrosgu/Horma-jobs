@@ -4,6 +4,7 @@ import base64
 import httpx
 import pytest
 from sqlalchemy import text
+from test_f1_t10_t15_api_ingesta import calificar_apta
 
 from horma.ingesta import leer_fuente
 from horma.schemas.fuente import Fuente
@@ -16,6 +17,8 @@ BASE = {"web": "https://www.ejemplo.test", "url": "https://api.ejemplo.test/ofer
 
 def _cliente(respuestas: dict, peticiones: list):
     def responder(request: httpx.Request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
         peticiones.append(request)
         return httpx.Response(200, json=respuestas[request.url.path])
     return httpx.Client(transport=httpx.MockTransport(responder))
@@ -69,6 +72,8 @@ def test_detalle_que_falla_no_tumba_la_oferta():
                detalle={"url": "https://api.ejemplo.test/oferta/{id}"})
 
     def responder(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
         if request.url.path == "/ofertas":
             return httpx.Response(200, json=[{"id": "a1", "titulo": "Camarera"}])
         return httpx.Response(500)
@@ -91,6 +96,7 @@ def test_cada_horas_no_se_pide_antes_de_tiempo(motor_app, bd_limpia):
     with sesion_sistema(motor_app) as s:
         fid = servicio.repo.crear_fuente(s, f)
         s.execute(text("update fuentes set activa=true where id=:i"), {"i": fid})
+        calificar_apta(s, f.web)
     servicio.pedir_ejecucion(motor_app, fid, 5)  # la primera, sin historial
     with pytest.raises(servicio.Conflicto):
         servicio.pedir_ejecucion(motor_app, fid, 5)
@@ -110,6 +116,7 @@ def test_una_ejecucion_con_error_no_bloquea_el_reintento(motor_app, bd_limpia):
     with sesion_sistema(motor_app) as s:
         fid = servicio.repo.crear_fuente(s, f)
         s.execute(text("update fuentes set activa=true where id=:i"), {"i": fid})
+        calificar_apta(s, f.web)
     e = servicio.empezar_ejecucion(motor_app, "remotiva", 5)["ejecucion"]
     servicio.cerrar_ejecucion(motor_app, e["id"], recibidas=0, nuevas=0, repetidas=0, errores=0,
                               motivo="HTTPStatusError: 500")

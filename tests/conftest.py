@@ -160,3 +160,20 @@ def juez_automatico(monkeypatch):
         return r
 
     monkeypatch.setattr(ProveedorSimulado, "generar", generar)
+
+
+@pytest.fixture(autouse=True)
+def _sin_red_en_la_ingesta(request, monkeypatch):
+    """RF-14.7: los tests de la spec 014 no salen del equipo (RT-15 a RT-19, job `calidad`)."""
+    if not request.node.path.name.startswith("test_s14_"):
+        return
+    import socket
+
+    conectar = socket.socket.connect
+
+    def solo_local(s, destino):
+        if isinstance(destino, tuple) and destino[0] not in ("127.0.0.1", "::1", "localhost"):
+            raise RuntimeError(f"un test de ingesta intentó salir a la red: {destino}")
+        return conectar(s, destino)
+
+    monkeypatch.setattr(socket.socket, "connect", solo_local)
