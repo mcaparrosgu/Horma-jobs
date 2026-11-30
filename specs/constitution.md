@@ -3,7 +3,7 @@ type: constitution
 title: Horma — Constitución del proyecto
 description: Principios, líneas rojas, restricciones y convenciones innegociables del proyecto.
 tags: [gobierno, sdd]
-status: draft
+status: active
 sources: [https://claude.ai/artifact/XgsxiP5gLvaR34W8QeqDoj]
 generated: { at: 2026-11-11 }
 verified: { by: human, at: 2026-11-25 }
@@ -42,27 +42,26 @@ stale_after: null
 - Nunca se infiere ni se guarda la edad, la nacionalidad ni las categorías del art. 9 del RGPD.
   El permiso de trabajo solo se guarda si lo escribe la usuaria, con su consentimiento, como sí o no
   por país; nunca se deduce ni entra en la nota.
-- LinkedIn e Indeed nunca se usan para enviar candidaturas. Como fuente de ofertas entran solo a través de
-  conectores de Apify (decisión de Mar, 29-nov-2026; D-140): Horma no los rastrea por su cuenta ni usa cuentas
-  en ellos. Es una excepción expresa a la regla siguiente, porque ninguno de los dos pasa la calificación de fuente.
-  InfoJobs, como fuente, tiene la misma excepción: solo a través de un conector de Apify (D-143), elegido
-  midiendo dos (D-147); nunca rastreo propio. Para enviar, InfoJobs sigue las reglas de cualquier portal.
+- LinkedIn e Indeed nunca se usan para enviar candidaturas. Como fuente de ofertas, LinkedIn, Indeed e InfoJobs
+  entran solo a través de conectores de Apify (D-140, D-143): Horma no los rastrea por su cuenta ni usa cuentas en
+  ellos. Es una excepción expresa a la regla siguiente, porque no pasan la calificación de fuente. Para enviar,
+  InfoJobs sigue las reglas de cualquier portal.
 - La ingesta solo lee ofertas públicas de fuentes con calificación apta: sin iniciar sesión, sin
   eludir protecciones (captcha, bloqueos, límites de peticiones) y sin guardar datos personales de terceros.
 - Horma solo lee el correo que la usuaria le da a leer, y solo para seguir sus candidaturas. El correo se
-  clasifica; nunca desencadena otra acción. Excepción (decisión de Mar, 29-nov-2026; D-150): el buzón propio de
-  Horma puede suscribirse a boletines públicos de empleo que no pidan cuenta; la ingesta lee de ellos solo
-  ofertas, sin datos de personas, y cada oferta entra solo si su fuente original tiene calificación apta.
+  clasifica; nunca desencadena otra acción. Excepción (D-150): el buzón propio de Horma puede suscribirse a
+  boletines públicos de empleo que no pidan cuenta; la ingesta lee de ellos solo ofertas, sin datos de personas,
+  y cada oferta entra solo si su fuente original tiene calificación apta.
 - Los datos de prueba son inventados hasta cerrar privacidad y RGPD; el repo nunca guarda datos
   de una persona real.
 
 ## Restricciones
 - Stack: Python (uv) · Pydantic · SDK anthropic detrás de `horma.llm` · FastAPI + HTML/CSS/JS planos ·
   consola Typer · PostgreSQL en Docker Compose (RLS + cola de tareas; sin Neon) · LangGraph (fase 4) ·
-  Playwright (spec 011, envío con pasos fijos).
+  Scrapy (ingesta, spec 014) · Playwright (envío con pasos fijos, spec 011; ingesta, solo por excepción, spec 014).
 - Ingesta: Horma agrega y normaliza ofertas públicas de portales, ATS y fuentes estructuradas (PRD, 7.1).
-  `httpx` por defecto. Apify, ScrapingBee (D-139), Zyte, Scrapy, Crawlee, Firecrawl y las API de índices públicos están
-  permitidos con una línea en `tasks.md` que diga por qué `httpx` no basta; siempre bajo RT-15 a RT-19.
+  Scrapy como base (D-136). Playwright, Apify, ScrapingBee, Zyte, Crawlee, Firecrawl y las API de índices públicos
+  están permitidos con una línea en `tasks.md` que diga por qué Scrapy no basta; siempre bajo RT-15 a RT-19.
 - Identidad: Google OAuth 2.0 (sin email ni contraseña propios).
 - Sin RAG: ni embeddings ni búsqueda híbrida.
 - Todos los secretos viven en `.env` (nunca se versiona).

@@ -25,13 +25,13 @@ todo lo que viene después. Los requisitos transversales (RT-xx) están en [syst
 - **RF-0.5** El sistema DEBERÁ autenticar con Google OAuth 2.0 (verificando el token de Google), usar cookies seguras y CSRF, y aislar los datos por usuaria con roles de base de datos y seguridad por filas (RLS).
 - **RF-0.6** El sistema DEBERÁ tener una cola de tareas en PostgreSQL y un worker con reintentos y tope de coste por tarea (RT-14); la carga de la cola DEBERÁ guardar ids, no texto.
 - **RF-0.7** El sistema DEBERÁ incluir el harness de evals: `horma eval correr ofertas` lee los fixtures, ejecuta el agente, compara campo a campo y deja una ejecución fechada en `evals/resultados/` (RT-11).
-- **RF-0.8** El sistema DEBERÁ tener CI que corra `pytest`, el test de arquitectura (RT-02, RT-13), el eval de `extractor-oferta` con una clave de presupuesto limitado y un escaneo de secretos.
-- **RF-0.9** La web DEBERÁ servir HTML, CSS y JavaScript planos desde FastAPI, con texto siempre escapado y CSP estricta, y mostrar la lista de ofertas procesadas.
+- **RF-0.8** *(el eval con el modelo real, solo a mano: spec 005, RF-5.8)* El sistema DEBERÁ tener CI que corra `pytest`, el test de arquitectura (RT-02, RT-13), el eval de `extractor-oferta` con una clave de presupuesto limitado y un escaneo de secretos.
+- **RF-0.9** *(la lista del catálogo, solo en Admin › Catálogo: spec 008, RF-8.2)* La web DEBERÁ servir HTML, CSS y JavaScript planos desde FastAPI, con texto siempre escapado y CSP estricta, y mostrar la lista de ofertas procesadas.
 - **RF-0.10** SI un usuario intenta leer datos de otra usuaria, ENTONCES el sistema DEBERÁ denegar el acceso (probado con un test de RLS).
 - **RF-0.11** SI la salida del modelo no valida contra el esquema tras el reintento, ENTONCES el sistema DEBERÁ lanzar `SalidaInvalida` y no persistir nada (RT-03).
 
 ## Criterios de aceptación (puerta de salida)
-- [x] CI en verde con el eval de `extractor-oferta` sobre 10 fixtures inventados, incluidos casos con instrucciones embebidas (RT-07). Cumplido en simulado y medido con el modelo real el 14-nov-2026 sobre el set `ofertas` ampliado a 25 casos en la fase 1 (aprobado).
+- [x] CI en verde con el eval de `extractor-oferta` sobre 10 fixtures inventados, incluidos casos con instrucciones embebidas (RT-07).
 - [x] `horma agente correr` y `horma eval correr` documentados en el README.
 - [x] Test de RLS pasando (leer datos de otra usuaria falla).
 - [x] Métricas de cada llamada al modelo registradas sin guardar texto (RT-06).

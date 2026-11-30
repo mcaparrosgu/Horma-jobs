@@ -1,10 +1,10 @@
 ---
 type: plan
 title: cv-maestro-entrevista — Plan técnico (9a)
-description: Archivos y cambios que cubren la parte 9a de la fase 9 — huecos y avisos por reglas, otras actividades del CV, elección de longitud, puestos recomendados con coincidencia por frase y términos excluidos, y CV maestro visible en Perfil. El plan de 9b se escribe al cerrar 9a.
+description: Archivos y cambios que cubren la parte 9a de la fase 9 — huecos y avisos por reglas, otras actividades del CV, elección de longitud, puestos recomendados con coincidencia por frase y términos excluidos, y CV maestro visible en Perfil.
 tags: [plan, perfil, preferencias, agentes, frontend, migracion]
 status: active
-sources: [./spec.md, ./clarifications.md, ../system.md, ../008-portada-ofertas/plan.md]
+sources: [./spec.md, ./clarifications.md, ../system.md, ../008-portada-ofertas/spec.md]
 generated: { at: 2026-11-21 }
 verified: { by: human, at: 2026-11-21 }
 stale_after: null
@@ -24,11 +24,11 @@ leen y escriben en Postgres.
 | RF-9.1d | `schemas/perfil.py` (`Actividad`, `PeriodoCubierto`); `extractor_perfil/prompt.md`; `flows/perfilar.py` (`quitar_sensibles`); `tools/componer_cv_maestro.py`; `perfil.js` (sección «Otras actividades») |
 | RF-9.1c, 9.2, 9.2b | `tools/avisos_perfil.py` nuevo; `routers/perfil.py` (`GET /api/perfil/avisos`) |
 | RF-9.2c | migración `0021`, tabla `avisos_vistos`; `repositories/perfiles.py`; `PUT /api/perfil/avisos/visto` |
-| RF-9.2d | migración `0021`, tabla `ajustes_perfil`; `PUT /api/perfil/longitud`. La usa `redactor_cv` en 9b (RF-9.10f) |
+| RF-9.2d | migración `0021`, tabla `ajustes_perfil`; `PUT /api/perfil/longitud`. La usa `redactor_cv` (RF-10.3b, spec 010) |
 | RF-9.3 | `clasificador_postulante/schemas.py` y `prompt.md`; `flows/perfilar.py` y `flows/clasificar_perfil.py` |
-| RF-9.3b | `schemas/preferencias.py`; migración `0021`; `repositories/perfiles.py`; `recomendadas.js` («Qué buscas») |
+| RF-9.3b | `schemas/preferencias.py`; migración `0021`; `repositories/perfiles.py`; `ofertas.js` («Qué buscas») |
 | RF-9.3c, 9.3d | `tools/normalizar_titulo.py` nuevo; `tools/buscar_ofertas.py`; migración `0021` (`ofertas.titulo_norm`); `tools/normalizar_oferta.py` |
-| RF-9.3e | `tests/fixtures/titulos_puestos.json` (etiquetado por Mar) y su test |
+| RF-9.3e | `tests/fixtures/titulos_puestos.json` (etiquetado por mayoría de tres etiquetadores ciegos) y su test |
 | RF-9.4, 9.5 | `perfil.html` / `perfil.js` («Tu CV maestro» con `cvBonito`; orden de bloques) |
 
 ## Datos (migración `0021_fase9a_huecos_puestos.py`)
@@ -50,7 +50,7 @@ leen y escriben en Postgres.
   periodo cubierto y se descarta el resto. No sale en el CV maestro ni en Mi perfil; solo cuenta para los huecos.
 - Mi perfil: sección «Otras actividades» editable (descripción, inicio, fin), igual que Proyectos. Lo que
   escribe ella también pasa por `rasgos_personales`: si tiene un rasgo, se guarda como periodo cubierto y se
-  avisa con el texto de RF-9.8e.
+  avisa: «Hemos quitado un dato personal que Horma no guarda.» (`AVISO_DATO_PERSONAL`, RF-11.25).
 
 ## Huecos (RF-9.1)
 - `detectar_huecos(perfil, hoy) -> list[Hueco(inicio, fin, meses)]`. Intervalos de experiencias, formación,
@@ -87,8 +87,8 @@ leen y escriben en Postgres.
   `(familia = ANY(familias) [OR familia IS NULL si hay familias] OR <título casa con un puesto>)`; casar =
   `' ' || titulo_norm || ' ' LIKE '% ' || puesto_norm || ' %'`. Con excluidos:
   `NOT (<título casa con un excluido>)`. Orden «compatibles»: +2 si el título casa con un puesto.
-- Set de RF-9.3e: Claude saca ~150 títulos reales del catálogo con sus puestos candidatos; Mar marca acierto o
-  falso positivo; el test mide precisión ≥ 0,95 y cobertura ≥ 0,90.
+- Set de RF-9.3e: ~150 títulos reales del catálogo con sus puestos candidatos; cada par se etiqueta como acierto
+  o falso positivo por mayoría de tres etiquetadores ciegos; el test mide precisión ≥ 0,95 y cobertura ≥ 0,90.
 
 ## Pantallas (RF-9.3b, RF-9.4, RF-9.5)
 - «Qué buscas»: grupo **Área** (las 19 familias, como hoy) y grupo **Puestos** (casillas con los sugeridos y

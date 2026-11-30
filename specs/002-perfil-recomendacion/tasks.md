@@ -12,8 +12,6 @@ stale_after: null
 
 # perfil-recomendacion — Tareas
 
-Orden de construcción: contrato y código puro (T01-T05) → agentes y flujos (T06-T10) → evals (T11-T12) → base de datos y worker (T13-T14) → API (T15-T19) → pantallas (T20-T21) → consola y cierre (T22-T23). Cada tarea empieza con un test que falla. Todo se prueba sin llamar al modelo (puerta simulada) salvo T12.
-
 - [x] T01 — Dependencias (`python-multipart`, `pypdf`, `python-docx`), esquemas `Perfil`, `Preferencias`, `Match` y listas cerradas `filtros.py` (país, contrato, idioma) · test: casos válidos e inválidos (dato sin `origen`, valor fuera de lista, nota fuera de 0-100, rango invertido) · cubre: RF-2.2, RF-2.8b, RF-2.12
 - [x] T02 — Herramienta `convertir_cv` · test: PDF, DOCX y Markdown inventados salen como texto; un `.pdf` que no lo es o un archivo vacío se rechaza por sus bytes, no por la extensión · cubre: RF-2.1
 - [x] T03 — Herramienta `verificar_trazabilidad` · test: acepta un CV base fiel; rechaza al 100 % las frases sin traza, los fragmentos que no están en el maestro y las fechas, cargos, empresas o titulaciones cambiados · cubre: RF-2.9, RT-08
@@ -31,22 +29,10 @@ Orden de construcción: contrato y código puro (T01-T05) → agentes y flujos (
 - [x] T15 — Subida y gestión de CV (`POST/GET/PATCH /api/cv`, descarga) y volumen de archivos · test: tipo o tamaño no admitido → rechazado sin guardar; nombre repetido → 409; archivo con nombre aleatorio; descarga solo de su dueña; el CV estético no se procesa · cubre: RF-2.1, RF-2.1b, RF-2.10
 - [x] T16 — Perfil con versiones (`GET /api/perfil`, respuestas y correcciones) · test: responder o corregir crea versión nueva y conserva la anterior; el dato de la usuaria tiene origen «usuaria»; los CV base y matches de versiones anteriores salen desfasados y no se regeneran solos · cubre: RF-2.2, RF-2.3, RF-2.4
 - [x] T17 — Preferencias y opciones con contadores (`GET/PUT /api/preferencias`, `/opciones`) · test: llegan marcadas desde el CV; un grupo vacío no filtra; los contadores coinciden con el catálogo; contrato, remoto y sueldo los escribe la usuaria · cubre: RF-2.8, RF-2.8b
-- [x] T18 — CV base por la API (`POST/GET/PATCH /api/cv-base`) · test: se genera a petición y no por sí solo; se renombra; el CV rechazado por la verificación no aparece · cubre: RF-2.9, RF-2.1b
+- [x] T18 — CV base por la API (`POST/GET/PATCH /api/cv-base`; CV base: sustituido por RF-10.3) · test: se genera a petición y no por sí solo; se renombra; el CV rechazado por la verificación no aparece · cubre: RF-2.9, RF-2.1b
 - [x] T19 — Recomendaciones (`POST /api/recomendar`, `GET /api/recomendaciones`, correcciones y exportación) · test: cambiar filtro u orden no hace ninguna llamada al modelo; lo nuevo sale «sin puntuar»; rango por defecto 40-100; la corrección se guarda y no entra al repo · cubre: RF-2.11, RF-2.12, RF-2.13, RF-2.15c
 - [x] T20 — Pantallas de perfil, preferencias y CV base (móvil y escritorio) · test: páginas solo con sesión; JS sin `innerHTML`; cada usuaria ve solo lo suyo; casillas, campo de sueldo y renombrar CV funcionan · cubre: RF-2.1b, RF-2.8, RF-2.15
 - [x] T21 — Pantalla de ofertas recomendadas según `dashboard.png` · test: pestañas, barra de filtros, contador, bloque plegable y columnas con «?»; el salario se ve como en la oferta; la explicación se despliega con «Corregir»; en móvil, tarjetas · cubre: RF-2.15, RF-2.15b, RF-2.15c
 - [x] T22 — Consola (`agente correr` de los 4 agentes, `flujo correr perfilar`, `recomendar`, `eval correr` de los 3 sets, `eval importar-correccion`) · test: cada comando corre en simulado; `--paso-a-paso` y `--traza` guardan un JSON por paso; la corrección solo se copia con confirmación · cubre: RF-2.13, RF-2.16, RT-04, RT-05
 - [x] T23 — CI, Compose (volumen `horma_archivos`), `.env.example`, README, `specs/system.md` y plan de pruebas manuales · test: CI corre los tres sets; el README documenta los comandos; el contrato de import-linter incluye los agentes nuevos · cubre: RF-2.16, RF-2.17, RT-11
 - [x] T24 — Ver el CV en la página (`GET /api/cv/{id}/ver` y botón «Ver» con visor) · test: PDF y Markdown salen en línea, DOCX da 415; solo la dueña; solo esa ruta se deja enmarcar; el botón no sale en DOCX · cubre: RF-2.1c
-
-- Aclaraciones, spec, plan y tareas de la fase 2 verificados por Mar el 14-nov-2026 (campo `verified` del encabezado de cada documento).
-
-## Pendiente de la persona (no se puede hacer sin ti)
-- ~~Instalar `python-multipart`, `pypdf` y `python-docx` si `uv` falla con certificados (T01)~~ (hecho el 14-nov-2026).
-- ~~Lanzar los tres evals con el modelo real (T11, T12)~~ (hecho el 15-nov-2026): `perfil` y `cv-base` aprobados; `recomendacion` NO aprobado solo por `nota` (0,67 frente a 0,9), que queda para el plan del `matcher` (spec, «Plan para perfeccionar el `matcher`»).
-
-## Apuntado para el final, si hay tiempo (no se pierde; spec P15)
-- Descarga de los CV en PDF.
-- Aviso por correo con ofertas nuevas que encajen con los filtros.
-- Guardar búsquedas con nombre.
-- Programar recomendaciones periódicas.

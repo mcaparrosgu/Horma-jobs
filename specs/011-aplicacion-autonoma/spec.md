@@ -17,11 +17,13 @@ stale_after: null
 ## Contexto
 La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md):
 
-| Parte | Paso del PRD | Qué | Estado |
-|---|---|---|---|
-| 1 | 1 | Medición de destinos y mejoras pequeñas | **Esta spec** |
-| 2 | 7 | Envío y correo, en modo prueba | Sin especificar: se escribe al llegar el paso 7 |
-| 3 | 10 | Envío real | Sin especificar: se escribe al llegar el paso 10 |
+| Parte | Paso del PRD | Qué |
+|---|---|---|
+| 1 | 1 | Medición de destinos y mejoras pequeñas (**esta spec**) |
+| 2 | 7 | Envío y correo, en modo prueba |
+| 3 | 10 | Envío real |
+
+Las partes 2 y 3 se especifican al llegar su paso.
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
 Sin aclaraciones propias: las decisiones son de Mar (23 y 25-nov) y se citan aquí.

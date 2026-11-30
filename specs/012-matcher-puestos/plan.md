@@ -97,24 +97,13 @@ suelen costar más de lo estimado: cada gasto se confirma con Mar antes.
 
 | Qué | Modelo | Estimación |
 |---|---|---|
-| Set `puestos`: pasada actual (30 CV y 10 pares de equidad) | pequeño | ~0,1 USD |
-| Set `puestos`: segunda pasada con `relacion` | pequeño | ~0,1 USD |
+| Set `puestos`: una pasada (30 CV y 10 pares de equidad) | pequeño | ~0,1 USD |
+| Set `puestos`, 3 pasadas (estabilidad) | pequeño | ~0,15 USD |
 | Eval `perfil`, regresión del clasificador (18 casos) | mayor y pequeño | ~0,3-0,6 USD |
-| Eval `recomendacion`, una ejecución entera (60 casos, 3 pasadas y revisor; D-077) | mayor y pequeño | ~2,4-3 USD |
-| Repetir solo los casos que fallan, 3 a 5 veces | mayor | ~0,5-1,5 USD |
-| Puerta: 3 ejecuciones seguidas | mayor | ~2,4-3 USD |
-| Modelo pequeño: 3 ejecuciones | pequeño | ~0,15-0,3 USD (T16: 0,305, cortada por el tope en 56 de 60 casos) |
-| Set `puestos`, 3 pasadas (estabilidad, T27) | pequeño | ~0,15 USD |
-| Eval `perfil`, regresión con la copia (T27) | mayor y pequeño | ~0,35-0,45 USD |
-| Prueba de la corrección: 27 casos, dos tandas como mucho (T14f) | mayor | hasta 0,45 USD cada una |
-| Ejecución completa de la corrección (T14g; vale como T15, D-086) | mayor y pequeño | ~2,3-2,8 USD (tope 3,0) |
-| Cierre de T14 por etapas (D-100): pasada 1 (T14m, 0,76 USD; no llegó) | mayor y pequeño | ~0,79 USD |
-| Cierre de T14, tres pasadas nuevas (D-113): pasada 1 y, si pasa, pasadas 2 y 3 (T14t y T14u) | mayor y pequeño | ~0,76 + ~1,52 USD (tope del cierre, 3,1; gastado: 0,755 + 1,522) |
-| **Total del paso** | | **~5-7,3 USD, en varias veces** |
+| Eval `recomendacion`: una pasada (60 casos, con revisor) | mayor y pequeño | ~0,8 USD (tope de la ejecución, 0,90, para que los juicios extra del revisor no la corten) |
+| Eval `recomendacion`: tres pasadas, la puerta (D-077, D-100) | mayor y pequeño | ~2,4-3 USD |
+| Modelo pequeño: 3 ejecuciones | pequeño | ~0,15-0,3 USD (un tope de 0,30 la corta antes de acabar) |
 
-- **Corrección de T14 (D-086):** hasta 3,9 USD más, sobre 2,19 ya gastados en T14. El total del paso puede pasar de
-  lo previsto (gastado en T14f y T14g: 3,09 USD; T14g no pasó); si T14g pasa, se ahorran los ~2,4-3 USD de T15.
-  El cierre de T14 tiene su propio tope: 3,1 USD (D-113; era 2,6 con D-100). Gastado: 3,04 (T14m, T14t y T14u).
 - **El tope de 1 USD por ejecución (RF-2.17) queda justo** para ~60 casos. Si salta, el eval se para sin daño y
   se pide a Mar subirlo para esa ejecución.
 - **`evals-reales` en la CI** pasa de ~2 a ~3 USD por ejecución manual.

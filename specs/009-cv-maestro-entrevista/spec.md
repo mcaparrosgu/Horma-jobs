@@ -1,7 +1,7 @@
 ---
 type: spec
 title: cv-maestro-entrevista — Spec funcional
-description: Requisitos de la fase 9 en notación EARS, en dos partes que se construyen y firman por separado — 9a (huecos y avisos del CV, puestos recomendados en «Qué buscas» y CV maestro visible) y 9b (entrevista con catálogo de preguntas de recruiter, texto o audio, valoración para entrenar y respuestas como fuente de CV, carta y estilo).
+description: Requisitos de la fase 9a en notación EARS — huecos y avisos del CV, puestos recomendados en «Qué buscas» y CV maestro visible. La entrevista (9b) es la spec 016.
 tags: [spec, perfil, entrevista, estilo, preferencias, agentes]
 status: active
 sources: [./clarifications.md, ../system.md, ../constitution.md, ../002-perfil-recomendacion/spec.md, ../003-candidatura/spec.md, ../005-correcciones-profesor/spec.md, ../007-ajustes-pantalla/spec.md, ../008-portada-ofertas/spec.md]
@@ -14,23 +14,16 @@ stale_after: null
 
 ## Contexto
 Tras subir su CV, la usuaria ve qué le falta (huecos y avisos), busca ofertas por títulos de puesto
-(castellano, inglés y sinónimos) y ve su CV maestro (9a). Después hace una entrevista de recruiter que la
-conoce mejor y la entrena, y Horma usa lo que cuenta para escribir CV y cartas más suyos (9b).
+(castellano, inglés y sinónimos) y ve su CV maestro.
 
-La fase se divide en dos partes (P17). Cada una tiene su plan, sus tareas, su rama, su prueba manual y su PR:
-- **9a — CV y puestos.** No hay agentes nuevos; cambian `extractor_perfil` (otras actividades, RF-9.1d) y
-  `clasificador_postulante` (puestos, RF-9.3), así que se rehacen las evals de `perfil`.
-- **9b — Entrevista.** Hay dos agentes nuevos (`entrevistador` y `valorador_entrevista`), cada uno con su set
-  de evals y su umbral. Cambian `analizador_estilo`, `redactor_cv` y `redactor_carta`, así que se rehacen sus
-  evals.
+No hay agentes nuevos; cambian `extractor_perfil` (otras actividades, RF-9.1d) y `clasificador_postulante`
+(puestos, RF-9.3), así que se rehacen las evals de `perfil`. La fase tenía dos partes (P17); esta spec es la
+9a. La entrevista (9b) no se construyó: es la spec 016 (paso 6 del [PRD](../prd.md)).
 
 Todo lo nuevo sigue la guía de la fase 6 (RF-6.9). Las respuestas del Clarify están en
 [clarifications.md](./clarifications.md) y se citan como P1…P18.
 
-Esta spec modifica:
-- 9a: RF-2.8 y RF-2.11 (puestos), RF-7.5 (bloques de Perfil) y RF-8.4 (campos de «Qué buscas»).
-- 9b: RF-2.3 (dónde se ven las preguntas pendientes), RF-3.6 y la redacción del CV (nueva fuente), y RF-9.5
-  (bloques de Perfil).
+Esta spec modifica RF-2.8 y RF-2.11 (puestos), RF-7.5 (bloques de Perfil) y RF-8.4 (campos de «Qué buscas»).
 
 ---
 
@@ -48,8 +41,7 @@ Esta spec modifica:
 - **RF-9.1b** Una fecha con solo el año DEBERÁ leerse a favor de la usuaria (inicio en enero, fin en
   diciembre), para no inventar huecos. Una entrada sin fechas no cuenta: ya es una pregunta pendiente (RF-2.3).
 - **RF-9.1c** En 9a, cada hueco DEBERÁ mostrarse como aviso neutro, sin pedir el motivo: «Entre marzo de 2019
-  y enero de 2020 no consta trabajo ni formación.», con «Añadir en Mi perfil» y «Dar por visto». En 9b pasa a
-  ser una pregunta de la entrevista (RF-9.7c).
+  y enero de 2020 no consta trabajo ni formación.», con «Añadir en Mi perfil» y «Dar por visto».
 
 ### Avisos de calidad por reglas (RF-9.2)
 - **RF-9.2** CUANDO se componga el CV maestro, Horma DEBERÁ dar estos avisos por reglas, sin modelo (P2):
@@ -64,7 +56,7 @@ Esta spec modifica:
   aunque la usuaria suba otro CV. Lo visto se guarda por usuaria (RLS).
 - **RF-9.2d** El aviso de CV largo DEBERÁ ofrecer dos opciones (P18): «Mantener la longitud» (un perfil sénior
   puede tenerlo todo relevante) y «Que Horma lo sintetice». La elección se guarda por usuaria y se puede cambiar;
-  la aplica `redactor_cv` en 9b (RF-9.10f). Hasta elegir, Horma sintetiza como hoy.
+  la aplica `redactor_cv` (RF-10.3b, spec 010). Hasta elegir, condensa como dice RF-10.3b.
 
 ### Puestos recomendados (RF-9.3)
 - **RF-9.3** `clasificador_postulante` DEBERÁ sugerir, en la misma llamada, **8-15 títulos de puesto** ajustados
@@ -80,9 +72,11 @@ Esta spec modifica:
   mayúsculas, singular y plural, guiones como espacios), nunca por una palabra suelta del puesto: «Data
   Analyst» casa con «Senior Data Analyst (m/f)» y no con «Data Entry» (P10).
 - **RF-9.3e** La coincidencia DEBERÁ medirse con un set de **títulos reales del catálogo** (aciertos y falsos
-  positivos etiquetados por Mar): precisión ≥ 0,95 y cobertura ≥ 0,90 para cerrar la parte (P10). Sin coste de
-  modelo.
-- **RF-9.3f** El tope diario de puntuación (RF-8.5b) no cambia: ampliar la búsqueda no amplía el gasto.
+  positivos etiquetados por mayoría de tres etiquetadores ciegos e independientes): precisión ≥ 0,95 y cobertura
+  ≥ 0,90 para cerrar la parte (P10). Sin coste de modelo. *(Ampliado por la spec 012, RF-12.4: Mar repasa los
+  pares sin unanimidad y los que difieren del código, y el set suma unos 50 pares de sinónimos.)*
+- **RF-9.3f** El presupuesto del día (RF-10.9, spec 010, que sustituye a RF-8.5b) no cambia: ampliar la búsqueda
+  no amplía el gasto.
 
 ### CV maestro visible (RF-9.4)
 - **RF-9.4** *(sustituido en parte por la spec 010, RF-10.4)* «Tu CV maestro» DEBERÁ enseñar el CV maestro de la última versión del perfil con formato
@@ -94,13 +88,8 @@ Esta spec modifica:
   Se muestra sin interpretar HTML (RF-8.3b).
 
 ### Perfil en 9a (RF-9.5)
-- **RF-9.5** *(sustituido por la spec 010, RF-10.5b)* Perfil DEBERÁ mostrar sus bloques en este orden (sustituye a RF-7.5):
-  1. Tus CV, abierto;
-  2. Mi perfil, abierto;
-  3. Preguntas pendientes y avisos, desplegable, con el número en el título; abierto CUANDO haya alguno.
-     Primero las preguntas (RF-2.3), luego huecos y avisos (RF-9.1c, RF-9.2);
-  4. Tu CV maestro, desplegable, cerrado (RF-9.4);
-  5. Tu estilo de redacción, desplegable, cerrado.
+- **RF-9.5** — Sustituido por RF-10.5b (spec 010), como RF-7.5. Preguntas (RF-2.3), huecos (RF-9.1c) y avisos
+  (RF-9.2) están hoy en «Por resolver» (RF-10.5c).
 
 ## Criterios de aceptación (9a)
 - Un CV inventado con 8 meses sin trabajo ni estudios da un hueco; uno con 4 meses, no; un año suelto no crea
@@ -117,18 +106,7 @@ Esta spec modifica:
 
 ---
 
-# Parte 9b — Entrevista
-
-**Sin construir. Retirada el 25-nov-2026:** la entrevista se especifica de nuevo en la spec 016 (paso 6 del
-[PRD](../prd.md)), solo con texto y dictado. Lo que este documento dice de la 9b en el contexto queda como historia.
-
----
-
 ## Fuera de alcance
-- Accesibilidad específica para personas sordas o ciegas en la entrevista (P4).
-- Entrevista en otros idiomas oficiales de España (P4).
-- Simulacro de entrevista para una oferta concreta (P16).
-- Entrevista por llamada de voz en vivo (P18): idea futura; costaría varios euros por sesión frente a céntimos.
-- Más tandas de preguntas a petición (P14).
+- La entrevista (9b): es la spec 016.
 - Revisar cómo el extractor asigna la familia a cada oferta (P10).
 - Descargar el CV maestro (P12).

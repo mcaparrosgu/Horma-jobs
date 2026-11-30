@@ -41,6 +41,8 @@ evals/ofertas/ (25 casos) · evals/fuentes/ (5 casos)
 | `procesar_oferta` | `extraer` (extractor-oferta) → `verificar_origen` (código, RT-08) → `auditar` (auditor-oferta) → `comprobar_empresa` (DNS) → `clasificar` (clasificador-oferta) → `componer` (código) |
 | `calificar_fuente` | `regla_exclusion` (LinkedIn/Indeed → fin) → `descargar` (condiciones + robots.txt) → `auditar` (auditor-fuentes) → `robots` (urllib.robotparser) → `decidir` |
 
+Hoy, por defecto, `procesar_oferta` hace `analizar` (`analizador-oferta`, una llamada) → `verificar_origen` → `comprobar_empresa` → `componer` (RF-10.10); `extractor-oferta`, `auditor-oferta` y `clasificador-oferta` quedan de reserva (`HORMA_OFERTA_UN_AGENTE=false`).
+
 `componer` decide lo determinista: fantasma = sin fecha ∨ repetida ∨ genérica; solo conserva señales de fraude, dominio y stack que aparecen literalmente en el texto; `salario_publicado`, rango y frase para pedirlo; `recomendable = ¬fantasma ∧ ¬fraude`.
 
 ## Contratos
@@ -68,7 +70,7 @@ evals/ofertas/ (25 casos) · evals/fuentes/ (5 casos)
 | Ruta | Quién | Qué hace |
 |---|---|---|
 | `POST /ofertas` | sesión + CSRF, o clave (`ofertas`/`ingesta`) | Guarda la oferta cruda (≤ 20 000 caracteres; cuerpo ≤ 64 KB) y encola; idempotente por `(fuente, id_externo)`; límite de ritmo por clave |
-| `GET /ofertas` | sesión | Catálogo con auditoría y taxonomía |
+| `GET /api/ofertas` | admin (RF-8.2c) | Catálogo con auditoría y taxonomía; `/ofertas` es hoy la página de la usuaria (spec 010) |
 | `GET /api/ingesta/resumen` | admin | Fuentes, última ejecución, ofertas por estado, errores |
 | `POST /api/fuentes`, `PUT /api/fuentes/{id}` | admin | Crear y editar; activar exige calificación apta (409 si no) |
 | `POST /api/ingesta/ejecuciones` | admin, o clave `ingesta` | Admin: deja la ejecución pendiente. Clave: crea y reclama a la vez (consola) |

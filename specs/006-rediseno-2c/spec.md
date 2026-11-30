@@ -76,25 +76,26 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
 ### Cabecera y navegación (RF-6.3)
 - **RF-6.3** Todas las pantallas con sesión DEBERÁN llevar la misma cabecera, generada en un solo
   sitio:
-  - **Marca:** cuadrado lima de 22 px y «Horma» en 26 px, que enlaza a la portada.
-  - **Navegación:** «Principal».
+  - **Marca:** cuadrado lima de 22 px y «Horma» en 26 px, que enlaza a Ofertas (RF-10.1d).
+  - **Navegación:** «Principal», con las pestañas de RF-10.1c (spec 010):
+    - cada una mide al menos 44 px de alto;
+    - la activa lleva `aria-current="page"`, fondo lima, texto tinta y peso 700;
+    - el resto va en apagado y pasa a tinta al pasar el ratón.
   - **A la derecha:** el nombre del perfil con su inicial en un círculo de 32 px, el botón de tema
     y «Salir».
   - SI el perfil no tiene nombre, no se muestran ni el nombre ni la inicial.
   - NUNCA DEBERÁ mostrarse una foto.
-- **RF-6.3b** *(sustituido por la spec 008)* Las pestañas DEBERÁN ser las seis actuales (P2): Perfil · Preferencias · CV base ·
-  Añadir oferta · Recomendadas · Candidaturas.
-  - Cada una mide al menos 44 px de alto.
-  - La activa lleva `aria-current="page"`, fondo lima, texto tinta y peso 700.
-  - El resto va en apagado y pasa a tinta al pasar el ratón.
-- **RF-6.3c** En móvil (< 900 px), la navegación DEBERÁ pasar a una **barra superior**, bajo la marca y fija al desplazarse (cambio pedido por Mar el 20-nov; antes era inferior):
-  - una rejilla de 6 columnas sobre la superficie, con línea superior;
-  - pestañas de al menos 48 px de alto y texto de 12 px, sin cortar palabras;
+  - Las pantallas de admin DEBERÁN llevar la misma marca, tema y «Salir», sin las pestañas de usuaria. Sus
+    enlaces entre ellas, en RF-8.2b (spec 008).
+- **RF-6.3b** — Sustituido por RF-10.1c (spec 010), que deja sin efecto P2. El aspecto de las pestañas sigue en RF-6.3.
+- **RF-6.3c** En móvil (< 900 px), la navegación DEBERÁ ir en una **barra superior**, bajo la marca y fija al
+  desplazarse:
+  - las pestañas, en una sola fila con línea superior; si no caben, la fila se desplaza de lado y la activa
+    queda centrada;
+  - pestañas de al menos 48 px de alto y texto de 14 px, sin cortar palabras;
   - la activa, en lima.
-- **RF-6.3d** *(sustituido por la spec 008)* Las pantallas de admin (`/ingesta`, `/costes`) DEBERÁN llevar la misma marca, tema y
-  «Salir», sin las pestañas de usuaria. Mantienen sus enlaces entre ellas y a «Ofertas».
-- **RF-6.3e** *(sustituido por la spec 008)* La portada sin sesión DEBERÁ mostrar la marca, un h1 editorial y el botón primario
-  «Entrar con Google».
+- **RF-6.3d** — Sustituido por RF-8.2b (spec 008). La regla de la cabecera de admin sigue en RF-6.3.
+- **RF-6.3e** — Sustituido por RF-10.1 (spec 010).
 
 ### Componentes (RF-6.4) — guía para cualquier pantalla
 Cada pantalla DEBERÁ construirse con estos componentes. Una pantalla nueva NO DEBERÁ inventar otros
@@ -112,23 +113,39 @@ mientras uno de estos sirva (RF-6.9).
 | **Panel** | transparente, borde de 1 px en tinta, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
 | **Panel desplegado** | superficie y borde de 1 px en línea. Para guías y detalles |
 | **Lista editorial** | filas sin caja, separadas por una línea inferior de 1 px y 26 px de relleno vertical. Sustituye a las tarjetas con sombra |
-| **Fila desplegable** | toda la fila es clicable, con un chevrón de 44 px dibujado con bordes que lleva `aria-expanded` y `aria-controls`; el contenido desplegado va tras una línea superior |
+| **Fila desplegable** | toda la fila es clicable, con un chevrón de 44 px dibujado con bordes que lleva `aria-expanded` y `aria-controls`; el contenido desplegado va tras una línea superior. Los clics en los enlaces y botones de dentro no la pliegan |
 | **Plegable** | `<details>`/`<summary>` o botón con `aria-expanded`, con el mismo chevrón |
-| **Etiqueta de puesto** | 28 px de alto, borde de 1 px, fondo transparente, texto de 13 px y peso 600. El color sale del tono de la familia, con suficiente contraste. El texto siempre visible |
+| **Etiqueta de puesto** | 28 px de alto, borde de 1 px, fondo transparente, texto de 13 px y peso 600. El color sale del tono de la familia, con un contraste de al menos 4,5:1 en los dos temas. El texto siempre visible |
 | **Barra de compatibilidad** | 6 px de alto, sin radio y sin línea de borde (la pista ya contrasta 3:1), pista y relleno según el tema; `role="meter"` con valor, mínimo y máximo. A su lado, la nota en DM Mono |
 | **Línea de compatibilidad** (añadida por la spec 012) | una frase corta bajo la barra, en texto de 14 px y color apagado, alineada con la barra; dice qué pasa sin depender del color («Pide menos de lo que tienes»). No cambia la nota. La primera es el veredicto («Muy compatible»), en tinta y peso 600; debajo van las condiciones que faltan, unidas con « · ». Con nota de la usuaria, la barra y el número son los suyos y se añade, al final, «Mi valoración: 40 · Horma: 75» y su motivo. Orden: veredicto, condiciones que faltan, «Pide menos de lo que tienes», la valoración y el motivo |
-| **Ayuda «?»** | botón de 44 × 44 px con un círculo de 20 px; abre una ayuda propia con foco o clic (no basta con `title`) y lleva `aria-label` «Qué significa …» |
+| **Ayuda «?»** | botón de 44 × 44 px con un círculo de 20 px; abre una ayuda propia con foco o clic (no basta con `title`) y lleva `aria-label` «Qué significa …», `aria-expanded` y `aria-describedby`. Se cierra con Esc (el foco vuelve al «?»), con un clic fuera o al perder el foco |
 | **Explicación plegable** | la ayuda «?» junto al título de un bloque, con la explicación del bloque dentro (`montarExplicaciones()` en `comun.js`, sobre un párrafo marcado con `data-explicacion`). Sustituye a los párrafos explicativos sueltos (RF-10.14m) |
 | **Aviso** | texto con `role="status"` (o `alert` si es un error), con el color de error y nunca solo con color: el texto dice qué pasó |
 | **Tabla de datos** (admin) | cabeceras mono, filas con línea inferior, desplazamiento horizontal dentro de su caja en móvil |
 | **Documento** (CV y carta) | hoja de superficie con borde de 1 px en línea, tipografía del cuerpo y anchura de lectura |
+| **Diferencias** | lo añadido, en tinta, con una línea izquierda de 3 px y peso 500 (`.linea-anadida`); lo quitado, tachado y en apagado (`.linea-quitada`). Nunca solo con color (RF-6.7e) |
 | **Ventana** (añadida por la spec 008) | `<dialog class="ventana">` modal de ancho de lectura (60 rem como máximo), borde de 1 px en tinta, cabecera con el título y «Cerrar» (secundario de 44 px), cuerpo con desplazamiento propio; con un documento (CV o carta), el documento ocupa todo el cuerpo (spec 011, T08o). Esc la cierra y el foco vuelve al botón que la abrió. Generaliza el visor de CV de Perfil |
-| **Barra de avance** (añadida por la spec 008) | pista de 6 px sin radio ni borde con relleno según el tema, `role="progressbar"` con `aria-valuenow`, mínimo y máximo, y encima una frase en mono con el porcentaje («Puntuando ofertas · 40 %»). Entre pasos avanza sola según lo que suele tardar la tarea, rápida al principio y cada vez más despacio, hacia el 95 %; si el % no cambia en 3 s, el relleno late; al volver de otra pestaña cuenta el tiempo fuera (RF-10.8c, D-035). El color nunca es la única señal. Sin animación si se pide reducir el movimiento |
+| **Barra de avance** (añadida por la spec 008) | pista de 6 px sin radio ni borde con relleno según el tema, `role="progressbar"` con `aria-valuenow`, mínimo y máximo, y encima una frase en mono con el porcentaje («Calculando la compatibilidad de las ofertas · 40 %»). Entre pasos avanza sola según lo que suele tardar la tarea, rápida al principio y cada vez más despacio, hacia el 95 %; si el % no cambia en 3 s, el relleno late; al volver de otra pestaña cuenta el tiempo fuera (RF-10.8c, D-035). El color nunca es la única señal. Sin animación si se pide reducir el movimiento |
 | **Aviso con dos acciones** (añadido por la spec 009) | fila con el texto a la izquierda y dos botones a la derecha, ambos de 44 px de alto (la acción que arregla y «Dar por visto»), separada por una línea inferior de 1 px. En móvil, el texto arriba y los botones debajo. Lleva el texto del aviso, nunca solo un color |
 | **Aviso con elección de longitud** (añadido por la spec 009) | el aviso con dos acciones con el texto arriba y las dos opciones debajo, de igual ancho («Mantener la longitud» y «Que Horma lo sintetice») |
-| **Indicador de avance** (añadido por la spec 010) | enlace en la cabecera, a la izquierda de «Tema» y «Salir», con la frase y el porcentaje en mono mayúsculas («Puntuando 40 %»), borde de 1 px, alto `--tap` y `role="status"`. Lleva a la pantalla de la tarea y desaparece al terminar. A 390 px cabe junto a la marca sin desplazar el menú. El texto es la señal: no depende del color |
+| **Indicador de avance** (añadido por la spec 010) | Retirado: la cabecera no muestra ningún indicador; el avance se ve solo en la pantalla de la tarea, con la barra de avance (RF-10.8, spec 010) |
 | **Barra de rango** (añadida por la spec 011) | un solo control para un mínimo y un máximo: pista de 6 px sin borde, tramo elegido en el color de relleno, dos tiradores con zona táctil de 44 px y sus dos números en mono a los lados. El mínimo no pasa del máximo. Se maneja con el teclado (flechas) y cada tirador lleva su `aria-label`. Etiqueta encima, como un campo |
 | **Botón de archivo** (añadido por la spec 011) | sigue la norma de los botones: primario si subir el archivo es la acción principal de la pantalla («Subir mi CV» en Ofertas, «Elegir archivos» en Perfil sin CV) y secundario si no («Subir archivos» en Perfil con CV) |
+
+Al pintar cualquier componente:
+- el texto se pone con `textContent` (o `nodo()` de `comun.js`), nunca con `innerHTML`;
+- lo que cambia de tamaño (el relleno de las barras) se fija desde el JS (`el.style.width`), nunca con `style=`
+  en el HTML, que la CSP no admite;
+- lo que la pantalla recuerda en el navegador (tema, vista) va en `localStorage` dentro de `try/catch`; sin él,
+  la pantalla funciona con sus valores por defecto;
+- escritorio y móvil comparten un solo DOM: la tabla pasa a tarjetas solo con CSS.
+- los textos visibles viven solo en `textos.js`: la API devuelve un código y la pantalla pone el texto.
+  `textos.js` se carga antes que `comun.js` en todas las páginas, también en las de admin (spec 010, S1);
+- una pantalla que espera a una tarea la sigue con `seguirTarea()` de `comun.js`, sin sondeos propios (S3). La
+  barra de avance se crea al empezar y se conserva su nodo: no se rehace al repintar (S10);
+- las fechas se guardan como AAAA-MM y se pintan como MM-AAAA (S8);
+- dentro de un `.panel`, el `h2` va sin margen superior; en una columna, un solo estilo de tarjeta; sin columnas
+  huérfanas ni botones estirados (S7; ver RF-6.4b).
 
 - **RF-6.4b** Simetría (prioridad alta de Mar): los elementos de una misma fila o rejilla DEBERÁN
   tener la misma altura, la misma separación y estar alineados por abajo. Una etiqueta o un contador
@@ -136,14 +153,14 @@ mientras uno de estos sirva (RF-6.9).
   tamaño fijo y se colocan siempre en el mismo sitio. Se comprueba a 1280 y 390 px antes de dar una
   pantalla por buena.
 
-### Recomendadas (RF-6.5) — la pantalla con diseño cerrado
+### Ofertas (RF-6.5), antes «Recomendadas»
+Ofertas (`/ofertas`) es la antigua Recomendadas con otro nombre (RF-10.6, spec 010).
 - **RF-6.5** Orden de la pantalla:
-  1. h1 «Recomendadas» y entradilla: «Ofertas ya revisadas, sin fraudes ni ofertas fantasma, para
-     tu perfil». Si hay titular, va detrás de dos puntos.
-  2. Panel de filtros con los campos actuales (clarificaciones, «Supuestos»), en una rejilla de 4
-     columnas, y «Buscar» como primario a la derecha.
-  3. Contador «N ofertas» (con «· M sin puntuar» si las hay) con `aria-live`, el botón
-     «Recomendar» y, a la derecha, el plegable «Cómo leer las recomendaciones».
+  1. h1 «Ofertas», con «+ Añadir oferta» (RF-10.6b), y entradilla: «Ofertas ya revisadas, sin fraudes ni
+     ofertas fantasma, para tu perfil». Si hay titular, va detrás de dos puntos.
+  2. «Qué buscas» y la vista (compatibilidad, «Ordenar por» y «Mostrar»): RF-8.4 y RF-8.4c (spec 008).
+  3. Contador «N ofertas» (con «· M sin compatibilidad en total» si las hay) con `aria-live` y el plegable
+     «Cómo leer las recomendaciones».
   4. La lista.
 - **RF-6.5b** En escritorio (≥ 900 px), la lista DEBERÁ ser una tabla con estas columnas:
   - Oferta · Puesto · Compatibilidad · Salario · Lugar · Publicado, más el chevrón.
@@ -153,7 +170,7 @@ mientras uno de estos sirva (RF-6.9).
   - **Oferta:** título de 21 px, que enlaza a la oferta, y la empresa en apagado. Debajo, la
     atribución de la fuente, o «Añadida por ti» y el aviso del auditor si los hay. Sin logotipo.
   - **Puesto:** la etiqueta de la familia y el nivel.
-  - **Compatibilidad:** la barra y la nota. Sin nota, «Sin puntuar» en cursiva y apagado. Debajo, en este orden:
+  - **Compatibilidad:** la barra y la nota. Sin nota, «Sin compatibilidad» (RF-10.2b) en cursiva y apagado. Debajo, en este orden:
     veredicto, condiciones que faltan, «Pide menos de lo que tienes», «Mi valoración» y su motivo (D-130).
   - **Salario:** el literal de la oferta, o «No publicado» en apagado (P17 de la fase 2).
   - **Lugar** y **Publicado.**
@@ -168,9 +185,10 @@ mientras uno de estos sirva (RF-6.9).
     - la corrección enviada, si la hay.
   - **A la derecha:**
     - «Corregir explicación» (secundario), que abre el formulario de corrección actual;
-    - «Preparar candidatura» (primario), con sus casos actuales: «Preparar otra igualmente» y el
-      enlace a «Generar CV base».
-  - SI la oferta no tiene nota, solo DEBERÁ verse el texto que invita a pulsar «Recomendar».
+    - «Preparar candidatura» (primario), con su caso «Preparar otra igualmente»; con una candidatura
+      abierta, «Ver candidatura» (RF-8.6);
+    - «Ver oferta original» (RF-8.3) y «Descartar» (RF-8.6b).
+  - SI la oferta no tiene nota, DEBERÁ verse el texto que lo explica y «Puntuar ahora» (RF-8.5e, RF-10.6d).
   - Pueden quedar varias filas abiertas. La primera sale desplegada.
 - **RF-6.5e** En móvil (< 900 px), cada oferta DEBERÁ verse como una tarjeta (`<article>`) sin caja,
   con una línea inferior. Contenido, en este orden:
@@ -183,26 +201,23 @@ mientras uno de estos sirva (RF-6.9).
   6. Al desplegar: la explicación y, a todo el ancho, «Preparar candidatura» y luego «Corregir
      explicación», ambos de 48 px.
 
-  Los filtros, salvo el primero, DEBERÁN plegarse bajo «Más filtros» / «Menos filtros» (con
-  `aria-expanded`), en la misma fila que «Buscar».
   En Ofertas, «Ordenar por» y «Mostrar» DEBERÁN ocupar cada uno todo el ancho, para leerse enteros (D-130).
-- **RF-6.5f** *(sustituido por la spec 008)* Filtrar y ordenar NO DEBERÁN llamar al modelo (RF-2.15c). «Recomendar» sigue siendo un
-  solo botón que puntúa lo pendiente (clarificaciones, «Supuestos»).
+- **RF-6.5f** — Sustituido por RF-8.4c y RF-8.5 (spec 008), igual que RF-2.15c.
 
 ### Resto de pantallas (RF-6.6)
-Mismo contenido y mismas acciones que hoy, con los componentes de RF-6.4:
+Mismo contenido y mismas acciones, con los componentes de RF-6.4:
 
 | Pantalla | Cómo queda |
 |---|---|
-| Portada (`/`) | Sin sesión: RF-6.3e. Con sesión: h1 «Ofertas», catálogo como lista editorial con las etiquetas de auditoría como etiquetas con texto, y accesos como botones |
-| Perfil | h1 «Perfil». CV subidos como lista editorial con sus acciones. Subir CV en un panel. Guía de estilo y preguntas pendientes como plegables. Secciones del perfil con etiquetas mono y la descripción con ejemplos (RF-5.1c). El visor de CV, en un diálogo con borde de 1 px |
-| Preferencias | h1 «Preferencias». Grupos de casillas en paneles, con su contador; sueldo y orden como campos; «Guardar» como primario |
-| CV base | h1 «CV base». Cada CV base como bloque con el documento (RF-6.4), el historial y las diferencias (añadido en tinta, quitado tachado y en apagado; nunca solo con color), la visibilidad de experiencias y «Regenerar» y «Copiar texto» como secundarios |
-| Añadir oferta | h1 «Añadir oferta». Un panel con URL o texto y «Procesar» como primario. Las últimas añadidas como lista editorial |
-| Candidaturas | h1 «Candidaturas». Tablero de 4 columnas con cabeceras mono y su contador, las candidaturas como filas con línea y «Cerradas» plegada; en móvil, las columnas se apilan |
+| Landing (`/`, sin sesión) | Contenido: RF-8.1b y RF-10.1. Cabecera con la marca, el tema y «Continuar con Google»; «Qué hace Horma» como lista editorial y «Cómo empezar» como lista numerada |
+| Perfil | Contenido y orden: RF-10.5b (spec 010). Secciones del perfil con etiquetas mono y la descripción con ejemplos (RF-5.1c). Los documentos se ven en una ventana (RF-6.4) |
+| Candidaturas | h1 «Candidaturas». Tablero con una columna por estado visible (RF-10.7), cabeceras mono con su contador, las candidaturas como filas con línea y «Cerrada» plegada; en móvil, las columnas se apilan |
 | Candidatura | h1 con el puesto y la empresa debajo en apagado. «Revisa esto» en un panel. Documentos CV y carta (RF-6.4). «Detalles» plegado. «Aprobar y descargar» como único primario. Cambios de estado como secundarios. Historial como lista |
-| Ingesta y Costes (admin) | RF-6.3d. Tablas de datos (RF-6.4), editor JSON como campo de texto mono, y estados con texto |
+| Admin: Ingesta, Catálogo, Costes y Envíos | Cabecera de admin (RF-6.3). Tablas de datos (RF-6.4), editor JSON como campo de texto mono, y estados con texto |
 | Sin conexión | Marca, h1 «Sin conexión» y texto en apagado, solo con estilos precargados |
+
+Preferencias pasó a «Qué buscas» (RF-8.4b), el CV base salió (RF-10.3e) y Añadir oferta es una ventana de
+Ofertas (RF-10.6b).
 
 ### Accesibilidad (RF-6.7)
 - **RF-6.7** Todo texto DEBERÁ tener un contraste de al menos 4,5:1 (3:1 para el texto grande y los
@@ -249,8 +264,8 @@ Mismo contenido y mismas acciones que hoy, con los componentes de RF-6.4:
   - [x] sin «Condiciones»;
   - [x] la primera fila sale desplegada;
   - [x] «Corregir explicación» y «Preparar candidatura» funcionan como antes.
-- [x] Auditoría sin fallos (axe no pudo cargarse; se hizo con una auditoría propia en JS: contraste, 44 px, nombres y desborde) de contraste, nombre accesible ni tamaño de objetivo, en
-      Recomendadas, Perfil y Candidatura, con los dos temas.
+- [x] Auditoría sin fallos de contraste, nombre accesible ni tamaño de objetivo, en Recomendadas, Perfil y
+      Candidatura, con los dos temas.
 - [x] Revisión de usabilidad de las 11 pantallas hecha (T17b). Cada hallazgo está corregido o
       tiene la decisión de Mar.
 - [x] El botón de tema cambia y recuerda el tema; sin almacenamiento, sigue al sistema.
@@ -258,17 +273,6 @@ Mismo contenido y mismas acciones que hoy, con los componentes de RF-6.4:
 - [x] Toda la batería de tests en verde. Los textos y los ids que fijaban los tests se conservan,
       salvo los cambios declarados aquí.
 - [x] `AGENTS.md` recoge RF-6.9.
-
-## Riesgos
-- **Volumen:** son 11 pantallas y unas 2.800 líneas de HTML y JS. Cambiar el marcado puede romper
-  comportamientos que los tests no cubren. Se mitiga trabajando por bloques y con una prueba en el
-  navegador por pantalla.
-- **Pantallas sin diseño cerrado:** salvo Recomendadas, el aspecto lo deduce Claude de la guía.
-  Puede no coincidir con lo que Mar imagina. Mar revisa cada bloque en local antes del PR.
-- **Contraste de las etiquetas de puesto:** los tonos de color deben dar 4,5:1 en los dos temas.
-  Se comprueba con axe.
-- **Barra superior de 6 pestañas a 390 px:** «Recomendadas» y «Candidaturas» casi no caben con
-  12 px. Si no caben, se acortan las etiquetas solo en móvil y se pregunta antes a Mar.
 
 ## Fuera de alcance
 - Cambiar funciones, datos o flujos de cualquier pantalla.

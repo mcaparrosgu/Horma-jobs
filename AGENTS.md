@@ -8,7 +8,7 @@ están en `specs/system.md`.
 ## Reglas de oro
 - **Una decisión, toda la documentación (MUY IMPORTANTE).** Cuando cambia un estado, una decisión, una cifra o
   un orden, se actualizan en el mismo cambio y el mismo día todos los documentos que lo mencionan: `specs/prd.md`,
-  `specs/index.md`, las specs y sus `tasks.md`, `docs/hoja-de-ruta.md`, el README y los encargos. Antes de dar la
+  `specs/index.md`, las specs y sus `tasks.md`, `docs/hoja-de-ruta.md`, `docs/decisiones.md`, el README y los encargos. Antes de dar la
   tarea por cerrada, busca el dato con `grep` en todo el repo y en `docs/`; si queda un sitio sin tocar, no está
   hecha. Una versión a medias provoca contradicciones y caos.
 - Primero la spec, a su medida:
@@ -34,8 +34,9 @@ están en `specs/system.md`.
   frases cortas y listas breves; explica el porqué en una o dos líneas. Los informes y documentos
   sintetizan: conclusiones y decisiones primero, evidencia mínima, sin repetir lo que ya está en otro
   documento. La brevedad no oculta riesgos, costes ni cosas irreversibles: se avisan siempre.
-- Encargos de investigación (`docs/investigacion/encargos.md`): al entregar el informe, el encargo no se
-  borra. Se le pone «(HECHA)» delante del título y, debajo, la ruta del informe.
+- Encargos de investigación (`docs/investigacion/encargos.md`): al entregar el informe, el encargo queda en una
+  línea, «(HECHA) título → ruta del informe», y su texto completo pasa a `Horma-archivo` (D-167).
+- Decisiones de Mar: se numeran D-NNN y viven en `docs/decisiones.md` (documento de trabajo). Se consultan por número.
 
 ## Reglas de arquitectura del producto (de specs/system.md)
 - Los agentes del producto son módulos Python: `prompt.md` + esquemas Pydantic de entrada y
@@ -47,14 +48,11 @@ están en `specs/system.md`.
 - Solo la API y el worker leen y escriben en Postgres.
 - Ingesta: los conectores, parsers y colas de fuentes viven en `horma/ingesta`, sin credenciales de
   BD (entregan por `POST /ofertas`) y cumplen RT-15 a RT-19.
-- Agregación de ofertas públicas, autorizada (PRD, 7.1): se pueden desarrollar conectores, parsers, colas
-  e integraciones con portales, ATS, feeds, sitemaps y API de índices públicos, con `httpx`, Apify, ScrapingBee (D-139), Zyte,
-  Crawlee, Scrapy o Firecrawl. Siempre con ritmo por dominio, `Retry-After` y reintentos con espera,
-  extracción incremental, sin datos personales de terceros, sin cuentas ni contraseñas, y sin eludir
-  captchas ni bloqueos. LinkedIn e Indeed, solo como fuente y solo a través de conectores de Apify (D-140);
-  nunca rastreo propio ni envío. InfoJobs, como fuente, también solo por un conector de Apify (D-143), elegido
-  midiendo dos (D-147); nunca rastreo propio. Telegram público (sin cuenta) y boletines de empleo en el buzón del robot
-  (D-150): solo ofertas cuya fuente original es apta, sin datos de personas.
+- Agregación de ofertas públicas, autorizada: conectores, parsers, colas e integraciones con las vías y
+  herramientas del PRD, 7.1. Siempre con ritmo por dominio, `Retry-After` y reintentos con espera, extracción
+  incremental, sin datos personales de terceros, sin cuentas ni contraseñas y sin eludir captchas ni bloqueos.
+  LinkedIn, Indeed e InfoJobs, solo como fuente y por conectores de Apify: nunca rastreo propio ni envío
+  (constitución, líneas rojas).
 
 ## Frontend: simetría y alineación (prioridad alta, RF-6.4b)
 - Cada pantalla se construye con `tokens.css` y `estilo.css` (spec 006): sin colores ni medidas sueltas.
@@ -103,4 +101,5 @@ Constitución → Clarify → Spec (EARS) → Plan → Tareas → Implementació
   conversación, y con el estado real (qué está hecho y qué no).
 - Ante la duda de si un documento es técnico, no lo subas y dilo al cerrar la tarea.
 - El estado de cada fase vive solo en `specs/index.md`; los `tasks.md` llevan las casillas y el README enlaza.
-  Al cambiar el estado de algo, actualiza en el mismo cambio `index.md` y las casillas.
+  Al cambiar el estado de algo, actualiza en el mismo cambio `index.md` y las casillas. Una tarea hecha que otra cambia
+  después, o que se midió sin llegar, sigue marcada y lleva una nota de una línea (D-171).

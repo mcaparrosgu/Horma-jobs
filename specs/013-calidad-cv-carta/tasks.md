@@ -15,14 +15,14 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
-- **Antes de empezar:** paso 2 cerrado (spec 012 fusionada) y, por orden, el paso 5 (D-095). La prueba propia del PDF (DEP-05) está hecha
-  (26-nov): el formato de fecha no cambia.
+- **Antes de empezar:** paso 2 cerrado (spec 012 fusionada) y, por orden, el paso 5 (D-095). El formato de fecha no
+  cambia (DEP-05).
 - **Ramas:** `calidad-h`, `calidad-r` y `calidad-d`, un PR cada una y en ese orden.
 - **Gasto:** solo en las tareas con 🛑 de gasto. Estimación antes y OK de Mar ([plan](./plan.md), Costes).
 - **Tests:** `$env:UV_NO_SYNC=1; $env:PRESUPUESTO_DIARIO_USD='1.0'; uv run pytest`.
 
 ### Spec
-- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar (26-nov, D-059; con los cambios D-054 a D-058).
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (D-059; con los cambios D-054 a D-058).
 
 ### H · Hechos, PDF y contacto (RF-13.1, 13.2, 13.13, 13.20, 13.24, 13.25) — 0 USD
 - [ ] T02 — Varias citas por línea y tabla de niveles de idioma (sin listas de verbos ni de cargos, D-054).
@@ -54,7 +54,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma
   flexible de D-054), y casos nuevos del eval `cv` (0 USD), en simulado.
   - **Test:** el juez simulado con una pregunta en «no» la manda a la vuelta; los casos nuevos se cargan y validan.
-- [ ] T09b — Persona de selección: `persona_seleccion` en `extractor-oferta`, comprobada por código, y saludo de
+- [ ] T09b — Persona de selección: `persona_seleccion` en `analizador-oferta`, comprobada por código, y saludo de
   RF-13.10, con «Sr.» o «Sra.» (D-060). Tres casos nuevos en el set `ofertas`, en simulado.
   - **Test:** un nombre que no está literal en la oferta se borra; con «nuestra técnica de selección, Laura García»,
     el saludo es «Hola, Sra. Laura García:»; con «Contacto: Alex Martín», «Hola, Alex Martín:»; sin nombre, «Hola,
@@ -77,7 +77,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
 - [ ] T16 — Cierre de R: suite verde, `system.md` (11 agentes en uso), `specs/index.md` al día y PR.
 
-### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34, 13.35)
+### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
+- [ ] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»
+  al preparar, salvo la misma fuente de extracto (Ananda) o un portal vetado; si falla, ventana para pegar el texto o
+  la URL, con «Seguir con el extracto»; aviso arriba de la candidatura. Primero en la guía, si hace falta un componente.
+  - **Test:** una oferta de Adzuna con enlace legible se prepara sobre la copia privada con el texto entero y otra
+    usuaria no la ve; una de Ananda no se lee y pide el texto; un portal vetado no se lee; sin texto, el aviso sale;
+    una oferta cerrada no llama al modelo (RF-13.37).
+  - **Navegador:** Ofertas y candidatura, 1280 y 390 px, claro y oscuro.
 - [ ] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la
   guía.
   - **Test:** la API devuelve las tres líneas del texto final; tras editar, la de programas cambia y las otras dicen
@@ -97,4 +104,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Navegador:** 1280 y 390 px, claro y oscuro, también con teclado.
 - [ ] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
-  PRD y pauta al día; PR.
+  PRD y `docs/decisiones.md` al día; PR.

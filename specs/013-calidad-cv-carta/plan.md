@@ -13,8 +13,8 @@ stale_after: null
 # calidad-cv-carta — Plan
 
 Dos agentes nuevos de modelo pequeño (`lector-ia` e `ideas-logros`), sin tablas nuevas y sin pantallas nuevas. Las rutas son las del
-26-nov: se comprueban antes de tocar. Se construye después del paso 5 (D-095), con el paso 2 cerrado (spec 012 fusionada); la prueba propia del PDF
-(DEP-05) está hecha (26-nov).
+26-nov: se comprueban antes de tocar. Se construye después del paso 5 (D-095), con el paso 2 cerrado (spec 012
+fusionada).
 
 **Simple primero.** Descartado: tres agentes nuevos para el panel (F2-D1: el programa es código y la persona es el
 juez); el `matcher` como lector IA (solo lee un perfil y lo rehace el paso 2, D-041); un agente solo para la carta
@@ -41,15 +41,17 @@ concreto por ~0,001 USD).
   tamaño de letra con los visitantes (la misma técnica que `convertir_cv` en la spec 012, RF-12.24, que se
   reutiliza); metadatos; fuentes incrustadas; peso. Graves: texto, orden, contacto, oculto y fuentes.
 - **Aprobar:** el servicio de candidaturas compone y lee el PDF antes de reanudar el flujo; con un fallo grave
-  responde con el motivo y no aprueba, y avisa por `web/alertas.py`. «Tu CV completo» (`tools/descargar.py`), igual.
+  responde con el motivo y no aprueba, y avisa por `web/alertas.py`. «Tu CV completo» (`GET /api/perfil/cv.pdf` en
+  `routers/perfil.py`, que compone `cv_completo_pdf` de `services/perfil.py`), igual.
 
 ## R · Redacción, lectores y eliminatorios (RF-13.3 a 13.12, 13.14 a 13.17, 13.21, 13.29 a 13.33) — rama `calidad-r`
 - **Rúbricas en código:** `tools/rubrica_cv.py` y `tools/rubrica_carta.py`, llamadas desde `comprobar`. Devuelven
   errores (a la vuelta) y sugerencias (a la vuelta, sin forzar) según S3.
 - **`medir_ats`:** las tres sugerencias de F2-D3; la cobertura queda como dato. Los genéricos de S17, en una lista
   junto a `_respaldada`.
-- **Persona de selección:** `OfertaExtraida` gana `persona_seleccion` y `tratamiento_seleccion` (opcionales) y
-  `agents/extractor_oferta/prompt.md`, la regla para sacar el nombre tal cual y el tratamiento solo si la oferta lo
+- **Persona de selección:** `OfertaExtraida` (`schemas/oferta.py`, la parte `oferta` de lo que devuelve
+  `analizador-oferta`) gana `persona_seleccion` y `tratamiento_seleccion` (opcionales) y
+  `agents/analizador_oferta/prompt.md`, la regla para sacar el nombre tal cual y el tratamiento solo si la oferta lo
   deja claro (D-060); el código la borra si no está literal en el texto de la oferta (S19). Sin migración
   si la oferta se guarda como JSON; si no, una columna nueva (se comprueba antes de tocar).
 - **Tratamiento y carta que no se pide:** `tools/tratamiento.py` (tú o usted por la oferta, S6) y una regla que detecta
@@ -73,7 +75,8 @@ concreto por ~0,001 USD).
 - **Flujo** (`flows/candidatura.py`): `redactar_cv` → `redactar_carta` (o se salta) → `comprobar` → `leer` →
   `juzgar` → vuelta única con lo del panel → `comprobar` → `leer` y `juzgar` solo lo rehecho → `componer` →
   `entregar`. De 3 a 6 llamadas al modelo mayor y 1 o 2 al pequeño (hoy, de 3 a 5). `CLAVES_INTERNAS` y las aristas
-  de LangGraph, al día; la misma suite con `plain` y `langgraph`.
+  de LangGraph, al día; la misma suite con `plain` y `langgraph`. Antes de `redactar_cv`, el worker ya comprueba que
+  la oferta sigue abierta (spec 014, RF-14.21); el flujo nuevo lo conserva (RF-13.37).
 - **Extractor:** regla en `agents/extractor_perfil/prompt.md` (cada línea de la descripción, entera); métrica
   `lineas_conservadas` en el set `perfil` y un caso nuevo con el recorte del 22-nov.
 - **Evals:** casos nuevos en `evals/cv/casos/` (RF-13.30); set `evals/lector-ia/` como `SetEval` en `horma/evals.py`,
@@ -82,10 +85,16 @@ concreto por ~0,001 USD).
 - **Etiquetado ciego del set `lector-ia`:** tres subagentes de Claude Code con papeles distintos, como en la spec 012.
   No gastan la API de Horma.
 - **Evals de los agentes pequeños:** set `evals/ideas-logros/` (~10 puestos; métricas por código: `preguntas`,
-  `sin_datos_suyos`, `adversarias`) y dos casos nuevos en `evals/ofertas/` (con y sin persona de selección).
+  `sin_datos_suyos`, `adversarias`) y tres casos nuevos en `evals/ofertas/` (RF-13.33b: con persona de selección y su
+  tratamiento claro, con persona y sin él, y sin persona).
 - **`system.md`:** `lector-ia` e `ideas-logros` entran en la lista de agentes en uso (de 9 a 11).
 
-## D · Lo que ve ella (RF-13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34, 13.35) — rama `calidad-d`
+## D · Lo que ve ella (RF-13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c) — rama `calidad-d`
+- **Ofertas sin texto completo (D-170):** el servicio de candidaturas, antes de crear la tarea, mira si la oferta es
+  «sin texto completo». Si el enlace no lleva a la misma fuente de extracto ni a un portal vetado, lanza la lectura de
+  «Por URL» y prepara sobre la copia privada (una URL ya añadida no se vuelve a leer, T08k de la 011). Si falla,
+  `ofertas.js` abre la ventana de «+ Añadir oferta» con «Seguir con el extracto». La candidatura guarda que se
+  preparó con extracto y `candidatura.js` lo avisa. Mismo gasto y mismas reglas que «Por URL».
 - **«Cómo lo leerán» y eliminatorios:** `candidatura.js`, `textos.js` y `estilo.css`, con un componente de la guía
   (primero en la guía). La línea de eliminatorios en el detalle de Ofertas (`ofertas.js`). «Detalles» deja el %.
 - **Diseños:** `generar_pdf` gana `diseno` con tres temas (tipografía, color de acento y espaciado). Dos familias OFL
@@ -112,7 +121,7 @@ por caso. Los evals reales suelen costar más de lo estimado: cada gasto se conf
 | Eval `perfil` con el caso del recorte (19 casos) | mayor y pequeño | ~0,3-0,6 USD |
 | Eval `cv`: casos nuevos y los que fallan, por tandas | mayor y pequeño | ~0,5-1 USD |
 | Eval `cv` entero (~45 casos), puerta | mayor y pequeño | ~2,5-3 USD |
-| Set `ideas-logros` (~10 casos) y set `ofertas` (2 casos nuevos y una pasada entera) | pequeño | ~0,1-0,2 USD |
+| Set `ideas-logros` (~10 casos) y set `ofertas` (3 casos nuevos y una pasada entera) | pequeño | ~0,1-0,2 USD |
 | **Total del paso** | | **~3,6-5,2 USD, en varias veces** |
 
 - **El tope de 1 USD por ejecución (RF-2.17) no basta para el `cv` entero:** se pide a Mar subirlo para esa ejecución,

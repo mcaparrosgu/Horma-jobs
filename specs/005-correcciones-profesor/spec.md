@@ -51,7 +51,7 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
   **Certificaciones** «Manipulador de alimentos», «Carné de carretillero», «Cambridge B2 First»;
   **Otros** «Voluntariado en el banco de alimentos», «Carné de conducir B», «Disponibilidad para
   viajar».
-- **RF-5.1d** Los CV subidos NUNCA DEBERÁN modificarse: son el original. La pantalla del perfil
+- **RF-5.1d** *(el texto de la pantalla, cambiado por la spec 010, RF-10.14m)* Los CV subidos NUNCA DEBERÁN modificarse: son el original. La pantalla del perfil
   DEBERÁ decir en llano qué cambia al editar: «Lo que edites aquí manda sobre tus CV subidos y se usa
   para redactar todos tus CV y cartas».
 - **RF-5.1e** *(sustituido por la spec 010, RF-10.3)* CUANDO el perfil cambie de versión, solo los CV base cuya traza use un dato que cambió
@@ -85,10 +85,10 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
   (extracción y auditoría) y, después, puntuarla con el `matcher` para la versión vigente de su perfil,
   sin esperar a «Recomendar». Cada paso DEBERÁ tener su tope de coste (RT-14). SI la usuaria aún no
   tiene perfil, ENTONCES DEBERÁ puntuarse en cuanto lo tenga, sin que ella haga nada.
-- **RF-5.3e** **TODAS** las ofertas que la usuaria añade, por texto o por URL, DEBERÁN aparecer en
+- **RF-5.3e** *(cambiado por la spec 010, RF-10.6g: la casilla «Incluir las ofertas que añado» decide si se ven aunque no pasen «Qué buscas» ni el rango)* **TODAS** las ofertas que la usuaria añade, por texto o por URL, DEBERÁN aparecer en
   Recomendadas con su evaluación hecha y la marca «Añadida por ti · analizada el <fecha>», sin
   excepción (P17), aunque el auditor las marque como fantasma o con señales de fraude. Con señales de fraude, DEBERÁ verse el aviso del
-  auditor; con «fantasma», NO DEBERÁ avisarse, porque la ha pegado ella (P19). **Cambio de la fase 7 (RF-7.1f, 20-nov):** los filtros de Preferencias y el rango de nota SÍ se aplican también a las propias.
+  auditor; con «fantasma», NO DEBERÁ avisarse, porque la ha pegado ella (P19).
   SI la usuaria pega otra vez un texto igual (misma huella) a una oferta suya que no falló, ENTONCES
   el sistema NO DEBERÁ crear otra ni volver a procesarla ni puntuarla: devuelve la que ya tiene (P18). Desde ahí DEBERÁ poder prepararse la candidatura como con cualquier otra.
   Solo queda fuera una URL que no se pudo leer, porque no hay oferta: se pide pegar el texto.
@@ -132,8 +132,8 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
 - **RF-5.5b** InfoJobs (API oficial) DEBERÁ configurarse, pero NO DEBERÁ activarse hasta tener sus
   condiciones de uso por escrito. Necesita una segunda llamada por oferta para traer la descripción.
 - **RF-5.5c** Greenhouse y Lever DEBERÁN poder añadirse empresa a empresa (una fuente por empresa).
-  Mar quiere **todas las empresas de Greenhouse** (metabuscador): Claude investiga cómo descubrirlas
-  y qué permiten sus condiciones antes de ingerir (18-nov).
+  De Greenhouse, **todas sus empresas** (metabuscador), tras comprobar cómo descubrirlas y qué permiten
+  sus condiciones antes de ingerir.
 - **RF-5.5d** Cada oferta de una fuente DEBERÁ enlazar al original y citar la fuente. El catálogo NO
   DEBERÁ exponerse hacia fuera ni publicarse como `JobPosting`. Las ofertas caducadas DEBERÁN
   borrarse cuando la fuente lo exija (Himalayas), y DEBERÁN respetarse los límites de peticiones de
@@ -196,10 +196,10 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
 - [x] Una oferta pegada o por URL sale puntuada en Recomendadas con su marca, aunque no pase los
       filtros, y permite preparar la candidatura.
 - [x] Una URL de LinkedIn, una IP privada o una URL `http` se rechazan con un mensaje en llano (test).
-- [ ] RGPD de Apify confirmado y anotado en `docs/revision-lineas-rojas.md` (sección «Encargados del tratamiento») (o cambiado a ScrapingBee). *(anotado; Mar aceptó el 18-nov seguir sin la lista de subencargados, así que no consta como confirmado: lo retoma la revisión de RGPD)*
+- [ ] RGPD de Apify confirmado y anotado en `docs/revision-lineas-rojas.md` (sección «Encargados del tratamiento») (o cambiado a ScrapingBee). *(Anotado, pero sin la lista de subencargados: sigue en la spec 015, página de subencargados, PRD paso 4.)*
 - [x] Un CV de más de 1.000 palabras o con fechas incoherentes se señala y se corrige en la vuelta
       única; los sets `cv` y `cv-base` siguen en umbral con el modelo real.
-- [ ] Adzuna, Himalayas, Jobicy y Remotive calificadas y activas; InfoJobs configurada e inactiva. *(Remotive y Adzuna salieron NO APTAS y siguen inactivas, T30; activas solo Jobicy y Himalayas; InfoJobs, inactiva)*
+- [ ] Adzuna, Himalayas, Jobicy y Remotive calificadas y activas; InfoJobs configurada e inactiva. *(Remotive y Adzuna salieron no aptas en la calificación. En la spec 014, Remotive sale, D-144, y Adzuna entra con extracto, D-141.)*
 - [x] Con una carta escrita por ella subida, la guía de estilo aparece en el perfil con citas, y un CV
       y una carta nuevos la siguen sin añadir hechos; `horma eval correr estilo` en umbral.
 - [x] Un CV con «apasionada por» o una frase genérica se señala y se corrige en la vuelta única
@@ -221,9 +221,8 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
   Mar) y reactivándolos antes del lanzamiento.
 
 ## Fuera de alcance
-- Integrar las condiciones en la nota de compatibilidad (`docs/mejoras-futuras.md`, punto 3).
-- Lector de URL propio en capas o con Playwright (`docs/mejoras-futuras.md`, punto 4).
-- Leer los portales vetados desde el servidor, también «por usuaria» (P15). Botón del navegador
-  «Enviar a Horma» (`docs/mejoras-futuras.md`, punto 5).
+- Integrar las condiciones en la nota de compatibilidad: queda fuera (mejoras futuras, documento de trabajo).
+- Lector de URL propio en capas o con Playwright: queda fuera (mejoras futuras, documento de trabajo).
+- Leer los portales vetados desde el servidor, también «por usuaria» (P15). El botón del navegador
+  «Enviar a Horma» queda fuera (mejoras futuras, documento de trabajo).
 - Jooble, Careerjet, EURES, SEPE, Tecnoempleo, Manfred y Welcome to the Jungle.
-- Puntuar automáticamente el catálogo común: «Recomendar» sigue siendo manual (RF-2.15c).
