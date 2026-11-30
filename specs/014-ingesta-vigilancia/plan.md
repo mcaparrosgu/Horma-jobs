@@ -3,10 +3,10 @@ type: plan
 title: ingesta-vigilancia — Plan
 description: Cómo se construye la spec 014 (paso 5 del PRD) — arquitectura mínima sobre lo que ya existe, datos, fuentes por tandas, ramas y costes.
 tags: [plan, ingesta, fuentes, ritmo, vigia, lugar]
-status: draft
+status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-11-30 }
-verified: null
+verified: { by: human, at: 2026-11-30 }
 stale_after: null
 ---
 

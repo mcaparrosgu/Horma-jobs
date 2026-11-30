@@ -183,7 +183,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   del banco de ofertas (DEP-01), entregada el 25-nov, y a su ampliación sobre ingesta robusta (F10), entregada y
   decidida el 28-nov (D-101 a D-107); la prueba práctica terminó el 29-nov (fases 0 a 3, 0 USD). El censo de canales (F5, 12) está entregado y
   decidido (29-nov; D-144 a D-152); la repesca dirigida de ETT, comunidades y sanidad (D-152) está entregada (29-nov; F5, 12.6) y
-  decidida (29-nov; D-153 a D-159). Spec 014 escrita el 30-nov, sin firmar (D-160 a D-164).
+  decidida (29-nov; D-153 a D-159). Spec 014 firmada el 30-nov (D-160 a D-165).
 - **Historia — US-005 [MUST HAVE / Riesgo Medio]: Más ofertas de España y vigentes.**
   Como candidata, quiero ver muchas ofertas de España que sigan abiertas, para tener donde elegir.
 

@@ -3,10 +3,10 @@ type: tasks
 title: ingesta-vigilancia — Desglose de tareas
 description: Tareas pequeñas y comprobables de la spec 014 (paso 5 del PRD), en cuatro ramas. Cada una empieza con un test que falla; cada fuente es un cambio pequeño con su calificación; cada gasto, con estimación y OK de Mar.
 tags: [tareas, ingesta, fuentes, ritmo, vigia, lugar]
-status: draft
+status: active
 sources: [./plan.md]
 generated: { at: 2026-11-30 }
-verified: null
+verified: { by: human, at: 2026-11-30 }
 stale_after: null
 ---
 
@@ -24,7 +24,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Pruebas manuales:** un lote al cerrar cada rama (D-114).
 
 ### Spec
-- [ ] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar.
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar (30-nov, D-165; con D-160 a D-164).
 
 ### A · Ritmo y buenas prácticas (rama `ingesta-a`; RF-14.1 a 14.7)
 - [ ] T02 — Paquete `horma/ingesta/` con `api.py` (sale de `horma/ingesta.py`) y `scrapy`, en `pyproject.toml`. Una

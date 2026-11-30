@@ -1,12 +1,12 @@
 ---
 type: spec
 title: ingesta-vigilancia — Spec funcional
-description: Requisitos en notación EARS de la spec 014 (paso 5 del PRD) — ingesta programada que cumple RT-15 a RT-19, fuentes nuevas por tipo de web, embudo por código, vigencia, vigía diario y búsqueda por lugar.
+description: Requisitos en notación EARS de la spec 014 (paso 5 del PRD) — ingesta programada que cumple RT-15 a RT-19, fuentes nuevas por tipo de web, embudo por código, vigencia, vigía diario y búsqueda por lugar. Firmada por Mar el 30-nov.
 tags: [spec, ingesta, fuentes, ritmo, vigia, lugar]
-status: draft
+status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../001-ofertas/spec.md, ../005-correcciones-profesor/spec.md]
 generated: { at: 2026-11-30 }
-verified: null
+verified: { by: human, at: 2026-11-30 }
 stale_after: null
 ---
 

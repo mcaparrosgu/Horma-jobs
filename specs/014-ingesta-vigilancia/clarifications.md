@@ -3,10 +3,10 @@ type: clarifications
 title: ingesta-vigilancia — Aclaraciones
 description: Decisiones que sostienen la spec 014 (paso 5 del PRD) — las ya tomadas en F5, F10, la prueba práctica y el censo de canales (D-015 a D-159), las que Mar cierra al planificarla (desde D-160) y los supuestos.
 tags: [clarify, ingesta, fuentes, ritmo, vigia]
-status: draft
+status: active
 sources: [../prd.md, ../system.md, ../001-ofertas/spec.md]
 generated: { at: 2026-11-30 }
-verified: null
+verified: { by: human, at: 2026-11-30 }
 stale_after: null
 ---
 
