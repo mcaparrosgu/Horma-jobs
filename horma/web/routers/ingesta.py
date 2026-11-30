@@ -113,6 +113,34 @@ def cerrar(ejecucion_id: int, datos: FinEjecucion, request: Request):
     return Response(status_code=204)
 
 
+# --- estado de cada fuente (solo el ingestor) ---------------------------------------------------
+@router.get("/api/ingesta/fuentes/{nombre}/conocidas", dependencies=[Depends(solo_ingesta)])
+def conocidas(nombre: str, request: Request):
+    return _errores(servicio.conocidas, request.app.state.engine, nombre)
+
+
+class EstadoIncremental(BaseModel):
+    estado_incremental: dict
+
+
+@router.put("/api/ingesta/fuentes/{nombre}/estado", status_code=204,
+            dependencies=[Depends(solo_ingesta)])
+def guardar_estado(nombre: str, datos: EstadoIncremental, request: Request):
+    _errores(servicio.guardar_estado, request.app.state.engine, nombre, datos.estado_incremental)
+    return Response(status_code=204)
+
+
+class Parar(BaseModel):
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+@router.post("/api/ingesta/fuentes/{nombre}/parar", status_code=204,
+             dependencies=[Depends(solo_ingesta)])
+def parar_fuente(nombre: str, datos: Parar, request: Request):
+    _errores(servicio.parar_fuente, request.app.state.engine, nombre, datos.motivo)
+    return Response(status_code=204)
+
+
 # --- calificaciones ----------------------------------------------------------------------------
 class PedirCalificacion(BaseModel):
     url: str = Field(pattern=r"^https://", max_length=2000)

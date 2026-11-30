@@ -56,6 +56,9 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
   quien lo pida.
 
 ## Supuestos (opción más simple; se dicen al firmar)
+- **Construyendo la rama A (30-nov):** el 5xx del `robots.txt` veta solo esa pasada; la fuente sigue activa (D-173).
+  Las columnas de `fuentes` que pide el bloque A se adelantan (D-172). Un `Retry-After` de más de 15 minutos no se
+  espera: la ejecución queda en `error`.
 - **Clece** no entra: en la prueba se leyó por `canaldeempleo.es`, que sigue «con permiso» (D-155).
 - **Murcia** no entra mientras su JSON redirija a un captcha; el vigía lo comprueba cada día.
 - **ECyL** entra por la excepción de D-104 (dato abierto CC BY 4.0), limpiando correos y teléfonos del texto (RT-19).

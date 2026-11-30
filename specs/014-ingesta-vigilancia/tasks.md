@@ -27,42 +27,45 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar (30-nov, D-165; con D-160 a D-164).
 
 ### A · Ritmo y buenas prácticas (rama `ingesta-a`; RF-14.1 a 14.7)
-- [ ] T02 — Paquete `horma/ingesta/` con `api.py` (sale de `horma/ingesta.py`) y `scrapy`, en `pyproject.toml`. Una
+La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 necesitan (D-172).
+
+- [x] T02 — Paquete `horma/ingesta/` con `api.py` (sale de `horma/ingesta.py`) y `scrapy`, en `pyproject.toml`. Una
   línea aquí: Scrapy en vez de `httpx` porque trae `robots.txt`, ranura por dominio y `AutoThrottle` (D-136).
   - **Test:** los tests de ingesta de siempre pasan importando desde el paquete; `import-linter` sigue en verde.
-- [ ] T03 — `scrapy_base.py` y `pasada.py`: una ejecución en un subproceso, con el `User-Agent` de D-105.
+- [x] T03 — `scrapy_base.py` y `pasada.py`: una ejecución en un subproceso, con el `User-Agent` de D-105.
   - **Test:** una fuente inactiva o sin calificación apta no se pide; cada petición lleva el `User-Agent` exacto.
-- [ ] T04 — RT-15 y D-104 en `middlewares.py`: `robots.txt` antes de nada; veto a agentes de IA, a todos, o
+- [x] T04 — RT-15 y D-104 en `middlewares.py`: `robots.txt` antes de nada; veto a agentes de IA, a todos, o
   `ai-input=no` → no apta; `robots.txt` con 5xx → veto total; excepción solo con `licencia_abierta`.
   - **Test:** un `robots.txt` por caso (veta `ClaudeBot`, `Disallow: /`, `ai-input=no`, `ai-train=no`, 503) da lo
     esperado; con `licencia_abierta`, el `Disallow: /` no frena.
-- [ ] T05 — RT-16: una petición a la vez por dominio, pausa de la fuente o `Crawl-delay` si es mayor, `AutoThrottle`.
+- [x] T05 — RT-16: una petición a la vez por dominio, pausa de la fuente o `Crawl-delay` si es mayor, `AutoThrottle`.
   - **Test:** con reloj falso, dos peticiones al mismo dominio nunca están a menos de la pausa; dos dominios sí van a la vez.
-- [ ] T06 — RT-17: `Retry-After` y espera exponencial con azar, tres intentos; 403, captcha o sesión → para la fuente
+- [x] T06 — RT-17: `Retry-After` y espera exponencial con azar, tres intentos; 403, captcha o sesión → para la fuente
   y la deja «no apta» con motivo.
   - **Test:** 429 con `Retry-After: 30` espera 30 s; sin él, tres esperas crecientes y `error`; 403 y una página 200
     con captcha dejan la fuente «no apta» sin más peticiones.
-- [ ] T07 — RT-18: `cada_horas`, `id_externo` y huella conocidos (ruta nueva de la API), `ETag` e `If-Modified-Since`,
+- [x] T07 — RT-18: `cada_horas`, `id_externo` y huella conocidos (ruta nueva de la API), `ETag` e `If-Modified-Since`,
   y carga inicial que retoma donde quedó.
   - **Test:** la segunda ejecución no repite ninguna petición de detalle; un 304 no vuelve a leer; una carga cortada a
     mitad sigue en la página siguiente.
-- [ ] T08 — RT-19 en `limpiar.py`: correos, teléfonos y nombres por patrón y por campo conocido.
+- [x] T08 — RT-19 en `limpiar.py`: correos, teléfonos y nombres por patrón y por campo conocido.
   - **Test:** fixtures con datos personales sembrados (texto de ECyL, «Nombre del consultor» de Michael Page) quedan
     limpias al 100 %; importes, fechas e identificadores no se tocan.
-- [ ] T09 — Himalayas, Jobicy y arbeitnow, portadas a Scrapy con su mapeo de siempre. Remotive sale de
+- [x] T09 — Himalayas, Jobicy y arbeitnow, portadas a Scrapy con su mapeo de siempre. Remotive sale de
   `config/endpoints.json` y su test se adapta (D-144).
   - **Test:** los tests de las tareas T29 a T31 de la spec 005 (`tests/test_f5_t29_adaptadores.py`,
     `test_f5_t30_fuentes_nuevas.py` y `test_f5_t31_infojobs.py`) pasan con el conector nuevo; Remotive ya no está en la semilla.
-- [ ] T10 — RT-15 a RT-19 en la CI (job `calidad`), sin red.
+- [x] T10 — RT-15 a RT-19 en la CI (job `calidad`), sin red.
 - [ ] T11 — 🛑 Lote A de pruebas manuales (Mar): una ingesta de Himalayas desde el panel; ver el `User-Agent` y el ritmo
   en el registro. 0 USD.
 
 ### B · Programador, embudo, vigencia, lotes y tanda 1 (rama `ingesta-b`; RF-14.8 a 14.22 y 14.35)
-- [ ] T12 — Migración del plan (columnas de `fuentes`, `ejecuciones_ingesta` y `ofertas`; tablas
+- [ ] T12 — Migración del plan (el resto de columnas de `fuentes`, además de las de la 0034; `ejecuciones_ingesta` y `ofertas`; tablas
   `exclusiones_ingesta`, `ajustes_sistema` e `informes_vigia`).
   - **Test:** la migración sube y baja; RLS de `ofertas` sin cambios para las usuarias.
 - [ ] T13 — Programador en el worker (RF-14.8): crea las ejecuciones vencidas, una sola al despertar, sin dos fuentes
-  con hosts compartidos a la vez.
+  con hosts compartidos a la vez. El ingestor pasa de una ejecución a la vez (rama A) a hasta 4. Las cargas largas
+  retoman por cursor: dar a cada pasada un límite que llegue a lo nuevo.
   - **Test:** con reloj falso, tras 3 días dormido crea una sola ejecución por fuente; no crea otra si hay una pendiente.
 - [ ] T14 — Script de la tarea programada de Windows (`scripts/ingesta-diaria.ps1`): despierta el PC, levanta Docker,
   espera al fin de la pasada y lo deja dormir. 🛑 Mar lo registra en su PC (permisos de administradora).

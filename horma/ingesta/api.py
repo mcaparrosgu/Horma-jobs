@@ -1,0 +1,66 @@
+"""Cliente de la API de Horma: lo único que el ingestor sabe de la aplicación."""
+import httpx
+
+from horma.tools import normalizar
+
+
+class ErrorApi(Exception):
+    """La API de Horma respondió con un error."""
+
+
+class ClienteApi:
+    """Habla con la API de Horma con la clave de ingesta (Bearer)."""
+
+    def __init__(self, base_url: str, clave: str, http: httpx.Client | None = None):
+        if not clave:
+            raise ValueError("Falta HORMA_CLAVE_INGESTA (créala en el dashboard de ingesta).")
+        self.base = base_url.rstrip("/")
+        self.http = http or httpx.Client(timeout=30)
+        self.cabeceras = {"Authorization": f"Bearer {clave}"}
+
+    def _pedir(self, metodo: str, ruta: str, **kw) -> httpx.Response:
+        r = self.http.request(metodo, f"{self.base}{ruta}", headers=self.cabeceras, **kw)
+        if r.status_code >= 400:
+            raise ErrorApi(f"{metodo} {ruta} → {r.status_code}: {r.text[:200]}")
+        return r
+
+    def empezar(self, fuente: str, limite: int) -> dict:
+        return self._pedir("POST", "/api/ingesta/ejecuciones",
+                           json={"fuente": fuente, "limite": limite}).json()
+
+    def reclamar(self) -> dict | None:
+        r = self._pedir("POST", "/api/ingesta/reclamar")
+        return None if r.status_code == 204 else r.json()
+
+    def publicar(self, oferta: normalizar.OfertaNormalizada, fuente: str) -> dict:
+        return self._pedir("POST", "/ofertas", json={
+            "texto": oferta.texto, "fuente": fuente, "id_externo": oferta.id_externo,
+            "url": oferta.url,
+            "caduca_en": oferta.caduca.isoformat() if oferta.caduca else None}).json()
+
+    def conocidas(self, fuente: str) -> dict:
+        """Ofertas ya guardadas (id_externo → huella) y el estado incremental de la fuente (RT-18)."""
+        return self._pedir("GET", f"/api/ingesta/fuentes/{fuente}/conocidas").json()
+
+    def guardar_estado(self, fuente: str, estado: dict) -> None:
+        self._pedir("PUT", f"/api/ingesta/fuentes/{fuente}/estado", json={"estado_incremental": estado})
+
+    def parar(self, fuente: str, motivo: str) -> None:
+        """La fuente deja de ser apta: se desactiva hasta que la revise la administradora (RT-17)."""
+        self._pedir("POST", f"/api/ingesta/fuentes/{fuente}/parar", json={"motivo": motivo})
+
+    def cerrar(self, ejecucion_id: int, **numeros) -> None:
+        self._pedir("POST", f"/api/ingesta/ejecuciones/{ejecucion_id}/fin", json=numeros)
+
+    def pedir_calificacion(self, url: str) -> dict:
+        return self._pedir("POST", "/api/fuentes/calificaciones", json={"url": url}).json()
+
+    def catalogo(self) -> dict:
+        """Ofertas comunes, sin datos personales (`GET /api/catalogo`)."""
+        return self._pedir("GET", "/api/catalogo").json()
+
+    def medicion_destinos(self) -> dict:
+        return self._pedir("GET", "/api/admin/envios/medicion", timeout=300).json()
+
+    def calificacion(self, calificacion_id: int) -> dict:
+        return self._pedir("GET", f"/api/fuentes/calificaciones/{calificacion_id}").json()

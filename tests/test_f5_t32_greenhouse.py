@@ -29,6 +29,8 @@ def test_la_fuente_de_una_empresa_lee_ofertas_con_enlace_al_original():
     visto = []
 
     def responder(r):
+        if r.url.path == "/robots.txt":
+            return httpx.Response(404)
         visto.append(str(r.url))
         return httpx.Response(200, json=LISTA)
 

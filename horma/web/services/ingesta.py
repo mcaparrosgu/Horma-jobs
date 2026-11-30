@@ -64,12 +64,20 @@ def resumen(engine: Engine) -> dict:
                 "ejecuciones_con_error": repo.ejecuciones_con_error(s)}
 
 
+def _exigir_apta(s, f: dict) -> None:
+    """RT-15: activa y con la última calificación de su dominio apta."""
+    if not f["activa"]:
+        raise Conflicto("La fuente no está activa.")
+    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+    if not c or not c["apta"]:
+        raise Conflicto("La fuente no tiene una calificación apta.")
+
+
 def _fuente_activa(s, *, fuente_id=None, nombre=None) -> dict:
     f = repo.fuente(s, fuente_id=fuente_id, nombre=nombre)
     if not f:
         raise NoEncontrada(fuente_id or nombre)
-    if not f["activa"]:
-        raise Conflicto("La fuente no está activa.")
+    _exigir_apta(s, f)
     if f["cada_horas"] and repo.ejecucion_reciente(s, f["id"], f["cada_horas"]):
         raise Conflicto(f"La fuente se consulta como mucho cada {f['cada_horas']} h (RF-5.5d).")
     return f
@@ -96,8 +104,37 @@ def empezar_ejecucion(engine: Engine, nombre: str, limite: int) -> dict:
 
 def reclamar_ejecucion(engine: Engine) -> dict | None:
     with sesion_sistema(engine) as s:
-        c = repo.reclamar_ejecucion(s)
-        return _con_fuente(s, c) if c else None
+        while c := repo.reclamar_ejecucion(s):
+            try:
+                _exigir_apta(s, repo.fuente(s, fuente_id=c["fuente_id"]))
+            except Conflicto as e:  # dejó de ser apta con la ejecución pendiente
+                repo.cerrar_ejecucion(s, c["id"], recibidas=0, nuevas=0, repetidas=0, errores=0,
+                                      motivo=str(e))
+                continue
+            return _con_fuente(s, c)
+    return None
+
+
+def _id_fuente(s, nombre: str) -> int:
+    f = repo.fuente(s, nombre=nombre)
+    if not f:
+        raise NoEncontrada(nombre)
+    return f["id"]
+
+
+def conocidas(engine: Engine, nombre: str) -> dict:
+    with sesion_sistema(engine) as s:
+        return repo.conocidas(s, _id_fuente(s, nombre))
+
+
+def guardar_estado(engine: Engine, nombre: str, estado: dict) -> None:
+    with sesion_sistema(engine) as s:
+        repo.guardar_estado(s, _id_fuente(s, nombre), estado)
+
+
+def parar_fuente(engine: Engine, nombre: str, motivo: str) -> None:
+    with sesion_sistema(engine) as s:
+        repo.parar_fuente(s, _id_fuente(s, nombre), motivo)
 
 
 def cerrar_ejecucion(engine: Engine, ejecucion_id: int, **numeros) -> None:

@@ -32,7 +32,7 @@ Formato: carpeta — qué es. **Estado.**
 - `003-candidatura/` — CV y carta adaptados y seguimiento. **Cerrada el 16-nov, con el bloque H (T01-T32).**
 - `004-langgraph-salida/` — LangGraph, calidad, PWA y salida. **Cerrada el 17-nov.** Despliegue local con Compose; Vercel, después.
 - `005-correcciones-profesor/` — CV maestro, ofertas propias, estilo y fuentes nuevas. **Cerrada el 19-nov; falta el
-  correo a Greenhouse.** Jobicy y Himalayas activas; Greenhouse, Remotive, Adzuna e InfoJobs inactivas.
+  correo a Greenhouse.** Jobicy y Himalayas activas; Greenhouse, Adzuna e InfoJobs inactivas. Remotive, fuera de la semilla (D-144).
 - `006-rediseno-2c/` — rediseño visual «Editorial» y guía de diseño. **Cerrada el 20-nov.**
 - `007-ajustes-pantalla/` — ajustes de pantalla. **Cerrada el 20-nov.**
 - `008-portada-ofertas/` — landing, catálogo, puntuación sin botón y avance con %. **Cerrada el 21-nov.** RF-8.5 es
@@ -50,7 +50,7 @@ Qué es cada una, por qué y en qué orden se construye: [PRD](./prd.md), secci�
 | `011-aplicacion-autonoma/` | Parte 1: medición de destinos y mejoras pequeñas. Partes 2 y 3 (envío y correo; envío real): se especifican al llegar su paso | US-001, US-007 · RF-001 a 005, RF-016 | **Parte 1 cerrada el 25-nov** (paso 1). La lectura por URL se retoma al volver a Ofertas (T08f) |
 | `012-matcher-puestos/` | `matcher` y puestos afines | US-002 · RF-006, RF-007 | **Paso 2 cerrado como «medido, B11 sin aprobar»** (28-nov, D-127). Bloques P, N y V construidos. La nota llega a los umbrales (0,907-0,926; orden 6 de 6), pero hay rechazos graves (D-115) y la revisión a ciegas (B11) da 15 de 20, con 17 como mínimo. T15 y T21 sin dar por hechas. **Se vuelve al `matcher` antes de usuarias reales** |
 | `013-calidad-cv-carta/` | Calidad de CV y carta, con PDF comprobado | US-004 · RF-008, RF-009 | **Firmada el 26-nov, sin construir** (paso 3; tras el paso 5, D-095) |
-| `014-ingesta-vigilancia/` | Ingesta programada, conectores, ritmo (RT-15 a RT-19), vigilancia y búsqueda por lugar | US-005 · RF-010, RF-011, RF-017 | **Firmada el 30-nov (D-165), sin construir.** Cuatro ramas, `ingesta-a` a `ingesta-d`. Siguiente: `ingesta-a` |
+| `014-ingesta-vigilancia/` | Ingesta programada, conectores, ritmo (RT-15 a RT-19), vigilancia y búsqueda por lugar | US-005 · RF-010, RF-011, RF-017 | **Firmada el 30-nov (D-165); en construcción: rama `ingesta-a` terminada, sin PR** (falta su lote de pruebas, T11). Cuatro ramas, `ingesta-a` a `ingesta-d` |
 | `015` | Privacidad y cuenta (RGPD y Configuración) | US-003 · RF-012, RF-013 | **Sin spec** |
 | `016` | Entrevista por texto (sustituye a la parte 9b de la 009) | US-008 · RF-014 | **Sin spec** |
 | `017` | Gasto por usuaria (sustituye a RF-8.5 y RF-10.9d) | US-006 · RF-015 | **Sin spec;** espera a su investigación |

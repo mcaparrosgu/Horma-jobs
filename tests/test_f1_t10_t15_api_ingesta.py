@@ -13,6 +13,7 @@ from horma import config
 from horma.ingesta import ClienteApi, atender_una, ingestar_fuente, leer_fuente
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.fuente import Fuente
+from horma.tools import dominio
 from horma.web.db import sesion_sistema
 from horma.web.main import crear_app
 from horma.web.queue import worker
@@ -68,9 +69,16 @@ def crear_clave(c, alcance="ingesta") -> str:
     return r.json()["clave"]
 
 
+def calificar_apta(s, web: str) -> None:
+    s.execute(text("insert into calificaciones_fuente (url, dominio, estado, apta) "
+                   "values (:u, :d, 'hecha', true)"), {"u": web, "d": dominio.registrable(web)})
+
+
 def activar(motor, nombre="arbeitnow"):
     with sesion_sistema(motor) as s:
         s.execute(text("update fuentes set activa=true where nombre=:n"), {"n": nombre})
+        calificar_apta(s, s.execute(text("select web from fuentes where nombre=:n"),
+                                    {"n": nombre}).scalar_one())
         return s.execute(text("select id from fuentes where nombre=:n"), {"n": nombre}).scalar_one()
 
 
@@ -239,6 +247,8 @@ RESPUESTA = {"data": [
 
 def _fuentes_http(peticiones: list):
     def responder(request: httpx.Request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
         peticiones.append(request)
         return httpx.Response(200, json=RESPUESTA)
     return httpx.Client(transport=httpx.MockTransport(responder))
@@ -252,7 +262,7 @@ def test_el_ingestor_entrega_por_la_api_y_cierra_la_ejecucion(cliente, motor_app
     assert res["estado"] == "hecha" and (res["recibidas"], res["nuevas"]) == (2, 2)
     assert str(peticiones[0].url).startswith("https://www.arbeitnow.com/api/job-board-api")
     res = ingestar_fuente(api, "arbeitnow", limite=3, http_fuentes=_fuentes_http([]))
-    assert (res["nuevas"], res["repetidas"]) == (1, 2)
+    assert (res["nuevas"], res["repetidas"]) == (1, 0)  # retoma donde cortó la carga (RT-18)
     with sesion_sistema(motor_app) as s:
         filas = s.execute(text("select o.id_externo, f.nombre, o.texto_crudo from ofertas o "
                                "join fuentes f on f.id = o.fuente_id order by o.id")).all()
