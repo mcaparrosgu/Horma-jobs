@@ -92,7 +92,10 @@ function abrirEditor(f) {
   const form = $("form-fuente");
   editando = f ? f.id : null;
   // Campos de la fase 5 que el formulario no edita (se editan en config/endpoints.json): se conservan.
-  conservados = f ? { auth_basica: f.auth_basica, detalle: f.detalle, atribucion: f.atribucion } : {};
+  conservados = f ? {
+    auth_basica: f.auth_basica, detalle: f.detalle, atribucion: f.atribucion, conector: f.conector,
+    via: f.via, pausa_s: f.pausa_s, licencia_abierta: f.licencia_abierta,
+  } : {};
   form.nombre.value = f ? f.nombre : "";
   form.metodo.value = f ? f.metodo : "GET";
   form.web.value = f ? f.web : "";

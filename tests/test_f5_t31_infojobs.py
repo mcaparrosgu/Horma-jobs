@@ -29,6 +29,8 @@ def test_infojobs_lee_lista_y_detalle_con_basic_auth():
     peticiones = []
 
     def responder(request: httpx.Request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
         peticiones.append(request)
         return httpx.Response(200, json=DETALLE if "/offer/abc123" in request.url.path else LISTA)
     [o] = leer_fuente(_infojobs(), httpx.Client(transport=httpx.MockTransport(responder)), limite=5,

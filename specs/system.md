@@ -33,7 +33,7 @@ API (FastAPI) y worker.
 | `horma/flows/` | Interfaz `Flow` (con `pausas` y `reanudar`), `PlainFlow` y `LangGraphFlow` (`grafo.py`, único módulo que importa `langgraph`) | Toda la composición de agentes vive aquí |
 | `horma/llm/` | Puerta única `completar(agente, prompt, entrada, esquema_salida)` | Único módulo que importa el SDK de Anthropic |
 | `horma/cli.py` | Consola Typer | Sin lógica propia: mismo código que la API. Nunca abre la BD: lo que necesita persistir pasa por la API |
-| `horma/ingesta` | Ingestor de fuentes: conectores, parsers y cola de ejecuciones (hoy, `ingesta.py`) | Sin credenciales de BD: entrega las ofertas por `POST /ofertas` con una clave de API de alcance `ingesta`. Cumple RT-15 a RT-19 |
+| `horma/ingesta` | Ingestor de fuentes: conectores (Scrapy), parsers y cola de ejecuciones | Sin credenciales de BD: entrega las ofertas por `POST /ofertas` con una clave de API de alcance `ingesta`. Cumple RT-15 a RT-19 |
 | `horma/web/` | FastAPI por capas (routers, servicios, repositorios), cola en Postgres, worker, HTML/CSS/JS planos | Solo la API y el worker leen y escriben en Postgres. Los routers llaman solo a servicios (nunca a repositorios ni a la cola: contrato de import-linter) y solo los servicios encolan tareas (RF-10.11) |
 | `evals/` | Fixtures con resultado esperado y umbral por agente | Se ejecutan desde la consola y en CI |
 
@@ -84,7 +84,7 @@ Valen en todas las fases. Cada uno tiene una verificación que entra en CI desde
 | RT-18 | El ingestor DEBERÁ extraer de forma incremental: respeta `cada_horas`, pide solo lo nuevo o cambiado desde la última ejecución (fecha, `id_externo`, `ETag` o `If-Modified-Since` si la fuente lo admite) y no vuelve a pedir el detalle de una oferta ya guardada. | Test: la segunda ejecución no repite peticiones de detalle |
 | RT-19 | El ingestor NO DEBERÁ guardar datos personales de terceros (nombres, correos ni teléfonos de personas): se retiran antes de `POST /ofertas`. | Fixtures con datos personales sembrados, 100 % retirados |
 
-RT-15 a RT-19 se verifican en CI desde la spec 014; hasta entonces `ingesta.py` no cumple RT-16 a RT-18.
+RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red).
 
 ## Decisiones de sistema
 Estado actual. La historia de cada fase está en su spec.

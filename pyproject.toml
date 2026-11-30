@@ -25,6 +25,7 @@ dependencies = [
   "langgraph-checkpoint-postgres>=3.2.1",
   "pypdfium2>=5.15.2",
   "pillow>=13.0.0",
+  "scrapy>=2.20.0",
 ]
 
 [project.scripts]

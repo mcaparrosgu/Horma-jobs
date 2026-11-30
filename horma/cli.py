@@ -317,8 +317,9 @@ def ingestar(
 
     from horma import ingesta
 
+    ingesta.configurar_registro()
     if escuchar:
-        ingesta.escuchar(_cliente_api(), httpx.Client())
+        ingesta.escuchar(_cliente_api())
         return
     if not fuente_nombre:
         typer.echo("Indica la fuente (o usa --escuchar).", err=True)
@@ -330,11 +331,16 @@ def ingestar(
         if not f:
             typer.echo(f"{fuente_nombre} no está en config/endpoints.json", err=True)
             raise typer.Exit(2)
-        for o in ingesta.leer_fuente(f, httpx.Client(), limite):
+        try:
+            ofertas = ingesta.leer_fuente(f, limite=limite)
+        except (RuntimeError, ValueError) as e:
+            typer.echo(f"No se pudo leer: {e}", err=True)
+            raise typer.Exit(1) from e
+        for o in ofertas:
             typer.echo(f"--- {o.id_externo}\n{o.texto[:600]}\n")
         return
     try:
-        r = ingesta.ingestar_fuente(_cliente_api(), fuente_nombre, limite, httpx.Client())
+        r = ingesta.ingestar_fuente(_cliente_api(), fuente_nombre, limite)
     except (ingesta.ErrorApi, httpx.HTTPError) as e:
         typer.echo(f"No se pudo ingestar: {e}", err=True)
         raise typer.Exit(1) from e

@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from horma.schemas.fuente import CalificacionFuente, Fuente
 
 CAMPOS_FUENTE = ("id, nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, activa, "
-                 "auth_basica, detalle, cada_horas, atribucion")
+                 "auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, licencia_abierta, "
+                 "estado, motivo_estado")
 
 
 # --- fuentes -----------------------------------------------------------------------------------
@@ -23,9 +24,11 @@ def _parametros_fuente(f: Fuente) -> dict:
 def crear_fuente(s: Session, f: Fuente) -> int:
     return s.execute(text(
         "insert into fuentes (nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, "
-        "activa, auth_basica, detalle, cada_horas, atribucion) values (:nombre, :web, :url, :metodo, "
+        "activa, auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, "
+        "licencia_abierta) values (:nombre, :web, :url, :metodo, "
         "cast(:parametros as jsonb), cast(:cabeceras as jsonb), :variable_clave, cast(:mapeo as jsonb), "
-        ":activa, cast(:auth_basica as jsonb), cast(:detalle as jsonb), :cada_horas, :atribucion) "
+        ":activa, cast(:auth_basica as jsonb), cast(:detalle as jsonb), :cada_horas, :atribucion, "
+        ":conector, :via, :pausa_s, :licencia_abierta) "
         "returning id"),
         _parametros_fuente(f)).scalar_one()
 
@@ -36,7 +39,13 @@ def actualizar_fuente(s: Session, fuente_id: int, f: Fuente) -> bool:
         "parametros=cast(:parametros as jsonb), cabeceras=cast(:cabeceras as jsonb), "
         "variable_clave=:variable_clave, mapeo=cast(:mapeo as jsonb), activa=:activa, "
         "auth_basica=cast(:auth_basica as jsonb), detalle=cast(:detalle as jsonb), "
-        "cada_horas=:cada_horas, atribucion=:atribucion where id=:id"),
+        "cada_horas=:cada_horas, atribucion=:atribucion, conector=:conector, via=:via, "
+        "pausa_s=:pausa_s, licencia_abierta=:licencia_abierta, "
+        # Reactivarla es revisarla; con otra URL o parámetros, el cursor y el ETag ya no valen.
+        "estado=case when :activa then 'activa' else estado end, "
+        "motivo_estado=case when :activa then null else motivo_estado end, "
+        "estado_incremental=case when url=:url and parametros=cast(:parametros as jsonb) "
+        "then estado_incremental else cast('{}' as jsonb) end where id=:id"),
         {**_parametros_fuente(f), "id": fuente_id}).rowcount == 1
 
 
@@ -55,6 +64,25 @@ def fuentes(s: Session) -> list[dict]:
         d["ultima_ejecucion"] = ultima_ejecucion(s, f["id"])
         resultado.append(d)
     return resultado
+
+
+def conocidas(s: Session, fuente_id: int) -> dict:
+    """Lo que ya se sabe de una fuente: sus ofertas (id_externo → huella) y su estado incremental."""
+    filas = s.execute(text("select id_externo, huella from ofertas where fuente_id=:f "
+                           "and id_externo is not null"), {"f": fuente_id}).all()
+    estado = s.execute(text("select estado_incremental from fuentes where id=:f"),
+                       {"f": fuente_id}).scalar_one()
+    return {"ofertas": {i: h for i, h in filas}, "estado_incremental": estado}
+
+
+def guardar_estado(s: Session, fuente_id: int, estado: dict) -> None:
+    s.execute(text("update fuentes set estado_incremental=cast(:e as jsonb) where id=:f"),
+              {"e": json.dumps(estado), "f": fuente_id})
+
+
+def parar_fuente(s: Session, fuente_id: int, motivo: str) -> None:
+    s.execute(text("update fuentes set activa=false, estado='no_apta', motivo_estado=:m where id=:f"),
+              {"m": motivo, "f": fuente_id})
 
 
 # --- calificaciones ----------------------------------------------------------------------------

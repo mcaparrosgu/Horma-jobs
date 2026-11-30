@@ -19,7 +19,8 @@
         "contrato": "job_types",
         "fecha": "created_at",
         "url": "url",
-        "descripcion": "description"
+        "descripcion": "description",
+        "siguiente": "links.next"
       },
       "activa": false
     },
@@ -48,32 +49,6 @@
       },
       "cada_horas": 6,
       "atribucion": "Ofertas de Adzuna (adzuna.es)",
-      "activa": false
-    },
-    {
-      "nombre": "remotive",
-      "web": "https://remotive.com",
-      "url": "https://remotive.com/api/remote-jobs",
-      "metodo": "GET",
-      "parametros": {
-        "limit": 100
-      },
-      "cabeceras": {},
-      "variable_clave": null,
-      "mapeo": {
-        "lista": "jobs",
-        "id": "id",
-        "titulo": "title",
-        "empresa": "company_name",
-        "ubicacion": "candidate_required_location",
-        "contrato": "job_type",
-        "salario": "salary",
-        "fecha": "publication_date",
-        "url": "url",
-        "descripcion": "description"
-      },
-      "cada_horas": 6,
-      "atribucion": "Fuente: Remotive (remotive.com)",
       "activa": false
     },
     {
@@ -155,7 +130,9 @@
         "fecha": "pubDate",
         "caduca": "expiryDate",
         "url": "applicationLink",
-        "descripcion": "description"
+        "descripcion": "description",
+        "desplazamiento": "offset",
+        "total": "totalCount"
       },
       "cada_horas": 6,
       "atribucion": "Fuente: Himalayas (himalayas.app)",
