@@ -183,7 +183,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   del banco de ofertas (DEP-01), entregada el 25-nov, y a su ampliación sobre ingesta robusta (F10), entregada y
   decidida el 28-nov (D-101 a D-107); la prueba práctica terminó el 29-nov (fases 0 a 3, 0 USD). El censo de canales (F5, 12) está entregado y
   decidido (29-nov; D-144 a D-152); la repesca dirigida de ETT, comunidades y sanidad (D-152) está entregada (29-nov; F5, 12.6) y
-  decidida (29-nov; D-153 a D-159).
+  decidida (29-nov; D-153 a D-159). Spec 014 firmada el 30-nov (D-160 a D-165).
 - **Historia — US-005 [MUST HAVE / Riesgo Medio]: Más ofertas de España y vigentes.**
   Como candidata, quiero ver muchas ofertas de España que sigan abiertas, para tener donde elegir.
 
@@ -192,7 +192,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   When Horma va a puntuarla o a redactar su candidatura
   Then lo comprueba antes, no gasta en ella y la retira
 
-- **Qué incluye** (RF-010, RF-011):
+- **Qué incluye** (RF-010, RF-011, RF-017):
   - Ingesta programada, sin la administradora. El programador de tareas se crea aquí y lo reutiliza el paso 7.
   - Ritmo y buenas prácticas (bloque A; se construye en este paso, no antes): el ingestor cumple RT-15 a RT-19 de `system.md`
     (pausa por dominio, `Retry-After` y reintentos con espera, extracción incremental, sin datos personales
@@ -207,13 +207,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     prueba práctica cuántas ofertas nuevas aportan, en Nortempo, Lidl y McDonald's (D-101). Sin proxies, disfraces
     ni saltar bloqueos. Única excepción en la ingesta: ScrapingBee (D-139; 7.2). Candidatas por Playwright: el SAE de
     Andalucía y Castilla-La Mancha, nunca por la API interna de su página (D-157).
-  - ETT y grandes empleadores que se leen sin JavaScript (D-102): Imán, Eurofirms, Grupo Crit y Ananda;
+  - ETT y grandes empleadores que se leen sin JavaScript (D-102): Imán, Eurofirms, Grupo Crit y Ananda (solo con extracto y enlace, D-164);
     SuccessFactors (Meliá, Mapfre y Vithas); y el JSON público de Murcia. Un conector por plataforma. Prioritarias tras su calificación: Michael Page,
     sin «Nombre del consultor», Adecco, fuera si la ficha pide captcha (D-148), y Gi Group (D-154).
   - Señales de IA al calificar una fuente (D-104): no apta si su `robots.txt` veta a agentes de IA o dice
     `ai-input=no`; un dato abierto con licencia expresa vale aunque el `robots.txt` vete (Lanbide, D-103).
-  - Tope de gasto propio de la ingesta: 2 USD al día, con filtro por código antes del modelo (D-107). El importe con las vías de pago, la compra y un servidor
-    está por decidir (D-137, D-141).
+  - Tope de gasto propio de la ingesta: 3 USD al día para el analizador y Apify, ajustable por la administradora (D-160),
+    con filtro por código antes del modelo y lotes (D-107); las muestras, aparte. Corre en el PC de Mar unas horas al
+    día, sin servidor (D-161). La compra de un feed, solo tras su muestra (D-151).
   - Workday (D-020): por el sitemap y el marcado `JobPosting` del tablón público de cada empresa y por sus
     webs de empleo propias. Nunca por su API interna.
   - Fuentes nuevas (punto 14; D-025): Feina Activa, Lanbide, ECyL (si se confirma su conjunto de datos) y,
@@ -226,8 +227,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Vigía diario (D-142; antes, semanal): un agente revisa cada día el estado de las herramientas y de las
     fuentes y busca plataformas, webs y portales nuevos. Propone; no activa nada sin calificación. Clasificar
     solas las fuentes que no están en Horma. Semillas de la repesca: el registro oficial de ETT (SIGETT, D-158),
-    canaldeempleo.es y epreselec (D-155) y las convocatorias temporales de SERMAS y Sacyl (D-159).
+    canaldeempleo.es y epreselec (D-155) y las convocatorias temporales de SERMAS y Sacyl (D-159). Funciona con
+    código y hasta 10 calificaciones al día, con un tope propio de 0,30 USD al día; sin búsqueda web (D-162).
   - Enseñar el texto de la oferta según las condiciones de cada fuente.
+  - Buscar por lugar (D-163; RF-017): un campo en «Qué buscas» con uno o varios lugares que se suman (municipio,
+    comarca, provincia, comunidad autónoma, país o remoto). La ingesta normaliza el lugar de cada oferta con la tabla
+    del INE, sin modelo; lo ambiguo se pregunta, nunca se adivina.
   - Corrección: Admin › Fuentes enseña «sin límite» en arbeitnow.
 - **Puerta de salida:** la ingesta corre sola 7 días seguidos, sin la administradora; 5.000 ofertas vigentes de
   España en el catálogo (D-024); una oferta cerrada se retira sin gastar (test); tests de RT-15 a RT-19 en verde.
@@ -431,6 +436,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-014 | hacer una entrevista por texto, con dictado en el dispositivo, y usar las respuestas como fuente con origen | 016 | 6 |
 | RF-015 | enseñar a la usuaria su consumo en unidades que entienda y avisarla antes del límite | 017 | 8 |
 | RF-016 | mostrar el aviso de dato personal retirado, calificar como «no apta» una fuente que responde 403 y unificar los controles de Ofertas y Perfil (botones de archivo, resaltado, barras y rango de compatibilidad) | 011 | 1 |
+| RF-017 | buscar ofertas por lugar: municipio, comarca, provincia, comunidad autónoma, país o remoto, varios a la vez | 014 | 5 |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
 
