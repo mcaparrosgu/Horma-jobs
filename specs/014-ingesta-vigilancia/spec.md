@@ -1,0 +1,170 @@
+---
+type: spec
+title: ingesta-vigilancia — Spec funcional
+description: Requisitos en notación EARS de la spec 014 (paso 5 del PRD) — ingesta programada que cumple RT-15 a RT-19, fuentes nuevas por tipo de web, embudo por código, vigencia, vigía diario y búsqueda por lugar.
+tags: [spec, ingesta, fuentes, ritmo, vigia, lugar]
+status: draft
+sources: [./clarifications.md, ../prd.md, ../system.md, ../001-ofertas/spec.md, ../005-correcciones-profesor/spec.md]
+generated: { at: 2026-11-30 }
+verified: null
+stale_after: null
+---
+
+# ingesta-vigilancia — Especificación
+
+**PRD:** US-005 · RF-010, RF-011, RF-017 · NFR-04, NFR-06, NFR-07 · RES-03.
+
+## Contexto
+Hoy el catálogo tiene 30 ofertas vigentes de España (de 179). La prueba práctica (29-nov, fuera del repo, 0 USD)
+reunió 11.233 sin duplicados, con topes de 200 fichas por web y 300 tablones por plataforma. El objetivo de Mar es el
+máximo de ofertas; la puerta, 5.000 vigentes de España y 7 días seguidos sin intervención (D-024).
+
+Dos bloques, en este orden: **A**, el ritmo y las buenas prácticas del ingestor (RT-15 a RT-19); **B**, el
+programador, las fuentes nuevas, la vigencia, el vigía y la búsqueda por lugar. Las decisiones y los supuestos están
+en [clarifications.md](./clarifications.md); las D-NNN, en la pauta de Mar. Las líneas rojas de la
+[constitución](../constitution.md) no cambian.
+
+## Requisitos (EARS)
+
+### A · Ritmo y buenas prácticas (RT-15 a RT-19)
+- **RF-14.1** El ingestor DEBERÁ vivir en el paquete `horma/ingesta/` (sustituye a `horma/ingesta.py`), leer con
+  Scrapy (D-136) y entregar cada oferta por `POST /ofertas` con la clave de alcance `ingesta`, sin credenciales de la
+  base de datos. Cada fuente declara su `conector` (plataforma) y su `via` (D-138): `api`, `feed`, `sitemap`, `html`,
+  `navegador`, `apify` o `extracto`.
+- **RF-14.2** (RT-15) El ingestor DEBERÁ pedir solo fuentes activas con calificación apta, con el `User-Agent`
+  `HormaBot/0.1 (hormabot@gmail.com)` en Scrapy, Playwright y cualquier petición propia (D-105). Antes de pedir nada a
+  un host, DEBERÁ leer su `robots.txt` y aplicar D-104: no apta si veta a agentes de IA o a todos los robots, o dice
+  `ai-input=no`; un `robots.txt` con error 5xx cuenta como veto total. La excepción del dato abierto con licencia
+  expresa (Lanbide, ECyL) solo vale si la fuente la declara.
+- **RF-14.3** (RT-16) El ingestor DEBERÁ hacer una sola petición a la vez por dominio, con la pausa mínima de la fuente
+  (1 s por defecto; el `Crawl-delay` si es mayor) y `AutoThrottle` activado. Los dominios distintos pueden ir a la vez,
+  con un máximo global configurable.
+- **RF-14.4** (RT-17) CUANDO una fuente responda 429 o 503, el ingestor DEBERÁ esperar lo que diga `Retry-After` o, si
+  falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después, la ejecución queda en `error`.
+  CUANDO responda 403, o una página 200 sea un captcha, un inicio de sesión o un esquema irreconocible, DEBERÁ parar
+  esa fuente y dejarla «no apta» con el motivo, pendiente de revisión. Nunca cambia de identidad, IP ni proxy para
+  seguir.
+- **RF-14.5** (RT-18) El ingestor DEBERÁ respetar `cada_horas`, pedir el detalle solo de las ofertas nuevas o
+  cambiadas (por `id_externo` y huella de contenido; `ETag` o `If-Modified-Since` donde el servidor los dé) y retomar
+  una carga inicial cortada donde quedó.
+- **RF-14.6** (RT-19) El ingestor DEBERÁ retirar los correos, teléfonos y nombres de personas de los campos y del
+  texto libre antes de `POST /ofertas`: por patrones y por campos conocidos de cada fuente («Nombre del consultor» en
+  Michael Page; los contactos de ECyL).
+- **RF-14.7** Los tests de RT-15 a RT-19 DEBERÁN correr en la CI sin red, con transporte simulado, reloj falso y
+  páginas guardadas como fixtures (inventadas con la estructura de cada web).
+
+### B · Programador, pasadas y embudo
+- **RF-14.8** CUANDO venza el intervalo `cada_horas` de una fuente activa, el programador DEBERÁ crear su ejecución
+  sin la administradora. Si el equipo estuvo dormido, DEBERÁ crearla una sola vez al despertar, sin acumular pasadas
+  (D-161). El programador es genérico: el paso 7 lo reutilizará.
+- **RF-14.9** Cada ejecución DEBERÁ marcar si es **completa**: solo cuando la paginación terminó con evidencia (total
+  alcanzado, cursor agotado o página vacía real) y sin límite alcanzado con trabajo pendiente. Un listado completo con
+  cero ofertas es válido y no activa ninguna vía de reserva.
+- **RF-14.10** Cada ejecución DEBERÁ guardar el embudo de su fuente: descubiertas, de España, nuevas, cambiadas,
+  descartadas por motivo, repetidas, retiradas, con texto completo, peticiones por código HTTP, minutos y coste. El
+  panel de ingesta lo enseña por fuente y por día.
+- **RF-14.11** SI una fuente completa trae 0 ofertas y traía más en las 3 pasadas anteriores, o cae más del 50 % frente
+  a la mediana de sus últimas 7 pasadas buenas, ENTONCES el sistema DEBERÁ avisar con las alertas que ya existen y no
+  retirar ninguna oferta de esa fuente en esa pasada. Tras 3 pasadas fallidas seguidas, la fuente DEBERÁ pausarse sola
+  y avisar.
+- **RF-14.12** Antes de entregar una oferta, el ingestor DEBERÁ filtrarla por código: de España (o en remoto con
+  España elegible), con título y URL, con texto salvo en las fuentes de extracto, sin fecha de cierre pasada y
+  publicada hace 60 días como mucho si no trae fecha de cierre futura (ajuste de RF-14.35).
+- **RF-14.13** El sistema NO DEBERÁ borrar duplicados: CUANDO dos ofertas compartan la URL de candidatura o el id del
+  ATS, la segunda DEBERÁ quedar «repetida» y agrupada con la primera. La regla única empresa + título + localidad
+  desaparece (D-136); RF-1.11 sigue valiendo para el mismo `id_externo` y el mismo texto normalizado.
+- **RF-14.14** CUANDO entre una oferta, el ingestor DEBERÁ convertir su lugar en municipio, provincia y comunidad
+  autónoma (códigos del INE) con la tabla del INE guardada en el repo, sin red ni modelo, y conservar el texto
+  original. SI no lo reconoce, ENTONCES DEBERÁ dejar los códigos vacíos y contarlo en el embudo.
+- **RF-14.15** Las ofertas de empleo público DEBERÁN llevar la marca `empleo_publico` (D-141): se filtran aparte en
+  Ofertas y no cuentan para la puerta.
+- **RF-14.16** Las fuentes de extracto (D-141, D-145, D-164) DEBERÁN guardar título, empresa, lugar, un extracto y el
+  enlace al original, con la marca «sin texto completo» visible; nunca el texto entero. Cada oferta enseña la
+  atribución de su fuente.
+
+### C · Analizador con tope (D-107, D-160)
+- **RF-14.17** Cada oferta nueva DEBERÁ pasar una sola vez por `analizador-oferta`. El gasto de la ingesta (analizador
+  y Apify) DEBERÁ tener un tope diario de 3 USD (día natural de Madrid), ajustable (RF-14.35); al llegar al tope,
+  las ofertas pendientes esperan al día siguiente, sin perderse.
+- **RF-14.18** El analizador de la ingesta DEBERÁ usar la API de lotes de Anthropic a través de `horma.llm` (RT-02), con
+  el registro de RT-06 por cada oferta. SI un lote no vuelve en 24 horas, ENTONCES sus ofertas DEBERÁN volver a la cola.
+
+### D · Vigencia (RF-011)
+- **RF-14.19** Una oferta DEBERÁ quedar cerrada solo si falta en 2 pasadas completas seguidas de su fuente, si pasa su
+  fecha de cierre o si su URL responde 410 o dos veces 404. NO DEBERÁ cerrarse por 429, 5xx, captcha, fuente pausada,
+  pasada incompleta ni aviso de RF-14.11. Una oferta cerrada sale de la recomendación y se conserva su historia; si
+  vuelve a aparecer, se reabre. A los 30 días de cerrada, si no tiene candidatura, se borra (sustituye al borrado
+  inmediato por `caduca_en` de la spec 005).
+- **RF-14.20** CUANDO Horma vaya a puntuar una oferta, DEBERÁ comprobar por código, sin red, que se vio en una pasada
+  completa de su fuente dentro de dos intervalos `cada_horas` (48 horas en las diarias) y que no pasó su fecha de
+  cierre; si no, la deja fuera sin gastar. Las ofertas que añade la usuaria se comprueban solo al redactar (RF-14.21).
+- **RF-14.21** CUANDO Horma vaya a redactar o enviar una candidatura, DEBERÁ además pedir la URL original con las
+  reglas de RT-15 a RT-17 y la guardia de red (`validar_url` en cada salto de redirección); SI responde 404, 410 o la página dice que está cerrada,
+  ENTONCES la retira sin gastar y lo dice. En LinkedIn, Indeed e InfoJobs NO DEBERÁ pedir su página (D-140): vale la
+  última pasada de Apify.
+- **RF-14.22** CUANDO un sitio pida que no se le lea, la administradora DEBERÁ poder excluir su dominio: el ingestor no
+  lo pide más y sus ofertas se borran.
+
+### E · Fuentes y vías
+- **RF-14.23** Cada fuente nueva DEBERÁ entrar como cambio pequeño (AGENTS.md): calificación apta, conector, fixture,
+  test que falla primero y una línea en [tasks.md](./tasks.md). Las fuentes con permiso solo entran con un «sí» por
+  escrito.
+- **RF-14.24** El navegador (Playwright) DEBERÁ usarse solo en fuentes con `via = navegador`, después de comprobar que
+  el dato no viene en un JSON de la página; sin modo oculto, con imágenes y tipos de letra bloqueados y un solo contexto
+  a la vez. Cada ejecución guarda sus minutos por oferta.
+- **RF-14.25** Los conectores de Apify DEBERÁN ir fijados por nombre, con tope de resultados y de coste por ejecución,
+  pidiendo solo lo publicado desde la pasada anterior. SI el conector informa de un bloqueo o un captcha, ENTONCES la
+  fuente DEBERÁ pararse (D-137). LinkedIn, Indeed e InfoJobs entran solo así (D-140, D-143), nunca para enviar.
+- **RF-14.26** Cada muestra (D-139, D-140, D-145, D-147, D-150, D-151) DEBERÁ medir por código, sin pasar por el
+  modelo: ofertas de España, nuevas frente a las que ya hay, texto completo, campos, fallos y coste por oferta nueva.
+  Su informe queda en el panel de ingesta. Nada se activa sin la decisión de Mar.
+- **RF-14.27** Telegram público (`t.me/s/`, sin cuenta) y los boletines del buzón del robot DEBERÁN entregar solo
+  ofertas cuya fuente original tiene calificación apta, sin guardar quién publica (D-150).
+
+### F · Vigía diario (D-142, D-162)
+- **RF-14.28** Una vez al día, el vigía DEBERÁ revisar por código la salud de fuentes y herramientas: RF-14.11, campos
+  por debajo del 90 %, 403, cambios de `robots.txt` y de condiciones, y el estado y el precio de los conectores de Apify.
+- **RF-14.29** El vigía DEBERÁ sacar por código fuentes candidatas de sus semillas (registro de ETT de SIGETT, fichero
+  global de Workable, listas de empleadores de SpainJobs.io y Jobgether, Telegram y boletines, D-155, D-158 y D-159) y
+  calificar hasta 10 al día con `auditor-fuentes`, con un tope propio de 0,30 USD al día.
+- **RF-14.30** El vigía DEBERÁ dejar un informe diario en el panel de ingesta y NO DEBERÁ activar nada sin calificación
+  apta y el OK de Mar.
+
+### G · Buscar por lugar (D-163; PRD RF-017)
+- **RF-14.31** «Qué buscas» DEBERÁ tener un campo «Lugares» de texto con uno o varios lugares: municipio, comarca,
+  provincia, comunidad autónoma, país o «remoto». Cada lugar se reconoce con la tabla del INE (y, en comarca, con la
+  lista oficial abierta de su comunidad donde exista) y se guarda con origen «usuaria».
+- **RF-14.32** SI un lugar es ambiguo o no se reconoce, ENTONCES el sistema DEBERÁ proponer opciones o avisar «no
+  reconocido», nunca adivinar.
+- **RF-14.33** CUANDO haya lugares, la recomendación y la lista de Ofertas DEBERÁN dar solo las ofertas que casen con
+  alguno de ellos (se suman), dentro de los demás filtros. Una oferta sin lugar reconocido casa solo por su país.
+- **RF-14.34** El campo DEBERÁ cumplir RF-6.4b y RF-6.9 y comprobarse a 1280 y 390 px, en claro y en oscuro.
+
+### H · Panel de ingesta
+- **RF-14.35** El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
+  su embudo, su última pasada completa y el gasto del día, y el informe del vigía. En su bloque «Ajustes», la
+  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima, con su valor de fábrica a la vista
+  (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). Corrección: Admin › Fuentes deja de enseñar
+  «sin límite» en arbeitnow.
+
+## Criterios de aceptación (puerta de salida del paso 5)
+- [ ] La ingesta corre sola 7 días seguidos, con una pasada completa cada día y sin la administradora (D-161).
+- [ ] 5.000 ofertas vigentes de España, de empleo privado y analizadas, en el catálogo (consulta de solo lectura).
+- [ ] Una oferta cerrada se retira sin gastar (test).
+- [ ] Tests de RT-15 a RT-19 en verde en la CI.
+- [ ] Ningún día pasa de 3 USD la ingesta ni de 0,30 USD el vigía.
+- [ ] «Buscar por lugar» comprobado en el navegador a 1280 y 390 px, en claro y en oscuro.
+
+## Fuera de alcance
+- Servidor alquilado (D-161), Common Crawl, búsqueda web del vigía y radio en km.
+- Firecrawl y Zyte, hasta que una fuente concreta los necesite (cambio pequeño).
+- Comprar un feed: aquí solo la muestra gratis (D-151); comprar es decisión de Mar.
+- Fuentes «con permiso» sin respuesta, Empléate (D-146), Careerjet, Clece por `canaldeempleo.es`, Remotive y RemoteOK.
+
+## Riesgos
+- **Legal:** LinkedIn, Indeed e InfoJobs prohíben la extracción; Mar asume el riesgo (D-140, D-143). Adevinta ganó en
+  primera instancia a Bizneo. Muestra pequeña antes de activarlos.
+- **Webs que cambian:** un lector roto da ceros o campos vacíos; lo frenan RF-14.9, RF-14.11 y las fixtures.
+- **El PC no despierta:** la cuenta de 7 días vuelve a empezar (D-161).
+- **Memoria del PC:** Playwright, un contexto a la vez y solo en las fuentes que lo necesitan.
+- **Coste:** si el filtro deja pasar de más, lo frena el tope de RF-14.17.
