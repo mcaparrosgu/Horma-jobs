@@ -139,7 +139,8 @@ class Reacciones:
 
     def _anotar(self, request, response) -> None:
         url = urlparse_cached(request)
-        ahora = asyncio.get_running_loop().time()
+        # La hora de salida, que es la que marca el ritmo: la de llegada menos lo que tardó en contestar.
+        ahora = asyncio.get_running_loop().time() - request.meta.get("download_latency", 0)
         antes = self.anterior.get(url.netloc)
         self.anterior[url.netloc] = ahora
         # Sin la consulta: puede llevar la clave de la fuente.

@@ -114,5 +114,5 @@ def test_la_pasada_va_en_un_subproceso_y_si_se_cae_la_ejecucion_se_cierra(monkey
     monkeypatch.setattr(subprocess, "run", correr)
     api = ApiFalsa()
     ingesta.en_subproceso(api, {"ejecucion": {"id": 7}, "fuente": {}})
-    assert lanzado[0][0][1:] == ["-m", "horma.ingesta.pasada"] and '"id": 7' in lanzado[0][1]
+    assert lanzado[0][0][1:] == ["-m", "horma.ingesta"] and '"id": 7' in lanzado[0][1]
     assert api.cierres[0]["motivo"]

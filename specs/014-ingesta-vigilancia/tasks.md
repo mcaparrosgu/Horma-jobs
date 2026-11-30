@@ -56,8 +56,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - **Test:** los tests de las tareas T29 a T31 de la spec 005 (`tests/test_f5_t29_adaptadores.py`,
     `test_f5_t30_fuentes_nuevas.py` y `test_f5_t31_infojobs.py`) pasan con el conector nuevo; Remotive ya no está en la semilla.
 - [x] T10 — RT-15 a RT-19 en la CI (job `calidad`), sin red.
-- [ ] T11 — 🛑 Lote A de pruebas manuales (Mar): una ingesta de Himalayas desde el panel; ver el `User-Agent` y el ritmo
-  en el registro. 0 USD.
+- [x] T11 — 🛑 Lote A de pruebas manuales (Mar): una ingesta de Himalayas desde el panel; ver el `User-Agent` y el ritmo
+  en el registro. 0 USD. *(Pasado el 30-nov: la ejecución la lancé sin el botón y Mar comprobó el panel; salieron tres
+  arreglos, en `test_s14_t11_arreglos.py`. Analizar las 38 ofertas nuevas costó 0,05 USD.)*
 
 ### B · Programador, embudo, vigencia, lotes y tanda 1 (rama `ingesta-b`; RF-14.8 a 14.22 y 14.35)
 - [ ] T12 — Migración del plan (el resto de columnas de `fuentes`, además de las de la 0034; `ejecuciones_ingesta` y `ofertas`; tablas

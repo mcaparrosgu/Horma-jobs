@@ -7,7 +7,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import scrapy
 from w3lib.url import add_or_replace_parameters
@@ -64,7 +64,7 @@ class ApiJson(scrapy.Spider):
         f = self.trabajo.fuente
         if ruta := f.mapeo.get("siguiente"):
             otra = normalizar.obtener(datos, ruta)
-            if not otra or not isinstance(otra, str) or otra == url:
+            if not otra or not isinstance(otra, str) or (otra := urljoin(url, otra)) == url:
                 return None
             # Otro host recibiría las cabeceras con la clave: no se sigue.
             if urlsplit(otra)[:2] != urlsplit(f.url)[:2]:

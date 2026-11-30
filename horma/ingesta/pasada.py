@@ -1,5 +1,5 @@
 """Una ejecución de una fuente. El servicio `ingestor` la lanza en un subproceso (`python -m
-horma.ingesta.pasada`, con el encargo por la entrada estándar): un fallo tumba esa fuente, no el ingestor."""
+horma.ingesta`, con el encargo por la entrada estándar): un fallo tumba esa fuente, no el ingestor."""
 import base64
 import json
 import logging

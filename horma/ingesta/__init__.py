@@ -48,7 +48,7 @@ def atender_una(api: ClienteApi, http_fuentes: httpx.Client | None = None,
 def en_subproceso(api: ClienteApi, encargo: dict) -> None:
     """Una ejecución en su propio proceso; si se cae o se cuelga, se cierra como error."""
     try:
-        codigo = subprocess.run([sys.executable, "-m", "horma.ingesta.pasada"], input=json.dumps(encargo),
+        codigo = subprocess.run([sys.executable, "-m", "horma.ingesta"], input=json.dumps(encargo),
                                 text=True, encoding="utf-8", timeout=MINUTOS_MAXIMOS * 60).returncode
         motivo = f"El proceso de la pasada acabó con el código {codigo}." if codigo else None
     except subprocess.TimeoutExpired:
