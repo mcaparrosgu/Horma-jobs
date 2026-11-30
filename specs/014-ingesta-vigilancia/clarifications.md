@@ -1,0 +1,92 @@
+---
+type: clarifications
+title: ingesta-vigilancia — Aclaraciones
+description: Decisiones que sostienen la spec 014 (paso 5 del PRD) — las ya tomadas en F5, F10, la prueba práctica y el censo de canales (D-015 a D-159), las que Mar cierra al planificarla (desde D-160) y los supuestos.
+tags: [clarify, ingesta, fuentes, ritmo, vigia]
+status: active
+sources: [../prd.md, ../system.md, ../001-ofertas/spec.md]
+generated: { at: 2026-11-30 }
+verified: { by: human, at: 2026-11-30 }
+stale_after: null
+---
+
+# ingesta-vigilancia — Aclaraciones
+
+## Decisiones ya tomadas (no se repreguntan)
+Están en la pauta (D-NNN) y en el informe F5 (`docs/investigacion/f5-banco-ofertas.md`, apartados 10 a 12), documento
+de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. Aquí solo se citan.
+
+| Decisión | Qué dice |
+|---|---|
+| D-020 | Workday, por el sitemap y el `JobPosting` de cada tablón y por sus webs propias; nunca su API interna |
+| D-024 | Puerta: 5.000 ofertas vigentes de España y 7 días seguidos sin intervención |
+| D-025, D-149, D-153, D-156 | Portales y servicios de empleo «con permiso»: entran solo si contestan que sí |
+| D-101, D-102 | Webs de la quinta y la sexta vía de la prueba (Playwright; ETT y SuccessFactors) |
+| D-103 | Lanbide se lee ya, una vez al día, y se pregunta a la vez |
+| D-104 | Señales de IA en `robots.txt`: no apta si veta a agentes de IA o dice `ai-input=no`; excepción, el dato abierto con licencia expresa |
+| D-105 | `User-Agent`: `HormaBot/0.1 (hormabot@gmail.com)` |
+| D-106 | La ingesta corre en el PC de Mar, unas horas al día |
+| D-131 | Webs con condiciones restrictivas, «como la competencia»; Ananda, pendiente |
+| D-136 | Parte del plan agresivo: embudo por fuente, fuentes enteras, duplicados sin destruir, caducidad solo con pasadas completas, Scrapy con Playwright por excepción |
+| D-137, D-138, D-139 | Un método por tipo de web; Apify, Zyte, Firecrawl y ScrapingBee, con presupuesto y nunca tras un bloqueo |
+| D-140, D-143, D-147 | LinkedIn, Indeed e InfoJobs, solo como fuente y por Apify; en InfoJobs se miden dos conectores |
+| D-141 | Extracto con enlace (Adzuna, Jooble, Careerjet); empleo público etiquetado aparte; compra y servidor posibles |
+| D-142 | Vigía diario: propone, no activa |
+| D-144 a D-159 | Censo de canales y su repesca: fuentes que salen, prioritarias, muestras, canales que no son webs y semillas del vigía |
+
+## Preguntas a Mar (30-nov)
+- **Tope de gasto de la ingesta.** Dato traído: analizar una oferta nueva cuesta 0,0011 USD [L] (la mitad por lotes);
+  Apify, 0,10 · 0,40 · 1,00 USD por 1.000 en Indeed, LinkedIn e InfoJobs [L]; leer lo gratis, 0. → **D-160: 3 USD al
+  día,** ajustable en Configuración, para el analizador y Apify; las muestras, aparte, con su 🛑. Cambia D-107.
+- **Dónde corre.** Dato traído: el PC sale con IP de casa y cuesta 0 €; un servidor (Hetzner CX23, ~7,25 € al mes) obliga
+  a llevar también la API y la base, hoy locales (RES-07), y su IP de centro de datos recibe más 403. → **D-161: en el PC
+  de Mar, unas horas al día** (se mantiene D-106). La carga inicial se reparte en varias pasadas que retoman donde quedó
+  la anterior; un día sin pasada completa reinicia la cuenta de 7.
+- **Vigía diario.** Dato traído: la salud de las fuentes se vigila por código (como el flujo `jobs` de Mar y los
+  monitores de Apify); calificar una candidata con `auditor-fuentes` (modelo mayor) cuesta ~0,03 USD [E]. → **D-162:
+  código y hasta 10 calificaciones al día,** con candidatas sacadas de las semillas por código; tope propio de
+  0,30 USD al día, aparte de D-160; informe en Admin; sin búsqueda web. Concreta D-142.
+- **Buscar por lugar.** Dato traído: hoy solo hay país y «Solo remoto»; la oferta guarda el lugar como texto libre; la
+  tabla de municipios del INE da provincia y comunidad [L]; Indeed y LinkedIn usan un lugar y radio, InfoJobs provincia
+  y población [T]; no hay lista nacional única de comarcas [?]. → **D-163: el diseño de Mar.** Varios lugares que se
+  suman, en «Qué buscas» y en Ofertas; tabla del INE; comarca solo con lista oficial abierta; lo ambiguo se pregunta.
+  Sin radio en km. Cambia el PRD (paso 5, RF-017).
+- **Ananda.** Dato traído: 548 ofertas [L], todas solo suyas en la prueba; sus condiciones prohíben el uso comercial
+  (D-131). → **D-164: solo extracto y enlace,** como las fuentes de D-141, marcada «sin texto completo», con retirada a
+  quien lo pida.
+
+## Supuestos (opción más simple; se dicen al firmar)
+- **Clece** no entra: en la prueba se leyó por `canaldeempleo.es`, que sigue «con permiso» (D-155).
+- **Murcia** no entra mientras su JSON redirija a un captcha; el vigía lo comprueba cada día.
+- **ECyL** entra por la excepción de D-104 (dato abierto CC BY 4.0), limpiando correos y teléfonos del texto (RT-19).
+- **Careerjet** no se construye: exige la IP de la usuaria final, que una ingesta no tiene (D-141, límites propios).
+- **Antigüedad:** fuera la oferta publicada hace más de 60 días sin fecha de cierre futura (McDonald's: 94 de 189 son de
+  2025 o antes). Ajustable en el panel de ingesta.
+- **Empleo público:** entra etiquetado aparte (D-141) y no cuenta para las 5.000 de la puerta.
+- **La cuenta de 7 días** empieza con la tanda 1 en marcha. Las fuentes que entran después son cambios pequeños y no la
+  reinician; la reinicia un día sin pasada completa (D-161).
+- **Lotes (D-107):** el analizador de la ingesta va por la API de lotes de Anthropic, dentro de `horma.llm`. Las cifras
+  de D-160 los dan por hechos; sin lotes, entran la mitad de ofertas por el mismo dinero.
+- **Scrapy (D-136)** es la base; se reutiliza la lógica de lectura de la prueba (`f5-prueba/ingesta`, fuera del repo).
+  Del plan agresivo se descarta, por simple primero: tablas nuevas de rastreo, copia en bruto de cada página, outbox,
+  cientos de peticiones a la vez y Common Crawl. Basta con columnas nuevas en `fuentes`, `ejecuciones_ingesta` y `ofertas`.
+- **Firecrawl y Zyte** no se integran hasta que una fuente concreta los necesite (cambio pequeño, con su línea en
+  `tasks.md` que diga por qué Scrapy no basta).
+- **Duplicados (D-136):** no se borran. Se agrupan con evidencia fuerte (misma URL de candidatura o mismo id del ATS) y
+  la copia queda «repetida». Empresa + título + localidad deja de ser una regla única.
+- **Caducidad (D-136):** una oferta caduca si falta en 2 pasadas completas seguidas de su fuente, si pasa su fecha de
+  cierre, o con un 410 o dos 404. Nunca por 429, 5xx, captcha, fuente pausada o pasada incompleta.
+- **«¿Sigue abierta?» (RF-011):** antes de puntuar, por código y sin red: la oferta se vio en la última pasada completa
+  de su fuente, dentro de dos intervalos `cada_horas` (48 h en las diarias), y no pasó su fecha de cierre. Antes de redactar o enviar, además, una petición a su URL
+  original. En LinkedIn, Indeed e InfoJobs nunca se pide su página (D-140): vale la última pasada de Apify.
+- **Telegram y boletines (D-150):** si la muestra no trae ofertas nuevas de fuentes aptas, quedan solo como semilla del
+  vigía. El buzón del robot se lee por IMAP con una contraseña de aplicación en `.env`, que crea Mar.
+- **Portales con permiso:** cada uno entra con un «sí» por escrito, como cambio pequeño.
+- **Remotive** sale de `config/endpoints.json` y su test de T30 se adapta (D-144).
+- **«Ajustable en Configuración» (D-107, D-160):** hoy no hay pantalla de ajustes de administradora. Los ajustes de la
+  ingesta van en un bloque «Ajustes» del panel de ingesta (Admin), con su valor de fábrica; la Configuración de la
+  usuaria es la spec 015.
+- **Caducadas:** se cierran en vez de borrarse al momento, para poder reabrirlas; se borran a los 30 días si no tienen
+  candidatura.
+- **Hueco de red de `descargar_http`:** sigue redirecciones sin validar cada salto. Se corrige aquí (cambio pequeño),
+  porque RF-14.21 pide URL de fuera.

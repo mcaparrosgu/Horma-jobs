@@ -1,0 +1,164 @@
+---
+type: tasks
+title: ingesta-vigilancia — Desglose de tareas
+description: Tareas pequeñas y comprobables de la spec 014 (paso 5 del PRD), en cuatro ramas. Cada una empieza con un test que falla; cada fuente es un cambio pequeño con su calificación; cada gasto, con estimación y OK de Mar.
+tags: [tareas, ingesta, fuentes, ritmo, vigia, lugar]
+status: active
+sources: [./plan.md]
+generated: { at: 2026-11-30 }
+verified: { by: human, at: 2026-11-30 }
+stale_after: null
+---
+
+# ingesta-vigilancia — Tareas
+
+El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
+
+## Forma de trabajo
+- **Ramas:** `ingesta-a`, `ingesta-b`, `ingesta-c` e `ingesta-d`, un PR cada una y en ese orden. Cada rama se construye
+  entera, sin parar entre tareas, salvo en las 🛑.
+- **Gasto:** solo en las tareas con 🛑 de gasto; estimación antes y OK de Mar ([plan](./plan.md), Costes).
+- **Fuente nueva:** calificación apta (o la regla de D-104), fixture inventada con la estructura de la web, test que
+  falla y su línea aquí. Si la calificación no pasa, se anota el motivo y la fuente no entra.
+- **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Sin red: transporte simulado, reloj falso y fixtures.
+- **Pruebas manuales:** un lote al cerrar cada rama (D-114).
+
+### Spec
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar (30-nov, D-165; con D-160 a D-164).
+
+### A · Ritmo y buenas prácticas (rama `ingesta-a`; RF-14.1 a 14.7)
+- [ ] T02 — Paquete `horma/ingesta/` con `api.py` (sale de `horma/ingesta.py`) y `scrapy`, en `pyproject.toml`. Una
+  línea aquí: Scrapy en vez de `httpx` porque trae `robots.txt`, ranura por dominio y `AutoThrottle` (D-136).
+  - **Test:** los tests de ingesta de siempre pasan importando desde el paquete; `import-linter` sigue en verde.
+- [ ] T03 — `scrapy_base.py` y `pasada.py`: una ejecución en un subproceso, con el `User-Agent` de D-105.
+  - **Test:** una fuente inactiva o sin calificación apta no se pide; cada petición lleva el `User-Agent` exacto.
+- [ ] T04 — RT-15 y D-104 en `middlewares.py`: `robots.txt` antes de nada; veto a agentes de IA, a todos, o
+  `ai-input=no` → no apta; `robots.txt` con 5xx → veto total; excepción solo con `licencia_abierta`.
+  - **Test:** un `robots.txt` por caso (veta `ClaudeBot`, `Disallow: /`, `ai-input=no`, `ai-train=no`, 503) da lo
+    esperado; con `licencia_abierta`, el `Disallow: /` no frena.
+- [ ] T05 — RT-16: una petición a la vez por dominio, pausa de la fuente o `Crawl-delay` si es mayor, `AutoThrottle`.
+  - **Test:** con reloj falso, dos peticiones al mismo dominio nunca están a menos de la pausa; dos dominios sí van a la vez.
+- [ ] T06 — RT-17: `Retry-After` y espera exponencial con azar, tres intentos; 403, captcha o sesión → para la fuente
+  y la deja «no apta» con motivo.
+  - **Test:** 429 con `Retry-After: 30` espera 30 s; sin él, tres esperas crecientes y `error`; 403 y una página 200
+    con captcha dejan la fuente «no apta» sin más peticiones.
+- [ ] T07 — RT-18: `cada_horas`, `id_externo` y huella conocidos (ruta nueva de la API), `ETag` e `If-Modified-Since`,
+  y carga inicial que retoma donde quedó.
+  - **Test:** la segunda ejecución no repite ninguna petición de detalle; un 304 no vuelve a leer; una carga cortada a
+    mitad sigue en la página siguiente.
+- [ ] T08 — RT-19 en `limpiar.py`: correos, teléfonos y nombres por patrón y por campo conocido.
+  - **Test:** fixtures con datos personales sembrados (texto de ECyL, «Nombre del consultor» de Michael Page) quedan
+    limpias al 100 %; importes, fechas e identificadores no se tocan.
+- [ ] T09 — Himalayas, Jobicy y arbeitnow, portadas a Scrapy con su mapeo de siempre. Remotive sale de
+  `config/endpoints.json` y su test de T30 se adapta (D-144).
+  - **Test:** los tests de T29 a T31 pasan con el conector nuevo; Remotive ya no está en la semilla.
+- [ ] T10 — RT-15 a RT-19 en la CI (job `calidad`), sin red.
+- [ ] T11 — 🛑 Lote A de pruebas manuales (Mar): una ingesta de Himalayas desde el panel; ver el `User-Agent` y el ritmo
+  en el registro. 0 USD.
+
+### B · Programador, embudo, vigencia, lotes y tanda 1 (rama `ingesta-b`; RF-14.8 a 14.22 y 14.35)
+- [ ] T12 — Migración del plan (columnas de `fuentes`, `ejecuciones_ingesta` y `ofertas`; tablas
+  `exclusiones_ingesta`, `ajustes_sistema` e `informes_vigia`).
+  - **Test:** la migración sube y baja; RLS de `ofertas` sin cambios para las usuarias.
+- [ ] T13 — Programador en el worker (RF-14.8): crea las ejecuciones vencidas, una sola al despertar, sin dos fuentes
+  con hosts compartidos a la vez.
+  - **Test:** con reloj falso, tras 3 días dormido crea una sola ejecución por fuente; no crea otra si hay una pendiente.
+- [ ] T14 — Script de la tarea programada de Windows (`scripts/ingesta-diaria.ps1`): despierta el PC, levanta Docker,
+  espera al fin de la pasada y lo deja dormir. 🛑 Mar lo registra en su PC (permisos de administradora).
+- [ ] T15 — Pasada completa y embudo (RF-14.9 a 14.11): `completa` con evidencia, embudo por fuente, aviso por cero o
+  caída de más del 50 %, pausa tras 3 fallos.
+  - **Test:** un listado truncado no es completo; un cero completo es válido; una caída del 60 % avisa y no retira nada.
+- [ ] T16 — Filtro por código (RF-14.12): España, título y URL, texto, fecha de cierre y antigüedad de 60 días.
+  - **Test:** las 94 de McDonald's de 2025 o antes (fixture) quedan fuera; una con cierre futuro y publicada hace 90
+    días entra; una sin texto solo entra si la fuente es de extracto.
+- [ ] T17 — Duplicados (RF-14.13): misma URL de candidatura o mismo id de ATS → «repetida», agrupada, sin borrar.
+  - **Test:** dos «Dependiente/a — Madrid» con distinta URL siguen siendo dos; la misma oferta en la ETT y en Workday,
+    con la misma URL de candidatura, queda agrupada.
+- [ ] T18 — Lugar (RF-14.14): `horma/assets/ine/` generado desde el fichero del INE y `horma/tools/lugar.py`.
+  - **Test:** «Alcobendas» da Madrid y Comunidad de Madrid; «Bizkaia» y «Vizcaya», lo mismo; un texto sin lugar deja
+    los códigos vacíos y suma en el embudo.
+- [ ] T19 — Empleo público y extracto (RF-14.15 y 14.16): marcas `empleo_publico` y «sin texto completo», y la
+  pantalla de la oferta enseña el texto según la fuente.
+  - **Test:** una oferta de extracto nunca guarda más del extracto; el filtro de empleo público la separa.
+- [ ] T20 — Vigencia (RF-14.19): vistas al cerrar una ejecución completa, cierre tras 2 ausencias, fecha de cierre, 410
+  o dos 404; reapertura; borrado a los 30 días sin candidatura (sustituye al de `caduca_en`).
+  - **Test:** una oferta ausente en una pasada incompleta no suma ausencia; con dos completas, se cierra; si vuelve,
+    se reabre con su historia.
+- [ ] T21 — «¿Sigue abierta?» (RF-14.20 y 14.21): condición en `buscar_ofertas`; petición antes de redactar o enviar,
+  salvo LinkedIn, Indeed e InfoJobs. Corrige `descargar_http`: valida cada salto con `validar_url`.
+  - **Test:** una oferta cerrada no se puntúa ni se redacta y no llama al modelo; una redirección a `127.0.0.1` se
+    corta; una oferta de LinkedIn no hace ninguna petición propia.
+- [ ] T22 — Exclusiones (RF-14.22): la administradora excluye un dominio; no se pide más y sus ofertas se borran.
+  - **Test:** tras excluir, la siguiente ejecución no hace ninguna petición a ese dominio.
+- [ ] T23 — Lotes (RF-14.17 y 14.18): `horma/llm/lotes.py`, tarea del worker, tope diario de `ajustes_sistema`.
+  - **Test:** con el proveedor simulado, solo se manda lo que cabe en el tope; lo demás espera al día siguiente; una
+    salida inválida va por una llamada normal; un lote sin volver en 24 h devuelve sus ofertas a la cola.
+- [ ] T24 — Panel de ingesta (RF-14.35): estado, vía, embudo, última pasada completa, gasto del día y bloque «Ajustes»
+  con su valor de fábrica. Corrección: «sin límite» en arbeitnow. Comprobado a 1280 y 390 px, en claro y en oscuro.
+- [ ] T25 — Línea base del catálogo al empezar (consulta de solo lectura), para medir el antes y el después.
+- [ ] T26 — Tanda 1, ATS: Teamtailor y Personio con todos sus tablones (sin el tope de 300 de la prueba), Workable por su
+  fichero global y Greenhouse con su lista. Una tarea y un test por conector.
+- [ ] T27 — Tanda 1, datos abiertos: Feina Activa y Lanbide (con más texto: la ficha de detalle, si la fuente la da;
+  D-103) y ECyL (D-104, limpiando contactos). 🛑 Si el permiso automático frena la lectura de ECyL, Mar lo autoriza; no
+  se fuerza.
+- [ ] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
+  Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
+- [ ] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
+  - **Test:** la oferta de Ananda guarda el extracto y el enlace, nunca el texto entero.
+- [ ] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido.
+- [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
+  cuenta de 7 días al fusionar la rama.
+- [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
+
+### C · Fuentes nuevas, navegador y muestras (rama `ingesta-c`; RF-14.23 a 14.27)
+- [ ] T33 — Michael Page (sin «Nombre del consultor»), Adecco (fuera si la ficha pide captcha) y Gi Group (respetando
+  sus `Disallow`; si `AIBOT` cuenta como agente de IA lo dice la calificación). 🛑 Si alguna no se deja leer, Mar la
+  abre en su navegador (D-148, D-154).
+- [ ] T34 — Sanidad por plataformas ya leídas (Amavir, Grifols, Hospiten, Cofares, CUN), Telefónica y CaixaBank
+  (SuccessFactors), Lever, Ashby, Manfred y la lista de tablones LastRound.
+- [ ] T35 — Empleo público, etiquetado aparte: BOE (API), Andalucía (API, CC BY 4.0), sede de Madrid y BOA (D-141).
+- [ ] T36 — Muestras de extracto, por código y sin modelo (RF-14.26): SpainJobs.io y Jobgether (condiciones, origen,
+  España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
+  con el informe cuáles se activan.
+- [ ] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
+  - **Test:** con una página guardada, se usa el JSON de la página y no se abre el navegador; un captcha para la fuente.
+- [ ] T38 — 🛑 OK a la prueba (0 USD; mide minutos y memoria): SAE y Castilla-La Mancha por Playwright, nunca por su
+  API interna (D-157).
+- [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
+  más estable (D-139).
+- [ ] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
+  para la fuente.
+  - **Test:** con Apify simulado, el tope corta la ejecución; un aviso de bloqueo deja la fuente parada.
+- [ ] T41 — 🛑 OK al gasto (~0,5 USD): muestra de LinkedIn e Indeed, 1.000 ofertas cada una (D-140). Informe: nuevas
+  frente a lo que ya hay. 🛑 Mar decide si se activan.
+- [ ] T42 — 🛑 OK al gasto (~4 USD): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
+  más estable y el otro, de reserva.
+- [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
+  gratis de cada una (D-151). Comprar es decisión de Mar.
+- [ ] T44 — 🛑 Lote C de pruebas manuales (Mar).
+
+### D · Vigía, canales que no son webs y «Buscar por lugar» (rama `ingesta-d`; RF-14.28 a 14.34)
+- [ ] T45 — Vigía, salud por código (RF-14.28): ceros, caídas, campos por debajo del 90 %, 403, cambios de
+  `robots.txt` y de condiciones, estado y precio de los conectores de Apify. Murcia, cada día (captcha).
+  - **Test:** un `robots.txt` que pasa a vetar a `ClaudeBot` sale en el informe y para la fuente.
+- [ ] T46 — Vigía, candidatas (RF-14.29 y 14.30): semillas (Excel de SIGETT que baja Mar, D-158; fichero de Workable;
+  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159); hasta 10
+  calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
+  - **Test:** con 25 candidatas, califica 10; al llegar al tope, para; ninguna fuente se activa sola.
+- [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot por IMAP (D-150), solo con ofertas
+  de fuentes aptas y sin quién publica. 🛑 Mar crea la contraseña de aplicación de `hormabot@gmail.com` y la pone en
+  `.env`.
+  - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
+- [ ] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
+  y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
+  a 1280 y 390 px, en claro y en oscuro.
+  - **Test:** «Madrid, Toledo, remoto» casa con cualquiera de los tres; «Santiago» propone opciones; una comarca sin
+    lista sale «no reconocida».
+- [ ] T49 — 🛑 Lote D de pruebas manuales (Mar).
+
+### Puerta
+- [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
+  privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
+
+### Cambios pequeños
+- Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
