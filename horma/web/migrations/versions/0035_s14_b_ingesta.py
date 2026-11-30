@@ -36,6 +36,10 @@ ALTER TABLE fuentes
     ADD COLUMN extracto boolean NOT NULL DEFAULT false,
     ADD COLUMN empleo_publico boolean NOT NULL DEFAULT false;
 
+ALTER TABLE calificaciones_fuente
+    ADD COLUMN prohibe_copiar boolean NOT NULL DEFAULT false,
+    ADD COLUMN pendiente_revisar boolean NOT NULL DEFAULT false;
+
 ALTER TABLE ejecuciones_ingesta
     ADD COLUMN completa boolean NOT NULL DEFAULT false,
     ADD COLUMN embudo jsonb NOT NULL DEFAULT '{}',
@@ -78,7 +82,8 @@ CREATE TABLE ajustes_sistema (
     fabrica numeric NOT NULL
 );
 INSERT INTO ajustes_sistema (clave, valor, fabrica) VALUES
-    ('tope_ingesta_usd', 3, 3), ('tope_vigia_usd', 0.30, 0.30), ('antiguedad_dias', 60, 60);
+    ('tope_ingesta_usd', 3, 3), ('tope_vigia_usd', 0.30, 0.30), ('antiguedad_dias', 60, 60),
+    ('texto_si_prohiben_copiar', 0, 0);
 CREATE TABLE informes_vigia (
     id serial PRIMARY KEY,
     fecha date NOT NULL DEFAULT current_date,
@@ -137,5 +142,6 @@ ALTER TABLE ejecuciones_ingesta DROP COLUMN completa, DROP COLUMN embudo, DROP C
     DROP COLUMN coste_usd, DROP CONSTRAINT ejecuciones_ingesta_limite_check,
     ALTER COLUMN limite SET NOT NULL,
     ADD CONSTRAINT ejecuciones_ingesta_limite_check CHECK (limite BETWEEN 1 AND 500);
+ALTER TABLE calificaciones_fuente DROP COLUMN prohibe_copiar, DROP COLUMN pendiente_revisar;
 ALTER TABLE fuentes DROP COLUMN hosts, DROP COLUMN extracto, DROP COLUMN empleo_publico;
 """)

@@ -3,6 +3,7 @@
   "apta": false,
   "excluida_por_regla": false,
   "permite_uso_automatizado": false,
+  "prohibe_copiar": true,
   "robots_permite": true,
   "requiere_clave": false,
   "motivos": [

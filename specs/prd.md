@@ -191,7 +191,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     se crea aquí y lo reutiliza el paso 7.
   - Ritmo y buenas prácticas: el ingestor cumple RT-15 a RT-19 de `system.md`. Señales de IA al calificar una fuente
     (D-104): no apta si su `robots.txt` veta a agentes de IA o dice `ai-input=no`, salvo un dato abierto con licencia
-    expresa (Lanbide, D-103).
+    expresa (Lanbide, D-103). Es apta salvo un «no» concreto: el silencio de las condiciones vale (D-177).
   - Comprobar con código que la oferta sigue abierta antes de puntuarla, redactar o enviar (F7-D4).
   - Cómo ampliar las ofertas (F7-D2, cambiada por D-136 y D-137): leer enteras las fuentes y medir el embudo de
     cada una; Scrapy como base y un método por tipo de web (D-138): feeds de ATS, datos abiertos, HTML y sitemap de

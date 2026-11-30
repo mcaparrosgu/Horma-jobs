@@ -79,6 +79,8 @@ class CalificacionFuente(BaseModel):
     apta: bool
     excluida_por_regla: bool = False
     permite_uso_automatizado: bool | None = None
+    prohibe_copiar: bool = False  # solo extracto, según el ajuste (D-177)
+    pendiente_revisar: bool = False  # no se han leído las condiciones: no es silencio (D-177)
     robots_permite: bool | None = None
     requiere_clave: bool = False
     motivos: list[str] = Field(default_factory=list)

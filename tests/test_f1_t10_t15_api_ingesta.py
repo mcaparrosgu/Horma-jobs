@@ -173,7 +173,8 @@ def test_calificar_por_la_api_y_el_worker(cliente, motor_app):
                "https://www.arbeitnow.com/robots.txt": "User-agent: *\nDisallow: /admin"}
     r = cliente.post("/api/fuentes/calificaciones", json={"url": "https://www.arbeitnow.com/"},
                      headers=h)
-    prov = ProveedorSimulado([{"permite_uso_automatizado": True, "requiere_clave": False,
+    prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                               "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["API pública."]}])
     assert worker.procesar_una(motor_app, prov, descargador=paginas.__getitem__) == "hecha"
     c = cliente.get(f"/api/fuentes/calificaciones/{r.json()['id']}", headers=h).json()

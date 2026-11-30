@@ -15,7 +15,7 @@ AGENTE_HTTP = "HormaBot/0.1 (calificacion de fuentes de empleo)"
 
 # Por prioridad: primero las condiciones de uso; el aviso legal o el Impressum, como último recurso.
 _PATRONES = [
-    re.compile(r"t[ée]rminos|condiciones|terms|tos\b|nutzungsbedingungen|\bagb\b|conditions", re.I),
+    re.compile(r"t[ée]rminos|condiciones|terms|\btos\b|nutzungsbedingungen|\bagb\b|conditions", re.I),
     re.compile(r"aviso[ -]?legal|legal|impressum", re.I),
 ]
 
@@ -101,6 +101,9 @@ class _Enlaces(HTMLParser):
             self._href = None
 
 
+_ARCHIVOS = (".zip", ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".xml", ".json", ".jpg", ".png")
+
+
 def enlace_condiciones(html: str, base: str) -> str | None:
     """El enlace más probable a las condiciones de uso del portal, en el mismo dominio."""
     p = _Enlaces()
@@ -109,6 +112,8 @@ def enlace_condiciones(html: str, base: str) -> str | None:
     for patron in _PATRONES:
         for href, texto in p.enlaces:
             absoluto = urljoin(base, href)
+            if urlsplit(absoluto).path.lower().endswith(_ARCHIVOS):
+                continue
             if urlsplit(absoluto).hostname != host or not absoluto.startswith("https://"):
                 continue
             if patron.search(texto) or patron.search(urlsplit(absoluto).path):

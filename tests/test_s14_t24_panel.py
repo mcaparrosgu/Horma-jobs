@@ -24,7 +24,8 @@ def test_el_panel_ensena_via_estado_embudo_ultima_completa_gasto_y_ajustes(clien
     assert f["ultima_completa"]["embudo"]["descubiertas"] == 7 and f["ultima_ejecucion"]["estado"] == "error"
     assert r["gasto_hoy_usd"] == 0
     assert {a["clave"]: (a["valor"], a["fabrica"]) for a in r["ajustes"]} == {
-        "tope_ingesta_usd": (3, 3), "tope_vigia_usd": (0.30, 0.30), "antiguedad_dias": (60, 60)}
+        "tope_ingesta_usd": (3, 3), "tope_vigia_usd": (0.30, 0.30), "antiguedad_dias": (60, 60),
+        "texto_si_prohiben_copiar": (0, 0)}
     assert r["exclusiones"] == []
 
 

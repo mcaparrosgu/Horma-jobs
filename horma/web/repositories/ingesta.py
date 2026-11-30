@@ -93,6 +93,7 @@ def parar_fuente(s: Session, fuente_id: int, motivo: str) -> None:
 # --- calificaciones ----------------------------------------------------------------------------
 COLUMNAS_CALIFICACION = (
     "id, url, dominio, estado, apta, excluida_por_regla, permite_uso_automatizado, robots_permite, "
+    "prohibe_copiar, pendiente_revisar, "
     "requiere_clave, motivos, citas, instrucciones_embebidas, motivo_error, creada_en, calificada_en")
 
 
@@ -119,10 +120,12 @@ def guardar_calificacion(s: Session, calificacion_id: int, c: CalificacionFuente
     s.execute(text(
         "update calificaciones_fuente set estado='hecha', apta=:apta, "
         "excluida_por_regla=:excluida, permite_uso_automatizado=:permite, robots_permite=:robots, "
+        "prohibe_copiar=:copiar, pendiente_revisar=:revisar, "
         "requiere_clave=:clave, motivos=cast(:motivos as jsonb), citas=cast(:citas as jsonb), "
         "instrucciones_embebidas=cast(:instr as jsonb), calificada_en=now() where id=:id"),
         {"id": calificacion_id, "apta": c.apta, "excluida": c.excluida_por_regla,
          "permite": c.permite_uso_automatizado, "robots": c.robots_permite,
+         "copiar": c.prohibe_copiar, "revisar": c.pendiente_revisar,
          "clave": c.requiere_clave, "motivos": j(c.motivos), "citas": j(c.citas),
          "instr": j(c.instrucciones_embebidas)})
 

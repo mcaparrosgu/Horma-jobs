@@ -31,13 +31,27 @@ class NoEncontrada(Exception):
     """No existe (404)."""
 
 
+def es_apta(s, f: dict) -> bool:
+    """Última calificación del dominio apta, o dato abierto con licencia expresa (D-104, D-177)."""
+    if f["licencia_abierta"]:
+        return True
+    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+    return bool(c and c["apta"])
+
+
+def solo_extracto(s, f: dict) -> bool:
+    """La fuente declara extracto, o sus condiciones prohíben copiar y el ajuste sigue de fábrica (D-177)."""
+    if f["extracto"] or f["licencia_abierta"]:
+        return f["extracto"]
+    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+    return bool(c and c["prohibe_copiar"]) and repo.ajuste(s, "texto_si_prohiben_copiar") != 1
+
+
 def _comprobar_fuente(s, f: Fuente) -> None:
     for url in (f.web, f.url):
         if (portal := dominio.excluida_por_regla(url)):
             raise NoValida(f"Excluida por regla: {portal} nunca se usa como fuente.")
-    if f.activa:
-        c = repo.ultima_calificacion(s, dominio.registrable(f.web) or "")
-        if not c or not c["apta"]:
+    if f.activa and not es_apta(s, f.model_dump()):
             raise Conflicto("Solo se activa una fuente con una calificación apta de su dominio.")
 
 
@@ -65,6 +79,7 @@ def resumen(engine: Engine) -> dict:
         lista = repo.fuentes(s)
         for f in lista:
             f["calificacion"] = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+            f["apta"], f["solo_extracto"] = es_apta(s, f), solo_extracto(s, f)
         return {"fuentes": lista, "ofertas_por_estado": repo_ofertas.por_estado(s),
                 "gasto_hoy_usd": round(repo_lotes.gasto_de_hoy(s), 4),
                 "ajustes": repo.ajustes_sistema(s), "exclusiones": repo.excluidos(s),
@@ -76,8 +91,7 @@ def _exigir_apta(s, f: dict) -> None:
     """RT-15: activa y con la última calificación de su dominio apta."""
     if not f["activa"]:
         raise Conflicto("La fuente no está activa.")
-    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
-    if not c or not c["apta"]:
+    if not es_apta(s, f):
         raise Conflicto("La fuente no tiene una calificación apta.")
 
 
@@ -100,6 +114,7 @@ def pedir_ejecucion(engine: Engine, fuente_id: int, limite: int) -> dict:
 
 def _con_fuente(s, ejecucion: dict) -> dict:
     f = repo.fuente(s, fuente_id=ejecucion["fuente_id"])
+    f = {**f, "extracto": solo_extracto(s, f)}
     return {"ejecucion": ejecucion, "fuente": Fuente.model_validate(f).model_dump(),
             "excluidos": repo.excluidos(s), "antiguedad_dias": repo.ajuste(s, "antiguedad_dias")}
 
@@ -204,13 +219,16 @@ def cerrar_ejecucion(engine: Engine, ejecucion_id: int, *, completa: bool = Fals
 
 
 # Mínimo y máximo de cada ajuste (RF-14.35): los topes admiten 0 (no gastar); la antigüedad, no.
-LIMITES_AJUSTE = {"tope_ingesta_usd": (0, 50), "tope_vigia_usd": (0, 5), "antiguedad_dias": (1, 365)}
+LIMITES_AJUSTE = {"tope_ingesta_usd": (0, 50), "tope_vigia_usd": (0, 5), "antiguedad_dias": (1, 365),
+                  "texto_si_prohiben_copiar": (0, 1)}
 
 
 def guardar_ajuste(engine: Engine, clave: str, valor: float) -> None:
     if clave not in LIMITES_AJUSTE:
         raise NoEncontrada(clave)
     minimo, maximo = LIMITES_AJUSTE[clave]
+    if clave == "texto_si_prohiben_copiar" and valor not in (0, 1):
+        raise NoValida("Elige una de las dos opciones.")
     if not minimo <= valor <= maximo:
         raise NoValida(f"Escribe un valor entre {minimo} y {maximo}.")
     with sesion_sistema(engine) as s:

@@ -14,6 +14,7 @@ from horma.web.repositories import importaciones, tareas
 from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import ofertas as repo
 from horma.web.repositories import vigencia as repo_vigencia
+from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import presupuesto
 
 TIPO_TAREA = "procesar_oferta"
@@ -87,9 +88,10 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
             excluidos = repo_ingesta.excluidos(s)
             if any(candidatura_url.excluida(u, excluidos) for u in (url, url_candidatura, f["web"])):
                 return {"id": None, "estado": None, "nueva": False, "excluida": True}
-            if f["extracto"]:  # nunca el texto entero (RF-14.16), venga como venga
+            extracto = servicio_ingesta.solo_extracto(s, f)
+            if extracto:  # nunca el texto entero (RF-14.16), venga como venga
                 texto = texto[:MAX_TEXTO_EXTRACTO]
-            marcas = {"sin_texto_completo": f["extracto"], "empleo_publico": f["empleo_publico"],
+            marcas = {"sin_texto_completo": extracto, "empleo_publico": f["empleo_publico"],
                       "url_candidatura": candidatura_url.clave(url_candidatura or url),
                       "cada_horas": f["cada_horas"] or repo_vigencia.CADA_HORAS, **(lugar or {})}
         oferta_id, estado, nueva = repo.crear(s, texto, fuente_id=fuente_id, clave_id=clave_id,

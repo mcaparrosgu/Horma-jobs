@@ -35,7 +35,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   `HormaBot/0.1 (hormabot@gmail.com)` en Scrapy, Playwright y cualquier petición propia (D-105). Antes de pedir nada a
   un host, DEBERÁ leer su `robots.txt` y aplicar D-104: no apta si veta a agentes de IA o a todos los robots, o dice
   `ai-input=no`; un `robots.txt` con error 5xx cuenta como veto total. La excepción del dato abierto con licencia
-  expresa (Lanbide, ECyL) solo vale si la fuente la declara.
+  expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta.
+  *(D-177)* La calificación es apta salvo un «no» concreto (spec 001, RF-1.7). Ananda es siempre solo extracto
+  (D-164).
 - **RF-14.3** (RT-16) El ingestor DEBERÁ hacer una sola petición a la vez por dominio, con la pausa mínima de la fuente
   (1 s por defecto; el `Crawl-delay` si es mayor) y `AutoThrottle` activado. Los dominios distintos pueden ir a la vez,
   con un máximo global configurable.
@@ -148,7 +150,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### H · Panel de ingesta
 - **RF-14.35** El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
   su embudo, su última pasada completa y el gasto del día, y el informe del vigía. En su bloque «Ajustes», la
-  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima, con su valor de fábrica a la vista
+  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima y qué entra si las condiciones prohíben copiar (extracto y enlace, de fábrica, o texto
+  completo; D-177), con su valor de fábrica a la vista
   (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). Corrección: la lista
   «Fuentes» del panel deja de enseñar «Intervalo: sin límite» en las fuentes sin `cada_horas`, como arbeitnow (con el
   programador, 24 h por defecto).

@@ -29,10 +29,15 @@ function textoEjecucion(c) {
   return base;
 }
 
+const veredicto = (c) => (c.pendiente_revisar ? "PENDIENTE DE REVISAR" : c.apta ? "APTA" : "NO APTA");
+
 // Estado de la fuente (RF-14.35): activa, pausada, no apta, con aviso o inactiva.
 function estadoFuente(f) {
   if (f.estado === "pausada") return ["pausada", "estado error"];
-  if (f.estado === "no_apta" || (f.calificacion && !f.calificacion.apta)) return ["no apta", "estado error"];
+  if (f.estado !== "no_apta" && !f.apta && f.calificacion && f.calificacion.pendiente_revisar) {
+    return ["pendiente de revisar", "estado error"];
+  }
+  if (f.estado === "no_apta" || (f.calificacion && !f.apta)) return ["no apta", "estado error"];
   if (f.estado === "aviso") return ["con aviso", "estado error"];
   return f.activa ? ["activa", "estado"] : ["inactiva", "estado apagado"];
 }
@@ -59,11 +64,12 @@ function tarjetaFuente(f) {
   if (f.motivo_estado) li.append(nodo("p", f.motivo_estado, "alerta"));
   const c = f.calificacion;
   if (c) {
-    li.append(nodo("p", `Calificación: ${c.apta ? "APTA" : "NO APTA"} (${fechaHora(c.calificada_en)})`, c.apta ? null : "alerta"));
+    li.append(nodo("p", `Calificación: ${veredicto(c)} (${fechaHora(c.calificada_en)})`, c.apta ? null : "alerta"));
     for (const m of c.motivos || []) li.append(nodo("p", `· ${m}`, "suave"));
-  } else {
+  } else if (!f.apta) {
     li.append(nodo("p", "Sin calificar: no se puede activar.", "suave"));
   }
+  if (f.solo_extracto) li.append(nodo("p", "Solo extracto y enlace al original.", "suave"));
   li.append(nodo("p", f.cada_horas ? `Intervalo: cada ${f.cada_horas} h` : "Intervalo: cada 24 h (por defecto)", "suave"));
   const completa = f.ultima_completa;
   li.append(nodo("p", completa ? `Última pasada completa: ${fechaHora(completa.terminada_en)}` : "Sin ninguna pasada completa.", "suave"));
@@ -93,7 +99,7 @@ function tarjetaFuente(f) {
   lanzar.disabled = !f.activa;
   acciones.append(limite, lanzar);
   const activar = boton(f.activa ? "Desactivar" : "Activar", () => cambiarActiva(f), "secundario");
-  if (!f.activa && !(c && c.apta)) {
+  if (!f.activa && !f.apta) {
     activar.disabled = true;
     activar.title = "Solo se activa una fuente con calificación apta";
   }
@@ -105,7 +111,7 @@ function tarjetaFuente(f) {
 }
 
 async function cambiarActiva(f) {
-  const { id, calificacion, ultima_ejecucion, ultima_completa, ...datos } = f;
+  const { id, calificacion, ultima_ejecucion, ultima_completa, apta, solo_extracto, ...datos } = f;
   try {
     await llamar("PUT", `/api/fuentes/${id}`, { ...datos, activa: !f.activa });
     avisar(`${f.nombre}: ${f.activa ? "desactivada" : "activada"}.`);
@@ -202,7 +208,7 @@ async function cargarCalificaciones() {
       const c = await llamar("GET", `/api/fuentes/calificaciones/${id}`);
       if (c.estado !== "pendiente") pendientes.delete(id);
       const li = nodo("li", null, "tarjeta");
-      const titulo = c.estado === "pendiente" ? "calificando…" : c.estado === "error" ? "error" : c.apta ? "APTA" : "NO APTA";
+      const titulo = c.estado === "pendiente" ? "calificando…" : c.estado === "error" ? "error" : veredicto(c);
       li.append(nodo("span", titulo, c.apta ? "estado" : "estado error"));
       li.append(nodo("h3", c.url));
       for (const m of c.motivos || []) li.append(nodo("p", `· ${m}`, "suave"));
@@ -265,7 +271,7 @@ const FILTROS_FUENTE = {
   todas: () => true,
   activas: (f) => f.activa,
   inactivas: (f) => !f.activa,
-  "no-aptas": (f) => Boolean(f.calificacion) && !f.calificacion.apta,
+  "no-aptas": (f) => Boolean(f.calificacion) && !f.apta,
   "sin-calificar": (f) => !f.calificacion,
 };
 function pintarFuentes() {
@@ -283,14 +289,15 @@ function pintarAjustes(ajustes) {
   for (const a of ajustes) {
     const campo = $("form-ajustes").elements[a.clave];
     if (!campo.dataset.tocado) campo.value = a.valor;
-    campo.nextElementSibling.textContent = `De fábrica: ${a.fabrica.toLocaleString("es-ES")}`;
+    const fabrica = campo.options ? campo.options[a.fabrica].text : a.fabrica.toLocaleString("es-ES");
+    campo.nextElementSibling.textContent = `De fábrica: ${fabrica}`;
   }
 }
 $("form-ajustes").addEventListener("input", (e) => { e.target.dataset.tocado = "1"; });
 $("form-ajustes").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
-    for (const campo of e.target.querySelectorAll("input")) {
+    for (const campo of e.target.querySelectorAll("input, select")) {
       if (!campo.dataset.tocado) continue;
       await llamar("PUT", `/api/ingesta/ajustes/${campo.name}`, { valor: Number(campo.value) });
       delete campo.dataset.tocado;
