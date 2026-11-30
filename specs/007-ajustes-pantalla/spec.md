@@ -17,7 +17,7 @@ Ajustes pedidos por Mar tras probar la fase 6. No hay agentes nuevos. Cambian el
 (un campo), las instrucciones del `matcher` (la persona gramatical) y las del analizador de estilo (rasgos
 cortos). El resto es pantalla. Todo lo nuevo sigue la guía de diseño de la fase 6 (RF-6.9).
 Las respuestas del Clarify están en [clarifications.md](./clarifications.md) y se citan como P1…P8; las
-correcciones de la prueba manual (20-nov), como P9…P14.
+correcciones de la prueba manual, como P9…P14.
 
 ## Requisitos (EARS)
 
@@ -26,15 +26,12 @@ correcciones de la prueba manual (20-nov), como P9…P14.
   presencialidad obligatoria), `hibrido` (alguna presencialidad obligatoria, aunque sea ocasional),
   `presencial`, o vacío si el texto no lo dice. Vivir en un país concreto NO es presencialidad.
 - **RF-7.1b** Las ofertas ya guardadas NO DEBERÁN volver a procesarse: quedan sin modalidad (P1).
-- **RF-7.1c** CUANDO «Solo remoto» esté marcado (en Preferencias o en el filtro de Recomendadas), SOLO
-  DEBERÁN pasar las ofertas con modalidad `remoto`. Las que no tienen el dato NO DEBERÁN pasar (P7).
-  Las ofertas propias de la usuaria se filtran igual que las de Horma (ver RF-7.1f).
-- **RF-7.1f** *(sustituido por la spec 010, RF-10.6g, 22-nov)* Los filtros de Preferencias y de Recomendadas (puestos, sector, contrato, nivel, país, idiomas,
-  «Solo remoto», «Solo con salario», sueldo mínimo) y el rango de nota DEBERÁN aplicarse por igual a las
-  ofertas propias y a las del catálogo (cambio pedido por Mar el 20-nov en la prueba manual; modifica RF-5.3e).
-  Se mantiene que a las propias no se les exige «recomendable», y que se ven con su aviso del auditor.
+- **RF-7.1c** CUANDO «Solo remoto» esté marcado (en «Qué buscas», RF-8.4), SOLO DEBERÁN pasar las ofertas
+  con modalidad `remoto`. Las que no tienen el dato NO DEBERÁN pasar (P7). Las ofertas propias de la usuaria
+  siguen RF-10.6g (spec 010).
+- **RF-7.1f** — Sustituido por RF-10.6g (spec 010), que modifica también RF-5.3e.
 - **RF-7.1d** La casilla DEBERÁ explicar en una línea: «Solo ofertas 100 % en remoto. Si piden ir a la
-  oficina alguna vez, no salen.» En Condiciones (Preferencias), cada casilla DEBERÁ llevar su ayuda debajo,
+  oficina alguna vez, no salen.» En Condiciones («Qué buscas»), cada casilla DEBERÁ llevar su ayuda debajo,
   dentro de su misma celda: «Solo con salario publicado» explica «Solo ofertas que dicen cuánto pagan.».
   Las casillas, el sueldo mínimo y el orden DEBERÁN quedar en una fila, con el mismo ancho y alineados
   arriba (P12, RF-6.4b).
@@ -58,13 +55,10 @@ correcciones de la prueba manual (20-nov), como P9…P14.
   conocido, se muestra tal cual.
 
 ### Perfil (RF-7.5)
-- **RF-7.5** *(Cambiado por la spec 009, RF-9.5: se añaden «Preguntas pendientes y avisos» con huecos y «Tu CV maestro».)* Perfil DEBERÁ mostrar sus apartados en bloques separados visualmente, en este orden (P3):
-  1. Tus CV, abierto;
-  2. Mi perfil, abierto;
-  3. Preguntas pendientes, desplegable, con el número en el título; abierto CUANDO haya alguna;
-  4. Tu estilo de redacción, desplegable, cerrado.
-- **RF-7.5b** El aviso de Mi perfil DEBERÁ decir el texto de P4, literal.
-- **RF-7.5c** Tu estilo DEBERÁ resumirse en un párrafo corto (P10, sustituye a P5):
+- **RF-7.5** — Sustituido por RF-10.5b (spec 010), que sustituye también a RF-9.5 y deja sin efecto P3.
+- **RF-7.5b** — Sustituido por RF-10.14m (spec 010), que deja sin efecto el texto de P4.
+- **RF-7.5c** *(Cambiado por la spec 010, RF-10.14l: «Usas» y «Evitas» como listas, un rasgo por viñeta.)*
+  Tu estilo DEBERÁ resumirse en un párrafo corto (P10, sustituye a P5):
   - una frase de tono con registro, persona, longitud de frase y forma de las viñetas;
   - «Usas: …» con 5 rasgos como máximo, separados por comas;
   - «Evitas: …» con 5 rasgos como máximo, separados por comas.
@@ -78,7 +72,7 @@ correcciones de la prueba manual (20-nov), como P9…P14.
   Las guías ya guardadas no cambian hasta que se vuelva a analizar.
 - **RF-7.5f** CUANDO haya documentos de estilo y no haya un análisis en marcha, «Volver a analizar mi estilo»
   DEBERÁ estar activo, también después de editar la guía. Lo que la usuaria guarda al editar DEBERÁ quedar
-  guardado como suyo («Guía editada por ti»); SI no se puede guardar, DEBERÁ decirse por qué (P9).
+  guardado como suyo («Editada por ti», RF-10.14l); SI no se puede guardar, DEBERÁ decirse por qué (P9).
 
 ### Ingesta (RF-7.6)
 - **RF-7.6** La lista de fuentes DEBERÁ tener un buscador por nombre (sin distinguir mayúsculas ni tildes)

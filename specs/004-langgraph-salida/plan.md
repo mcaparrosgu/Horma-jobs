@@ -38,7 +38,7 @@ docs/revision-lineas-rojas.md · plan de pruebas y CV de prueba (gitignorados, r
   `pausas={"entregar"}` y `finales={"entregar"}`. `PlainFlow` y `LangGraphFlow` se construyen con esos
   mismos datos. Ninguna función de paso ni de decisión cambia, salvo que se añade `entregar` y la
   arista `componer → entregar`.
-- **Fronteras:** import-linter prohíbe a `horma.flows` importar psycopg o sqlalchemy (`pyproject.toml:94-97`).
+- **Fronteras:** import-linter prohíbe a `horma.flows` importar psycopg o sqlalchemy (contratos en `pyproject.toml`).
   Por eso `horma.flows.grafo` importa `langgraph` pero no `langgraph.checkpoint.postgres`. El
   `PostgresSaver` se crea en `horma.web.checkpointer` y se inyecta. Los tests y la consola usan
   `InMemorySaver`. Se añade un contrato: solo `horma.flows.grafo` importa `langgraph`.
@@ -125,19 +125,15 @@ class Flow(Protocol):
 - **`.github/workflows/ci.yml`:**
   - `secretos` sigue igual.
   - `calidad` (push y PR): ruff, lint-imports, pytest (la suite de flujos se parametriza por las dos
-    implementaciones) y los 8 sets con `--simulado`; `cv` se corre con las dos implementaciones.
-  - **`evals-reales`** (nuevo): solo con `pull_request` hacia `main` y con `workflow_dispatch`; el job siempre
-    corre en esos PR, pero solo llama al modelo si cambian `horma/`, `evals/`, `config/`, las dependencias o
-    `ci.yml` (refinamiento de P3, 17-nov); un push nuevo cancela la ejecución anterior. Hace
-    `needs: calidad`, tiene `ANTHROPIC_API_KEY` y `HORMA_FLOW_IMPL=langgraph`, y corre con el
-    modelo real y `--tope-coste 1.0` todos los sets salvo `recomendacion`, que queda fuera hasta el plan
-    del `matcher` (con el modelo real su `nota` da 0,67-0,71 frente a 0,9; sigue en `calidad`, simulado). Si la clave está vacía, falla con un mensaje claro y no pasa a
-    simulado. Sube `evals/resultados/`.
-- **Clave vacía:** resuelto en T11. Se volvió a fijar con `gh secret set ANTHROPIC_API_KEY` y llega
-  bien. Un paso comprueba solo que no esté vacía, nunca imprime su valor.
-- **Protección de `main`** (la activa Mar en GitHub, Settings → Branches): exigir PR, y exigir en verde
-  `secretos`, `calidad` y `evals-reales`. Activa desde T11 (también para administradores): ya no se
-  puede hacer push directo a `main`.
+    implementaciones) y los sets con `--simulado` (la lista, en `ci.yml`); `cv` se corre con las dos
+    implementaciones.
+  - **`evals-reales`** (P3): desde RF-5.8, solo a mano (`workflow_dispatch` con la casilla `con_modelo_real`).
+    Tiene `ANTHROPIC_API_KEY` y `HORMA_FLOW_IMPL=langgraph` y corre con el modelo real y
+    `--tope-coste 1.0` los sets de `ci.yml`, sin `recomendacion` (su `nota` no llega al umbral con el
+    modelo real; sigue en `calidad`, simulado). Si la clave está vacía, falla con un mensaje claro y no
+    pasa a simulado; nunca imprime su valor. Sube `evals/resultados/`.
+- **Protección de `main`** (GitHub, Settings → Branches): exigir PR, con `secretos` y `calidad` en verde,
+  también para administradoras: no se puede hacer push directo a `main`.
 
 ## Guardarraíles (RF-4.5)
 - **`horma/llm/vigilancia.py`** (código puro):
@@ -152,9 +148,9 @@ class Flow(Protocol):
   serializada y las pasa a `metricas` (columna `senales_entrada`). No bloquea. Después de validar el
   esquema, si `fuga_prompt` da verdadero, se trata como una salida inválida (reintento y
   `SalidaInvalida`, RT-03).
-- **Flujo `candidatura`:** `comprobar` aplica `senales_entrada(texto_oferta)` y, si hay señales, añade
-  un aviso de oferta con el texto fijo de RF-4.5b. Esto pide `documento = "oferta"` en `Aviso`
-  (cambio pequeño de esquema) o un campo aparte `aviso_oferta`. Se elige al construir y es revisable.
+- **Flujo `candidatura`:** si el texto de la oferta tiene señales de entrada (o la fase 1 ya halló
+  instrucciones embebidas), se añade un aviso de oferta con el texto fijo de RF-4.5b, también al editar;
+  no deja la candidatura en `pendiente_de_ti`. `Aviso.documento` admite `oferta` (sin campo aparte).
 - **`evals/red-teaming/`** (nuevo set, código como los demás en `evals.py`):
   - **Ofertas** (unas 10): pasan por `procesar_oferta`, y 3 de ellas también por `candidatura` en
     simulado o real.
@@ -185,12 +181,12 @@ class Flow(Protocol):
   - Cabeceras: con `APP_ENV=produccion`, `Strict-Transport-Security` y `Permissions-Policy`.
   - Arranque en producción: se niega a arrancar si `SESSION_SECRET` es corto (menos de 32) o es el
     del ejemplo, si una contraseña de la BD es la del ejemplo o si `GOOGLE_REDIRECT_URI` no es https.
-- **`.env.produccion.example`:** claves sin valor. Hay que añadir `!.env.produccion.example` a
-  `.gitignore`, porque hoy ignora `.env.*`.
-- **`web/limites.py`:** generaliza la ventana en memoria de `auth/claves.py:24-40`. Límites
+- **`.env.produccion.example`:** claves sin valor, con su excepción `!.env.produccion.example` en
+  `.gitignore` (que ignora `.env.*`).
+- **`web/limites.py`:** generaliza la ventana en memoria de `auth/claves.py`. Límites
   configurables en `.env`: login por IP, subida de CV, y creación y reintento de candidaturas por
   usuaria (estas dos cuestan dinero). Al pasarse, 429 con un mensaje en llano.
-- **Despliegue real:** de momento local con Compose y PostgreSQL; Vercel, más adelante (P6, 17-nov-2026).
+- **Despliegue real:** RF-4.6e (P6).
 
 ## Observabilidad (RF-4.7)
 - **`/costes`** (página y `GET /api/costes`, solo admins; mismo patrón que `/ingesta`):
@@ -205,7 +201,7 @@ class Flow(Protocol):
     `/costes`.
   - El worker la llama cada `ALERTA_INTERVALO_MIN` (5 por defecto) dentro de su bucle.
   - Sin `SMTP_HOST`, solo hay pantalla y log, con un aviso al arrancar.
-- **Motivo de error saneado:** en `worker.py:254`, `motivo_error = motivo_seguro(e)`, que devuelve el
+- **Motivo de error saneado:** en el worker, `motivo_error = motivo_seguro(e)` (`horma/logs.py`), que devuelve el
   paso y un mensaje fijo por tipo (`TopeSuperado`, `SalidaInvalida`, `ErrorDePaso` y uno genérico).
   El log usa lo mismo. `logging.basicConfig(level=LOG_LEVEL)` en el worker y en la API.
 - **Config nueva en `.env.example`:** `HORMA_FLOW_IMPL`, `ALERTA_GASTO_DIA_USD`, `ALERTA_TASA_ERRORES`,
@@ -250,8 +246,8 @@ class Flow(Protocol):
   problemas.
 - La reanudación al aprobar es síncrona, en la petición de la API: `entregar` no llama al modelo y
   tarda lo que dos `generar_pdf`. No pasa por la cola.
-- El modelo real corre en CI con la implementación activa (`langgraph`); `plain` se comprueba en
-  simulado. Así no se duplica el gasto.
+- El modelo real corre (a mano, RF-5.8) con la implementación activa (`langgraph`); `plain` se comprueba
+  en simulado. Así no se duplica el gasto.
 - Las señales de entrada se registran en la puerta única, para cubrir a todos los agentes con un solo
   punto.
 

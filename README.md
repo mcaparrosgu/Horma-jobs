@@ -4,8 +4,8 @@ Asistente de búsqueda de empleo: ingiere y audita ofertas de fuentes registrada
 
 Es una sola aplicación. Los agentes son código Python que se prueba uno a uno desde la consola `horma`.
 
-> **Estado:** fases 0 a 10 cerradas (la entrevista de la 9b pasa a la spec 016) y en `main`; el paso 1 del PRD (spec 011, parte 1) está fusionado y el paso 2 (spec 012) se cierra como «medido, sin aprobar»: los puestos sugeridos y la nota y la explicación están en `main`; y el veredicto, las condiciones y la corrección de la usuaria, también (PR #48). Sigue la ampliación de la ingesta de ofertas (paso 5). Estado de cada fase: [`specs/index.md`](./specs/index.md).
-> Qué viene y por qué (specs 011 a 017): [`specs/prd.md`](./specs/prd.md). Despliegue local con Docker Compose.
+> Estado de cada fase: [`specs/index.md`](./specs/index.md). Qué viene y por qué (specs 011 a 017):
+> [`specs/prd.md`](./specs/prd.md). Despliegue local con Docker Compose.
 
 **Recorrido de la usuaria:** Landing → Perfil (sube su CV) → Ofertas (compatibilidad 0-100) → Candidatura
 (CV y carta que aprueba y descarga). Tres pestañas: Ofertas · Candidaturas · Perfil, más Admin. Horma gasta
@@ -37,7 +37,7 @@ Desarrollo guiado por specs: los artefactos se escriben antes que el código.
 6. **Rediseño visual 2c «Editorial»** (`006-rediseno-2c`)
 7. **Ajustes de pantalla** (`007-ajustes-pantalla`)
 8. **Portada y ofertas** (`008-portada-ofertas`)
-9. **CV maestro y entrevista** (`009-cv-maestro-entrevista`; 9a hecha; la entrevista pasa a la spec 016)
+9. **CV maestro y entrevista** (`009-cv-maestro-entrevista`; la entrevista, en la spec 016)
 10. **Simplificación** (`010-simplificacion`; sustituye requisitos de las specs 002, 003, 005, 008 y 009)
 
 Cada fase se cierra con sus evals en verde. Estado de cada una: [`specs/index.md`](./specs/index.md).
@@ -74,7 +74,7 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
    Pantallas a 390 y 1280 px, en claro y oscuro: con la app levantada (paso 5), `node tests/capturas.js` (necesita
    Node, Chrome y Playwright en la caché de `npx`; usa el puerto 8010 y datos inventados que borra al acabar).
 
-### Fase 1: fuentes e ingesta
+### Administración, fuentes e ingesta
 
 1. Entra en la web y mira tu identificador de Google (`sub`) en `/api/yo`. Ponlo en
    `HORMA_ADMINS` del `.env` y reinicia la API. Ya verás la pestaña «Admin» (Ingesta · Catálogo · Costes).
@@ -85,50 +85,45 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
    credenciales de la base de datos.
 4. Lanza la ingesta desde el dashboard o con `uv run horma ingestar arbeitnow --limite 20`.
 
-### Fase 2: perfil y recomendación
+### Perfil y ofertas
 
-1. `uv run alembic upgrade head` aplica la migración 0003; `docker compose up -d --build` monta el
-   volumen `horma_archivos` (los CV subidos, solo en la API).
+1. Los CV subidos viven en el volumen `horma_archivos`, montado solo en la API.
 2. Entra en la web: en `/perfil` subes tu CV (PDF, DOCX o Markdown) y respondes lo que
    falte; en `/ofertas`, en «Qué buscas», eliges los filtros (grupos de más de 2 casillas con «Seleccionar todo» y «Quitar selección») y ves las ofertas con su nota.
 3. Para probarlo sin web: `horma flujo correr perfilar` y `horma recomendar` (ver Consola).
 4. Puerta de salida: `horma eval correr perfil` y `recomendacion` con el modelo real
    (tope de 1 USD por ejecución).
 
-### Fase 3: candidatura y seguimiento
+### Candidaturas
 
-1. `uv run alembic upgrade head` aplica todas las migraciones pendientes (hoy, hasta la `0033`).
-2. En `/ofertas`, «Preparar candidatura» crea la candidatura (si la oferta ya tuvo una cerrada, avisa y pide
+1. En `/ofertas`, «Preparar candidatura» crea la candidatura (si la oferta ya tuvo una cerrada, avisa y pide
    confirmar); el worker parte del CV maestro, sin CV base (RF-10.3), y redacta CV y carta. En `/candidaturas`
    las ves por estado: revisas, editas, apruebas, descargas los PDF y sigues el proceso (enviada, entrevista,
    cerrada).
-3. Para probarlo sin web: `horma flujo correr candidatura` (ver Consola).
-4. Puerta de salida: `horma eval correr cv` con el modelo real (tope de 1 USD, solo de construcción).
+2. Para probarlo sin web: `horma flujo correr candidatura` (ver Consola).
+3. Puerta de salida: `horma eval correr cv` con el modelo real (tope de 1 USD, solo de construcción).
 
-### Fase 4 (completa; despliegue local ahora, Vercel después): pausa, calidad y salida
-1. `uv run alembic upgrade head` aplica la migración 0008 (PDF guardados, señales de entrada, alertas y las
-   tablas donde LangGraph guarda la pausa).
-2. `HORMA_FLOW_IMPL` vale `langgraph` por defecto (RF-10.11b): el worker prepara CV y carta y se para antes de
+### Pausa, calidad y salida (despliegue local; Vercel, después)
+1. `HORMA_FLOW_IMPL` vale `langgraph` por defecto (RF-10.11b): el worker prepara CV y carta y se para antes de
    `entregar`; al aprobar se reanuda y los PDF quedan fijos. Con `plain` todo funciona como en la fase 3 y los
    PDF se generan al descargar; se conserva como referencia en los tests.
-3. Web instalable (PWA): manifest, iconos y `/sw.js` (guarda solo `/static/*`, nunca `/api/*`) y una
+2. Web instalable (PWA): manifest, iconos y `/sw.js` (guarda solo `/static/*`, nunca `/api/*`) y una
    página «Sin conexión». `/salud` responde sin datos.
-4. Límites de ritmo por minuto en `.env`: `LIMITE_LOGIN_POR_MINUTO` (por IP), `LIMITE_CV_POR_MINUTO` y
+3. Límites de ritmo por minuto en `.env`: `LIMITE_LOGIN_POR_MINUTO` (por IP), `LIMITE_CV_POR_MINUTO` y
    `LIMITE_CANDIDATURAS_POR_MINUTO` (por usuaria; crear y reintentar comparten contador). Al pasarse, 429.
-5. Perfil de producción: copia `.env.produccion.example` a `.env.produccion`, rellénalo y ejecuta
+4. Perfil de producción: copia `.env.produccion.example` a `.env.produccion`, rellénalo y ejecuta
    `docker compose --env-file .env.produccion -f docker-compose.yml -f docker-compose.prod.yml up -d`.
    Solo Caddy publica puertos (80 y 443, HTTPS); con `HORMA_DOMINIO=localhost` usa su CA interna. Con
    `APP_ENV=produccion` salen HSTS y `Permissions-Policy` y la API no arranca con secretos cortos, vacíos
-   o de ejemplo, ni con `GOOGLE_REDIRECT_URI` sin https. Por decisión del profesor (17-nov-2026), de momento se despliega en local con Docker Compose y PostgreSQL; Vercel, más adelante.
-6. Observabilidad: `/costes` (solo `HORMA_ADMINS`) muestra coste y errores por día, agente y modelo, sin datos
+   o de ejemplo, ni con `GOOGLE_REDIRECT_URI` sin https.
+5. Observabilidad: `/costes` (solo `HORMA_ADMINS`) muestra coste y errores por día, agente y modelo, sin datos
    personales. Las alertas (`ALERTA_GASTO_DIA_USD`, `ALERTA_TASA_ERRORES`, `ALERTA_MIN_LLAMADAS`,
    `ALERTA_INTERVALO_MIN`) salen en `/costes`, en el log y, con `SMTP_HOST`, `SMTP_*` y `ALERTAS_CORREO`, por
    correo. `LOG_LEVEL` se aplica en la API y el worker.
-7. Guardarraíles: la entrada se vigila por código (marca, no bloquea) y el set `evals/red-teaming/` debe pasar
+6. Guardarraíles: la entrada se vigila por código (marca, no bloquea) y el set `evals/red-teaming/` debe pasar
    al 100 %. La revisión de cada prompt frente a las líneas rojas está en `docs/revision-lineas-rojas.md`.
-8. **Antes de abrir Horma a usuarias reales:** el `matcher` debe pasar la puerta de salida del paso 2 del PRD
-   (`specs/prd.md`, spec 012); hoy su `nota` mide 0,907-0,926 y el orden, 6 de 6, en tres pasadas (piden 0,90 y 6 de 6; 28-nov, 60 casos), pero no pasa la puerta por un rechazo grave del revisor; tampoco pasa la revisión a ciegas de 20 recomendaciones (15 de 20 en la misma franja, mínimo 17; 3 a dos franjas o más; 0 datos inventados; 28-nov). Se retoma antes de que entren usuarias reales. La recomendación
-   está fuera de `evals-reales`.
+7. **Antes de abrir Horma a usuarias reales:** el `matcher` tiene que pasar la puerta del paso 2 del PRD (spec 012;
+   estado en el [índice](./specs/index.md)). La recomendación está fuera de `evals-reales`.
 
 ## Consola
 

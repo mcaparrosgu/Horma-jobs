@@ -25,10 +25,10 @@ horma/
              leer_pagina.py (cliente Apify) · cv_base_afectado.py   (todas nuevas, código puro salvo leer_pagina)
   assets/    muletillas_ia.json (nuevo, versionado) · portales_vetados.json (nuevo)
   flows/     perfilar.py, generar_cv_base.py, candidatura.py (cambian) · analizar_estilo.py (nuevo)
-  web/       migración 0010 · services/perfil.py, cv.py, ofertas.py, candidaturas.py · repositories
+  web/       migraciones 0010 a 0017 · services/perfil.py, cv.py, ofertas.py, candidaturas.py · repositories
              (perfiles, ofertas, matches, estilo nuevo, importaciones nuevo) · routers (ofertas, perfil,
-             cv, estilo nuevo) · queue/worker.py (tareas nuevas) · static/ (añadir-oferta.html/js nuevos,
-             perfil, cv-base, candidatura, recomendadas)
+             cv, estilo nuevo) · queue/worker.py (tareas nuevas) · static/ (hoy perfil, candidatura y
+             ofertas: la pestaña «Añadir oferta» y la pantalla de CV base las quitó la spec 010)
 config/endpoints.json (fuentes nuevas) · horma/ingesta.py + tools/normalizar.py (adaptadores)
 evals/estilo/ (nuevo) · evals/perfil, cv, cv-base (casos nuevos) · evals/umbrales.json
 ```
@@ -49,32 +49,23 @@ solo usa el worker, inyectable como `descargar.Descargador` para los tests.
   `Certificacion{nombre, entidad?, fecha?, origen}`, `OtroDato{valor, origen}`. `LISTAS` de
   `services/perfil.py` gana `proyectos`, `certificaciones`, `otros`. La pantalla (`perfil.html/js`)
   añade las tres secciones con su texto de ayuda y los ejemplos de la spec.
-- **CV base afectados (RF-5.1e):** `cv_base_afectado(traza, maestro_nuevo) -> bool`: verdadero si algún
-  `fragmento` de la traza ya no aparece literal en el maestro nuevo. `listar_cv_base` lo usa en vez de
-  «versión anterior = desfasado» y devuelve las líneas que cambiaron.
-- **Regenerar un CV base:** `POST /api/cv-base/{id}/regenerar` encola `generar_cv_base` con
-  `destinos=[ese destino]` y `cv_base_id`. El guardado sustituye el contenido con `editar_cv_base(…,
-  origen="regeneracion")`, así la versión anterior va al historial.
-- **Visibilidad por experiencia (RF-5.1g):** columna `cv_base.visibilidad jsonb` =
-  `{clave_experiencia: "completa"|"condensada"|"oculta"}`, con `clave = puesto|empresa|inicio`
-  normalizada (los índices cambian entre versiones). Por defecto, las experiencias de otro sector,
-  `condensada`. El generador recibe la visibilidad y una regla nueva en su prompt; el código
-  comprueba que una «oculta» no aparece y que una «condensada» ocupa una sola línea.
+- **CV base desfasados, «Regenerar» y visibilidad por experiencia (RF-5.1e, RF-5.1g):** sustituidos por
+  RF-10.3 (spec 010): ya no hay CV base en el recorrido; `generador-cv-base` queda aparcado (RF-10.11d).
 - **Borradores desfasados (RF-5.1f):** el detalle de la candidatura compara `perfil_version` con la
   vigente y devuelve `desfasada: true`. `reintentar` se amplía: también vale en `borrador` desfasado
   (no solo en `error`), con el mismo tope de coste y borrando el hilo.
 
 ## Recomendadas sin «Condiciones» (RF-5.2)
-- `static/recomendadas.js`: fuera la columna y su ayuda. La columna `matches.condiciones` y
-  `evaluar_condiciones` se quedan (el eval `recomendacion` las mide; integrarlas en la nota es mejora
-  futura).
+- La lista (hoy `static/ofertas.js`) pierde la columna y su ayuda. La columna `matches.condiciones` y
+  `evaluar_condiciones` se quedan (el eval `recomendacion` las mide); la spec 012 las muestra como una
+  línea junto a la nota (RF-12.25).
 
 ## Ofertas propias (RF-5.3)
 - **Primero reproducir (RF-5.3):** test que hoy falla. Dos causas probables encontradas al planificar:
   1. la oferta pegada no tiene nota hasta pulsar «Recomendar» y puede no pasar los filtros;
   2. `para_procesar` marca `repetida` si otra oferta tiene la misma huella → el auditor la da por
      fantasma y queda no recomendable. Pegar dos veces la misma oferta (o una que ya está en el
-     catálogo) la deja fuera. *(Desde el 19-nov, P18: pegar dos veces la misma no crea otra; ver abajo.)*
+     catálogo) la deja fuera. *(P18: pegar dos veces la misma no crea otra; ver abajo.)*
 - **Dueña (RF-5.3c):** `ofertas.usuaria_id` nullable (null = catálogo común). Política de lectura:
   `app_sistema() OR (usuaria_id IS NULL AND app_usuaria() IS NOT NULL) OR usuaria_id = app_usuaria()`.
   El alta sigue en modo sistema; `services/ofertas.recibir` recibe `usuaria_id` desde la web.
@@ -82,8 +73,8 @@ solo usa el worker, inyectable como `descargar.Descargador` para los tests.
   **Sin duplicados (P18):** `repositories/ofertas.crear`, si hay `usuaria_id`, busca antes una oferta
   suya con la misma huella y `estado <> 'error'`; si existe devuelve esa (`nueva = false`, HTTP 200) y no
   encola nada. La marca `repetida` queda solo para el catálogo común.
-- **Puntuar al momento (RF-5.3d):** tarea `puntuar_propias` (usuaria = dueña, entidad = perfil
-  vigente). Carga todas sus ofertas propias procesadas **sin nota para esa versión** y corre el flujo
+- **Puntuar al momento (RF-5.3d):** tarea `puntuar_propias` (usuaria = dueña; entidad = id de la
+  usuaria, porque el worker en modo sistema no ve su perfil; tope `TOPE_COSTE_PUNTUAR_PROPIAS`). Carga todas sus ofertas propias procesadas **sin nota para esa versión** y corre el flujo
   `recomendar` con ellas como candidatas (una llamada al `matcher` por cada 30). Se encola:
   1. al terminar `procesar_oferta` de una oferta con dueña;
   2. cuando el perfil pasa a una versión nueva (`perfilar` o `clasificar_perfil` terminan), para que
@@ -93,12 +84,12 @@ solo usa el worker, inyectable como `descargar.Descargador` para los tests.
   `(estado = 'procesada' AND recomendable AND filtros) OR (estado = 'procesada' AND usuaria_id IS NOT
   NULL)` (la RLS ya garantiza que solo son las suyas). Las propias saltan filtros, rango de nota,
   repetición, fantasma y fraude; si el auditor las marcó, el listado devuelve el motivo y la web
-  muestra su aviso. `matches.listado` devuelve `propia` y `analizada_en` (fecha del match).
-- **Pestaña «Añadir oferta» (RF-5.3b):** `static/anadir-oferta.html/js` con dos modos, texto o URL. Se
-  quita el formulario de `index.html`. Muestra el estado de lo último añadido (leyendo, analizando,
-  lista, no se pudo leer).
+  muestra su aviso. `matches.listado` devuelve `propia` y `analizada_en` (fecha del match). *(Hoy, que
+  salten «Qué buscas» y el rango depende de la casilla «Incluir las ofertas que añado», RF-10.6g.)*
+- **Añadir oferta (RF-5.3b):** texto o URL, con el estado de lo último añadido. *(Hoy es la ventana
+  «+ Añadir oferta» de Ofertas: RF-10.6b.)*
 - **URL (RF-5.3f-j):** tabla `importaciones` (`id, usuaria_id, url, estado` `pendiente|leida|error`,
-  `motivo, oferta_id, creada_en`; RLS «propia»). `POST /api/ofertas/url`:
+  `motivo, oferta_id, creada_en`; RLS «propia»). `POST /ofertas/url` (y `GET /ofertas/url/{id}` para el estado):
   1. `validar_url(url)`: solo `https`, sin credenciales, dominio (no IP literal), que resuelva solo a
      IP públicas, y que no esté en `assets/portales_vetados.json` (dominio y subdominios). Si falla,
      422 con el motivo en llano.
@@ -116,7 +107,7 @@ solo usa el worker, inyectable como `descargar.Descargador` para los tests.
   usa ScrapingBee con la misma firma.
 
 ## Validar CV y «que no suene a IA» (RF-5.4, RF-5.7)
-- **`validar_cv(texto, maestro=None) -> list[str]`**: palabras entre `CV_PALABRAS_MIN=250` y `CV_PALABRAS_MAX=1000`; si el maestro tiene menos de 417 palabras, el mínimo baja al 60 % de las suyas (un CV no puede tener más que su perfil; prueba manual 18-nov);
+- **`validar_cv(texto, maestro=None) -> list[str]`**: palabras entre `CV_PALABRAS_MIN=250` y `CV_PALABRAS_MAX=1000`; si el maestro tiene menos de 417 palabras, el mínimo baja al 60 % de las suyas (un CV no puede tener más que su perfil);
   encabezado `## Experiencia` o `## Formación`; fechas `AAAA` o `AAAA-MM` con fin ≥ inicio. Errores en
   llano.
 - **`muletillas_ia(texto) -> list[str]`**: busca en `assets/muletillas_ia.json` (expresiones en
@@ -157,20 +148,24 @@ solo usa el worker, inyectable como `descargar.Descargador` para los tests.
 - **Por fuente:** `cada_horas` (Remotive: 6; editable desde `/ingesta`, vacío = sin límite) para respetar sus límites; `atribucion` (texto y enlace)
   que se muestra en la oferta; borrado de caducadas para Himalayas.
 - **InfoJobs:** configurada con `activa: false` hasta tener sus condiciones por escrito.
-- **Greenhouse/Lever:** una entrada por empresa (`boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true`,
-  `api.eu.lever.co/v0/postings/{empresa}?mode=json`) con la lista que dé Mar.
+- **Greenhouse/Lever:** una fuente por empresa (`boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true`,
+  `api.eu.lever.co/v0/postings/{empresa}?mode=json`), con `cada_horas` ≥ 12 y `User-Agent` identificable.
+  Greenhouse no tiene directorio oficial de «board tokens»: `horma fuente greenhouse <tokens…>` valida
+  cada uno y los guarda en `config/greenhouse.json`; los directorios de terceros no se usan sin revisar
+  su licencia.
 
 ## Evals con el modelo real, aparcados (RF-5.8)
 - `.github/workflows/ci.yml`, job `evals-reales`: `if: github.event_name == 'workflow_dispatch'` (fuera
   `pull_request`). GitHub cuenta un job omitido como superado, así que la protección de `main` no se
   bloquea; aun así, Mar quita `evals-reales` de los checks obligatorios (Settings → Branches) para que
   quede claro. `calidad` (simulado) sigue obligatorio.
-- Antes del lanzamiento: se vuelve a poner `pull_request` y el check obligatorio. Queda anotado en
-  `docs/mejoras-futuras.md`.
+- Antes del lanzamiento: se vuelve a poner `pull_request` y el check obligatorio (mejoras futuras,
+  documento de trabajo).
 
 ## Modelo de datos (migraciones reversibles)
-Numeración real: 0010 (bloque A, recomponer maestros), 0011 (`origen` «regeneracion») y 0012
-(`cv_base.visibilidad`) del bloque B; el resto de cambios, en la 0013 (bloque C) y siguientes.
+Numeración: 0010 (recomponer maestros), 0011 (`origen` «regeneracion»), 0012 (`cv_base.visibilidad`),
+0013 (ofertas propias), 0014 (`importaciones`), 0015 (cartas y estilo), 0016 (fuentes nuevas) y
+0017 (Greenhouse).
 
 | Tabla | Cambio |
 |---|---|
@@ -191,7 +186,7 @@ Los perfiles existentes (datos de prueba) se recomponen con `componer_cv_maestro
 - **`evals/perfil/`**: casos con proyectos, certificaciones y otros.
 - **`evals/cv/`**: casos con guía de estilo, con muletillas, con fechas incoherentes y largos; el juez
   debe marcar `incoherente` y `suena_a_ia`.
-- **`evals/cv-base/`**: visibilidad (oculta y condensada), longitud y juez.
+- **`evals/cv-base/`**: visibilidad (oculta y condensada), longitud y juez. *(Aparcado: RF-10.11d.)*
 - **`umbrales.json`**: `estilo` (`campos 0.9`, 100 % en los dos de seguridad). El resto se mantiene.
 
 ## Requisito → componente
@@ -199,10 +194,10 @@ Los perfiles existentes (datos de prueba) se recomponen con `componer_cv_maestro
 |---|---|---|
 | RF-5.1, 5.1b | `tools/componer_cv_maestro.py`, `services/perfil.py`, `flows/perfilar.py` | Editar y borrar cambian el maestro; CV adaptado sin errores de traza |
 | RF-5.1c, 5.1d | `schemas/perfil.py`, `extractor_perfil`, `static/perfil.*` | Eval `perfil`; ayuda visible |
-| RF-5.1e, 5.1g | `tools/cv_base_afectado.py`, `repositories/perfiles.py`, `generador_cv_base`, `static/cv-base.*` | Solo el afectado se marca; oculta y condensada |
+| RF-5.1e, 5.1g | Sustituidos por RF-10.3 (spec 010) | — |
 | RF-5.1f | `services/candidaturas.py`, `static/candidatura.*` | Aviso y rehacer en borrador desfasado |
-| RF-5.2 | `static/recomendadas.js` | Sin columna |
-| RF-5.3-5.3e | migración 0010, `repositories/ofertas.py`, `buscar_ofertas`, worker `puntuar_propia` | Limbo; RLS Ana/Berta; marca y sin filtros |
+| RF-5.2 | `static/ofertas.js` | Sin columna |
+| RF-5.3-5.3e | migración 0013, `repositories/ofertas.py`, `buscar_ofertas`, worker `puntuar_propias` | Limbo; RLS Ana/Berta; marca y sin filtros |
 | RF-5.3f-j | `tools/validar_url.py`, `tools/leer_pagina.py`, `importaciones`, `web/limites.py` | URL vetada, `http`, IP privada; lector simulado; 429 |
 | RF-5.4-5.4e | `tools/validar_cv.py`, `candidatura.py`, `generar_cv_base.py`, juez | Largo, corto, fechas; evals `cv` y `cv-base` |
 | RF-5.5-5.5d | `config/endpoints.json`, `normalizar.py`, `ingesta.py` | Fuentes calificadas; atribución; InfoJobs inactiva |

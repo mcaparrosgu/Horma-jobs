@@ -25,7 +25,7 @@ horma/
   flows/     perfilar.py, generar_cv_base.py, recomendar.py
   cli.py     + recomendar, eval importar-correccion
   web/       migración 0003, routers/{perfil,cv,preferencias,recomendaciones}.py, services/,
-             repositories/, static/{perfil,preferencias,cv-base,recomendadas}.{html,js}, estilo.css
+             repositories/, static/ (hoy perfil.{html,js} y ofertas.{html,js}: specs 008 y 010), estilo.css
 evals/perfil/ (12 casos) · evals/recomendacion/ (20 casos) · evals/cv-base/ (5 casos)
 docker-compose.yml: volumen `horma_archivos` montado solo en la API
 ```
@@ -62,24 +62,24 @@ Cada agente nuevo se añade a la lista del contrato «independence» de `import-
 **API** (sesión; escritura con CSRF; RLS «propia»)
 | Ruta | Qué hace |
 |---|---|
-| `POST /api/cv` | Multipart (`archivo`, `nombre`, `clase`: fuente o estético). Máx. 5 MB; PDF, DOCX o MD. Si es fuente, convierte y encola `perfilar` |
+| `POST /api/cv` | Multipart (`archivo`, `nombre`, `clase`: fuente o estético; hoy CV o carta, RF-10.5e). Máx. 5 MB; PDF, DOCX o MD. Si es fuente, convierte y encola `perfilar` |
 | `GET /api/cv` · `PATCH /api/cv/{id}` · `GET /api/cv/{id}/archivo` | Listar, renombrar (nombre único por cuenta, 409 si se repite) y descargar solo la dueña |
 | `GET /api/cv/{id}/ver` | Muestra el CV en línea (PDF o Markdown como texto; DOCX → 415). Solo la dueña. Única ruta que se deja enmarcar (`frame-ancestors 'self'`) para el visor de la página de perfil |
 | `GET /api/perfil` · `POST /api/perfil/respuestas` · `PATCH /api/perfil/datos` | Ver la versión vigente con orígenes y pendientes; responder o corregir (crea versión) |
 | `GET/PUT /api/preferencias` · `GET /api/preferencias/opciones` | Leer y guardar filtros; casillas con su contador de ofertas |
-| `POST /api/cv-base` · `GET /api/cv-base` · `PATCH /api/cv-base/{id}` | Generar a petición (tarea), listar y renombrar |
+| Rutas `/api/cv-base` | Ya no existen: el CV base lo quitó RF-10.3 (spec 010) |
 | `POST /api/recomendar` | Encola `recomendar` (puntúa solo lo que falta) |
 | `GET /api/recomendaciones?rango=&orden=&…` | Filtra y ordena lo ya puntuado **sin llamar al modelo**; lo nuevo, «sin puntuar» (RF-2.15c) |
 | `POST /api/matches/{oferta_id}/correccion` · `GET …/exportar` | Guardar la corrección; exportar el caso en JSON para el eval |
 | `GET /api/catalogo` (clave `ingesta`) | Catálogo común para `horma recomendar`; sin datos personales |
-| `GET /perfil`, `/preferencias`, `/cv-base`, `/recomendadas` | Páginas con pestañas comunes |
+| `GET /perfil`, `/ofertas` | Páginas con pestañas comunes. `/cv-base` y `/recomendadas` redirigen a ellas (RF-10.1e); `/preferencias` ya no existe (RF-8.4b) |
 
 `MAX_CUERPO` (64 KB) tiene una excepción solo para `POST /api/cv` (5 MB).
 
-**Pantallas**
-- **Recomendadas** (RF-2.15b): sigue `dashboard.png`. Pestañas, barra de filtros de RF-2.8 y rango, contador, bloque plegable «Cómo leer las recomendaciones» y tabla con las columnas Oferta · Puesto (etiqueta de color) · Compatibilidad (barra y nota) · Condiciones · Salario · Lugar · Publicado, con «?» en cada cabecera. La explicación se despliega en la misma fila junto al botón «Corregir». En móvil, tarjetas. **Salario muestra siempre el texto original de la oferta** (P17).
-- **Preferencias** (RF-2.8): grupos de casillas al estilo de The Hub, con el contador entre paréntesis, «Seleccionar todo» y «Quitar selección» si el grupo tiene más de 2 casillas (`grupoCasillas` en `static/comun.js`), y un campo numérico para el sueldo mínimo.
-- Todo con `textContent` (helper `nodo()`), CSP estricta y el marco Passe-Partout. El diseño visual se hace con la skill `frontend`.
+**Pantallas** (diseño de la fase 2; hoy, Ofertas con «Qué buscas» dentro, specs 008 y 010, y el aspecto de la spec 006)
+- **Recomendadas** (RF-2.15b): sigue `dashboard.png`: pestañas, barra de filtros y rango, contador y tabla con «?» en cada cabecera; la explicación se despliega en la fila junto a «Corregir». La columna «Condiciones» la quitó RF-5.2. **Salario muestra siempre el texto original de la oferta** (P17).
+- **Preferencias** (RF-2.8): grupos de casillas con su contador, «Seleccionar todo» y «Quitar selección» si el grupo tiene más de 2 (`grupoCasillas` en `static/comun.js`), y un campo numérico para el sueldo mínimo.
+- Todo con `textContent` (helper `nodo()`) y CSP estricta.
 
 **Consola**
 - `horma agente correr extractor-perfil|clasificador-postulante|generador-cv-base|matcher --entrada f [--simulado]`
@@ -97,13 +97,13 @@ Cada agente nuevo se añade a la lista del contrato «independence» de `import-
 | RF-2.5 | `agents/clasificador_postulante/` | Misma `Taxonomia` |
 | RF-2.6 | `tools/rasgos_personales.py`, paso `quitar_sensibles`, eval `perfil` | |
 | RF-2.7 | prompts de los agentes, `instrucciones_embebidas` | Casos adversarios en los evals |
-| RF-2.8, 2.8b | `schemas/preferencias.py`, `routers/preferencias.py`, `static/preferencias.*` | `origen` por grupo: cv o usuaria |
-| RF-2.9 | `flows/generar_cv_base.py`, `agents/generador_cv_base/`, `tools/verificar_trazabilidad.py` | Máximo 2 intentos |
-| RF-2.10 | `routers/cv.py` (`clase=estetico`), `GET /api/cv/{id}/archivo` | Sin procesar |
+| RF-2.8, 2.8b | `schemas/preferencias.py`, `routers/preferencias.py`, «Qué buscas» en `static/ofertas.*` | `origen` por grupo: cv o usuaria |
+| RF-2.9 | `flows/generar_cv_base.py`, `agents/generador_cv_base/`, `tools/verificar_trazabilidad.py` | Máximo 2 intentos. Aparcado (RF-10.11d) |
+| RF-2.10 | `routers/cv.py` (`clase=estetico`), `GET /api/cv/{id}/archivo` | Sin procesar. Clase retirada (RF-10.5e) |
 | RF-2.11 | `tools/buscar_ofertas.py`, `tools/normalizar_oferta.py`, migración 0003 | Filtro en SQL |
 | RF-2.12 | `agents/matcher/`, `flows/recomendar.py`, tabla `matches` | La tabla es la caché |
 | RF-2.13 | `routers/recomendaciones.py`, `eval importar-correccion` | La corrección no entra al repo sin confirmar |
-| RF-2.14 | paso `revisar_explicaciones`, `tools/rasgos_personales.py`, eval `recomendacion` | |
+| RF-2.14 | revisión dentro de `puntuar_tanda`, `tools/rasgos_personales.py`, eval `recomendacion` | |
 | RF-2.15, 2.15b, 2.15c | `static/*`, `routers/recomendaciones.py` | Filtrar no llama al modelo (test) |
 | RF-2.16 | `cli.py`, `flows/registry.py` | Traza `NN-paso.json` |
 | RF-2.17 | `horma/evals.py` + `metricas.capturar()` | Tope 1 USD (los precios de `config.py` son USD) |
@@ -134,10 +134,9 @@ El tope de coste por ejecución (1 USD) se aplica en `horma/evals.py` con `metri
 - El volumen de archivos solo lo monta la API; el worker trabaja con el texto guardado en la base de datos.
 - El texto del CV vive en Postgres con RLS: son datos de prueba inventados hasta cerrar el RGPD.
 - La caché del matcher es la tabla `matches`; cambiar un filtro nunca llama al modelo.
-- Topes por tipo de tarea, configurables: `perfilar` 0,50, `generar_cv_base` 0,50 y `recomendar` 1,00 (USD).
+- Topes por tipo de tarea, configurables: `perfilar` 0,50, `generar_cv_base` 0,50 (aparcado: RF-10.11d) y `recomendar` 1,00 (USD).
 - Dependencias nuevas: `python-multipart`, `pypdf` y `python-docx`.
 
 ## Riesgos
 - **Instalación:** `uv` falla con certificados en esta red; puede hacer falta instalar las dependencias a mano y usar `UV_NO_SYNC=1`.
 - **Coste:** `recomendar` con el modelo mayor cuesta unos 0,09 USD por tanda de 30 (estimado); con el rango 40-100 se puntúan más tandas.
-- **Mejora fuera de la fase (no se toca aquí):** el worker solo compara el tope de coste cuando una tarea **falla**; una tarea que termina bien no se compara (`horma/web/queue/worker.py:102-105`, RT-14).

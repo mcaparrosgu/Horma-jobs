@@ -31,7 +31,7 @@ como `[pendiente]`; no se inventa.
 **Situación actual.** Quien busca empleo adapta el CV y la carta a mano para cada oferta, o usa una
 herramienta de IA que escribe por ella. Horma ya hace (fases 0 a 10, en `main`): perfil desde el CV con el
 origen de cada dato, ofertas con compatibilidad 0-100 explicada, y CV y carta adaptados que la usuaria aprueba
-y descarga. Corre en local, con datos inventados y 9 agentes en uso.
+y descarga. Corre en local, con datos inventados y 10 agentes en uso.
 
 **Dolor medido.**
 - La IA genérica penaliza: el 51 % de 200 personas de RR. HH. en España descartaría un CV sospechoso de IA
@@ -42,8 +42,8 @@ y descarga. Corre en local, con datos inventados y 9 agentes en uso.
 - Tiempo y candidaturas por usuaria: [pendiente: no hay medición propia; sale de la prueba con cinco personas].
 
 **Qué falla hoy en Horma.**
-- La compatibilidad no es fiable: 0,67-0,71 de los casos dentro de ±10 puntos (15 y 16-nov, 21 casos); 0,85-0,87
-  tras la spec 012 (27-nov, 60 casos), aún bajo el 0,90.
+- La compatibilidad no es fiable: 0,67-0,71 de los casos dentro de ±10 puntos (21 casos) al decidir este PRD. Tras la
+  spec 012 llega a 0,907-0,926 (60 casos), pero con rechazos graves y sin aprobar la revisión a ciegas (D-127).
 - Pocas ofertas de España: dos fuentes activas (Jobicy y Himalayas) más las que pega la usuaria.
 - Nadie comprueba el PDF final, que es lo que lee la empresa.
 - No hay textos legales, ni borrar la cuenta, ni descargar los datos: no puede entrar ninguna usuaria real.
@@ -65,7 +65,7 @@ usuaria real.
 | Compatibilidad fiable | Casos del eval `recomendacion` con la nota dentro de ±10 | 0,67-0,71 (21 casos) | ≥ 0,90, estable en 3 ejecuciones |
 | Puestos sugeridos con evidencia | Precisión y cobertura sobre un set de 30 CV | N/A: nunca medido (solo se midió casar ofertas: 1,00 y 0,945) | 0 ajenos marcados; precisión ≥ 0,95 marcados y ≥ 0,85 sin marcar; cobertura ≥ 0,80 (F4-D5; spec 012, RF-12.3) |
 | CV y carta sin inventar | Frases sin origen en el eval `cv` | 0 (33/33, 22-nov) | 0, y además el PDF final comprobado en el 100 % de las candidaturas |
-| Más ofertas de España | Ofertas vigentes de España en el catálogo | [pendiente: contar]; 2 fuentes activas | 5.000 (D-024) |
+| Más ofertas de España | Ofertas vigentes de España en el catálogo | 30 de 179 (29-nov); 2 fuentes activas | 5.000 (D-024) |
 | Envío dentro de una regla | Envíos con una respuesta inventada o fuera de la regla | N/A: no existe | 0; porcentaje que sale sin intervención: [pendiente: tras la medición de destinos] |
 | Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | Tope diario y mensual: [pendiente: spec 017] |
 | Privacidad lista para usuarias | Hallazgos abiertos de la revisión de RGPD | 9 | 0, con la evaluación de impacto hecha |
@@ -170,20 +170,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   citas verificadas; revisor con al menos el 95 % sin rechazo confirmado por pasada y 0 graves (D-098, D-112 y D-115); set de
   30 CV en sus umbrales (sección 2); ningún puesto marcado sin evidencia; revisión de Mar sobre 20
   recomendaciones.
-- **Depende de:** el paso 1. Gasto real: ~5-7,3 USD en todo el paso, en varias veces (set de 30 CV y evals;
-  detalle en el plan de la spec 012), cada vez con el OK de Mar. Corregir la nota (T14a a T14h) añade hasta
-  3,9 USD y puede superar esa cifra; su ejecución completa vale como la de la puerta si pasa todo (D-086).
-  Cerrarla por etapas tiene un tope de 3,1 USD (D-113; era 2,6 con D-100): tres pasadas nuevas, la 1 y, solo si
-  pasa, la 2 y la 3. Si una no llega, T14 se cierra como «medida» y el examen es la revisión a ciegas de Mar sobre
-  20 recomendaciones reales: aprueba con 17 de 20 en su franja, ninguna a dos y 0 datos inventados (D-116).
+- **Depende de:** el paso 1. Cerrado como «medido, B11 sin aprobar» (D-127): se retoma antes de usuarias reales. El
+  examen es la revisión a ciegas de Mar sobre 20 recomendaciones reales: aprueba con 17 de 20 en su franja, ninguna
+  a dos y 0 datos inventados (D-116).
 
 ### Paso 5 · Ingesta y vigilancia (spec 014)
 
-- **Por qué va ahí:** justo después del paso 2 (D-095): más ofertas solo sirven cuando ya se puntúan bien. Espera a la investigación
-  del banco de ofertas (DEP-01), entregada el 25-nov, y a su ampliación sobre ingesta robusta (F10), entregada y
-  decidida el 28-nov (D-101 a D-107); la prueba práctica terminó el 29-nov (fases 0 a 3, 0 USD). El censo de canales (F5, 12) está entregado y
-  decidido (29-nov; D-144 a D-152); la repesca dirigida de ETT, comunidades y sanidad (D-152) está entregada (29-nov; F5, 12.6) y
-  decidida (29-nov; D-153 a D-159). Spec 014 firmada el 30-nov (D-160 a D-165).
+- **Por qué va ahí:** justo después del paso 2 (D-095): más ofertas solo sirven cuando ya se puntúan bien. Parte de
+  F5 y F10, la prueba práctica (29-nov) y el censo de canales con su repesca (DEP-01; D-101 a D-107 y D-131 a D-159).
 - **Historia — US-005 [MUST HAVE / Riesgo Medio]: Más ofertas de España y vigentes.**
   Como candidata, quiero ver muchas ofertas de España que sigan abiertas, para tener donde elegir.
 
@@ -192,48 +186,28 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   When Horma va a puntuarla o a redactar su candidatura
   Then lo comprueba antes, no gasta en ella y la retira
 
-- **Qué incluye** (RF-010, RF-011, RF-017):
-  - Ingesta programada, sin la administradora. El programador de tareas se crea aquí y lo reutiliza el paso 7.
-  - Ritmo y buenas prácticas (bloque A; se construye en este paso, no antes): el ingestor cumple RT-15 a RT-19 de `system.md`
-    (pausa por dominio, `Retry-After` y reintentos con espera, extracción incremental, sin datos personales
-    de terceros). El estado incremental y el ritmo por dominio se guardan en Postgres, a través de la API.
+- **Qué incluye** (RF-010, RF-011, RF-017). El detalle, las fuentes y las tandas, en la spec 014:
+  - Ingesta programada, sin la administradora, en el PC de Mar unas horas al día (D-161). El programador de tareas
+    se crea aquí y lo reutiliza el paso 7.
+  - Ritmo y buenas prácticas: el ingestor cumple RT-15 a RT-19 de `system.md`. Señales de IA al calificar una fuente
+    (D-104): no apta si su `robots.txt` veta a agentes de IA o dice `ai-input=no`, salvo un dato abierto con licencia
+    expresa (Lanbide, D-103).
   - Comprobar con código que la oferta sigue abierta antes de puntuarla, redactar o enviar (F7-D4).
-  - Cómo ampliar las ofertas (F7-D2; cambiada el 29-nov, D-136 y D-137): primero, leer enteras las fuentes
-    actuales y medir el embudo por fuente. Base: feeds documentados de ATS y datos abiertos públicos. Apify, Zyte
-    y Firecrawl, como vías condicionadas y con presupuesto, nunca para seguir tras un bloqueo. La compra de un
-    feed, solo para el hueco que quede y con muestra previa: se miden gratis Fantastic.jobs y Hirebase y se
-    compra, si acaso, la parte de ATS de la que más ofertas nuevas dé (D-151).
-  - Webs de empleo españolas con Playwright (D-096): solo las que pasen el análisis previo; primero se mide en la
-    prueba práctica cuántas ofertas nuevas aportan, en Nortempo, Lidl y McDonald's (D-101). Sin proxies, disfraces
-    ni saltar bloqueos. Única excepción en la ingesta: ScrapingBee (D-139; 7.2). Candidatas por Playwright: el SAE de
-    Andalucía y Castilla-La Mancha, nunca por la API interna de su página (D-157).
-  - ETT y grandes empleadores que se leen sin JavaScript (D-102): Imán, Eurofirms, Grupo Crit y Ananda (solo con extracto y enlace, D-164);
-    SuccessFactors (Meliá, Mapfre y Vithas); y el JSON público de Murcia. Un conector por plataforma. Prioritarias tras su calificación: Michael Page,
-    sin «Nombre del consultor», Adecco, fuera si la ficha pide captcha (D-148), y Gi Group (D-154).
-  - Señales de IA al calificar una fuente (D-104): no apta si su `robots.txt` veta a agentes de IA o dice
-    `ai-input=no`; un dato abierto con licencia expresa vale aunque el `robots.txt` vete (Lanbide, D-103).
-  - Tope de gasto propio de la ingesta: 3 USD al día para el analizador y Apify, ajustable por la administradora (D-160),
-    con filtro por código antes del modelo y lotes (D-107); las muestras, aparte. Corre en el PC de Mar unas horas al
-    día, sin servidor (D-161). La compra de un feed, solo tras su muestra (D-151).
-  - Workday (D-020): por el sitemap y el marcado `JobPosting` del tablón público de cada empresa y por sus
-    webs de empleo propias. Nunca por su API interna.
-  - Fuentes nuevas (punto 14; D-025): Feina Activa, Lanbide, ECyL (si se confirma su conjunto de datos) y,
-    al final, Manfred, además de los ATS de F1. Solo con permiso escrito del portal: Welcome to the Jungle,
-    Turijobs, Infoempleo y Tecnoempleo; también Trabajos.com, Portalento y Hacesfalta (D-149), e Inforesidencias, Synergie e Ilunion (D-153; si esa tanda va bien, Interempleo, Faster, Agio, Proman y el Servicio Canario de Empleo). Los servicios de empleo de Navarra, La Rioja y Baleares, solo si confirman el uso (D-156). InfoJobs: su API es solo para empresas constituidas (D-067); entra a través de un conector de Apify (D-143); la muestra mide dos y se queda el más estable (D-147). Adzuna, Jooble y Careerjet entran con extracto y enlace, marcadas «sin texto completo» (D-141); SpainJobs.io y Jobgether, igual, tras una muestra, y sus listas de
-    empleadores sirven para descubrir tablones de ATS (D-145). Fuera: EURES, RemoteOK y Remotive (D-144; Remotive sale de la semilla); SEPE (Empléate), en vigilancia y sin excepción: su web bloquea a los clientes automáticos (D-146).
-    Telegram público y boletines en el buzón del robot, a prueba (D-150; 7.1).
-    Ninguna se activa sin calificación apta. Con ella, cada fuente entra como cambio pequeño: conector, test
-    y una línea en las tareas de la 014. Punto 8: todas las empresas de Greenhouse y, después, Lever.
-  - Vigía diario (D-142; antes, semanal): un agente revisa cada día el estado de las herramientas y de las
-    fuentes y busca plataformas, webs y portales nuevos. Propone; no activa nada sin calificación. Clasificar
-    solas las fuentes que no están en Horma. Semillas de la repesca: el registro oficial de ETT (SIGETT, D-158),
-    canaldeempleo.es y epreselec (D-155) y las convocatorias temporales de SERMAS y Sacyl (D-159). Funciona con
-    código y hasta 10 calificaciones al día, con un tope propio de 0,30 USD al día; sin búsqueda web (D-162).
+  - Cómo ampliar las ofertas (F7-D2, cambiada por D-136 y D-137): leer enteras las fuentes y medir el embudo de
+    cada una; Scrapy como base y un método por tipo de web (D-138): feeds de ATS, datos abiertos, HTML y sitemap de
+    ETT y grandes empleadores, y Playwright solo por excepción. Apify, ScrapingBee, Zyte y Firecrawl, con presupuesto
+    y nunca para seguir tras un bloqueo (D-139). LinkedIn, Indeed e InfoJobs, solo por Apify (D-140, D-143).
+  - Fuentes de extracto con enlace, marcadas «sin texto completo» (D-141, D-145, D-164), y empleo público, aparte.
+    Las fuentes «con permiso» entran solo con un «sí» por escrito (D-025, D-149, D-153, D-156). Ninguna se activa sin
+    calificación apta; con ella, cada fuente es un cambio pequeño.
+  - Tope de gasto de la ingesta: 3 USD al día para el analizador y Apify, ajustable por la administradora (D-160),
+    con filtro por código antes del modelo y lotes (D-107). Comprar un feed, solo para el hueco que quede y tras su
+    muestra (D-151).
+  - Vigía diario (D-142, D-162): salud de fuentes y herramientas por código y hasta 10 calificaciones al día de
+    fuentes candidatas, con un tope de 0,30 USD al día. Propone; no activa nada.
   - Enseñar el texto de la oferta según las condiciones de cada fuente.
-  - Buscar por lugar (D-163; RF-017): un campo en «Qué buscas» con uno o varios lugares que se suman (municipio,
-    comarca, provincia, comunidad autónoma, país o remoto). La ingesta normaliza el lugar de cada oferta con la tabla
-    del INE, sin modelo; lo ambiguo se pregunta, nunca se adivina.
-  - Corrección: Admin › Fuentes enseña «sin límite» en arbeitnow.
+  - Buscar por lugar (D-163; RF-017): uno o varios lugares que se suman (municipio, comarca, provincia, comunidad
+    autónoma, país o remoto), con la tabla del INE y sin modelo; lo ambiguo se pregunta, nunca se adivina.
 - **Puerta de salida:** la ingesta corre sola 7 días seguidos, sin la administradora; 5.000 ofertas vigentes de
   España en el catálogo (D-024); una oferta cerrada se retira sin gastar (test); tests de RT-15 a RT-19 en verde.
 - **Depende de:** DEP-01 (F5) y el paso 2.
@@ -270,6 +244,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     nombre, con «Sr.» o «Sra.» si la oferta lo deja claro, y, si no, al equipo de selección de la empresa (D-057 y
     D-060).
   - Requisitos eliminatorios: avisan y no frenan; ella puede enviar la candidatura igual (D-058).
+  - Ofertas «sin texto completo» del paso 5: al preparar, Horma lee la original o pide el texto; si no, avisa (D-170).
   - Editor tipo procesador de texto (negrita, listas, títulos), sin Markdown a la vista.
   - Del cruce del 22-nov: falsos «Dato dudoso», recortes del extractor (eval `perfil`) y «manejo de
     ordenador» como hueco (F2-D3).
@@ -395,7 +370,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Qué incluye:**
   - Punto 6 · `evals-reales` otra vez en la CI para los PR a `main`, como check obligatorio. Con él, punto 9:
     la medición final de la fase 5 (~1,8 USD), solo si Mar la pide.
-  - Red-teaming (PR #8, aparcado: se rehace en una rama nueva desde `main`). Umbral: [pendiente: 100 % o ~95 %
+  - Red-teaming (se rehace en una rama nueva desde `main`; el PR #8 se cerró sin fusionar). Umbral: [pendiente: 100 % o ~95 %
     con el modelo real; consulta al profesor].
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
@@ -448,7 +423,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
 | NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual: [pendiente: spec 017] | Tabla `llm_llamadas`; test del worker con tope bajo |
-| NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas queda confirmada tras la investigación del banco de ofertas (D-024): 5.000 vigentes de España. Hoy sin medir; los límites de ritmo viven en la memoria de un solo proceso (el de la ingesta lo resuelve RT-16, paso 5) | Prueba de carga sencilla en el paso 9 |
+| NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven hoy en la memoria de un solo proceso (el de la ingesta lo resuelve RT-16, paso 5) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
 | NFR-10 | Mantenibilidad | Agentes sin estado; una sola puerta al modelo; los routers solo llaman a servicios | `import-linter` en la CI |
@@ -482,7 +457,7 @@ Horma ingiere, agrega y normaliza ofertas públicas de empleo de múltiples port
 estructuradas, como un indexador de ofertas públicas.
 
 - **Vías:** conectores, API, feeds, sitemaps, marcado `JobPosting` y API de índices públicos de ofertas.
-- **Herramientas:** `httpx` por defecto; Apify, ScrapingBee (D-139), Zyte, Crawlee, Scrapy y Firecrawl cuando hagan falta.
+- **Herramientas:** Scrapy como base (D-136); Playwright, Apify, ScrapingBee (D-139), Zyte, Crawlee y Firecrawl cuando hagan falta.
 - **Condiciones, siempre:** ritmo limitado por dominio, espera con `Retry-After` y reintentos, extracción
   incremental y ningún dato personal de terceros (RT-15 a RT-19 de `system.md`); sin cuentas ni contraseñas;
   cada fuente, con calificación apta.
@@ -498,10 +473,10 @@ estructuradas, como un indexador de ofertas públicas.
 ### 7.2 Exclusiones que se mantienen
 
 1. **No hay lado empresas ni recruiters.** Abrirlo convertiría a Horma en sistema de alto riesgo.
-2. **No usa LinkedIn ni Indeed para enviar.** Como fuente, solo a través de conectores de Apify (D-140). InfoJobs y Welcome to the Jungle sí están en
-   alcance, como fuente (7.1) y para enviar, con las mismas reglas que cualquier portal (puntos 3 y 4). InfoJobs,
-   como fuente, por su API, que es para empresas constituidas (D-067), o a través de un conector de Apify
-   (D-143); nunca por rastreo propio.
+2. **No usa LinkedIn ni Indeed para enviar.** Como fuente, LinkedIn, Indeed e InfoJobs entran solo a través de
+   conectores de Apify (D-140, D-143); nunca por rastreo propio. La API de InfoJobs es solo para empresas constituidas
+   (D-067). InfoJobs y Welcome to the Jungle sí están en alcance para enviar, con las mismas reglas que cualquier
+   portal (puntos 3 y 4).
 3. **No resuelve captchas, no disfraza el navegador, no crea cuentas y no entra en áreas privadas. No rota IP,**
    con una excepción (D-139, 29-nov): en la ingesta se puede usar ScrapingBee, que reparte las peticiones entre
    sus propias IP, solo sobre fuentes con calificación apta. Ante un captcha o un bloqueo, la fuente se para.
@@ -555,4 +530,4 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 
 **Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-016, NFR-01 a NFR-10, RES-01 a RES-09 y las
 historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
-las que cambiaron están en el registro de decisiones de `docs/hoja-de-ruta.md` (documento de trabajo).
+las que cambiaron están en `docs/decisiones.md` (documento de trabajo).
