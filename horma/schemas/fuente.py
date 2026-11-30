@@ -44,6 +44,10 @@ class Fuente(BaseModel):
     cada_horas: int | None = Field(default=None, ge=1, description="Intervalo mínimo entre ejecuciones.")
     atribucion: str | None = Field(default=None, max_length=200,
                                    description="Cita de la fuente que se muestra con cada oferta.")
+    conector: str = Field(default="api_json", pattern=r"^[a-z0-9_]{1,40}$", description="Plataforma.")
+    via: Literal["api", "feed", "sitemap", "html", "navegador", "apify", "extracto"] = "api"
+    pausa_s: float = Field(default=1.0, ge=1, le=60, description="Pausa mínima entre peticiones (RT-16).")
+    licencia_abierta: bool = Field(default=False, description="Dato abierto con licencia expresa (D-104).")
 
     @field_validator("auth_basica")
     @classmethod

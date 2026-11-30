@@ -32,6 +32,9 @@ worker: analizador por lotes, dentro del tope diario → catálogo · cierre de 
 - **Scrapy (D-136), en vez de seguir con `httpx`:** trae hechos `robots.txt`, la ranura por dominio, `AutoThrottle`,
   los reintentos y las peticiones condicionales; con `httpx` habría que escribirlos y probarlos a mano. Se reutiliza la
   lógica de lectura de la prueba (`Extra Horma jobs\f5-prueba\ingesta`, fuera del repo): URL, selectores y mapeos, no su código de red.
+- **Reactor solo de verdad:** la pasada real usa el reactor de Twisted (su descarga HTTP es la estable de Scrapy); los
+  tests, el modo sin reactor, que permite varias pasadas por proceso, transporte simulado y reloj falso. En la rama A
+  el ingestor lanza las ejecuciones de una en una.
 - **Un subproceso por ejecución:** el reactor de Scrapy no se puede reiniciar en el mismo proceso, y así un fallo o una
   fuga de memoria tumba una fuente, no la pasada. Descartado un solo `CrawlerProcess` para todo (un fallo lo para todo)
   y un reactor permanente (más difícil de probar).
@@ -58,13 +61,16 @@ worker: analizador por lotes, dentro del tope diario → catálogo · cierre de 
 | `horma/ingesta/navegador.py` | Playwright (rama `ingesta-c`) |
 | `horma/ingesta/apify.py` | Conectores de Apify con tope de resultados y coste |
 | `horma/ingesta/vigia.py` | Comprobaciones de red del vigía (`robots.txt`, condiciones, estado de Apify, semillas) |
-| `horma/ingesta/pasada.py` | Ejecuta una ejecución (`python -m horma.ingesta.pasada <id>`) |
+| `horma/ingesta/pasada.py` | Ejecuta una ejecución (`python -m horma.ingesta`, con el encargo por la entrada estándar: así no hace falta una ruta para pedirlo por id) |
 | `horma/web/queue/worker.py` | Programador, lotes, cierre de caducadas y la parte de base del vigía |
 | `horma/llm/lotes.py` | API de lotes |
 
 El contrato de `import-linter` no cambia: `horma.ingesta` sigue sin importar `horma.web` ni la base.
 
-### Datos (una migración)
+### Datos (dos migraciones)
+
+La 0034 (rama `ingesta-a`, D-172) añade a `fuentes` `conector`, `via`, `pausa_s`, `licencia_abierta`, `estado`,
+`motivo_estado` y `estado_incremental`; el resto, en T12.
 
 | Tabla | Columnas nuevas |
 |---|---|

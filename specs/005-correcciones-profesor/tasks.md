@@ -87,7 +87,7 @@ stale_after: null
 ### Bloque G · Fuentes nuevas (RF-5.5)
 - [x] T29 — Adaptadores de ingesta: `lista: "$"`, Basic auth desde variables, llamada de `detalle` opcional, `fuentes.cada_horas` y `fuentes.atribucion` (migración 0016) · cubre: RF-5.5, RF-5.5b, RF-5.5d
   - Test: con respuestas grabadas (inventadas), un array en la raíz, una fuente con detalle y una con `cada_horas` que no se pide antes de tiempo.
-- [~] T30 — Himalayas, Jobicy, Remotive y Adzuna: entradas en `config/endpoints.json`, calificación con `calificar_fuente` y activación; atribución visible en la oferta; borrado de caducadas de Himalayas · cubre: RF-5.5, RF-5.5d *(Himalayas y Jobicy, activas; Remotive y Adzuna siguen en la spec 014.)*
+- [~] T30 — Himalayas, Jobicy, Remotive y Adzuna: entradas en `config/endpoints.json`, calificación con `calificar_fuente` y activación; atribución visible en la oferta; borrado de caducadas de Himalayas · cubre: RF-5.5, RF-5.5d *(Himalayas y Jobicy, activas. Cambiada después por la spec 014: Remotive sale, D-144; Adzuna sigue allí.)*
   - Test: con respuestas grabadas, cada fuente da ofertas normalizadas con enlace y atribución; la calificación queda guardada.
 - [x] T31 — InfoJobs, configurada e inactiva: entrada con `activa: false` y mapeo con detalle; correo de Mar a InfoJobs pidiendo sus condiciones · cubre: RF-5.5b
   - Test: la ingesta no la llama mientras esté inactiva.

@@ -1,4 +1,5 @@
-"""Fase 5 · T30: Himalayas, Jobicy, Remotive y Adzuna por configuración (RF-5.5, RF-5.5d).
+"""Fase 5 · T30: Himalayas, Jobicy y Adzuna por configuración (RF-5.5, RF-5.5d).
+Remotive salió con la spec 014 (D-144).
 Respuestas grabadas inventadas con la forma de cada API."""
 from datetime import UTC, datetime, timedelta
 
@@ -17,11 +18,6 @@ AYER = int((datetime.now(UTC) - timedelta(days=1)).timestamp())
 MAÑANA = int((datetime.now(UTC) + timedelta(days=1)).timestamp())
 
 RESPUESTAS = {
-    "remotive": {"jobs": [{
-        "id": 2069746, "url": "https://remotive.com/remote-jobs/software-dev/dev-2069746",
-        "title": "Backend Engineer", "company_name": "Acme", "job_type": "full_time",
-        "publication_date": "2026-11-14T20:33:53", "candidate_required_location": "Europa",
-        "salary": "40k-50k €", "description": "<p>Python y SQL</p>"}]},
     "jobicy": {"jobs": [{
         "id": 155536, "url": "https://jobicy.com/jobs/155536-analista", "jobTitle": "Analista de datos",
         "companyName": "Datos SL", "jobType": ["Full-Time"], "jobGeo": "España",
@@ -31,7 +27,7 @@ RESPUESTAS = {
         "locationRestrictions": ["Spain"], "pubDate": AYER, "expiryDate": MAÑANA,
         "applicationLink": "https://himalayas.app/companies/cuentas/jobs/contable",
         "guid": "https://himalayas.app/companies/cuentas/jobs/contable",
-        "description": "<p>Cierre contable</p>"}]},
+        "description": "<p>Cierre contable</p>"}], "totalCount": 1},
     "adzuna": {"results": [{
         "id": "4455", "title": "Camarera", "company": {"display_name": "Bar Sol"},
         "location": {"display_name": "Barcelona"}, "contract_time": "part_time",
@@ -49,7 +45,7 @@ def _http(nombre):
     return httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=RESPUESTAS[nombre])))
 
 
-@pytest.mark.parametrize("nombre", ["remotive", "jobicy", "himalayas", "adzuna"])
+@pytest.mark.parametrize("nombre", ["jobicy", "himalayas", "adzuna"])
 def test_cada_fuente_da_ofertas_normalizadas_con_enlace_y_atribucion(nombre):
     f = _semilla(nombre)
     assert f.activa is False  # solo se activa con una calificación apta
@@ -61,8 +57,7 @@ def test_cada_fuente_da_ofertas_normalizadas_con_enlace_y_atribucion(nombre):
     assert "Empresa:" in o.texto and len(o.texto.splitlines()) > 3
 
 
-def test_remotive_no_se_pide_mas_de_cuatro_veces_al_dia():
-    assert _semilla("remotive").cada_horas >= 6
+def test_las_fuentes_de_remoto_no_se_piden_mas_de_cuatro_veces_al_dia():
     assert _semilla("himalayas").cada_horas and _semilla("jobicy").cada_horas
 
 
@@ -70,7 +65,7 @@ def test_himalayas_trae_su_fecha_de_caducidad_y_se_salta_las_caducadas():
     f = _semilla("himalayas")
     [o] = leer_fuente(f, _http("himalayas"), limite=5)
     assert o.caduca is not None and o.caduca > datetime.now(UTC)
-    caducada = {"jobs": [{**RESPUESTAS["himalayas"]["jobs"][0], "expiryDate": AYER}]}
+    caducada = {"jobs": [{**RESPUESTAS["himalayas"]["jobs"][0], "expiryDate": AYER}], "totalCount": 1}
     http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=caducada)))
     assert leer_fuente(f, http, limite=5) == []
 
@@ -79,14 +74,14 @@ def test_himalayas_trae_su_fecha_de_caducidad_y_se_salta_las_caducadas():
 @pytest.mark.bd
 def test_la_oferta_guarda_la_atribucion_de_su_fuente(motor_app, bd_limpia):
     with sesion_sistema(motor_app) as s:
-        s.execute(text("update fuentes set activa=true where nombre='remotive'"))
-    r = servicio_ofertas.recibir(motor_app, "Backend Engineer\nEmpresa: Acme", fuente="remotive",
-                                 id_externo="1", url="https://remotive.com/x")
+        s.execute(text("update fuentes set activa=true where nombre='jobicy'"))
+    r = servicio_ofertas.recibir(motor_app, "Backend Engineer\nEmpresa: Acme", fuente="jobicy",
+                                 id_externo="1", url="https://jobicy.com/x")
     with sesion_sistema(motor_app) as s:
         atribucion = s.execute(
             text("select atribucion from ofertas where id=:i"), {"i": r["id"]}
         ).scalar_one()
-    assert atribucion == _semilla("remotive").atribucion
+    assert atribucion == _semilla("jobicy").atribucion
 
 
 @pytest.mark.bd
