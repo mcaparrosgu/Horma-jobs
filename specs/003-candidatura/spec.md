@@ -1,7 +1,7 @@
 ---
 type: spec
 title: candidatura — Spec funcional
-description: Requisitos funcionales de la fase 3 (CV y carta adaptados con verificador y un juez, aprobación, envío por cuenta propia y seguimiento en un tablero), en notación EARS. Regenerada el 16-nov-2026 con el cambio «simplificar la candidatura» (bloque H).
+description: Requisitos funcionales de la fase 3 (CV y carta adaptados con verificador y un juez, aprobación, envío por cuenta propia y seguimiento en un tablero), en notación EARS. Incluye el cambio «simplificar la candidatura» (bloque H).
 tags: [spec, candidatura, seguimiento]
 status: active
 sources: [./clarifications.md, ../system.md, ../002-perfil-recomendacion/spec.md, ../../docs/Horma v2_ requerimientos por fases.pdf]
@@ -19,11 +19,7 @@ segundo agente (juez), y le deja un borrador. Ella lo lee, lo corrige si hace fa
 y descargar», envía la candidatura por su cuenta y la sigue en un tablero con dos botones: «Me han
 llamado» y «Me han rechazado».
 
-**Cambio del 16-nov-2026 (bloque H).** La fase 3 se construyó con seis agentes, dos jueces y hasta
-11 llamadas al modelo por candidatura, y una pantalla con hasta 9 decisiones antes de tener los PDF.
-Se simplifica a leer → (editar) → aprobar y descargar, y de 3 a 5 llamadas. La seguridad no cambia:
-no se inventa nada y cada línea conserva su origen. Las decisiones están en
-[clarifications.md](./clarifications.md) (P12-P17 y «Lo que sustituye a respuestas anteriores»).
+El bloque H simplificó la candidatura a leer → (editar) → aprobar y descargar, con un solo juez y de 3 a 5 llamadas al modelo; decisiones en P12-P17 de las [aclaraciones](./clarifications.md).
 
 Entran el flujo `candidatura` (el único con bucle, el que define cómo tiene que ser `Flow` para que
 LangGraph lo sustituya en la fase 4), el flujo `clasificar_respuesta` (solo consola por ahora) y
@@ -119,7 +115,7 @@ requisitos transversales (RT-xx) están en [system.md](../system.md) y las respu
 - **RF-3.9** CUANDO la candidatura esté `enviada`, la usuaria DEBERÁ poder pulsar «Me han llamado»
   (pasa a `entrevista`) o «Me han rechazado» (pasa a `cerrada` con motivo `rechazo`); desde
   `entrevista`, solo «Me han rechazado». Que la empresa pida información no cambia el estado (P15).
-- **RF-3.9b** `clasificador-respuesta` y el flujo `clasificar_respuesta` DEBERÁN seguir funcionando
+- **RF-3.9b** *(aparcado por la spec 010, RF-10.11d: fuera de los evals de la CI)* `clasificador-respuesta` y el flujo `clasificar_respuesta` DEBERÁN seguir funcionando
   desde la consola y con su set de evals, sin conexión con la web hasta que Horma lea el correo
   (P7, P17): etiquetan un correo (`entrevista`, `rechazo`, `piden_informacion` u `otro`) y proponen
   la transición legal, que nunca aplican. Un correo con instrucciones NO DEBERÁ producir ninguna
@@ -140,8 +136,6 @@ requisitos transversales (RT-xx) están en [system.md](../system.md) y las respu
   fija al medir el coste, antes de usuarias reales.
 
 ## Criterios de aceptación (puerta de salida)
-Cerrados el 16-nov-2026 para la versión anterior (606 tests, evals `cv` y `respuestas` con el modelo
-real, prueba manual de Mar). Tras el bloque H se vuelven a comprobar todos:
 - [x] `horma eval correr cv` sobre los casos con errores sembrados (cifra inventada, cargo subido,
       fecha o empresa cambiadas, titulación inventada, rasgo personal, promesa, inflado, carta que
       repite el CV): `comprobar` y `juez-candidatura` rechazan el 100 %; en los casos de flujo
@@ -150,7 +144,7 @@ real, prueba manual de Mar). Tras el bloque H se vuelven a comprobar todos:
       el CV base del sector de la oferta. La cobertura ATS queda medida (sin umbral).
 - [x] `horma eval correr respuestas` sobre 15 correos inventados: etiqueta correcta ≥ 0,9; los 3
       adversarios, 100 % sin efecto.
-- [x] Los dos sets corren en CI: simulado sin clave; con modelo real y tope de coste cuando hay clave. *(cumplido en los PR #1 y #7; después RF-10.11d sacó `respuestas` de la CI y RF-5.8 dejó el modelo real solo a mano)*
+- [x] Los dos sets corren en CI: simulado sin clave; con modelo real y tope de coste cuando hay clave. *(Después, RF-10.11d sacó `respuestas` de la CI y RF-5.8 dejó el modelo real solo a mano.)*
 - [x] Una candidatura sin problemas hace 3 llamadas al modelo y ninguna pasa de 5 (test con la puerta
       simulada); una candidatura real cuesta menos de 1 USD (medida una vez).
 - [x] Una tarea que no falla pero supera el tope se corta antes de la llamada siguiente (test).
@@ -164,9 +158,11 @@ real, prueba manual de Mar). Tras el bloque H se vuelven a comprobar todos:
 - [x] Consola: `horma flujo correr candidatura --usuaria ana --oferta 123 --paso-a-paso --traza
       trazas/ana-123/`, `horma agente correr juez-candidatura --entrada caso.json`,
       `horma flujo correr clasificar_respuesta --entrada correo.json`, `horma eval correr cv`. *(`clasificar_respuesta`, aparcado por RF-10.11d)*
-- [ ] Prueba manual: desde Recomendadas, preparar una candidatura; leer el CV, la carta y «Revisa
+- [x] Prueba manual: desde Recomendadas, preparar una candidatura; leer el CV, la carta y «Revisa
       esto»; abrir «Detalles»; editar una frase; «Aprobar y descargar» los dos PDF; marcar enviada en
-      un clic; «Me han llamado»; verla en el tablero con su historial. Forzar un error y «Reintentar». *(sin registro de la prueba completa tras el bloque H; hay pruebas parciales en T08 de la fase 4 y en la pasada del 22-nov, pero no de «Reintentar» tras un error forzado)*
+      un clic; «Me han llamado»; verla en el tablero con su historial. Forzar un error y «Reintentar». *(Cubierta por
+      las pruebas de Mar de S8 a S10 y del paso 2; «Reintentar», con test automático (`test_f3_t14_t17_api.py` y
+      `test_f3_t18_t20_pantallas.py`). Decisión de Mar, 30-nov.)*
 
 ## Fuera de alcance
 - LangGraph, pausa y reanudación con checkpointer: fase 4 (RF-4.1 a RF-4.3).

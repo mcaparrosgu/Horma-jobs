@@ -58,6 +58,14 @@ Están en los informes F2 (`docs/investigacion/f2-cv-carta-ideales.md`, apartado
   selección de <empresa>:».
 - **D-058 · Eliminatorios que avisan y no frenan (RF-13.22).** Ella puede aprobar y enviar la candidatura igual.
 - **D-059 · Firma.** Aclaraciones, spec, plan y tareas, firmados con estos cambios.
+
+## Cambios por la spec 014 (30-nov)
+- **D-170 · Ofertas «sin texto completo» (RF-13.36).** La 014 trae ofertas con solo extracto y enlace (D-141, D-164):
+  con un extracto, Horma no ve todos los requisitos, el saludo ni si piden carta. Al preparar, Horma lee la original
+  por la vía de «Por URL», salvo si el enlace lleva a la misma fuente de solo extracto (hoy, Ananda) o a un portal
+  vetado; si no puede, pide el texto, como Jobscan y Teal; si tampoco, prepara con el extracto y lo avisa.
+- **«¿Sigue abierta?» antes de redactar (RF-13.37).** Lo construye la 014 (RF-14.21, T21), que va antes; la 013 lo
+  conserva en su flujo.
 - **D-060 · «Sr.» o «Sra.» en el saludo (RF-13.10; Mar, tras la firma).** «Hola, Sra. Laura García:». Solo cuando la
   oferta deja claro cuál es; el nombre solo no lo dice (Andrea, Alex, Noa o Cruz), y equivocarse en el saludo es lo
   primero que lee la persona de selección.
@@ -93,7 +101,7 @@ Están en los informes F2 (`docs/investigacion/f2-cv-carta-ideales.md`, apartado
   oferta, junto a las condiciones (RF-12.25), para no gastar en una candidatura que se va a descartar. Avisan y no
   frenan (D-058).
 - **S12 · Diseños:** tres (el actual, «Sobrio», y dos más). Se eligen junto a «Aprobar y descargar» y a «Descargar
-  PDF», no en `/cv-base` (auditoría del 22-nov), y Horma recuerda el último. Tipografías con licencia OFL,
+  PDF», y Horma recuerda el último. Tipografías con licencia OFL,
   incluidas en el repo.
 - **S13 · Fecha de la carta:** ciudad y fecha larga («Madrid, 26 de noviembre de 2026»). MM-AAAA (RF-10.14j) vale
   para los datos del perfil, no para la fecha de una carta.
@@ -109,8 +117,8 @@ Están en los informes F2 (`docs/investigacion/f2-cv-carta-ideales.md`, apartado
   ~0,001 USD por experiencia): recibe solo el cargo, el sector y la descripción, sin nombre ni contacto, y devuelve
   de 3 a 5 preguntas. Se guardan por experiencia; si ella cambia el puesto o la descripción, se piden de nuevo. Las
   ideas no son fuente: ni el redactor ni el juez las ven.
-- **S19 · Persona de selección (D-057 y D-060):** `extractor-oferta` gana `persona_seleccion` (nombre tal cual, o
-  nada) y `tratamiento_seleccion` («Sr.», «Sra.» o nada). El tratamiento sale solo si la oferta lo deja claro: lo
+- **S19 · Persona de selección (D-057 y D-060):** `analizador-oferta` gana `persona_seleccion` (nombre tal cual, o
+  nada) y `tratamiento_seleccion` («Sr.», «Sra.» o nada), en su prompt y en el esquema `OfertaExtraida`. El tratamiento sale solo si la oferta lo deja claro: lo
   escribe («Sra. García», «D.ª Laura García») o habla de esa persona con una palabra con género («nuestra técnica de
   selección, Laura García»). Nunca se deduce del nombre. El código da el nombre por bueno solo si está literal en el
   texto de la oferta. Las ofertas guardadas antes no lo tienen y
@@ -180,9 +188,7 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
 ## Fuera de alcance
 - Marca de «generado con IA» en el PDF (F9-D7): espera a la asesoría legal (DEP-04).
 - Quitar el nombre antes del modelo: paso 4, spec 015 (F7-D7). El contacto nuevo nunca llega al modelo (D-039).
-- Formato de fecha MM-AAAA: no cambia. Prueba propia del PDF (DEP-05, 26-nov): guion y barra dan lo mismo.
-  SuccessFactors lee todo bien; Workday falla en las fechas con los dos y mete las certificaciones en formación;
-  Greenhouse y Teamtailor no rellenan solos.
+- Formato de fecha MM-AAAA: no cambia (DEP-05; ver «Riesgos» de la [spec](./spec.md)).
 - Tú o usted como ajuste en «Configuración» (F2-D8): `docs/mejoras-futuras.md`.
 - Separar tareas y logros en el perfil (D-040). Preguntar cifras y alcance en una entrevista: paso 6 (F2-D7); aquí,
   solo las ideas del aviso «Sin cifras» (D-055).

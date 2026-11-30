@@ -1,7 +1,7 @@
 ---
 type: revision
 title: Horma — Revisión de líneas rojas (fase 4, RF-4.8b)
-description: Cada prompt de los agentes (12 registrados y 2 aparcados) y el flujo de aprobación frente a cada línea roja de la constitución, con su prueba y lo pendiente.
+description: Cada prompt de los agentes (14 registrados y 2 aparcados) y el flujo de aprobación frente a cada línea roja de la constitución, con su prueba y lo pendiente.
 tags: [lineas-rojas, seguridad, rgpd]
 status: verified
 sources: [../specs/constitution.md, ../specs/004-langgraph-salida/spec.md]
@@ -14,8 +14,9 @@ stale_after: null
 
 Revisión hecha el 16-nov-2026 sobre los 12 `prompt.md` de entonces y el flujo de candidatura; ampliada el
 22-nov con los dos agentes nuevos (`analizador_estilo`, fase 5, y `analizador_oferta`, fase 10), firmada por
-Mar el mismo día. Hoy hay 14 prompts: 12 agentes registrados (9 en uso por defecto; ver `specs/system.md`)
-y 2 aparcados. **Claude revisa, Mar firma** (P9). Una celda con `✓` lleva su prueba; `n/a` lleva su motivo.
+Mar el mismo día. Hoy hay 16 prompts: 14 agentes registrados (10 en uso por defecto; ver `specs/system.md`)
+y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_puestos` y `revisor_explicacion`
+(este solo corre en el eval `recomendacion`). **Claude revisa, Mar firma** (P9). Una celda con `✓` lleva su prueba; `n/a` lleva su motivo.
 
 ## Claves de las pruebas
 - **P-NF / P-A9** — `tests/test_f4_t23_lineas_rojas.py`: el prompt trata el contenido como no fiable y

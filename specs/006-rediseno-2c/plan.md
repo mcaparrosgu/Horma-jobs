@@ -25,7 +25,6 @@ horma/web/static/
   comun.js          cabecera común (marca, pestañas, persona, tema, Salir) y helpers de componentes
   fuentes/          (nuevo) familjen-grotesk-latin-wght.woff2, dm-mono-latin-400.woff2, dm-mono-latin-500.woff2, OFL.txt
   *.html            sin <div class="pp">; enlazan tokens.css → estilo.css; tema.js en <head>
-  recomendadas.js   tabla 2c, fila desplegable, tarjetas móviles, ayuda «?»
   resto de *.js     solo cambian clases y estructura de nodos; misma lógica y mismas llamadas a la API
   manifest.webmanifest, sw.js, offline.html   colores 2c y precarga de tokens y fuentes
 ```
@@ -53,17 +52,16 @@ horma/web/static/
   - saca el nombre de `GET /api/perfil` (`perfil.nombre`). Sin nombre, no pinta nada. El
     `/api/yo` no cambia;
   - sigue devolviendo `yo` y fijando `csrf`.
-- **Móvil (< 900 px):** la cabecera pasa a `position: sticky; top: 0` y el `nav` ocupa su segunda fila, en una rejilla de 6 columnas
-  (pedido de Mar el 20-nov: menú arriba). Si a 390 px no caben las etiquetas, se avisa (riesgo
-  de la spec).
+- **Móvil (< 900 px):** la cabecera pasa a `position: sticky; top: 0` y el `nav` ocupa su segunda fila: las
+  pestañas en una sola fila que se desplaza de lado si no caben, con la activa centrada (RF-6.3c).
 - **`tema.js`** se carga sin `defer` en `<head>`:
   - lee `localStorage["horma-tema"]` dentro de try/catch y pone `data-theme` en `<html>` antes de
     pintar, para que no parpadee;
   - expone `alternarTema()`, que usa el botón de la cabecera. El botón lleva `aria-pressed` y una
     etiqueta clara («Tema oscuro» / «Tema claro»).
-- **Admin** (`ingesta.js`, `costes.js`) y **portada** (`app.js`) no usan `comun.js`. Llevan una cabecera
-  mínima en su HTML (marca, tema y Salir) y `tema.js`. Así no se mezclan sus helpers con los de
-  `comun.js`.
+- **Admin** lleva una cabecera mínima en su HTML (marca, tema y Salir) y `tema.js`, y arranca con
+  `arrancarAdmin()` de `comun.js`, sin las pestañas de usuaria. La landing (`index.html`) lleva su propia
+  cabecera y no carga `comun.js`.
 
 ## Componentes CSS (RF-6.4)
 - **Clases nuevas en `estilo.css`**, una por componente de la guía:
@@ -84,41 +82,12 @@ horma/web/static/
   - `prefers-reduced-motion` apaga transiciones y giros.
 - **Foco:** `:focus-visible { outline: var(--focus); outline-offset: 2px }` para todo lo interactivo.
 
-## Recomendadas (RF-6.5)
-- **HTML:**
-  - h1 y entradilla;
-  - `<form id="filtros" role="search">` como `.panel`, con los mismos ids (`grupos`, `solo-remoto`, `solo-salario`, `sueldo-minimo`, `rango-min`, `rango-max`, `orden`, `buscar`) y el botón `#mas-filtros`, que solo se ve en móvil;
-  - barra con `#contador` (`aria-live="polite"`) y `#recomendar`;
-  - `<details class="leer">` con «Cómo leer las recomendaciones», que el test exige;
-  - `<table id="tabla" class="tabla-ofertas">`.
-- **`recomendadas.js`:**
-  - **Columnas:** `COLUMNAS`/`AYUDA` sin «Candidatura» (pasa a la fila desplegada) y sin
-    «Condiciones».
-  - **Filas:** cada oferta da un `<tr class="fila-oferta">` con sus celdas `data-etiqueta` más un
-    `<tr class="fila-detalle" id="detalle-N" hidden>` con `colspan`. El clic en la fila o en el
-    chevrón alterna `hidden` y `aria-expanded`. Los clics en enlaces y botones de dentro no la
-    pliegan (`stopPropagation`). La primera se abre al pintar.
-  - **Barra:** sustituye `<progress>` por `<div class="barra-compat" role="meter" aria-valuenow …>`
-    con un relleno de ancho proporcional. El ancho se pone con `el.style.width` desde JS, que la
-    CSP permite porque no es un atributo `style=` en el HTML.
-  - **«Por qué»:** la explicación, las citas, los avisos y la corrección pasan del `<details>` de la
-    celda al detalle de la fila, tras «Por qué te la recomendamos». El botón «Modificar» pasa a
-    llamarse «Corregir explicación» y abre el mismo formulario (`/correccion`).
-    `celdaCandidatura` pasa a `accionesCandidatura`, con la misma lógica de 409.
-  - **Ayuda «?»:** botón con `aria-expanded` y `aria-describedby` que muestra un `.ayuda-globo`. Se
-    cierra con Esc, con un clic fuera o al perder el foco.
-- **Móvil:** el mismo DOM. Con CSS, cada `tr` pasa a bloque y la tabla a `<article>` visual (ya se
-  hace hoy con `td::before{content: attr(data-etiqueta)}`). No se duplica el marcado. Las celdas se
-  reordenan con `order` en flex/grid. El `<details>` de filtros de grupos y `#mas-filtros` pliegan
-  los filtros, salvo el primero.
-
 ## Resto de pantallas (RF-6.6)
 - **Patrón por pantalla:**
   1. HTML: sin `.pp`, con la cabecera común, h1 `.titulo-pantalla` y secciones en `.panel` o `.lista-editorial`.
   2. JS: solo cambian `className` y el orden de nodos.
 - **Se conservan** los ids y los textos que fijan los tests:
   - `perfil.html`: `id="visor"`, `estilo`, `escrito-por-ella` y `value="carta"`, y las frases de RF-5.1d.
-  - `anadir-oferta.html`: `id="url"`, `formulario` y «Apify».
   - `candidatura.js`: «Revisa esto», `function detalles`, `function cabecera` y `// --- botones`.
   - `candidaturas.js`: «Cerradas» y `"details"`.
   - `costes.html`: 3 `div.tabla-costes` y su regla `overflow-x: auto; max-width: 100%`.
@@ -127,7 +96,7 @@ horma/web/static/
 - **Manifiesto:** `theme_color` y `background_color` pasan a `#f6f6f2`.
 - **`<meta name="theme-color">`:** dos, una con `media="(prefers-color-scheme: light)"` (`#f6f6f2`) y otra con `dark` (`#0a0a0a`).
 - **`sw.js`:** sube la versión de la caché y precarga `tokens.css`, `estilo.css`, `tema.js` y las 3 fuentes.
-- **Iconos:** quedaron fuera de este cambio; el 26-nov pasan al cuadrado de la marca (spec 012, cambios pequeños).
+- **Iconos:** quedaron fuera de este cambio; pasan al cuadrado de la marca en la spec 012 (cambios pequeños).
 
 ## Tests (TDD: primero fallan)
 - **Cambian** (marcados en la spec como «cambio declarado»):
@@ -144,7 +113,7 @@ horma/web/static/
   - Ningún HTML ni JS contiene «match», «ATS» o «trazabilidad» en un texto visible (cadenas de
     `nodo(…)` y nodos de texto del HTML).
   - Las fuentes existen en `/static/fuentes/` y `tokens.css` las declara con `@font-face`.
-  - En `recomendadas.js`: `role` `meter`, `aria-expanded`, `aria-controls`, «Por qué te la
+  - En `ofertas.js`: `role` `meter`, `aria-expanded`, `aria-controls`, «Por qué te la
     recomendamos», «Corregir explicación» y la ausencia de «Condiciones» (se mantiene).
   - En `comun.js`: `aria-label` «Principal», `aria-current` y la ausencia de foto (`<img` y
     `"img"` en la cabecera).
@@ -156,15 +125,16 @@ horma/web/static/
 | RF-6.1d | `tema.js`, botón en `comun.js` / cabeceras mínimas |
 | RF-6.3 | `comun.js` (`arrancar`), HTML de cada pantalla, `estilo.css` (menú superior) |
 | RF-6.4 | `estilo.css` |
-| RF-6.5 | `recomendadas.html` / `recomendadas.js` |
+| RF-6.5 | `ofertas.html` / `ofertas.js` |
 | RF-6.6 | resto de `*.html` / `*.js` |
 | RF-6.7, 6.8 | `estilo.css`, `tests/test_f6_rediseno.py`, auditoría axe |
 | RF-6.9 | `AGENTS.md` |
 | RF-6.10 | `manifest.webmanifest`, `sw.js`, `offline.html` |
 
 ## Decisiones del plan (revisables)
-- **Un solo DOM para escritorio y móvil:** la tabla pasa a tarjetas solo con CSS. Se evita duplicar
-  el marcado y la lógica.
+- **Un solo DOM para escritorio y móvil:** la tabla pasa a tarjetas solo con CSS (cada fila, a una
+  rejilla con `grid-template-areas`; los rótulos salen de `attr(data-etiqueta)`). Se evita duplicar el
+  marcado y la lógica.
 - **Nombres de tokens en inglés, como el diseño;** las clases siguen en español, como en el resto
   del proyecto.
 - **Sin paso de compilación:** el tema oscuro se escribe dos veces en `tokens.css`, como ya se hace.

@@ -35,37 +35,16 @@ node_modules/
 # Ejecuciones de evals (se generan; CI las sube como artefacto)
 evals/resultados/*.json
 
-# Documento de requisitos (no se publica)
-docs/Horma v2_ requerimientos por fases.pdf
-
-# Plan de pruebas manuales (nunca se publica)
-docs/plan-pruebas-manuales.md
-
-# Script de pruebas manuales (nunca se publica)
-docs/pruebas-claves.ps1
-
 # Archivos de CV subidos (volumen de la API; datos personales)
 data/
-
-# Plan de pruebas manuales de la fase 2 (nunca se publica)
-docs/plan-pruebas-fase2.md
 
 # Archivos de apoyo de las pruebas manuales (nunca se publican)
 pruebas-manuales/
 
-# Plan de pruebas manuales de la fase 3 (nunca se publica)
-docs/plan-pruebas-fase3.md
-docs/plan-pruebas-fase4.md
-docs/plan-pruebas-fase5.md
-
 # Diseños y material de diseño (documentos de trabajo, nunca se publican)
 diseños/
-# Ideas de mejora de Mar (documento de trabajo, nunca se publica)
-docs/mejoras-futuras.md
 
-# Comparativas con otros programas y portales (documento de trabajo, NUNCA se publica)
-docs/comparativas.md
-
-# En docs/ solo entra documentación técnica (ver AGENTS.md): lo demás se ignora por defecto
+# En docs/ solo entra documentación técnica (ver AGENTS.md); lo demás (requisitos, planes de prueba, mejoras,
+# comparativas, decisiones e investigación) es de trabajo y no se publica nunca
 docs/*
 !docs/revision-lineas-rojas.md

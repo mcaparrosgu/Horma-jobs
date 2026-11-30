@@ -42,7 +42,7 @@ Cada agente declara un modelo (`pequeno` para extraer y clasificar, `mayor` para
 y puntuar); la puerta lo traduce al modelo real.
 
 ## Contrato de esquemas
-Diez módulos de esquemas Pydantic en `horma/schemas/` (los siete de la tabla más `taxonomia`, `filtros`, `estilo` y `origen`) y una tabla `origen` aparte, referenciada por cada
+Once módulos de esquemas Pydantic en `horma/schemas/` (los siete de la tabla más `taxonomia`, `filtros`, `estilo`, `origen` y `perfil_ciego`, la copia sin nombre ni género del perfil, spec 012) y una tabla `origen` aparte, referenciada por cada
 dato. Las tablas de la base de datos están escritas en SQL (migraciones de Alembic), no se generan desde los esquemas. Cambiar un `prompt.md` no toca código; cambiar un esquema es un cambio de contrato.
 
 | Esquema | Qué representa | Entra en |
@@ -87,27 +87,48 @@ Valen en todas las fases. Cada uno tiene una verificación que entra en CI desde
 RT-15 a RT-19 se verifican en CI desde la spec 014; hasta entonces `ingesta.py` no cumple RT-16 a RT-18.
 
 ## Decisiones de sistema
-- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Neon queda fuera de la fase 0.
+Estado actual. La historia de cada fase está en su spec.
+
+**Base**
+- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon.
 - **Identidad:** Google OAuth 2.0; sesión en cookie segura; CSRF. Sin email ni contraseña propios.
 - **Librería del modelo:** SDK `anthropic` envuelto en `horma.llm` (no Claude Agent SDK: los agentes son llamadas de un paso con esquema y el único bucle lo lleva el flujo).
 - **Herramientas:** `uv`, Typer, `import-linter`, `pytest`, `ruff`.
-- **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea.
-- **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del matcher por tandas.
-- **Fuentes:** LinkedIn e Indeed (D-140) e InfoJobs (D-143; conector elegido midiendo dos, D-147), solo a través de conectores de Apify; Telegram público (sin cuenta) y boletines de empleo en el buzón del robot, solo con ofertas cuya fuente original es apta (D-150); cada fuente es una fila editable de la tabla `fuentes`, sembrada desde `config/endpoints.json`. Una fuente solo se activa con una calificación apta (condiciones de uso y `robots.txt`). Con esa calificación, añadir su conector (API, feed, sitemap, API de índice público, Apify, ScrapingBee, Zyte, Scrapy, Crawlee o Firecrawl) no necesita más permiso que RT-15 a RT-19.
-- **Ofertas:** catálogo común (desde la fase 1). Cualquier sesión las lee; solo el modo sistema (la API al recibirlas y el worker al procesarlas) las escribe, por RLS.
-- **Administración:** el dashboard `/ingesta` y las claves de API son solo para las cuentas listadas en `HORMA_ADMINS`.
-Las decisiones de cada fase se leen junto con las siguientes: la **simplificación (fase 10)**, al final,
-sustituye lo que cambia del CV base, de `generar_cv_base` y de `clasificar_respuesta`.
-
-- **Fase 2 (perfil y recomendación):** los flujos `perfilar`, `clasificar_perfil`, `generar_cv_base` (aparcado desde la fase 10) y `recomendar` corren en el worker y también desde la consola (`horma flujo correr`, `horma recomendar`). Los CV subidos viven en el volumen `horma_archivos`, solo montado en la API; el worker recibe el texto. `GET /api/catalogo` (clave `ingesta`) da a la consola las ofertas comunes sin datos personales. Las correcciones de la usuaria no entran en `evals/` sin `horma eval importar-correccion`.
-- **Fase 3 (candidatura, construida):** los flujos `candidatura` y `clasificar_respuesta` corren en el worker y desde la consola (`horma flujo correr`, con `--usuaria` y `--oferta` sin base de datos). La candidatura separa `estado` (la máquina, que solo cambia la usuaria) y `preparacion` (el resultado del flujo: `lista` o `pendiente_de_ti`). Simplificada en el bloque H (16-nov-2026): el CV base de partida lo elige la herramienta `elegir_cv_base` (sin modelo; desde la fase 10 la candidatura parte del CV maestro, sin CV base) y un solo juez (`juez-candidatura`) revisa CV y carta con una vuelta como máximo (3-5 llamadas por candidatura). Un CV base editado por ella cuenta como fuente con origen «usuaria»; lo que edita en una candidatura se queda en esa candidatura, y cada CV base guarda un historial de versiones al editarlo desde su pantalla. Los errores de trazabilidad y del juez son avisos junto a su frase (pulsar Aprobar cuenta como revisarlos). El tope de coste por candidatura (1 USD) se comprueba en la puerta única, falle o no la tarea. La respuesta de la empresa se marca con dos botones («Me han llamado», «Me han rechazado»); el flujo `clasificar_respuesta` queda solo para la consola.
+- **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
+- **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
+- **Despliegue:** local con Docker Compose y PostgreSQL; Vercel, más adelante (profesor, 17-nov). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
 
-- **Fase 4 (LangGraph, calidad y salida):** LangGraph solo para `candidatura` (`flows/grafo.py`, único módulo que importa `langgraph`; `HORMA_FLOW_IMPL` elige `plain` o `langgraph`). El flujo se para antes de `entregar` con el estado en Postgres y, al aprobar la usuaria, se reanuda y deja los PDF fijos. La puerta del modelo marca por código las órdenes a la IA en la entrada y detecta fugas del prompt en la salida; `main` está protegida (`secretos` y `calidad`; `evals-reales` solo a mano desde la fase 5). `/costes` (solo admins) y las alertas de gasto y errores (pantalla, log y correo SMTP) no llevan datos personales. El despliegue es, de momento, local con Docker Compose y PostgreSQL; Vercel, más adelante (P6, profesor, 17-nov-2026). El red-teaming no es prioritario hasta que haya usuarias reales. **Antes de usuarias reales, el `matcher` debe pasar la puerta de salida del paso 2 del PRD** (spec 012).
+**Agentes** (spec 010 y siguientes)
+- En uso por defecto, 10: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `analizador-estilo` y `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas). `revisor-explicacion` solo corre en el eval `recomendacion`.
+- De reserva: `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, con `HORMA_OFERTA_UN_AGENTE=false`.
+- Aparcados (código conservado, sin uso ni evals en la CI): `clasificador-respuesta` y `generador-cv-base`.
 
-- **Fase 5 (correcciones del profesor, construida):** lo que edita la usuaria en el perfil manda sobre los CV subidos (CV maestro). Las ofertas que ella añade (texto o URL, leída con Apify; portales vetados en `horma/assets/portales_vetados.json`; los portales a los que se podrá enviar, en `portales.json`, para la medición de destinos del paso 1) son privadas: solo las ve quien las añadió, por RLS, y entran en Recomendadas con la marca «Añadida por ti». `validar_cv` y `muletillas_ia` son código, sin modelo; el juez revisa además coherencia y que no suene a IA. El agente `analizador_estilo` crea una guía de estilo una sola vez (más botón) que siguen los redactores. Fuentes nuevas con adaptadores de ingesta (Basic auth, detalle, `cada_horas`, atribución visible, borrado de caducadas): Himalayas y Jobicy aptas; Remotive, Adzuna e InfoJobs inactivas. `evals-reales` solo corre a mano hasta el lanzamiento.
+**Ofertas y fuentes**
+- **Catálogo común:** cualquier sesión lo lee; solo el modo sistema (la API al recibirlas y el worker al procesarlas) lo escribe, por RLS. `GET /api/catalogo` (clave `ingesta`) da a la consola las ofertas comunes sin datos personales.
+- **Fuentes:** cada fuente es una fila editable de la tabla `fuentes`, sembrada desde `config/endpoints.json`, y solo se activa con una calificación apta (condiciones de uso y `robots.txt`). Con ella, añadir su conector no necesita más permiso que RT-15 a RT-19. Adaptadores con Basic auth, detalle, `cada_horas`, atribución visible y borrado de caducadas. LinkedIn, Indeed e InfoJobs, solo por conectores de Apify (D-140, D-143); Telegram público y boletines del buzón del robot, solo con ofertas cuya fuente original es apta (D-150). La spec 014 pasa la ingesta a Scrapy (D-136).
+- **Ofertas que añade la usuaria** (texto o URL, leída con Apify): privadas por RLS, solo las ve quien las añadió; entran en Ofertas con la marca «Añadida por ti». Portales vetados en `horma/assets/portales_vetados.json`; portales de envío, en `portales.json` (medición de destinos, spec 011).
+- **Administración:** el panel `/ingesta`, `/costes` y las claves de API son solo para las cuentas de `HORMA_ADMINS`.
 
-- **Simplificación (fase 10, spec 010):** agentes en uso por defecto, 10 (el décimo, `sinonimos-puestos`, de la spec 012, su set de evals, en la CI con las respuestas grabadas; spec 012, D-068 y D-076): `analizador-oferta` (una llamada por oferta en lugar de `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, que quedan registrados como reserva con `HORMA_OFERTA_UN_AGENTE=false`), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `analizador-estilo` y `sinonimos-puestos`. **Aparcados** (código conservado, sin uso ni evals en la CI): `clasificador-respuesta` y `generador-cv-base`. Presupuesto único de 1 USD por usuaria y día; la compatibilidad se guarda con una huella del perfil y no se repite si no cambia. Alertas de gasto: más de 5 USD al día o más de un 50 % de llamadas fallidas en la última hora (con al menos 10). Los routers solo hablan con servicios y qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker). La candidatura parte del CV maestro, sin CV base (las tablas `cv_base` se conservan, sin escribirse). El avance de cada tarea se ve en su pantalla, nunca en la cabecera.
+**Perfil y recomendación**
+- Los flujos `perfilar`, `clasificar_perfil` y `recomendar` corren en el worker y desde la consola (`horma flujo correr`, `horma recomendar`). Los CV subidos viven en el volumen `horma_archivos`, solo montado en la API; el worker recibe el texto.
+- Lo que edita la usuaria en el perfil manda sobre los CV subidos (CV maestro).
+- La compatibilidad se guarda con una huella del perfil y no se repite si no cambia.
+- Las correcciones de la usuaria no entran en `evals/` sin `horma eval importar-correccion`.
+
+**Candidatura**
+- Parte del CV maestro, sin CV base (las tablas `cv_base` se conservan, sin escribirse). La guía de estilo de `analizador-estilo` se crea una vez (y con un botón) y la siguen los redactores.
+- LangGraph solo para `candidatura` (`flows/grafo.py`, único módulo que importa `langgraph`; `HORMA_FLOW_IMPL` elige `plain` o `langgraph`, este por defecto). El flujo se para antes de `entregar` con el estado en Postgres; al aprobar la usuaria se reanuda y los PDF quedan fijos.
+- Un solo juez (`juez-candidatura`) revisa CV y carta, con una vuelta como máximo (3-5 llamadas por candidatura); revisa también la coherencia y que no suene a IA. `validar_cv` y `muletillas_ia` son código, sin modelo.
+- La candidatura separa `estado` (la máquina, que solo cambia la usuaria) y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
+- La respuesta de la empresa se marca con dos botones («Me han llamado», «Me han rechazado»).
+
+**Gasto, seguridad y vigilancia**
+- Presupuesto único de 1 USD por usuaria y día (provisional hasta la spec 017); tope de 1 USD por candidatura, comprobado en la puerta única, falle o no la tarea.
+- La puerta del modelo marca por código las órdenes a la IA en la entrada y detecta fugas del prompt en la salida.
+- `/costes` y las alertas (pantalla, log y correo SMTP) no llevan datos personales. Alertas de gasto: más de 5 USD al día o más de un 50 % de llamadas fallidas en la última hora (con al menos 10).
+- El avance de cada tarea se ve en su pantalla, nunca en la cabecera.
+- **Antes de usuarias reales:** el `matcher` debe pasar la puerta de salida del paso 2 del PRD (spec 012) y el red-teaming, su umbral (paso 9).
 
 ## Fases
 | Fase | Feature | Agentes que entran | Puerta de salida |

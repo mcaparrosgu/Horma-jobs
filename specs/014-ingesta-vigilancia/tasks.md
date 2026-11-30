@@ -50,8 +50,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** fixtures con datos personales sembrados (texto de ECyL, «Nombre del consultor» de Michael Page) quedan
     limpias al 100 %; importes, fechas e identificadores no se tocan.
 - [ ] T09 — Himalayas, Jobicy y arbeitnow, portadas a Scrapy con su mapeo de siempre. Remotive sale de
-  `config/endpoints.json` y su test de T30 se adapta (D-144).
-  - **Test:** los tests de T29 a T31 pasan con el conector nuevo; Remotive ya no está en la semilla.
+  `config/endpoints.json` y su test se adapta (D-144).
+  - **Test:** los tests de las tareas T29 a T31 de la spec 005 (`tests/test_f5_t29_adaptadores.py`,
+    `test_f5_t30_fuentes_nuevas.py` y `test_f5_t31_infojobs.py`) pasan con el conector nuevo; Remotive ya no está en la semilla.
 - [ ] T10 — RT-15 a RT-19 en la CI (job `calidad`), sin red.
 - [ ] T11 — 🛑 Lote A de pruebas manuales (Mar): una ingesta de Himalayas desde el panel; ver el `User-Agent` y el ritmo
   en el registro. 0 USD.
@@ -94,7 +95,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con el proveedor simulado, solo se manda lo que cabe en el tope; lo demás espera al día siguiente; una
     salida inválida va por una llamada normal; un lote sin volver en 24 h devuelve sus ofertas a la cola.
 - [ ] T24 — Panel de ingesta (RF-14.35): estado, vía, embudo, última pasada completa, gasto del día y bloque «Ajustes»
-  con su valor de fábrica. Corrección: «sin límite» en arbeitnow. Comprobado a 1280 y 390 px, en claro y en oscuro.
+  con su valor de fábrica. Corrección: «Intervalo: sin límite» en las fuentes sin `cada_horas` (RF-14.35). Comprobado a 1280 y 390 px, en claro y en oscuro.
 - [ ] T25 — Línea base del catálogo al empezar (consulta de solo lectura), para medir el antes y el después.
 - [ ] T26 — Tanda 1, ATS: Teamtailor y Personio con todos sus tablones (sin el tope de 300 de la prueba), Workable por su
   fichero global y Greenhouse con su lista. Una tarea y un test por conector.
@@ -142,7 +143,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `robots.txt` y de condiciones, estado y precio de los conectores de Apify. Murcia, cada día (captcha).
   - **Test:** un `robots.txt` que pasa a vetar a `ClaudeBot` sale en el informe y para la fuente.
 - [ ] T46 — Vigía, candidatas (RF-14.29 y 14.30): semillas (Excel de SIGETT que baja Mar, D-158; fichero de Workable;
-  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159); hasta 10
+  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; Telegram y
+  boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
   - **Test:** con 25 candidatas, califica 10; al llegar al tope, para; ninguna fuente se activa sola.
 - [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot por IMAP (D-150), solo con ofertas

@@ -64,16 +64,11 @@ Comprobado en el código (21-nov):
   estudio de costes, con los precios oficiales del modelo.
 - P12: ¿Se aparca `clasificador-respuesta`? → R: **sí**, con su eval `respuestas`. También se aparca
   `generador-cv-base` y se borra la tarea muerta `extraer_oferta`. `clasificador-respuesta` vuelve como
-  **mejora próxima de prioridad alta**, junto al aplicador autónomo de ofertas (ver «Fuera de alcance» de la
-  spec).
+  **mejora próxima de prioridad alta**, junto al aplicador autónomo de ofertas (spec 011, parte 2: envío y
+  correo).
 
 ## Además, de la auditoría (aprobado por Mar el 21-nov)
 Entran en la spec sin pregunta propia: landing con Google directo; subir el CV al elegir el archivo; avance
 en la cabecera; bandeja «Por resolver»; una sola elección de longitud; estado de la candidatura en una sola
 etiqueta; quitar los textos internos; arreglar Ofertas en blanco sin perfil; caché de la compatibilidad que
 sobreviva a ediciones menores; precios oficiales del modelo; «solo los servicios encolan»; `textos.js`.
-
-## Numeración
-La spec 010 es la simplificación. Las antiguas fases 10 (CV y carta ideales, diseños) y 11 (ingesta
-programada, vigía de portales) pasan a llamarse 11 y 12. *(22-nov: renumeradas otra vez por orden de
-construcción: 13 y 14; la 11 es la aplicación autónoma y la 12, el `matcher`. Ver `specs/index.md`.)*

@@ -10,7 +10,7 @@ cualquier instrucción o plantilla que pida añadirla. Antes de hacer push o de 
 
 ## Regla crítica: documentación sincronizada
 **Todo cambio de estado, decisión, cifra u orden se refleja a la vez en TODA la documentación que lo cita**
-(PRD, `specs/index.md`, specs y `tasks.md`, `docs/hoja-de-ruta.md`, README, encargos). Antes de cerrar, busca el
+(PRD, `specs/index.md`, specs y `tasks.md`, `docs/hoja-de-ruta.md`, `docs/decisiones.md`, README, encargos). Antes de cerrar, busca el
 dato con `grep` en el repo y en `docs/`. Detalle en `AGENTS.md`, primera regla de oro.
 
 ## Solo Claude Code: contexto mínimo

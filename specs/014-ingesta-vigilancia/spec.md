@@ -21,7 +21,7 @@ máximo de ofertas; la puerta, 5.000 vigentes de España y 7 días seguidos sin 
 
 Dos bloques, en este orden: **A**, el ritmo y las buenas prácticas del ingestor (RT-15 a RT-19); **B**, el
 programador, las fuentes nuevas, la vigencia, el vigía y la búsqueda por lugar. Las decisiones y los supuestos están
-en [clarifications.md](./clarifications.md); las D-NNN, en la pauta de Mar. Las líneas rojas de la
+en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` (documento de trabajo). Las líneas rojas de la
 [constitución](../constitution.md) no cambian.
 
 ## Requisitos (EARS)
@@ -124,9 +124,10 @@ en [clarifications.md](./clarifications.md); las D-NNN, en la pauta de Mar. Las 
 ### F · Vigía diario (D-142, D-162)
 - **RF-14.28** Una vez al día, el vigía DEBERÁ revisar por código la salud de fuentes y herramientas: RF-14.11, campos
   por debajo del 90 %, 403, cambios de `robots.txt` y de condiciones, y el estado y el precio de los conectores de Apify.
-- **RF-14.29** El vigía DEBERÁ sacar por código fuentes candidatas de sus semillas (registro de ETT de SIGETT, fichero
-  global de Workable, listas de empleadores de SpainJobs.io y Jobgether, Telegram y boletines, D-155, D-158 y D-159) y
-  calificar hasta 10 al día con `auditor-fuentes`, con un tope propio de 0,30 USD al día.
+- **RF-14.29** El vigía DEBERÁ sacar por código fuentes candidatas de sus semillas (registro de ETT de SIGETT, D-158;
+  fichero global de Workable; listas de empleadores de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155;
+  convocatorias de SERMAS y Sacyl, D-159; y Telegram y boletines como pistas de la fuente original, D-150) y calificar
+  hasta 10 al día con `auditor-fuentes`, con un tope propio de 0,30 USD al día (D-162).
 - **RF-14.30** El vigía DEBERÁ dejar un informe diario en el panel de ingesta y NO DEBERÁ activar nada sin calificación
   apta y el OK de Mar.
 
@@ -144,8 +145,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en la pauta de Mar. Las 
 - **RF-14.35** El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
   su embudo, su última pasada completa y el gasto del día, y el informe del vigía. En su bloque «Ajustes», la
   administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima, con su valor de fábrica a la vista
-  (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). Corrección: Admin › Fuentes deja de enseñar
-  «sin límite» en arbeitnow.
+  (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). Corrección: la lista
+  «Fuentes» del panel deja de enseñar «Intervalo: sin límite» en las fuentes sin `cada_horas`, como arbeitnow (con el
+  programador, 24 h por defecto).
 
 ## Criterios de aceptación (puerta de salida del paso 5)
 - [ ] La ingesta corre sola 7 días seguidos, con una pasada completa cada día y sin la administradora (D-161).

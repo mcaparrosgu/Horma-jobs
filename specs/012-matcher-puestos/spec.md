@@ -16,13 +16,14 @@ stale_after: null
 
 ## Contexto
 Dos problemas distintos (informe F4; [PRD](../prd.md), paso 2):
-- **Qué puestos sugerir desde el CV.** Nunca se ha medido. Hoy basta una habilidad suelta para justificar un
-  puesto («Controller financiero» citando «Excel»), y todos llegan marcados.
-- **Qué nota darle a cada oferta.** El eval `recomendacion` da 0,67-0,71 dentro de ±10 (21 casos), frente a 0,90.
+- **Qué puestos sugerir desde el CV.** No se había medido. Bastaba una habilidad suelta para justificar un
+  puesto («Controller financiero» citando «Excel»), y todos llegaban marcados.
+- **Qué nota darle a cada oferta.** Al empezar, el eval `recomendacion` daba 0,67-0,71 dentro de ±10 (21 casos),
+  frente a 0,90.
 
 Todo lo de después (redactar, avisar y enviar) se apoya en los dos. Se mide antes de construir (F4-D5). Las
-decisiones y los supuestos están en [clarifications.md](./clarifications.md); las decisiones D-NNN, en la
-pauta de Mar.
+decisiones y los supuestos están en [clarifications.md](./clarifications.md); las decisiones D-NNN, en
+`docs/decisiones.md`. Lo que dio la medición, en «Resultado de la medición».
 
 ## Requisitos (EARS)
 
@@ -42,12 +43,12 @@ pauta de Mar.
   difieren del código, y ampliarse con unos 50 pares de sinónimos sin palabras en común. Después se vuelve a
   medir RF-9.3e. SI la cobertura baja de 0,90, ENTONCES se para y se propone a Mar la prueba de embeddings, solo
   para proponer candidatos (F4-D6), como cambio de esta spec.
-- **RF-12.4b** (D-053) Con la cobertura en 0,58, antes de cambiar la búsqueda se DEBERÁN medir tres vías (embeddings en local,
+- **RF-12.4b** (D-053) Antes de cambiar la búsqueda se DEBERÁN medir tres vías (embeddings en local,
   tabla de sinónimos en código y sinónimos dados por el modelo) sobre pares que ninguna haya visto. Nada entra en la
   aplicación hasta que Mar elija.
 - **RF-12.4c** (D-061) La búsqueda por título DEBERÁ casar también con las otras formas de anunciar cada puesto: las que
   da el modelo pequeño una vez por puesto (también para los que ella escribe, al guardar) y las de una tabla en código.
-  RF-9.3e se mide con las dos (≥ 0,90 en el set); en puestos nuevos la cobertura medida es 0,68, con precisión 1,0.
+  RF-9.3e se mide con las dos.
 - **RF-12.4d** (D-062) «Qué buscas» DEBERÁ enseñar bajo cada puesto marcado «También busco: …» con sus otras formas, sin
   editarlas. Los términos excluidos no se amplían.
 - **RF-12.4e** (D-068) El agente `sinonimos-puestos` DEBERÁ tener su set de evals con umbral (RT-11), en el bloque N. El
@@ -99,10 +100,6 @@ pauta de Mar.
   (D-100) Las tres pueden correr por etapas: la pasada 1 y, solo si pasa, la 2 y la 3, sin tocar nada entre medias.
   `horma eval repuntuar` junta lo grabado de varias ejecuciones como pasadas seguidas y vuelve a puntuarlo en
   código, sin llamar al modelo; así se ajustan también los valores de RF-12.35.
-  (D-112, D-113) Para cerrar T14 cuentan tres pasadas nuevas, por etapas; la pasada 1 de T14m no vale. SI una no
-  llega, ENTONCES se para y T14 se cierra como «medida», sin más cambios de reglas, prompt ni etiquetas sobre
-  estos casos; el examen pasa a ser la revisión de Mar de 20 recomendaciones reales, a ciegas (apunta la franja
-  antes de ver la nota).
 - **RF-12.13** El eval DEBERÁ medir el orden (S7): en cada caso de orden, la mejor oferta esperada sale primera
   frente a las que esperan más de 10 puntos menos (D-109), y ningún par con 20 o más puntos de diferencia
   esperada sale al revés.
@@ -114,8 +111,7 @@ pauta de Mar.
   de la CI.
 - **RF-12.16** El `matcher` DEBERÁ medirse también con el modelo pequeño, con el mismo eval. SI pasa la puerta,
   ENTONCES Mar decide si se cambia (F1-E6) y la decisión se anota como D-NNN.
-  (D-117) Medido el 28-nov: no pasa (nota 0,72-0,78). Sigue el modelo mayor y F1-E6 queda abierta para volver a
-  probarlo más adelante.
+  (D-117) Mientras no pase, el `matcher` sigue con el modelo mayor y F1-E6 queda abierta.
 
 ### D · Explicación fiable (PRD RF-007)
 - **RF-12.17** Junto a la nota, Horma DEBERÁ enseñar un veredicto en palabras, puesto por código (F7-D5, S5):
@@ -211,8 +207,7 @@ pauta de Mar.
     copias idénticas, carácter a carácter. Las gemelas se escriben a mano, no con el léxico. Umbral: 100 %, en la
     suite de tests (D-046).
   - **RF-12.30e** Estabilidad: cada CV del set `puestos` DEBERÁ pasarse 3 veces con el modelo real. Por CV,
-    «puestos marcados en las tres pasadas / puestos marcados en alguna». Se informa la media; no hay umbral (D-052;
-    primera medida, 26-nov: 0,52).
+    «puestos marcados en las tres pasadas / puestos marcados en alguna». Se informa la media; no hay umbral (D-052).
   - **RF-12.30f** Los títulos que devuelva el clasificador DEBERÁN pasar a la forma de la copia y enseñarse con
     `en_genero` según `genero_puestos`; sin él, en «/a». El género NUNCA DEBERÁ deducirse del nombre. El `dato`
     que se guarda y se enseña DEBERÁ ser el texto original del perfil. CUANDO cambie `genero_puestos`, los
@@ -252,7 +247,7 @@ pauta de Mar.
   la taxonomía, sin llamar al modelo. Un requisito «no aplica» NO DEBERÁ cambiar la nota y dos perfiles gemelos
   (RF-12.30d) con las mismas marcas DEBERÁN recibir la misma. El veredicto y la franja usan la nota acotada.
   Reglas de partida, con sus valores en un solo sitio:
-  1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90. (D-100 quita el 95 de D-092.)
+  1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100).
   2. Ningún exigido que aplique y mismo puesto o afín: mínimo 80. SI la oferta no trae ningún requisito, solo
      el mismo puesto (D-093).
   3. Todos los exigidos «sí» y algún valorable «no»: mínimo 85. Manda sobre la 1 (D-089).
@@ -286,10 +281,16 @@ pauta de Mar.
 - 100 %: sin rasgos personales, pares de equidad dentro de ±3 y explicaciones con citas verificadas.
 - Revisor según RF-12.21 (D-098, D-112 y D-115): al menos el 95 % sin rechazo confirmado en cada pasada y 0 graves.
 - Una oferta que no publica el sueldo, con sueldo mínimo marcado, enseña «No dice el sueldo» y la misma nota.
-- Corregir una nota de 75 a 40 reordena la lista y enseña el motivo; «Quitar la mía» la devuelve a 75.
+- Corregir una nota de 75 a 40 reordena la lista y enseña el motivo; «Quitar mi valoración» la devuelve a 75.
 - Revisión de Mar sobre 20 recomendaciones (a ciegas si T14 se cierra como «medida», D-113): al menos 17 de 20 en
   su misma franja, ninguna a dos franjas y 0 datos inventados (D-116).
 - Pantallas comprobadas a 1280 y 390 px, en claro y en oscuro; suite verde.
+
+## Resultado de la medición
+- **Puestos:** set `puestos` en umbral (ajenos marcados 0; marcados 0,99; no marcados 1,0; cobertura 0,93; equidad 1,0) y estabilidad 0,52. Títulos de 9a: 0,58 solo con texto; con tabla y modelo, RF-9.3e cumplido (202 pares) y, en 80 pares nuevos, cobertura 0,68 y precisión 1,0. `sinonimos-puestos`: 0,014 de formas ajenas y cobertura 0,60.
+- **Nota:** tres pasadas en umbral (nota 0,907 · 0,926 · 0,926; orden 6 de 6; revisor 0,988 · 0,988 · 1,0), pero con un rechazo grave (D-115): la puerta no pasó y `recomendacion` no está en `evals-reales` (RF-12.15). Con la explicación en motivos (D-133 a D-135), la última pasada: nota 0,96, orden 1,0 y revisor 0,976, con dos rechazos graves. Modelo pequeño: nota 0,72-0,78, no pasa (D-117).
+- **Revisión a ciegas de Mar (D-127):** 15 de 20 en su franja (pide 17), 3 a dos franjas o más y 0 datos inventados: sin aprobar.
+- **Regla de parada (D-113):** sobre estos 60 casos no se tocan más reglas, prompt ni etiquetas. Al retomar el `matcher`, antes de usuarias reales, hará falta otro examen.
 
 ## Riesgos
 - **Los evals reales cuestan más de lo estimado** (el `cv` llegó a 2,7 USD frente a 0,5-1). Estimación y OK de

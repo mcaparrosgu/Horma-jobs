@@ -13,8 +13,8 @@ stale_after: null
 # ingesta-vigilancia — Aclaraciones
 
 ## Decisiones ya tomadas (no se repreguntan)
-Están en la pauta (D-NNN) y en el informe F5 (`docs/investigacion/f5-banco-ofertas.md`, apartados 10 a 12), documento
-de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. Aquí solo se citan.
+Están en `docs/decisiones.md` (D-NNN) y en el informe F5 (`docs/investigacion/f5-banco-ofertas.md`, apartados 10 a 12),
+documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. Aquí solo se citan.
 
 | Decisión | Qué dice |
 |---|---|
@@ -37,12 +37,12 @@ de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. Aquí solo s
 ## Preguntas a Mar (30-nov)
 - **Tope de gasto de la ingesta.** Dato traído: analizar una oferta nueva cuesta 0,0011 USD [L] (la mitad por lotes);
   Apify, 0,10 · 0,40 · 1,00 USD por 1.000 en Indeed, LinkedIn e InfoJobs [L]; leer lo gratis, 0. → **D-160: 3 USD al
-  día,** ajustable en Configuración, para el analizador y Apify; las muestras, aparte, con su 🛑. Cambia D-107.
+  día,** ajustable en el panel de ingesta (D-169), para el analizador y Apify; las muestras, aparte, con su 🛑. Cambia D-107.
 - **Dónde corre.** Dato traído: el PC sale con IP de casa y cuesta 0 €; un servidor (Hetzner CX23, ~7,25 € al mes) obliga
   a llevar también la API y la base, hoy locales (RES-07), y su IP de centro de datos recibe más 403. → **D-161: en el PC
   de Mar, unas horas al día** (se mantiene D-106). La carga inicial se reparte en varias pasadas que retoman donde quedó
   la anterior; un día sin pasada completa reinicia la cuenta de 7.
-- **Vigía diario.** Dato traído: la salud de las fuentes se vigila por código (como el flujo `jobs` de Mar y los
+- **Vigía diario.** Dato traído: la salud de las fuentes se vigila por código (como el proyecto `jobs` de Mar, fuera de Horma, y los
   monitores de Apify); calificar una candidata con `auditor-fuentes` (modelo mayor) cuesta ~0,03 USD [E]. → **D-162:
   código y hasta 10 calificaciones al día,** con candidatas sacadas de las semillas por código; tope propio de
   0,30 USD al día, aparte de D-160; informe en Admin; sin búsqueda web. Concreta D-142.
@@ -67,7 +67,7 @@ de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. Aquí solo s
   reinician; la reinicia un día sin pasada completa (D-161).
 - **Lotes (D-107):** el analizador de la ingesta va por la API de lotes de Anthropic, dentro de `horma.llm`. Las cifras
   de D-160 los dan por hechos; sin lotes, entran la mitad de ofertas por el mismo dinero.
-- **Scrapy (D-136)** es la base; se reutiliza la lógica de lectura de la prueba (`f5-prueba/ingesta`, fuera del repo).
+- **Scrapy (D-136)** es la base; se reutiliza la lógica de lectura de la prueba (`Extra Horma jobs\f5-prueba\ingesta`, fuera del repo).
   Del plan agresivo se descarta, por simple primero: tablas nuevas de rastreo, copia en bruto de cada página, outbox,
   cientos de peticiones a la vez y Common Crawl. Basta con columnas nuevas en `fuentes`, `ejecuciones_ingesta` y `ofertas`.
 - **Firecrawl y Zyte** no se integran hasta que una fuente concreta los necesite (cambio pequeño, con su línea en
@@ -82,10 +82,9 @@ de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. Aquí solo s
 - **Telegram y boletines (D-150):** si la muestra no trae ofertas nuevas de fuentes aptas, quedan solo como semilla del
   vigía. El buzón del robot se lee por IMAP con una contraseña de aplicación en `.env`, que crea Mar.
 - **Portales con permiso:** cada uno entra con un «sí» por escrito, como cambio pequeño.
-- **Remotive** sale de `config/endpoints.json` y su test de T30 se adapta (D-144).
-- **«Ajustable en Configuración» (D-107, D-160):** hoy no hay pantalla de ajustes de administradora. Los ajustes de la
-  ingesta van en un bloque «Ajustes» del panel de ingesta (Admin), con su valor de fábrica; la Configuración de la
-  usuaria es la spec 015.
+- **Remotive** sale de `config/endpoints.json` y su test de la spec 005 (`tests/test_f5_t30_fuentes_nuevas.py`) se adapta (D-144).
+- **Dónde se ajusta (D-169):** los ajustes de la ingesta van en un bloque «Ajustes» del panel de ingesta (Admin), con su
+  valor de fábrica, no en Configuración, que es la pantalla de la usuaria (spec 015).
 - **Caducadas:** se cierran en vez de borrarse al momento, para poder reabrirlas; se borran a los 30 días si no tienen
   candidatura.
 - **Hueco de red de `descargar_http`:** sigue redirecciones sin validar cada salto. Se corrige aquí (cambio pequeño),
