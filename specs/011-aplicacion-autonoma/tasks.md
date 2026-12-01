@@ -1,8 +1,8 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la parte 1 de la spec 011 (paso 1 del PRD) — medición de destinos y mejoras pequeñas. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
-tags: [tareas, envio, medicion, frontend]
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, sin firmar; D-178), envío y correo en modo prueba, por bloques B a H, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-11-25 }
@@ -10,7 +10,9 @@ verified: { by: human, at: 2026-11-25 }
 stale_after: null
 ---
 
-# aplicacion-autonoma — Tareas (parte 1)
+# aplicacion-autonoma — Tareas
+
+# Parte 1 · Medición y mejoras pequeñas
 
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
@@ -106,3 +108,132 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T08u — «Mostrar» tiene «Todas», sin las descartadas (RF-11.34, D-132).
   - **Test:** `tests/test_s12_motivos_y_todas.py`.
 - [x] T09 — Cierre de M. 🛑 Prueba manual de Mar; `specs/index.md` al día; PR.
+
+# Parte 2 · Envío y correo, en modo prueba (sin firmar)
+
+## Forma de trabajo
+- **Orden:** después de los pasos 3, 4 y 6 (D-095). Una rama por bloque, desde `main` al día: B → C → D → F → G → H.
+  Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
+- **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
+- **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
+  lista de pruebas (RT-20).
+- **Gasto:** solo T21 (eval `formulario`) y T38 (eval `respuestas`) llaman al modelo real: estimación antes y OK de Mar.
+- **Pantalla:** toda tarea con «Navegador», a 1280 y 390 px, en claro y en oscuro, mirando alineación y simetría
+  (RF-11.24b). Si no se pudo comprobar, se dice.
+- **Pruebas de Mar:** un lote al cerrar cada bloque, como sección de `docs/plan-pruebas-manuales.md` (D-114).
+- **Tests:** `UV_NO_SYNC=1 uv run pytest`.
+
+### Spec
+- [ ] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar. Los cambios de constitución y de
+  `system.md` (línea de datos personales, stack, RT-09, RT-10, RT-20 y agentes) ya están aplicados, en el PR de la spec
+  (1-dic, D-181).
+
+### B · Regla y Configuración, sin enviar nada (rama `envio-b`; RF-11.2 a 11.5c) 🔒 pasos 3 (contacto en Perfil) y 4 (Configuración y consentimientos)
+- [ ] T11 — Migración: `envio_usuaria`, `puestos_envio`, `portales_envio`; tipos de consentimiento `envio` y
+  `guardar_datos_envio`; las tablas, en «borrar» y «descargar» de la 015.
+  - **Test:** RLS: una usuaria no ve la regla ni los puestos de otra; borrar la cuenta borra sus filas.
+- [ ] T12 — RT-10 en la máquina de estados de la candidatura: aprobación por regla vigente.
+  - **Test:** acepta una regla activa con consentimiento; rechaza una regla pausada, sin consentimiento o retirado.
+- [ ] T13 — `regla_envio.entra` y set de pares de ofertas etiquetados.
+  - **Test:** cada condición de RF-11.3b, sola, deja fuera la oferta; ningún rol ajeno del set entra; una oferta con un
+    eliminatorio que no consta da «pendiente» (RF-11.3c, D-179); una oferta vencida (RF-14.20) no entra.
+- [ ] T14 — Servicio y API: activar con consentimiento, pausar, parar todo, «qué entraría hoy» y copia de filtros.
+  - **Test:** sin consentimiento no se activa; cambiar «Qué buscas» no cambia la copia hasta el sí; la copia guarda los
+    lugares.
+- [ ] T15 — Puestos de envío (RF-11.4; spec 012 construida).
+  - **Test:** se siembran activos los de nivel 1 e inactivos los demás, también los marcados de RF-12.7; activar,
+    desactivar y eliminar.
+- [ ] T16 — Ofertas: «Envíala por mí», interruptor y ventana de confirmación; «Horma envía por ti» y «Pendientes de
+  ti» entran en las palabras de RF-10.2 (spec 010) y en `textos.js`.
+  - **Test:** la ventana no deja activar sin correo; «Cancelar» no guarda nada; el consentimiento guarda el texto que
+    vio; el test de palabras prohibidas rechaza «aplicar» y «automatizar».
+  - **Navegador:** Ofertas y la ventana.
+- [ ] T17 — Sección «Horma envía por ti» en Configuración, con permiso de trabajo y «Reutilizar respuestas».
+  - **Test:** «Nunca reutilizar» desmarca las otras dos y al revés; sin nada marcado se comporta como «Nunca»;
+    «Guardar para otros envíos» pide su consentimiento y al apagarlo borra los datos.
+  - **Navegador:** Configuración.
+- [ ] T18 — 🛑 Lote B de pruebas manuales (Mar) y PR.
+
+### C · Formulario y respuestas (rama `envio-c`; RF-11.6 a 11.10b) 🔒 pasos 4 (contacto fuera del modelo) y 6 (tabla de respuestas)
+- [ ] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.
+  - **Test:** una fila por cada caso de la tabla de RF-11.8; «misma pregunta» casa con mayúsculas y signos distintos y
+    no casa con otra pregunta; los campos fijos salen del contacto de Perfil y el correo es la dirección de Horma.
+- [ ] T20 — Agente `rellenador-formulario` (RT-01).
+  - **Test (simulado):** devuelve origen o «sin respuesta»; su entrada nunca lleva contacto ni `datos_envio`; una
+    instrucción en una etiqueta se registra y no cambia la respuesta.
+- [ ] T21 — Eval `formulario`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,3 USD por pasada [E]).
+  - **Test (real):** 0 respuestas inventadas; adversarias al 100 %; casos en español y en inglés.
+- [ ] T22 — `datos_envio` cifrados (`web/cifrado.py`) y de un solo uso.
+  - **Test:** el valor en la tabla no es legible; un dato de un solo uso se borra al cerrar su envío; con «Guardar»
+    activado, se reutiliza en el envío siguiente.
+- [ ] T23 — «Pendientes de ti» en Candidaturas.
+  - **Test:** una pregunta respondida se guarda en la tabla de respuestas solo con su OK y el envío sigue; «Envíala
+    igual» y «Descártala» de RF-11.3c.
+  - **Navegador:** Candidaturas.
+- [ ] T24 — 🛑 Lote C de pruebas manuales (Mar) y PR.
+
+### D · Estado, puerta, registro y portal de mentira (rama `envio-d`; RF-11.11 a 11.16b, RF-11.35 y 11.35b) 🔒 pasos 3 (PDF comprobado) y 5 (vigencia antes de enviar)
+- [ ] T25 — Tabla `envios` y su máquina de estados (D-004).
+  - **Test:** las transiciones del plan; ninguna vuelve atrás desde `enviando`; dos lanzamientos del mismo paso no
+    lo repiten.
+- [ ] T26 — `puerta_envio`.
+  - **Test:** cada una de las ocho condiciones, sola, para el envío y da su motivo; «sin comprobar» bloquea el modo
+    real; una oferta cerrada (RF-14.21) no pasa.
+- [ ] T27 — Portal de mentira y guardia (RT-20).
+  - **Test:** las variantes de RF-11.16 responden; en modo prueba, un destino real lanza `EnvioBloqueado` y un correo
+    fuera de la lista de pruebas también; con otro modo, el portal de mentira no existe.
+- [ ] T28 — Pasos del envío como funciones idempotentes, con el programador y con la ruta de Vercel Cron; encadenado
+  tras `candidatura`.
+  - **Test:** se para sin respuesta y sigue al resolverla; un fallo antes de enviar reintenta una vez; un resultado
+    dudoso queda «sin confirmar» y no reintenta; lo fallido no cuenta para el tope; sin la clave, la ruta responde 401.
+- [ ] T29 — Registro del envío a la vista y marca «Prueba»; PDF y captura en Postgres.
+  - **Test:** el registro trae PDF, respuestas con origen, captura, coste y enlace a la política; la candidatura no
+    cambia de estado en modo prueba; nada se escribe en disco.
+  - **Navegador:** el registro de un envío.
+- [ ] T30 — 🛑 Lote D de pruebas manuales (Mar) y PR.
+
+### F · Canal de navegador (rama `envio-f`; RF-11.17, 11.17b y 11.35d)
+- [ ] T31 — Interfaz `Canal` y contenedor `navegador-envio`. Una línea aquí: si se reutiliza la imagen de la 014 (T37).
+  - **Test:** el flujo pasa con un canal de pega; el contenedor arranca Chromium; la API no importa Playwright.
+- [ ] T32 — Pasos fijos del portal de mentira.
+  - **Test:** envía, sube los dos PDF y guarda la captura de «gracias»; con captcha da `enviala_tu` sin tocarlo.
+- [ ] T33 — 🛑 Lote F de pruebas manuales (Mar) y PR.
+
+### G · Dirección de Horma y respuestas (rama `envio-g`; RF-11.18 a 11.20c y 11.35c) 🔒 paso 3 (correo de Perfil para las copias)
+🛑 Antes (DEP-06, D-180): Mar compra el dominio y abre la cuenta de AWS; se configura SES en Irlanda (plan, bloque G).
+- [ ] T34 — Migración `correos_entrantes` y dirección por usuaria.
+  - **Test:** dos usuarias con el mismo nombre reciben direcciones distintas; la dirección no cambia.
+- [ ] T35 — `Buzon`: local y SES; copia con «Responder a» el remitente original; límite por dirección y hora.
+  - **Test:** todo correo se copia; por encima del límite se corta y alerta; un aviso de SNS con firma falsa se rechaza.
+- [ ] T36 — `emparejar_correo` y `procesar_correo`, desde el aviso web y desde S3.
+  - **Test:** un correo que no casa no se guarda ni llega al modelo, pero se copia; uno que casa crea un evento con
+    origen `correo`; el mismo correo por las dos entradas se procesa una vez.
+- [ ] T37 — `clasificador-respuesta` con «confirmación»; estado, aviso y «Deshacer».
+  - **Test:** cada etiqueta mueve el estado que toca (en modo prueba, el resultado del envío); «Deshacer» lo devuelve;
+    un correo con órdenes no desencadena nada.
+- [ ] T38 — Eval `respuestas`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,2 USD por pasada [E]).
+  - **Test (real):** umbral actual; adversarias al 100 %; casos en español y en inglés.
+- [ ] T39 — Confirmación por correo, aviso a las 24 h y limpieza a los 30 días.
+  - **Test:** un correo de confirmación cierra un «sin confirmar»; sin él, aviso a las 24 h; a los 30 días queda solo
+    etiqueta, fecha y remitente.
+- [ ] T40 — 🛑 Lote G: Mar escribe a su dirección de Horma, recibe la copia y ve el cambio con «Deshacer»; PR.
+
+### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
+- [ ] T41 — Tareas `aviso_vispera` y `tanda`.
+  - **Test:** con el reloj simulado, el aviso sale la víspera y la tanda a su hora y solo en sus días; lo del sábado
+    sale el lunes; con el equipo apagado a esa hora, una sola tanda al encenderse; nunca pasa del tope.
+- [ ] T42 — «Parar» en cada una, pausar la regla, «Parar todo» y apagado general.
+  - **Test:** «Parar todo» en mitad de una tanda corta el envío siguiente; el apagado general gana a todo; parar
+    pregunta el porqué y, con más de una de cada cinco paradas, propone pausar.
+- [ ] T43 — Bloque «Horma envía por ti» en Candidaturas y texto de retirada.
+  - **Navegador:** Candidaturas.
+- [ ] T44 — Vigilancia de portales y pausa automática.
+  - **Test:** un formulario que cambia pausa su portal y pasa sus envíos a `enviala_tu`; dos fallos seguidos, igual; el
+    resto sigue.
+- [ ] T45 — Admin › Envíos y alertas.
+  - **Test:** «Reactivar» devuelve el portal a en marcha; la alerta no lleva datos personales; avisa si la tanda no
+    arranca o el buzón calla.
+  - **Navegador:** Admin › Envíos.
+- [ ] T46 — 🛑 Script de la tarea programada de la 014 (T14): despierta también a la hora de la tanda. Mar lo registra.
+- [ ] T47 — 🛑 Puerta del paso 7 (Mar): recorrido completo en modo prueba; evals `formulario` y `respuestas` en umbral;
+  0 peticiones a un portal real (NFR-05); `system.md`, `specs/index.md` y landing al día (RF-11.24c); PR.

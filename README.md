@@ -20,7 +20,7 @@ Desarrollo guiado por specs: los artefactos se escriben antes que el código.
 | Artefacto | Qué es |
 |---|---|
 | `specs/constitution.md` | Principios y líneas rojas |
-| `specs/system.md` | Spec de sistema: contrato, arquitectura, RT-01…RT-19 |
+| `specs/system.md` | Spec de sistema: contrato, arquitectura, RT-01…RT-20 |
 | `specs/NNN-<feature>/clarifications.md` | Preguntas del gate de Clarify y sus respuestas |
 | `…/spec.md` | Requisitos en notación EARS |
 | `…/plan.md` | Arquitectura técnica y contratos |

@@ -39,9 +39,12 @@ stale_after: null
 - Si falta un dato, aparece un captcha o hay cualquier duda, Horma se para y pregunta. Nunca adivina una
   respuesta ni elude una protección de un portal.
 - La usuaria puede pararlo todo al instante. Cada envío queda registrado y a su vista.
-- Nunca se infiere ni se guarda la edad, la nacionalidad ni las categorías del art. 9 del RGPD.
-  El permiso de trabajo solo se guarda si lo escribe la usuaria, con su consentimiento, como sí o no
-  por país; nunca se deduce ni entra en la nota.
+- Nunca se infiere la edad, la nacionalidad ni las categorías del art. 9 del RGPD; las del art. 9 nunca se
+  guardan. La fecha de nacimiento, la nacionalidad y el tipo de permiso de trabajo los escribe la usuaria solo
+  cuando un formulario los exige. Por defecto se usan en ese envío y se borran; solo se guardan para otros
+  envíos si ella lo activa en Configuración. Nunca se deducen, nunca llegan al modelo ni entran en la nota, y
+  puede borrarlos cuando quiera. El permiso de trabajo solo se guarda si lo escribe la usuaria, con su
+  consentimiento, como sí o no por país (F9-D3; spec 011, parte 2).
 - LinkedIn e Indeed nunca se usan para enviar candidaturas. Como fuente de ofertas, LinkedIn, Indeed e InfoJobs
   entran solo a través de conectores de Apify (D-140, D-143): Horma no los rastrea por su cuenta ni usa cuentas en
   ellos. Es una excepción expresa a la regla siguiente, porque no pasan la calificación de fuente. Para enviar,
@@ -58,7 +61,8 @@ stale_after: null
 ## Restricciones
 - Stack: Python (uv) · Pydantic · SDK anthropic detrás de `horma.llm` · FastAPI + HTML/CSS/JS planos ·
   consola Typer · PostgreSQL en Docker Compose (RLS + cola de tareas; sin Neon) · LangGraph (fase 4) ·
-  Scrapy (ingesta, spec 014) · Playwright (envío con pasos fijos, spec 011; ingesta, solo por excepción, spec 014).
+  Scrapy (ingesta, spec 014) · Playwright (envío con pasos fijos, spec 011; ingesta, solo por excepción, spec 014) ·
+  Amazon SES en Irlanda (correo de la dirección de Horma, spec 011, D-180).
 - Ingesta: Horma agrega y normaliza ofertas públicas de portales, ATS y fuentes estructuradas (PRD, 7.1).
   Scrapy como base (D-136). Playwright, Apify, ScrapingBee, Zyte, Crawlee, Firecrawl y las API de índices públicos
   están permitidos con una línea en `tasks.md` que diga por qué Scrapy no basta; siempre bajo RT-15 a RT-19.
