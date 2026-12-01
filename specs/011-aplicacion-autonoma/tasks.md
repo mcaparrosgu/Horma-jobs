@@ -1,12 +1,12 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, sin firmar; D-178), envío y correo en modo prueba, por bloques B a H, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a H, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-11-25 }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 
@@ -109,7 +109,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** `tests/test_s12_motivos_y_todas.py`.
 - [x] T09 — Cierre de M. 🛑 Prueba manual de Mar; `specs/index.md` al día; PR.
 
-# Parte 2 · Envío y correo, en modo prueba (sin firmar)
+# Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
 ## Forma de trabajo
 - **Orden:** después de los pasos 3, 4 y 6 (D-095). Una rama por bloque, desde `main` al día: B → C → D → F → G → H.
@@ -124,7 +124,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
 
 ### Spec
-- [ ] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar. Los cambios de constitución y de
+- [x] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar (1-dic). Los cambios de constitución y de
   `system.md` (línea de datos personales, stack, RT-09, RT-10, RT-20 y agentes) ya están aplicados, en el PR de la spec
   (1-dic, D-181).
 

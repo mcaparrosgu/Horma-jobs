@@ -6,7 +6,7 @@ tags: [gobierno, sdd]
 status: active
 sources: [https://claude.ai/artifact/XgsxiP5gLvaR34W8QeqDoj]
 generated: { at: 2026-11-11 }
-verified: { by: human, at: 2026-11-25 }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 

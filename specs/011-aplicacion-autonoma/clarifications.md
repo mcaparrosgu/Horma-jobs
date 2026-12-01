@@ -3,10 +3,10 @@ type: clarifications
 title: aplicacion-autonoma — Aclaraciones
 description: Decisiones que sostienen la parte 2 de la spec 011 (paso 7 del PRD, envío y correo en modo prueba) — las ya tomadas en F3, F9, F4 y el PRD, las que Mar cierra al especificarla (desde D-178) y los supuestos. La parte 1 no tiene aclaraciones propias.
 tags: [clarify, envio, correo, formularios, rgpd, vercel]
-status: draft
+status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-01 }
-verified: { by: null, at: null }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 

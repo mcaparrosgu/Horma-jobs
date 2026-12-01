@@ -1,12 +1,12 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, sin firmar; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica al llegar su paso.
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica al llegar su paso.
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-11-25 }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 
@@ -21,7 +21,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 | Parte | Paso del PRD | Qué | Estado |
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
-| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178), **sin firmar** |
+| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; se construye tras los pasos 3, 4 y 6 |
 | 3 | 10 | Envío real | Se especifica al llegar su paso |
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
@@ -103,7 +103,7 @@ Pedidas por Mar el 23-nov. No dependen de la medición.
 - Seguir redirecciones de muchas ofertas puede ser lento o topar con límites de ritmo: se usa el límite que ya
   tiene `descargar` y la medición se puede repetir.
 
-# Parte 2 · Envío y correo, en modo prueba (sin firmar)
+# Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
 Horma envía por la usuaria las candidaturas que ella elige o que cumplen una regla suya, y lee las respuestas de las
 empresas. **Todo corre en modo prueba:** contra un portal de mentira dentro de Horma, sin tocar a ninguna empresa

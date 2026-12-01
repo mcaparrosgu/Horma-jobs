@@ -1,12 +1,12 @@
 ---
 type: plan
 title: aplicacion-autonoma — Plan
-description: Piezas y archivos de la spec 011. Parte 1 (cerrada) — medición de destinos y mejoras pequeñas, sin modelo ni migraciones. Parte 2 (sin firmar; D-178) — envío en modo prueba con el estado en una sola tabla (D-004), un agente nuevo y uno desaparcado, portal de mentira, canal de navegador en su contenedor, buzón con Amazon SES en Irlanda (D-180) y tareas programadas preparadas para Vercel.
+description: Piezas y archivos de la spec 011. Parte 1 (cerrada) — medición de destinos y mejoras pequeñas, sin modelo ni migraciones. Parte 2 (firmada el 1-dic; D-178) — envío en modo prueba con el estado en una sola tabla (D-004), un agente nuevo y uno desaparcado, portal de mentira, canal de navegador en su contenedor, buzón con Amazon SES en Irlanda (D-180) y tareas programadas preparadas para Vercel.
 tags: [plan, envio, medicion, correo, frontend, vercel]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-11-25 }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 
@@ -43,7 +43,7 @@ Las rutas de archivo son las del 23-nov: se comprueban antes de tocar.
 ## Costes
 0 USD: nada llama al modelo.
 
-# Parte 2 · Envío y correo, en modo prueba (sin firmar)
+# Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
 Rutas relativas a `horma/`. Antes llegan los pasos 3, 4 y 6, que tocan los mismos archivos: se comprueban antes de
 tocar. Cada tabla nueva se añade a «borrar mi cuenta» y «descargar mis datos» de la spec 015.
