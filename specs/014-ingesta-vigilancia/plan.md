@@ -67,10 +67,11 @@ worker: analizador por lotes, dentro del tope diario → catálogo · cierre de 
 
 El contrato de `import-linter` no cambia: `horma.ingesta` sigue sin importar `horma.web` ni la base.
 
-### Datos (dos migraciones)
+### Datos (tres migraciones)
 
 La 0034 (rama `ingesta-a`, D-172) añade a `fuentes` `conector`, `via`, `pausa_s`, `licencia_abierta`, `estado`,
-`motivo_estado` y `estado_incremental`; el resto, en T12.
+`motivo_estado` y `estado_incremental`; el resto, en T12 (0035).
+La 0036 añade `condiciones_url` a `calificaciones_fuente` (RF-14.23).
 
 | Tabla | Columnas nuevas |
 |---|---|
