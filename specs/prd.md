@@ -328,8 +328,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Historia — US-007 [SHOULD HAVE / Riesgo Medio]: Horma sigue las respuestas.**
   Como candidata, quiero que Horma lea las respuestas de las empresas y actualice mis candidaturas, para no
   anotarlas a mano.
-- **Qué incluye** (RF-002 a RF-005). Se especifica al llegar el paso, como parte 2 de la spec 011. Insumos:
-  el informe F3 y la spec del 23-nov, archivada, cuyas decisiones (P1-P14) siguen valiendo.
+- **Qué incluye** (RF-002 a RF-005). Parte 2 de la spec 011, especificada por adelantado el 1-dic (D-178) y
+  construida en su orden. Insumos: el informe F3 y la spec del 23-nov, archivada, cuyas decisiones (P1-P14) siguen
+  valiendo.
   - Regla de envío, ajustes del envío en «Configuración» y puestos de envío, que se activan, desactivan y
     eliminan (F4-D8: solo los de nivel 1 o marcados por ella).
   - Formulario y respuestas con origen; bandeja «Pendientes de ti». Permiso de trabajo y datos que solo ella
@@ -339,7 +340,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Dirección de Horma con copia a su correo y seguimiento de respuestas (F3-D6); «Deshacer».
   - Tanda con aviso la víspera, «Parar», «Parar todo» y vigilancia de portales con pausa automática.
   - De F9: la casilla de privacidad, solo como acuse (F9-D2); sin portal fijo, se elige tras medir (F9-D4).
-  - El envío guarda su estado en un solo sitio: lo confirma el plan de la parte 2.
+  - Con la regla, una oferta con un eliminatorio que no consta no sale sola: va a «Pendientes de ti» (D-179).
+  - El envío guarda su estado en un solo sitio, la tabla de envíos (D-004, confirmado en el plan de la parte 2).
+  - Preparado para Vercel: tareas programadas que se pueden lanzar dos veces sin repetir nada, correo por aviso web
+    y navegador en su propio contenedor.
   - Pasan a otros pasos: Configuración y consentimientos (paso 4), programador de tareas y «la oferta sigue
     abierta» (paso 5), tabla de respuestas (paso 6).
 - **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
@@ -524,7 +528,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-04: asesoría legal (agente de abogacía, que se crea mientras se construye el paso 8, D-066); cierra la casilla de privacidad, la marca de
   «generado con IA» y el modo real.
 - DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha (26-nov); ya no frena el paso 3.
-- DEP-06: dominio y correo entrante (Mar, ~10-15 € al año); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
+- DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
 

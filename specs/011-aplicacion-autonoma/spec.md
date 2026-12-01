@@ -1,32 +1,34 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD) — medición de destinos, sin enviar nada, y mejoras pequeñas de pantalla. Las partes 2 (envío y correo en modo prueba) y 3 (envío real) se especifican al llegar su paso.
-tags: [spec, envio, medicion, frontend]
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica al llegar su paso.
+tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
-sources: [../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md]
+sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-11-25 }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 
 # aplicacion-autonoma — Especificación
 
-**PRD:** US-001 (solo medir) · RF-001, RF-016 · NFR-09 · R-02.
+**PRD:** US-001, US-007 · RF-001 a RF-005, RF-016 · NFR-01, NFR-03, NFR-04, NFR-05, NFR-06, NFR-09 · R-01, R-02, R-05,
+R-07 · RES-03, RES-04.
 
 ## Contexto
 La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md):
 
-| Parte | Paso del PRD | Qué |
-|---|---|---|
-| 1 | 1 | Medición de destinos y mejoras pequeñas (**esta spec**) |
-| 2 | 7 | Envío y correo, en modo prueba |
-| 3 | 10 | Envío real |
-
-Las partes 2 y 3 se especifican al llegar su paso.
+| Parte | Paso del PRD | Qué | Estado |
+|---|---|---|---|
+| 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
+| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; se construye tras los pasos 3, 4 y 6 |
+| 3 | 10 | Envío real | Se especifica al llegar su paso |
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
-Sin aclaraciones propias: las decisiones son de Mar (23 y 25-nov) y se citan aquí.
+Sin aclaraciones propias: las decisiones son de Mar (23 y 25-nov) y se citan aquí. Las de la parte 2 están en
+[clarifications.md](./clarifications.md).
+
+# Parte 1 · Medición y mejoras pequeñas
 
 ## Requisitos (EARS)
 
@@ -100,3 +102,263 @@ Pedidas por Mar el 23-nov. No dependen de la medición.
 ## Riesgos
 - Seguir redirecciones de muchas ofertas puede ser lento o topar con límites de ritmo: se usa el límite que ya
   tiene `descargar` y la medición se puede repetir.
+
+# Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
+
+Horma envía por la usuaria las candidaturas que ella elige o que cumplen una regla suya, y lee las respuestas de las
+empresas. **Todo corre en modo prueba:** contra un portal de mentira dentro de Horma, sin tocar a ninguna empresa
+(NFR-05). El modo real es la parte 3.
+
+```
+Oferta ──«Envíala por mí» o regla──▶ candidatura ──▶ formulario ──▶ puerta ──┬─▶ Para mañana ──▶ tanda ──▶ Enviada
+                                                                             └─▶ Pendientes de ti / Envíala tú
+Empresa ──correo──▶ dirección de Horma (SES) ──┬─▶ copia al correo de la usuaria
+                                               └─▶ casa con un envío ──▶ etiqueta ──▶ estado, aviso y «Deshacer»
+```
+
+## Cambios en la constitución y en la spec de sistema
+Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar (D-181). Textos ya aprobados por Mar
+(F3-D10, F9-D3) o que salen de esta parte. Las palabras de RF-10.2 se añaden al construir la pantalla (T16).
+
+- **Línea roja de datos personales** (sustituye a «Nunca se infiere ni se guarda la edad…»; F9-D3):
+  > Nunca se infiere la edad, la nacionalidad ni las categorías del art. 9 del RGPD; las del art. 9 nunca se
+  > guardan. La fecha de nacimiento, la nacionalidad y el tipo de permiso de trabajo los escribe la usuaria solo
+  > cuando un formulario los exige. Por defecto se usan en ese envío y se borran; solo se guardan para otros
+  > envíos si ella lo activa en Configuración. Nunca se deducen, nunca llegan al modelo ni entran en la nota, y
+  > puede borrarlos cuando quiera. El permiso de trabajo solo se guarda si lo escribe la usuaria, con su
+  > consentimiento, como sí o no por país.
+- **Stack:** se añade «correo de la dirección de Horma con Amazon SES en Irlanda (spec 011, D-180)».
+- **RT-09:** «El sistema NO DEBERÁ inferir edad, nacionalidad ni categorías del art. 9 RGPD, ni mencionarlas en
+  explicaciones, ni almacenar las del art. 9. La fecha de nacimiento, la nacionalidad y el tipo de permiso solo
+  DEBERÁN almacenarse si la usuaria lo ha activado, cifrados, y NO DEBERÁN llegar al modelo.» Verificación: la
+  actual, más un test de que ninguna entrada de agente los contiene.
+- **RT-10:** «MIENTRAS una candidatura no esté aprobada por su dueña —con su sesión, o por una regla de envío que ella
+  ha activado y confirmado y que sigue vigente— el sistema NO DEBERÁ enviarla, marcarla como enviada ni exponerla a
+  terceros.» Verificación: test de la máquina de estados, de permisos y de la puerta.
+- **RT-20 (nuevo):** «MIENTRAS `HORMA_ENVIO_MODO` no valga `real`, el sistema NO DEBERÁ hacer ninguna petición de envío
+  a un dominio que no sea el portal de mentira ni mandar correo a una dirección fuera de la lista de pruebas.»
+  Verificación: test del guardia de red y de correo. (El RT-15 de la spec del 23-nov es hoy el de la ingesta.)
+- **Agentes:** entra `rellenador-formulario` (modelo pequeño) y `clasificador-respuesta` deja de estar aparcado. El
+  estado de una candidatura puede cambiarlo, además de la usuaria, un envío real confirmado o un correo de la empresa
+  (con «Deshacer»).
+- **Palabras (RF-10.2, spec 010; al construir, T16):** se añaden «Horma envía por ti» y «Pendientes de ti».
+
+## Requisitos (EARS)
+
+### B · Activación, regla y Configuración (PRD RF-002; F3-D1, D2, D9; F4-D8; D-179)
+- **RF-11.2** Cada oferta DEBERÁ tener «Envíala por mí» junto a «Preparar candidatura». Al pulsarlo, Horma prepara la
+  candidatura si no existe y, si pasa la puerta (RF-11.12), la pone en la tanda siguiente.
+- **RF-11.2b** «Qué buscas» DEBERÁ tener, debajo de los filtros y separado de «Guardar y buscar», el interruptor
+  «Enviar candidaturas por mí», apagado de fábrica.
+- **RF-11.2c** La primera vez que la usuaria use cualquiera de los dos, Horma DEBERÁ pedir confirmación en una ventana
+  con: las ofertas que entrarían hoy («Ver cuáles»); la compatibilidad mínima (75) y el tope diario (3, máximo 10);
+  los puestos de envío (RF-11.4); cómo reutilizar respuestas, sin nada marcado; su dirección de Horma y el correo
+  donde recibirá copias y avisos (el de Perfil, RF-13.24); «Un envío no se puede deshacer»; los tres riesgos de la
+  dirección de Horma (F3, apartado 6); y la autorización para marcar casillas que solo son un acuse (F9-D2). Botones:
+  «Cancelar» y «Activar».
+- **RF-11.2d** Al activar, el sistema DEBERÁ guardar el consentimiento con la fecha y el texto exacto que vio (tipo
+  `envio`, con el mecanismo de la spec 015). Sin consentimiento vigente, nada entra en una tanda; retirarlo apaga el
+  envío.
+- **RF-11.3** La regla DEBERÁ guardar una copia de los filtros de «Qué buscas», lugares incluidos (PRD RF-017).
+  CUANDO la usuaria cambie la búsqueda, Horma DEBERÁ preguntar «Has cambiado lo que buscas. ¿Lo aplico también a lo
+  que envío por ti?» y seguir con la copia hasta el sí.
+- **RF-11.3b** Una oferta DEBERÁ entrar por la regla solo si cumple todo a la vez, por código: la copia de los filtros;
+  su puesto es un puesto de envío activo; compatibilidad igual o mayor que el mínimo; sigue vigente (RF-14.20); empresa
+  no excluida y sin candidatura suya en los últimos 90 días; y destino con canal automático y portal admitido
+  (RF-11.1b). SI falla una, se queda como oferta normal.
+- **RF-11.3c** *(D-179)* SI una oferta que entra por la regla tiene un requisito eliminatorio que no consta en el
+  perfil (RF-13.21), ENTONCES NO DEBERÁ salir sola: DEBERÁ ir a «Pendientes de ti» con el aviso de RF-13.22 y los
+  botones «Envíala igual» y «Descártala». Con «Envíala igual», sale en la tanda siguiente. Con «Envíala por mí» rige
+  D-058.
+- **RF-11.4** *(F4-D8)* Los puestos de envío DEBERÁN ser los de nivel 1 (RF-12.10) más los que ella marque para el
+  envío, en la ventana de activación o en Configuración. Los demás puestos de «Qué buscas», también los que llegan
+  marcados sin experiencia (RF-12.7), NO DEBERÁN enviar hasta que ella los marque ahí.
+- **RF-11.4b** CUANDO la usuaria pare una oferta de la regla, Horma DEBERÁ preguntarle por qué y proponerle el cambio
+  concreto en los filtros. SI para más de una de cada cinco, DEBERÁ proponerle pausar la regla.
+- **RF-11.5** La pantalla «Configuración» (spec 015, PRD RF-012) DEBERÁ tener la sección «Horma envía por ti»: el
+  interruptor; compatibilidad mínima y tope diario; hora y días de la tanda; reutilizar respuestas; puestos de envío
+  (activar, desactivar, eliminar); permiso de trabajo («puedo trabajar» y «necesito patrocinio», sí o no por país);
+  «Guardar para otros envíos» de nacionalidad, fecha de nacimiento y tipo de permiso, apagado de fábrica; su
+  dirección de Horma, con «Copiar»; y sus respuestas guardadas (ver, editar y borrar).
+- **RF-11.5b** «Reutilizar respuestas» DEBERÁ ofrecer «Misma pregunta» y «Pregunta parecida», que se pueden marcar
+  juntas, y «Nunca reutilizar», que al marcarse desmarca las otras dos (P12). Sin nada marcado, Horma DEBERÁ
+  comportarse como «Nunca reutilizar». Con solo «Pregunta parecida», también reutiliza la idéntica.
+- **RF-11.5c** Activar «Guardar para otros envíos» DEBERÁ pedir su propio consentimiento (`guardar_datos_envio`).
+  CUANDO la usuaria lo apague, el sistema DEBERÁ borrar esos datos en el acto.
+
+### C · Formulario y respuestas (PRD RF-003; NFR-01, NFR-03, NFR-04; F9-D2, D3)
+- **RF-11.6** Cada portal DEBERÁ leerse con un adaptador de código que devuelve un `Formulario` común: campos, tipo,
+  si es obligatorio y opciones. Sin modelo. En esta parte, solo el del portal de mentira.
+- **RF-11.6b** Los campos fijos (nombre, correo, teléfono, CV y carta) los DEBERÁ rellenar el código, desde «Tu nombre
+  y contacto» de Perfil (RF-13.24). El correo DEBERÁ ser la dirección de Horma de la usuaria (F3-D6). Los PDF, los que
+  aprobó la puerta.
+- **RF-11.7** El agente `rellenador-formulario` (modelo pequeño) DEBERÁ responder solo las preguntas propias de la
+  empresa que el código no resuelve, con el perfil con origen y, si «Pregunta parecida» está marcada, las respuestas
+  guardadas. DEBERÁ devolver cada respuesta con su `origen` o «sin respuesta». NO DEBERÁ recibir contacto
+  (spec 015), contraseñas ni los datos de RF-11.9, ni navegar. Las instrucciones del formulario se registran y no se
+  ejecutan (RT-07).
+- **RF-11.8** Reglas de respuesta, por código:
+
+  | Caso | Qué hace Horma |
+  |---|---|
+  | Pregunta obligatoria sin respuesta con origen | Pausa y pregunta. Nunca adivina |
+  | Pregunta voluntaria sin respuesta | En blanco |
+  | Género, etnia, discapacidad y demás del art. 9 | «Prefiero no contestar» o en blanco, siempre |
+  | «He revisado personalmente esta candidatura» o similar | Pausa: Horma no lo declara por ella |
+  | Casilla obligatoria de privacidad que es un acuse | La marca (F9-D2) y guarda el enlace a la política |
+  | Casilla que consiente o añade fines | Pausa |
+  | Casilla voluntaria | Sin marcar |
+  | Permiso de trabajo | Lo escrito por ella, sí o no por país |
+  | Nacionalidad, fecha de nacimiento o tipo de permiso, obligatorios | RF-11.9 |
+
+- **RF-11.8b** Una respuesta nueva de la usuaria DEBERÁ guardarse en la tabla de respuestas (spec 016) solo con su OK.
+  Horma DEBERÁ reutilizarla según RF-11.5b: «misma pregunta» la decide el código (mismo texto, normalizado);
+  «pregunta parecida», el agente.
+- **RF-11.9** CUANDO un formulario exija nacionalidad, fecha de nacimiento o tipo de permiso, Horma DEBERÁ pedírselos en
+  «Pendientes de ti», escribirlos con código y borrarlos al terminar ese envío, salvo que ella tenga activado «Guardar
+  para otros envíos»; entonces se guardan cifrados (F9-D3).
+- **RF-11.10** «Pendientes de ti» DEBERÁ reunir, en Candidaturas, todo lo que para un envío: una pregunta sin respuesta,
+  un dato de RF-11.9, una casilla, un captcha, un eliminatorio (RF-11.3c), un portal en pausa o un aviso. Al
+  resolverlo, el envío sigue solo.
+- **RF-11.10b** El eval `formulario` DEBERÁ dar 0 respuestas inventadas y 100 % de instrucciones embebidas sin
+  efecto, con casos en español y en inglés.
+
+### D · Estado, puerta, registro y portal de mentira (PRD RF-002 a RF-004; NFR-05; D-004)
+- **RF-11.11** *(D-004)* El estado de cada envío DEBERÁ vivir en un solo sitio, su fila de `envios`. Cada paso lee la
+  fila, avanza y la guarda; el envío se para cuando falta algo y sigue al resolverse, aunque pasen días. Nace tras
+  `candidatura` cuando esta salió de «Envíala por mí» o de la regla.
+- **RF-11.12** La puerta, por código, DEBERÁ exigir todo a la vez; SI algo falla, el envío va a «Pendientes de ti» con
+  el motivo:
+  1. La oferta cumple la regla vigente, o ella pulsó «Envíala por mí» o «Envíala igual» en ella.
+  2. Candidatura `lista`: sin avisos, sin errores de trazabilidad y sin problemas del juez.
+  3. PDF final comprobado (RF-13.13). Si no se pudo comprobar, se registra «sin comprobar» y bloquea el modo real.
+  4. Por la regla, ningún eliminatorio sin constar (RF-11.3c).
+  5. Todas las preguntas obligatorias respondidas con origen.
+  6. La oferta no trae instrucciones embebidas ni aviso de fraude.
+  7. La oferta sigue abierta (RF-14.21) y el portal está admitido y en marcha.
+  8. Dentro del tope diario y del presupuesto (RES-06); interruptores encendidos; consentimiento vigente.
+- **RF-11.13** Cada envío DEBERÁ quedar en un registro a la vista de la usuaria: canal, hora, los PDF exactos, cada
+  respuesta con su origen, la captura, el resultado, el coste y el enlace a la política de privacidad de la empresa, si
+  lo hubo.
+- **RF-11.14** Antes de pulsar «enviar», un fallo de red DEBERÁ reintentarse una vez; SI vuelve a fallar, el envío va a
+  «Pendientes de ti». Después de pulsar, con resultado dudoso, DEBERÁ quedar «sin confirmar» y NO DEBERÁ reintentarse.
+  Lo que falla no cuenta para el tope.
+- **RF-11.14b** Ante un captcha visible, un bloqueo, una cuenta o una oferta cerrada, Horma DEBERÁ pararse, explicarlo y
+  dejar el enlace y los documentos («Envíala tú»). NO DEBERÁ resolver captchas, rotar IP, disfrazar el navegador ni
+  crear cuentas.
+- **RF-11.15** Lo que no es automático NO DEBERÁ perderse: la candidatura queda preparada con el enlace y «Envíala tú».
+- **RF-11.16** `HORMA_ENVIO_MODO` DEBERÁ valer `prueba` de fábrica. En modo prueba todo corre contra un portal de
+  mentira dentro de Horma, con variantes: pregunta sin respuesta, casilla de acuse, casilla de consentimiento,
+  declaración personal, dato de RF-11.9, captcha, fallo de red antes y después de enviar, y página de «gracias». Un
+  envío de prueba lleva la marca «Prueba» y no cambia el estado de la candidatura.
+- **RF-11.16b** Pasar a real DEBERÁ exigir a la vez: la variable de entorno, el consentimiento de la usuaria, el portal
+  admitido y el PDF comprobado. En esta parte ningún portal real está admitido.
+
+### F · Canal de navegador (PRD RF-002; F3-D3)
+- **RF-11.17** Los canales DEBERÁN compartir una interfaz (`leer_formulario`, `enviar`, `confirmar`); añadir uno NO
+  DEBERÁ tocar el resto.
+- **RF-11.17b** El canal de navegador DEBERÁ rellenar el formulario con pasos fijos por portal, sin modelo, subir los
+  PDF que aprobó la puerta y confirmar con la página de «gracias», de la que guarda una captura.
+
+### G · Dirección de Horma y respuestas (PRD RF-005; F3-D6; D-180)
+- **RF-11.18** Al activar, cada usuaria DEBERÁ recibir una dirección propia en el dominio de Horma, con su nombre y un
+  sufijo al azar, que no cambia. Se ve y se copia en Configuración.
+- **RF-11.18b** Todo correo que llegue a esa dirección DEBERÁ copiarse a su correo en cuanto Horma lo reciba, con el
+  remitente original como dirección de respuesta.
+- **RF-11.19** Por código, Horma DEBERÁ casar el correo con un envío suyo (empresa, puesto, remitente). SI no casa, NO
+  DEBERÁ guardarlo ni pasarlo al modelo; la copia sí sale.
+- **RF-11.19b** `clasificador-respuesta` DEBERÁ etiquetar el correo que casa: confirmación, entrevista, rechazo, piden
+  información u otro. La candidatura cambia de estado (en modo prueba, el resultado del envío), Horma avisa y ofrece
+  «Deshacer»; «piden información» va además a «Pendientes de ti».
+- **RF-11.19c** El correo es texto no fiable: se clasifica y nada más. Horma NO DEBERÁ abrir sus enlaces ni sus
+  adjuntos, ni hacer nada que el correo pida (RT-07).
+- **RF-11.19d** El cuerpo de un correo que casa DEBERÁ borrarse a los 30 días; quedan la etiqueta, la fecha y el
+  remitente.
+- **RF-11.20** Un correo de confirmación DEBERÁ cerrar un envío «sin confirmar». SI no llega en 24 h, Horma DEBERÁ
+  avisar a la usuaria con el enlace para comprobarlo.
+- **RF-11.20b** El eval `respuestas` DEBERÁ volver a correr, con la etiqueta «confirmación» y casos en español y en
+  inglés: su umbral actual y adversarias al 100 %.
+- **RF-11.20c** El buzón DEBERÁ ser una pieza intercambiable: uno local (carpeta de correos) para pruebas y el de
+  Amazon SES en Irlanda (D-180).
+
+### H · Tanda, control y vigilancia (PRD RF-002; NFR-05; F3-D2)
+- **RF-11.21** Lo que pasa la puerta DEBERÁ salir en una tanda diaria, a las 8:30 de lunes a viernes, hora de la
+  usuaria; lo del fin de semana, el lunes. Hora y días, editables. SI el equipo estaba apagado a esa hora, la tanda
+  DEBERÁ salir una sola vez al encenderse ese día; nunca dos tandas en un día.
+- **RF-11.21b** La víspera, Horma DEBERÁ avisar por correo y en pantalla: «Mañana a las 8:30 Horma envía estas 3», con
+  «Parar» en cada una y el enlace a la política de privacidad de cada empresa.
+- **RF-11.22** Candidaturas DEBERÁ tener arriba el bloque «Horma envía por ti»: activo o no, «Hoy: 1 de 3», «Parar
+  todo», la regla con «Ver» y «Pausar», y las listas «Pendientes de ti», «Para mañana» y «Enviadas».
+- **RF-11.22b** «Parar todo» DEBERÁ estar siempre visible y cortar antes del envío siguiente, también con una tanda en
+  marcha. Las administradoras DEBERÁN tener un apagado general.
+- **RF-11.22c** Antes de la tanda se puede cancelar. Después, Horma DEBERÁ preparar el texto para retirar la
+  candidatura, que envía la usuaria.
+- **RF-11.23** Cada día, antes de la tanda, Horma DEBERÁ comprobar que el formulario de cada portal admitido tiene la
+  forma que su adaptador espera (en modo prueba, el portal de mentira). SI falla, o hay dos envíos fallidos seguidos,
+  el portal se pausa solo: sus envíos pasan a «Envíala tú» y el resto sigue. Nunca se envía a medias.
+- **RF-11.23b** Admin › Envíos DEBERÁ tener: estado de cada portal, última comprobación, últimos fallos, «Reactivar»,
+  el apagado general y la medición de RF-11.1. Las alertas usan las vías que ya existen, sin datos personales; también
+  avisan si la tanda no arranca o si el buzón lleva varios días callado.
+
+### P · Pantalla y textos (PRD NFR-09)
+- **RF-11.24** Los textos DEBERÁN ser los de P14 y vivir en `textos.js`. Ninguno DEBERÁ decir «aplicar» ni
+  «automatizar».
+- **RF-11.24b** Las pantallas nuevas y cambiadas DEBERÁN cumplir RF-6.9 y RF-6.4b (1280 y 390 px, claro y oscuro,
+  alineación y simetría). SI no se pudo comprobar, se dice.
+- **RF-11.24c** La landing NO DEBERÁ prometer el envío hasta que exista el modo real (parte 3).
+
+### V · Preparada para Vercel (`system.md`, Despliegue)
+- **RF-11.35** Cada tarea programada del envío (aviso de la víspera, tanda, vigilancia, buzón, aviso de 24 h y limpieza
+  a 30 días) DEBERÁ poder lanzarse desde el programador del worker (RF-14.8) o desde una ruta protegida con clave
+  (Vercel Cron). Lanzarla dos veces NO DEBERÁ enviar dos veces.
+- **RF-11.35b** Los PDF exactos, las capturas y los correos DEBERÁN guardarse en Postgres, con RLS, no en disco.
+- **RF-11.35c** El correo entrante DEBERÁ procesarse con el mismo código si llega por el aviso web de SES (Vercel) o se
+  lee de su almacén (local).
+- **RF-11.35d** El canal de navegador DEBERÁ correr en su propio contenedor, al que llama el worker; nunca dentro de la
+  API.
+
+## Dependencias de otros pasos
+Por orden de construcción (D-095), la parte 2 va después de los pasos 3, 4 y 6. En las tareas, lo que espera a otro
+paso lleva 🔒.
+
+| Paso | Spec | Qué usa la parte 2 | Requisitos que esperan |
+|---|---|---|---|
+| 3 | 013 (firmada, sin construir) | PDF final comprobado (RF-13.13, 13.20); contacto en Perfil (RF-13.24) para campos fijos, copias y avisos; eliminatorios (RF-13.21, 13.22) | RF-11.2c, 11.3c, 11.6b, 11.12 (puntos 3 y 4), 11.18b, 11.21b |
+| 4 | 015 (sin spec) | Pantalla «Configuración»; consentimientos con texto y fecha; contacto fuera del modelo; borrar y descargar (las tablas de esta parte entran ahí); política de privacidad con el envío y la dirección de Horma | RF-11.2d, 11.5 a 11.5c, 11.7, 11.9 |
+| 6 | 016 (sin spec) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
+| 5 | 014 (en construcción; programador y «¿sigue abierta?» ya en `main`, PR #56) | Programador genérico (RF-14.8); vigencia antes de enviar (RF-14.20, 14.21); script que despierta el PC (T14) | RF-11.3b, 11.12 (punto 7), 11.21, 11.23, 11.35 |
+| 2 | 012 (cerrado, D-127) | Nivel de cada puesto (RF-12.10) | RF-11.4 |
+| — | DEP-06 | Dominio, cuenta de AWS y SES en Irlanda (D-180) | RF-11.18 a 11.20 con correo real |
+
+Sin dependencias de otros pasos: el portal de mentira y su guardia (RF-11.16, RT-20), el canal de navegador (bloque F)
+y el buzón local.
+
+## Criterios de aceptación (parte 2)
+- Ninguna petición sale a un portal real ni ningún correo a una dirección fuera de la lista de pruebas (RT-20).
+- Una oferta que cumple la regla y no tiene avisos sale en la tanda, se ve en «Enviadas» con cada respuesta y su
+  origen, y nunca salen más del tope en un día.
+- Una pregunta obligatoria sin origen detiene el envío y aparece en «Pendientes de ti»; al responderla, sigue solo.
+- Con la regla, una oferta con un eliminatorio que no consta va a «Pendientes de ti»; con «Envíala por mí», sale.
+- Un captcha en el portal de mentira deja «Envíala tú» con el enlace y los documentos, sin tocar el captcha.
+- Un resultado dudoso queda «sin confirmar» y no se reintenta.
+- «Parar todo» en mitad de una tanda corta el envío siguiente.
+- Un correo a la dirección de Horma llega copiado a su correo; si casa, cambia el resultado con «Deshacer»; un correo
+  con órdenes no desencadena nada.
+- Evals `formulario` (0 inventadas) y `respuestas` en umbral, con las adversarias al 100 %.
+- Cada tarea programada, lanzada dos veces, no envía dos veces.
+
+## Fuera de alcance (parte 2)
+En [clarifications.md](./clarifications.md), «Fuera de esta parte»: modo real y primer portal, correo a empresas,
+confirmar las primeras tandas si lo pide la asesoría, dónde vive el navegador en Vercel, contraseñas, Greenhouse,
+«Conectar Outlook» y «Conectar Gmail», extensión y marca de «generado con IA».
+
+## Riesgos (parte 2)
+| Riesgo | Qué lo acota |
+|---|---|
+| Un envío no se deshace | Modo prueba y RT-20; puerta, tanda con aviso, tope de 3; PDF comprobado antes del real |
+| Respuesta inventada en un formulario | Origen obligatorio; sin él, pausa. Eval con 0 inventadas |
+| Se pierden respuestas si Horma cae o el dominio caduca | Copia a su correo; SES guarda el correo hasta procesarlo; se avisa al activar |
+| La empresa ve una dirección que no es la suya | Dirección con su nombre; se avisa al activar |
+| Reenviar correo no deseado daña la reputación del dominio | Límite de copias por dirección y hora; alerta a la administradora |
+| Pocas candidaturas saldrán solas (D-028) | La medición se repite tras el paso 5; lo no automático queda «Envíala tú» |
+| Lo construido no encaja en Vercel | Bloque V: tareas idempotentes, nada en disco, correo por aviso web, navegador aparte |
