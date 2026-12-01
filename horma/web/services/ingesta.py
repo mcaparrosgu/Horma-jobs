@@ -35,7 +35,7 @@ def es_apta(s, f: dict) -> bool:
     """Última calificación del dominio apta, o dato abierto con licencia expresa (D-104, D-177)."""
     if f["licencia_abierta"]:
         return True
-    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+    c = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
     return bool(c and c["apta"])
 
 
@@ -43,7 +43,7 @@ def solo_extracto(s, f: dict) -> bool:
     """La fuente declara extracto, o sus condiciones prohíben copiar y el ajuste sigue de fábrica (D-177)."""
     if f["extracto"] or f["licencia_abierta"]:
         return f["extracto"]
-    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+    c = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
     return bool(c and c["prohibe_copiar"]) and repo.ajuste(s, "texto_si_prohiben_copiar") != 1
 
 
@@ -78,7 +78,7 @@ def resumen(engine: Engine) -> dict:
     with sesion_sistema(engine) as s:
         lista = repo.fuentes(s)
         for f in lista:
-            f["calificacion"] = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+            f["calificacion"] = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
             f["apta"], f["solo_extracto"] = es_apta(s, f), solo_extracto(s, f)
         return {"fuentes": lista, "ofertas_por_estado": repo_ofertas.por_estado(s),
                 "gasto_hoy_usd": round(repo_lotes.gasto_de_hoy(s), 4),
@@ -250,9 +250,9 @@ def excluidos(engine: Engine) -> list[str]:
         return repo.excluidos(s)
 
 
-def pedir_calificacion(engine: Engine, url: str) -> dict:
+def pedir_calificacion(engine: Engine, url: str, condiciones_url: str | None = None) -> dict:
     with sesion_sistema(engine) as s:
-        cid = repo.crear_calificacion(s, url, dominio.registrable(url) or url)
+        cid = repo.crear_calificacion(s, url, dominio.de_calificacion(url) or url, condiciones_url)
         a = ajustes()
         tareas.encolar(s, None, TIPO_CALIFICAR, cid, a.tope_coste_tarea, a.tope_reintentos_tarea)
         return {"id": cid, "estado": "pendiente"}

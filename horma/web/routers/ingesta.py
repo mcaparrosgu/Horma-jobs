@@ -149,12 +149,13 @@ def parar_fuente(nombre: str, datos: Parar, request: Request):
 # --- calificaciones ----------------------------------------------------------------------------
 class PedirCalificacion(BaseModel):
     url: str = Field(pattern=r"^https://", max_length=2000)
+    condiciones_url: str | None = Field(default=None, pattern=r"^https://", max_length=2000)
 
 
 @router.post("/api/fuentes/calificaciones", status_code=202, dependencies=[Depends(admin_o_ingesta)])
 def pedir_calificacion(datos: PedirCalificacion, request: Request):
     engine = request.app.state.engine
-    r = servicio.pedir_calificacion(engine, datos.url)
+    r = servicio.pedir_calificacion(engine, datos.url, datos.condiciones_url)
     if ajustes().horma_flujo_en_linea:  # solo desarrollo
         servicio_ofertas.procesar_en_linea(engine)
     return r

@@ -182,7 +182,9 @@ def _encadenar(s, tipo: str, tarea: dict) -> None:
 
 class _CalificarFuente:
     def cargar(self, s, tarea: dict) -> dict:
-        return {"url": repo_ingesta.calificacion(s, tarea["entidad_id"])["url"]}
+        c = repo_ingesta.calificacion(s, tarea["entidad_id"])
+        extra = {"condiciones_url": c["condiciones_url"]} if c["condiciones_url"] else {}
+        return {"url": c["url"], **extra}
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
         flujo = calificar_fuente.crear(proveedor=d.proveedor, descargador=d.descargador)

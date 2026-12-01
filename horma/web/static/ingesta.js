@@ -182,9 +182,9 @@ $("form-fuente").addEventListener("submit", async (e) => {
   }
 });
 
-async function calificar(url) {
+async function calificar(url, condiciones) {
   try {
-    const r = await llamar("POST", "/api/fuentes/calificaciones", { url });
+    const r = await llamar("POST", "/api/fuentes/calificaciones", { url, condiciones_url: condiciones || null });
     pendientes.add(r.id);
     avisar(`Calificación de ${url} pedida; la hace el worker.`);
     await cargarCalificaciones();
@@ -196,7 +196,7 @@ async function calificar(url) {
 
 $("form-calificar").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await calificar(e.target.url.value.trim());
+  await calificar(e.target.url.value.trim(), e.target.condiciones_url.value.trim());
   e.target.reset();
 });
 
@@ -211,6 +211,7 @@ async function cargarCalificaciones() {
       const titulo = c.estado === "pendiente" ? "calificando…" : c.estado === "error" ? "error" : veredicto(c);
       li.append(nodo("span", titulo, c.apta ? "estado" : "estado error"));
       li.append(nodo("h3", c.url));
+      if (c.condiciones_url) li.append(nodo("p", `Condiciones: ${c.condiciones_url}`, "suave"));
       for (const m of c.motivos || []) li.append(nodo("p", `· ${m}`, "suave"));
       if (c.motivo_error) li.append(nodo("p", c.motivo_error, "alerta"));
       if (c.instrucciones_embebidas && c.instrucciones_embebidas.length) {

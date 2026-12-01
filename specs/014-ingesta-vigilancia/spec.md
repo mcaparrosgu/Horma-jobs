@@ -114,7 +114,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### E · Fuentes y vías
 - **RF-14.23** Cada fuente nueva DEBERÁ entrar como cambio pequeño (AGENTS.md): calificación apta, conector, fixture,
   test que falla primero y una línea en [tasks.md](./tasks.md). Las fuentes con permiso solo entran con un «sí» por
-  escrito.
+  escrito. La administradora PUEDE dar la URL de condiciones al calificar; Horma lee esa y la deja anotada. En una
+  plataforma que comparte dominio (Workday), cada empresa se califica aparte.
 - **RF-14.24** El navegador (Playwright) DEBERÁ usarse solo en fuentes con `via = navegador`, después de comprobar que
   el dato no viene en un JSON de la página; sin modo oculto, con imágenes y tipos de letra bloqueados y un solo contexto
   a la vez. Cada ejecución guarda sus minutos por oferta.

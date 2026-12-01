@@ -92,14 +92,16 @@ def parar_fuente(s: Session, fuente_id: int, motivo: str) -> None:
 
 # --- calificaciones ----------------------------------------------------------------------------
 COLUMNAS_CALIFICACION = (
-    "id, url, dominio, estado, apta, excluida_por_regla, permite_uso_automatizado, robots_permite, "
+    "id, url, condiciones_url, dominio, estado, apta, excluida_por_regla, permite_uso_automatizado, "
+    "robots_permite, "
     "prohibe_copiar, pendiente_revisar, "
     "requiere_clave, motivos, citas, instrucciones_embebidas, motivo_error, creada_en, calificada_en")
 
 
-def crear_calificacion(s: Session, url: str, dominio: str) -> int:
-    return s.execute(text("insert into calificaciones_fuente (url, dominio) values (:u, :d) "
-                          "returning id"), {"u": url, "d": dominio}).scalar_one()
+def crear_calificacion(s: Session, url: str, dominio: str, condiciones_url: str | None = None) -> int:
+    return s.execute(text("insert into calificaciones_fuente (url, dominio, condiciones_url) "
+                          "values (:u, :d, :c) returning id"),
+                     {"u": url, "d": dominio, "c": condiciones_url}).scalar_one()
 
 
 def calificacion(s: Session, calificacion_id: int) -> dict | None:
