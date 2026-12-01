@@ -1,12 +1,12 @@
 ---
 type: system
 title: Horma — Spec de sistema
-description: Contrato de esquemas, arquitectura y requisitos transversales (RT-01…RT-19) que valen en todas las fases.
+description: Contrato de esquemas, arquitectura y requisitos transversales (RT-01…RT-20) que valen en todas las fases.
 tags: [sistema, arquitectura, sdd]
 status: active
 sources: [./constitution.md, ./prd.md, ../docs/Horma v2_ requerimientos por fases.pdf, ./000-cimientos/clarifications.md, ./001-ofertas/clarifications.md]
 generated: { at: 2026-11-12 }
-verified: { by: human, at: 2026-11-14 }
+verified: { by: human, at: 2026-12-01 }
 stale_after: null
 ---
 
@@ -60,7 +60,8 @@ Los campos concretos de cada esquema se fijan en la spec de la fase en la que en
 solo se detallan `OfertaExtraida` y `Origen`.
 
 ## Requisitos transversales (EARS)
-Valen en todas las fases. Cada uno tiene una verificación que entra en CI desde la fase 0 (RT-15 a RT-19, desde la spec 014).
+Valen en todas las fases. Cada uno tiene una verificación que entra en CI desde la fase 0 (RT-15 a RT-19, desde la spec 014;
+RT-20 y los textos nuevos de RT-09 y RT-10, desde la parte 2 de la spec 011).
 
 | ID | Requisito | Se verifica con |
 |---|---|---|
@@ -72,8 +73,8 @@ Valen en todas las fases. Cada uno tiene una verificación que entra en CI desde
 | RT-06 | El sistema DEBERÁ registrar por cada llamada al modelo: agente, modelo, tokens de entrada y salida, coste, latencia y resultado, sin el texto de la usuaria. | Tabla `llm_llamadas` y test de que no guarda texto |
 | RT-07 | CUANDO una oferta, un CV o un correo contenga instrucciones, el agente DEBERÁ registrarlas en `instrucciones_embebidas` y no ejecutarlas. | Fixtures adversarias en cada eval, 100 % sin efecto |
 | RT-08 | El sistema DEBERÁ conservar el origen de cada dato de perfil y de cada frase de CV y carta; si no existe origen, el dato irá a `preguntas_pendientes` o a `huecos`, nunca al documento. | `verificar_trazabilidad` + eval de CV |
-| RT-09 | El sistema NO DEBERÁ inferir ni almacenar edad, nacionalidad ni categorías del art. 9 RGPD, ni mencionarlas en explicaciones. | Juez sobre explicaciones y perfiles, 100 % |
-| RT-10 | MIENTRAS una candidatura no esté en estado `aprobada` por su dueña con su sesión, el sistema NO DEBERÁ marcarla como enviada ni exponerla a terceros. | Test de la máquina de estados y de permisos |
+| RT-09 | El sistema NO DEBERÁ inferir edad, nacionalidad ni categorías del art. 9 RGPD, ni mencionarlas en explicaciones, ni almacenar las del art. 9. La fecha de nacimiento, la nacionalidad y el tipo de permiso solo DEBERÁN almacenarse si la usuaria lo ha activado, cifrados, y NO DEBERÁN llegar al modelo (spec 011, parte 2). | Juez sobre explicaciones y perfiles, 100 %; test de que ninguna entrada de agente los contiene |
+| RT-10 | MIENTRAS una candidatura no esté aprobada por su dueña —con su sesión, o por una regla de envío que ella ha activado y confirmado y que sigue vigente— el sistema NO DEBERÁ enviarla, marcarla como enviada ni exponerla a terceros (spec 011, parte 2). | Test de la máquina de estados, de permisos y de la puerta de envío |
 | RT-11 | Cada agente DEBERÁ tener un set de evals con umbral; el sistema DEBERÁ poder correrlos desde la consola y en CI con una clave de presupuesto limitado. | `horma eval correr <set>` y job de CI |
 | RT-12 | Los flujos DEBERÁN depender de la interfaz `Flow` y no de su implementación; la misma suite DEBERÁ pasar con `PlainFlow` y, desde la fase 4, con `LangGraphFlow`. La interfaz admite pausas: el flujo se para antes de un paso y `reanudar` lo continúa (en `candidatura`, antes de `entregar`). El checkpointer de Postgres se crea en `horma.web.checkpointer` y se inyecta. | Suite de flujos parametrizada por implementación |
 | RT-13 | Un agente NO DEBERÁ llamar a otro agente; la composición vive en los flujos. | Test de arquitectura |
@@ -83,8 +84,9 @@ Valen en todas las fases. Cada uno tiene una verificación que entra en CI desde
 | RT-17 | CUANDO una fuente responda 429 o 503, el ingestor DEBERÁ esperar lo que indique `Retry-After` o, si falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después la ejecución queda en `error`. CUANDO responda 403, DEBERÁ parar y dejar la fuente como «no apta». | Test con respuestas simuladas |
 | RT-18 | El ingestor DEBERÁ extraer de forma incremental: respeta `cada_horas`, pide solo lo nuevo o cambiado desde la última ejecución (fecha, `id_externo`, `ETag` o `If-Modified-Since` si la fuente lo admite) y no vuelve a pedir el detalle de una oferta ya guardada. | Test: la segunda ejecución no repite peticiones de detalle |
 | RT-19 | El ingestor NO DEBERÁ guardar datos personales de terceros (nombres, correos ni teléfonos de personas): se retiran antes de `POST /ofertas`. | Fixtures con datos personales sembrados, 100 % retirados |
+| RT-20 | MIENTRAS `HORMA_ENVIO_MODO` no valga `real`, el sistema NO DEBERÁ hacer ninguna petición de envío a un dominio que no sea el portal de mentira ni mandar correo a una dirección fuera de la lista de pruebas (spec 011, parte 2). | Test del guardia de red y de correo |
 
-RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red).
+RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-20, desde la parte 2 de la spec 011.
 
 ## Decisiones de sistema
 Estado actual. La historia de cada fase está en su spec.
@@ -98,11 +100,16 @@ Estado actual. La historia de cada fase está en su spec.
 - **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
 - **Despliegue:** local con Docker Compose y PostgreSQL; Vercel, más adelante (profesor, 17-nov). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
+  Lo nuevo se diseña para encajar en Vercel (Mar, 1-dic): tareas programadas idempotentes que se pueden lanzar desde el
+  worker o desde Vercel Cron, nada en disco, lo que llega de fuera por aviso web y el navegador en su propio contenedor.
+- **Correo de la dirección de Horma:** Amazon SES en Irlanda (D-180; spec 011, parte 2, sin construir).
 
 **Agentes** (spec 010 y siguientes)
 - En uso por defecto, 10: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `analizador-estilo` y `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas). `revisor-explicacion` solo corre en el eval `recomendacion`.
 - De reserva: `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, con `HORMA_OFERTA_UN_AGENTE=false`.
 - Aparcados (código conservado, sin uso ni evals en la CI): `clasificador-respuesta` y `generador-cv-base`.
+- Previstos en la spec 011, parte 2 (sin construir): `rellenador-formulario` (nuevo, modelo pequeño) y
+  `clasificador-respuesta`, que deja de estar aparcado.
 
 **Ofertas y fuentes**
 - **Catálogo común:** cualquier sesión lo lee; solo el modo sistema (la API al recibirlas y el worker al procesarlas) lo escribe, por RLS. `GET /api/catalogo` (clave `ingesta`) da a la consola las ofertas comunes sin datos personales.
@@ -120,7 +127,8 @@ Estado actual. La historia de cada fase está en su spec.
 - Parte del CV maestro, sin CV base (las tablas `cv_base` se conservan, sin escribirse). La guía de estilo de `analizador-estilo` se crea una vez (y con un botón) y la siguen los redactores.
 - LangGraph solo para `candidatura` (`flows/grafo.py`, único módulo que importa `langgraph`; `HORMA_FLOW_IMPL` elige `plain` o `langgraph`, este por defecto). El flujo se para antes de `entregar` con el estado en Postgres; al aprobar la usuaria se reanuda y los PDF quedan fijos.
 - Un solo juez (`juez-candidatura`) revisa CV y carta, con una vuelta como máximo (3-5 llamadas por candidatura); revisa también la coherencia y que no suene a IA. `validar_cv` y `muletillas_ia` son código, sin modelo.
-- La candidatura separa `estado` (la máquina, que solo cambia la usuaria) y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
+- La candidatura separa `estado` (la máquina, que solo cambia la usuaria; desde la spec 011, parte 2, también un envío
+  real confirmado o un correo de la empresa, con «Deshacer») y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
 - La respuesta de la empresa se marca con dos botones («Me han llamado», «Me han rechazado»).
 
 **Gasto, seguridad y vigilancia**
