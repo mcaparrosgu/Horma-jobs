@@ -113,3 +113,26 @@ def test_el_script_corrige_lo_guardado_y_solo_escribe_con_aplicar(motor_app):
         assert filas == [("Canada", None, None, None), ("Castilla y León, España", "ES", None, "07"),
                          ("Madrid, Spain", "ES", "28079", "13")]
         assert corregir(s) == {"revisadas": 3, "lugar": 0, "pais": 0, "ubicacion": 0}
+
+
+# --- Teamtailor y Workday: primero lo que apunta a España (D-184) -------------------------------------------
+def test_teamtailor_con_limite_pequeno_lee_antes_los_tablones_de_espana(monkeypatch):
+    from test_s14_t26_conectores import _lista, _rss, _titulos
+    _lista(monkeypatch, "global.teamtailor.com", "acme-spain.teamtailor.com", "empleo.acme.es")
+    rutas = {"global.teamtailor.com/jobs.rss": _rss("Fuera"), "acme-spain.teamtailor.com/jobs.rss": _rss("Dentro"),
+             "empleo.acme.es/jobs.rss": _rss("Dentro2")}
+    api, fin, _ = _pasada("teamtailor", rutas, limite=1)
+    assert _titulos(api) == ["Dentro"] and not fin["completa"]
+    api, fin, _ = _pasada("teamtailor", rutas, api, limite=1)
+    assert _titulos(api)[1:] == ["Dentro2"]
+
+
+def test_workday_con_limite_pequeno_pide_antes_las_fichas_cuyo_lugar_es_de_espana():
+    from test_s14_t26_conectores import _posting, _titulos, _xml
+    base = "santander.wd3.myworkdayjobs.com"
+    sitemap = _xml(f"<urlset><url><loc>https://{base}/c/job/London/A_1</loc></url>"
+                   f"<url><loc>https://{base}/c/job/Madrid---Sanofi/B_2</loc></url></urlset>")
+    rutas = {f"{base}/SantanderCareers/siteMap.xml": sitemap, f"{base}/c/job/London/A_1": _posting("Fuera", "GB", "London"),
+             f"{base}/c/job/Madrid---Sanofi/B_2": _posting("Dentro")}
+    api, fin, _ = _pasada("workday-santander", rutas, limite=1)
+    assert _titulos(api) == ["Dentro"] and not fin["completa"]
