@@ -225,12 +225,12 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - [x] Script que corrige lugar y país de lo guardado: `python -m horma.web.services.corregir_lugar` (cuenta) y
     `--aplicar` (escribe). Probado en la base de tests; en la de la demo solo se cuenta (146 de 410 cambiarían de
     lugar, 36 de país y 18 de ubicación) y **se aplica después del 2-dic a las 18:00**.
-  - [ ] Teamtailor, Workable y Sanofi sin ofertas de España en la muestra: **Workable era el fallo del límite** (50
+  - [x] Teamtailor, Workable y Sanofi sin ofertas de España en la muestra: **Workable era el fallo del límite** (50
     de 556 leídas, todas antiguas); **Teamtailor y Sanofi son fuente**: 43 ofertas de 11 tablones (de más de 1.000) y
-    20 de 100 URL de un sitemap global, todas de fuera. Propuesta (sin hacer, a decidir): leer antes los tablones y las
-    URL de Workday cuyo lugar sea de España. No se activó ni desactivó nada; Roche sigue desactivada.
-  - [ ] Greenhouse: no existe un documento de condiciones de uso de la API de ofertas. `greenhouse.com/legal` es un
+    20 de 100 URL de un sitemap global, todas de fuera. Hecho (2-dic, commit `dd7e51f` de `ingesta-arreglos-t30`, 2 tests): con límite pequeño se leen antes los tablones
+    cuyo nombre apunta a España y las URL de Workday cuyo lugar sea de España. No se activó ni desactivó nada; Roche sigue desactivada.
+  - [x] Greenhouse: no existe un documento de condiciones de uso de la API de ofertas. `greenhouse.com/legal` es un
     índice; el único texto con cláusulas de API es el contrato con clientes (`master-subscription-agreement`, 4(d):
     límites de ritmo y uso justo, nada sobre leer ofertas públicas) y la documentación (`docs.greenhouse.io/job-board.html`)
-    solo pide clave para enviar candidaturas. Recalificar costaría unos 0,01 USD: a la espera del OK de Mar.
+    solo pide clave para enviar candidaturas. Recalificada el 1-dic con el contrato como URL de condiciones (calificación 60, **apta**: el contrato no dice nada de leer tablones públicos; coste real 0,038 USD, no 0,01). Mar mandó activar las 24 fuentes `gh-*` (el worker sigue parado).
 - [x] Una oferta que cambia con el mismo `id_externo` se actualiza; se reanaliza solo si cambia algo más que la fecha, la URL o el cierre (D-174; fallo de `ingesta-a`; `tests/test_s14_cambiadas.py`).
