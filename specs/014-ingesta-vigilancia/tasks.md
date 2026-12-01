@@ -195,4 +195,5 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
   antes, la última de una valía para todas (1-dic; `tests/test_s14_condiciones_url.py`).
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
+  El 1-dic se enviaron 11 correos; faltan tres formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
 - [x] Una oferta que cambia con el mismo `id_externo` se actualiza; se reanaliza solo si cambia algo más que la fecha, la URL o el cierre (D-174; fallo de `ingesta-a`; `tests/test_s14_cambiadas.py`).
