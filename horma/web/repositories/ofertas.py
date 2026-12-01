@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from horma.schemas.oferta import Auditoria, Oferta, Salario
 from horma.schemas.taxonomia import Taxonomia
-from horma.tools.normalizar import huella
+from horma.tools.normalizar import huella, huella_analisis
 from horma.tools.normalizar_oferta import normalizar_oferta
 from horma.tools.normalizar_titulo import es_generico, normalizar_titulo, variantes_genero
 from horma.tools.sinonimos_puestos import otras_formas
@@ -105,14 +105,60 @@ def crear(s: Session, texto: str, *, fuente_id: int | None = None, clave_id: int
     return oid, "pendiente", True
 
 
-def borrar_caducadas(s: Session) -> int:
-    """Borra del catálogo las ofertas cuya fuente las da por caducadas (RF-5.5d, Himalayas), con sus
-    notas. Se conservan las que ya tienen una candidatura: son trabajo de una usuaria."""
-    # La sesión de sistema no ve `candidaturas` (RLS): se pregunta por una función que solo devuelve si hay.
-    ids = ("(select id from ofertas o where usuaria_id is null and caduca_en < now() "
-           "and not oferta_con_candidatura(o.id))")
-    s.execute(text(f"delete from matches where oferta_id in {ids}"))
-    return s.execute(text(f"delete from ofertas where id in {ids}")).rowcount
+def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
+    """Marcas de la fuente, lugar y plazo de una oferta recién entrada; si su URL de candidatura (o su id de
+    ATS) ya está en otra, queda agrupada como repetida, sin borrarla (RF-14.13)."""
+    s.execute(text(
+        "update ofertas set sin_texto_completo=:x, empleo_publico=:p, url_candidatura=:u, "
+        "municipio_ine=:m, provincia_ine=:r, comunidad_ine=:c, "
+        "vigente_hasta=now() + make_interval(hours => 2 * :h), "
+        "repetida_de=(select id from ofertas o where o.usuaria_id is null and o.id <> :i "
+        "and o.url_candidatura = cast(:u as text) and o.repetida_de is null order by o.id limit 1) where "
+        "id=:i"),
+        {"i": oferta_id, "x": m["sin_texto_completo"], "p": m["empleo_publico"], "u": m["url_candidatura"],
+         "m": m.get("municipio_ine"), "r": m.get("provincia_ine"), "c": m.get("comunidad_ine"),
+         "h": m["cada_horas"]})
+
+
+def agrupadas(s: Session, fuente_id: int) -> int:
+    return s.execute(text("select count(*) from ofertas where fuente_id=:f and repetida_de is not null "
+                          "and cerrada_en is null"), {"f": fuente_id}).scalar_one()
+
+
+def cambio_de_fuente(s: Session, oferta_id: int, texto: str, url: str | None, caduca_en) -> str | None:
+    """La fuente vuelve a entregar una oferta con otro contenido (D-174). Devuelve None si no cambió, «datos»
+    si
+    basta con guardarlo y «reanalizar» si cambió algo que el análisis lee. Sigue visible con el análisis
+    anterior."""
+    f = s.execute(text("select texto_crudo, huella, url, caduca_en, estado from ofertas where id=:i for "
+                       "update"),
+                  {"i": oferta_id}).mappings().one()
+    igual = f["huella"] == huella(texto) and (caduca_en is None or caduca_en == f["caduca_en"])
+    if igual and (url is None or url == f["url"]):
+        return None
+    reanalizar = f["estado"] == "error" or huella_analisis(f["texto_crudo"]) != huella_analisis(texto)
+    s.execute(text(
+        "update ofertas set texto_crudo=:t, huella=:h, url=coalesce(:u, url), caduca_en=:x, "
+        "analisis=case when :r then 'pendiente' else analisis end, "
+        "estado=case when estado='error' and :r then 'pendiente' else estado end where id=:i"),
+        {"t": texto, "h": huella(texto), "u": url, "x": caduca_en, "r": reanalizar, "i": oferta_id})
+    return "reanalizar" if reanalizar else "datos"
+
+
+def caducar_notas(s: Session, oferta_id: int) -> None:
+    """Las notas de una oferta del catálogo que se está reanalizando: se borran, salvo las que su usuaria
+    corrigió, que se conservan y se vuelven a puntuar."""
+    s.execute(text("delete from matches where oferta_id=:i and correccion is null"), {"i": oferta_id})
+    s.execute(text("update matches set huella_perfil=null where oferta_id=:i"), {"i": oferta_id})
+
+
+def vigencia_para_redactar(s: Session, oferta_id: int) -> dict:
+    """Lo que se mira antes de puntuar una o redactar (RF-14.20): las propias no caducan solas."""
+    return dict(s.execute(text(
+        "select usuaria_id is not null as propia, url, cerrada_en is not null "
+        "or (usuaria_id is null and (coalesce(vigente_hasta < now(), false) "
+        "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
+        {"i": oferta_id}).mappings().one())
 
 
 def para_procesar(s: Session, oferta_id: int) -> dict:
@@ -134,8 +180,11 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
     j = lambda v: json.dumps(v, ensure_ascii=False)  # noqa: E731
     texto = s.execute(text("select texto_crudo from ofertas where id=:i"), {"i": oferta_id}).scalar_one()
     n = normalizar_oferta(o, texto)  # país, contrato, idiomas y sueldo anual para filtrar (P16)
+    if s.execute(text("select usuaria_id is null and analisis <> 'hecho' from ofertas where id=:i"),
+                 {"i": oferta_id}).scalar_one():
+        caducar_notas(s, oferta_id)  # antes de marcarla «hecho»: la RLS solo deja verlas mientras no lo está
     s.execute(text(
-        "update ofertas set estado='procesada', motivo_error=null, procesada_en=now(), "
+        "update ofertas set estado='procesada', analisis='hecho', motivo_error=null, procesada_en=now(), "
         "titulo=:titulo, empresa=:empresa, ubicacion=:ubicacion, remoto=:remoto, modalidad=:modalidad, "
         "contrato=:contrato, salario_minimo=:smin, salario_maximo=:smax, salario_moneda=:smon, "
         "idiomas=cast(:idiomas as jsonb), requisitos=cast(:req as jsonb), fecha_publicacion=:fecha, "
@@ -297,8 +346,9 @@ def propias_sin_nota(s: Session, usuaria_id: int, huella: str, limite: int) -> l
 
 
 def marcar_error(s: Session, oferta_id: int, motivo: str) -> None:
-    s.execute(text("update ofertas set estado='error', motivo_error=:m where id=:i"),
-              {"i": oferta_id, "m": motivo[:500]})
+    # Si falla un reanálisis, se queda el análisis anterior.
+    s.execute(text("update ofertas set estado=case when estado='procesada' then estado else 'error' end, "
+                   "motivo_error=:m, analisis='hecho' where id=:i"), {"i": oferta_id, "m": motivo[:500]})
 
 
 def listar(s: Session, limite: int = 200) -> list[dict]:
@@ -351,7 +401,8 @@ def original(s: Session, oferta_id: int) -> dict | None:
     """El texto completo y su origen; la URL solo si es http(s) (RF-8.3b)."""
     f = s.execute(text(
         "select o.titulo, o.empresa, o.atribucion, o.usuaria_id is not null as propia, "
-        "o.fecha_publicacion, o.url, o.texto_crudo as texto, f.nombre as fuente "
+        "o.fecha_publicacion, o.url, o.texto_crudo as texto, f.nombre as fuente, "
+        "o.sin_texto_completo, o.empleo_publico "
         "from ofertas o left join fuentes f on f.id = o.fuente_id where o.id = :i"),
         {"i": oferta_id}).mappings().first()
     if f is None:
@@ -359,7 +410,8 @@ def original(s: Session, oferta_id: int) -> dict | None:
     url = f["url"] if f["url"] and f["url"].lower().startswith(("http://", "https://")) else None
     return {"titulo": f["titulo"], "empresa": f["empresa"], "atribucion": f["atribucion"],
             "fuente": f["fuente"], "propia": f["propia"], "fecha_publicacion": f["fecha_publicacion"],
-            "url": url, "texto": f["texto"]}
+            "url": url, "texto": f["texto"], "sin_texto_completo": f["sin_texto_completo"],
+            "empleo_publico": f["empleo_publico"]}
 
 
 def visible(s: Session, oferta_id: int) -> bool:

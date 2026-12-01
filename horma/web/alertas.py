@@ -22,6 +22,10 @@ def correo_configurado(a: Ajustes) -> bool:
 
 
 def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
+    if tipo == "ingesta_caida":
+        return "La ingesta trae mucho menos", f"{valor:.0f} ofertas (venía trayendo {umbral:.0f})"
+    if tipo == "ingesta_pausa":
+        return "Fuente de ingesta en pausa", f"{valor:.0f} pasadas fallidas seguidas"
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     return "Tasa de errores", f"{valor * 100:.1f} % (umbral {umbral * 100:.1f} %)"
@@ -65,6 +69,35 @@ def _ya_hay(s, tipo: str, dia) -> bool:
         {"t": tipo, "d": dia}).first() is not None
 
 
+def avisar_ingesta(s, tipo: str, fuente: str, valor: float, umbral: float) -> None:
+    """Aviso de una fuente, como mucho uno por tipo, fuente y día (RF-14.11). El correo lo manda
+    `comprobar`."""
+    if s.execute(text("select 1 from alertas where tipo=:t and detalle=:d and "
+                      "(creada_en at time zone 'Europe/Madrid')::date = (now() at time zone "
+                      "'Europe/Madrid')::date"),
+                 {"t": tipo, "d": fuente}).first():
+        return
+    log.warning("ALERTA %s (%s): %s", _formato(tipo, valor, umbral)[0], fuente, _formato(tipo, valor,
+        umbral)[1])
+    s.execute(text("insert into alertas (tipo, valor, umbral, detalle) values (:t, :v, :u, :d)"),
+              {"t": tipo, "v": valor, "u": umbral, "d": fuente})
+
+
+def _enviar_pendientes_de_ingesta(s, a: Ajustes, enviar: Enviar) -> None:
+    if not correo_configurado(a):
+        return
+    for f in s.execute(text("select id, tipo, valor, umbral, detalle from alertas where tipo like 'ingesta%' "
+                            "and not correo_enviado and creada_en > now() - interval '1 day'")
+                       ).mappings().all():
+        asunto, cuerpo = _texto_correo(f["tipo"], float(f["valor"]), float(f["umbral"]), a)
+        try:
+            enviar(f"{asunto}: {f['detalle']}", cuerpo, a)
+        except Exception as e:  # noqa: BLE001
+            log.error("No se pudo enviar el correo de alerta (%s)", type(e).__name__)
+            continue
+        s.execute(text("update alertas set correo_enviado=true where id=:i"), {"i": f["id"]})
+
+
 def comprobar(engine: Engine, a: Ajustes, ahora: datetime | None = None,
               enviar: Enviar = enviar_correo) -> list[dict]:
     """Crea las alertas que toquen y devuelve las nuevas (tipo, valor, umbral, correo_enviado)."""
@@ -73,6 +106,7 @@ def comprobar(engine: Engine, a: Ajustes, ahora: datetime | None = None,
     nuevas: list[dict] = []
     with sesion_sistema(engine) as s:
         candidatas: list[tuple[str, float, float]] = []
+        _enviar_pendientes_de_ingesta(s, a, enviar)
         gasto = _gasto_del_dia(s, dia)
         if gasto > a.alerta_gasto_dia_usd:
             candidatas.append(("gasto_dia", gasto, a.alerta_gasto_dia_usd))

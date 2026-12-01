@@ -83,7 +83,10 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
 3. Crea una clave de alcance `ingesta`, cópiala (solo se enseña una vez) en `HORMA_CLAVE_INGESTA`
    y arranca el ingestor: `docker compose --profile ingesta up -d`. El ingestor no tiene
    credenciales de la base de datos.
-4. Lanza la ingesta desde el dashboard o con `uv run horma ingestar arbeitnow --limite 20`.
+4. Lanza la ingesta desde el dashboard o con `uv run horma ingestar arbeitnow --limite 20`. Con el worker en marcha,
+   las fuentes activas se ingieren solas cada `cada_horas` y sus ofertas se analizan por lotes, bajo el tope diario
+   de «Ajustes». En Windows, `scripts\ingesta-diaria.ps1 -Registrar -Hora 04:00` (como administradora) despierta el
+   equipo una vez al día.
 
 ### Perfil y ofertas
 

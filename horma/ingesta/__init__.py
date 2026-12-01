@@ -3,10 +3,13 @@ tiene credenciales de la base de datos: solo conoce la URL de la API, su clave d
 las fuentes (variables de entorno)."""
 import json
 import logging
+import os
 import subprocess
 import sys
 import time
 from collections.abc import Mapping
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import UTC, datetime
 
 import httpx
 
@@ -26,7 +29,11 @@ def leer_fuente(fuente: Fuente, http: httpx.Client | None = None, limite: int = 
                 entorno: Mapping[str, str] | None = None) -> list[normalizar.OfertaNormalizada]:
     """Lee la fuente sin entregar nada (`--en-seco`). `http` es el transporte simulado de los tests."""
     ofertas: list = []
-    parte = leer(fuente, limite=limite, al_leer=ofertas.append, transporte=http, entorno=entorno)
+    def al_leer(o) -> None:
+        if not o.caduca or o.caduca > datetime.now(UTC):  # las caducadas no cuentan
+            ofertas.append(o)
+
+    parte = leer(fuente, limite=limite, al_leer=al_leer, transporte=http, entorno=entorno)
     if parte.motivo:
         raise RuntimeError(parte.motivo)
     return ofertas
@@ -59,13 +66,22 @@ def en_subproceso(api: ClienteApi, encargo: dict) -> None:
 
 
 def escuchar(api: ClienteApi, espera: float = 5.0) -> None:
-    """Bucle del servicio `ingestor`: atiende las ejecuciones del dashboard, de una en una."""
+    """Bucle del servicio `ingestor`: hasta `MAX_PASADAS` ejecuciones a la vez, cada una en su subproceso. La
+    API
+    no entrega dos fuentes que compartan host."""
     log.info("ingestor en marcha")
-    while True:
-        try:
-            if encargo := api.reclamar():
-                en_subproceso(api, encargo)
-                continue
-        except (ErrorApi, httpx.HTTPError) as e:
-            log.warning("la API no responde: %s", e)
-        time.sleep(espera)
+    maximo = int(os.environ.get("HORMA_INGESTA_MAX_PASADAS", "4"))
+    with ThreadPoolExecutor(max_workers=maximo) as hilos:
+        en_marcha: set = set()
+        while True:
+            en_marcha = {f for f in en_marcha if not f.done()}
+            try:
+                if len(en_marcha) < maximo and (encargo := api.reclamar()):
+                    en_marcha.add(hilos.submit(en_subproceso, api, encargo))
+                    continue
+            except (ErrorApi, httpx.HTTPError) as e:
+                log.warning("la API no responde: %s", e)
+            if en_marcha:
+                wait(en_marcha, timeout=espera, return_when=FIRST_COMPLETED)
+            else:
+                time.sleep(espera)

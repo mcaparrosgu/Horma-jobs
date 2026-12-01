@@ -83,9 +83,32 @@ def bd_limpia(motor_migrador):
         c.execute(text("TRUNCATE origen, ofertas, tareas, llm_llamadas, usuarias, fuentes, "
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
-                       "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes "
+                       "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes, "
+                       "exclusiones_ingesta, informes_vigia "
                        "RESTART IDENTITY CASCADE"))
+        c.execute(text("update ajustes_sistema set valor = fabrica"))
         sembrar_fuentes(c)
+
+
+@pytest.fixture(autouse=True)
+def _sin_peticiones_a_la_oferta(request, monkeypatch):
+    """Antes de redactar se pide la URL de la oferta (spec 014, RF-14.21): en los tests, sin red."""
+    if "sigue_abierta" not in request.node.nodeid:
+        from horma.tools import sigue_abierta
+
+        monkeypatch.setattr(sigue_abierta, "motivo_cierre", lambda url, **kw: None)
+
+
+@pytest.fixture(autouse=True)
+def _ingesta_sin_lotes_salvo_que_se_pida(request, monkeypatch):
+    """Con lotes (spec 014), una oferta de fuente no crea tarea; los tests anteriores cuentan con ella."""
+    from horma import config
+
+    if not request.node.get_closest_marker("lotes"):
+        monkeypatch.setenv("HORMA_INGESTA_LOTES", "false")
+    config.ajustes.cache_clear()
+    yield
+    config.ajustes.cache_clear()
 
 
 @pytest.fixture

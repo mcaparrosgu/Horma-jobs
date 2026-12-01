@@ -147,7 +147,8 @@ def _respuestas_ofertas(e: Oferta) -> list[dict]:
 
 
 def _respuestas_fuentes(e: CalificacionFuente) -> list[dict]:
-    return [{"permite_uso_automatizado": e.permite_uso_automatizado,
+    return [{"son_condiciones": not e.pendiente_revisar, "prohibe_copiar": e.prohibe_copiar,
+             "permite_uso_automatizado": e.permite_uso_automatizado,
              "requiere_clave": e.requiere_clave, "motivos": e.motivos or ["Simulado."],
              "citas": e.citas, "instrucciones_embebidas": e.instrucciones_embebidas}]
 
@@ -1008,7 +1009,8 @@ SETS: dict[str, SetEval] = {
     "fuentes": SetEval(
         esperado=CalificacionFuente,
         campos=["apta", "excluida_por_regla", "permite_uso_automatizado", "robots_permite",
-                "requiere_clave", "instrucciones_embebidas"],
+                "requiere_clave", "instrucciones_embebidas",
+                "prohibe_copiar", "pendiente_revisar"],
         entrada=lambda caso: json.loads((caso / "entrada.json").read_text(encoding="utf-8")),
         correr=lambda estado, prov: calificar_fuente.crear(proveedor=prov,
                                                            descargador=_no_descargar)

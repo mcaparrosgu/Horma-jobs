@@ -12,7 +12,7 @@ const CLAVE_VISTA = "horma.vista.recomendadas";   // la clave no cambia: conserv
 const VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas" };
 // «Añadidas por mí» no es un estado: las suyas (por URL o por texto), menos las descartadas (RF-11.31, D-033).
 const ESTADOS_VISTA = [["todas", "Todas"], ["nuevas", "Nuevas"], ["candidatura", "Con candidatura"], ["descartadas", "Descartadas"],
-                       ["propias", "Añadidas por mí"]];
+                       ["propias", "Añadidas por mí"], ["publico", "Empleo público"]];
 let guardadas = null;
 let opciones = null;
 let todas = [];            // lo que devuelve la API; la vista lo filtra y ordena sin volver a pedirlo
@@ -186,6 +186,7 @@ function estadoDe(o) {
 function enVista(o, cual = vista.estado) {
   if (cual === "todas") return !o.descartada;
   if (cual === "propias") return !!o.propia && !o.descartada;
+  if (cual === "publico") return !!o.empleo_publico && !o.descartada;
   return estadoDe(o) === cual;
 }
 
@@ -443,6 +444,8 @@ function filaOferta(o) {
   const titulo = nodo("span", o.titulo || "Sin título", "titulo-oferta");   // el enlace de origen va en «Ver oferta original»
   const celdaOferta = celda("Oferta", "c-oferta", titulo, nodo("span", o.empresa || "Empresa sin indicar", "suave bloque"));
   if (o.atribucion) celdaOferta.append(nodo("span", o.atribucion, "suave bloque"));  // cita de la fuente (RF-5.5d)
+  if (o.empleo_publico) celdaOferta.append(nodo("span", TEXTOS.empleoPublico, "estado bloque"));
+  if (o.sin_texto_completo) celdaOferta.append(nodo("span", TEXTOS.sinTextoCompleto, "estado apagado bloque"));
   if (o.propia) {  // las que añade la usuaria salen siempre, con su marca y lo que Horma vio en ellas (RF-5.3e)
     celdaOferta.append(nodo("span", `${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}`, "estado bien bloque"));
     if (o.fuente_desconocida) celdaOferta.append(nodo("span", textoFuenteDesconocida(o), "estado apagado bloque"));

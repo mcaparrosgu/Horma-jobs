@@ -1,0 +1,21 @@
+{
+ "_origen": "ATS Career Page URLs (CC BY 4.0, huggingface.co/datasets/latmay/ats-career-page-urls) y la prueba práctica de ingesta. Se genera con scripts/generar_tablones.py.",
+ "tablones": [
+  "aioo-tech.jobs.personio.com",
+  "bglobaltech.jobs.personio.com",
+  "bookboost.jobs.personio.com",
+  "caely.jobs.personio.com",
+  "centogene.jobs.personio.com",
+  "eurofunding.jobs.personio.com",
+  "gopagroup.jobs.personio.com",
+  "improving.jobs.personio.com",
+  "invensity-group.jobs.personio.com",
+  "nexum-ag.jobs.personio.com",
+  "ocumeda-ag.jobs.personio.com",
+  "otto-group-solution-provider-spain-sl-1.jobs.personio.com",
+  "quantummotion.jobs.personio.com",
+  "rocajunyent.jobs.personio.com",
+  "talento-indexa-capital.jobs.personio.com",
+  "xtb-espana.jobs.personio.com"
+ ]
+}

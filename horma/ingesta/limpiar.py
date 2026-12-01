@@ -60,9 +60,27 @@ def _sin_campos_personales(valor):
     return valor
 
 
-def oferta_limpia(item: dict, mapeo: dict[str, str]) -> normalizar.OfertaNormalizada:
+MAX_EXTRACTO = 500
+
+
+def _extracto(item: dict, mapeo: dict[str, str]) -> dict:
+    """Las fuentes de extracto nunca guardan el texto entero (RF-14.16)."""
+    descripcion = normalizar.obtener(item, mapeo.get("descripcion")) if "descripcion" in mapeo else None
+    if not isinstance(descripcion, str):
+        return item
+    texto = " ".join(normalizar.html_a_texto(descripcion).split())
+    if len(texto) > MAX_EXTRACTO:
+        texto = texto[:MAX_EXTRACTO].rsplit(" ", 1)[0] + "…"
+    return {**item, "_extracto": texto}
+
+
+def oferta_limpia(item: dict, mapeo: dict[str, str], *,
+                  extracto: bool = False) -> normalizar.OfertaNormalizada:
     """La oferta normalizada, ya sin datos personales. Sin id propio, el id es la huella del texto limpio."""
     item = _sin_campos_personales(item)
+    if extracto and "descripcion" in mapeo:
+        item = _extracto(item, mapeo)
+        mapeo = {**mapeo, "descripcion": "_extracto"}
     o = normalizar.oferta_a_texto(item, mapeo)
     texto = limpiar(o.texto)
     propio = normalizar.obtener(item, mapeo["id"]) if "id" in mapeo else None

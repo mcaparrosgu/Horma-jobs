@@ -38,7 +38,8 @@ def test_marcas_de_genero_se_quitan_y_lo_demas_no():
 TABLA = """
 CREATE TEMP TABLE ofertas (
     id int PRIMARY KEY, titulo_norm text, estado text, recomendable boolean, familia text,
-    creada_en timestamptz, usuaria_id int, salario_anual_eur_min numeric, salario_anual_eur_max numeric
+    creada_en timestamptz, usuaria_id int, salario_anual_eur_min numeric, salario_anual_eur_max numeric,
+    cerrada_en timestamptz, vigente_hasta timestamptz, caduca_en timestamptz, repetida_de int
 ) ON COMMIT DROP
 """
 

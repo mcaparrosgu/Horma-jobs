@@ -38,6 +38,8 @@
       <ul id="estados" class="chips"></ul>
     </section>
 
+    <p id="gasto-hoy" class="suave"></p>
+
     <section aria-labelledby="t-fuentes">
       <h2 id="t-fuentes">Fuentes</h2>
       <div class="filtro-fuentes">
@@ -81,10 +83,38 @@
       </form>
     </section>
 
+    <section aria-labelledby="t-ajustes">
+      <h2 id="t-ajustes">Ajustes</h2>
+      <form id="form-ajustes">
+        <div class="rejilla">
+          <label>Tope diario de ingesta (USD) <input name="tope_ingesta_usd" type="number" min="0" max="50" step="0.1" required><span class="suave"></span></label>
+          <label>Tope diario del vigía (USD) <input name="tope_vigia_usd" type="number" min="0" max="5" step="0.05" required><span class="suave"></span></label>
+          <label>Antigüedad máxima (días) <input name="antiguedad_dias" type="number" min="1" max="365" step="1" required><span class="suave"></span></label>
+          <label>Si prohíben copiar contenidos
+            <select name="texto_si_prohiben_copiar">
+              <option value="0">Extracto y enlace</option>
+              <option value="1">Texto completo</option>
+            </select><span class="suave"></span></label>
+        </div>
+        <div class="fila"><button type="submit">Guardar ajustes</button></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="t-exclusiones">
+      <h2 id="t-exclusiones">Dominios excluidos</h2>
+      <form id="form-exclusion" class="fila">
+        <input name="dominio" required maxlength="200" placeholder="empresa.es" aria-label="Dominio a excluir">
+        <input name="motivo" required maxlength="300" placeholder="Motivo" aria-label="Motivo">
+        <button type="submit">Excluir y borrar sus ofertas</button>
+      </form>
+      <ul id="exclusiones" class="chips separadas"></ul>
+    </section>
+
     <section aria-labelledby="t-calificar">
       <h2 id="t-calificar">Calificar una fuente</h2>
       <form id="form-calificar" class="fila">
         <input name="url" type="url" required placeholder="https://www.portal-de-empleo.com" aria-label="URL del portal">
+        <input name="condiciones_url" type="url" placeholder="URL de condiciones (opcional)" aria-label="URL de condiciones, opcional">
         <button type="submit">Calificar</button>
       </form>
       <ul id="calificaciones" class="lista"></ul>

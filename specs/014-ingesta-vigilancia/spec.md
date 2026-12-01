@@ -35,7 +35,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   `HormaBot/0.1 (hormabot@gmail.com)` en Scrapy, Playwright y cualquier petición propia (D-105). Antes de pedir nada a
   un host, DEBERÁ leer su `robots.txt` y aplicar D-104: no apta si veta a agentes de IA o a todos los robots, o dice
   `ai-input=no`; un `robots.txt` con error 5xx cuenta como veto total. La excepción del dato abierto con licencia
-  expresa (Lanbide, ECyL) solo vale si la fuente la declara.
+  expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta.
+  *(D-177)* La calificación es apta salvo un «no» concreto (spec 001, RF-1.7). Ananda es siempre solo extracto
+  (D-164).
 - **RF-14.3** (RT-16) El ingestor DEBERÁ hacer una sola petición a la vez por dominio, con la pausa mínima de la fuente
   (1 s por defecto; el `Crawl-delay` si es mayor) y `AutoThrottle` activado. Los dominios distintos pueden ir a la vez,
   con un máximo global configurable.
@@ -43,7 +45,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después, la ejecución queda en `error`.
   CUANDO responda 403, o una página 200 sea un captcha, un inicio de sesión o un esquema irreconocible, DEBERÁ parar
   esa fuente y dejarla «no apta» con el motivo, pendiente de revisión. Nunca cambia de identidad, IP ni proxy para
-  seguir.
+  seguir. (D-175) En una fuente con muchos tablones (Teamtailor, Personio), el veto de RF-14.2, el 403, el captcha o
+  el inicio de sesión de un tablón DEBERÁN saltar solo ese tablón: no se vuelve a pedir, sus ofertas se retiran, los
+  demás siguen y el panel dice cuántos se han saltado.
 - **RF-14.5** (RT-18) El ingestor DEBERÁ respetar `cada_horas`, pedir el detalle solo de las ofertas nuevas o
   cambiadas (por `id_externo` y huella de contenido; `ETag` o `If-Modified-Since` donde el servidor los dé) y retomar
   una carga inicial cortada donde quedó.
@@ -85,7 +89,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### C · Analizador con tope (D-107, D-160)
 - **RF-14.17** Cada oferta nueva DEBERÁ pasar una sola vez por `analizador-oferta`. El gasto de la ingesta (analizador
   y Apify) DEBERÁ tener un tope diario de 3 USD (día natural de Madrid), ajustable (RF-14.35); al llegar al tope,
-  las ofertas pendientes esperan al día siguiente, sin perderse.
+  las ofertas pendientes esperan al día siguiente, sin perderse. (D-174) CUANDO una fuente vuelva a entregar una oferta con otro contenido, DEBERÁ actualizarla y analizarla otra vez solo si cambia algo más que la fecha de publicación, la URL o el cierre; mientras, sigue visible con el análisis anterior.
 - **RF-14.18** El analizador de la ingesta DEBERÁ usar la API de lotes de Anthropic a través de `horma.llm` (RT-02), con
   el registro de RT-06 por cada oferta. SI un lote no vuelve en 24 horas, ENTONCES sus ofertas DEBERÁN volver a la cola.
 
@@ -95,9 +99,11 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   pasada incompleta ni aviso de RF-14.11. Una oferta cerrada sale de la recomendación y se conserva su historia; si
   vuelve a aparecer, se reabre. A los 30 días de cerrada, si no tiene candidatura, se borra (sustituye al borrado
   inmediato por `caduca_en` de la spec 005).
-- **RF-14.20** CUANDO Horma vaya a puntuar una oferta, DEBERÁ comprobar por código, sin red, que se vio en una pasada
-  completa de su fuente dentro de dos intervalos `cada_horas` (48 horas en las diarias) y que no pasó su fecha de
+- **RF-14.20** CUANDO Horma vaya a puntuar una oferta, DEBERÁ comprobar por código, sin red, que se vio en una pasada de su
+  fuente (D-176) dentro de dos intervalos `cada_horas` (48 horas en las diarias) y que no pasó su fecha de
   cierre; si no, la deja fuera sin gastar. Las ofertas que añade la usuaria se comprueban solo al redactar (RF-14.21).
+  (D-176) Cualquier pasada, completa o no, que vuelva a enseñar una oferta DEBERÁ contarla como vista: hay fuentes
+  que nunca se leen enteras (Jobicy enseña las últimas 50). Las ausencias solo cuentan en pasadas completas.
 - **RF-14.21** CUANDO Horma vaya a redactar o enviar una candidatura, DEBERÁ además pedir la URL original con las
   reglas de RT-15 a RT-17 y la guardia de red (`validar_url` en cada salto de redirección); SI responde 404, 410 o la página dice que está cerrada,
   ENTONCES la retira sin gastar y lo dice. En LinkedIn, Indeed e InfoJobs NO DEBERÁ pedir su página (D-140): vale la
@@ -108,7 +114,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### E · Fuentes y vías
 - **RF-14.23** Cada fuente nueva DEBERÁ entrar como cambio pequeño (AGENTS.md): calificación apta, conector, fixture,
   test que falla primero y una línea en [tasks.md](./tasks.md). Las fuentes con permiso solo entran con un «sí» por
-  escrito.
+  escrito. La administradora PUEDE dar la URL de condiciones al calificar; Horma lee esa y la deja anotada. En una
+  plataforma que comparte dominio (Workday), cada empresa se califica aparte.
 - **RF-14.24** El navegador (Playwright) DEBERÁ usarse solo en fuentes con `via = navegador`, después de comprobar que
   el dato no viene en un JSON de la página; sin modo oculto, con imágenes y tipos de letra bloqueados y un solo contexto
   a la vez. Cada ejecución guarda sus minutos por oferta.
@@ -144,7 +151,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### H · Panel de ingesta
 - **RF-14.35** El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
   su embudo, su última pasada completa y el gasto del día, y el informe del vigía. En su bloque «Ajustes», la
-  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima, con su valor de fábrica a la vista
+  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima y qué entra si las condiciones prohíben copiar (extracto y enlace, de fábrica, o texto
+  completo; D-177), con su valor de fábrica a la vista
   (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). Corrección: la lista
   «Fuentes» del panel deja de enseñar «Intervalo: sin límite» en las fuentes sin `cada_horas`, como arbeitnow (con el
   programador, 24 h por defecto).

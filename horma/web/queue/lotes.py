@@ -1,0 +1,105 @@
+"""Tarea del worker: el analizador de la ingesta por lotes, dentro del tope diario (RF-14.17, 14.18)."""
+import logging
+
+from sqlalchemy import Engine
+
+from horma.agents.analizador_oferta.agent import AnalizadorOferta
+from horma.agents.analizador_oferta.schemas import TextoOferta
+from horma.config import ajustes
+from horma.flows import procesar_oferta
+from horma.llm import lotes, metricas
+from horma.llm.proveedor import Proveedor
+from horma.logs import motivo_seguro
+from horma.tools import dominio
+from horma.web.db import sesion_sistema
+from horma.web.repositories import ingesta as repo_ingesta
+from horma.web.repositories import lotes as repo
+from horma.web.repositories import ofertas as repo_ofertas
+from horma.web.repositories import tareas as repo_tareas
+
+log = logging.getLogger("horma.worker")
+MAXIMO_POR_LOTE = 1000
+HORAS_PARA_VOLVER = 24
+
+
+def peticiones(engine: Engine, limite: int = MAXIMO_POR_LOTE) -> list[dict]:
+    """Las peticiones de las ofertas del catálogo que esperan análisis, las más nuevas primero."""
+    with sesion_sistema(engine) as s:
+        filas = repo.pendientes(s, limite)
+    return [lotes.peticion(AnalizadorOferta, TextoOferta(texto=f["texto"], fuente=f["fuente"], url=f["url"]),
+                           str(f["id"])) for f in filas]
+
+
+def _analizar(engine: Engine, oferta_id: int, respuesta, normal: Proveedor, resolver) -> bool:
+    with sesion_sistema(engine) as s:
+        entrada = repo_ofertas.para_procesar(s, oferta_id)
+    estado, motivo = None, None
+    with metricas.capturar() as llamadas:
+        try:
+            estado = procesar_oferta.crear(proveedor=lotes.YaRespondida(respuesta, normal), resolver=resolver,
+                                           un_agente=True).run(entrada)
+        except Exception as e:  # noqa: BLE001
+            motivo = motivo_seguro(e)
+    with sesion_sistema(engine) as s:
+        repo_tareas.registrar_llamadas(s, None, llamadas)
+        if motivo:
+            repo_ofertas.marcar_error(s, oferta_id, motivo)
+        else:
+            repo_ofertas.guardar(s, oferta_id, procesar_oferta.Oferta.model_validate(estado["oferta"]),
+                                 [tuple(o) for o in estado["origenes"]])
+    return not motivo
+
+
+def avanzar(engine: Engine, cliente: lotes.ClienteLotes, *, proveedor: Proveedor | None = None,
+            resolver=dominio.resuelve) -> dict:
+    """Devuelve a la cola lo que no vuelve, guarda lo que ha vuelto y manda lo que cabe hoy."""
+    cuenta = {"devueltas": 0, "analizadas": 0, "enviadas": 0}
+    with sesion_sistema(engine) as s:
+        cuenta["devueltas"] = repo.devolver_viejas(s, HORAS_PARA_VOLVER)
+        en_camino = repo.en_camino(s)
+    for lote_id, ids in en_camino.items():
+        if (respuestas := cliente.recoger(lote_id)) is None:
+            continue
+        for oferta_id in ids:
+            if (r := respuestas.get(str(oferta_id))) is None:
+                with sesion_sistema(engine) as s:
+                    repo.devolver(s, oferta_id)
+                cuenta["devueltas"] += 1
+                continue
+            normal = proveedor or _normal()
+            cuenta["analizadas"] += _analizar(engine, oferta_id, r, normal, resolver)
+
+    with sesion_sistema(engine) as s:
+        libre = repo_ingesta.ajuste(s, "tope_ingesta_usd") - repo.gasto_de_hoy(s)
+        ocupado = repo.cuantas_en_camino(s)
+    nuevas = peticiones(engine)
+    if nuevas:
+        libre -= ocupado * lotes.estimar(nuevas[0])  # lo que está en camino aún no se ha registrado
+    caben: list[dict] = []
+    for p in nuevas:
+        libre -= lotes.estimar(p)
+        if libre < 0:
+            break
+        caben.append(p)
+    if caben:
+        lote_id = cliente.enviar(caben)
+        with sesion_sistema(engine) as s:
+            repo.marcar_enviadas(s, [int(p["id"]) for p in caben], lote_id)
+        cuenta["enviadas"] = len(caben)
+        log.info("lote %s con %s ofertas", lote_id, len(caben))
+    return cuenta
+
+
+def _normal() -> Proveedor:
+    from horma.llm.gateway import _proveedor_por_defecto
+
+    return _proveedor_por_defecto()
+
+
+def cliente_por_defecto() -> lotes.ClienteLotes | None:
+    clave = ajustes().anthropic_api_key
+    if not clave:
+        return None
+    from horma.llm.anthropic_proveedor import LotesAnthropic
+
+    return LotesAnthropic(clave)

@@ -74,6 +74,8 @@ class Ajustes(BaseSettings):
     # Evals reales del 21-nov con el agente nuevo: `ofertas` 8 de 8 pasadas y `red-teaming` sin fallos nuevos.
     # `false` vuelve a las tres llamadas de antes (RF-10.10b).
     horma_oferta_un_agente: bool = True
+    # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
+    horma_ingesta_lotes: bool = True
 
     # Fase 4: implementación del flujo `candidatura` ("plain" o "langgraph")
     horma_flow_impl: str = "langgraph"

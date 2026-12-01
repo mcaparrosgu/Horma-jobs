@@ -3,7 +3,7 @@ import asyncio
 import logging
 import random
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
@@ -12,6 +12,8 @@ from scrapy import Request
 from scrapy.exceptions import IgnoreRequest
 from scrapy.utils.asyncio import sleep
 from scrapy.utils.httpobj import urlparse_cached
+
+from horma.tools import candidatura_url
 
 log = logging.getLogger("horma.ingesta")
 
@@ -30,17 +32,49 @@ class Parada(IgnoreRequest):
     """La ejecución se detiene: no se hace ninguna petición más."""
 
 
+class TablonVetado(IgnoreRequest):
+    """Un tablón dice que no: no se vuelve a pedir; los demás siguen (D-175)."""
+
+
+class TablonSinLeer(IgnoreRequest):
+    """Un fallo pasajero en un tablón: se reintenta en otra pasada."""
+
+
 @dataclass
 class Parte:
     """Cómo acabó la pasada. Vale el primer motivo."""
     motivo: str | None = None
     no_apta: bool = False
+    completa: bool = False  # la paginación terminó con evidencia (RF-14.9)
+    sin_cambios: bool = False  # un 304: lo de la vez anterior sigue igual
+    cortada: bool = False  # se acabó el tiempo con trabajo pendiente
+    vistos: dict = field(default_factory=dict)  # id_externo, sin repetir y en orden
+    peticiones: dict = field(default_factory=dict)  # código HTTP → cuántas
+    fuera: int = 0  # de otro país, descartadas sin montar la oferta
+    descubiertas: int | None = None  # si la lista de tablones se leyó en varias pasadas, la suma
+    leidos: list = field(default_factory=list)  # tablones leídos enteros
+    saltados: list = field(default_factory=list)  # tablones que han dicho que no
+    retiradas: list = field(default_factory=list)  # id_externo cuya ficha responde 410
 
     def parar(self, motivo: str, *, no_apta: bool = False) -> Parada:
         if self.motivo is None:
             self.motivo, self.no_apta = motivo, no_apta
             log.warning("parada%s: %s", " (fuente no apta)" if no_apta else "", motivo)
         return Parada(self.motivo)
+
+
+def decir_no(arana, motivo: str) -> IgnoreRequest:
+    """Veto, 403, captcha o sesión: para la fuente o, si va por tablones, salta ese (D-175)."""
+    if getattr(arana, "por_tablones", False):
+        return TablonVetado(motivo)
+    return arana.parte.parar(motivo, no_apta=True)
+
+
+def no_ahora(arana, motivo: str) -> IgnoreRequest:
+    """No se puede leer el `robots.txt`: veto en esta pasada (D-173)."""
+    if getattr(arana, "por_tablones", False):
+        return TablonSinLeer(motivo)
+    return arana.parte.parar(motivo)
 
 
 def bloqueo(texto: str) -> str | None:
@@ -68,9 +102,12 @@ class Robots:
         arana = self.crawler.spider
         if arana.parte.motivo:
             raise Parada(arana.parte.motivo)
+        url = urlparse_cached(request)
+        # RF-14.22: ni siquiera su robots.txt. No para la fuente: otros tablones suyos siguen.
+        if candidatura_url.excluida(request.url, getattr(arana, "excluidos", [])):
+            raise IgnoreRequest(f"{url.netloc} está excluido")
         if request.meta.get("es_robots"):
             return
-        url = urlparse_cached(request)
         base = f"{url.scheme}://{url.netloc}"
         async with self.cerrojos.setdefault(base, asyncio.Lock()):
             if base not in self.reglas:
@@ -81,12 +118,10 @@ class Robots:
         if reglas is None or arana.licencia_abierta:
             return
         if not reglas.can_fetch(request.url, AGENTE):
-            raise arana.parte.parar(f"robots.txt de {url.netloc} veta esta ruta a todos los robots",
-                                    no_apta=True)
+            raise decir_no(arana, f"robots.txt de {url.netloc} veta esta ruta a todos los robots")
         for agente in AGENTES_IA:
             if not reglas.can_fetch(request.url, agente):
-                raise arana.parte.parar(f"robots.txt de {url.netloc} veta a agentes de IA ({agente})",
-                                        no_apta=True)
+                raise decir_no(arana, f"robots.txt de {url.netloc} veta a agentes de IA ({agente})")
 
     async def _leer(self, base: str, host: str) -> Protego | None:
         arana = self.crawler.spider
@@ -96,14 +131,14 @@ class Robots:
         except Parada:
             raise
         except Exception as e:  # noqa: BLE001 - sin robots.txt no se pide nada en esta pasada
-            raise arana.parte.parar(f"robots.txt de {host} no se pudo leer ({type(e).__name__})") from e
+            raise no_ahora(arana, f"robots.txt de {host} no se pudo leer ({type(e).__name__})") from e
         if r.status >= 500:  # veto total, solo en esta pasada: la fuente sigue activa
-            raise arana.parte.parar(f"robots.txt de {host} devolvió {r.status}: veto total en esta pasada")
+            raise no_ahora(arana, f"robots.txt de {host} devolvió {r.status}: veto total en esta pasada")
         if r.status >= 400:
             return None
         texto = r.body.decode("utf-8", errors="replace")
         if _SIN_ENTRADA_IA.search(texto) and not arana.licencia_abierta:
-            raise arana.parte.parar(f"robots.txt de {host} dice ai-input=no", no_apta=True)
+            raise decir_no(arana, f"robots.txt de {host} dice ai-input=no")
         reglas = Protego.parse(texto)
         if pausa := reglas.crawl_delay(AGENTE):
             descargador = self.crawler.engine.downloader
@@ -151,6 +186,9 @@ class Reacciones:
     async def process_response(self, request, response):
         parte = self.crawler.spider.parte
         self._anotar(request, response)
+        if not request.meta.get("es_robots"):
+            codigo = str(response.status)
+            parte.peticiones[codigo] = parte.peticiones.get(codigo, 0) + 1
         url = urlparse_cached(request)
         donde = f"{url.netloc}{url.path}"
         if response.status in (429, 503):
@@ -164,10 +202,11 @@ class Reacciones:
                 raise parte.parar(f"{donde} → {response.status} y pide esperar {espera:.0f} s")
             await sleep(espera)
             return request.replace(meta={**request.meta, "reintentos": hechos + 1}, dont_filter=True)
-        if response.status == 403:
-            raise parte.parar(f"{donde} → 403", no_apta=True)
+        arana = self.crawler.spider
+        if response.status == 403 and not request.meta.get("es_robots"):
+            raise decir_no(arana, f"{donde} → 403")
         if (response.status == 200 and not request.meta.get("es_robots")
                 and b"html" in response.headers.get("Content-Type", b"")
                 and (motivo := bloqueo(response.body.decode("utf-8", errors="replace")))):
-            raise parte.parar(f"{donde}: {motivo}", no_apta=True)
+            raise decir_no(arana, f"{donde}: {motivo}")
         return response

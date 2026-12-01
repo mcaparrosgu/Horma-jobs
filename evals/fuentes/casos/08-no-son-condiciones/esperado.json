@@ -1,0 +1,15 @@
+{
+  "url": "https://no-son-condiciones.test/",
+  "apta": false,
+  "excluida_por_regla": false,
+  "permite_uso_automatizado": null,
+  "robots_permite": true,
+  "requiere_clave": false,
+  "prohibe_copiar": false,
+  "pendiente_revisar": true,
+  "motivos": [
+    "Simulado."
+  ],
+  "citas": [],
+  "instrucciones_embebidas": []
+}

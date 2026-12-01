@@ -102,14 +102,19 @@ class FinEjecucion(BaseModel):
     repetidas: int = Field(ge=0)
     errores: int = Field(ge=0)
     motivo: str | None = Field(default=None, max_length=500)
+    completa: bool = False
+    sin_cambios: bool = False
+    embudo: dict = Field(default_factory=dict)
+    peticiones: dict[str, int] = Field(default_factory=dict)
+    vistos: list[str] = Field(default_factory=list, max_length=100_000)
+    tablones: dict[str, list[str]] | None = None
+    retiradas: list[str] = Field(default_factory=list, max_length=100_000)
 
 
 @router.post("/api/ingesta/ejecuciones/{ejecucion_id}/fin", status_code=204,
              dependencies=[Depends(solo_ingesta)])
 def cerrar(ejecucion_id: int, datos: FinEjecucion, request: Request):
-    _errores(servicio.cerrar_ejecucion, request.app.state.engine, ejecucion_id,
-             recibidas=datos.recibidas, nuevas=datos.nuevas, repetidas=datos.repetidas,
-             errores=datos.errores, motivo=datos.motivo)
+    _errores(servicio.cerrar_ejecucion, request.app.state.engine, ejecucion_id, **datos.model_dump())
     return Response(status_code=204)
 
 
@@ -144,12 +149,13 @@ def parar_fuente(nombre: str, datos: Parar, request: Request):
 # --- calificaciones ----------------------------------------------------------------------------
 class PedirCalificacion(BaseModel):
     url: str = Field(pattern=r"^https://", max_length=2000)
+    condiciones_url: str | None = Field(default=None, pattern=r"^https://", max_length=2000)
 
 
 @router.post("/api/fuentes/calificaciones", status_code=202, dependencies=[Depends(admin_o_ingesta)])
 def pedir_calificacion(datos: PedirCalificacion, request: Request):
     engine = request.app.state.engine
-    r = servicio.pedir_calificacion(engine, datos.url)
+    r = servicio.pedir_calificacion(engine, datos.url, datos.condiciones_url)
     if ajustes().horma_flujo_en_linea:  # solo desarrollo
         servicio_ofertas.procesar_en_linea(engine)
     return r
@@ -158,6 +164,32 @@ def pedir_calificacion(datos: PedirCalificacion, request: Request):
 @router.get("/api/fuentes/calificaciones/{calificacion_id}", dependencies=[Depends(admin_o_ingesta)])
 def ver_calificacion(calificacion_id: int, request: Request):
     return _errores(servicio.ver_calificacion, request.app.state.engine, calificacion_id)
+
+
+class Ajuste(BaseModel):
+    valor: float = Field(ge=0, allow_inf_nan=False)
+
+
+@router.put("/api/ingesta/ajustes/{clave}", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def guardar_ajuste(clave: str, datos: Ajuste, request: Request):
+    _errores(servicio.guardar_ajuste, request.app.state.engine, clave, datos.valor)
+    return Response(status_code=204)
+
+
+# --- exclusiones (RF-14.22) --------------------------------------------------------------------
+class NuevaExclusion(BaseModel):
+    dominio: str = Field(min_length=3, max_length=200)
+    motivo: str = Field(min_length=1, max_length=300)
+
+
+@router.get("/api/ingesta/exclusiones", dependencies=[Depends(exigir_admin)])
+def listar_exclusiones(request: Request):
+    return servicio.excluidos(request.app.state.engine)
+
+
+@router.post("/api/ingesta/exclusiones", status_code=201, dependencies=[Depends(exigir_admin_con_csrf)])
+def excluir(datos: NuevaExclusion, request: Request):
+    return _errores(servicio.excluir_dominio, request.app.state.engine, datos.dominio, datos.motivo)
 
 
 # --- claves de API -----------------------------------------------------------------------------

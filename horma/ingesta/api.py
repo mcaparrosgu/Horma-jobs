@@ -32,11 +32,11 @@ class ClienteApi:
         r = self._pedir("POST", "/api/ingesta/reclamar")
         return None if r.status_code == 204 else r.json()
 
-    def publicar(self, oferta: normalizar.OfertaNormalizada, fuente: str) -> dict:
+    def publicar(self, oferta: normalizar.OfertaNormalizada, fuente: str, extra: dict | None = None) -> dict:
         return self._pedir("POST", "/ofertas", json={
             "texto": oferta.texto, "fuente": fuente, "id_externo": oferta.id_externo,
             "url": oferta.url,
-            "caduca_en": oferta.caduca.isoformat() if oferta.caduca else None}).json()
+            "caduca_en": oferta.caduca.isoformat() if oferta.caduca else None, **(extra or {})}).json()
 
     def conocidas(self, fuente: str) -> dict:
         """Ofertas ya guardadas (id_externo → huella) y el estado incremental de la fuente (RT-18)."""

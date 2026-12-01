@@ -4,51 +4,25 @@ Paginación (opcional, en el `mapeo`): `siguiente` = ruta de la URL siguiente, o
 parámetro y `total` = ruta del total. Las peticiones van de una en una."""
 import json
 import logging
-from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from urllib.parse import urljoin, urlsplit
 
-import scrapy
 from w3lib.url import add_or_replace_parameters
 
-from horma.ingesta import limpiar
+from horma.ingesta.conectores.base import Conector
 from horma.ingesta.middlewares import Parada, bloqueo
-from horma.schemas.fuente import Fuente
 from horma.tools import normalizar
 
 log = logging.getLogger("horma.ingesta")
-
-
-@dataclass
-class Trabajo:
-    """Lo que necesita una pasada: la fuente ya con sus claves y lo que se sabe de la anterior."""
-    fuente: Fuente
-    parametros: dict
-    cabeceras: dict[str, str]
-    limite: int
-    al_leer: Callable  # recibe cada oferta, o None si ya se conocía y no se ha pedido su detalle
-    al_pagina: Callable[[dict], None]
-    estado: dict = field(default_factory=dict)
-    conocidas: set = field(default_factory=set)
+# Parámetros que dicen cuántas da un feed sin paginación.
+_TOPES = ("count", "limit", "maxResults", "results_per_page")
 
 
 def _texto(valor) -> str:
     return str(valor).lower() if isinstance(valor, bool) else str(valor)
 
 
-class ApiJson(scrapy.Spider):
+class ApiJson(Conector):
     name = "api_json"
-
-    async def start(self):
-        try:
-            await self._leer()
-        except Parada:
-            pass
-        except Exception as e:  # noqa: BLE001 - la ejecución queda en error con el motivo
-            self.parte.parar(f"{type(e).__name__}: {e}")
-        return
-        yield  # Scrapy espera un generador
 
     async def _pedir(self, url: str, parametros: dict, cabeceras: dict):
         metodo, cuerpo = self.trabajo.fuente.metodo, None
@@ -57,8 +31,18 @@ class ApiJson(scrapy.Spider):
         else:
             cuerpo = json.dumps(parametros)
             cabeceras = {**cabeceras, "Content-Type": "application/json"}
-        return await self.crawler.engine.download_async(scrapy.Request(
-            url, method=metodo, headers=cabeceras, body=cuerpo, dont_filter=True))
+        return await self.pedir(url, metodo=metodo, cabeceras=cabeceras, cuerpo=cuerpo)
+
+    def _truncado(self, datos, desde: int | None, cuantos: int) -> bool:
+        """La paginación se ha parado sin evidencia de haberlo dado todo (RF-14.9)."""
+        f = self.trabajo.fuente
+        if "desplazamiento" in f.mapeo:
+            total = normalizar.obtener(datos, f.mapeo["total"]) if "total" in f.mapeo else None
+            return total is not None and (desde or 0) + cuantos < int(total)
+        if "siguiente" in f.mapeo:
+            return False
+        topes = [int(v) for k, v in self.trabajo.parametros.items() if k in _TOPES]
+        return bool(topes) and cuantos >= min(topes)
 
     def _siguiente(self, datos, url: str, desde: int | None, cuantos: int) -> dict | None:
         f = self.trabajo.fuente
@@ -79,12 +63,22 @@ class ApiJson(scrapy.Spider):
             return {"url": None, "desde": nuevo}
         return None
 
+    def _json(self, cuerpo: bytes):
+        if "jsonp" not in self.trabajo.fuente.mapeo:
+            return json.loads(cuerpo)
+        try:
+            texto = cuerpo.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            texto = cuerpo.decode("latin-1")
+        return json.loads(texto[texto.find("["):texto.rfind("]") + 1], strict=False)
+
     async def _leer(self) -> None:
         t, f = self.trabajo, self.trabajo.fuente
         cursor = t.estado.get("cursor") or {}
         url, desde, saltar = cursor.get("url") or f.url, cursor.get("desde"), cursor.get("saltar", 0)
         validadores = cursor.get("validadores", {})
         primera, consumidas = not cursor, 0
+        entera = not cursor  # una carga retomada no ha visto el principio en esta pasada
         while True:
             parametros = dict(t.parametros) if url == f.url else {}
             if desde is not None:
@@ -97,6 +91,7 @@ class ApiJson(scrapy.Spider):
                     cabeceras["If-Modified-Since"] = modificado
             r = await self._pedir(url, parametros, cabeceras)
             if r.status == 304 and primera:
+                self.parte.sin_cambios = self.parte.completa = True
                 return
             partes = urlsplit(r.url)
             donde = partes.netloc + partes.path
@@ -108,7 +103,7 @@ class ApiJson(scrapy.Spider):
                                if (valor := r.headers.get(cabecera))}
                 primera = False
             try:
-                datos = json.loads(r.body)
+                datos = self._json(r.body)
             except ValueError:
                 motivo = bloqueo(r.body.decode("utf-8", errors="replace")) or "respuesta irreconocible"
                 raise self.parte.parar(f"{donde}: {motivo}", no_apta=True) from None
@@ -117,7 +112,7 @@ class ApiJson(scrapy.Spider):
                 raise self.parte.parar(f"{donde}: no está la lista de ofertas (esquema irreconocible)",
                                        no_apta=True)
             elementos = [x for x in lista if isinstance(x, dict)]
-            tanda = elementos[saltar:saltar + t.limite - consumidas]
+            tanda = elementos[saltar:int(min(len(elementos), saltar + t.limite - consumidas))]
             for elemento in tanda:
                 await self._oferta(elemento)
             consumidas += len(tanda)
@@ -128,7 +123,10 @@ class ApiJson(scrapy.Spider):
                 siguiente = self._siguiente(datos, url, desde, len(lista))
                 cursor = {**siguiente, "saltar": 0} if siguiente else None
             t.al_pagina({"cursor": {**cursor, "validadores": validadores}} if cursor else validadores)
-            if cursor is None or consumidas >= t.limite:
+            if cursor is None:
+                self.parte.completa = entera and not self._truncado(datos, desde, len(lista))
+                return
+            if consumidas >= t.limite or self.sin_tiempo():
                 return
             url, desde, saltar = cursor["url"] or f.url, cursor["desde"], cursor["saltar"]
 
@@ -137,20 +135,17 @@ class ApiJson(scrapy.Spider):
         identificador = normalizar.obtener(elemento, f.mapeo["id"]) if "id" in f.mapeo else None
         if f.detalle and identificador:
             if str(identificador) in t.conocidas:  # ya guardada: su detalle no se vuelve a pedir
+                self.visto(identificador)
                 t.al_leer(None)
                 return
             elemento = await self._detalle(elemento, identificador)
-        o = limpiar.oferta_limpia(elemento, f.mapeo)
-        if not o.caduca or o.caduca > datetime.now(UTC):  # las caducadas no se entregan
-            t.al_leer(o)
+        self.emitir(elemento, f.mapeo)
 
     async def _detalle(self, elemento: dict, identificador) -> dict:
         """Completa la oferta con su llamada de detalle; si falla, se queda con lo que ya tiene."""
         f = self.trabajo.fuente
         try:
-            r = await self.crawler.engine.download_async(scrapy.Request(
-                f.detalle.url.replace("{id}", str(identificador)), headers=self.trabajo.cabeceras,
-                dont_filter=True))
+            r = await self.pedir(f.detalle.url.replace("{id}", str(identificador)))
             if r.status != 200:
                 raise ValueError(f"HTTP {r.status}")
             extra = normalizar.obtener(json.loads(r.body), f.detalle.raiz)

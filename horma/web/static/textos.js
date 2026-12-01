@@ -74,6 +74,9 @@ const TEXTOS = {
   ultimoCvEliminado: "CV eliminado. Se ha borrado tu perfil: sube un CV para crearlo de nuevo.",
   cartaEliminada: "Carta eliminada.",
   listaVaciaPorPuestos: "Ninguna oferta casa ahora con los puestos que marcaste. Desmarca alguno o añade una oferta.",   // RF-10.14q
+  sinTextoCompleto: "Sin texto completo",
+  extractoExplicado: "La fuente solo da un extracto. Léela entera en la web de origen.",
+  empleoPublico: "Empleo público",
   anadidaPorTi: "Añadida por ti",
   corregirMotivo: "¿En qué nos hemos equivocado? Corrígenos (opcional)",
   corregirNota: "Compatibilidad que te parece justa (opcional)",
