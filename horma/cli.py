@@ -351,8 +351,16 @@ def ingestar(
         raise typer.Exit(1)
 
 
+def _veredicto(c: dict) -> str:
+    if c.get("pendiente_revisar"):
+        return "PENDIENTE DE REVISAR"
+    if not c["apta"]:
+        return "NO APTA"
+    return "APTA (prohíbe copiar contenidos)" if c.get("prohibe_copiar") else "APTA"
+
+
 def _mostrar_calificacion(c: dict) -> None:
-    typer.echo(f"{c['url']}: {'APTA' if c['apta'] else 'NO APTA'}")
+    typer.echo(f"{c['url']}: {_veredicto(c)}")
     for m in c.get("motivos") or []:
         typer.echo(f"  - {m}")
     if c.get("instrucciones_embebidas"):

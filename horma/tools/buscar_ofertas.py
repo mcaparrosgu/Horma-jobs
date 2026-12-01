@@ -30,6 +30,13 @@ from horma.schemas.taxonomia import Taxonomia
 from horma.tools.normalizar_titulo import es_generico, normalizar_titulo, variantes_genero
 from horma.tools.sinonimos_puestos import otras_formas
 
+# RF-14.19, 14.20 y 14.13: ni cerrada, ni sin verse hace dos intervalos, ni pasada su fecha, ni copia de otra
+# que sigue en la lista. Todo por código, sin red.
+VIGENTE = ("cerrada_en IS NULL", "(vigente_hasta IS NULL OR vigente_hasta > now())",
+           "(caduca_en IS NULL OR caduca_en > now())",
+           "NOT EXISTS (SELECT 1 FROM ofertas p WHERE p.id = ofertas.repetida_de AND p.cerrada_en IS NULL "
+           "AND p.estado = 'procesada' AND p.recomendable)")
+
 
 @dataclass(frozen=True)
 class Consulta:
@@ -98,7 +105,7 @@ def buscar_ofertas(prefs: Preferencias, taxonomia: Taxonomia | None = None, *,
         condiciones.append("modalidad = 'remoto'")
     # RF-10.6g (sustituye a RF-7.1f): con «Incluir las ofertas que añado», las propias pasan siempre, sin
     # filtros ni «recomendable» (llevan el aviso del auditor, RF-5.3e); sin ella, no salen.
-    del_catalogo = " AND ".join(["usuaria_id IS NULL", "recomendable", *condiciones])
+    del_catalogo = " AND ".join(["usuaria_id IS NULL", "recomendable", *VIGENTE, *condiciones])
     donde = ["estado = 'procesada'",
              f"(usuaria_id IS NOT NULL OR ({del_catalogo}))" if prefs.incluir_propias else del_catalogo]
     if excluir_ids:

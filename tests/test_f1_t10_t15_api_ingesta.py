@@ -2,6 +2,7 @@
 consola `fuente calificar`."""
 import hashlib
 import json
+import time
 
 import httpx
 import pytest
@@ -172,7 +173,8 @@ def test_calificar_por_la_api_y_el_worker(cliente, motor_app):
                "https://www.arbeitnow.com/robots.txt": "User-agent: *\nDisallow: /admin"}
     r = cliente.post("/api/fuentes/calificaciones", json={"url": "https://www.arbeitnow.com/"},
                      headers=h)
-    prov = ProveedorSimulado([{"permite_uso_automatizado": True, "requiere_clave": False,
+    prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                               "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["API pública."]}])
     assert worker.procesar_una(motor_app, prov, descargador=paginas.__getitem__) == "hecha"
     c = cliente.get(f"/api/fuentes/calificaciones/{r.json()['id']}", headers=h).json()
@@ -241,8 +243,8 @@ def test_el_boton_deja_una_ejecucion_pendiente_y_no_ingesta(cliente, motor_app):
 # --- T13: ingestor sin BD ----------------------------------------------------------------------
 RESPUESTA = {"data": [
     {"slug": f"dev-{i}", "title": f"Backend Developer {i}", "company_name": "Acme",
-     "location": "Berlin", "remote": True, "url": f"https://x.test/dev-{i}",
-     "created_at": 1767225600, "description": "<p>Python</p>"} for i in range(3)]}
+     "location": "Madrid", "remote": True, "url": f"https://x.test/dev-{i}",
+     "created_at": int(time.time()), "description": "<p>Python</p>"} for i in range(3)]}
 
 
 def _fuentes_http(peticiones: list):

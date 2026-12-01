@@ -2,15 +2,18 @@
 import hashlib
 import json
 import secrets
+from datetime import timedelta
+from urllib.parse import urlsplit
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from horma.schemas.fuente import CalificacionFuente, Fuente
+from horma.tools import dominio
 
 CAMPOS_FUENTE = ("id, nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, activa, "
                  "auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, licencia_abierta, "
-                 "estado, motivo_estado")
+                 "estado, motivo_estado, hosts, extracto, empleo_publico")
 
 
 # --- fuentes -----------------------------------------------------------------------------------
@@ -25,10 +28,10 @@ def crear_fuente(s: Session, f: Fuente) -> int:
     return s.execute(text(
         "insert into fuentes (nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, "
         "activa, auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, "
-        "licencia_abierta) values (:nombre, :web, :url, :metodo, "
+        "licencia_abierta, hosts, extracto, empleo_publico) values (:nombre, :web, :url, :metodo, "
         "cast(:parametros as jsonb), cast(:cabeceras as jsonb), :variable_clave, cast(:mapeo as jsonb), "
         ":activa, cast(:auth_basica as jsonb), cast(:detalle as jsonb), :cada_horas, :atribucion, "
-        ":conector, :via, :pausa_s, :licencia_abierta) "
+        ":conector, :via, :pausa_s, :licencia_abierta, :hosts, :extracto, :empleo_publico) "
         "returning id"),
         _parametros_fuente(f)).scalar_one()
 
@@ -40,7 +43,8 @@ def actualizar_fuente(s: Session, fuente_id: int, f: Fuente) -> bool:
         "variable_clave=:variable_clave, mapeo=cast(:mapeo as jsonb), activa=:activa, "
         "auth_basica=cast(:auth_basica as jsonb), detalle=cast(:detalle as jsonb), "
         "cada_horas=:cada_horas, atribucion=:atribucion, conector=:conector, via=:via, "
-        "pausa_s=:pausa_s, licencia_abierta=:licencia_abierta, "
+        "pausa_s=:pausa_s, licencia_abierta=:licencia_abierta, hosts=:hosts, extracto=:extracto, "
+        "empleo_publico=:empleo_publico, "
         # Reactivarla es revisarla; con otra URL o parámetros, el cursor y el ETag ya no valen.
         "estado=case when :activa then 'activa' else estado end, "
         "motivo_estado=case when :activa then null else motivo_estado end, "
@@ -62,6 +66,7 @@ def fuentes(s: Session) -> list[dict]:
     for f in filas:
         d = dict(f)
         d["ultima_ejecucion"] = ultima_ejecucion(s, f["id"])
+        d["ultima_completa"] = ultima_completa(s, f["id"])
         resultado.append(d)
     return resultado
 
@@ -87,13 +92,16 @@ def parar_fuente(s: Session, fuente_id: int, motivo: str) -> None:
 
 # --- calificaciones ----------------------------------------------------------------------------
 COLUMNAS_CALIFICACION = (
-    "id, url, dominio, estado, apta, excluida_por_regla, permite_uso_automatizado, robots_permite, "
+    "id, url, condiciones_url, dominio, estado, apta, excluida_por_regla, permite_uso_automatizado, "
+    "robots_permite, "
+    "prohibe_copiar, pendiente_revisar, "
     "requiere_clave, motivos, citas, instrucciones_embebidas, motivo_error, creada_en, calificada_en")
 
 
-def crear_calificacion(s: Session, url: str, dominio: str) -> int:
-    return s.execute(text("insert into calificaciones_fuente (url, dominio) values (:u, :d) "
-                          "returning id"), {"u": url, "d": dominio}).scalar_one()
+def crear_calificacion(s: Session, url: str, dominio: str, condiciones_url: str | None = None) -> int:
+    return s.execute(text("insert into calificaciones_fuente (url, dominio, condiciones_url) "
+                          "values (:u, :d, :c) returning id"),
+                     {"u": url, "d": dominio, "c": condiciones_url}).scalar_one()
 
 
 def calificacion(s: Session, calificacion_id: int) -> dict | None:
@@ -114,10 +122,12 @@ def guardar_calificacion(s: Session, calificacion_id: int, c: CalificacionFuente
     s.execute(text(
         "update calificaciones_fuente set estado='hecha', apta=:apta, "
         "excluida_por_regla=:excluida, permite_uso_automatizado=:permite, robots_permite=:robots, "
+        "prohibe_copiar=:copiar, pendiente_revisar=:revisar, "
         "requiere_clave=:clave, motivos=cast(:motivos as jsonb), citas=cast(:citas as jsonb), "
         "instrucciones_embebidas=cast(:instr as jsonb), calificada_en=now() where id=:id"),
         {"id": calificacion_id, "apta": c.apta, "excluida": c.excluida_por_regla,
          "permite": c.permite_uso_automatizado, "robots": c.robots_permite,
+         "copiar": c.prohibe_copiar, "revisar": c.pendiente_revisar,
          "clave": c.requiere_clave, "motivos": j(c.motivos), "citas": j(c.citas),
          "instr": j(c.instrucciones_embebidas)})
 
@@ -129,7 +139,7 @@ def marcar_error_calificacion(s: Session, calificacion_id: int, motivo: str) -> 
 
 # --- ejecuciones de ingesta -----------------------------------------------------------------------
 COLUMNAS_EJECUCION = ("id, fuente_id, limite, estado, recibidas, nuevas, repetidas, errores, "
-                    "motivo_error, creada_en, iniciada_en, terminada_en")
+                    "motivo_error, creada_en, iniciada_en, terminada_en, completa, embudo")
 
 
 def crear_ejecucion(s: Session, fuente_id: int, limite: int, en_curso: bool = False) -> dict:
@@ -151,22 +161,110 @@ def cerrar_atascadas(s: Session) -> int:
         "and iniciada_en < now() - make_interval(mins => :m)"), {"m": MINUTOS_ATASCADA}).rowcount
 
 
+def _hosts(fila) -> set[str]:
+    if fila["hosts"]:
+        return set(fila["hosts"])
+    urls = (fila["url"], (fila["detalle"] or {}).get("url"))
+    return {h for u in urls if u and (h := urlsplit(u).hostname)}
+
+
 def reclamar_ejecucion(s: Session) -> dict | None:
+    """La pendiente más antigua cuya fuente no comparte host con una en curso (RF-14.8)."""
     cerrar_atascadas(s)
-    fila = s.execute(text(
-        f"update ejecuciones_ingesta set estado='en_curso', iniciada_en=now() where id = ("
-        "select id from ejecuciones_ingesta where estado='pendiente' order by id "
-        f"for update skip locked limit 1) returning {COLUMNAS_EJECUCION}")).mappings().first()
-    return dict(fila) if fila else None
+    sql = ("select e.id, f.hosts, f.url, f.detalle from ejecuciones_ingesta e "
+           "join fuentes f on f.id = e.fuente_id where e.estado = :e order by e.id")
+    ocupados: set[str] = set()
+    for en_curso in s.execute(text(sql), {"e": "en_curso"}).mappings():
+        ocupados |= _hosts(en_curso)
+    for p in s.execute(text(sql + " for update of e skip locked"), {"e": "pendiente"}).mappings().all():
+        if not _hosts(p) & ocupados:
+            return dict(s.execute(text(
+                f"update ejecuciones_ingesta set estado='en_curso', iniciada_en=now() where id=:i "
+                f"returning {COLUMNAS_EJECUCION}"), {"i": p["id"]}).mappings().one())
+    return None
+
+
+def fuentes_vencidas(s: Session, ahora, cada_horas: int, margen_minutos: int) -> list[int]:
+    """Fuentes activas y aptas sin ejecución pendiente cuya última venció, o se cortó por tiempo."""
+    filas = s.execute(text(
+        "select f.id, f.web, u.creada_en, u.estado, coalesce((u.embudo->>'cortada')::boolean, false) "
+        "cortada, "
+        "coalesce(f.cada_horas, :c) * 60 - :m as minutos from fuentes f left join lateral ("
+        "select creada_en, estado, embudo from ejecuciones_ingesta e where e.fuente_id = f.id "
+        "order by id desc limit 1) u on true where f.activa order by f.id"),
+        {"c": cada_horas, "m": margen_minutos}).mappings().all()
+    return [f["id"] for f in filas
+            if f["estado"] not in ("pendiente", "en_curso")
+            and (f["creada_en"] is None or (f["cortada"] and f["estado"] == "hecha")
+                 or ahora - f["creada_en"] >= timedelta(minutes=f["minutos"]))
+            and (c := ultima_calificacion(s, dominio.registrable(f["web"]) or "")) and c["apta"]]
 
 
 def cerrar_ejecucion(s: Session, ejecucion_id: int, *, recibidas: int, nuevas: int, repetidas: int,
-                   errores: int, motivo: str | None) -> bool:
+                   errores: int, motivo: str | None, completa: bool = False,
+                   peticiones: dict | None = None) -> int | None:
+    """Cierra la ejecución en curso y devuelve su fuente; None si no estaba en curso."""
     return s.execute(text(
         "update ejecuciones_ingesta set estado=:e, recibidas=:r, nuevas=:n, repetidas=:p, "
-        "errores=:x, motivo_error=:m, terminada_en=now() where id=:i and estado='en_curso'"),
+        "errores=:x, motivo_error=:m, terminada_en=now(), completa=:c, peticiones=cast(:h as jsonb) "
+        "where id=:i and estado='en_curso' returning fuente_id"),
         {"i": ejecucion_id, "e": "error" if motivo else "hecha", "r": recibidas, "n": nuevas,
-         "p": repetidas, "x": errores, "m": motivo[:500] if motivo else None}).rowcount == 1
+         "p": repetidas, "x": errores, "m": motivo[:500] if motivo else None, "c": completa,
+         "h": json.dumps(peticiones or {})}).scalar_one_or_none()
+
+
+def guardar_embudo(s: Session, ejecucion_id: int, embudo: dict) -> None:
+    s.execute(text(
+        "update ejecuciones_ingesta set embudo=cast(:m as jsonb) || jsonb_build_object('minutos', "
+        "round(extract(epoch from terminada_en - iniciada_en) / 60, 1)) where id=:i"),
+        {"m": json.dumps(embudo), "i": ejecucion_id})
+
+
+def pasadas_buenas(s: Session, fuente_id: int, antes_de: int, n: int = 7) -> list[int]:
+    """Lo descubierto en las últimas pasadas completas y sin aviso, de la más reciente a la más antigua."""
+    return [int(x) for x in s.execute(text(
+        "select coalesce((embudo->>'descubiertas')::int, 0) from ejecuciones_ingesta where fuente_id=:f "
+        "and id < :i and estado='hecha' and completa and not coalesce((embudo->>'aviso')::boolean, false) "
+        "and not coalesce((embudo->>'sin_cambios')::boolean, false) order by id desc limit :n"),
+        {"f": fuente_id, "i": antes_de, "n": n}).scalars()]
+
+
+def ultimos_estados(s: Session, fuente_id: int, n: int = 3) -> list[str]:
+    return list(s.execute(text(
+        "select estado from ejecuciones_ingesta where fuente_id=:f and estado in ('hecha', 'error') "
+        "order by id desc limit :n"), {"f": fuente_id, "n": n}).scalars())
+
+
+def marcar_estado(s: Session, fuente_id: int, estado: str, motivo: str | None) -> None:
+    s.execute(text("update fuentes set estado=:e, motivo_estado=:m, "
+                   "activa=activa and :e <> 'pausada' where id=:f"),
+              {"e": estado, "m": motivo, "f": fuente_id})
+
+
+# --- exclusiones y ajustes (RF-14.22, RF-14.35) ------------------------------------------------
+def excluidos(s: Session) -> list[str]:
+    return list(s.execute(text("select dominio from exclusiones_ingesta order by dominio")).scalars())
+
+
+def excluir_dominio(s: Session, dominio: str, motivo: str) -> None:
+    s.execute(text("insert into exclusiones_ingesta (dominio, motivo) values (:d, :m) "
+                   "on conflict (dominio) do update set motivo = excluded.motivo"),
+              {"d": dominio, "m": motivo})
+
+
+def ajustes_sistema(s: Session) -> list[dict]:
+    return [{"clave": c, "valor": float(v), "fabrica": float(f)} for c, v, f in s.execute(text(
+        "select clave, valor, fabrica from ajustes_sistema order by clave"))]
+
+
+def guardar_ajuste(s: Session, clave: str, valor: float) -> bool:
+    return s.execute(text("update ajustes_sistema set valor=:v where clave=:c"),
+                     {"c": clave, "v": valor}).rowcount == 1
+
+
+def ajuste(s: Session, clave: str) -> float:
+    return float(s.execute(text("select valor from ajustes_sistema where clave=:c"),
+                           {"c": clave}).scalar_one())
 
 
 def ejecucion(s: Session, ejecucion_id: int) -> dict | None:
@@ -178,6 +276,13 @@ def ejecucion(s: Session, ejecucion_id: int) -> dict | None:
 def ultima_ejecucion(s: Session, fuente_id: int) -> dict | None:
     fila = s.execute(text(f"select {COLUMNAS_EJECUCION} from ejecuciones_ingesta where fuente_id=:f "
                           "order by id desc limit 1"), {"f": fuente_id}).mappings().first()
+    return dict(fila) if fila else None
+
+
+def ultima_completa(s: Session, fuente_id: int) -> dict | None:
+    fila = s.execute(text(f"select {COLUMNAS_EJECUCION} from ejecuciones_ingesta where fuente_id=:f "
+                          "and completa and estado='hecha' order by id desc limit 1"),
+                     {"f": fuente_id}).mappings().first()
     return dict(fila) if fila else None
 
 

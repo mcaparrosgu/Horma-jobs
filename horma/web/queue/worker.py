@@ -19,6 +19,7 @@ import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from sqlalchemy import Engine
 
@@ -41,7 +42,7 @@ from horma.schemas.fuente import CalificacionFuente
 from horma.schemas.oferta import Oferta
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
-from horma.tools import descargar, dominio
+from horma.tools import descargar, dominio, sigue_abierta
 from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
@@ -49,7 +50,7 @@ from horma.tools.leer_pagina import leer_pagina
 from horma.tools.validar_url import validar_url
 from horma.web import alertas, checkpointer
 from horma.web.db import motor, sesion_de, sesion_sistema
-from horma.web.queue import cola
+from horma.web.queue import cola, lotes, programador
 from horma.web.repositories import candidaturas as repo_candidaturas
 from horma.web.repositories import descartes as repo_descartes
 from horma.web.repositories import estilo as repo_estilo
@@ -59,6 +60,7 @@ from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
+from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import cv as servicio_cv
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ofertas as servicio_ofertas
@@ -66,6 +68,20 @@ from horma.web.services import presupuesto, recalcular_notas
 from horma.web.services import sinonimos as servicio_sinonimos
 
 log = logging.getLogger("horma.worker")
+
+
+MOTIVO_CERRADA = "La oferta ya no está abierta: no se ha gastado nada."
+
+
+class OfertaCerrada(Exception):
+    """La oferta ya no está abierta: la tarea se detiene sin reintentos y sin llamar al modelo."""
+
+
+def _exigir_abierta(s, oferta_id: int) -> dict:
+    v = repo_ofertas.vigencia_para_redactar(s, oferta_id)
+    if v["cerrada"]:
+        raise OfertaCerrada
+    return v
 
 
 @dataclass
@@ -166,7 +182,9 @@ def _encadenar(s, tipo: str, tarea: dict) -> None:
 
 class _CalificarFuente:
     def cargar(self, s, tarea: dict) -> dict:
-        return {"url": repo_ingesta.calificacion(s, tarea["entidad_id"])["url"]}
+        c = repo_ingesta.calificacion(s, tarea["entidad_id"])
+        extra = {"condiciones_url": c["condiciones_url"]} if c["condiciones_url"] else {}
+        return {"url": c["url"], **extra}
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
         flujo = calificar_fuente.crear(proveedor=d.proveedor, descargador=d.descargador)
@@ -326,6 +344,7 @@ class _PuntuarUna(_Recomendar):
         oferta = repo_ofertas.completas(s, [tarea["entidad_id"]]).get(tarea["entidad_id"])
         if oferta is None:
             raise ValueError(f"la oferta {tarea['entidad_id']} no está procesada")
+        _exigir_abierta(s, tarea["entidad_id"])
         prefs = repo_perfiles.preferencias(s).model_copy(update={"rango_min": 0, "rango_max": 100})
         perfil = repo_perfiles.perfil_modelo(fila)
         return {"perfil": perfil.model_dump(mode="json"),
@@ -350,7 +369,9 @@ class _Candidatura:
         if oferta is None:
             raise ValueError(f"la oferta {c['oferta_id']} no está procesada")
         guia = repo_estilo.guia(s)
-        return {"usuaria_id": tarea["usuaria_id"], "perfil_version": perfil["version"],
+        url = _exigir_abierta(s, c["oferta_id"])["url"]
+        return {"_oferta_id": c["oferta_id"], "_url": url, "usuaria_id": tarea["usuaria_id"],
+                "perfil_version": perfil["version"],
                 "oferta": oferta.model_dump(mode="json"), "cv_maestro": perfil["cv_maestro"],
                 "otros_resumenes": _otros_resumenes(perfil),
                 "cvs_base": (repo_candidaturas.cv_base_para_flujo(s)
@@ -362,6 +383,11 @@ class _Candidatura:
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
         """Corre hasta la pausa (antes de `entregar`). Con `langgraph` el estado queda en el hilo de la
         candidatura hasta que se aprueba o se cierra (RF-4.3)."""
+        if estado["_url"] and sigue_abierta.motivo_cierre(estado["_url"]):  # RF-14.21
+            with sesion_sistema(d.engine) as s:
+                repo_vigencia.cerrar(s, estado["_oferta_id"], "su página ya no la ofrece")
+            raise OfertaCerrada
+        estado = {k: v for k, v in estado.items() if k not in ("_oferta_id", "_url")}
         flujo = con_avance(checkpointer.flujo_candidatura(d.engine, proveedor=d.proveedor), d)
         return flujo.run(estado, hilo=checkpointer.hilo_de(d.entidad_id))
 
@@ -493,6 +519,8 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
             manejador.guardar(s, tarea, estado)
             repo_tareas.actualizar(s, tarea["id"], "hecha", coste)
             return "hecha"
+        elif isinstance(error, OfertaCerrada):
+            motivo = MOTIVO_CERRADA
         elif tarea["intentos"] >= tarea["tope_reintentos"] or manejador is None:
             motivo = f"reintentos agotados ({tarea['intentos']}): {motivo_seguro(error)}"
         if motivo:
@@ -531,6 +559,33 @@ def comprobar_aplazadas(engine: Engine, ultima: float | None, ahora: float) -> f
     return ahora
 
 
+def comprobar_programadas(engine: Engine, ultima: float | None, ahora: float) -> float | None:
+    """Cada cinco minutos, las ejecuciones de ingesta vencidas (RF-14.8)."""
+    if ultima is not None and ahora - ultima < 300:
+        return ultima
+    try:
+        if n := programador.comprobar(engine, datetime.now(UTC)):
+            log.info("%s ejecución(es) de ingesta programadas", n)
+        with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
+            repo_vigencia.cerrar_caducadas(s)
+            repo_vigencia.borrar_cerradas(s)
+    except Exception as e:  # noqa: BLE001
+        log.error("No se pudo programar la ingesta (%s)", type(e).__name__)
+    return ahora
+
+
+def comprobar_lotes(engine: Engine, ultima: float | None, ahora: float) -> float | None:
+    """Cada cinco minutos, el analizador de la ingesta por lotes (RF-14.18)."""
+    if ultima is not None and ahora - ultima < 300:
+        return ultima
+    try:
+        if ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
+            lotes.avanzar(engine, cliente)
+    except Exception as e:  # noqa: BLE001 - un fallo de la API de lotes no para el worker
+        log.error("No se pudo avanzar el análisis por lotes (%s)", type(e).__name__)
+    return ahora
+
+
 def main() -> None:
     configurar_logs()
     engine = motor()
@@ -541,7 +596,11 @@ def main() -> None:
         log.warning("SMTP_HOST o ALERTAS_CORREO sin configurar: las alertas solo salen en pantalla y log")
     ultima: float | None = None
     ultima_aplazadas: float | None = None
+    ultima_programadas: float | None = None
+    ultima_lotes: float | None = None
     while True:
+        ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
+        ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())
         ultima = comprobar_alertas(engine, ultima, time.monotonic())
         ultima_aplazadas = comprobar_aplazadas(engine, ultima_aplazadas, time.monotonic())
         if procesar_una(engine) is None:

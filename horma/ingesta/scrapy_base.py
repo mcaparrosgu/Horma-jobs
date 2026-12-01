@@ -119,4 +119,5 @@ class _Sueltas(scrapy.Spider):
 
 async def pedir_a_la_vez(urls: list[str], pausa_s: float, transporte: httpx.Client) -> None:
     """Pide varias URL dejando que Scrapy reparta por dominio (comprobación de RT-16)."""
-    await rastrear(_Sueltas, pausa_s, transporte, urls=urls, parte=Parte(), licencia_abierta=False)
+    await rastrear(_Sueltas, pausa_s, transporte, urls=urls, parte=Parte(), licencia_abierta=False,
+                   excluidos=[])

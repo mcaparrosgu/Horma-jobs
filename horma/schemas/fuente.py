@@ -48,6 +48,9 @@ class Fuente(BaseModel):
     via: Literal["api", "feed", "sitemap", "html", "navegador", "apify", "extracto"] = "api"
     pausa_s: float = Field(default=1.0, ge=1, le=60, description="Pausa mínima entre peticiones (RT-16).")
     licencia_abierta: bool = Field(default=False, description="Dato abierto con licencia expresa (D-104).")
+    hosts: list[str] = Field(default_factory=list, description="Hosts que pide; vacío = los de sus URL.")
+    extracto: bool = Field(default=False, description="Solo extracto y enlace al original (RF-14.16).")
+    empleo_publico: bool = False
 
     @field_validator("auth_basica")
     @classmethod
@@ -76,6 +79,8 @@ class CalificacionFuente(BaseModel):
     apta: bool
     excluida_por_regla: bool = False
     permite_uso_automatizado: bool | None = None
+    prohibe_copiar: bool = False  # solo extracto, según el ajuste (D-177)
+    pendiente_revisar: bool = False  # no se han leído las condiciones: no es silencio (D-177)
     robots_permite: bool | None = None
     requiere_clave: bool = False
     motivos: list[str] = Field(default_factory=list)

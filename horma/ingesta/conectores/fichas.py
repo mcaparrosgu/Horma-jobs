@@ -1,0 +1,264 @@
+"""Webs sin fichero de ofertas: un listado (sitemap o páginas) y una ficha por oferta.
+
+Solo se pide la ficha de lo nuevo o cambiado (RT-18). Lo que el filtro descartó se recuerda para no pedirlo
+otra
+vez."""
+import json
+import logging
+import re
+from dataclasses import dataclass, field
+from urllib.parse import urljoin, urlsplit
+
+from parsel import Selector
+from w3lib.url import add_or_replace_parameter
+
+from horma.ingesta.conectores.base import Conector
+from horma.tools import lugar
+
+log = logging.getLogger("horma.ingesta")
+MAPEO = {"id": "id", "titulo": "titulo", "empresa": "empresa", "ubicacion": "ubicacion", "pais": "pais",
+         "fecha": "fecha", "url": "url", "caduca": "caduca", "descripcion": "descripcion"}
+PAGINAS = 200
+GUARDAR_CADA = 25
+# Motivos del filtro que no cambian mientras la ficha no cambie.
+NO_REPETIR = ("fuera_espana", "antigua", "cerrada")
+
+
+@dataclass(frozen=True)
+class Entrada:
+    url: str
+    id: str = ""
+    datos: dict = field(default_factory=dict)  # lo que ya dice el listado
+    marca: str = ""  # cambia cuando cambia la oferta (`lastmod`)
+
+    @property
+    def clave(self) -> str:
+        return self.id or urlsplit(self.url).path.strip("/")
+
+
+def texto_de(selector) -> str:
+    return " ".join(" ".join(selector.xpath(".//text()").getall()).split())
+
+
+def job_posting(pagina: str) -> dict | None:
+    for bloque in re.findall(r"(?s)<script[^>]+application/ld\+json[^>]*>(.*?)</script>", pagina):
+        try:
+            datos = json.loads(bloque.strip(), strict=False)
+        except json.JSONDecodeError:
+            continue
+        pila = datos if isinstance(datos, list) else [datos]
+        while pila:
+            d = pila.pop()
+            if isinstance(d, dict):
+                if d.get("@type") == "JobPosting":
+                    return d
+                pila += d.get("@graph", [])
+    return None
+
+
+def de_job_posting(d: dict) -> dict:
+    sitios = d.get("jobLocation") or [{}]
+    sitio = sitios[0] if isinstance(sitios, list) else sitios
+    direccion = (sitio.get("address") if isinstance(sitio, dict) else None) or {}
+    pais = direccion.get("addressCountry") or ""
+    empresa = d.get("hiringOrganization") or ""
+    return {"titulo": d.get("title"), "descripcion": d.get("description"),
+            "empresa": empresa.get("name") if isinstance(empresa, dict) else str(empresa),
+            "ubicacion": direccion.get("addressLocality"),
+            "pais": pais.get("name") if isinstance(pais, dict) else str(pais),
+            "fecha": d.get("datePosted"), "caduca": d.get("validThrough")}
+
+
+class Fichas(Conector):
+    async def listar(self) -> tuple[list[Entrada], bool]:
+        """Las ofertas del listado y si se ha visto entero."""
+        raise NotImplementedError
+
+    def ficha(self, pagina: str) -> dict | None:
+        d = job_posting(pagina)
+        return de_job_posting(d) if d else None
+
+    async def pagina(self, url: str) -> str:
+        r = await self.pedir(url)
+        self.exigir_200(r)
+        return r.text
+
+    async def paginar(self, url_pagina, leer) -> tuple[list[Entrada], bool]:
+        """Recorre el listado hasta una página sin novedades. `url_pagina(n, cuántas_van)`."""
+        vistas: dict[str, Entrada] = {}
+        for n in range(PAGINAS):
+            r = await self.pedir(url_pagina(n, len(vistas)))
+            if r.status == 404 and n:
+                return list(vistas.values()), True
+            self.exigir_200(r)
+            antes = len(vistas)
+            vistas.update({e.url: e for e in leer(r.text)})
+            if len(vistas) == antes:
+                return list(vistas.values()), True
+            if len(vistas) >= self.trabajo.limite or self.sin_tiempo():
+                break
+        return list(vistas.values()), False
+
+    async def _leer(self) -> None:
+        t = self.trabajo
+        entradas, entero = await self.listar()
+        marcas = dict(t.estado.get("marcas") or {})
+        descartadas = dict(t.estado.get("descartadas") or {})
+        for e in entradas:
+            self.visto(e.clave)
+
+        def guardar() -> None:
+            claves = {e.clave for e in entradas}
+            t.al_pagina({"marcas": {k: v for k, v in marcas.items() if k in claves or not entero},
+                         "descartadas": {k: v for k, v in descartadas.items() if k in claves or not entero}})
+
+        pedidas = 0
+        for e in entradas:
+            if descartadas.get(e.clave) == e.marca:
+                continue
+            if e.clave in t.conocidas and marcas.get(e.clave, "") == e.marca:
+                t.al_leer(None)
+                continue
+            if pedidas >= t.limite or self.sin_tiempo():
+                entero = False
+                break
+            r = await self.pedir(e.url)
+            pedidas += 1
+            if r.status == 410:  # RF-14.19: se cierra sin esperar a dos ausencias
+                self.parte.retiradas.append(e.clave)
+            if r.status in (404, 410):
+                self.parte.vistos.pop(e.clave, None)
+                continue
+            if r.status != 200 or not (datos := self.ficha(r.text)):
+                log.warning("ficha no leída %s: HTTP %s", e.clave, r.status)
+                continue
+            motivo = self.emitir(self.completar(e, datos), MAPEO)
+            if motivo in NO_REPETIR:
+                descartadas[e.clave] = e.marca
+            marcas[e.clave] = e.marca
+            if pedidas % GUARDAR_CADA == 0:
+                guardar()
+        guardar()
+        self.parte.completa = entero
+
+    def completar(self, e: Entrada, datos: dict) -> dict:
+        p = self.trabajo.parametros
+        juntos = {**e.datos, **{k: v for k, v in datos.items() if v}}
+        return {**juntos, "id": e.clave, "url": e.url, "empresa": p.get("empresa") or juntos.get("empresa"),
+                "pais": juntos.get("pais") or p.get("pais")}
+
+
+class Sitemap(Fichas):
+    """Workday y Lidl: el sitemap dice las ofertas y cada ficha lleva su `JobPosting`."""
+    name = "sitemap"
+
+    async def listar(self):
+        xml = await self.pagina(self.trabajo.fuente.url)
+        patron = str(self.trabajo.parametros.get("patron", ""))
+        entradas = []
+        for bloque in re.findall(r"(?s)<url>(.*?)</url>", xml):
+            loc = re.search(r"<loc>([^<]+)</loc>", bloque)
+            if loc and patron in loc[1]:
+                marca = re.search(r"<lastmod>([^<]+)</lastmod>", bloque)
+                entradas.append(Entrada(loc[1].strip(), marca=marca[1].strip() if marca else ""))
+        return entradas, True
+
+
+class Talentclue(Fichas):
+    name = "talentclue"
+
+    async def listar(self):
+        pagina = await self.pagina(self.trabajo.fuente.url)
+        urls = dict.fromkeys(re.findall(r'href="(https://careers\.talentclue\.com/es/node/\d+/\d+/modal)"',
+                                        pagina))
+        return [Entrada(u) for u in urls], True
+
+
+class Ananda(Fichas):
+    name = "ananda"
+
+    async def listar(self):
+        base = self.trabajo.fuente.url
+
+        def leer(pagina):
+            return [Entrada(u) for u in re.findall(
+                r'href="(https://oficina-virtual\.ananda\.es/oferta/\d+)"', pagina)]
+        return await self.paginar(lambda n, _: add_or_replace_parameter(base, "pag", str(n + 1)), leer)
+
+
+class Bizneo(Fichas):
+    """Imán y Grupo Crit."""
+    name = "bizneo"
+
+    async def listar(self):
+        base = self.trabajo.fuente.url
+
+        def leer(pagina):
+            return [Entrada(urljoin(base, a.attrib["href"]), datos={
+                "titulo": texto_de(a.css(".title")), "ubicacion": texto_de(a.css(".details span")[:1])})
+                for a in Selector(text=pagina).css("a.job-card[href]")]
+        return await self.paginar(lambda n, _: add_or_replace_parameter(base, "page", str(n + 1)), leer)
+
+    def ficha(self, pagina: str) -> dict | None:
+        arbol = Selector(text=pagina)
+        fecha = re.search(r"Publicada\s*<i>([^<]+)</i>", pagina)
+        cuerpo = "\n".join(arbol.css("div.general-content").getall())
+        return {"titulo": texto_de(arbol.css("h1")), "descripcion": cuerpo,
+                "fecha": fecha[1].strip() if fecha else ""} if cuerpo else None
+
+
+class Eurofirms(Fichas):
+    name = "eurofirms"
+
+    async def listar(self):
+        base = self.trabajo.fuente.url
+
+        def leer(pagina):
+            salida = []
+            for a in Selector(text=pagina).css("a[href]"):
+                if art := a.css("article[data-offerid]"):
+                    salida.append(Entrada(urljoin(base, a.attrib["href"]), id=art[0].attrib["data-offerid"],
+                                          datos={"titulo": texto_de(art.css("h3")),
+                                                 "ubicacion": texto_de(art.css("h4"))}))
+            return salida
+        return await self.paginar(lambda n, _: add_or_replace_parameter(base, "page", str(n + 1)), leer)
+
+    def ficha(self, pagina: str) -> dict | None:
+        # El JSON-LD trae la descripción cortada: se lee la sección entera.
+        secciones = [s.get() for s in Selector(text=pagina).css("section.psf-offer-detail-section")
+                     if "Descripci" in texto_de(s.css("h2"))]
+        fecha = re.search(r"(?s)Fecha de publicaci.{0,300}?(\d{2}/\d{2}/\d{4})", pagina)
+        return {"descripcion": "\n".join(secciones), "fecha": fecha[1]
+                if fecha else ""} if secciones else None
+
+
+class SuccessFactors(Fichas):
+    """Meliá, Mapfre y Vithas: de su listado solo se piden las fichas de España."""
+    name = "successfactors"
+
+    async def listar(self):
+        base = self.trabajo.fuente.url
+
+        def leer(pagina):
+            salida = []
+            for fila in Selector(text=pagina).css("tr.data-row, li.job-tile"):
+                if a := fila.css('a[href*="/job/"]'):
+                    salida.append(Entrada(urljoin(base, a[0].attrib["href"]), datos={
+                        "titulo": texto_de(a[:1]), "ubicacion": texto_de(fila.css(".jobLocation")[:1])}))
+            return salida
+        entradas, entero = await self.paginar(
+            lambda _, van: f"{base.rstrip('/')}/search/?q=&startrow={van}", leer)
+        espana = [e for e in entradas if lugar.reconocer(
+            e.datos["ubicacion"], str(self.trabajo.parametros.get("pais", "")) or None).espana]
+        self.parte.fuera += len(entradas) - len(espana)
+        return espana, entero
+
+    def ficha(self, pagina: str) -> dict | None:
+        arbol = Selector(text=pagina)
+
+        def dato(nombre):
+            n = arbol.css(f'[itemprop="{nombre}"]')[:1]
+            return (n[0].attrib.get("content") or texto_de(n)) if n else ""
+        cuerpo = arbol.css(".jobdescription").get()
+        return {"titulo": dato("title") or texto_de(arbol.css("h1")), "descripcion": cuerpo,
+                "fecha": dato("datePosted"), "caduca": dato("validThrough")} if cuerpo else None

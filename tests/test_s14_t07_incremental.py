@@ -35,7 +35,8 @@ def test_una_carga_cortada_sigue_en_la_pagina_siguiente():
                "2": ofertas("c", "d", links={"next": "https://empleo.test/api?page=3"}),
                "3": ofertas("e", links={"next": None})}
     web = Web({"empleo.test/api": lambda r: httpx.Response(200, json=paginas[r.url.params.get("page", "1")])})
-    f = fuente(mapeo={"lista": "jobs", "id": "id", "titulo": "title", "siguiente": "links.next"})
+    f = fuente(mapeo={"lista": "jobs", "id": "id", "titulo": "title", "siguiente": "links.next",
+                      "descripcion": "description", "ubicacion": "location", "url": "url"})
     api = ApiFalsa()
     assert correr(api, f, web, limite=2)["recibidas"] == 2
     web.peticiones.clear()
@@ -52,7 +53,8 @@ def test_cortada_a_mitad_de_pagina_no_se_salta_ni_repite_ofertas():
     web = Web({"empleo.test/api": lista})
     f = fuente(parametros={"offset": 0, "limit": 2},
                mapeo={"lista": "jobs", "id": "id", "titulo": "title", "desplazamiento": "offset",
-                      "total": "totalCount"})
+                      "total": "totalCount", "descripcion": "description", "ubicacion": "location",
+                      "url": "url"})
     api = ApiFalsa()
     correr(api, f, web, limite=3)
     correr(api, f, web, limite=3)
@@ -61,7 +63,8 @@ def test_cortada_a_mitad_de_pagina_no_se_salta_ni_repite_ofertas():
 
 def test_el_siguiente_de_otro_host_no_se_sigue():
     web = Web({"empleo.test/api": ofertas("a", links={"next": "https://otro.test/api?page=2"})})
-    f = fuente(mapeo={"lista": "jobs", "id": "id", "titulo": "title", "siguiente": "links.next"},
+    f = fuente(mapeo={"lista": "jobs", "id": "id", "titulo": "title", "siguiente": "links.next",
+                      "descripcion": "description", "ubicacion": "location", "url": "url"},
                cabeceras={"X-Clave": "secreta"})
     correr(ApiFalsa(), f, web)
     assert {r.url.host for r in web.peticiones} == {"empleo.test"}
