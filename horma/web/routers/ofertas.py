@@ -19,6 +19,11 @@ class NuevaOferta(BaseModel):
     id_externo: str | None = Field(default=None, max_length=200)
     url: str | None = Field(default=None, max_length=2000)
     caduca_en: datetime | None = None
+    # Solo la ingesta (RF-14.13, RF-14.14).
+    url_candidatura: str | None = Field(default=None, max_length=2000)
+    municipio_ine: str | None = Field(default=None, pattern=r"^\d{5}$")
+    provincia_ine: str | None = Field(default=None, pattern=r"^\d{2}$")
+    comunidad_ine: str | None = Field(default=None, pattern=r"^\d{2}$")
 
 
 @router.post("/ofertas", status_code=201)
@@ -41,7 +46,10 @@ def crear(datos: NuevaOferta, request: Request, response: Response):
     try:
         r = servicio.recibir(engine, datos.texto, fuente=datos.fuente, clave_id=clave_id,
                              id_externo=datos.id_externo, url=datos.url,
-                             usuaria_id=usuaria_id, caduca_en=datos.caduca_en)
+                             usuaria_id=usuaria_id, caduca_en=datos.caduca_en,
+                             url_candidatura=datos.url_candidatura,
+                             lugar={c: getattr(datos, c) for c in
+                                    ("municipio_ine", "provincia_ine", "comunidad_ine")})
     except servicio.NoPareceOferta as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     except servicio.FuenteNoValida as e:

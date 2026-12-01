@@ -43,7 +43,8 @@ packages = ["horma"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["bd: necesita Postgres en marcha (docker compose up -d postgres)"]
+markers = [
+    "lotes: analizador de la ingesta por lotes (spec 014)","bd: necesita Postgres en marcha (docker compose up -d postgres)"]
 
 [tool.ruff]
 line-length = 110

@@ -49,7 +49,8 @@ def test_clasificador_devuelve_taxonomia():
 
 def test_auditor_fuentes_devuelve_su_esquema():
     r = AuditorFuentes.run(EntradaAuditorFuentes(url="https://x.test", condiciones="Se permite."),
-                           proveedor=ProveedorSimulado([{"permite_uso_automatizado": True,
+                           proveedor=ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                                                         "permite_uso_automatizado": True,
                                                          "requiere_clave": False,
                                                          "motivos": ["Lo permite."]}]))
     assert isinstance(r, SalidaAuditorFuentes) and r.permite_uso_automatizado is True
@@ -141,7 +142,8 @@ def test_calificar_descarga_condiciones_y_robots_y_decide():
     paginas = {"https://portal.test/": '<a href="/terminos">Términos de uso</a>',
                "https://portal.test/terminos": "<p>Se permite el acceso automatizado a la API.</p>",
                "https://portal.test/robots.txt": "User-agent: *\nDisallow: /privado"}
-    prov = ProveedorSimulado([{"permite_uso_automatizado": True, "requiere_clave": False,
+    prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                               "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["Las condiciones permiten la API."],
                                "citas": ["Se permite el acceso automatizado a la API.", "inventada"]}])
     e = crear_calificar(proveedor=prov, descargador=_descargador(paginas)).run(
@@ -151,7 +153,8 @@ def test_calificar_descarga_condiciones_y_robots_y_decide():
 
 
 def test_robots_que_prohibe_hace_la_fuente_no_apta():
-    prov = ProveedorSimulado([{"permite_uso_automatizado": True, "requiere_clave": False,
+    prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                               "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["Permitido."]}])
     e = crear_calificar(proveedor=prov, descargador=_descargador({})).run(
         {"url": "https://portal.test/", "condiciones": "Permitido.", "robots": "User-agent: *\nDisallow: /"})

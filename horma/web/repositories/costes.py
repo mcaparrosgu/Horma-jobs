@@ -42,6 +42,6 @@ def tareas_en_error(s: Session) -> list[dict]:
 
 
 def alertas_recientes(s: Session, dias: int = 7) -> list[dict]:
-    return _filas(s, "select tipo, valor, umbral, creada_en, correo_enviado from alertas "
+    return _filas(s, "select tipo, detalle, valor, umbral, creada_en, correo_enviado from alertas "
                      "where creada_en >= now() - make_interval(days => :d) order by creada_en desc",
                   d=dias)

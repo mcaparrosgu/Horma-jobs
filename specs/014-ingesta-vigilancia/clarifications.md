@@ -56,6 +56,9 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
   quien lo pida.
 
 ## Supuestos (opción más simple; se dicen al firmar)
+- **Construyendo la rama B (30-nov):** una oferta que cambia con el mismo id se actualiza y solo se reanaliza si
+  cambia algo que el análisis lee (D-174). En Teamtailor y Personio, un «no» salta solo ese tablón (D-175).
+  Una oferta que la fuente vuelve a enseñar sigue vigente aunque la pasada no sea completa (D-176).
 - **Construyendo la rama A (30-nov):** el 5xx del `robots.txt` veta solo esa pasada; la fuente sigue activa (D-173).
   Las columnas de `fuentes` que pide el bloque A se adelantan (D-172). Un `Retry-After` de más de 15 minutos no se
   espera: la ejecución queda en `error`.

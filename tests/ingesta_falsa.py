@@ -73,9 +73,9 @@ class Web:
 
 
 class ApiFalsa:
-    def __init__(self):
-        self.conocidas_, self.estado = {}, {}
-        self.publicadas, self.cierres, self.paradas = [], [], []
+    def __init__(self, ofertas: dict | None = None, estado: dict | None = None):
+        self.conocidas_, self.estado = dict(ofertas or {}), dict(estado or {})
+        self.publicadas, self.extras, self.cierres, self.paradas = [], [], [], []
 
     def conocidas(self, fuente):
         return {"ofertas": dict(self.conocidas_), "estado_incremental": dict(self.estado)}
@@ -83,12 +83,13 @@ class ApiFalsa:
     def guardar_estado(self, fuente, estado):
         self.estado = dict(estado)
 
-    def publicar(self, oferta, fuente):
+    def publicar(self, oferta, fuente, extra=None):
         from horma.tools.normalizar import huella
 
         nueva = oferta.id_externo not in self.conocidas_
         self.conocidas_[oferta.id_externo] = huella(oferta.texto)
         self.publicadas.append(oferta)
+        self.extras.append(extra)
         return {"nueva": nueva}
 
     def parar(self, fuente, motivo):
@@ -100,12 +101,15 @@ class ApiFalsa:
 
 def fuente(**cambios) -> dict:
     return {"nombre": "inventada", "web": "https://empleo.test", "url": "https://empleo.test/api",
-            "mapeo": {"lista": "jobs", "id": "id", "titulo": "title", "descripcion": "description"},
+            "mapeo": {"lista": "jobs", "id": "id", "titulo": "title", "descripcion": "description",
+                      "ubicacion": "location", "url": "url"},
             "activa": True, **cambios}
 
 
 def ofertas(*ids, **extra) -> dict:
-    return {"jobs": [{"id": i, "title": f"Puesto {i}", "description": f"Descripción {i}"} for i in ids],
+    return {"jobs": [{"id": i, "title": f"Puesto {i}", "description": f"Descripción {i}",
+                      "location": "Madrid",
+                      "url": f"https://empleo.test/{i}"} for i in ids],
             **extra}
 
 

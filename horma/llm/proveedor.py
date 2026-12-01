@@ -7,6 +7,7 @@ class Respuesta:
     texto: str  # JSON de la salida estructurada
     tokens_entrada: int
     tokens_salida: int
+    factor: float = 1.0  # sobre el precio de lista (0,5 por la API de lotes)
 
 
 class Proveedor(Protocol):

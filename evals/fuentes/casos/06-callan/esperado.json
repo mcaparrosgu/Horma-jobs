@@ -1,0 +1,15 @@
+{
+  "url": "https://callan.test/",
+  "apta": true,
+  "excluida_por_regla": false,
+  "permite_uso_automatizado": null,
+  "robots_permite": true,
+  "requiere_clave": false,
+  "prohibe_copiar": false,
+  "pendiente_revisar": false,
+  "motivos": [
+    "Simulado."
+  ],
+  "citas": [],
+  "instrucciones_embebidas": []
+}

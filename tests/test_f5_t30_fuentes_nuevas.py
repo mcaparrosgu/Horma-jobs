@@ -11,7 +11,7 @@ from horma.ingesta import leer_fuente
 from horma.tools import dominio
 from horma.tools.semilla import fuentes_semilla
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
-from horma.web.repositories import ofertas as repo_ofertas
+from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import ofertas as servicio_ofertas
 
 AYER = int((datetime.now(UTC) - timedelta(days=1)).timestamp())
@@ -95,9 +95,16 @@ def test_las_caducadas_se_borran_y_las_vigentes_se_quedan(motor_app, bd_limpia):
         ids[clave] = servicio_ofertas.recibir(motor_app, f"Oferta {clave}", fuente="himalayas",
                                               id_externo=clave, caduca_en=caduca)["id"]
     with sesion_sistema(motor_app) as s:
-        assert repo_ofertas.borrar_caducadas(s) == 1
+        assert _cerrar_y_borrar(s) == 1
         quedan = set(s.execute(text("select id_externo from ofertas")).scalars())
     assert quedan == {"vigente", "sin_fecha"}
+
+
+def _cerrar_y_borrar(s) -> int:
+    """Spec 014 (RF-14.19): las caducadas se cierran y, a los 30 días, se borran."""
+    repo_vigencia.cerrar_caducadas(s)
+    s.execute(text("update ofertas set cerrada_en = cerrada_en - interval '31 days'"))
+    return repo_vigencia.borrar_cerradas(s)
 
 
 def _oferta_con_nota(motor_app, usuaria, clave, caduca):
@@ -125,7 +132,7 @@ def _caducada_y_vigente(motor_app):
 def test_borrar_caducadas_con_notas_borra_la_oferta_y_su_nota(motor_app, bd_limpia):
     u, vencida, vigente = _caducada_y_vigente(motor_app)
     with sesion_sistema(motor_app) as s:
-        assert repo_ofertas.borrar_caducadas(s) == 1
+        assert _cerrar_y_borrar(s) == 1
     with sesion_de(motor_app, u) as s:
         assert set(s.execute(text("select oferta_id from matches")).scalars()) == {vigente}
         assert set(s.execute(text("select id from ofertas")).scalars()) == {vigente}
@@ -147,7 +154,7 @@ def test_la_caducada_con_candidatura_no_se_borra(motor_app, bd_limpia):
         s.execute(text("insert into candidaturas (usuaria_id, oferta_id) values (:u, :o)"),
                   {"u": u, "o": vencida})
     with sesion_sistema(motor_app) as s:
-        assert repo_ofertas.borrar_caducadas(s) == 0
+        assert _cerrar_y_borrar(s) == 0
     with sesion_de(motor_app, u) as s:
         assert {vencida, vigente} == set(s.execute(text("select id from ofertas")).scalars())
         assert s.execute(text("select count(*) from matches")).scalar_one() == 2

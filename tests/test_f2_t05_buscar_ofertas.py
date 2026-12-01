@@ -31,7 +31,7 @@ CREATE TEMP TABLE ofertas (
     id int PRIMARY KEY, estado text, recomendable boolean, remoto boolean, modalidad text, sector text,
     familia text, nivel text, pais text, tipo_contrato text, idiomas_norm text[], salario_publicado boolean,
     salario_anual_eur_min numeric, salario_anual_eur_max numeric, creada_en timestamptz,
-    usuaria_id int
+    usuaria_id int, cerrada_en timestamptz, vigente_hasta timestamptz, caduca_en timestamptz, repetida_de int
 ) ON COMMIT DROP
 """
 _DEFECTO = dict(estado="procesada", recomendable=True, remoto=None, modalidad=None,

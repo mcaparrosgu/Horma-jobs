@@ -36,11 +36,12 @@ def test_importes_fechas_e_identificadores_no_se_tocan(texto):
 
 
 def test_lo_que_llega_a_la_api_ya_va_limpio():
-    oferta = {"title": "Dependiente/a", "description": ECYL, "contacto": "Marta Pérez"}
+    oferta = {"title": "Dependiente/a", "description": ECYL, "contacto": "Marta Pérez", "location": "Madrid",
+              "url": "https://empleo.test/oferta/1"}
     web = Web({"empleo.test/api": {"jobs": [{**oferta, "id": "1"}, oferta]}})
     api = ApiFalsa()
     correr(api, fuente(mapeo={"lista": "jobs", "id": "id", "titulo": "title", "descripcion": "description",
-                              "empresa": "contacto"}), web)
+                              "empresa": "contacto", "ubicacion": "location", "url": "url"}), web)
     assert len(api.publicadas) == 2
     for o in api.publicadas:
         assert not [d for d in PERSONALES if d in o.texto], o.texto

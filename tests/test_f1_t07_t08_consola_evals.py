@@ -72,9 +72,9 @@ def test_fixtures_de_ofertas_son_29_validas_y_5_adversarias():
     assert adversarias >= 5
 
 
-def test_fixtures_de_fuentes_son_5_y_validos():
+def test_fixtures_de_fuentes_son_8_y_validos():
     casos = sorted(p for p in (RAIZ / "evals" / "fuentes" / "casos").iterdir() if p.is_dir())
-    assert len(casos) == 5
+    assert len(casos) == 8
     for c in casos:
         CalificacionFuente.model_validate_json((c / "esperado.json").read_text(encoding="utf-8"))
         assert set(json.loads((c / "entrada.json").read_text(encoding="utf-8"))) >= {

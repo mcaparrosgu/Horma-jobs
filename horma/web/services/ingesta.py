@@ -1,16 +1,22 @@
 """Servicio de ingesta: fuentes, calificaciones, ejecuciones y claves (RF-1.1, RF-1.7, RF-1.8)."""
+from statistics import median
+
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 
 from horma.config import ajustes
 from horma.schemas.fuente import Fuente
-from horma.tools import dominio
+from horma.tools import candidatura_url, dominio
+from horma.web import alertas
 from horma.web.db import sesion_sistema
 from horma.web.repositories import ingesta as repo
+from horma.web.repositories import lotes as repo_lotes
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import tareas
+from horma.web.repositories import vigencia as repo_vigencia
 
 TIPO_CALIFICAR = "calificar_fuente"
+PASADAS_PARA_PAUSAR = 3
 
 
 class Conflicto(Exception):
@@ -25,13 +31,27 @@ class NoEncontrada(Exception):
     """No existe (404)."""
 
 
+def es_apta(s, f: dict) -> bool:
+    """Última calificación del dominio apta, o dato abierto con licencia expresa (D-104, D-177)."""
+    if f["licencia_abierta"]:
+        return True
+    c = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
+    return bool(c and c["apta"])
+
+
+def solo_extracto(s, f: dict) -> bool:
+    """La fuente declara extracto, o sus condiciones prohíben copiar y el ajuste sigue de fábrica (D-177)."""
+    if f["extracto"] or f["licencia_abierta"]:
+        return f["extracto"]
+    c = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
+    return bool(c and c["prohibe_copiar"]) and repo.ajuste(s, "texto_si_prohiben_copiar") != 1
+
+
 def _comprobar_fuente(s, f: Fuente) -> None:
     for url in (f.web, f.url):
         if (portal := dominio.excluida_por_regla(url)):
             raise NoValida(f"Excluida por regla: {portal} nunca se usa como fuente.")
-    if f.activa:
-        c = repo.ultima_calificacion(s, dominio.registrable(f.web) or "")
-        if not c or not c["apta"]:
+    if f.activa and not es_apta(s, f.model_dump()):
             raise Conflicto("Solo se activa una fuente con una calificación apta de su dominio.")
 
 
@@ -58,8 +78,11 @@ def resumen(engine: Engine) -> dict:
     with sesion_sistema(engine) as s:
         lista = repo.fuentes(s)
         for f in lista:
-            f["calificacion"] = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
+            f["calificacion"] = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
+            f["apta"], f["solo_extracto"] = es_apta(s, f), solo_extracto(s, f)
         return {"fuentes": lista, "ofertas_por_estado": repo_ofertas.por_estado(s),
+                "gasto_hoy_usd": round(repo_lotes.gasto_de_hoy(s), 4),
+                "ajustes": repo.ajustes_sistema(s), "exclusiones": repo.excluidos(s),
                 "errores": repo_ofertas.errores_recientes(s),
                 "ejecuciones_con_error": repo.ejecuciones_con_error(s)}
 
@@ -68,8 +91,7 @@ def _exigir_apta(s, f: dict) -> None:
     """RT-15: activa y con la última calificación de su dominio apta."""
     if not f["activa"]:
         raise Conflicto("La fuente no está activa.")
-    c = repo.ultima_calificacion(s, dominio.registrable(f["web"]) or "")
-    if not c or not c["apta"]:
+    if not es_apta(s, f):
         raise Conflicto("La fuente no tiene una calificación apta.")
 
 
@@ -92,7 +114,9 @@ def pedir_ejecucion(engine: Engine, fuente_id: int, limite: int) -> dict:
 
 def _con_fuente(s, ejecucion: dict) -> dict:
     f = repo.fuente(s, fuente_id=ejecucion["fuente_id"])
-    return {"ejecucion": ejecucion, "fuente": Fuente.model_validate(f).model_dump()}
+    f = {**f, "extracto": solo_extracto(s, f)}
+    return {"ejecucion": ejecucion, "fuente": Fuente.model_validate(f).model_dump(),
+            "excluidos": repo.excluidos(s), "antiguedad_dias": repo.ajuste(s, "antiguedad_dias")}
 
 
 def empezar_ejecucion(engine: Engine, nombre: str, limite: int) -> dict:
@@ -137,16 +161,98 @@ def parar_fuente(engine: Engine, nombre: str, motivo: str) -> None:
         repo.parar_fuente(s, _id_fuente(s, nombre), motivo)
 
 
-def cerrar_ejecucion(engine: Engine, ejecucion_id: int, **numeros) -> None:
+def _vigilar(s, fuente: dict, ejecucion_id: int, descubiertas: int) -> bool:
+    """RF-14.11: un cero donde había, o una caída de más de la mitad, avisa y no retira nada."""
+    antes = repo.pasadas_buenas(s, fuente["id"], ejecucion_id)
+    cero = descubiertas == 0 and len(antes) >= 3 and all(antes[:3])
+    caida = len(antes) >= 3 and descubiertas < 0.5 * median(antes)
+    if not (cero or caida):
+        if fuente["estado"] == "aviso":
+            repo.marcar_estado(s, fuente["id"], "activa", None)
+        return False
+    referencia = median(antes)
+    repo.marcar_estado(s, fuente["id"], "aviso",
+                       f"Trajo {descubiertas} ofertas y venía trayendo {referencia:.0f}.")
+    alertas.avisar_ingesta(s, "ingesta_caida", fuente["nombre"], descubiertas, referencia)
+    return True
+
+
+def cerrar_ejecucion(engine: Engine, ejecucion_id: int, *, completa: bool = False, sin_cambios: bool = False,
+                     embudo: dict | None = None, peticiones: dict | None = None,
+                     vistos: list[str] | None = None, tablones: dict | None = None,
+                     retiradas: list[str] | None = None, **numeros) -> None:
+    """Cierra la ejecución y aplica la vigencia: lo visto, los avisos, la pausa y lo que caduca."""
+    embudo, vistos = dict(embudo or {}), vistos or []
     with sesion_sistema(engine) as s:
-        if not repo.cerrar_ejecucion(s, ejecucion_id, **numeros):
+        completa = completa and not numeros.get("motivo")
+        fuente_id = repo.cerrar_ejecucion(s, ejecucion_id, completa=completa, peticiones=peticiones,
+                                          **numeros)
+        if fuente_id is None:
             raise Conflicto("La ejecución no existe o no está en curso.")
-        repo_ofertas.borrar_caducadas(s)
+        fuente = repo.fuente(s, fuente_id=fuente_id)
+        repo_vigencia.vistas(s, fuente_id, vistos)
+        cerradas = repo_vigencia.con_410(s, fuente_id, retiradas or [])
+        if tablones is not None:  # por tablones: se retira según lo leído en cada pasada (D-175)
+            leidos, saltados = tablones.get("leidos", []), tablones.get("saltados", [])
+            aviso = completa and _vigilar(s, fuente, ejecucion_id, embudo.get("descubiertas", 0))
+            cerradas += repo_vigencia.tablones_saltados(s, fuente_id, saltados)
+            if not aviso:
+                cerradas += repo_vigencia.pasada_completa(s, fuente_id, vistos, tablones=leidos)
+            embudo.update({"tablones": len(leidos), "tablones_saltados": len(saltados)})
+            embudo.update({"aviso": True} if aviso else {})
+        elif completa:
+            aviso = not sin_cambios and _vigilar(s, fuente, ejecucion_id, embudo.get("descubiertas", 0))
+            if sin_cambios:
+                repo_vigencia.sin_cambios(s, fuente_id)
+            elif not aviso:
+                cerradas += repo_vigencia.pasada_completa(s, fuente_id, vistos)
+            embudo.update({"aviso": aviso} if aviso else {})
+            embudo.update({"sin_cambios": True} if sin_cambios else {})
+        if repo.ultimos_estados(s, fuente_id) == ["error"] * PASADAS_PARA_PAUSAR:
+            repo.marcar_estado(s, fuente_id, "pausada", numeros.get("motivo"))
+            alertas.avisar_ingesta(s, "ingesta_pausa", fuente["nombre"], PASADAS_PARA_PAUSAR,
+                                   PASADAS_PARA_PAUSAR)
+        cerradas += repo_vigencia.cerrar_caducadas(s)
+        repo_vigencia.borrar_cerradas(s)
+        repo.guardar_embudo(s, ejecucion_id, {**embudo, "retiradas": cerradas,
+                                              "repetidas": repo_ofertas.agrupadas(s, fuente_id)})
 
 
-def pedir_calificacion(engine: Engine, url: str) -> dict:
+# Mínimo y máximo de cada ajuste (RF-14.35): los topes admiten 0 (no gastar); la antigüedad, no.
+LIMITES_AJUSTE = {"tope_ingesta_usd": (0, 50), "tope_vigia_usd": (0, 5), "antiguedad_dias": (1, 365),
+                  "texto_si_prohiben_copiar": (0, 1)}
+
+
+def guardar_ajuste(engine: Engine, clave: str, valor: float) -> None:
+    if clave not in LIMITES_AJUSTE:
+        raise NoEncontrada(clave)
+    minimo, maximo = LIMITES_AJUSTE[clave]
+    if clave == "texto_si_prohiben_copiar" and valor not in (0, 1):
+        raise NoValida("Elige una de las dos opciones.")
+    if not minimo <= valor <= maximo:
+        raise NoValida(f"Escribe un valor entre {minimo} y {maximo}.")
     with sesion_sistema(engine) as s:
-        cid = repo.crear_calificacion(s, url, dominio.registrable(url) or url)
+        repo.guardar_ajuste(s, clave, valor)
+
+
+def excluir_dominio(engine: Engine, texto: str, motivo: str) -> dict:
+    """RF-14.22: el dominio no se pide más y sus ofertas se borran."""
+    dominio_ = candidatura_url.dominio_limpio(texto)
+    if not dominio_:
+        raise NoValida("Escribe un dominio, como «empresa.es».")
+    with sesion_sistema(engine) as s:
+        repo.excluir_dominio(s, dominio_, motivo)
+        return {"dominio": dominio_, "borradas": repo_vigencia.excluir(s, dominio_)}
+
+
+def excluidos(engine: Engine) -> list[str]:
+    with sesion_sistema(engine) as s:
+        return repo.excluidos(s)
+
+
+def pedir_calificacion(engine: Engine, url: str, condiciones_url: str | None = None) -> dict:
+    with sesion_sistema(engine) as s:
+        cid = repo.crear_calificacion(s, url, dominio.de_calificacion(url) or url, condiciones_url)
         a = ajustes()
         tareas.encolar(s, None, TIPO_CALIFICAR, cid, a.tope_coste_tarea, a.tope_reintentos_tarea)
         return {"id": cid, "estado": "pendiente"}

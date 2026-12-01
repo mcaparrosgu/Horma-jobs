@@ -9,10 +9,10 @@ from horma.web.repositories import ingesta as repo
 ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 
 
-def _fuente(c) -> int:
+def _fuente(c, nombre="prueba-s8") -> int:
     return c.execute(text(
-        "insert into fuentes (nombre, web, url, mapeo) values ('prueba-s8', 'https://x.es', "
-        "'https://x.es/api', '{}') returning id")).scalar_one()
+        "insert into fuentes (nombre, web, url, mapeo) values (:n, 'https://x.es', "
+        "cast(:u as text), '{}') returning id"), {"n": nombre, "u": f"https://{nombre}.es/api"}).scalar_one()
 
 
 def _en_curso(c, fuente_id: int, hace: str) -> int:
@@ -24,7 +24,8 @@ def _en_curso(c, fuente_id: int, hace: str) -> int:
 def test_una_ejecucion_en_curso_de_31_min_se_cierra_y_una_de_5_no(motor_app, motor_migrador, bd_limpia):
     with motor_migrador.begin() as c:
         f = _fuente(c)
-        vieja, reciente = _en_curso(c, f, "31 minutes"), _en_curso(c, f, "5 minutes")
+        vieja = _en_curso(c, f, "31 minutes")
+        reciente = _en_curso(c, _fuente(c, "otra-s8"), "5 minutes")  # otro host (spec 014, RF-14.8)
         nueva = c.execute(text("insert into ejecuciones_ingesta (fuente_id) values (:f) returning id"),
                           {"f": f}).scalar_one()
     with sesion_sistema(motor_app) as s:
