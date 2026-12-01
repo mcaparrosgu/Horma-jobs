@@ -245,6 +245,124 @@
       "atribucion": "Fuente: Agencia Estatal BOE",
       "activa": false,
       "empleo_publico": true
+    },
+    {
+      "nombre": "grifols",
+      "web": "https://jobsearch.grifols.com",
+      "url": "https://jobsearch.grifols.com",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Grifols"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Grifols",
+      "activa": false
+    },
+    {
+      "nombre": "hospiten",
+      "web": "https://jobs.hospiten.com",
+      "url": "https://jobs.hospiten.com",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Hospiten"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Hospiten",
+      "activa": false
+    },
+    {
+      "nombre": "cofares",
+      "web": "https://empleo.cofares.es",
+      "url": "https://empleo.cofares.es",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Cofares",
+        "pais": "ES"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Cofares",
+      "activa": false
+    },
+    {
+      "nombre": "lever",
+      "web": "https://www.lever.co",
+      "url": "https://api.lever.co/v0/postings",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "lever",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Ofertas publicadas en Lever. Lista de tablones: LastRound AI (CC BY 4.0)",
+      "activa": false
+    },
+    {
+      "nombre": "ashby",
+      "web": "https://www.ashbyhq.com",
+      "url": "https://api.ashbyhq.com/posting-api/job-board",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "ashby",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Ofertas publicadas en Ashby. Lista de tablones: LastRound AI (CC BY 4.0)",
+      "activa": false
+    },
+    {
+      "nombre": "manfred",
+      "web": "https://www.getmanfred.com",
+      "url": "https://www.getmanfred.com/sitemap-offers.xml",
+      "metodo": "GET",
+      "parametros": {
+        "patron": "/ofertas-empleo/",
+        "pais": "ES"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "manfred",
+      "via": "sitemap",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Manfred",
+      "activa": false
+    },
+    {
+      "nombre": "boa-empleo-publico",
+      "web": "https://www.boa.aragon.es",
+      "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST&OUTPUTMODE=JSON&BASE=BOLE&DOCS=1-100&SEC=OPENDATABOAJSON&SORT=-PUBL&SEPARADOR=&MATE-C=02CEP&%40PUBL-GE={desde}&%40PUBL-LE={hasta}",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "boa",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Fuente: Boletín Oficial de Aragón, Gobierno de Aragón (CC BY 4.0)",
+      "activa": false,
+      "empleo_publico": true,
+      "extracto": true,
+      "licencia_abierta": true
     }
   ]
 }

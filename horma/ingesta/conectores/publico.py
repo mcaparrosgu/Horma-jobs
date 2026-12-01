@@ -1,4 +1,6 @@
-"""Empleo público (D-141): Junta de Andalucía (API, CC BY 4.0) y BOE (API de datos abiertos)."""
+"""Empleo público (D-141): Junta de Andalucía (API, CC BY 4.0), BOE (API de datos abiertos) y BOA
+(dato abierto, CC BY 4.0)."""
+import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
@@ -48,6 +50,42 @@ class Andalucia(Conector):
                          "caduca": f"{cierre}T23:59:59" if cierre else "", "descripcion": texto}, MAPEO)
             consumidas += 1
         self.parte.completa = True
+
+
+# BOA: sus títulos son frases enteras; fuera lo que corrige, anula o informa de una convocatoria ya abierta.
+_CONVOCA_BOA = re.compile(r"(?i)se convocan? .*(proceso|procedimiento)s? selectivos?|"
+                          r"convocatoria para (proveer|cubrir)|convocatoria abierta y permanente|"
+                          r"bases y (la )?convocatoria")
+_FUERA_BOA = re.compile(r"(?i)correcci[óo]n|rectificaci[óo]n|se modifica|modificaci[óo]n|anula|ampliaci[óo]n|"
+                        r"se resuelve|se (publica|hace p[úu]blica) la relaci[óo]n|libre designaci[óo]n")
+_BARRA_SUELTA = re.compile(r'\\(?![\\"/bfnrtu])')  # su JSON trae barras sueltas dentro del texto
+MAXIMO_BOA = 100  # los que pide la URL (`DOCS=1-100`); en un año hay unos 360
+
+
+class Boa(Conector):
+    """Oposiciones y empleo público del BOA. Solo el título y el enlace: el texto lleva nombres."""
+    name = "boa"
+
+    async def _leer(self) -> None:
+        hoy = datetime.now(UTC).date()
+        url = self.trabajo.fuente.url.format(desde=f"{hoy - timedelta(days=DIAS_BOE):%Y%m%d}",
+                                             hasta=f"{hoy:%Y%m%d}")
+        r = await self.pedir(url, espera=120)
+        self.exigir_200(r)
+        try:
+            texto = _BARRA_SUELTA.sub(r"\\\\", r.body.decode("cp1252", errors="replace"))
+            datos = json.loads(texto, strict=False)
+        except json.JSONDecodeError:
+            raise self.parte.parar("boa: el JSON no es válido") from None
+        for d in datos:
+            titulo = d.get("Titulo", "")
+            if not _CONVOCA_BOA.search(titulo) or _FUERA_BOA.search(titulo):
+                continue
+            enlace = re.search(r"https://[^`´\s]+", d.get("UrlPdf", ""))
+            self.emitir({"id": d.get("DOCN"), "titulo": titulo, "empresa": d.get("Emisor") or "BOA",
+                         "ubicacion": "Aragón", "pais": "ES", "fecha": d.get("FechaPublicacion"),
+                         "url": enlace[0] if enlace else "", "descripcion": titulo}, MAPEO)
+        self.parte.completa = len(datos) < MAXIMO_BOA
 
 
 def _items(nodo, departamento=""):

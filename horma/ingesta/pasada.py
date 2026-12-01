@@ -26,7 +26,8 @@ MINUTOS_DE_LECTURA = 20  # el subproceso se corta a los 25 y la API da la ejecuc
 CONECTORES = {c.name: c for c in (
     ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
-    fichas.MichaelPage, publico.Andalucia, publico.Boe)}
+    fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
+    publico.Boa)}
 _VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 

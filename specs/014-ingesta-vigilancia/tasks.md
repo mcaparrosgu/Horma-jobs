@@ -146,19 +146,30 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   abre en su navegador (D-148, D-154).
   - **Hecho (1-dic):** Michael Page y Adecco, inactivas y sin calificar. **Gi Group, fuera:** su `robots.txt`
     (`es.gigroup.com`) veta todo a `Scrapy` y a `AIBOT`, y Horma lee con Scrapy. Falta que Mar lo confirme (D-148).
-- [ ] T34 — Sanidad por plataformas ya leídas (Amavir, Grifols, Hospiten, Cofares, CUN), Telefónica y CaixaBank
+- [x] T34 — Sanidad por plataformas ya leídas (Amavir, Grifols, Hospiten, Cofares, CUN), Telefónica y CaixaBank
   (SuccessFactors), Lever, Ashby, Manfred y la lista de tablones LastRound.
   - **Hecho (1-dic):** Telefónica y CaixaBank, inactivas y sin calificar. El CSS que nombra `.g-recaptcha` ya no
-    cuenta como captcha (habría dejado CaixaBank «no apta»). Faltan sanidad, Lever, Ashby, Manfred y LastRound.
-- [ ] T35 — Empleo público, etiquetado aparte: BOE (API), Andalucía (API, CC BY 4.0), sede de Madrid y BOA (D-141).
+    cuenta como captcha (habría dejado CaixaBank «no apta»). Faltaban sanidad, Lever, Ashby, Manfred y LastRound.
+  - **Resto (1-dic; `tests/test_s14_t34_t35_resto.py`):** Grifols, Hospiten y Cofares (SuccessFactors; si el listado no
+    dice el lugar, lo dice la ficha); Amavir y la Clínica Universidad de Navarra, en la lista de Teamtailor; Lever
+    (2.113 tablones) y Ashby (2.856), con la lista de LastRound (CC BY 4.0); Manfred, desde los datos de su página y sin
+    la sección del equipo (RT-19). Nuevas, inactivas y sin calificar.
+  - **Antes de activar Lever o Ashby:** la lista no dice el país y una pasada (20 min) no la recorre; la vuelta entera
+    son varias pasadas y sus ofertas caducarían entre medias (RF-14.20). Falta reducirla a los tablones con España.
+- [x] T35 — Empleo público, etiquetado aparte: BOE (API), Andalucía (API, CC BY 4.0), sede de Madrid y BOA (D-141).
   - **Hecho (1-dic):** BOE (convocatorias de plazas de la sección II.B, 30 días) y Andalucía («En curso»),
     migración 0037, `tests/test_s14_t33_t35_fuentes.py`. La sede de Madrid responde 403 a su `robots.txt`: fuera.
-    Falta el BOA.
+    Faltaba el BOA.
+  - **BOA (1-dic):** dato abierto; solo el título de cada convocatoria de los últimos 30 días y su enlace, sin el campo
+    `Texto`. Inactiva.
 - [ ] T36 — Muestras de extracto, por código y sin modelo (RF-14.26): SpainJobs.io y Jobgether (condiciones, origen,
   España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
   con el informe cuáles se activan.
 - [ ] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
   - **Test:** con una página guardada, se usa el JSON de la página y no se abre el navegador; un captcha para la fuente.
+  - **Código y test hechos (1-dic; `tests/test_s14_t37_navegador.py`); falta construir la imagen** y probar Chromium
+    de verdad (T38). Las fuentes `navegador` las atiende solo `ingestor-navegador`, de una en una. Supuesto: «sin modo
+    oculto» es sin disfraces (Chromium va sin ventana).
 - [ ] T38 — 🛑 OK a la prueba (0 USD; mide minutos y memoria): SAE y Castilla-La Mancha por Playwright, nunca por su
   API interna (D-157).
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la

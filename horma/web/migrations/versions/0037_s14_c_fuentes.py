@@ -11,7 +11,8 @@ down_revision = "0036"
 branch_labels = None
 depends_on = None
 
-NUEVAS = ("michael-page", "adecco", "telefonica", "caixabank", "andalucia-empleo-publico", "boe")
+NUEVAS = ("michael-page", "adecco", "telefonica", "caixabank", "andalucia-empleo-publico", "boe",
+          "grifols", "hospiten", "cofares", "lever", "ashby", "manfred", "boa-empleo-publico")
 
 
 def upgrade() -> None:
@@ -20,12 +21,14 @@ def upgrade() -> None:
 
     conexion = op.get_bind()
     sembrar_fuentes(conexion)
-    campos = {"nombre", "conector", "via", "pausa_s", "hosts", "empleo_publico"}
+    campos = {"nombre", "conector", "via", "pausa_s", "hosts", "empleo_publico", "extracto",
+              "licencia_abierta"}
     for f in fuentes_semilla():
         if f.nombre in NUEVAS:
             conexion.execute(sa.text(
                 "update fuentes set conector=:conector, via=:via, pausa_s=:pausa_s, hosts=:hosts, "
-                "empleo_publico=:empleo_publico where nombre=:nombre"), f.model_dump(include=campos))
+                "empleo_publico=:empleo_publico, extracto=:extracto, licencia_abierta=:licencia_abierta "
+                "where nombre=:nombre"), f.model_dump(include=campos))
 
 
 def downgrade() -> None:

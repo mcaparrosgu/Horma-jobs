@@ -17,7 +17,7 @@ from horma.tools import lugar
 
 log = logging.getLogger("horma.ingesta")
 MAPEO = {"id": "id", "titulo": "titulo", "empresa": "empresa", "ubicacion": "ubicacion", "pais": "pais",
-         "fecha": "fecha", "url": "url", "caduca": "caduca", "descripcion": "descripcion"}
+         "fecha": "fecha", "url": "url", "caduca": "caduca", "descripcion": "descripcion", "remoto": "remoto"}
 PAGINAS = 200
 GUARDAR_CADA = 25
 # Motivos del filtro que no cambian mientras la ficha no cambie.
@@ -132,6 +132,11 @@ class Fichas(Conector):
             if r.status != 200 or not (datos := self.ficha(r.text)):
                 log.warning("ficha no leída %s: HTTP %s", e.clave, r.status)
                 continue
+            if datos.get("retirada"):  # la página sigue, pero dice que la oferta está cerrada
+                self.parte.retiradas.append(e.clave)
+                self.parte.vistos.pop(e.clave, None)
+                descartadas[e.clave] = e.marca
+                continue
             motivo = self.emitir(self.completar(e, datos), MAPEO)
             if motivo in NO_REPETIR:
                 descartadas[e.clave] = e.marca
@@ -233,7 +238,7 @@ class Eurofirms(Fichas):
 
 
 class SuccessFactors(Fichas):
-    """Meliá, Mapfre y Vithas: de su listado solo se piden las fichas de España."""
+    """Meliá, Mapfre, Grifols…: si el listado dice el lugar, solo se piden las fichas de España."""
     name = "successfactors"
 
     async def listar(self):
@@ -248,7 +253,8 @@ class SuccessFactors(Fichas):
             return salida
         entradas, entero = await self.paginar(
             lambda _, van: f"{base.rstrip('/')}/search/?q=&startrow={van}", leer)
-        espana = [e for e in entradas if lugar.reconocer(
+        # Hay listados sin lugar (Hospiten, Cofares): entonces lo dice la ficha.
+        espana = [e for e in entradas if not e.datos["ubicacion"] or lugar.reconocer(
             e.datos["ubicacion"], str(self.trabajo.parametros.get("pais", "")) or None).espana]
         self.parte.fuera += len(entradas) - len(espana)
         return espana, entero
@@ -261,7 +267,13 @@ class SuccessFactors(Fichas):
             return (n[0].attrib.get("content") or texto_de(n)) if n else ""
         cuerpo = arbol.css(".jobdescription").get()
         return {"titulo": dato("title") or texto_de(arbol.css("h1")), "descripcion": cuerpo,
-                "fecha": dato("datePosted"), "caduca": dato("validThrough")} if cuerpo else None
+                "fecha": dato("datePosted"), "caduca": dato("validThrough"), "pais": dato("addressCountry"),
+                "ubicacion": dato("addressLocality") or dato("streetAddress")} if cuerpo else None
+
+    def completar(self, e: Entrada, datos: dict) -> dict:
+        if e.datos["ubicacion"]:  # el lugar del listado manda
+            datos = {**datos, "ubicacion": "", "pais": ""}
+        return super().completar(e, datos)
 
 
 class MichaelPage(Fichas):
@@ -274,3 +286,36 @@ class MichaelPage(Fichas):
         def leer(pagina):
             return [Entrada(urljoin(base, h)) for h in re.findall(r'href="(/job-detail/[^"?#]+)"', pagina)]
         return await self.paginar(lambda n, _: add_or_replace_parameter(base, "page", str(n)), leer)
+
+
+class Manfred(Sitemap):
+    """Su `JobPosting` va sin lugar y con una descripción muy corta: se leen los datos de la página. La
+    sección del equipo no, porque nombra a personas (RT-19)."""
+    name = "manfred"
+
+    def ficha(self, pagina: str) -> dict | None:
+        bloque = re.search(r'(?s)<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', pagina)
+        try:
+            o = json.loads(bloque[1], strict=False)["props"]["pageProps"]["offer"]
+            publicada = json.loads(o.get("jsonld") or "{}", strict=False).get("datePosted")
+        except (TypeError, KeyError, json.JSONDecodeError):
+            return None
+        if o.get("active") is False:
+            return {"retirada": True}
+
+        def de(seccion: str, campo: str):
+            return (o.get(seccion) or {}).get(campo) or ""
+
+        habilidades = de("skillsSectionData", "skills") or {}
+        partes = [
+            de("heroSectionData", "jobDescription"), de("requirementsSectionData", "requirementsIntro"),
+            *(x.get("item", "") for x in de("requirementsSectionData", "responsabilities") or []),
+            de("howSectionData", "howIntro"), de("whenSectionData", "whenIntro"),
+            de("skillsSectionData", "intro"),
+            ", ".join(x.get("skill", "") for nivel in ("must", "nice") for x in habilidades.get(nivel) or [])]
+        sitios = o.get("locationsSummary") or {}
+        ciudades = [*(sitios.get("trimmedCities") or []), *(sitios.get("extraCities") or [])]
+        remoto = o.get("remote") == 100
+        return {"titulo": o.get("title"), "empresa": o.get("company"), "fecha": publicada,
+                "ubicacion": ", ".join(ciudades) or ("Remoto" if remoto else ""), "remoto": remoto or None,
+                "descripcion": "".join(f"<p>{x}</p>" for x in partes if x)}

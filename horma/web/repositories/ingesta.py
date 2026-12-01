@@ -168,15 +168,18 @@ def _hosts(fila) -> set[str]:
     return {h for u in urls if u and (h := urlsplit(u).hostname)}
 
 
-def reclamar_ejecucion(s: Session) -> dict | None:
-    """La pendiente más antigua cuya fuente no comparte host con una en curso (RF-14.8)."""
+def reclamar_ejecucion(s: Session, navegador: bool = False) -> dict | None:
+    """La pendiente más antigua cuya fuente no comparte host con una en curso (RF-14.8). Las fuentes con
+    navegador son solo del ingestor que lo tiene (RF-14.24)."""
     cerrar_atascadas(s)
     sql = ("select e.id, f.hosts, f.url, f.detalle from ejecuciones_ingesta e "
            "join fuentes f on f.id = e.fuente_id where e.estado = :e order by e.id")
     ocupados: set[str] = set()
     for en_curso in s.execute(text(sql), {"e": "en_curso"}).mappings():
         ocupados |= _hosts(en_curso)
-    for p in s.execute(text(sql + " for update of e skip locked"), {"e": "pendiente"}).mappings().all():
+    pendientes = sql.replace("order by", "and (f.via = 'navegador') = :n order by")
+    for p in s.execute(text(pendientes + " for update of e skip locked"),
+                       {"e": "pendiente", "n": navegador}).mappings().all():
         if not _hosts(p) & ocupados:
             return dict(s.execute(text(
                 f"update ejecuciones_ingesta set estado='en_curso', iniciada_en=now() where id=:i "
