@@ -23,6 +23,7 @@ AGENTES_IA = ("ClaudeBot", "Claude-Web", "Claude-User", "anthropic-ai", "GPTBot"
 _SIN_ENTRADA_IA = re.compile(r"(?im)^\s*content-signal\s*:[^#\n]*\bai-input\s*=\s*no\b")
 _CAPTCHA = re.compile(r"g-recaptcha|h-captcha|hcaptcha\.com|cf-challenge|challenge-platform|captcha-delivery",
                       re.I)
+_ESTILOS = re.compile(r"(?is)<style\b.*?</style>")  # una regla CSS no es un captcha
 _SESION = re.compile(r"<input[^>]+type\s*=\s*['\"]?password", re.I)
 REINTENTOS = 3
 ESPERA_MAXIMA = 900  # segundos: si piden más, la ejecución queda en error y no se espera dentro
@@ -79,7 +80,7 @@ def no_ahora(arana, motivo: str) -> IgnoreRequest:
 
 def bloqueo(texto: str) -> str | None:
     """Motivo si una página es un captcha o un inicio de sesión."""
-    if _CAPTCHA.search(texto):
+    if _CAPTCHA.search(_ESTILOS.sub("", texto)):
         return "la página es un captcha"
     if _SESION.search(texto):
         return "la página pide iniciar sesión"

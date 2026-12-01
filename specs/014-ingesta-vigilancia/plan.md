@@ -72,6 +72,7 @@ El contrato de `import-linter` no cambia: `horma.ingesta` sigue sin importar `ho
 La 0034 (rama `ingesta-a`, D-172) añade a `fuentes` `conector`, `via`, `pausa_s`, `licencia_abierta`, `estado`,
 `motivo_estado` y `estado_incremental`; el resto, en T12 (0035).
 La 0036 añade `condiciones_url` a `calificaciones_fuente` (RF-14.23).
+La 0037 (rama `ingesta-c`) siembra, inactivas, las fuentes de la tanda 2.
 
 | Tabla | Columnas nuevas |
 |---|---|

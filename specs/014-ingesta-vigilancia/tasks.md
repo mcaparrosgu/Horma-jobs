@@ -144,9 +144,16 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T33 — Michael Page (sin «Nombre del consultor»), Adecco (fuera si la ficha pide captcha) y Gi Group (respetando
   sus `Disallow`; si `AIBOT` cuenta como agente de IA lo dice la calificación). 🛑 Si alguna no se deja leer, Mar la
   abre en su navegador (D-148, D-154).
+  - **Hecho (1-dic):** Michael Page y Adecco, inactivas y sin calificar. **Gi Group, fuera:** su `robots.txt`
+    (`es.gigroup.com`) veta todo a `Scrapy` y a `AIBOT`, y Horma lee con Scrapy. Falta que Mar lo confirme (D-148).
 - [ ] T34 — Sanidad por plataformas ya leídas (Amavir, Grifols, Hospiten, Cofares, CUN), Telefónica y CaixaBank
   (SuccessFactors), Lever, Ashby, Manfred y la lista de tablones LastRound.
+  - **Hecho (1-dic):** Telefónica y CaixaBank, inactivas y sin calificar. El CSS que nombra `.g-recaptcha` ya no
+    cuenta como captcha (habría dejado CaixaBank «no apta»). Faltan sanidad, Lever, Ashby, Manfred y LastRound.
 - [ ] T35 — Empleo público, etiquetado aparte: BOE (API), Andalucía (API, CC BY 4.0), sede de Madrid y BOA (D-141).
+  - **Hecho (1-dic):** BOE (convocatorias de plazas de la sección II.B, 30 días) y Andalucía («En curso»),
+    migración 0037, `tests/test_s14_t33_t35_fuentes.py`. La sede de Madrid responde 403 a su `robots.txt`: fuera.
+    Falta el BOA.
 - [ ] T36 — Muestras de extracto, por código y sin modelo (RF-14.26): SpainJobs.io y Jobgether (condiciones, origen,
   España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
   con el informe cuáles se activan.

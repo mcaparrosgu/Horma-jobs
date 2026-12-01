@@ -262,3 +262,15 @@ class SuccessFactors(Fichas):
         cuerpo = arbol.css(".jobdescription").get()
         return {"titulo": dato("title") or texto_de(arbol.css("h1")), "descripcion": cuerpo,
                 "fecha": dato("datePosted"), "caduca": dato("validThrough")} if cuerpo else None
+
+
+class MichaelPage(Fichas):
+    """El nombre del consultor está en la página, no en el `JobPosting`: no se lee (RT-19)."""
+    name = "michaelpage"
+
+    async def listar(self):
+        base = self.trabajo.fuente.url
+
+        def leer(pagina):
+            return [Entrada(urljoin(base, h)) for h in re.findall(r'href="(/job-detail/[^"?#]+)"', pagina)]
+        return await self.paginar(lambda n, _: add_or_replace_parameter(base, "page", str(n)), leer)
