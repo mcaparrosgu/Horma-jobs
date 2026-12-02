@@ -527,10 +527,16 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 #grupos > [data-grupo="sectores"]{ grid-column: span 4; order: 2; }
 #formulario-busca > fieldset.grupo.panel{ grid-column: span 4; order: 3; grid-template-columns: 1fr; align-content: start; }
 #grupos > fieldset.grupo:not([data-grupo="sectores"]){ grid-column: span 3; order: 4; }
-#grupo-excluidos{ grid-column: 1 / -1; order: 5; }
+/* Fila 3: Lugares y Términos excluidos, dos columnas del mismo alto (RF-14.34). */
+#grupo-lugares, #grupo-excluidos{ grid-column: span 6; order: 5; }
+#grupo-lugares > p.ayuda, #grupo-excluidos > p.ayuda{ margin: 0; }
+#grupo-lugares > .anadir-termino, #grupo-excluidos > .anadir-termino{ margin-top: auto; padding-top: 12px; }
+#dudas-lugares > div{ margin-top: 12px; }
+#dudas-lugares p{ margin: 0 0 6px; }
 #formulario-busca > .fila{ grid-column: 1 / -1; order: 6; margin: 0; }
 @media (max-width: 900px){
-  #formulario-busca #grupo-puestos, #formulario-busca #grupos > fieldset.grupo, #formulario-busca > fieldset.grupo.panel{ grid-column: 1 / -1; }
+  #formulario-busca #grupo-puestos, #formulario-busca #grupos > fieldset.grupo, #formulario-busca > fieldset.grupo.panel,
+  #formulario-busca #grupo-lugares, #formulario-busca #grupo-excluidos{ grid-column: 1 / -1; }
 }
 .rejilla-clases{ display: grid; gap: 12px; margin: 12px 0; }
 .rejilla-clases label{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 12rem); align-items: center; gap: 12px; }

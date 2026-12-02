@@ -198,7 +198,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     generado con `scripts/generar_comarcas.py`; las demás salen «no reconocidas». Descartadas: Euskadi (comarcas
     turísticas que se solapan, sin código INE), Aragón (CC BY 4.0, pero el CSV no se pudo leer; pendiente) y el resto
     (sin lista abierta con municipios). Comprobado a 1280 y 390 px, en claro y oscuro (puerto 8012, base de tests).
-    ⚠️ Al fusionar, esta rama y `ingesta-arreglos-t30` tocan `horma/tools/lugar.py`: habrá que resolver el conflicto.
+    El 2-dic se aplicó sobre `main` con el PR #58 dentro (rama `ingesta-d-lugar-main`, sin PR): `horma/tools/lugar.py`
+    se fusionó sin conflicto; ruff, import-linter y 2280 tests, en verde.
   - *(1-dic, noche: construida en la rama `ingesta-d-lugar`, commit local `1335878`, sin push ni PR; 36 tests
     nuevos, 0 USD; comprobada en el navegador a 1280 y 390 px, en claro y en oscuro, con datos inventados. Falta: las
     listas oficiales de comarcas (ninguna cargada; OK a bajarlas, D-186), la prueba manual (T49) y el PR.)*
@@ -213,7 +214,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   antes, la última de una valía para todas (1-dic; `tests/test_s14_condiciones_url.py`).
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
   El 1-dic se enviaron 11 correos; faltan tres formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
-- Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (commit local, sin PR;
+- Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
   - [x] El cierre de una pasada con un sitemap grande daba 413: el cierre (`POST .../ejecuciones/{id}/fin`) admite hasta 16 MB.
   - [x] El programador nunca programaba Workday: `fuentes_vencidas` usa `de_calificacion`.
