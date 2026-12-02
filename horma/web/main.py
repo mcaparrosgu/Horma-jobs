@@ -41,6 +41,7 @@ CSP_VISOR = CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 HSTS = "max-age=31536000; includeSubDomains"
 PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 MAX_CUERPO = 64 * 1024  # RF-1.3: límite de tamaño de cualquier petición
+MAX_CIERRE_INGESTA = 16 * 1024 * 1024  # el cierre de una pasada lleva todas las URL vistas (sitemaps grandes)
 MARGEN_MULTIPART = 64 * 1024  # cabeceras y campos del formulario que acompañan al archivo
 
 
@@ -77,7 +78,11 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
         # Única excepción al límite: la subida de un CV (el archivo lleva su propio tope, RF-2.1)
         subida = request.method == "POST" and request.url.path in ("/api/cv", "/api/cv/lote")
         archivos_max = MAX_LOTE if request.url.path == "/api/cv/lote" else 1   # hasta 5 a la vez (RF-10.18)
-        maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida else MAX_CUERPO
+        ruta = request.url.path
+        cierre = (request.method == "POST" and ruta.startswith("/api/ingesta/ejecuciones/")
+                  and ruta.endswith("/fin"))  # solo con la clave de ingesta (la exige la ruta)
+        maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida else (
+            MAX_CIERRE_INGESTA if cierre else MAX_CUERPO)
         if not longitud.isdigit() or int(longitud) > maximo:
             r = JSONResponse({"detail": "Petición demasiado grande"}, status_code=413)
         else:

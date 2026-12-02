@@ -135,9 +135,16 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] Regla de calificación abierta y buscador de condiciones arreglado (D-177; `tos` casaba dentro de «datos»,
   «contratos» o «eventos»; `tests/test_s14_regla_abierta.py`). Evals reales de `fuentes`: 8 de 8, aprobado (0,056 USD),
   tras aclarar en el prompt que prohibir revender no es prohibir copiar (la primera pasada falló ese caso, 0,056 USD).
-- [ ] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido.
+- **En Horma (1-dic, noche; D-182): 9 calificadas, 0,19 USD.** Aptas y activadas: ECyL, Teamtailor, Workable, Vithas,
+  McDonald's, Santander, Sanofi y Roche. Greenhouse, fuera: pendiente de revisar (su página legal es un índice). Roche,
+  desactivada: su pasada falla (413). Cada una se activó con una ejecución limitada, para no lanzar T31.
+- [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
+  ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
+  de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
 - [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
-  cuenta de 7 días al fusionar la rama.
+  cuenta de 7 días al fusionar la rama. *(Propuesta con lo medido en T30, 1-dic: unos 2,9 USD por cada 5.000 ofertas
+  analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
+  día, 5.000 en 6 días.)*
 - [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
 
 ### C · Fuentes nuevas, navegador y muestras (rama `ingesta-c`; RF-14.23 a 14.27)
@@ -185,6 +192,16 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   a 1280 y 390 px, en claro y en oscuro.
   - **Test:** «Madrid, Toledo, remoto» casa con cualquiera de los tres; «Santiago» propone opciones; una comarca sin
     lista sale «no reconocida».
+  - Construida el 1-dic en la rama `ingesta-d-lugar` (sin PR). Comarcas (D-186, 1-dic): solo **Cataluña** tiene lista
+    oficial abierta con municipios y licencia de reutilización (Generalitat, «Llicència oberta d'ús d'informació»:
+    cita de la fuente y de la fecha de actualización): 43 comarcas y 947 municipios en `horma/assets/ine/comarcas.csv`,
+    generado con `scripts/generar_comarcas.py`; las demás salen «no reconocidas». Descartadas: Euskadi (comarcas
+    turísticas que se solapan, sin código INE), Aragón (CC BY 4.0, pero el CSV no se pudo leer; pendiente) y el resto
+    (sin lista abierta con municipios). Comprobado a 1280 y 390 px, en claro y oscuro (puerto 8012, base de tests).
+    ⚠️ Al fusionar, esta rama y `ingesta-arreglos-t30` tocan `horma/tools/lugar.py`: habrá que resolver el conflicto.
+  - *(1-dic, noche: construida en la rama `ingesta-d-lugar`, commit local `1335878`, sin push ni PR; 36 tests
+    nuevos, 0 USD; comprobada en el navegador a 1280 y 390 px, en claro y en oscuro, con datos inventados. Falta: las
+    listas oficiales de comarcas (ninguna cargada; OK a bajarlas, D-186), la prueba manual (T49) y el PR.)*
 - [ ] T49 — 🛑 Lote D de pruebas manuales (Mar).
 
 ### Puerta
@@ -196,4 +213,24 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   antes, la última de una valía para todas (1-dic; `tests/test_s14_condiciones_url.py`).
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
   El 1-dic se enviaron 11 correos; faltan tres formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
+- Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (commit local, sin PR;
+  `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
+  - [x] El cierre de una pasada con un sitemap grande daba 413: el cierre (`POST .../ejecuciones/{id}/fin`) admite hasta 16 MB.
+  - [x] El programador nunca programaba Workday: `fuentes_vencidas` usa `de_calificacion`.
+  - [x] ECyL: su `ubicacion` numérica se cuenta como ausente y cae en «Castilla y León, España» (`ubicacion_defecto` del
+    mapeo en `config/endpoints.json`; la fuente ya sembrada en la base lo recibe al volver a sembrar).
+  - [x] `lugar.py` tomaba países por municipios («Andorra», «Canada»): lista de países; un homónimo solo vale con su
+    provincia al lado («Andorra, Teruel»).
+  - [x] Workable con un límite pequeño solo leía ofertas antiguas: ahora ordena por fecha y lee las más recientes.
+  - [x] Script que corrige lugar y país de lo guardado: `python -m horma.web.services.corregir_lugar` (cuenta) y
+    `--aplicar` (escribe). Probado en la base de tests; en la de la demo solo se cuenta (146 de 410 cambiarían de
+    lugar, 36 de país y 18 de ubicación) y **se aplica después del 2-dic a las 18:00**.
+  - [x] Teamtailor, Workable y Sanofi sin ofertas de España en la muestra: **Workable era el fallo del límite** (50
+    de 556 leídas, todas antiguas); **Teamtailor y Sanofi son fuente**: 43 ofertas de 11 tablones (de más de 1.000) y
+    20 de 100 URL de un sitemap global, todas de fuera. Hecho (2-dic, commit `dd7e51f` de `ingesta-arreglos-t30`, 2 tests): con límite pequeño se leen antes los tablones
+    cuyo nombre apunta a España y las URL de Workday cuyo lugar sea de España. No se activó ni desactivó nada; Roche sigue desactivada.
+  - [x] Greenhouse: no existe un documento de condiciones de uso de la API de ofertas. `greenhouse.com/legal` es un
+    índice; el único texto con cláusulas de API es el contrato con clientes (`master-subscription-agreement`, 4(d):
+    límites de ritmo y uso justo, nada sobre leer ofertas públicas) y la documentación (`docs.greenhouse.io/job-board.html`)
+    solo pide clave para enviar candidaturas. Recalificada el 1-dic con el contrato como URL de condiciones (calificación 60, **apta**: el contrato no dice nada de leer tablones públicos; coste real 0,038 USD, no 0,01). Mar mandó activar las 24 fuentes `gh-*` (el worker sigue parado).
 - [x] Una oferta que cambia con el mismo `id_externo` se actualiza; se reanaliza solo si cambia algo más que la fecha, la URL o el cierre (D-174; fallo de `ingesta-a`; `tests/test_s14_cambiadas.py`).

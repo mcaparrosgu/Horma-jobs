@@ -30,7 +30,7 @@ class FicheroXml(Conector):
         t = self.trabajo
         r = await self.pedir(t.fuente.url, espera=ESPERA_FICHERO)
         self.exigir_200(r)
-        consumidas = 0
+        de_espana = []
         try:
             for d in self._elementos(r.body):
                 o = self.traducir(d)
@@ -38,13 +38,16 @@ class FicheroXml(Conector):
                 if o.get("pais") and not lugar.reconocer(o.get("ubicacion"), o["pais"]).espana:
                     self.parte.fuera += 1
                     continue
-                if consumidas >= t.limite or self.sin_tiempo():
-                    return
-                self.emitir(o, MAPEO)
-                consumidas += 1
+                de_espana.append(o)
         except ET.ParseError:
             raise self.parte.parar(f"{t.fuente.nombre}: el XML no es válido (esquema irreconocible)",
                                    no_apta=True) from None
+        # El fichero empieza por las viejas: con un límite se leen antes las más recientes.
+        de_espana.sort(key=lambda o: str(o.get("fecha") or ""), reverse=True)
+        for consumidas, o in enumerate(de_espana):
+            if consumidas >= t.limite or self.sin_tiempo():
+                return
+            self.emitir(o, MAPEO)
         self.parte.completa = True
 
 

@@ -123,11 +123,24 @@ class OfertaNormalizada:
     datos: dict = field(default_factory=dict, compare=False)
 
 
+def _ubicacion(item: dict, mapeo: dict[str, str]) -> str | None:
+    """La ubicación de la oferta. Un código numérico no es un lugar (ECyL): se cuenta como ausente, y la
+    fuente puede dar su lugar por defecto en `ubicacion_defecto` («=Castilla y León, España»)."""
+    valor = _como_texto("ubicacion", _valor(item, mapeo["ubicacion"])) if "ubicacion" in mapeo else None
+    if valor and valor.replace(" ", "").isdigit():
+        valor = None
+    if not valor and "ubicacion_defecto" in mapeo:
+        valor = _como_texto("ubicacion", _valor(item, mapeo["ubicacion_defecto"]))
+    return valor
+
+
 def oferta_a_texto(item: dict, mapeo: dict[str, str]) -> OfertaNormalizada:
     titulo = _como_texto("titulo", obtener(item, mapeo.get("titulo"))) or "Oferta sin título"
     lineas = [titulo]
     for campo, etiqueta in _CAMPOS:
-        if campo in mapeo and (valor := _como_texto(campo, _valor(item, mapeo[campo]))):
+        valor = _ubicacion(item, mapeo) if campo == "ubicacion" else (
+            _como_texto(campo, _valor(item, mapeo[campo])) if campo in mapeo else None)
+        if valor:
             lineas.append(f"{etiqueta}: {valor}")
     descripcion = obtener(item, mapeo.get("descripcion")) if "descripcion" in mapeo else None
     if isinstance(descripcion, str) and descripcion.strip():
@@ -139,7 +152,9 @@ def oferta_a_texto(item: dict, mapeo: dict[str, str]) -> OfertaNormalizada:
     url = _como_texto("url", obtener(item, mapeo["url"])) if "url" in mapeo else None
     caduca = a_fecha_hora(obtener(item, mapeo["caduca"])) if "caduca" in mapeo else None
     datos = {campo: _como_texto(campo, _valor(item, mapeo[campo]))
-             for campo in ("titulo", "ubicacion", "pais", "url_candidatura") if campo in mapeo}
+             for campo in ("titulo", "pais", "url_candidatura") if campo in mapeo}
+    if "ubicacion" in mapeo or "ubicacion_defecto" in mapeo:
+        datos["ubicacion"] = _ubicacion(item, mapeo)
     datos["fecha"] = _valor(item, mapeo["fecha"]) if "fecha" in mapeo else None
     datos["remoto"] = _valor(item, mapeo["remoto"]) if "remoto" in mapeo else None
     datos["descripcion"] = isinstance(descripcion, str) and bool(html_a_texto(descripcion))
