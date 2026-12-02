@@ -60,6 +60,16 @@
             <input id="sueldo-minimo" class="corto" type="number" min="0" step="500" inputmode="numeric">
           </label>
         </fieldset>
+        <fieldset id="grupo-lugares" class="grupo grupo-puestos">
+          <legend class="etiqueta-mono">Lugares</legend>
+          <p class="suave ayuda">Uno o varios, separados por comas: municipio, comarca (por ahora, las de Cataluña), provincia, comunidad, país o «remoto». Salen las ofertas de cualquiera. Si un nombre es provincia y ciudad, cuenta la provincia; para la ciudad sola: «Madrid (municipio)».</p>
+          <ul id="lista-lugares" class="terminos"></ul>
+          <div id="dudas-lugares" aria-live="polite"></div>
+          <div class="fila anadir-termino">
+            <input id="nuevo-lugar" type="text" maxlength="400" autocomplete="off" aria-label="Añadir lugares" placeholder="P. ej. Madrid, Toledo, remoto">
+            <button id="anadir-lugar" class="secundario" type="button">Añadir</button>
+          </div>
+        </fieldset>
         <fieldset id="grupo-excluidos" class="grupo grupo-puestos" data-grupo="excluidos">
           <legend class="etiqueta-mono">Términos excluidos</legend>
           <p class="suave ayuda">Si el título de la oferta contiene alguno, no sale. Por ejemplo: «prácticas», «comercial».</p>
