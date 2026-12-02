@@ -24,6 +24,12 @@ def guardar(nuevas: Preferencias, request: Request, usuaria_id: int = Depends(us
     return servicio.guardar(request.app.state.engine, usuaria_id, nuevas).model_dump(mode="json")
 
 
+@router.get("/api/preferencias/lugares")
+def lugares(q: str = "", usuaria_id: int = Depends(usuaria_actual)):
+    """«Lugares» de «Qué buscas» (RF-14.31, 14.32): reconoce lo escrito sin guardar nada."""
+    return {"lugares": servicio.lugares(q)}
+
+
 @router.get("/api/preferencias/titulos")
 def titulos(request: Request, q: str = "", usuaria_id: int = Depends(usuaria_actual)):
     """Autocompletar «Añadir un puesto»: títulos reales de las ofertas que contienen lo escrito."""

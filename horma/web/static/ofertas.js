@@ -606,6 +606,7 @@ async function retomarOLanzar() {
 // --- «Qué buscas» (RF-8.4) ---------------------------------------------------------------------
 let puestos = [];     // {valor, porque, tambien, n, marcado}: los sugeridos y los que escribe ella (RF-9.3b)
 let excluidos = [];
+let lugares = [];     // {texto, tipo, codigo}: los que ha elegido (RF-14.31)
 
 function casillaPuesto(p) {
   const l = nodo("label", null, "casilla casilla-puesto");
@@ -654,6 +655,58 @@ function pintarExcluidos() {
   });
 }
 
+function pintarLugares() {
+  const ul = $("lista-lugares");
+  ul.replaceChildren();
+  if (!lugares.length) ul.append(nodo("li", "Ninguno: no se filtra por lugar.", "suave"));
+  lugares.forEach((l, i) => {
+    const li = nodo("li");
+    const quitar = nodo("button", "Quitar", "secundario");
+    quitar.type = "button";
+    quitar.setAttribute("aria-label", `Quitar el lugar «${l.texto}»`);
+    quitar.addEventListener("click", () => { lugares.splice(i, 1); pintarLugares(); });
+    li.append(nodo("span", l.texto), quitar);
+    ul.append(li);
+  });
+}
+
+function elegirLugar(l) {
+  if (!lugares.some((x) => x.tipo === l.tipo && x.codigo === l.codigo)) {
+    lugares.push({ texto: l.nombre, tipo: l.tipo, codigo: l.codigo });
+  }
+  pintarLugares();
+}
+
+// RF-14.32: lo reconocido entra; lo ambiguo pide elegir entre opciones; lo que no se reconoce avisa. Nada se adivina.
+async function reconocerLugares() {
+  const entrada = $("nuevo-lugar");
+  const q = entrada.value.trim();
+  if (!q) return;
+  const r = await api(`/api/preferencias/lugares?q=${encodeURIComponent(q)}`);
+  if (!r.ok) return avisar(r.motivo, true);
+  const dudas = $("dudas-lugares");
+  dudas.replaceChildren();
+  for (const x of r.datos.lugares) {
+    if (x.estado === "reconocido") { elegirLugar(x.lugar); continue; }
+    const duda = nodo("div");
+    if (x.estado === "opciones") {
+      duda.append(nodo("p", `«${x.texto}»: ¿cuál?${x.hay_mas ? " Hay más: escribe también la provincia, p. ej. «Santiago (A Coruña)»." : ""}`));
+      const botones = nodo("div", null, "masivo");
+      for (const o of x.opciones) {
+        const b = nodo("button", o.nombre, "secundario");
+        b.type = "button";
+        b.addEventListener("click", () => { elegirLugar(o); duda.remove(); });
+        botones.append(b);
+      }
+      duda.append(botones);
+    } else {
+      duda.append(nodo("p", `«${x.texto}»: no reconocido. Escribe un municipio, una comarca de Cataluña, una provincia, una comunidad, un país o «remoto». Las demás comarcas, todavía no.`, "suave"));
+    }
+    dudas.append(duda);
+  }
+  entrada.value = "";
+}
+
 function anadirTermino(entrada, lista, alAnadir) {
   const t = entrada.value.trim().replace(/\s+/g, " ");
   if (!t) return;
@@ -682,7 +735,9 @@ $("nuevo-puesto").addEventListener("input", () => {
     $("titulos-puestos").replaceChildren(...r.datos.titulos.map((t) => { const o = nodo("option"); o.value = t; return o; }));
   }, 200);
 });
-for (const [id, boton] of [["nuevo-puesto", "anadir-puesto"], ["nuevo-excluido", "anadir-excluido"]]) {
+$("anadir-lugar").addEventListener("click", reconocerLugares);
+for (const [id, boton] of [["nuevo-puesto", "anadir-puesto"], ["nuevo-excluido", "anadir-excluido"],
+                           ["nuevo-lugar", "anadir-lugar"]]) {
   $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $(boton).click(); } });
 }
 
@@ -692,8 +747,11 @@ function pintarQueBuscas() {
     if (!puestos.some((p) => p.valor === t)) puestos.push({ valor: t, n: 0, marcado: true });
   }
   excluidos = [...(guardadas.excluidos || [])];
+  lugares = (guardadas.lugares || []).map((l) => ({ ...l }));
+  $("dudas-lugares").replaceChildren();
   pintarPuestos();
   pintarExcluidos();
+  pintarLugares();
   $("grupos").replaceChildren(...GRUPOS.map(([clave, titulo]) =>
     grupoCasillas(clave, titulo, opciones.grupos[clave] || [], guardadas[clave] || [],
                   { origen: (guardadas.origen || {})[clave] })));
@@ -701,17 +759,19 @@ function pintarQueBuscas() {
   $("solo-salario").checked = guardadas.solo_salario;
   $("incluir-propias").checked = guardadas.incluir_propias !== false;
   $("sueldo-minimo").value = guardadas.sueldo_minimo === null ? "" : guardadas.sueldo_minimo;
-  const vacio = GRUPOS.every(([clave]) => !(guardadas[clave] || []).length) && !puestos.length;
+  const vacio = GRUPOS.every(([clave]) => !(guardadas[clave] || []).length) && !puestos.length && !lugares.length;
   $("que-buscas").open = vacio || location.hash === "#que-buscas";   // abierto si aún no hay nada guardado
 }
 
 $("formulario-busca").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if ($("nuevo-lugar").value.trim()) await reconocerLugares();   // lo escrito sin pulsar «Añadir» también cuenta
   const nuevas = { ...guardadas };
   for (const [clave] of GRUPOS) nuevas[clave] = marcadas(document.querySelector(`[data-grupo="${clave}"]`));
   nuevas.familias = [];   // el área ya no se elige: lo que hubiera guardado deja de filtrar
   nuevas.puestos = puestos.filter((p) => p.marcado).map((p) => p.valor);
   nuevas.excluidos = [...excluidos];
+  nuevas.lugares = lugares.map(({ texto, tipo, codigo }) => ({ texto, tipo, codigo }));
   nuevas.solo_remoto = $("solo-remoto").checked;
   nuevas.solo_salario = $("solo-salario").checked;
   nuevas.incluir_propias = $("incluir-propias").checked;

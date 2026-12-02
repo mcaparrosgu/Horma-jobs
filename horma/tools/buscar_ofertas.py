@@ -21,12 +21,14 @@ Reglas:
   casa con un puesto (una oferta de otra familia entra por su título). Un término excluido en el título
   saca la oferta. Sin familias ni puestos no se filtra por puesto. Un puesto genérico («Manager») solo
   casa con ofertas de la familia del perfil o sin familia (RF-12.9).
+- Lugares (RF-14.33): con alguno, la oferta tiene que casar con uno de ellos; aquí, sin dato, NO pasa.
 - Orden «compatibles»: primero la coincidencia de taxonomía con el perfil y con los puestos marcados,
   después la fecha. Orden «recientes»: solo la fecha. No se descarta nada por el orden."""
 from dataclasses import dataclass, field
 
 from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import Taxonomia
+from horma.tools import lugar
 from horma.tools.normalizar_titulo import es_generico, normalizar_titulo, variantes_genero
 from horma.tools.sinonimos_puestos import otras_formas
 
@@ -36,6 +38,30 @@ VIGENTE = ("cerrada_en IS NULL", "(vigente_hasta IS NULL OR vigente_hasta > now(
            "(caduca_en IS NULL OR caduca_en > now())",
            "NOT EXISTS (SELECT 1 FROM ofertas p WHERE p.id = ofertas.repetida_de AND p.cerrada_en IS NULL "
            "AND p.estado = 'procesada' AND p.recomendable)")
+
+
+def _casa_algun_lugar(prefs: Preferencias, lista) -> str:
+    """RF-14.33: casa con cualquiera de sus lugares. Un municipio, una provincia o una comunidad casan por el
+    código del INE de la oferta, y no si la oferta dice que es de otro país (una «Canada» leída como La
+    Cañada). Una oferta sin lugar reconocido casa solo por su país; «España» vale también para las que
+    tienen lugar de España."""
+    tipos = ("municipio", "provincia", "comunidad", "pais")
+    codigos = {t: [x.codigo for x in prefs.lugares if x.tipo == t] for t in tipos}
+    for x in prefs.lugares:  # una comarca vale por los municipios de su lista oficial
+        if x.tipo == "comarca":
+            codigos["municipio"] += lugar.municipios_de_comarca(x.codigo)
+    en_espana = "(pais IS NULL OR pais = 'ES')"
+    partes = [f"({columna}_ine = ANY({lista('lugar_' + tipo, codigos[tipo])}) AND {en_espana})"
+              for tipo, columna in (("municipio", "municipio"), ("provincia", "provincia"),
+                                    ("comunidad", "comunidad")) if codigos[tipo]]
+    if codigos["pais"]:
+        pais = f"pais = ANY({lista('lugar_pais', codigos['pais'])})"
+        if "ES" in codigos["pais"]:
+            pais = f"({pais} OR (pais IS NULL AND comunidad_ine IS NOT NULL))"
+        partes.append(pais)
+    if any(x.tipo == "remoto" for x in prefs.lugares):
+        partes.append("(modalidad = 'remoto' OR remoto IS TRUE OR pais = 'REMOTO')")
+    return "(" + " OR ".join(partes) + ")"
 
 
 @dataclass(frozen=True)
@@ -103,6 +129,8 @@ def buscar_ofertas(prefs: Preferencias, taxonomia: Taxonomia | None = None, *,
                            "coalesce(salario_anual_eur_max, salario_anual_eur_min) >= :sueldo_minimo)")
     if prefs.solo_remoto:
         condiciones.append("modalidad = 'remoto'")
+    if prefs.lugares:
+        condiciones.append(_casa_algun_lugar(prefs, lista))
     # RF-10.6g (sustituye a RF-7.1f): con «Incluir las ofertas que añado», las propias pasan siempre, sin
     # filtros ni «recomendable» (llevan el aviso del auditor, RF-5.3e); sin ella, no salen.
     del_catalogo = " AND ".join(["usuaria_id IS NULL", "recomendable", *VIGENTE, *condiciones])

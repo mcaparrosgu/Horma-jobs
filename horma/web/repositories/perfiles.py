@@ -20,7 +20,8 @@ _COLUMNAS_PREFS = ("familias", "puestos", "puestos_sugeridos", "sinonimos", "exc
                    "contratos",
                    "niveles", "paises", "idiomas", "solo_remoto",
                    "solo_salario", "sueldo_minimo", "incluir_propias", "orden", "rango_min", "rango_max",
-                   "origen")
+                   "origen", "lugares")
+_JSONB_PREFS = ("origen", "puestos_sugeridos", "sinonimos", "lugares")
 
 
 # --- CV ----------------------------------------------------------------------------------------
@@ -227,11 +228,10 @@ def preferencias(s: Session) -> Preferencias:
 
 def guardar_preferencias(s: Session, usuaria_id: int, p: Preferencias) -> None:
     valores = p.model_dump(mode="json")
-    valores["origen"] = _j(valores["origen"])
-    valores["puestos_sugeridos"] = _j(valores["puestos_sugeridos"])
-    valores["sinonimos"] = _j(valores["sinonimos"])
+    for c in _JSONB_PREFS:
+        valores[c] = _j(valores[c])
     columnas = ", ".join(_COLUMNAS_PREFS)
-    marcas = ", ".join(f"cast(:{c} as jsonb)" if c in ("origen", "puestos_sugeridos", "sinonimos") else
+    marcas = ", ".join(f"cast(:{c} as jsonb)" if c in _JSONB_PREFS else
                        f"cast(:{c} as text[])" if isinstance(valores[c], list) else f":{c}"
                        for c in _COLUMNAS_PREFS)
     cambios = ", ".join(f"{c} = excluded.{c}" for c in _COLUMNAS_PREFS)

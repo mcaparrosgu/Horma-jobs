@@ -1,7 +1,10 @@
 """Preferencias de búsqueda y contadores de las casillas (RF-2.8, RF-2.8b)."""
+from dataclasses import asdict
+
 from sqlalchemy import Engine
 
 from horma.schemas.preferencias import GRUPOS_CON_ORIGEN, Preferencias
+from horma.tools import lugar
 from horma.tools.puestos_del_perfil import porque
 from horma.tools.sinonimos_puestos import otras_formas
 from horma.web.db import sesion_de
@@ -31,6 +34,12 @@ def guardar(engine: Engine, usuaria_id: int, nuevas: Preferencias) -> Preferenci
         servicio_sinonimos.encolar_si_faltan(s, usuaria_id)
         recalcular_notas.recalcular(s)
     return nuevas
+
+
+def lugares(q: str) -> list[dict]:
+    """RF-14.31 y 14.32: cada lugar escrito, reconocido, con opciones o «no reconocido». Sin red ni modelo y
+    sin guardar nada: lo que elige se guarda con las preferencias."""
+    return [asdict(r) for r in lugar.entender_lugares(q[:400])]
 
 
 def titulos(engine: Engine, usuaria_id: int, q: str) -> list[str]:
