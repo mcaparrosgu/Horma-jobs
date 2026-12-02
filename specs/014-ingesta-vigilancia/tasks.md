@@ -199,7 +199,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     turísticas que se solapan, sin código INE), Aragón (CC BY 4.0, pero el CSV no se pudo leer; pendiente) y el resto
     (sin lista abierta con municipios). Comprobado a 1280 y 390 px, en claro y oscuro (puerto 8012, base de tests).
     El 2-dic se aplicó sobre `main` con el PR #58 dentro (rama `ingesta-d-lugar-main`, PR #59): `horma/tools/lugar.py`
-    se fusionó sin conflicto; ruff, import-linter y 2280 tests, en verde.
+    se fusionó sin conflicto; ruff, import-linter y 2280 tests, en verde. El bloque «Lugares», comprobado otra vez sobre
+    esa base a 1280 y 390 px, en claro y en oscuro, con las opciones de igual tamaño y los «Quitar» separados (este
+    espaciado afecta también a «Términos excluidos», sin capturar). Falta la prueba manual (T49).
   - *(1-dic, noche: construida en la rama `ingesta-d-lugar`, commit local `1335878`, sin push ni PR; 36 tests
     nuevos, 0 USD; comprobada en el navegador a 1280 y 390 px, en claro y en oscuro, con datos inventados. Falta: las
     listas oficiales de comarcas (ninguna cargada; OK a bajarlas, D-186), la prueba manual (T49) y el PR.)*

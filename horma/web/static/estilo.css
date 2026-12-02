@@ -502,7 +502,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .anadir-termino input{ flex: 1 1 0; min-width: 0; }
 .anadir-termino button{ flex: none; }
 .terminos{ list-style: none; padding: 0; margin: 0.4rem 0 0; flex: 1 1 auto; max-height: 18rem; overflow-y: auto; }
-.terminos > li{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); border-bottom: var(--bw) solid var(--line); }
+.terminos > li{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); padding-block: 4px; border-bottom: var(--bw) solid var(--line); }
 .terminos > li > span{ min-width: 0; overflow-wrap: anywhere; }
 .terminos > li > button{ flex: none; min-height: var(--tap); }
 
@@ -533,6 +533,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 #grupo-lugares > .anadir-termino, #grupo-excluidos > .anadir-termino{ margin-top: auto; padding-top: 12px; }
 #dudas-lugares > div{ margin-top: 12px; }
 #dudas-lugares p{ margin: 0 0 6px; }
+#dudas-lugares .masivo{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); grid-auto-rows: 1fr; gap: 8px; }
 #formulario-busca > .fila{ grid-column: 1 / -1; order: 6; margin: 0; }
 @media (max-width: 900px){
   #formulario-busca #grupo-puestos, #formulario-busca #grupos > fieldset.grupo, #formulario-busca > fieldset.grupo.panel,
