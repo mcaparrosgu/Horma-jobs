@@ -43,11 +43,23 @@ COMUNIDADES = {
     "17": ("la rioja",), "18": ("ceuta",), "19": ("melilla",),
 }
 PAIS_ESPANA = {"es", "esp", "spain", "espana", "espanya", "espainia"}
-# Si el texto los nombra, el municipio homónimo de España no vale.
-OTROS_PAISES = {"mexico", "argentina", "chile", "colombia", "peru", "venezuela", "usa", "united states",
-                "france", "francia", "germany", "alemania", "portugal", "italy", "italia", "united kingdom",
-                "uk", "ecuador", "uruguay", "philippines", "brazil", "brasil", "guatemala", "bolivia",
-                "costa rica", "panama", "dominican republic"}
+# Si el texto los nombra (y no nombra España), el municipio homónimo de España no vale: «Canada» no es La
+# Cañada ni «Andorra» es Teruel. Países en inglés y en español, sin tildes.
+OTROS_PAISES = {p.strip() for p in """
+mexico, argentina, chile, colombia, peru, venezuela, usa, us, united states, united states of america,
+united kingdom, uk, france, francia, germany, alemania, deutschland, portugal, italy, italia, ecuador,
+uruguay, philippines, brazil, brasil, guatemala, bolivia, costa rica, panama, dominican republic, canada,
+andorra, albania, austria, belarus, belgium, belgica, bosnia and herzegovina, bulgaria, croatia, croacia,
+cyprus, chipre, czechia, czech republic, denmark, dinamarca, estonia, finland, finlandia, greece, grecia,
+hungary, hungria, iceland, islandia, ireland, irlanda, kosovo, latvia, letonia, liechtenstein, lithuania,
+lituania, luxembourg, luxemburgo, malta, moldova, monaco, montenegro, netherlands, the netherlands,
+holanda, paises bajos, north macedonia, norway, noruega, poland, polonia, romania, rumania, russia,
+rusia, serbia, slovakia, eslovaquia, slovenia, eslovenia, sweden, suecia, switzerland, suiza, turkey,
+turquia, ukraine, ucrania, australia, china, india, japan, japon, singapore, south korea, taiwan,
+thailand, vietnam, indonesia, malaysia, pakistan, bangladesh, israel, egypt, egipto, morocco, marruecos,
+nigeria, kenya, south africa, sudafrica, ghana, ethiopia, new zealand, nueva zelanda, honduras, el
+salvador, nicaragua, cuba, jamaica, haiti, paraguay
+""".replace(chr(10), " ").split(",") if p.strip()}
 ALIAS_MUNICIPIO = {"vitoria": "01059", "san sebastian": "20069", "donostia": "20069", "pamplona": "31201",
                    "iruna": "31201", "palma de mallorca": "07040", "la coruna": "15030", "coruna": "15030",
                    "castellon": "12040", "alicante": "03014", "hospitalet": "08101", "gerona": "17079",
@@ -116,10 +128,11 @@ def reconocer(texto: str | None, pais: str | None = None) -> Lugar:
         return Lugar()
     partes, nombra_espana = _trozos(texto or "")
     espana = bool(declarado) or nombra_espana
-    if not declarado and not nombra_espana and OTROS_PAISES & set(partes):
-        return Lugar()
-
     provincias = [_PROVINCIA[p] for p in partes if p in _PROVINCIA]
+    if not declarado and not nombra_espana and (paises := OTROS_PAISES & set(partes)):
+        # «Andorra, Teruel»: el homónimo vale si su provincia va escrita al lado
+        if not any(c[:2] in provincias for p in paises for c in municipios().get(p, ())):
+            return Lugar()
     comunidades = [_COMUNIDAD[p] for p in partes if p in _COMUNIDAD]
     repetido = False
     for p in partes:

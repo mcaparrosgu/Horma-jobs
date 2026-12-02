@@ -4,6 +4,7 @@ Un «no» salta solo ese tablón (D-175). Una pasada que no llega al final retom
 termina la lista, y la vigencia se aplica a los tablones leídos en cada una."""
 import json
 import logging
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -23,6 +24,14 @@ PAGINAS = 30
 def lista_de(plataforma: str) -> list[str]:
     ruta = RUTA / f"{plataforma}.json"
     return json.loads(ruta.read_text(encoding="utf-8"))["tablones"] if ruta.exists() else []
+
+
+_APUNTA_A_ESPANA = re.compile(r"(?:^|[.\-])(?:spain|espana|iberia)(?:[.\-]|$)|\.es$|\.cat$|\.eus$|\-es\.")
+
+
+def espana_primero(hosts: list[str]) -> list[str]:
+    """Con un límite pequeño, antes los tablones cuyo nombre apunta a España (D-184); el orden es estable."""
+    return sorted(hosts, key=lambda h: not _APUNTA_A_ESPANA.search(h.casefold()))
 
 
 class SinLeer(Exception):
@@ -52,7 +61,7 @@ class PorTablones(Conector):
 
     async def _leer(self) -> None:
         t = self.trabajo
-        hosts = lista_de(self.name)
+        hosts = espana_primero(lista_de(self.name))
         estado = {"tablon": 0, "saltados": {}, "descubiertas": 0, **t.estado}
         saltados = dict(estado["saltados"])
         i, previas, consumidas = estado["tablon"], estado["descubiertas"], 0

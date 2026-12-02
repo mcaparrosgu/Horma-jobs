@@ -197,7 +197,7 @@ def fuentes_vencidas(s: Session, ahora, cada_horas: int, margen_minutos: int) ->
             if f["estado"] not in ("pendiente", "en_curso")
             and (f["creada_en"] is None or (f["cortada"] and f["estado"] == "hecha")
                  or ahora - f["creada_en"] >= timedelta(minutes=f["minutos"]))
-            and (c := ultima_calificacion(s, dominio.registrable(f["web"]) or "")) and c["apta"]]
+            and (c := ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")) and c["apta"]]
 
 
 def cerrar_ejecucion(s: Session, ejecucion_id: int, *, recibidas: int, nuevas: int, repetidas: int,

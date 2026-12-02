@@ -72,7 +72,7 @@ def crear_clave(c, alcance="ingesta") -> str:
 
 def calificar_apta(s, web: str) -> None:
     s.execute(text("insert into calificaciones_fuente (url, dominio, estado, apta) "
-                   "values (:u, :d, 'hecha', true)"), {"u": web, "d": dominio.registrable(web)})
+                   "values (:u, :d, 'hecha', true)"), {"u": web, "d": dominio.de_calificacion(web)})
 
 
 def activar(motor, nombre="arbeitnow"):
