@@ -20,11 +20,16 @@ def _clave(sitio):
 
 
 # --- Reconocer lo que escribe ella (RF-14.31 y 14.32) ------------------------------------------------
-def test_madrid_toledo_y_remoto_se_reconocen_los_tres():
-    rs = lugar.entender_lugares("Madrid, Toledo, remoto")
-    assert [r.estado for r in rs] == ["reconocido"] * 3
-    assert [_clave(r.lugar) for r in rs] == [("provincia", "28"), ("provincia", "45"), ("remoto", None)]
-    assert [r.lugar.nombre for r in rs] == ["Madrid (provincia)", "Toledo (provincia)", "Remoto"]
+def test_un_nombre_repetido_ofrece_ciudad_provincia_y_comunidad():
+    madrid, toledo, remoto = lugar.entender_lugares("Madrid, Toledo, remoto")
+    assert madrid.estado == toledo.estado == "opciones" and remoto.estado == "reconocido"
+    assert sorted(o.nombre for o in madrid.opciones) == [
+        "Comunidad de Madrid (comunidad)", "Madrid (ciudad)", "Madrid (provincia)"]
+    assert sorted(o.nombre for o in toledo.opciones) == ["Toledo (ciudad)", "Toledo (provincia)"]
+
+
+def test_la_ciudad_se_puede_escribir_directamente():
+    assert _clave(_uno("Madrid (ciudad)").lugar) == ("municipio", "28079")
 
 
 def test_santiago_propone_opciones_y_no_adivina():
@@ -59,11 +64,10 @@ def test_un_pais_que_tambien_es_municipio_pide_elegir():
     ("Spain", ("pais", "ES")),
     ("Francia", ("pais", "FR")),
     ("Comunidad de Madrid", ("comunidad", "13")),
-    ("Cantabria", ("comunidad", "06")),      # provincia y comunidad a la vez: la comunidad
     ("Euskadi", ("comunidad", "16")),
-    ("Valencia", ("provincia", "46")),       # la provincia contiene a su capital
+    ("Valencia (provincia)", ("provincia", "46")),
     ("Alcobendas", ("municipio", "28006")),
-    ("Madrid (municipio)", ("municipio", "28079")),  # la ciudad sola, si la pide
+    ("Madrid (municipio)", ("municipio", "28079")),  # la forma de antes sigue valiendo
     ("Madrid (provincia)", ("provincia", "28")),
     ("teletrabajo", ("remoto", None)),
 ])
@@ -80,7 +84,8 @@ def test_lo_vacio_y_lo_repetido_no_cuentan():
 def test_los_nombres_que_ve_ella_son_legibles():
     assert _uno("Alcobendas").lugar.nombre == "Alcobendas (Madrid)"
     assert _uno("Las Rozas de Madrid").lugar.nombre == "Las Rozas de Madrid (Madrid)"
-    assert _uno("Cantabria").lugar.nombre == "Cantabria (comunidad)"
+    assert sorted(o.nombre for o in _uno("Cantabria").opciones) == [
+        "Cantabria (comunidad)", "Cantabria (provincia)"]
     assert _uno("España").lugar.nombre == "España (país)"
 
 
@@ -161,7 +166,7 @@ def _ids(c, *textos):
 
 @pytest.mark.bd
 def test_madrid_toledo_y_remoto_casan_con_cualquiera_de_los_tres(conexion):
-    assert _ids(conexion, "Madrid, Toledo, remoto") == [1, 2, 3]
+    assert _ids(conexion, "Madrid (provincia)", "Toledo (provincia)", "remoto") == [1, 2, 3]
 
 
 @pytest.mark.bd
@@ -173,12 +178,12 @@ def test_sin_lugares_no_se_filtra_por_lugar(conexion):
 def test_una_oferta_sin_lugar_reconocido_casa_solo_por_su_pais(conexion):
     assert _ids(conexion, "España") == [1, 2, 4, 5, 8]
     assert _ids(conexion, "Francia") == [9]
-    assert 5 not in _ids(conexion, "Madrid") and 7 not in _ids(conexion, "España")
+    assert 5 not in _ids(conexion, "Madrid (provincia)") and 7 not in _ids(conexion, "España")
 
 
 @pytest.mark.bd
 def test_un_lugar_de_espana_no_casa_con_una_oferta_de_otro_pais(conexion):
-    assert _ids(conexion, "Alicante") == [8]
+    assert _ids(conexion, "Alicante (provincia)") == [8]
 
 
 @pytest.mark.bd

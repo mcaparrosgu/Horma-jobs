@@ -323,6 +323,23 @@ $("form-exclusion").addEventListener("submit", async (e) => {
   }
 });
 
+function pintarExclusiones(dominios) {
+  const filas = dominios.map((d) => {
+    const li = nodo("li");
+    li.append(nodo("span", d), boton("Volver a incluir", async () => {
+      try {
+        await llamar("DELETE", `/api/ingesta/exclusiones/${encodeURIComponent(d)}`);
+        avisar(`${d} incluido otra vez. Sus ofertas vuelven en la próxima pasada.`);
+        await cargar();
+      } catch (e) {
+        avisar(e.message, true);
+      }
+    }, "secundario"));
+    return li;
+  });
+  $("exclusiones").replaceChildren(...(filas.length ? filas : [nodo("li", "Ninguno.", "suave")]));
+}
+
 async function cargar() {
   const r = await llamar("GET", "/api/ingesta/resumen");
   const estados = Object.entries(r.ofertas_por_estado);
@@ -333,9 +350,7 @@ async function cargar() {
   pintarFuentes();
   $("gasto-hoy").textContent = `Gasto de la ingesta hoy: ${r.gasto_hoy_usd.toFixed(2)} USD`;
   pintarAjustes(r.ajustes);
-  $("exclusiones").replaceChildren(
-    ...(r.exclusiones.length ? r.exclusiones.map((d) => nodo("li", d, "chip")) : [nodo("li", "Ninguno.", "chip")]),
-  );
+  pintarExclusiones(r.exclusiones);
   const errores = [
     ...r.errores.map((o) => [`Oferta ${o.id}${o.fuente ? ` (${o.fuente})` : ""}: ${o.titulo || "sin título"}`, o.motivo_error]),
     ...r.ejecuciones_con_error.map((c) => [`Ejecución ${c.id} de ${c.fuente}`, c.motivo_error]),

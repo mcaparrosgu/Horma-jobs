@@ -146,6 +146,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)*
 - [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
+  *(3-dic: pasado B.1 a B.6; faltan B.7 y B.8, la tarea diaria, que van con T31.)*
 
 ### C · Fuentes nuevas, navegador y muestras (rama `ingesta-c`; RF-14.23 a 14.27)
 - [ ] T33 — Michael Page (sin «Nombre del consultor»), Adecco (fuera si la ficha pide captcha) y Gi Group (respetando
@@ -154,6 +155,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - **Hecho (1-dic):** Michael Page y Adecco, inactivas y sin calificar. **Gi Group, pendiente (D-188):** su `robots.txt`
     (`es.gigroup.com`) veta todo a `Scrapy` y a `AIBOT`, y Horma lee con Scrapy. No se descarta: falta una vía
     permitida (permiso por escrito u otra que ofrezcan), sin cambiar de nombre ni de herramienta para saltar el veto.
+    Mar les escribe por su formulario pidiendo la URL de su feed o permiso escrito (D-198).
 - [x] T34 — Sanidad por plataformas ya leídas (Amavir, Grifols, Hospiten, Cofares, CUN), Telefónica y CaixaBank
   (SuccessFactors), Lever, Ashby, Manfred y la lista de tablones LastRound.
   - **Hecho (1-dic):** Telefónica y CaixaBank, inactivas y sin calificar. El CSS que nombra `.g-recaptcha` ya no
@@ -181,7 +183,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T38 — 🛑 OK a la prueba (0 USD; mide minutos y memoria): SAE y Castilla-La Mancha por Playwright, nunca por su
   API interna (D-157).
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
-  más estable (D-139).
+  más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
+  escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
 - [ ] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
   para la fuente.
   - **Test:** con Apify simulado, el tope corta la ejecución; un aviso de bloqueo deja la fuente parada.
@@ -221,17 +224,39 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     2280 tests, en verde. El bloque «Lugares», comprobado otra vez a 1280 y 390 px, en claro y en oscuro, con las opciones
     de igual tamaño y los «Quitar» separados (este espaciado afecta también a «Términos excluidos», sin capturar). Falta
     la prueba manual (T49).
-- [ ] T49 — 🛑 Lote D de pruebas manuales (Mar).
+- [x] T49 — 🛑 Lote D de pruebas manuales (Mar).
+  *(3-dic: pasado; los cambios que salieron de las pruebas, D-190 a D-193, comprobados también.)*
 
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
 
 ### Cambios pequeños
+- [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
+  tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
+  lugar, texto o URL bajan del 90 % en más de una.
+- [ ] Lever y Ashby (D-200): censo semanal de los tablones para marcar los que tienen España (`country` o
+  `addressCountry`) y lectura diaria solo de esos. En Lever, la vigencia de RF-14.21 se comprueba por la API, no por
+  `jobs.lever.co`, que veta a agentes de IA.
+- [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
+  candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
+- Lector de feeds `feed_xml` (D-203): feed XML «tipo Indeed» que dé un anunciante, como fuente con `via: feed`
+  (subclase de `FicheroXml`; fuera los campos de contacto, RT-19). Se construye al primer «sí» por escrito, con su
+  fichero real.
+- [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). 🛑 OK a la prueba (0 USD):
+  dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
+  página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
+  captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
+  - Si pasa: una fuente `navegador` por empresa (las ocho), cada una con su calificación, los mismos 10 s y cierre por
+    ausencia en el listado. BBVA, fuera: ya llega por Workday. Sin tocar esquemas.
+  - Supuestos de Fable, a revisar al especificar: los dos tablones de la prueba y el umbral de 50.
+- [x] Tras los lotes B y D (3-dic): orden del panel (D-190), ciudad, provincia o comunidad a elegir (D-191), lugares al
+  momento (D-192) y «Volver a incluir» un dominio (D-193).
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
   antes, la última de una valía para todas (1-dic; `tests/test_s14_condiciones_url.py`).
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
   El 1-dic se enviaron 11 correos; faltan tres formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
+  Se suman Stratos, Colejobs, Ticjob y Domestika (D-201) y XALOC (D-210), con la petición de la URL del feed (D-203).
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
   - [x] El cierre de una pasada con un sitemap grande daba 413: el cierre (`POST .../ejecuciones/{id}/fin`) admite hasta 16 MB.

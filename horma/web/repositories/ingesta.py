@@ -255,6 +255,10 @@ def excluir_dominio(s: Session, dominio: str, motivo: str) -> None:
               {"d": dominio, "m": motivo})
 
 
+def incluir_dominio(s: Session, dominio: str) -> bool:
+    return s.execute(text("delete from exclusiones_ingesta where dominio=:d"), {"d": dominio}).rowcount == 1
+
+
 def ajustes_sistema(s: Session) -> list[dict]:
     return [{"clave": c, "valor": float(v), "fabrica": float(f)} for c, v, f in s.execute(text(
         "select clave, valor, fabrica from ajustes_sistema order by clave"))]

@@ -197,6 +197,11 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     cada una; Scrapy como base y un método por tipo de web (D-138): feeds de ATS, datos abiertos, HTML y sitemap de
     ETT y grandes empleadores, y Playwright solo por excepción. Apify, ScrapingBee, Zyte y Firecrawl, con presupuesto
     y nunca para seguir tras un bloqueo (D-139). LinkedIn, Indeed e InfoJobs, solo por Apify (D-140, D-143).
+  - Ofertas que llegan con permiso de origen (D-189): los servicios de desbloqueo quedan fuera. A ETT y empresas
+    se les pide la URL del feed que ya envían a los agregadores; se lee como una fuente más al primer «sí»
+    (D-203). Lector genérico de `JobPosting`, tras su prueba (D-195); Lever y Ashby, con censo semanal (D-200).
+    Cornerstone, por Playwright en el PC, tras su prueba (D-209).
+    A prueba, sin decidir: búsqueda web para el vigía (D-196) y alertas de empleo que reenvía la usuaria (D-194).
   - Fuentes de extracto con enlace, marcadas «sin texto completo» (D-141, D-145, D-164), y empleo público, aparte.
     Las fuentes «con permiso» entran solo con un «sí» por escrito (D-025, D-149, D-153, D-156). Ninguna se activa sin
     calificación apta; con ella, cada fuente es un cambio pequeño.
