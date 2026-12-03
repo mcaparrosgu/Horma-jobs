@@ -71,12 +71,14 @@ def escuchar(api: ClienteApi, espera: float = 5.0) -> None:
     no entrega dos fuentes que compartan host."""
     log.info("ingestor en marcha")
     maximo = int(os.environ.get("HORMA_INGESTA_MAX_PASADAS", "4"))
+    navegador = os.environ.get("HORMA_INGESTA_NAVEGADOR") == "1"  # la imagen con Chromium (RF-14.24)
     with ThreadPoolExecutor(max_workers=maximo) as hilos:
         en_marcha: set = set()
         while True:
             en_marcha = {f for f in en_marcha if not f.done()}
             try:
-                if len(en_marcha) < maximo and (encargo := api.reclamar()):
+                if len(en_marcha) < maximo and (
+                        encargo := api.reclamar(True) if navegador else api.reclamar()):
                     en_marcha.add(hilos.submit(en_subproceso, api, encargo))
                     continue
             except (ErrorApi, httpx.HTTPError) as e:

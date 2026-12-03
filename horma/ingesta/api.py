@@ -28,8 +28,8 @@ class ClienteApi:
         return self._pedir("POST", "/api/ingesta/ejecuciones",
                            json={"fuente": fuente, "limite": limite}).json()
 
-    def reclamar(self) -> dict | None:
-        r = self._pedir("POST", "/api/ingesta/reclamar")
+    def reclamar(self, navegador: bool = False) -> dict | None:
+        r = self._pedir("POST", "/api/ingesta/reclamar", params={"navegador": True} if navegador else None)
         return None if r.status_code == 204 else r.json()
 
     def publicar(self, oferta: normalizar.OfertaNormalizada, fuente: str, extra: dict | None = None) -> dict:

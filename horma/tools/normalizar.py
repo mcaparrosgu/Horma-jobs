@@ -144,7 +144,7 @@ def oferta_a_texto(item: dict, mapeo: dict[str, str]) -> OfertaNormalizada:
             lineas.append(f"{etiqueta}: {valor}")
     descripcion = obtener(item, mapeo.get("descripcion")) if "descripcion" in mapeo else None
     if isinstance(descripcion, str) and descripcion.strip():
-        if "&lt;" in descripcion:  # Greenhouse entrega el HTML escapado
+        if "&lt;" in descripcion or "&#60;" in descripcion:  # Greenhouse y Adecco lo escapan
             descripcion = html.unescape(descripcion)
         lineas += ["", html_a_texto(descripcion)]
     texto = "\n".join(lineas)[:MAX_TEXTO]

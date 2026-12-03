@@ -126,9 +126,9 @@ def empezar_ejecucion(engine: Engine, nombre: str, limite: int) -> dict:
         return _con_fuente(s, repo.crear_ejecucion(s, f["id"], limite, en_curso=True))
 
 
-def reclamar_ejecucion(engine: Engine) -> dict | None:
+def reclamar_ejecucion(engine: Engine, navegador: bool = False) -> dict | None:
     with sesion_sistema(engine) as s:
-        while c := repo.reclamar_ejecucion(s):
+        while c := repo.reclamar_ejecucion(s, navegador):
             try:
                 _exigir_apta(s, repo.fuente(s, fuente_id=c["fuente_id"]))
             except Conflicto as e:  # dejó de ser apta con la ejecución pendiente

@@ -14,7 +14,7 @@ import httpx
 
 from horma.ingesta import filtro, scrapy_base
 from horma.ingesta.api import ClienteApi, ErrorApi
-from horma.ingesta.conectores import fichas, ficheros, tablones
+from horma.ingesta.conectores import fichas, ficheros, publico, tablones
 from horma.ingesta.conectores.api_json import ApiJson
 from horma.ingesta.conectores.base import Trabajo
 from horma.ingesta.middlewares import Parte
@@ -25,7 +25,9 @@ log = logging.getLogger("horma.ingesta")
 MINUTOS_DE_LECTURA = 20  # el subproceso se corta a los 25 y la API da la ejecución por muerta a los 30
 CONECTORES = {c.name: c for c in (
     ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
-    fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors)}
+    fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
+    fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
+    publico.Boa)}
 _VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
