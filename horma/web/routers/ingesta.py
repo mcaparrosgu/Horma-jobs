@@ -192,6 +192,13 @@ def excluir(datos: NuevaExclusion, request: Request):
     return _errores(servicio.excluir_dominio, request.app.state.engine, datos.dominio, datos.motivo)
 
 
+@router.delete("/api/ingesta/exclusiones/{dominio}", status_code=204,
+               dependencies=[Depends(exigir_admin_con_csrf)])
+def incluir(dominio: str, request: Request):
+    _errores(servicio.incluir_dominio, request.app.state.engine, dominio)
+    return Response(status_code=204)
+
+
 # --- claves de API -----------------------------------------------------------------------------
 class NuevaClave(BaseModel):
     nombre: str = Field(min_length=1, max_length=80)

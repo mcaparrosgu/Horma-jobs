@@ -109,7 +109,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   ENTONCES la retira sin gastar y lo dice. En LinkedIn, Indeed e InfoJobs NO DEBERÁ pedir su página (D-140): vale la
   última pasada de Apify.
 - **RF-14.22** CUANDO un sitio pida que no se le lea, la administradora DEBERÁ poder excluir su dominio: el ingestor no
-  lo pide más y sus ofertas se borran.
+  lo pide más y sus ofertas se borran. *(D-193)* DEBERÁ poder volver a incluirlo; sus ofertas vuelven en la próxima
+  pasada.
 
 ### E · Fuentes y vías
 - **RF-14.23** Cada fuente nueva DEBERÁ entrar como cambio pequeño (AGENTS.md): calificación apta, conector, fixture,
@@ -143,13 +144,16 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   provincia, comunidad autónoma, país o «remoto». Cada lugar se reconoce con la tabla del INE (y, en comarca, con la
   lista oficial abierta de su comunidad donde exista) y se guarda con origen «usuaria».
 - **RF-14.32** SI un lugar es ambiguo o no se reconoce, ENTONCES el sistema DEBERÁ proponer opciones o avisar «no
-  reconocido», nunca adivinar.
+  reconocido», nunca adivinar. *(D-191)* Un nombre de ciudad, provincia y comunidad a la vez («Madrid») es ambiguo.
 - **RF-14.33** CUANDO haya lugares, la recomendación y la lista de Ofertas DEBERÁN dar solo las ofertas que casen con
   alguno de ellos (se suman), dentro de los demás filtros. Una oferta sin lugar reconocido casa solo por su país.
+  *(D-192)* CUANDO añada o quite un lugar, DEBERÁ guardarse y aplicarse al momento, sin «Guardar»; un cálculo de
+  compatibilidad en marcha termina y el siguiente usa los lugares nuevos.
 - **RF-14.34** El campo DEBERÁ cumplir RF-6.4b y RF-6.9 y comprobarse a 1280 y 390 px, en claro y en oscuro.
 
 ### H · Panel de ingesta
-- **RF-14.35** El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
+- **RF-14.35** *(D-190)* «Ajustes», «Dominios excluidos» y «Calificar una fuente» van antes de la lista de fuentes.
+  El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
   su embudo, su última pasada completa y el gasto del día, y el informe del vigía. En su bloque «Ajustes», la
   administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima y qué entra si las condiciones prohíben copiar (extracto y enlace, de fábrica, o texto
   completo; D-177), con su valor de fábrica a la vista
