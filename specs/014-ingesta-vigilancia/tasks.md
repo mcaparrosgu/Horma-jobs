@@ -146,6 +146,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)*
 - [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
+  *(3-dic: pasado B.1 a B.6; faltan B.7 y B.8, la tarea diaria, que van con T31.)*
 
 ### C · Fuentes nuevas, navegador y muestras (rama `ingesta-c`; RF-14.23 a 14.27)
 - [ ] T33 — Michael Page (sin «Nombre del consultor»), Adecco (fuera si la ficha pide captcha) y Gi Group (respetando
@@ -221,13 +222,16 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     2280 tests, en verde. El bloque «Lugares», comprobado otra vez a 1280 y 390 px, en claro y en oscuro, con las opciones
     de igual tamaño y los «Quitar» separados (este espaciado afecta también a «Términos excluidos», sin capturar). Falta
     la prueba manual (T49).
-- [ ] T49 — 🛑 Lote D de pruebas manuales (Mar).
+- [x] T49 — 🛑 Lote D de pruebas manuales (Mar).
+  *(3-dic: pasado; los cambios que salieron de las pruebas, D-190 a D-193, comprobados también.)*
 
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
 
 ### Cambios pequeños
+- [x] Tras los lotes B y D (3-dic): orden del panel (D-190), ciudad, provincia o comunidad a elegir (D-191), lugares al
+  momento (D-192) y «Volver a incluir» un dominio (D-193).
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
   antes, la última de una valía para todas (1-dic; `tests/test_s14_condiciones_url.py`).
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.

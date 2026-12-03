@@ -254,7 +254,9 @@ def _nombres_municipio() -> dict[str, str]:
 
 def _elegible(tipo: str, codigo: str | None) -> LugarElegible:
     if tipo == "municipio":
-        nombre = f"{_nombres_municipio()[codigo]} ({NOMBRE_PROVINCIA[codigo[:2]]})"
+        propio, provincia = _nombres_municipio()[codigo], NOMBRE_PROVINCIA[codigo[:2]]
+        # La capital que se llama como su provincia («Madrid») se distingue como ciudad (D-191).
+        nombre = f"{propio} ({'ciudad' if _normal(propio) == _normal(provincia) else provincia})"
     elif tipo == "provincia":
         nombre = f"{NOMBRE_PROVINCIA[codigo]} (provincia)"
     elif tipo == "comarca":
@@ -293,21 +295,15 @@ def _exactos(nombre: str) -> list[LugarElegible]:
         candidatos.append(_elegible("provincia", _PROVINCIA[nombre]))
     if nombre in _COMUNIDAD:
         candidatos.append(_elegible("comunidad", _COMUNIDAD[nombre]))
+    elif nombre in _PROVINCIA:   # «Madrid» también es la «Comunidad de Madrid», de una sola provincia
+        comunidad = PROVINCIAS[_PROVINCIA[nombre]][0]
+        if sum(1 for p in PROVINCIAS.values() if p[0] == comunidad) == 1:
+            candidatos.append(_elegible("comunidad", comunidad))
     if nombre in _indice_comarcas():
         candidatos.append(_elegible("comarca", _indice_comarcas()[nombre]))
     if nombre in _PAIS:
         candidatos.append(_elegible("pais", _PAIS[nombre]))
     return candidatos
-
-
-def _sin_lo_que_ya_cubre_otro(candidatos: list[LugarElegible]) -> list[LugarElegible]:
-    """Con el mismo nombre, la comunidad cubre a su provincia y la provincia a su capital («Madrid»,
-    «Cantabria»): queda lo más amplio. Lo que no se cubre (dos municipios, un país y un municipio) sigue."""
-    provincias = {c.codigo for c in candidatos if c.tipo == "provincia"}
-    comunidades = {c.codigo for c in candidatos if c.tipo == "comunidad"}
-    return [c for c in candidatos
-            if not (c.tipo == "municipio" and (c.codigo[:2] in provincias or _comunidad_de(c) in comunidades))
-            and not (c.tipo == "provincia" and _comunidad_de(c) in comunidades)]
 
 
 def _por_delante(nombre: str) -> list[LugarElegible]:
@@ -329,6 +325,7 @@ def _pista(texto: str) -> tuple[str, str | None, str | None, str | None] | None:
     if not m:
         return _normal(texto), None, None, None
     nombre, pista = _normal(m.group(1)), _normal(m.group(2))
+    pista = "municipio" if pista == "ciudad" else pista
     if pista in TIPOS:
         return nombre, pista, None, None
     if pista in _PROVINCIA:
@@ -349,8 +346,6 @@ def _uno(texto: str) -> Reconocimiento:
     elif provincia or comunidad:   # la pista sitúa un municipio (o una provincia en su comunidad)
         candidatos = [c for c in candidatos if c.tipo in ("municipio", "provincia")
                       and (c.codigo[:2] == provincia if provincia else _comunidad_de(c) == comunidad)]
-    else:
-        candidatos = _sin_lo_que_ya_cubre_otro(candidatos)
     if len(candidatos) == 1:
         return Reconocimiento(texto, "reconocido", candidatos[0])
     if not candidatos:

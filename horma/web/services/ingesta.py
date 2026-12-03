@@ -245,6 +245,14 @@ def excluir_dominio(engine: Engine, texto: str, motivo: str) -> dict:
         return {"dominio": dominio_, "borradas": repo_vigencia.excluir(s, dominio_)}
 
 
+def incluir_dominio(engine: Engine, dominio_: str) -> None:
+    """D-193: el dominio se puede volver a leer; sus ofertas vuelven en la próxima pasada."""
+    with sesion_sistema(engine) as s:
+        if not repo.incluir_dominio(s, dominio_):
+            raise NoEncontrada
+        repo_vigencia.incluir(s, dominio_)
+
+
 def excluidos(engine: Engine) -> list[str]:
     with sesion_sistema(engine) as s:
         return repo.excluidos(s)

@@ -574,6 +574,10 @@ function seguirPuntuacion(tareaId) {
     dejarDeSeguir = null;
     await cargarLista();
     if (t.estado === "error") avisar(frasePorError(t), true);
+    else if (repetirPuntuacion) {
+      repetirPuntuacion = false;
+      await lanzarPuntuacion("buscar");
+    }
   });
 }
 
@@ -664,7 +668,7 @@ function pintarLugares() {
     const quitar = nodo("button", "Quitar", "secundario");
     quitar.type = "button";
     quitar.setAttribute("aria-label", `Quitar el lugar «${l.texto}»`);
-    quitar.addEventListener("click", () => { lugares.splice(i, 1); pintarLugares(); });
+    quitar.addEventListener("click", () => { lugares.splice(i, 1); pintarLugares(); guardarLugares(); });
     li.append(nodo("span", l.texto), quitar);
     ul.append(li);
   });
@@ -677,6 +681,23 @@ function elegirLugar(l) {
   pintarLugares();
 }
 
+// D-192: añadir o quitar un lugar se guarda y se aplica al momento; solo los lugares, no lo demás a medias.
+let colaLugares = Promise.resolve();   // de uno en uno, para que el último cambio sea el que queda
+let repetirPuntuacion = false;         // había un cálculo en marcha con los lugares de antes
+function guardarLugares() {
+  const elegidos = lugares.map(({ texto, tipo, codigo }) => ({ texto, tipo, codigo }));
+  colaLugares = colaLugares.then(async () => {
+    const r = await api("/api/preferencias", { metodo: "PUT", cuerpo: { ...guardadas, lugares: elegidos } });
+    if (!r.ok) return avisar(r.motivo, true);
+    guardadas = r.datos;
+    avisar("Guardado.");
+    await cargarLista();
+    const d = await lanzarPuntuacion("buscar");
+    if (d && d.motivo === "en_marcha") repetirPuntuacion = true;
+  });
+  return colaLugares;
+}
+
 // RF-14.32: lo reconocido entra; lo ambiguo pide elegir entre opciones; lo que no se reconoce avisa. Nada se adivina.
 async function reconocerLugares() {
   const entrada = $("nuevo-lugar");
@@ -686,6 +707,7 @@ async function reconocerLugares() {
   if (!r.ok) return avisar(r.motivo, true);
   const dudas = $("dudas-lugares");
   dudas.replaceChildren();
+  const antes = lugares.length;
   for (const x of r.datos.lugares) {
     if (x.estado === "reconocido") { elegirLugar(x.lugar); continue; }
     const duda = nodo("div");
@@ -695,7 +717,7 @@ async function reconocerLugares() {
       for (const o of x.opciones) {
         const b = nodo("button", o.nombre, "secundario");
         b.type = "button";
-        b.addEventListener("click", () => { elegirLugar(o); duda.remove(); });
+        b.addEventListener("click", () => { elegirLugar(o); duda.remove(); guardarLugares(); });
         botones.append(b);
       }
       duda.append(botones);
@@ -705,6 +727,7 @@ async function reconocerLugares() {
     dudas.append(duda);
   }
   entrada.value = "";
+  if (lugares.length > antes) await guardarLugares();
 }
 
 function anadirTermino(entrada, lista, alAnadir) {

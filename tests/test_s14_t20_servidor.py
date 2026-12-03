@@ -191,6 +191,16 @@ def test_excluir_un_dominio_borra_sus_ofertas_y_no_se_pide_mas(cliente, motor_ap
     assert set(_estado(motor_app)) == {"2"}
 
 
+def test_volver_a_incluir_un_dominio_deja_entrar_otra_vez(cliente, motor_app, fuente):
+    h = entrar(cliente)
+    cliente.post("/api/ingesta/exclusiones", json={"dominio": "vetado.es", "motivo": "prueba"}, headers=h)
+    assert cliente.delete("/api/ingesta/exclusiones/vetado.es", headers=h).status_code == 204
+    assert cliente.get("/api/ingesta/exclusiones").json() == []
+    _dar(motor_app, 3, url="https://jobs.vetado.es/3")
+    assert set(_estado(motor_app)) == {"3"}
+    assert cliente.delete("/api/ingesta/exclusiones/vetado.es", headers=h).status_code == 404
+
+
 def test_un_410_la_cierra_sin_esperar_a_dos_ausencias(motor_app, fuente):
     _dar(motor_app, 1)
     _pasada(motor_app, [], completa=False, retiradas=["1"])
