@@ -91,8 +91,8 @@ def pedir_ejecucion(datos: PedirEjecucion, request: Request):
 
 
 @router.post("/api/ingesta/reclamar", dependencies=[Depends(solo_ingesta)])
-def reclamar(request: Request):
-    r = servicio.reclamar_ejecucion(request.app.state.engine)
+def reclamar(request: Request, navegador: bool = False):
+    r = servicio.reclamar_ejecucion(request.app.state.engine, navegador)
     return r if r else Response(status_code=204)
 
 

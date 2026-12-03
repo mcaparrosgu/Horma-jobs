@@ -62,6 +62,23 @@ services:
     depends_on:
       - api
 
+  # Ingestor con Chromium (RF-14.24): solo atiende las fuentes con `via = navegador`, de una en una.
+  # `docker compose --profile navegador up -d --build ingestor-navegador`.
+  ingestor-navegador:
+    build:
+      context: .
+      dockerfile: docker/navegador.Dockerfile
+    profiles: ["navegador"]
+    command: horma ingestar --escuchar
+    environment:
+      HORMA_API_URL: http://api:8000
+      HORMA_CLAVE_INGESTA: ${HORMA_CLAVE_INGESTA:-}
+      HORMA_INGESTA_NAVEGADOR: "1"
+      HORMA_INGESTA_MAX_PASADAS: "1"
+    restart: unless-stopped
+    depends_on:
+      - api
+
 volumes:
   horma_pgdata:
   horma_archivos:

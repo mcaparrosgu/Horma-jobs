@@ -137,5 +137,232 @@
       "cada_horas": 6,
       "atribucion": "Fuente: Himalayas (himalayas.app)",
       "activa": false
-    }, {"nombre": "workable", "web": "https://www.workable.com", "url": "https://www.workable.com/boards/workable.xml", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "workable", "via": "feed", "cada_horas": 24, "atribucion": "Ofertas publicadas en Workable", "activa": false}, {"nombre": "teamtailor", "web": "https://www.teamtailor.com", "url": "https://www.teamtailor.com/", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "teamtailor", "via": "feed", "cada_horas": 24, "atribucion": "Ofertas publicadas en Teamtailor", "activa": false}, {"nombre": "personio", "web": "https://www.personio.com", "url": "https://www.personio.com/", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "personio", "via": "feed", "cada_horas": 24, "atribucion": "Ofertas publicadas en Personio", "activa": false}, {"nombre": "feina-activa", "web": "https://feinaactiva.gencat.cat", "url": "https://feinaactiva.gencat.cat/api/offers/offers-xml", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "feina", "via": "api", "cada_horas": 24, "atribucion": "Feina Activa (Generalitat de Catalunya)", "activa": false}, {"nombre": "lanbide", "web": "https://www.lanbide.euskadi.eus", "url": "https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {"jsonp": "1", "lista": "$", "id": "codigo", "titulo": "desEmpleo", "ubicacion": "municipio", "pais": "pais", "fecha": "fecPub", "url": "url", "descripcion": "desPuesto"}, "conector": "api_json", "via": "api", "cada_horas": 24, "atribucion": "Lanbide, Servicio Vasco de Empleo (CC BY 4.0)", "licencia_abierta": true, "activa": false}, {"nombre": "ecyl", "web": "https://datosabiertos.jcyl.es", "url": "https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/ofertas-de-empleo/exports/json", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {"lista": "$", "id": "identificador", "titulo": "titulo", "ubicacion": "localidad_asset", "ubicacion_defecto": "=Castilla y León, España", "pais": "=España", "fecha": "fecha_publicacion", "url": "enlace_al_contenido", "descripcion": "descripcion"}, "conector": "api_json", "via": "api", "cada_horas": 24, "atribucion": "ECyL, Junta de Castilla y León (CC BY 4.0)", "licencia_abierta": true, "activa": false}, {"nombre": "iman", "web": "https://empleo.imancorp.es", "url": "https://empleo.imancorp.es/jobs", "metodo": "GET", "parametros": {"empresa": "Imán", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "bizneo", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Imán", "activa": false}, {"nombre": "grupo-crit", "web": "https://jobs.grupo-crit.com", "url": "https://jobs.grupo-crit.com/jobs", "metodo": "GET", "parametros": {"empresa": "Grupo Crit", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "bizneo", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Grupo Crit", "activa": false}, {"nombre": "eurofirms", "web": "https://jobs.eurofirms.com", "url": "https://jobs.eurofirms.com/es/es/buscador-Ofertas-Empleo", "metodo": "GET", "parametros": {"empresa": "Eurofirms", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "eurofirms", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Eurofirms", "pausa_s": 3, "activa": false}, {"nombre": "melia", "web": "https://careers.melia.com", "url": "https://careers.melia.com", "metodo": "GET", "parametros": {"empresa": "Meliá"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "successfactors", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Meliá", "activa": false}, {"nombre": "mapfre", "web": "https://jobs.mapfre.com", "url": "https://jobs.mapfre.com", "metodo": "GET", "parametros": {"empresa": "Mapfre"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "successfactors", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Mapfre", "activa": false}, {"nombre": "vithas", "web": "https://empleo.vithas.es", "url": "https://empleo.vithas.es", "metodo": "GET", "parametros": {"empresa": "Vithas", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "successfactors", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Vithas", "activa": false}, {"nombre": "lidl", "web": "https://empleo.lidl.es", "url": "https://empleo.lidl.es/sitemap-jobs.xml", "metodo": "GET", "parametros": {"empresa": "Lidl", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Lidl", "activa": false}, {"nombre": "mcdonalds", "web": "https://careers.talentclue.com", "url": "https://careers.talentclue.com/es/company/3277d5dd7c62b36c4e13b1f9b8a7f3e4/jsoffers/modal?op=1", "metodo": "GET", "parametros": {"pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "talentclue", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de McDonald's", "pausa_s": 10, "activa": false}, {"nombre": "ananda", "web": "https://www.ananda.es", "url": "https://www.ananda.es/ofertas-de-empleo/", "metodo": "GET", "parametros": {"pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "ananda", "via": "extracto", "cada_horas": 24, "atribucion": "Extracto de Ananda (ananda.es)", "extracto": true, "hosts": ["www.ananda.es", "oficina-virtual.ananda.es"], "activa": false}, {"nombre": "workday-santander", "web": "https://santander.wd3.myworkdayjobs.com", "url": "https://santander.wd3.myworkdayjobs.com/SantanderCareers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Santander", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Santander", "activa": false}, {"nombre": "workday-bbva", "web": "https://bbva.wd3.myworkdayjobs.com", "url": "https://bbva.wd3.myworkdayjobs.com/BBVA/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "BBVA", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de BBVA", "activa": false}, {"nombre": "workday-repsol", "web": "https://repsol.wd3.myworkdayjobs.com", "url": "https://repsol.wd3.myworkdayjobs.com/Repsol/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Repsol", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Repsol", "activa": false}, {"nombre": "workday-acciona", "web": "https://acciona.wd3.myworkdayjobs.com", "url": "https://acciona.wd3.myworkdayjobs.com/ACCIONA_Employment_Channel/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Acciona", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Acciona", "activa": false}, {"nombre": "workday-airbus", "web": "https://ag.wd3.myworkdayjobs.com", "url": "https://ag.wd3.myworkdayjobs.com/Airbus/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Airbus", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Airbus", "activa": false}, {"nombre": "workday-hp", "web": "https://hp.wd5.myworkdayjobs.com", "url": "https://hp.wd5.myworkdayjobs.com/ExternalCareerSite/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "HP", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de HP", "activa": false}, {"nombre": "workday-sanofi", "web": "https://sanofi.wd3.myworkdayjobs.com", "url": "https://sanofi.wd3.myworkdayjobs.com/SanofiCareers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Sanofi", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Sanofi", "activa": false}, {"nombre": "workday-roche", "web": "https://roche.wd3.myworkdayjobs.com", "url": "https://roche.wd3.myworkdayjobs.com/roche-ext/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Roche", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Roche", "activa": false}, {"nombre": "workday-novartis", "web": "https://novartis.wd3.myworkdayjobs.com", "url": "https://novartis.wd3.myworkdayjobs.com/Novartis_Careers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Novartis", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Novartis", "activa": false}, {"nombre": "workday-astrazeneca", "web": "https://astrazeneca.wd3.myworkdayjobs.com", "url": "https://astrazeneca.wd3.myworkdayjobs.com/Careers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "AstraZeneca", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de AstraZeneca", "activa": false}]
+    }, {"nombre": "workable", "web": "https://www.workable.com", "url": "https://www.workable.com/boards/workable.xml", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "workable", "via": "feed", "cada_horas": 24, "atribucion": "Ofertas publicadas en Workable", "activa": false}, {"nombre": "teamtailor", "web": "https://www.teamtailor.com", "url": "https://www.teamtailor.com/", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "teamtailor", "via": "feed", "cada_horas": 24, "atribucion": "Ofertas publicadas en Teamtailor", "activa": false}, {"nombre": "personio", "web": "https://www.personio.com", "url": "https://www.personio.com/", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "personio", "via": "feed", "cada_horas": 24, "atribucion": "Ofertas publicadas en Personio", "activa": false}, {"nombre": "feina-activa", "web": "https://feinaactiva.gencat.cat", "url": "https://feinaactiva.gencat.cat/api/offers/offers-xml", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "feina", "via": "api", "cada_horas": 24, "atribucion": "Feina Activa (Generalitat de Catalunya)", "activa": false}, {"nombre": "lanbide", "web": "https://www.lanbide.euskadi.eus", "url": "https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {"jsonp": "1", "lista": "$", "id": "codigo", "titulo": "desEmpleo", "ubicacion": "municipio", "pais": "pais", "fecha": "fecPub", "url": "url", "descripcion": "desPuesto"}, "conector": "api_json", "via": "api", "cada_horas": 24, "atribucion": "Lanbide, Servicio Vasco de Empleo (CC BY 4.0)", "licencia_abierta": true, "activa": false}, {"nombre": "ecyl", "web": "https://datosabiertos.jcyl.es", "url": "https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/ofertas-de-empleo/exports/json", "metodo": "GET", "parametros": {}, "cabeceras": {}, "variable_clave": null, "mapeo": {"lista": "$", "id": "identificador", "titulo": "titulo", "ubicacion": "localidad_asset", "ubicacion_defecto": "=Castilla y León, España", "pais": "=España", "fecha": "fecha_publicacion", "url": "enlace_al_contenido", "descripcion": "descripcion"}, "conector": "api_json", "via": "api", "cada_horas": 24, "atribucion": "ECyL, Junta de Castilla y León (CC BY 4.0)", "licencia_abierta": true, "activa": false}, {"nombre": "iman", "web": "https://empleo.imancorp.es", "url": "https://empleo.imancorp.es/jobs", "metodo": "GET", "parametros": {"empresa": "Imán", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "bizneo", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Imán", "activa": false}, {"nombre": "grupo-crit", "web": "https://jobs.grupo-crit.com", "url": "https://jobs.grupo-crit.com/jobs", "metodo": "GET", "parametros": {"empresa": "Grupo Crit", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "bizneo", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Grupo Crit", "activa": false}, {"nombre": "eurofirms", "web": "https://jobs.eurofirms.com", "url": "https://jobs.eurofirms.com/es/es/buscador-Ofertas-Empleo", "metodo": "GET", "parametros": {"empresa": "Eurofirms", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "eurofirms", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Eurofirms", "pausa_s": 3, "activa": false}, {"nombre": "melia", "web": "https://careers.melia.com", "url": "https://careers.melia.com", "metodo": "GET", "parametros": {"empresa": "Meliá"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "successfactors", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Meliá", "activa": false}, {"nombre": "mapfre", "web": "https://jobs.mapfre.com", "url": "https://jobs.mapfre.com", "metodo": "GET", "parametros": {"empresa": "Mapfre"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "successfactors", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Mapfre", "activa": false}, {"nombre": "vithas", "web": "https://empleo.vithas.es", "url": "https://empleo.vithas.es", "metodo": "GET", "parametros": {"empresa": "Vithas", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "successfactors", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de Vithas", "activa": false}, {"nombre": "lidl", "web": "https://empleo.lidl.es", "url": "https://empleo.lidl.es/sitemap-jobs.xml", "metodo": "GET", "parametros": {"empresa": "Lidl", "pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Lidl", "activa": false}, {"nombre": "mcdonalds", "web": "https://careers.talentclue.com", "url": "https://careers.talentclue.com/es/company/3277d5dd7c62b36c4e13b1f9b8a7f3e4/jsoffers/modal?op=1", "metodo": "GET", "parametros": {"pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "talentclue", "via": "html", "cada_horas": 24, "atribucion": "Ofertas de McDonald's", "pausa_s": 10, "activa": false}, {"nombre": "ananda", "web": "https://www.ananda.es", "url": "https://www.ananda.es/ofertas-de-empleo/", "metodo": "GET", "parametros": {"pais": "ES"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "ananda", "via": "extracto", "cada_horas": 24, "atribucion": "Extracto de Ananda (ananda.es)", "extracto": true, "hosts": ["www.ananda.es", "oficina-virtual.ananda.es"], "activa": false}, {"nombre": "workday-santander", "web": "https://santander.wd3.myworkdayjobs.com", "url": "https://santander.wd3.myworkdayjobs.com/SantanderCareers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Santander", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Santander", "activa": false}, {"nombre": "workday-bbva", "web": "https://bbva.wd3.myworkdayjobs.com", "url": "https://bbva.wd3.myworkdayjobs.com/BBVA/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "BBVA", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de BBVA", "activa": false}, {"nombre": "workday-repsol", "web": "https://repsol.wd3.myworkdayjobs.com", "url": "https://repsol.wd3.myworkdayjobs.com/Repsol/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Repsol", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Repsol", "activa": false}, {"nombre": "workday-acciona", "web": "https://acciona.wd3.myworkdayjobs.com", "url": "https://acciona.wd3.myworkdayjobs.com/ACCIONA_Employment_Channel/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Acciona", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Acciona", "activa": false}, {"nombre": "workday-airbus", "web": "https://ag.wd3.myworkdayjobs.com", "url": "https://ag.wd3.myworkdayjobs.com/Airbus/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Airbus", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Airbus", "activa": false}, {"nombre": "workday-hp", "web": "https://hp.wd5.myworkdayjobs.com", "url": "https://hp.wd5.myworkdayjobs.com/ExternalCareerSite/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "HP", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de HP", "activa": false}, {"nombre": "workday-sanofi", "web": "https://sanofi.wd3.myworkdayjobs.com", "url": "https://sanofi.wd3.myworkdayjobs.com/SanofiCareers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Sanofi", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Sanofi", "activa": false}, {"nombre": "workday-roche", "web": "https://roche.wd3.myworkdayjobs.com", "url": "https://roche.wd3.myworkdayjobs.com/roche-ext/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Roche", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Roche", "activa": false}, {"nombre": "workday-novartis", "web": "https://novartis.wd3.myworkdayjobs.com", "url": "https://novartis.wd3.myworkdayjobs.com/Novartis_Careers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "Novartis", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de Novartis", "activa": false}, {"nombre": "workday-astrazeneca", "web": "https://astrazeneca.wd3.myworkdayjobs.com", "url": "https://astrazeneca.wd3.myworkdayjobs.com/Careers/siteMap.xml", "metodo": "GET", "parametros": {"empresa": "AstraZeneca", "patron": "/job/"}, "cabeceras": {}, "variable_clave": null, "mapeo": {}, "conector": "sitemap", "via": "sitemap", "cada_horas": 24, "atribucion": "Ofertas de AstraZeneca", "activa": false},
+    {
+      "nombre": "michael-page",
+      "web": "https://www.michaelpage.es",
+      "url": "https://www.michaelpage.es/jobs",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Michael Page"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "michaelpage",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Michael Page",
+      "activa": false
+    },
+    {
+      "nombre": "adecco",
+      "web": "https://www.adecco.com",
+      "url": "https://www.adecco.com/sitemap-jobs-spain-es.xml",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Adecco",
+        "patron": "/es-es/ofertas-trabajo/",
+        "pais": "ES"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "sitemap",
+      "via": "sitemap",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Adecco",
+      "activa": false
+    },
+    {
+      "nombre": "telefonica",
+      "web": "https://jobs.telefonica.com",
+      "url": "https://jobs.telefonica.com",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Telefónica"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Telefónica",
+      "activa": false
+    },
+    {
+      "nombre": "caixabank",
+      "web": "https://caixabankcareers.com",
+      "url": "https://caixabankcareers.com",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "CaixaBank"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de CaixaBank",
+      "activa": false
+    },
+    {
+      "nombre": "andalucia-empleo-publico",
+      "web": "https://www.juntadeandalucia.es",
+      "url": "https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/all?format=json",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "andalucia",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Fuente: Junta de Andalucía (CC BY 4.0)",
+      "activa": false,
+      "empleo_publico": true,
+      "hosts": [
+        "datos.juntadeandalucia.es",
+        "www.juntadeandalucia.es"
+      ]
+    },
+    {
+      "nombre": "boe",
+      "web": "https://www.boe.es",
+      "url": "https://www.boe.es/datosabiertos/api/boe/sumario",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {
+        "Accept": "application/json"
+      },
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "boe",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Fuente: Agencia Estatal BOE",
+      "activa": false,
+      "empleo_publico": true
+    },
+    {
+      "nombre": "grifols",
+      "web": "https://jobsearch.grifols.com",
+      "url": "https://jobsearch.grifols.com",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Grifols"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Grifols",
+      "activa": false
+    },
+    {
+      "nombre": "hospiten",
+      "web": "https://jobs.hospiten.com",
+      "url": "https://jobs.hospiten.com",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Hospiten"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Hospiten",
+      "activa": false
+    },
+    {
+      "nombre": "cofares",
+      "web": "https://empleo.cofares.es",
+      "url": "https://empleo.cofares.es",
+      "metodo": "GET",
+      "parametros": {
+        "empresa": "Cofares",
+        "pais": "ES"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "successfactors",
+      "via": "html",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Cofares",
+      "activa": false
+    },
+    {
+      "nombre": "lever",
+      "web": "https://www.lever.co",
+      "url": "https://api.lever.co/v0/postings",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "lever",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Ofertas publicadas en Lever. Lista de tablones: LastRound AI (CC BY 4.0)",
+      "activa": false
+    },
+    {
+      "nombre": "ashby",
+      "web": "https://www.ashbyhq.com",
+      "url": "https://api.ashbyhq.com/posting-api/job-board",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "ashby",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Ofertas publicadas en Ashby. Lista de tablones: LastRound AI (CC BY 4.0)",
+      "activa": false
+    },
+    {
+      "nombre": "manfred",
+      "web": "https://www.getmanfred.com",
+      "url": "https://www.getmanfred.com/sitemap-offers.xml",
+      "metodo": "GET",
+      "parametros": {
+        "patron": "/ofertas-empleo/",
+        "pais": "ES"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "manfred",
+      "via": "sitemap",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Manfred",
+      "activa": false
+    },
+    {
+      "nombre": "boa-empleo-publico",
+      "web": "https://www.boa.aragon.es",
+      "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST&OUTPUTMODE=JSON&BASE=BOLE&DOCS=1-100&SEC=OPENDATABOAJSON&SORT=-PUBL&SEPARADOR=&MATE-C=02CEP&%40PUBL-GE={desde}&%40PUBL-LE={hasta}",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "boa",
+      "via": "api",
+      "cada_horas": 24,
+      "atribucion": "Fuente: Boletín Oficial de Aragón, Gobierno de Aragón (CC BY 4.0)",
+      "activa": false,
+      "empleo_publico": true,
+      "extracto": true,
+      "licencia_abierta": true
+    }
+  ]
 }
