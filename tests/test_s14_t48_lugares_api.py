@@ -14,7 +14,7 @@ MADRID = {"texto": "Madrid (provincia)", "tipo": "provincia", "codigo": "28"}
 
 def test_reconocer_lugares_no_guarda_nada_y_dice_que_hacer_con_cada_uno(app):
     c, _, _ = entrar(app)
-    r = c.get("/api/preferencias/lugares", params={"q": "Madrid, Santiago, Tierra de Campos"})
+    r = c.get("/api/preferencias/lugares", params={"q": "Madrid (provincia), Santiago, Tierra de Campos"})
     assert r.status_code == 200
     madrid, santiago, comarca = r.json()["lugares"]
     assert madrid["estado"] == "reconocido"

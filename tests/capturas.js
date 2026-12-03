@@ -39,6 +39,7 @@ const pantallas = (candidatura) => [
   ['candidaturas', '/candidaturas'],
   ['candidatura', `/candidaturas/${candidatura}`],
   ['admin-ingesta', '/ingesta'],
+  ['admin-ingesta-excluidos', '/ingesta', { excluidos: true, ventana: true, accion: async (p) => { await p.locator('#t-exclusiones').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
   ['admin-catalogo', '/catalogo'],
   ['admin-costes', '/costes'],
   ['admin-envios', '/envios'],
@@ -62,13 +63,17 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso } = {}] of pantallas(candidatura)) {
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos } = {}] of pantallas(candidatura)) {
           const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));
           if (!anonima) await ctx.addCookies([{ name: 'horma_sesion', value: cookie, url: BASE }]);
           // «Pide menos de lo que tienes», las condiciones que faltan y «Mi valoración» (RF-12.25, 12.26 y 12.36) se
           // fuerzan en la respuesta: el catálogo no se toca.
+          if (excluidos) await ctx.route('**/api/ingesta/resumen', async (r) => {
+            const respuesta = await r.fetch();
+            await r.fulfill({ response: respuesta, json: { ...(await respuesta.json()), exclusiones: ['empresa-de-prueba.es', 'otra-con-un-dominio-largo.com'] } });
+          });
           if (aviso) await ctx.route('**/api/recomendaciones', async (r) => {
             const respuesta = await r.fetch();
             const datos = await respuesta.json();

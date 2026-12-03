@@ -83,12 +83,24 @@ def borrar_cerradas(s: Session) -> int:
     return _borrar(s, "cerrada_en < now() - make_interval(days => :d)", {"d": DIAS_CERRADA})
 
 
+def _patron(dominio: str) -> str:
+    return r"^https?://([^/?#]*\.)?" + dominio.replace(".", r"\.") + r"([:/?#]|$)"
+
+
 def excluir(s: Session, dominio: str) -> int:
     """Borra las ofertas de un dominio que pide no ser leído (RF-14.22). Las que tienen una candidatura se
     quedan cerradas: son trabajo de una usuaria."""
-    patron = r"^https?://([^/?#]*\.)?" + dominio.replace(".", r"\.") + r"([:/?#]|$)"
+    patron = _patron(dominio)
     s.execute(text(
         "update ofertas o set cerrada_en = coalesce(cerrada_en, now()), motivo_cierre = 'excluida' "
         "where usuaria_id is null and (url ~* :p or url_candidatura ~* :p or exists("
         "select 1 from fuentes f where f.id = o.fuente_id and f.web ~* :p))"), {"p": patron})
     return _borrar(s, "motivo_cierre = 'excluida'")
+
+
+def incluir(s: Session, dominio: str) -> None:
+    """Deshace `excluir` (D-193): lo que quedó cerrado puede reabrirse y sus fuentes se leen enteras."""
+    p = {"p": _patron(dominio)}
+    s.execute(text("update ofertas set motivo_cierre = 'reincluida' where motivo_cierre = 'excluida' "
+                   "and (url ~* :p or url_candidatura ~* :p)"), p)
+    s.execute(text("update fuentes set estado_incremental = cast('{}' as jsonb) where web ~* :p"), p)
