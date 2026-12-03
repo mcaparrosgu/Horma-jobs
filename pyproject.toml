@@ -28,6 +28,10 @@ dependencies = [
   "scrapy>=2.20.0",
 ]
 
+[project.optional-dependencies]
+# Solo en la imagen `ingestor-navegador` (docker/navegador.Dockerfile).
+navegador = ["playwright>=1.50"]
+
 [project.scripts]
 horma = "horma.cli:app"
 

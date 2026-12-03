@@ -1,4 +1,5 @@
-"""Plataformas con un tablón por empresa: Teamtailor y Personio. La lista es dato (`config/tablones/`).
+"""Plataformas con un tablón por empresa: Teamtailor, Personio, Lever y Ashby. La lista es dato
+(`config/tablones/`).
 
 Un «no» salta solo ese tablón (D-175). Una pasada que no llega al final retoma donde quedó; es completa cuando
 termina la lista, y la vigencia se aplica a los tablones leídos en cada una."""
@@ -6,12 +7,14 @@ import json
 import logging
 import re
 import xml.etree.ElementTree as ET
+from datetime import UTC, datetime
 from pathlib import Path
 
 from scrapy.exceptions import IgnoreRequest
 
 from horma.ingesta.conectores.base import Conector, sin_espacio
 from horma.ingesta.middlewares import Parada, TablonVetado
+from horma.tools import lugar
 
 log = logging.getLogger("horma.ingesta")
 RUTA = Path(__file__).resolve().parents[3] / "config" / "tablones"
@@ -21,9 +24,18 @@ GUARDAR_CADA = 25
 PAGINAS = 30
 
 
-def lista_de(plataforma: str) -> list[str]:
+def _datos(plataforma: str) -> dict:
     ruta = RUTA / f"{plataforma}.json"
-    return json.loads(ruta.read_text(encoding="utf-8"))["tablones"] if ruta.exists() else []
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+
+
+def lista_de(plataforma: str) -> list[str]:
+    return _datos(plataforma).get("tablones", [])
+
+
+def empresas_de(plataforma: str) -> dict[str, str]:
+    """Nombre de cada empresa, en las plataformas cuya API no lo dice."""
+    return _datos(plataforma).get("empresas", {})
 
 
 _APUNTA_A_ESPANA = re.compile(r"(?:^|[.\-])(?:spain|espana|iberia)(?:[.\-]|$)|\.es$|\.cat$|\.eus$|\-es\.")
@@ -147,3 +159,90 @@ class Personio(PorTablones):
                 "fecha": p.findtext("createdAt"), "url": f"https://{host}/job/{identificador}",
                 "descripcion": "\n".join(v.text or "" for v in p.iter("value"))})
         return salida
+
+
+# Una región no es un país: con ella decide el texto del lugar.
+_REGION = re.compile(r"(?i)europe|emea|european union|worldwide|anywhere|global|remote")
+_NOMBRA_ESPANA = re.compile(r"(?i)\b(spain|españa)\b")
+
+
+class PorApi(PorTablones):
+    """Lever y Ashby: un JSON por empresa y todos los tablones en el mismo dominio."""
+
+    def puestos(self, datos) -> list[dict]:
+        raise NotImplementedError
+
+    def traducir(self, d: dict) -> dict:
+        """La oferta, con `sitios`: cada lugar y su país."""
+        raise NotImplementedError
+
+    def url_de(self, slug: str) -> str:
+        return f"{self.trabajo.fuente.url}/{slug}"
+
+    async def ofertas_de(self, slug: str) -> list[dict]:
+        r = await self.pedir(self.url_de(slug))
+        if r.status in (404, 410):
+            return []
+        if r.status != 200:
+            raise SinLeer(f"HTTP {r.status}")
+        try:
+            puestos = self.puestos(self.json_de(r))
+        except (ValueError, TypeError, KeyError):
+            raise SinLeer("formato inesperado") from None
+        empresa = empresas_de(self.name).get(slug) or slug.replace("-", " ").title()
+        salida = []
+        for d in puestos:
+            o = self.traducir(d)
+            sitios = [(s, None if _REGION.search(p or "") else p) for s, p in o.pop("sitios") if s]
+            aqui = [s for s, p in sitios if lugar.reconocer(s, p).espana]
+            # Lo de otro país no se monta ni se limpia; sin país, decide el filtro («remoto en Europa»).
+            if not aqui and sitios and all(p for _, p in sitios):
+                self.parte.fuera += 1
+                continue
+            o["ubicacion"] = ", ".join(aqui or [s for s, _ in sitios])
+            o["pais"] = "ES" if aqui else None
+            salida.append({**o, "id": f"{slug}/{o['id']}", "empresa": empresa})
+        return salida
+
+
+class Lever(PorApi):
+    name = "lever"
+
+    def url_de(self, slug: str) -> str:
+        return f"{super().url_de(slug)}?mode=json"
+
+    def puestos(self, datos) -> list[dict]:
+        if not isinstance(datos, list):
+            raise ValueError
+        return datos
+
+    def traducir(self, d: dict) -> dict:
+        categorias = d.get("categories") or {}
+        sitios = categorias.get("allLocations") or [categorias.get("location")]
+        listas = [f"<h3>{x.get('text', '')}</h3><ul>{x.get('content', '')}</ul>"
+                  for x in d.get("lists") or []]
+        creada = d.get("createdAt")
+        pais = d.get("country")
+        # Solo dice el país del primer lugar: los demás son del mismo salvo que nombren España («Cartagena»).
+        sitios = [(s, None if i and _NOMBRA_ESPANA.search(s or "") else pais) for i, s in enumerate(sitios)]
+        return {"id": d.get("id"), "titulo": d.get("text"), "sitios": sitios, "url": d.get("hostedUrl"),
+                "fecha": datetime.fromtimestamp(creada / 1000, tz=UTC).date().isoformat() if creada else None,
+                "remoto": d.get("workplaceType") == "remote" or None,
+                "descripcion": "".join([d.get("description") or "", *listas, d.get("additional") or ""])}
+
+
+class Ashby(PorApi):
+    name = "ashby"
+
+    def puestos(self, datos) -> list[dict]:
+        return [d for d in datos["jobs"] if d.get("isListed", True)]
+
+    def traducir(self, d: dict) -> dict:
+        def pais(x):
+            return ((x.get("address") or {}).get("postalAddress") or x.get("address") or {}).get(
+                "addressCountry")
+
+        sitios = [(x.get("location"), pais(x)) for x in [d, *(d.get("secondaryLocations") or [])]]
+        return {"id": d.get("id"), "titulo": d.get("title"), "sitios": sitios, "url": d.get("jobUrl"),
+                "fecha": d.get("publishedAt"), "remoto": d.get("isRemote") or None,
+                "descripcion": d.get("descriptionHtml")}

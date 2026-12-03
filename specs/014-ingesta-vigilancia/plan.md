@@ -43,7 +43,8 @@ worker: analizador por lotes, dentro del tope diario → catálogo · cierre de 
 - **Descartado del plan agresivo:** tablas nuevas de rastreo, copia en bruto de cada página, outbox, cientos de
   peticiones a la vez y Common Crawl (veta en su `robots.txt`). Basta con columnas nuevas.
 - **Playwright,** en una imagen aparte (`ingestor-navegador`), solo desde la rama `ingesta-c`: Chromium engorda la
-  imagen y el PC va justo de memoria.
+  imagen y el PC va justo de memoria. Scrapy no basta en esas webs porque pintan las ofertas con JavaScript. Ese ingestor
+  reclama solo las fuentes `navegador` (`?navegador=true`), de una en una.
 - **Lotes (D-107):** `horma/llm/lotes.py` envía y recoge lotes de la API de Anthropic; valida cada salida con el
   esquema de siempre (RT-03: si no valida, una llamada normal) y registra cada oferta en `llm_llamadas` (RT-06).
 
@@ -72,6 +73,8 @@ El contrato de `import-linter` no cambia: `horma.ingesta` sigue sin importar `ho
 La 0034 (rama `ingesta-a`, D-172) añade a `fuentes` `conector`, `via`, `pausa_s`, `licencia_abierta`, `estado`,
 `motivo_estado` y `estado_incremental`; el resto, en T12 (0035).
 La 0036 añade `condiciones_url` a `calificaciones_fuente` (RF-14.23).
+La 0037 añade los lugares de las preferencias (T48).
+La 0038 (rama `ingesta-c`) siembra, inactivas, las fuentes de la tanda 2.
 
 | Tabla | Columnas nuevas |
 |---|---|
