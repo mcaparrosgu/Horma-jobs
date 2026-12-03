@@ -92,7 +92,8 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
 
 1. Los CV subidos viven en el volumen `horma_archivos`, montado solo en la API.
 2. Entra en la web: en `/perfil` subes tu CV (PDF, DOCX o Markdown) y respondes lo que
-   falte; en `/ofertas`, en «Qué buscas», eliges los filtros (grupos de más de 2 casillas con «Seleccionar todo» y «Quitar selección») y ves las ofertas con su nota.
+   falte; en `/ofertas`, en «Qué buscas», eliges los filtros (grupos de más de 2 casillas con «Seleccionar todo» y «Quitar selección») y ves las ofertas con su nota. En «Lugares» puedes sumar municipios, provincias, comunidades,
+   países, remoto y las comarcas de Cataluña (spec 014).
 3. Para probarlo sin web: `horma flujo correr perfilar` y `horma recomendar` (ver Consola).
 4. Puerta de salida: `horma eval correr perfil` y `recomendacion` con el modelo real
    (tope de 1 USD por ejecución).
