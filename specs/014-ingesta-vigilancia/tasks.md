@@ -136,8 +136,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   «contratos» o «eventos»; `tests/test_s14_regla_abierta.py`). Evals reales de `fuentes`: 8 de 8, aprobado (0,056 USD),
   tras aclarar en el prompt que prohibir revender no es prohibir copiar (la primera pasada falló ese caso, 0,056 USD).
 - **En Horma (1-dic, noche; D-182): 9 calificadas, 0,19 USD.** Aptas y activadas: ECyL, Teamtailor, Workable, Vithas,
-  McDonald's, Santander, Sanofi y Roche. Greenhouse, fuera: pendiente de revisar (su página legal es un índice). Roche,
-  desactivada: su pasada falla (413). Cada una se activó con una ejecución limitada, para no lanzar T31.
+  McDonald's, Santander, Sanofi y Roche. Greenhouse, pendiente de revisar esa noche (su página legal es un índice); recalificada apta después (D-187). Roche,
+  desactivada: su pasada fallaba (413, arreglado después; sigue desactivada hasta el OK de Mar). Cada una se activó con una ejecución limitada, para no lanzar T31.
 - [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
   ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
   de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
@@ -187,24 +187,21 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   de fuentes aptas y sin quién publica. 🛑 Mar crea la contraseña de aplicación de `hormabot@gmail.com` y la pone en
   `.env`.
   - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
-- [ ] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
+- [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
   a 1280 y 390 px, en claro y en oscuro.
   - **Test:** «Madrid, Toledo, remoto» casa con cualquiera de los tres; «Santiago» propone opciones; una comarca sin
     lista sale «no reconocida».
-  - Construida el 1-dic en la rama `ingesta-d-lugar` (sin PR). Comarcas (D-186, 1-dic): solo **Cataluña** tiene lista
+  - Construida el 1-dic y fusionada el 2-dic (PR #59). Comarcas (D-186, 1-dic): solo **Cataluña** tiene lista
     oficial abierta con municipios y licencia de reutilización (Generalitat, «Llicència oberta d'ús d'informació»:
     cita de la fuente y de la fecha de actualización): 43 comarcas y 947 municipios en `horma/assets/ine/comarcas.csv`,
     generado con `scripts/generar_comarcas.py`; las demás salen «no reconocidas». Descartadas: Euskadi (comarcas
     turísticas que se solapan, sin código INE), Aragón (CC BY 4.0, pero el CSV no se pudo leer; pendiente) y el resto
     (sin lista abierta con municipios). Comprobado a 1280 y 390 px, en claro y oscuro (puerto 8012, base de tests).
-    El 2-dic se aplicó sobre `main` con el PR #58 dentro (rama `ingesta-d-lugar-main`, PR #59): `horma/tools/lugar.py`
-    se fusionó sin conflicto; ruff, import-linter y 2280 tests, en verde. El bloque «Lugares», comprobado otra vez sobre
-    esa base a 1280 y 390 px, en claro y en oscuro, con las opciones de igual tamaño y los «Quitar» separados (este
-    espaciado afecta también a «Términos excluidos», sin capturar). Falta la prueba manual (T49).
-  - *(1-dic, noche: construida en la rama `ingesta-d-lugar`, commit local `1335878`, sin push ni PR; 36 tests
-    nuevos, 0 USD; comprobada en el navegador a 1280 y 390 px, en claro y en oscuro, con datos inventados. Falta: las
-    listas oficiales de comarcas (ninguna cargada; OK a bajarlas, D-186), la prueba manual (T49) y el PR.)*
+    El 2-dic, sobre `main` con el PR #58 dentro: `horma/tools/lugar.py` se fusionó sin conflicto; ruff, import-linter y
+    2280 tests, en verde. El bloque «Lugares», comprobado otra vez a 1280 y 390 px, en claro y en oscuro, con las opciones
+    de igual tamaño y los «Quitar» separados (este espaciado afecta también a «Términos excluidos», sin capturar). Falta
+    la prueba manual (T49).
 - [ ] T49 — 🛑 Lote D de pruebas manuales (Mar).
 
 ### Puerta
@@ -227,7 +224,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - [x] Workable con un límite pequeño solo leía ofertas antiguas: ahora ordena por fecha y lee las más recientes.
   - [x] Script que corrige lugar y país de lo guardado: `python -m horma.web.services.corregir_lugar` (cuenta) y
     `--aplicar` (escribe). Probado en la base de tests; en la de la demo solo se cuenta (146 de 410 cambiarían de
-    lugar, 36 de país y 18 de ubicación) y **se aplica después del 2-dic a las 18:00**.
+    lugar, 36 de país y 18 de ubicación) y **aplicado el 3-dic** con el OK de Mar (146 de lugar, 36 de país y 18 de ubicación; una segunda pasada ya no cambia nada).
   - [x] Teamtailor, Workable y Sanofi sin ofertas de España en la muestra: **Workable era el fallo del límite** (50
     de 556 leídas, todas antiguas); **Teamtailor y Sanofi son fuente**: 43 ofertas de 11 tablones (de más de 1.000) y
     20 de 100 URL de un sitemap global, todas de fuera. Hecho (2-dic, commit `dd7e51f` de `ingesta-arreglos-t30`, 2 tests): con límite pequeño se leen antes los tablones

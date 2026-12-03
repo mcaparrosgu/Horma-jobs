@@ -91,7 +91,7 @@ stale_after: null
   - Test: con respuestas grabadas, cada fuente da ofertas normalizadas con enlace y atribución; la calificación queda guardada.
 - [x] T31 — InfoJobs, configurada e inactiva: entrada con `activa: false` y mapeo con detalle; correo de Mar a InfoJobs pidiendo sus condiciones · cubre: RF-5.5b
   - Test: la ingesta no la llama mientras esté inactiva.
-- [~] T32 — Greenhouse y Lever por empresa: `horma fuente greenhouse <tokens…>` valida cada «board token» y lo guarda en `config/greenhouse.json`; cada empresa es una fuente `gh-<token>` inactiva, sembrada por la migración 0017 · cubre: RF-5.5c *(Inactivas hasta el correo a Greenhouse; la lista entera de Greenhouse y Lever, en la spec 014.)*
+- [~] T32 — Greenhouse y Lever por empresa: `horma fuente greenhouse <tokens…>` valida cada «board token» y lo guarda en `config/greenhouse.json`; cada empresa es una fuente `gh-<token>` inactiva, sembrada por la migración 0017 · cubre: RF-5.5c *(Inactivas al cerrar la fase; el 1-dic se recalificó Greenhouse y se activaron sus fuentes, D-187. La lista entera de Greenhouse y Lever, en la spec 014.)*
   - Test: con respuestas grabadas, cada empresa da sus ofertas con enlace al original (`test_f5_t32_greenhouse.py`).
 
 ### Bloque H · Cierre
