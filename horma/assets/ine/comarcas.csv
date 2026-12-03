@@ -1,0 +1,948 @@
+comarca,nombre,municipio
+09-01,Alt Camp,43001
+09-01,Alt Camp,43005
+09-01,Alt Camp,43010
+09-01,Alt Camp,43034
+09-01,Alt Camp,43036
+09-01,Alt Camp,43059
+09-01,Alt Camp,43066
+09-01,Alt Camp,43080
+09-01,Alt Camp,43083
+09-01,Alt Camp,43089
+09-01,Alt Camp,43091
+09-01,Alt Camp,43098
+09-01,Alt Camp,43108
+09-01,Alt Camp,43113
+09-01,Alt Camp,43119
+09-01,Alt Camp,43120
+09-01,Alt Camp,43124
+09-01,Alt Camp,43132
+09-01,Alt Camp,43134
+09-01,Alt Camp,43160
+09-01,Alt Camp,43161
+09-01,Alt Camp,43165
+09-01,Alt Camp,43170
+09-02,Alt Empordà,17001
+09-02,Alt Empordà,17003
+09-02,Alt Empordà,17005
+09-02,Alt Empordà,17011
+09-02,Alt Empordà,17012
+09-02,Alt Empordà,17014
+09-02,Alt Empordà,17016
+09-02,Alt Empordà,17026
+09-02,Alt Empordà,17029
+09-02,Alt Empordà,17030
+09-02,Alt Empordà,17031
+09-02,Alt Empordà,17032
+09-02,Alt Empordà,17041
+09-02,Alt Empordà,17042
+09-02,Alt Empordà,17047
+09-02,Alt Empordà,17051
+09-02,Alt Empordà,17052
+09-02,Alt Empordà,17054
+09-02,Alt Empordà,17060
+09-02,Alt Empordà,17062
+09-02,Alt Empordà,17064
+09-02,Alt Empordà,17066
+09-02,Alt Empordà,17074
+09-02,Alt Empordà,17075
+09-02,Alt Empordà,17077
+09-02,Alt Empordà,17086
+09-02,Alt Empordà,17088
+09-02,Alt Empordà,17092
+09-02,Alt Empordà,17093
+09-02,Alt Empordà,17100
+09-02,Alt Empordà,17102
+09-02,Alt Empordà,17106
+09-02,Alt Empordà,17111
+09-02,Alt Empordà,17115
+09-02,Alt Empordà,17119
+09-02,Alt Empordà,17120
+09-02,Alt Empordà,17128
+09-02,Alt Empordà,17129
+09-02,Alt Empordà,17132
+09-02,Alt Empordà,17135
+09-02,Alt Empordà,17136
+09-02,Alt Empordà,17138
+09-02,Alt Empordà,17140
+09-02,Alt Empordà,17143
+09-02,Alt Empordà,17151
+09-02,Alt Empordà,17152
+09-02,Alt Empordà,17158
+09-02,Alt Empordà,17171
+09-02,Alt Empordà,17175
+09-02,Alt Empordà,17176
+09-02,Alt Empordà,17178
+09-02,Alt Empordà,17182
+09-02,Alt Empordà,17187
+09-02,Alt Empordà,17188
+09-02,Alt Empordà,17196
+09-02,Alt Empordà,17198
+09-02,Alt Empordà,17210
+09-02,Alt Empordà,17214
+09-02,Alt Empordà,17217
+09-02,Alt Empordà,17221
+09-02,Alt Empordà,17222
+09-02,Alt Empordà,17223
+09-02,Alt Empordà,17225
+09-02,Alt Empordà,17226
+09-02,Alt Empordà,17227
+09-02,Alt Empordà,17228
+09-02,Alt Empordà,17230
+09-02,Alt Empordà,17234
+09-03,Alt Penedès,08013
+09-03,Alt Penedès,08027
+09-03,Alt Penedès,08058
+09-03,Alt Penedès,08065
+09-03,Alt Penedès,08085
+09-03,Alt Penedès,08091
+09-03,Alt Penedès,08094
+09-03,Alt Penedès,08122
+09-03,Alt Penedès,08145
+09-03,Alt Penedès,08146
+09-03,Alt Penedès,08154
+09-03,Alt Penedès,08164
+09-03,Alt Penedès,08168
+09-03,Alt Penedès,08174
+09-03,Alt Penedès,08206
+09-03,Alt Penedès,08222
+09-03,Alt Penedès,08227
+09-03,Alt Penedès,08232
+09-03,Alt Penedès,08236
+09-03,Alt Penedès,08240
+09-03,Alt Penedès,08249
+09-03,Alt Penedès,08251
+09-03,Alt Penedès,08273
+09-03,Alt Penedès,08287
+09-03,Alt Penedès,08288
+09-03,Alt Penedès,08304
+09-03,Alt Penedès,08305
+09-04,Alt Urgell,25005
+09-04,Alt Urgell,25030
+09-04,Alt Urgell,25032
+09-04,Alt Urgell,25044
+09-04,Alt Urgell,25061
+09-04,Alt Urgell,25071
+09-04,Alt Urgell,25077
+09-04,Alt Urgell,25088
+09-04,Alt Urgell,25140
+09-04,Alt Urgell,25149
+09-04,Alt Urgell,25155
+09-04,Alt Urgell,25165
+09-04,Alt Urgell,25185
+09-04,Alt Urgell,25203
+09-04,Alt Urgell,25239
+09-04,Alt Urgell,25906
+09-04,Alt Urgell,25908
+09-04,Alt Urgell,25909
+09-04,Alt Urgell,25910
+09-05,Alta Ribagorça,25043
+09-05,Alta Ribagorça,25173
+09-05,Alta Ribagorça,25245
+09-06,Anoia,08008
+09-06,Anoia,08021
+09-06,Anoia,08025
+09-06,Anoia,08028
+09-06,Anoia,08031
+09-06,Anoia,08036
+09-06,Anoia,08044
+09-06,Anoia,08048
+09-06,Anoia,08060
+09-06,Anoia,08063
+09-06,Anoia,08071
+09-06,Anoia,08102
+09-06,Anoia,08103
+09-06,Anoia,08104
+09-06,Anoia,08119
+09-06,Anoia,08133
+09-06,Anoia,08143
+09-06,Anoia,08152
+09-06,Anoia,08161
+09-06,Anoia,08162
+09-06,Anoia,08165
+09-06,Anoia,08170
+09-06,Anoia,08176
+09-06,Anoia,08185
+09-06,Anoia,08189
+09-06,Anoia,08226
+09-06,Anoia,08228
+09-06,Anoia,08250
+09-06,Anoia,08257
+09-06,Anoia,08286
+09-06,Anoia,08292
+09-06,Anoia,08297
+09-06,Anoia,08302
+09-07,Bages,08002
+09-07,Bages,08010
+09-07,Bages,08012
+09-07,Bages,08018
+09-07,Bages,08038
+09-07,Bages,08047
+09-07,Bages,08053
+09-07,Bages,08059
+09-07,Bages,08061
+09-07,Bages,08062
+09-07,Bages,08084
+09-07,Bages,08090
+09-07,Bages,08098
+09-07,Bages,08113
+09-07,Bages,08127
+09-07,Bages,08139
+09-07,Bages,08140
+09-07,Bages,08141
+09-07,Bages,08178
+09-07,Bages,08182
+09-07,Bages,08191
+09-07,Bages,08192
+09-07,Bages,08212
+09-07,Bages,08213
+09-07,Bages,08218
+09-07,Bages,08229
+09-07,Bages,08242
+09-07,Bages,08262
+09-07,Bages,08274
+09-07,Bages,08277
+09-08,Baix Camp,43003
+09-08,Baix Camp,43007
+09-08,Baix Camp,43009
+09-08,Baix Camp,43011
+09-08,Baix Camp,43015
+09-08,Baix Camp,43017
+09-08,Baix Camp,43031
+09-08,Baix Camp,43033
+09-08,Baix Camp,43038
+09-08,Baix Camp,43039
+09-08,Baix Camp,43042
+09-08,Baix Camp,43045
+09-08,Baix Camp,43053
+09-08,Baix Camp,43057
+09-08,Baix Camp,43081
+09-08,Baix Camp,43088
+09-08,Baix Camp,43092
+09-08,Baix Camp,43116
+09-08,Baix Camp,43118
+09-08,Baix Camp,43123
+09-08,Baix Camp,43127
+09-08,Baix Camp,43128
+09-08,Baix Camp,43129
+09-08,Baix Camp,43145
+09-08,Baix Camp,43162
+09-08,Baix Camp,43167
+09-08,Baix Camp,43169
+09-08,Baix Camp,43178
+09-09,Baix Ebre,43006
+09-09,Baix Ebre,43008
+09-09,Baix Ebre,43013
+09-09,Baix Ebre,43025
+09-09,Baix Ebre,43052
+09-09,Baix Ebre,43102
+09-09,Baix Ebre,43104
+09-09,Baix Ebre,43133
+09-09,Baix Ebre,43149
+09-09,Baix Ebre,43155
+09-09,Baix Ebre,43901
+09-09,Baix Ebre,43903
+09-09,Baix Ebre,43904
+09-09,Baix Ebre,43906
+09-10,Baix Empordà,17004
+09-10,Baix Empordà,17013
+09-10,Baix Empordà,17018
+09-10,Baix Empordà,17022
+09-10,Baix Empordà,17034
+09-10,Baix Empordà,17048
+09-10,Baix Empordà,17055
+09-10,Baix Empordà,17057
+09-10,Baix Empordà,17068
+09-10,Baix Empordà,17070
+09-10,Baix Empordà,17076
+09-10,Baix Empordà,17081
+09-10,Baix Empordà,17085
+09-10,Baix Empordà,17110
+09-10,Baix Empordà,17117
+09-10,Baix Empordà,17118
+09-10,Baix Empordà,17121
+09-10,Baix Empordà,17124
+09-10,Baix Empordà,17126
+09-10,Baix Empordà,17130
+09-10,Baix Empordà,17144
+09-10,Baix Empordà,17153
+09-10,Baix Empordà,17160
+09-10,Baix Empordà,17181
+09-10,Baix Empordà,17191
+09-10,Baix Empordà,17195
+09-10,Baix Empordà,17197
+09-10,Baix Empordà,17199
+09-10,Baix Empordà,17203
+09-10,Baix Empordà,17204
+09-10,Baix Empordà,17205
+09-10,Baix Empordà,17209
+09-10,Baix Empordà,17211
+09-10,Baix Empordà,17232
+09-10,Baix Empordà,17901
+09-10,Baix Empordà,17902
+09-11,Baix Llobregat,08001
+09-11,Baix Llobregat,08020
+09-11,Baix Llobregat,08056
+09-11,Baix Llobregat,08066
+09-11,Baix Llobregat,08068
+09-11,Baix Llobregat,08069
+09-11,Baix Llobregat,08072
+09-11,Baix Llobregat,08073
+09-11,Baix Llobregat,08076
+09-11,Baix Llobregat,08077
+09-11,Baix Llobregat,08089
+09-11,Baix Llobregat,08114
+09-11,Baix Llobregat,08123
+09-11,Baix Llobregat,08147
+09-11,Baix Llobregat,08157
+09-11,Baix Llobregat,08158
+09-11,Baix Llobregat,08169
+09-11,Baix Llobregat,08196
+09-11,Baix Llobregat,08200
+09-11,Baix Llobregat,08204
+09-11,Baix Llobregat,08208
+09-11,Baix Llobregat,08211
+09-11,Baix Llobregat,08217
+09-11,Baix Llobregat,08221
+09-11,Baix Llobregat,08244
+09-11,Baix Llobregat,08263
+09-11,Baix Llobregat,08289
+09-11,Baix Llobregat,08295
+09-11,Baix Llobregat,08301
+09-11,Baix Llobregat,08905
+09-12,Baix Penedès,43002
+09-12,Baix Penedès,43016
+09-12,Baix Penedès,43020
+09-12,Baix Penedès,43024
+09-12,Baix Penedès,43028
+09-12,Baix Penedès,43030
+09-12,Baix Penedès,43037
+09-12,Baix Penedès,43051
+09-12,Baix Penedès,43074
+09-12,Baix Penedès,43079
+09-12,Baix Penedès,43090
+09-12,Baix Penedès,43137
+09-12,Baix Penedès,43140
+09-12,Baix Penedès,43163
+09-13,Barcelonès,08015
+09-13,Barcelonès,08019
+09-13,Barcelonès,08101
+09-13,Barcelonès,08194
+09-13,Barcelonès,08245
+09-14,Berguedà,08011
+09-14,Berguedà,08016
+09-14,Berguedà,08022
+09-14,Berguedà,08024
+09-14,Berguedà,08045
+09-14,Berguedà,08049
+09-14,Berguedà,08050
+09-14,Berguedà,08052
+09-14,Berguedà,08057
+09-14,Berguedà,08078
+09-14,Berguedà,08080
+09-14,Berguedà,08092
+09-14,Berguedà,08093
+09-14,Berguedà,08099
+09-14,Berguedà,08130
+09-14,Berguedà,08132
+09-14,Berguedà,08142
+09-14,Berguedà,08144
+09-14,Berguedà,08166
+09-14,Berguedà,08175
+09-14,Berguedà,08177
+09-14,Berguedà,08188
+09-14,Berguedà,08190
+09-14,Berguedà,08216
+09-14,Berguedà,08255
+09-14,Berguedà,08268
+09-14,Berguedà,08293
+09-14,Berguedà,08299
+09-14,Berguedà,08308
+09-14,Berguedà,08903
+09-14,Berguedà,25100
+09-15,Cerdanya,17006
+09-15,Cerdanya,17024
+09-15,Cerdanya,17061
+09-15,Cerdanya,17069
+09-15,Cerdanya,17078
+09-15,Cerdanya,17082
+09-15,Cerdanya,17084
+09-15,Cerdanya,17094
+09-15,Cerdanya,17099
+09-15,Cerdanya,17141
+09-15,Cerdanya,17206
+09-15,Cerdanya,25051
+09-15,Cerdanya,25127
+09-15,Cerdanya,25139
+09-15,Cerdanya,25175
+09-15,Cerdanya,25179
+09-15,Cerdanya,25913
+09-16,Conca de Barberà,43021
+09-16,Conca de Barberà,43029
+09-16,Conca de Barberà,43046
+09-16,Conca de Barberà,43054
+09-16,Conca de Barberà,43061
+09-16,Conca de Barberà,43073
+09-16,Conca de Barberà,43086
+09-16,Conca de Barberà,43101
+09-16,Conca de Barberà,43105
+09-16,Conca de Barberà,43107
+09-16,Conca de Barberà,43130
+09-16,Conca de Barberà,43139
+09-16,Conca de Barberà,43141
+09-16,Conca de Barberà,43142
+09-16,Conca de Barberà,43143
+09-16,Conca de Barberà,43146
+09-16,Conca de Barberà,43147
+09-16,Conca de Barberà,43158
+09-16,Conca de Barberà,43159
+09-16,Conca de Barberà,43168
+09-16,Conca de Barberà,43172
+09-16,Conca de Barberà,43176
+09-17,Garraf,08043
+09-17,Garraf,08074
+09-17,Garraf,08148
+09-17,Garraf,08231
+09-17,Garraf,08270
+09-17,Garraf,08307
+09-18,Garrigues,25006
+09-18,Garrigues,25009
+09-18,Garrigues,25029
+09-18,Garrigues,25056
+09-18,Garrigues,25058
+09-18,Garrigues,25067
+09-18,Garrigues,25073
+09-18,Garrigues,25076
+09-18,Garrigues,25081
+09-18,Garrigues,25092
+09-18,Garrigues,25097
+09-18,Garrigues,25101
+09-18,Garrigues,25105
+09-18,Garrigues,25118
+09-18,Garrigues,25119
+09-18,Garrigues,25153
+09-18,Garrigues,25169
+09-18,Garrigues,25170
+09-18,Garrigues,25180
+09-18,Garrigues,25206
+09-18,Garrigues,25218
+09-18,Garrigues,25224
+09-18,Garrigues,25253
+09-18,Garrigues,25255
+09-19,Garrotxa,17010
+09-19,Garrotxa,17019
+09-19,Garrotxa,17021
+09-19,Garrotxa,17046
+09-19,Garrotxa,17098
+09-19,Garrotxa,17105
+09-19,Garrotxa,17109
+09-19,Garrotxa,17114
+09-19,Garrotxa,17133
+09-19,Garrotxa,17139
+09-19,Garrotxa,17149
+09-19,Garrotxa,17154
+09-19,Garrotxa,17161
+09-19,Garrotxa,17162
+09-19,Garrotxa,17165
+09-19,Garrotxa,17183
+09-19,Garrotxa,17184
+09-19,Garrotxa,17185
+09-19,Garrotxa,17200
+09-19,Garrotxa,17207
+09-19,Garrotxa,17208
+09-20,Gironès,17002
+09-20,Gironès,17020
+09-20,Gironès,17025
+09-20,Gironès,17038
+09-20,Gironès,17040
+09-20,Gironès,17044
+09-20,Gironès,17049
+09-20,Gironès,17050
+09-20,Gironès,17067
+09-20,Gironès,17073
+09-20,Gironès,17079
+09-20,Gironès,17087
+09-20,Gironès,17089
+09-20,Gironès,17090
+09-20,Gironès,17097
+09-20,Gironès,17142
+09-20,Gironès,17155
+09-20,Gironès,17157
+09-20,Gironès,17163
+09-20,Gironès,17166
+09-20,Gironès,17168
+09-20,Gironès,17169
+09-20,Gironès,17172
+09-20,Gironès,17173
+09-20,Gironès,17186
+09-20,Gironès,17215
+09-20,Gironès,17216
+09-21,Maresme,08003
+09-21,Maresme,08006
+09-21,Maresme,08007
+09-21,Maresme,08009
+09-21,Maresme,08029
+09-21,Maresme,08030
+09-21,Maresme,08032
+09-21,Maresme,08035
+09-21,Maresme,08040
+09-21,Maresme,08075
+09-21,Maresme,08110
+09-21,Maresme,08118
+09-21,Maresme,08121
+09-21,Maresme,08126
+09-21,Maresme,08153
+09-21,Maresme,08155
+09-21,Maresme,08163
+09-21,Maresme,08172
+09-21,Maresme,08193
+09-21,Maresme,08197
+09-21,Maresme,08203
+09-21,Maresme,08214
+09-21,Maresme,08219
+09-21,Maresme,08230
+09-21,Maresme,08235
+09-21,Maresme,08261
+09-21,Maresme,08264
+09-21,Maresme,08281
+09-21,Maresme,08282
+09-21,Maresme,08284
+09-22,Montsià,43004
+09-22,Montsià,43014
+09-22,Montsià,43044
+09-22,Montsià,43062
+09-22,Montsià,43063
+09-22,Montsià,43068
+09-22,Montsià,43077
+09-22,Montsià,43078
+09-22,Montsià,43136
+09-22,Montsià,43138
+09-22,Montsià,43156
+09-22,Montsià,43902
+09-23,Noguera,25002
+09-23,Noguera,25008
+09-23,Noguera,25015
+09-23,Noguera,25022
+09-23,Noguera,25034
+09-23,Noguera,25035
+09-23,Noguera,25037
+09-23,Noguera,25040
+09-23,Noguera,25042
+09-23,Noguera,25047
+09-23,Noguera,25049
+09-23,Noguera,25060
+09-23,Noguera,25062
+09-23,Noguera,25069
+09-23,Noguera,25079
+09-23,Noguera,25094
+09-23,Noguera,25112
+09-23,Noguera,25134
+09-23,Noguera,25138
+09-23,Noguera,25150
+09-23,Noguera,25156
+09-23,Noguera,25164
+09-23,Noguera,25172
+09-23,Noguera,25177
+09-23,Noguera,25220
+09-23,Noguera,25222
+09-23,Noguera,25231
+09-23,Noguera,25240
+09-23,Noguera,25249
+09-23,Noguera,25250
+09-24,Osona,08014
+09-24,Osona,08017
+09-24,Osona,08026
+09-24,Osona,08037
+09-24,Osona,08067
+09-24,Osona,08083
+09-24,Osona,08100
+09-24,Osona,08111
+09-24,Osona,08112
+09-24,Osona,08116
+09-24,Osona,08117
+09-24,Osona,08129
+09-24,Osona,08131
+09-24,Osona,08150
+09-24,Osona,08183
+09-24,Osona,08195
+09-24,Osona,08199
+09-24,Osona,08201
+09-24,Osona,08215
+09-24,Osona,08220
+09-24,Osona,08224
+09-24,Osona,08233
+09-24,Osona,08237
+09-24,Osona,08241
+09-24,Osona,08243
+09-24,Osona,08246
+09-24,Osona,08247
+09-24,Osona,08253
+09-24,Osona,08254
+09-24,Osona,08265
+09-24,Osona,08269
+09-24,Osona,08272
+09-24,Osona,08275
+09-24,Osona,08278
+09-24,Osona,08280
+09-24,Osona,08283
+09-24,Osona,08285
+09-24,Osona,08298
+09-24,Osona,08303
+09-24,Osona,08901
+09-24,Osona,17063
+09-24,Osona,17212
+09-24,Osona,17220
+09-25,Pallars Jussà,25001
+09-25,Pallars Jussà,25098
+09-25,Pallars Jussà,25115
+09-25,Pallars Jussà,25128
+09-25,Pallars Jussà,25161
+09-25,Pallars Jussà,25171
+09-25,Pallars Jussà,25190
+09-25,Pallars Jussà,25196
+09-25,Pallars Jussà,25201
+09-25,Pallars Jussà,25202
+09-25,Pallars Jussà,25215
+09-25,Pallars Jussà,25227
+09-25,Pallars Jussà,25234
+09-25,Pallars Jussà,25904
+09-26,Pallars Sobirà,25017
+09-26,Pallars Sobirà,25024
+09-26,Pallars Sobirà,25039
+09-26,Pallars Sobirà,25082
+09-26,Pallars Sobirà,25086
+09-26,Pallars Sobirà,25087
+09-26,Pallars Sobirà,25089
+09-26,Pallars Sobirà,25123
+09-26,Pallars Sobirà,25126
+09-26,Pallars Sobirà,25183
+09-26,Pallars Sobirà,25208
+09-26,Pallars Sobirà,25209
+09-26,Pallars Sobirà,25221
+09-26,Pallars Sobirà,25901
+09-26,Pallars Sobirà,25903
+09-27,Pla d'Urgell,25041
+09-27,Pla d'Urgell,25048
+09-27,Pla d'Urgell,25052
+09-27,Pla d'Urgell,25068
+09-27,Pla d'Urgell,25093
+09-27,Pla d'Urgell,25099
+09-27,Pla d'Urgell,25113
+09-27,Pla d'Urgell,25122
+09-27,Pla d'Urgell,25135
+09-27,Pla d'Urgell,25137
+09-27,Pla d'Urgell,25158
+09-27,Pla d'Urgell,25168
+09-27,Pla d'Urgell,25205
+09-27,Pla d'Urgell,25230
+09-27,Pla d'Urgell,25248
+09-27,Pla d'Urgell,25252
+09-28,Pla de l'Estany,17015
+09-28,Pla de l'Estany,17035
+09-28,Pla de l'Estany,17056
+09-28,Pla de l'Estany,17058
+09-28,Pla de l'Estany,17065
+09-28,Pla de l'Estany,17071
+09-28,Pla de l'Estany,17123
+09-28,Pla de l'Estany,17137
+09-28,Pla de l'Estany,17174
+09-28,Pla de l'Estany,17190
+09-28,Pla de l'Estany,17218
+09-29,Priorat,43023
+09-29,Priorat,43027
+09-29,Priorat,43035
+09-29,Priorat,43040
+09-29,Priorat,43049
+09-29,Priorat,43055
+09-29,Priorat,43058
+09-29,Priorat,43069
+09-29,Priorat,43070
+09-29,Priorat,43072
+09-29,Priorat,43075
+09-29,Priorat,43076
+09-29,Priorat,43082
+09-29,Priorat,43085
+09-29,Priorat,43096
+09-29,Priorat,43112
+09-29,Priorat,43114
+09-29,Priorat,43115
+09-29,Priorat,43151
+09-29,Priorat,43154
+09-29,Priorat,43157
+09-29,Priorat,43173
+09-29,Priorat,43174
+09-30,Ribera d'Ebre,43019
+09-30,Ribera d'Ebre,43026
+09-30,Ribera d'Ebre,43060
+09-30,Ribera d'Ebre,43065
+09-30,Ribera d'Ebre,43067
+09-30,Ribera d'Ebre,43084
+09-30,Ribera d'Ebre,43093
+09-30,Ribera d'Ebre,43094
+09-30,Ribera d'Ebre,43099
+09-30,Ribera d'Ebre,43121
+09-30,Ribera d'Ebre,43125
+09-30,Ribera d'Ebre,43150
+09-30,Ribera d'Ebre,43152
+09-30,Ribera d'Ebre,43177
+09-31,Ripollès,17036
+09-31,Ripollès,17037
+09-31,Ripollès,17039
+09-31,Ripollès,17043
+09-31,Ripollès,17080
+09-31,Ripollès,17091
+09-31,Ripollès,17096
+09-31,Ripollès,17107
+09-31,Ripollès,17112
+09-31,Ripollès,17125
+09-31,Ripollès,17134
+09-31,Ripollès,17145
+09-31,Ripollès,17147
+09-31,Ripollès,17167
+09-31,Ripollès,17170
+09-31,Ripollès,17177
+09-31,Ripollès,17192
+09-31,Ripollès,17201
+09-31,Ripollès,17224
+09-32,Segarra,25072
+09-32,Segarra,25085
+09-32,Segarra,25103
+09-32,Segarra,25104
+09-32,Segarra,25110
+09-32,Segarra,25114
+09-32,Segarra,25132
+09-32,Segarra,25141
+09-32,Segarra,25143
+09-32,Segarra,25152
+09-32,Segarra,25191
+09-32,Segarra,25192
+09-32,Segarra,25194
+09-32,Segarra,25197
+09-32,Segarra,25216
+09-32,Segarra,25219
+09-32,Segarra,25905
+09-32,Segarra,25907
+09-32,Segarra,25911
+09-33,Segrià,25004
+09-33,Segrià,25007
+09-33,Segrià,25010
+09-33,Segrià,25011
+09-33,Segrià,25012
+09-33,Segrià,25013
+09-33,Segrià,25014
+09-33,Segrià,25016
+09-33,Segrià,25019
+09-33,Segrià,25020
+09-33,Segrià,25021
+09-33,Segrià,25023
+09-33,Segrià,25033
+09-33,Segrià,25036
+09-33,Segrià,25038
+09-33,Segrià,25053
+09-33,Segrià,25078
+09-33,Segrià,25102
+09-33,Segrià,25120
+09-33,Segrià,25125
+09-33,Segrià,25131
+09-33,Segrià,25133
+09-33,Segrià,25142
+09-33,Segrià,25174
+09-33,Segrià,25182
+09-33,Segrià,25189
+09-33,Segrià,25200
+09-33,Segrià,25204
+09-33,Segrià,25210
+09-33,Segrià,25211
+09-33,Segrià,25212
+09-33,Segrià,25226
+09-33,Segrià,25228
+09-33,Segrià,25232
+09-33,Segrià,25233
+09-33,Segrià,25251
+09-33,Segrià,25254
+09-33,Segrià,25912
+09-34,Selva,08082
+09-34,Selva,17007
+09-34,Selva,17008
+09-34,Selva,17009
+09-34,Selva,17023
+09-34,Selva,17027
+09-34,Selva,17028
+09-34,Selva,17033
+09-34,Selva,17083
+09-34,Selva,17095
+09-34,Selva,17101
+09-34,Selva,17103
+09-34,Selva,17116
+09-34,Selva,17146
+09-34,Selva,17148
+09-34,Selva,17150
+09-34,Selva,17159
+09-34,Selva,17164
+09-34,Selva,17180
+09-34,Selva,17189
+09-34,Selva,17193
+09-34,Selva,17194
+09-34,Selva,17202
+09-34,Selva,17213
+09-34,Selva,17233
+09-34,Selva,17903
+09-35,Solsonès,25055
+09-35,Solsonès,25064
+09-35,Solsonès,25075
+09-35,Solsonès,25111
+09-35,Solsonès,25124
+09-35,Solsonès,25129
+09-35,Solsonès,25136
+09-35,Solsonès,25146
+09-35,Solsonès,25148
+09-35,Solsonès,25151
+09-35,Solsonès,25163
+09-35,Solsonès,25166
+09-35,Solsonès,25167
+09-35,Solsonès,25186
+09-35,Solsonès,25193
+09-35,Solsonès,25207
+09-35,Solsonès,25223
+09-36,Tarragonès,43012
+09-36,Tarragonès,43043
+09-36,Tarragonès,43047
+09-36,Tarragonès,43050
+09-36,Tarragonès,43095
+09-36,Tarragonès,43097
+09-36,Tarragonès,43100
+09-36,Tarragonès,43103
+09-36,Tarragonès,43109
+09-36,Tarragonès,43111
+09-36,Tarragonès,43122
+09-36,Tarragonès,43126
+09-36,Tarragonès,43131
+09-36,Tarragonès,43135
+09-36,Tarragonès,43144
+09-36,Tarragonès,43148
+09-36,Tarragonès,43153
+09-36,Tarragonès,43164
+09-36,Tarragonès,43166
+09-36,Tarragonès,43171
+09-36,Tarragonès,43905
+09-36,Tarragonès,43907
+09-37,Terra Alta,43018
+09-37,Terra Alta,43022
+09-37,Terra Alta,43032
+09-37,Terra Alta,43041
+09-37,Terra Alta,43048
+09-37,Terra Alta,43056
+09-37,Terra Alta,43064
+09-37,Terra Alta,43071
+09-37,Terra Alta,43106
+09-37,Terra Alta,43110
+09-37,Terra Alta,43117
+09-37,Terra Alta,43175
+09-38,Urgell,25003
+09-38,Urgell,25027
+09-38,Urgell,25046
+09-38,Urgell,25050
+09-38,Urgell,25070
+09-38,Urgell,25074
+09-38,Urgell,25096
+09-38,Urgell,25109
+09-38,Urgell,25130
+09-38,Urgell,25145
+09-38,Urgell,25154
+09-38,Urgell,25157
+09-38,Urgell,25176
+09-38,Urgell,25181
+09-38,Urgell,25217
+09-38,Urgell,25225
+09-38,Urgell,25238
+09-38,Urgell,25242
+09-38,Urgell,25244
+09-38,Urgell,25902
+09-39,Aran,25025
+09-39,Aran,25031
+09-39,Aran,25045
+09-39,Aran,25057
+09-39,Aran,25059
+09-39,Aran,25063
+09-39,Aran,25121
+09-39,Aran,25243
+09-39,Aran,25247
+09-40,Vallès Occidental,08051
+09-40,Vallès Occidental,08054
+09-40,Vallès Occidental,08087
+09-40,Vallès Occidental,08120
+09-40,Vallès Occidental,08125
+09-40,Vallès Occidental,08156
+09-40,Vallès Occidental,08167
+09-40,Vallès Occidental,08179
+09-40,Vallès Occidental,08180
+09-40,Vallès Occidental,08184
+09-40,Vallès Occidental,08187
+09-40,Vallès Occidental,08205
+09-40,Vallès Occidental,08223
+09-40,Vallès Occidental,08238
+09-40,Vallès Occidental,08252
+09-40,Vallès Occidental,08260
+09-40,Vallès Occidental,08266
+09-40,Vallès Occidental,08267
+09-40,Vallès Occidental,08279
+09-40,Vallès Occidental,08290
+09-40,Vallès Occidental,08291
+09-40,Vallès Occidental,08300
+09-40,Vallès Occidental,08904
+09-41,Vallès Oriental,08005
+09-41,Vallès Oriental,08023
+09-41,Vallès Oriental,08033
+09-41,Vallès Oriental,08039
+09-41,Vallès Oriental,08041
+09-41,Vallès Oriental,08042
+09-41,Vallès Oriental,08046
+09-41,Vallès Oriental,08081
+09-41,Vallès Oriental,08086
+09-41,Vallès Oriental,08088
+09-41,Vallès Oriental,08096
+09-41,Vallès Oriental,08097
+09-41,Vallès Oriental,08105
+09-41,Vallès Oriental,08106
+09-41,Vallès Oriental,08107
+09-41,Vallès Oriental,08108
+09-41,Vallès Oriental,08115
+09-41,Vallès Oriental,08124
+09-41,Vallès Oriental,08134
+09-41,Vallès Oriental,08135
+09-41,Vallès Oriental,08136
+09-41,Vallès Oriental,08137
+09-41,Vallès Oriental,08159
+09-41,Vallès Oriental,08181
+09-41,Vallès Oriental,08198
+09-41,Vallès Oriental,08202
+09-41,Vallès Oriental,08207
+09-41,Vallès Oriental,08209
+09-41,Vallès Oriental,08210
+09-41,Vallès Oriental,08234
+09-41,Vallès Oriental,08248
+09-41,Vallès Oriental,08256
+09-41,Vallès Oriental,08259
+09-41,Vallès Oriental,08276
+09-41,Vallès Oriental,08294
+09-41,Vallès Oriental,08296
+09-41,Vallès Oriental,08306
+09-41,Vallès Oriental,08902
+09-42,Moianès,08034
+09-42,Moianès,08055
+09-42,Moianès,08064
+09-42,Moianès,08070
+09-42,Moianès,08079
+09-42,Moianès,08095
+09-42,Moianès,08128
+09-42,Moianès,08138
+09-42,Moianès,08239
+09-42,Moianès,08258
+09-43,Lluçanès,08004
+09-43,Lluçanès,08109
+09-43,Lluçanès,08149
+09-43,Lluçanès,08151
+09-43,Lluçanès,08160
+09-43,Lluçanès,08171
+09-43,Lluçanès,08225
+09-43,Lluçanès,08271

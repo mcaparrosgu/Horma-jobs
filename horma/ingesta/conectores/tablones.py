@@ -38,6 +38,14 @@ def empresas_de(plataforma: str) -> dict[str, str]:
     return _datos(plataforma).get("empresas", {})
 
 
+_APUNTA_A_ESPANA = re.compile(r"(?:^|[.\-])(?:spain|espana|iberia)(?:[.\-]|$)|\.es$|\.cat$|\.eus$|\-es\.")
+
+
+def espana_primero(hosts: list[str]) -> list[str]:
+    """Con un límite pequeño, antes los tablones cuyo nombre apunta a España (D-184); el orden es estable."""
+    return sorted(hosts, key=lambda h: not _APUNTA_A_ESPANA.search(h.casefold()))
+
+
 class SinLeer(Exception):
     """El tablón no se ha podido leer entero: ni se da por visto ni cuentan sus ausencias."""
 
@@ -65,7 +73,7 @@ class PorTablones(Conector):
 
     async def _leer(self) -> None:
         t = self.trabajo
-        hosts = lista_de(self.name)
+        hosts = espana_primero(lista_de(self.name))
         estado = {"tablon": 0, "saltados": {}, "descubiertas": 0, **t.estado}
         saltados = dict(estado["saltados"])
         i, previas, consumidas = estado["tablon"], estado["descubiertas"], 0

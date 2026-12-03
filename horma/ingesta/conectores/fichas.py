@@ -166,7 +166,14 @@ class Sitemap(Fichas):
             if loc and patron in loc[1]:
                 marca = re.search(r"<lastmod>([^<]+)</lastmod>", bloque)
                 entradas.append(Entrada(loc[1].strip(), marca=marca[1].strip() if marca else ""))
-        return entradas, True
+        return sorted(entradas, key=lambda e: not _lugar_de_la_url(e.url).espana), True
+
+
+def _lugar_de_la_url(url: str):
+    """Workday pone el lugar en la URL: `/job/Madrid---Sanofi/Título_R1`."""
+    if not (m := re.search(r"/job/([^/]+)/", url)):
+        return lugar.Lugar()
+    return lugar.reconocer(re.sub(r"-{2,}", ", ", m[1]).replace("-", " "))
 
 
 class Talentclue(Fichas):

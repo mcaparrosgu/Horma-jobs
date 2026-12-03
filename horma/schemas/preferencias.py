@@ -9,17 +9,35 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from horma.schemas.filtros import Contrato, Idioma, Pais
 from horma.schemas.taxonomia import Familia, Nivel, Sector
+from horma.tools import lugar
 
 MAX_TERMINOS = 50
 MAX_LARGO_TERMINO = 80
+MAX_LUGARES = 20
 OrigenGrupo = Literal["cv", "usuaria"]
 # Grupos de casillas y campos que cuentan como «escritos por ella» al cambiarlos.
 GRUPOS_CON_ORIGEN = ("familias", "puestos", "sectores", "contratos", "niveles", "paises", "idiomas",
-                     "solo_remoto", "solo_salario", "sueldo_minimo")
+                     "solo_remoto", "solo_salario", "sueldo_minimo", "lugares")
 
 
 def _sin_duplicados(v: list) -> list:
     return list(dict.fromkeys(v))
+
+
+class LugarPreferido(BaseModel):
+    """Un lugar de «Qué buscas» (RF-14.31): el nombre que ve ella, su tipo y su código (INE o país)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    texto: str = Field(min_length=1, max_length=120)
+    tipo: Literal["municipio", "comarca", "provincia", "comunidad", "pais", "remoto"]
+    codigo: str | None = None
+
+    @model_validator(mode="after")
+    def _que_exista(self):
+        if not lugar.es_valido(self.tipo, self.codigo):
+            raise ValueError("lugar desconocido: elige uno de los que propone Horma")
+        return self
 
 
 class PuestoSugerido(BaseModel):
@@ -49,6 +67,8 @@ class Preferencias(BaseModel):
     niveles: list[Nivel] = Field(default_factory=list)
     paises: list[Pais] = Field(default_factory=list)
     idiomas: list[Idioma] = Field(default_factory=list)
+    lugares: list[LugarPreferido] = Field(default_factory=list, max_length=MAX_LUGARES,
+                                          description="Casa con cualquiera de ellos (RF-14.33).")
     solo_remoto: bool = False
     solo_salario: bool = False
     sueldo_minimo: float | None = Field(default=None, ge=0, description="Euros brutos al año.")
@@ -71,6 +91,16 @@ class Preferencias(BaseModel):
     @classmethod
     def _unicos(cls, v: list) -> list:
         return _sin_duplicados(v)
+
+    @field_validator("lugares")
+    @classmethod
+    def _lugares_unicos(cls, v: list[LugarPreferido]) -> list[LugarPreferido]:
+        vistos, unicos = set(), []
+        for sitio in v:
+            if (sitio.tipo, sitio.codigo) not in vistos:
+                vistos.add((sitio.tipo, sitio.codigo))
+                unicos.append(sitio)
+        return unicos
 
     @model_validator(mode="after")
     def _rango_coherente(self):
