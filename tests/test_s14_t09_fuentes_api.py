@@ -23,10 +23,12 @@ def test_arbeitnow_sigue_su_pagina_siguiente():
     assert [o.id_externo for o in leer_fuente(_semilla("arbeitnow"), web.http(), limite=5)] == ["1", "2"]
 
 
-def test_himalayas_pagina_por_desplazamiento_hasta_el_total():
+def test_himalayas_pagina_por_su_cursor_hasta_agotarlo():
+    """Su API no pasa de offset 10000 (4-dic): se sigue `nextCursor`."""
     def lista(request):
-        n = int(request.url.params.get("offset", 0))
-        return httpx.Response(200, json={"jobs": [{"guid": f"g{n}", "title": "Dev"}], "totalCount": 3})
+        n = int(request.url.params.get("cursor", 0))
+        return httpx.Response(200, json={"jobs": [{"guid": f"g{n}", "title": "Dev"}],
+                                         "nextCursor": str(n + 1) if n < 2 else None})
     web = Web({"himalayas.app/jobs/api": lista})
     assert [o.id_externo for o in leer_fuente(_semilla("himalayas"), web.http(), limite=9)] == [
         "g0", "g1", "g2"]

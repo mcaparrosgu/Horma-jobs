@@ -144,7 +144,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
   cuenta de 7 días al fusionar la rama. *(Propuesta con lo medido en T30, 1-dic: unos 2,9 USD por cada 5.000 ofertas
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
-  día, 5.000 en 6 días.)*
+  día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
+  4,1 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429.
 - [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
   *(3-dic: pasado B.1 a B.6; faltan B.7 y B.8, la tarea diaria, que van con T31.)*
 
@@ -155,7 +156,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - **Hecho (1-dic):** Michael Page y Adecco, inactivas y sin calificar. **Gi Group, pendiente (D-188):** su `robots.txt`
     (`es.gigroup.com`) veta todo a `Scrapy` y a `AIBOT`, y Horma lee con Scrapy. No se descarta: falta una vía
     permitida (permiso por escrito u otra que ofrezcan), sin cambiar de nombre ni de herramienta para saltar el veto.
-    Mar les escribe por su formulario pidiendo la URL de su feed o permiso escrito (D-198).
+    Mar les escribió por su formulario el 4-dic pidiendo la URL de su feed o permiso escrito (D-198).
 - [x] T34 — Sanidad por plataformas ya leídas (Amavir, Grifols, Hospiten, Cofares, CUN), Telefónica y CaixaBank
   (SuccessFactors), Lever, Ashby, Manfred y la lista de tablones LastRound.
   - **Hecho (1-dic):** Telefónica y CaixaBank, inactivas y sin calificar. El CSS que nombra `.g-recaptcha` ya no
@@ -232,6 +233,14 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
 
 ### Cambios pequeños
+- [x] Fallos de la carga inicial (4-dic; `tests/test_s14_ritmo_api.py`): el ingestor perdía ofertas cuando la API
+  respondía 429 (60 por minuto y clave; ahora espera y repite, y en local `LIMITE_OFERTAS_POR_MINUTO=600`);
+  Himalayas no pasa de offset 10000 y se pagina con `nextCursor`; cerrar la segunda pasada completa de una fuente
+  daba un 500 (el recuento `sin_cambios` del embudo se leía como booleano). Himalayas pasa de cada 6 a cada 24 horas:
+  tras unas 77.000 ofertas respondió 429 y pidió esperar 14 horas.
+- [x] Antes de T31 (4-dic): la tarea diaria espera también a los lotes en camino, para que el PC no se duerma sin
+  analizar, y las pasadas a la vez se ajustan con `HORMA_INGESTA_MAX_PASADAS` (4 de fábrica;
+  `tests/test_s14_t14_script.py`).
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
@@ -255,8 +264,11 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
   antes, la última de una valía para todas (1-dic; `tests/test_s14_condiciones_url.py`).
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
-  El 1-dic se enviaron 11 correos; faltan tres formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
+  El 1-dic se enviaron 11 correos; el 4-dic, los formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
   Se suman Stratos, Colejobs, Ticjob y Domestika (D-201) y XALOC (D-210), con la petición de la URL del feed (D-203).
+  - [ ] Infoempleo: feed XML de todas las provincias y perfiles, citando la fuente (D-211). Falta recibir la URL.
+  - [ ] Hacesfalta: feed RSS recibido el 3-dic (URL, en `hormabot@gmail.com`); el 4-dic les pregunté si hay más condiciones.
+  - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
   - [x] El cierre de una pasada con un sitemap grande daba 413: el cierre (`POST .../ejecuciones/{id}/fin`) admite hasta 16 MB.

@@ -58,6 +58,8 @@ services:
       HORMA_CLAVE_INGESTA: ${HORMA_CLAVE_INGESTA:-}
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      # Pasadas a la vez; bajarlo si el equipo va justo de memoria.
+      HORMA_INGESTA_MAX_PASADAS: ${HORMA_INGESTA_MAX_PASADAS:-4}
     restart: unless-stopped
     depends_on:
       - api
