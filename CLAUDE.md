@@ -18,6 +18,3 @@ dato con `grep` en el repo y en `docs/`. Detalle en `AGENTS.md`, primera regla d
   `.claude/settings.local.json` (`skillOverrides` y `enabledPlugins`); los servidores MCP, con `/mcp`.
 - No invoques ni actives uno ajeno a Horma. Si aparece uno nuevo en el listado que no sea de Horma, avisa a
   Mar para apagarlo ahí.
-- Limpieza del 4-dic-2026: apagados en Horma `profesora`, `bitacora`, `prueba-usuarios` y `paso-19-case-study`;
-  en global, el plugin `n8n-mcp-skills` (`playwright` sigue como estaba) y, en `~/.claude/CLAUDE.md`, los subagentes
-  `general-purpose` pasan a usar Sonnet.
