@@ -1,7 +1,8 @@
 """Conector genérico de API en JSON: la fuente dice, con su `mapeo`, dónde está cada cosa.
 
 Paginación (opcional, en el `mapeo`): `siguiente` = ruta de la URL siguiente, o `desplazamiento` = nombre del
-parámetro y `total` = ruta del total. Las peticiones van de una en una."""
+parámetro y `total` = ruta del total, o `cursor` = ruta del cursor siguiente, que va en `?cursor=`. Las
+peticiones van de una en una."""
 import json
 import logging
 from urllib.parse import urljoin, urlsplit
@@ -39,7 +40,7 @@ class ApiJson(Conector):
         if "desplazamiento" in f.mapeo:
             total = normalizar.obtener(datos, f.mapeo["total"]) if "total" in f.mapeo else None
             return total is not None and (desde or 0) + cuantos < int(total)
-        if "siguiente" in f.mapeo:
+        if "siguiente" in f.mapeo or "cursor" in f.mapeo:
             return False
         topes = [int(v) for k, v in self.trabajo.parametros.items() if k in _TOPES]
         return bool(topes) and cuantos >= min(topes)
@@ -55,6 +56,12 @@ class ApiJson(Conector):
                 log.warning("la página siguiente está en otro host y no se sigue")
                 return None
             return {"url": otra, "desde": None}
+        if ruta := f.mapeo.get("cursor"):
+            if not (valor := normalizar.obtener(datos, ruta)):
+                return None
+            return {"url": add_or_replace_parameters(
+                f.url, {**{k: _texto(v) for k, v in self.trabajo.parametros.items()}, "cursor": str(valor)}),
+                "desde": None}
         if nombre := f.mapeo.get("desplazamiento"):
             nuevo = (desde if desde is not None else int(self.trabajo.parametros.get(nombre, 0))) + cuantos
             total = normalizar.obtener(datos, f.mapeo["total"]) if "total" in f.mapeo else None

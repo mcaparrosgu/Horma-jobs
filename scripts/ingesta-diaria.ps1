@@ -48,7 +48,10 @@ try {
 
     # El programador del worker mira cada 5 minutos: se espera a que cree las ejecuciones y a que no quede
     # ninguna, dos veces seguidas.
-    $consulta = "select count(*) from ejecuciones_ingesta where estado in ('pendiente', 'en_curso')"
+    # También a los lotes: dormido, el worker no los recoge ni manda el siguiente. Con el tope del día gastado no
+    # queda ninguno en camino.
+    $consulta = "select (select count(*) from ejecuciones_ingesta where estado in ('pendiente', 'en_curso')) + " +
+        "(select count(*) from ofertas where analisis = 'en_lote')"
     $fin = (Get-Date).AddHours($HorasMaximas)
     Start-Sleep -Seconds 420
     $vacias = 0

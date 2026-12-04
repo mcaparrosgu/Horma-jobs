@@ -228,7 +228,8 @@ def pasadas_buenas(s: Session, fuente_id: int, antes_de: int, n: int = 7) -> lis
     return [int(x) for x in s.execute(text(
         "select coalesce((embudo->>'descubiertas')::int, 0) from ejecuciones_ingesta where fuente_id=:f "
         "and id < :i and estado='hecha' and completa and not coalesce((embudo->>'aviso')::boolean, false) "
-        "and not coalesce((embudo->>'sin_cambios')::boolean, false) order by id desc limit :n"),
+        # En `sin_cambios` hay un recuento, salvo `true` si la fuente respondió 304 (esa no cuenta).
+        "and coalesce(embudo->>'sin_cambios', '') <> 'true' order by id desc limit :n"),
         {"f": fuente_id, "i": antes_de, "n": n}).scalars()]
 
 

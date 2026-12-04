@@ -201,7 +201,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     se les pide la URL del feed que ya envían a los agregadores; se lee como una fuente más al primer «sí»
     (D-203). Lector genérico de `JobPosting`, tras su prueba (D-195); Lever y Ashby, con censo semanal (D-200).
     Cornerstone, por Playwright en el PC, tras su prueba (D-209).
-    A prueba, sin decidir: búsqueda web para el vigía (D-196) y alertas de empleo que reenvía la usuaria (D-194).
+    A prueba, sin decidir: búsqueda web para el vigía (D-196).
+    Alertas de empleo que la usuaria hace llegar a su dirección de Horma (D-214; paso 7): InfoJobs, Indeed y
+    LinkedIn (este, tras su prueba).
   - Fuentes de extracto con enlace, marcadas «sin texto completo» (D-141, D-145, D-164), y empleo público, aparte.
     Las fuentes «con permiso» entran solo con un «sí» por escrito (D-025, D-149, D-153, D-156). Ninguna se activa sin
     calificación apta; con ella, cada fuente es un cambio pequeño.
@@ -343,6 +345,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (F9-D3). ⚠️ Cambia la constitución y RT-09.
   - Flujo, puerta de envío, registro a la vista y portal de mentira; canal de navegador con pasos fijos.
   - Dirección de Horma con copia a su correo y seguimiento de respuestas (F3-D6); «Deshacer».
+  - La dirección se puede crear sin activar el envío (D-215).
+  - Alertas de empleo en esa dirección (D-214): lector por portal, solo código; ofertas privadas de la usuaria, «sin
+    texto completo», sin abrir enlaces; las de InfoJobs, sin enlace; LinkedIn, tras su prueba.
   - Tanda con aviso la víspera, «Parar», «Parar todo» y vigilancia de portales con pausa automática.
   - De F9: la casilla de privacidad, solo como acuse (F9-D2); sin portal fijo, se elige tras medir (F9-D4).
   - Con la regla, una oferta con un eliminatorio que no consta no sale sola: va a «Pendientes de ti» (D-179).
@@ -494,6 +499,8 @@ estructuradas, como un indexador de ofertas públicas.
 6. **No conecta el buzón de la usuaria** (Gmail, Outlook): solo lee la dirección de Horma que ella activa.
    Excepción para la ingesta (D-150): el buzón propio del robot lee boletines públicos de empleo, solo para
    sacar ofertas cuya fuente original es apta.
+   Otra (D-214): de las alertas de empleo que la usuaria haga llegar a su dirección de Horma salen ofertas privadas
+   suyas.
 7. **No es copiloto de entrevista en vivo,** ni hace entrevista por voz ni valora las respuestas.
 
 ### 7.3 Diferido (en `docs/mejoras-futuras.md`)

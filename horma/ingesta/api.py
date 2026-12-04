@@ -1,4 +1,7 @@
 """Cliente de la API de Horma: lo único que el ingestor sabe de la aplicación."""
+import time
+from collections.abc import Callable
+
 import httpx
 
 from horma.tools import normalizar
@@ -8,18 +11,29 @@ class ErrorApi(Exception):
     """La API de Horma respondió con un error."""
 
 
+# La API limita las peticiones por minuto de cada clave: ante un 429 se espera y se repite, hasta cubrir de
+# sobra la ventana de 60 s.
+ESPERA_S = 5
+REINTENTOS = 15
+
+
 class ClienteApi:
     """Habla con la API de Horma con la clave de ingesta (Bearer)."""
 
-    def __init__(self, base_url: str, clave: str, http: httpx.Client | None = None):
+    def __init__(self, base_url: str, clave: str, http: httpx.Client | None = None,
+                 dormir: Callable[[float], None] = time.sleep):
         if not clave:
             raise ValueError("Falta HORMA_CLAVE_INGESTA (créala en el dashboard de ingesta).")
-        self.base = base_url.rstrip("/")
+        self.base, self.dormir = base_url.rstrip("/"), dormir
         self.http = http or httpx.Client(timeout=30)
         self.cabeceras = {"Authorization": f"Bearer {clave}"}
 
     def _pedir(self, metodo: str, ruta: str, **kw) -> httpx.Response:
-        r = self.http.request(metodo, f"{self.base}{ruta}", headers=self.cabeceras, **kw)
+        for intento in range(REINTENTOS + 1):
+            r = self.http.request(metodo, f"{self.base}{ruta}", headers=self.cabeceras, **kw)
+            if r.status_code != 429 or intento == REINTENTOS:
+                break
+            self.dormir(ESPERA_S)
         if r.status_code >= 400:
             raise ErrorApi(f"{metodo} {ruta} → {r.status_code}: {r.text[:200]}")
         return r
