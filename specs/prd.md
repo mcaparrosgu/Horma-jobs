@@ -345,6 +345,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (F9-D3). ⚠️ Cambia la constitución y RT-09.
   - Flujo, puerta de envío, registro a la vista y portal de mentira; canal de navegador con pasos fijos.
   - Dirección de Horma con copia a su correo y seguimiento de respuestas (F3-D6); «Deshacer».
+  - La dirección se puede crear sin activar el envío (D-215).
   - Alertas de empleo en esa dirección (D-214): lector por portal, solo código; ofertas privadas de la usuaria, «sin
     texto completo», sin abrir enlaces; las de InfoJobs, sin enlace; LinkedIn, tras su prueba.
   - Tanda con aviso la víspera, «Parar», «Parar todo» y vigilancia de portales con pausa automática.
