@@ -284,7 +284,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     lugar, 36 de país y 18 de ubicación) y **aplicado el 3-dic** con el OK de Mar (146 de lugar, 36 de país y 18 de ubicación; una segunda pasada ya no cambia nada).
   - [x] Teamtailor, Workable y Sanofi sin ofertas de España en la muestra: **Workable era el fallo del límite** (50
     de 556 leídas, todas antiguas); **Teamtailor y Sanofi son fuente**: 43 ofertas de 11 tablones (de más de 1.000) y
-    20 de 100 URL de un sitemap global, todas de fuera. Hecho (2-dic, commit `dd7e51f` de `ingesta-arreglos-t30`, 2 tests): con límite pequeño se leen antes los tablones
+    20 de 100 URL de un sitemap global, todas de fuera. Hecho (2-dic, en el PR #58, 2 tests): con límite pequeño se leen antes los tablones
     cuyo nombre apunta a España y las URL de Workday cuyo lugar sea de España. No se activó ni desactivó nada; Roche sigue desactivada.
   - [x] Greenhouse: no existe un documento de condiciones de uso de la API de ofertas. `greenhouse.com/legal` es un
     índice; el único texto con cláusulas de API es el contrato con clientes (`master-subscription-agreement`, 4(d):
