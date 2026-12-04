@@ -1,7 +1,7 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica al llegar su paso.
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica al llegar su paso.
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -21,7 +21,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 | Parte | Paso del PRD | Qué | Estado |
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
-| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; se construye tras los pasos 3, 4 y 6 |
+| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 4 y 6 |
 | 3 | 10 | Envío real | Se especifica al llegar su paso |
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
@@ -261,7 +261,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   PDF que aprobó la puerta y confirmar con la página de «gracias», de la que guarda una captura.
 
 ### G · Dirección de Horma y respuestas (PRD RF-005; F3-D6; D-180)
-- **RF-11.18** Al activar, cada usuaria DEBERÁ recibir una dirección propia en el dominio de Horma, con su nombre y un
+- **RF-11.18** Al activar el envío, o antes si la pide para sus alertas (RF-11.36i), cada usuaria DEBERÁ recibir una dirección propia en el dominio de Horma, con su nombre y un
   sufijo al azar, que no cambia. Se ve y se copia en Configuración.
 - **RF-11.18b** Todo correo que llegue a esa dirección DEBERÁ copiarse a su correo en cuanto Horma lo reciba, con el
   remitente original como dirección de respuesta.
@@ -299,6 +299,33 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 - **RF-11.23b** Admin › Envíos DEBERÁ tener: estado de cada portal, última comprobación, últimos fallos, «Reactivar»,
   el apagado general y la medición de RF-11.1. Las alertas usan las vías que ya existen, sin datos personales; también
   avisan si la tanda no arranca o si el buzón lleva varios días callado.
+
+### I · Alertas de empleo de la usuaria (D-214; añadido y **firmado el 4-dic**)
+- **RF-11.36** CUANDO llegue a la dirección de Horma de la usuaria un correo de alerta de un portal de la lista
+  (InfoJobs, Indeed y, tras RF-11.36g, LinkedIn), el sistema DEBERÁ reconocerlo por código, por el dominio del
+  remitente y su autenticación de correo (SPF o DKIM), antes de intentar casarlo con un envío. Lo que no la supere sigue
+  RF-11.19. La copia de RF-11.18b sale igual.
+- **RF-11.36b** Un lector por portal DEBERÁ sacar título, empresa, lugar y, si vienen, salario y extracto, solo con
+  código: el correo NO DEBERÁ llegar entero a ningún modelo. El correo en bruto NO DEBERÁ guardarse, ni ningún dato de
+  personas que traiga (RF-11.19c sigue valiendo).
+- **RF-11.36c** El enlace DEBERÁ construirse sin seguimiento a partir del identificador (Indeed:
+  `es.indeed.com/viewjob?jk=<id>`). SI el correo no trae identificador (InfoJobs y las ofertas de Indeed sin él), la
+  oferta entra sin enlace, y la pantalla lo dice. Horma NO DEBERÁ abrir ni guardar ningún enlace del correo.
+- **RF-11.36d** Cada oferta DEBERÁ ser privada de esa usuaria (RLS), con la marca «sin texto completo» y su portal de
+  origen; NO DEBERÁ entrar en el catálogo común ni verla otra usuaria. Repetida (mismo identificador o, sin él, mismo
+  título, empresa y lugar), no se duplica.
+- **RF-11.36e** La oferta DEBERÁ puntuarse con lo que trae, como las demás de extracto, dentro de los topes de gasto de
+  la usuaria. Su texto es no fiable (RT-07).
+- **RF-11.36f** AL preparar una candidatura sobre una de ellas, Horma DEBERÁ pedirle el texto de la oferta (D-170), sin
+  leer el portal; si no lo da, prepara con el extracto y lo avisa. Estas ofertas NO DEBERÁN enviarse solas.
+- **RF-11.36g** Un lector solo se activa si, con correos reales guardados fuera del repo, saca al menos el 80 % de las
+  ofertas sin modelo (D-194). Indeed e InfoJobs la pasaron el 4-dic; **LinkedIn, sin medir.** Los tests usan correos
+  inventados.
+- **RF-11.36h** SI de un correo de alerta reconocido no sale ninguna oferta, el sistema DEBERÁ avisar a la
+  administradora, sin datos personales.
+- **RF-11.36i** *(D-215)* La usuaria DEBERÁ poder crear su dirección de Horma en Configuración sin activar el envío. Al
+  crearla verá para qué sirve y que el correo que llegue se copia al suyo. Crearla NO DEBERÁ activar el envío ni dar su
+  consentimiento; si luego lo activa, la dirección es la misma.
 
 ### P · Pantalla y textos (PRD NFR-09)
 - **RF-11.24** Los textos DEBERÁN ser los de P14 y vivir en `textos.js`. Ninguno DEBERÁ decir «aplicar» ni
@@ -346,6 +373,9 @@ y el buzón local.
   con órdenes no desencadena nada.
 - Evals `formulario` (0 inventadas) y `respuestas` en umbral, con las adversarias al 100 %.
 - Cada tarea programada, lanzada dos veces, no envía dos veces.
+- Una alerta inventada de cada portal activo deja sus ofertas solo en la cuenta de esa usuaria, sin ninguna petición a
+  sus enlaces ni llamada al modelo para leerla; reenviada otra vez, no duplica; con el remitente falsificado, no crea
+  ofertas.
 
 ## Fuera de alcance (parte 2)
 En [clarifications.md](./clarifications.md), «Fuera de esta parte»: modo real y primer portal, correo a empresas,
