@@ -22,3 +22,14 @@ def test_se_puede_analizar_sin_errores():
              f"{SCRIPT}', [ref]$null, [ref]$e) | Out-Null; $e.Count")
     r = subprocess.run(["pwsh", "-NoProfile", "-Command", orden], capture_output=True, text=True)
     assert r.stdout.strip() == "0", r.stdout + r.stderr
+
+
+def test_espera_tambien_a_los_lotes():
+    """Con ofertas en un lote, el PC no se duerme: sin el worker no se recogen ni sale el siguiente."""
+    assert "analisis = 'en_lote'" in SCRIPT.read_text(encoding="utf-8")
+
+
+def test_el_numero_de_pasadas_a_la_vez_se_ajusta_en_env():
+    compose = (SCRIPT.parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
+    ingestor = compose.split("\n  ingestor:")[1].split("\n  ingestor-navegador:")[0]
+    assert "HORMA_INGESTA_MAX_PASADAS: ${HORMA_INGESTA_MAX_PASADAS:-4}" in ingestor

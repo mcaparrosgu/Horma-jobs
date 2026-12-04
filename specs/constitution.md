@@ -55,6 +55,9 @@ stale_after: null
   clasifica; nunca desencadena otra acción. Excepción (D-150): el buzón propio de Horma puede suscribirse a
   boletines públicos de empleo que no pidan cuenta; la ingesta lee de ellos solo ofertas, sin datos de personas,
   y cada oferta entra solo si su fuente original tiene calificación apta.
+  Excepción (D-214): de las alertas de empleo de InfoJobs, LinkedIn e Indeed que la usuaria haga llegar a su
+  dirección de Horma, el código saca las ofertas solo para ella, sin modelo, sin abrir sus enlaces y sin llevarlas
+  al catálogo común.
 - Los datos de prueba son inventados hasta cerrar privacidad y RGPD; el repo nunca guarda datos
   de una persona real.
 

@@ -9,8 +9,9 @@ from horma.llm.proveedor import Proveedor, Respuesta
 
 DESCUENTO = 0.5
 # Para no pasar del tope antes de saber lo gastado: caracteres por token a la baja y una salida holgada.
-CARACTERES_POR_TOKEN = 3.5
-TOKENS_SALIDA = 800
+# Medido en la carga inicial (4-dic): 6.000 tokens de entrada (2,2 caracteres cada uno) y 1.540 de salida.
+CARACTERES_POR_TOKEN = 2.2
+TOKENS_SALIDA = 1600
 
 
 class ClienteLotes(Protocol):
