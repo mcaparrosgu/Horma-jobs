@@ -145,7 +145,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   cuenta de 7 días al fusionar la rama. *(Propuesta con lo medido en T30, 1-dic: unos 2,9 USD por cada 5.000 ofertas
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
-  4,1 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429.
+  4,9 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429.
 - [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
   *(3-dic: pasado B.1 a B.6; faltan B.7 y B.8, la tarea diaria, que van con T31.)*
 
@@ -237,7 +237,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   respondía 429 (60 por minuto y clave; ahora espera y repite, y en local `LIMITE_OFERTAS_POR_MINUTO=600`);
   Himalayas no pasa de offset 10000 y se pagina con `nextCursor`; cerrar la segunda pasada completa de una fuente
   daba un 500 (el recuento `sin_cambios` del embudo se leía como booleano). Himalayas pasa de cada 6 a cada 24 horas:
-  tras unas 77.000 ofertas respondió 429 y pidió esperar 14 horas.
+  tras unas 77.000 ofertas respondió 429 y pidió esperar 14 horas. La estimación del lote se quedaba corta (0,00039 USD
+  por oferta frente a 0,00069 reales) y el primer día pasó el tope: recalibrada.
 - [x] Antes de T31 (4-dic): la tarea diaria espera también a los lotes en camino, para que el PC no se duerma sin
   analizar, y las pasadas a la vez se ajustan con `HORMA_INGESTA_MAX_PASADAS` (4 de fábrica;
   `tests/test_s14_t14_script.py`).

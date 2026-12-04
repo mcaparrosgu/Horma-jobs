@@ -7,6 +7,7 @@ from sqlalchemy import text
 
 from horma.ingesta import api as modulo
 from horma.ingesta.api import ClienteApi, ErrorApi
+from horma.llm import lotes
 from horma.web.db import sesion_sistema
 from horma.web.repositories import ingesta as repo
 
@@ -54,3 +55,10 @@ def test_el_recuento_sin_cambios_no_rompe_el_cierre_de_la_pasada_siguiente(motor
                 "(:f, 'hecha', true, cast(:e as jsonb))"),
                 {"f": fuente_id, "e": f'{{"descubiertas": {descubiertas}, "sin_cambios": {sin_cambios}}}'})
         assert repo.pasadas_buenas(s, fuente_id, 10**9) == [40, 30]
+
+
+def test_la_estimacion_del_lote_no_se_queda_corta():
+    """Medido en la carga (4-dic): una oferta media, de 13.300 caracteres de petición, cuesta 0,00069 USD.
+    Estimando de menos, el lote pasaba el tope del día."""
+    peticion = {"alias": "pequeno", "sistema": "x" * 13_300, "usuario": "", "esquema": {}}
+    assert 0.00069 <= lotes.estimar(peticion) <= 0.0008
