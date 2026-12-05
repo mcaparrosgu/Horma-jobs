@@ -266,6 +266,18 @@ def pedir_calificacion(engine: Engine, url: str, condiciones_url: str | None = N
         return {"id": cid, "estado": "pendiente"}
 
 
+def calificar_a_mano(engine: Engine, url: str, motivo: str, prohibe_copiar: bool = False) -> dict:
+    """La administradora anota una calificación apta con su motivo (D-225): un «sí» por escrito o una
+    web sin condiciones. No salta la exclusión por regla; el `robots.txt` lo sigue mirando el ingestor."""
+    if (portal := dominio.excluida_por_regla(url)):
+        raise NoValida(f"Excluida por regla: {portal} nunca se usa como fuente.")
+    with sesion_sistema(engine) as s:
+        cid = repo.crear_calificacion_manual(
+            s, url, dominio.de_calificacion(url) or url,
+            f"Calificación manual de la administradora: {motivo.strip()}", prohibe_copiar)
+        return {"id": cid, "estado": "hecha"}
+
+
 def ver_calificacion(engine: Engine, calificacion_id: int) -> dict:
     with sesion_sistema(engine) as s:
         c = repo.calificacion(s, calificacion_id)

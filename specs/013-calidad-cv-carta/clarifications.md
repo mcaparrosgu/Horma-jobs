@@ -62,8 +62,9 @@ Están en los informes F2 (`docs/investigacion/f2-cv-carta-ideales.md`, apartado
 ## Cambios por la spec 014 (30-nov)
 - **D-170 · Ofertas «sin texto completo» (RF-13.36).** La 014 trae ofertas con solo extracto y enlace (D-141, D-164):
   con un extracto, Horma no ve todos los requisitos, el saludo ni si piden carta. Al preparar, Horma lee la original
-  por la vía de «Por URL», salvo si el enlace lleva a la misma fuente de solo extracto (hoy, Ananda) o a un portal
-  vetado; si no puede, pide el texto, como Jobscan y Teal; si tampoco, prepara con el extracto y lo avisa.
+  por la vía de «Por URL», salvo si el enlace lleva a la misma fuente de solo extracto (hoy ninguna: Ananda pasa a
+  permiso, D-228) o a un portal vetado; si no puede, pide el texto, como Jobscan y Teal; si tampoco, prepara con el
+  extracto y lo avisa. Las «sin copiar» de D-228, igual, con sus datos y su análisis en vez del extracto.
 - **«¿Sigue abierta?» antes de redactar (RF-13.37).** Lo construye la 014 (RF-14.21, T21), que va antes; la 013 lo
   conserva en su flujo.
 - **D-060 · «Sr.» o «Sra.» en el saludo (RF-13.10; Mar, tras la firma).** «Hola, Sra. Laura García:». Solo cuando la

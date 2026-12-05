@@ -53,7 +53,7 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
   Sin radio en km. Cambia el PRD (paso 5, RF-017).
 - **Ananda.** Dato traído: 548 ofertas [L], todas solo suyas en la prueba; sus condiciones prohíben el uso comercial
   (D-131). → **D-164: solo extracto y enlace,** como las fuentes de D-141, marcada «sin texto completo», con retirada a
-  quien lo pida.
+  quien lo pida. *(Sustituida el 5-dic por D-222 y D-228: a permiso.)*
 
 ## Supuestos (opción más simple; se dicen al firmar)
 - **Construyendo la rama B (30-nov):** una oferta que cambia con el mismo id se actualiza y solo se reanaliza si

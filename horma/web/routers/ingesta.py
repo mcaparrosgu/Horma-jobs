@@ -161,6 +161,20 @@ def pedir_calificacion(datos: PedirCalificacion, request: Request):
     return r
 
 
+class CalificacionManual(BaseModel):
+    url: str = Field(pattern=r"^https://", max_length=2000)
+    motivo: str = Field(pattern=r"\S(.*\S){9,}", max_length=500)  # al menos 10 caracteres con contenido
+    prohibe_copiar: bool = False
+
+
+@router.post("/api/fuentes/calificaciones/manual", status_code=201,
+             dependencies=[Depends(exigir_admin_con_csrf)])
+def calificar_a_mano(datos: CalificacionManual, request: Request):
+    """Solo la administradora, con su sesión: la clave del ingestor no califica (D-225)."""
+    return _errores(servicio.calificar_a_mano, request.app.state.engine, datos.url, datos.motivo,
+                    datos.prohibe_copiar)
+
+
 @router.get("/api/fuentes/calificaciones/{calificacion_id}", dependencies=[Depends(admin_o_ingesta)])
 def ver_calificacion(calificacion_id: int, request: Request):
     return _errores(servicio.ver_calificacion, request.app.state.engine, calificacion_id)

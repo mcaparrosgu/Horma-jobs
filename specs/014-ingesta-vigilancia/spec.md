@@ -35,9 +35,11 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   `HormaBot/0.1 (hormabot@gmail.com)` en Scrapy, Playwright y cualquier petición propia (D-105). Antes de pedir nada a
   un host, DEBERÁ leer su `robots.txt` y aplicar D-104: no apta si veta a agentes de IA o a todos los robots, o dice
   `ai-input=no`; un `robots.txt` con error 5xx cuenta como veto total. La excepción del dato abierto con licencia
-  expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta.
-  *(D-177)* La calificación es apta salvo un «no» concreto (spec 001, RF-1.7). Ananda es siempre solo extracto
-  (D-164).
+  expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta. *(D-234)* El feed que un
+  anunciante da con su «sí» (conector `feed_xml`) se pide aunque su `robots.txt` lo vete: solo esa URL exacta; su ruta
+  no sale en el registro ni en los errores.
+  *(D-177, D-228)* La calificación sigue los cuatro resultados de RF-1.7 (spec 001): no apta, a permiso, apta sin
+  copiar o apta con texto completo.
 - **RF-14.3** (RT-16) El ingestor DEBERÁ hacer una sola petición a la vez por dominio, con la pausa mínima de la fuente
   (1 s por defecto; el `Crawl-delay` si es mayor) y `AutoThrottle` activado. Los dominios distintos pueden ir a la vez,
   con un máximo global configurable.
@@ -45,7 +47,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después, la ejecución queda en `error`.
   CUANDO responda 403, o una página 200 sea un captcha, un inicio de sesión o un esquema irreconocible, DEBERÁ parar
   esa fuente y dejarla «no apta» con el motivo, pendiente de revisión. Nunca cambia de identidad, IP ni proxy para
-  seguir. (D-175) En una fuente con muchos tablones (Teamtailor, Personio), el veto de RF-14.2, el 403, el captcha o
+  seguir. *(D-235)* Una ficha que enseña la oferta (`JobPosting`) con una ventana de acceso encima no cuenta como
+  inicio de sesión (solo en `feed_fichas`). (D-175) En una fuente con muchos tablones (Teamtailor, Personio), el veto de RF-14.2, el 403, el captcha o
   el inicio de sesión de un tablón DEBERÁN saltar solo ese tablón: no se vuelve a pedir, sus ofertas se retiran, los
   demás siguen y el panel dice cuántos se han saltado.
 - **RF-14.5** (RT-18) El ingestor DEBERÁ respetar `cada_horas`, pedir el detalle solo de las ofertas nuevas o
@@ -82,14 +85,24 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   original. SI no lo reconoce, ENTONCES DEBERÁ dejar los códigos vacíos y contarlo en el embudo.
 - **RF-14.15** Las ofertas de empleo público DEBERÁN llevar la marca `empleo_publico` (D-141): se filtran aparte en
   Ofertas y no cuentan para la puerta.
-- **RF-14.16** Las fuentes de extracto (D-141, D-145, D-164) DEBERÁN guardar título, empresa, lugar, un extracto y el
+- **RF-14.16** Las fuentes de extracto (D-141, D-145) DEBERÁN guardar título, empresa, lugar, un extracto y el
   enlace al original, con la marca «sin texto completo» visible; nunca el texto entero. Cada oferta enseña la
   atribución de su fuente.
+- **RF-14.16b** *(D-228)* Las fuentes «sin copiar» (RF-1.7) DEBERÁN analizar la oferta con su texto entero y, al
+  terminar el análisis, guardar solo sus datos (puesto, empresa, lugar, fecha, salario y requisitos), el análisis de
+  Horma, la huella del texto (para ver cambios) y el enlace al original, con la marca «sin texto completo»; nunca el
+  texto ni un extracto. La oferta enseña «Léela en la web de <empresa>».
+- **RF-14.16c** *(D-222, D-228)* Una fuente «a permiso» (RF-1.7) NO DEBERÁ activarse sin un «sí» anotado o su feed.
+  La administradora DEBERÁ poder anotar en el panel el «sí» de una fuente, con la calificación manual de RF-14.23
+  (D-225): fecha, quién lo da y qué cubre (con
+  usuarias y de pago, o no; D-224). Con él, la fuente se activa con texto completo; si su web veta a los robots o
+  responde 403, entra solo por su feed. CUANDO una fuente activa pase a «a permiso», DEBERÁ desactivarse y sus ofertas
+  saldrán del catálogo como las de un dominio excluido (RF-14.22); vuelven en la primera pasada tras el «sí».
 
 ### C · Analizador con tope (D-107, D-160)
 - **RF-14.17** Cada oferta nueva DEBERÁ pasar una sola vez por `analizador-oferta`. El gasto de la ingesta (analizador
   y Apify) DEBERÁ tener un tope diario de 3 USD (día natural de Madrid), ajustable (RF-14.35); al llegar al tope,
-  las ofertas pendientes esperan al día siguiente, sin perderse. (D-174) CUANDO una fuente vuelva a entregar una oferta con otro contenido, DEBERÁ actualizarla y analizarla otra vez solo si cambia algo más que la fecha de publicación, la URL o el cierre; mientras, sigue visible con el análisis anterior.
+  las ofertas pendientes esperan al día siguiente, sin perderse. (D-231) El tope en uso es de 1 USD al día (30 USD al mes) y sube por tramos, con el OK de Mar, al abrir cada fuente grande (D-230). (D-229) De las fuentes de pago se analiza todo lo nuevo de España, tras quitar las repetidas por código antes del modelo. (D-174) CUANDO una fuente vuelva a entregar una oferta con otro contenido, DEBERÁ actualizarla y analizarla otra vez solo si cambia algo más que la fecha de publicación, la URL o el cierre; mientras, sigue visible con el análisis anterior.
 - **RF-14.18** El analizador de la ingesta DEBERÁ usar la API de lotes de Anthropic a través de `horma.llm` (RT-02), con
   el registro de RT-06 por cada oferta. SI un lote no vuelve en 24 horas, ENTONCES sus ofertas DEBERÁN volver a la cola.
 
@@ -115,7 +128,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 ### E · Fuentes y vías
 - **RF-14.23** Cada fuente nueva DEBERÁ entrar como cambio pequeño (AGENTS.md): calificación apta, conector, fixture,
   test que falla primero y una línea en [tasks.md](./tasks.md). Las fuentes con permiso solo entran con un «sí» por
-  escrito. La administradora PUEDE dar la URL de condiciones al calificar; Horma lee esa y la deja anotada. En una
+  escrito. La administradora PUEDE dar la URL de condiciones al calificar; Horma lee esa y la deja anotada. También
+  PUEDE anotar a mano una calificación apta, con motivo obligatorio (el «sí» por escrito o una web que no publica
+  condiciones; D-225): sin modelo, solo con su sesión y sin saltar la exclusión por regla ni el `robots.txt`. En una
   plataforma que comparte dominio (Workday), cada empresa se califica aparte.
 - **RF-14.24** El navegador (Playwright) DEBERÁ usarse solo en fuentes con `via = navegador`, después de comprobar que
   el dato no viene en un JSON de la página; sin modo oculto, con imágenes y tipos de letra bloqueados y un solo contexto
@@ -153,11 +168,13 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 
 ### H · Panel de ingesta
 - **RF-14.35** *(D-190)* «Ajustes», «Dominios excluidos» y «Calificar una fuente» van antes de la lista de fuentes.
-  El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, con aviso), su vía,
+  El panel de ingesta DEBERÁ enseñar por fuente su estado (activa, pausada, no apta, a permiso, con aviso), su vía,
   su embudo, su última pasada completa y el gasto del día, y el informe del vigía. En su bloque «Ajustes», la
-  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima y qué entra si las condiciones prohíben copiar (extracto y enlace, de fábrica, o texto
-  completo; D-177), con su valor de fábrica a la vista
-  (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). Corrección: la lista
+  administradora cambia el tope de ingesta, el del vigía y la antigüedad máxima, con su valor de fábrica a la vista
+  (hoy no hay pantalla de ajustes de administradora; la Configuración de la usuaria es la spec 015). *(D-228)* Sale el
+  ajuste «extracto o texto completo» de D-177. Cada tarjeta dice si la fuente entra «sin copiar» o «solo extracto y
+  enlace» y, si lo tiene, el «sí» anotado; una fuente «a permiso» dice «Necesita un «sí» escrito o su feed», con
+  «Activar» bloqueado y el botón «Anotar permiso» (RF-14.16c). Corrección: la lista
   «Fuentes» del panel deja de enseñar «Intervalo: sin límite» en las fuentes sin `cada_horas`, como arbeitnow (con el
   programador, 24 h por defecto).
 
@@ -170,14 +187,15 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - [ ] «Buscar por lugar» comprobado en el navegador a 1280 y 390 px, en claro y en oscuro.
 
 ## Fuera de alcance
-- Servidor alquilado (D-161), Common Crawl, búsqueda web del vigía y radio en km.
+- Servidor alquilado (D-161; llega al abrir a usuarias, D-232), Common Crawl, búsqueda web del vigía y radio en km.
 - Firecrawl y Zyte, hasta que una fuente concreta los necesite (cambio pequeño).
 - Comprar un feed: aquí solo la muestra gratis (D-151); comprar es decisión de Mar.
 - Fuentes «con permiso» sin respuesta, Empléate (D-146), Careerjet, Clece por `canaldeempleo.es`, Remotive y RemoteOK.
 
 ## Riesgos
 - **Legal:** LinkedIn, Indeed e InfoJobs prohíben la extracción; Mar asume el riesgo (D-140, D-143). Adevinta ganó en
-  primera instancia a Bizneo. Muestra pequeña antes de activarlos.
+  primera instancia a Bizneo. Muestra pequeña antes de activarlos. «Sin copiar» (RF-14.16b) se apoya en la excepción
+  de minería de textos y datos; si el abogado no la acepta, esas fuentes pasan a «a permiso» (D-228).
 - **Webs que cambian:** un lector roto da ceros o campos vacíos; lo frenan RF-14.9, RF-14.11 y las fixtures.
 - **El PC no despierta:** la cuenta de 7 días vuelve a empezar (D-161).
 - **Memoria del PC:** Playwright, un contexto a la vez y solo en las fuentes que lo necesitan.
