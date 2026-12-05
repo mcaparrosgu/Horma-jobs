@@ -20,6 +20,8 @@ _CERRADA = re.compile(
     r"|(job|position|vacancy) (is )?no longer (available|accepting applications)|no longer accepting "
     r"applications"
     r"|position has been filled|job has expired")
+# D-200: `jobs.lever.co` veta a agentes de IA; en Lever se pregunta a su API.
+_LEVER = {"jobs.lever.co": "api.lever.co", "jobs.eu.lever.co": "api.eu.lever.co"}
 _MAX_BYTES = 500_000
 _SALTOS = 5
 
@@ -32,6 +34,14 @@ def _permitida(c: httpx.Client, url: str) -> bool:
     return r.status_code >= 300 or Protego.parse(r.text).can_fetch(url, "HormaBot")
 
 
+def _en_la_api(url: str) -> str | None:
+    """La misma oferta en la API de Lever; None si no es de `jobs.lever.co` o no nombra una oferta."""
+    partes = urlsplit(url)
+    api = _LEVER.get(partes.hostname or "")
+    trozos = partes.path.strip("/").split("/")
+    return f"https://{api}/v0/postings/{trozos[0]}/{trozos[1]}" if api and len(trozos) > 1 else None
+
+
 def motivo_cierre(url: str | None, *, transporte: httpx.BaseTransport | None = None,
                   resolver: Resolvedor | None = None, timeout: float = 10.0) -> str | None:
     """Por qué está cerrada, o None si no consta."""
@@ -40,8 +50,12 @@ def motivo_cierre(url: str | None, *, transporte: httpx.BaseTransport | None = N
         with httpx.Client(follow_redirects=False, timeout=timeout, transport=transporte,
                           headers={"User-Agent": USER_AGENT}) as c:
             for _ in range(_SALTOS):
+                por_api = _en_la_api(actual)
+                actual = por_api or actual
                 host = (urlsplit(actual).hostname or "").removeprefix("www.")
-                if any(p in f"{host}." for p in SIN_PEDIR) or validar_url(actual, resolver) is not None:
+                if any(p in f"{host}." for p in SIN_PEDIR) or host in _LEVER:  # sin oferta que preguntar
+                    return None
+                if validar_url(actual, resolver) is not None:
                     return None
                 if not _permitida(c, actual):
                     return None
@@ -51,7 +65,7 @@ def motivo_cierre(url: str | None, *, transporte: httpx.BaseTransport | None = N
                     if r.is_redirect and (destino := r.headers.get("location")):
                         actual = urljoin(actual, destino)
                         continue
-                    if r.status_code != 200:
+                    if r.status_code != 200 or por_api:  # la API da la oferta: su texto no cuenta
                         return None
                     cuerpo = b""
                     for trozo in r.iter_bytes():

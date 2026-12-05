@@ -194,6 +194,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     la sección del equipo (RT-19). Nuevas, inactivas y sin calificar.
   - **Antes de activar Lever o Ashby:** la lista no dice el país y una pasada (20 min) no la recorre; la vuelta entera
     son varias pasadas y sus ofertas caducarían entre medias (RF-14.20). Falta reducirla a los tablones con España.
+    Hecho el 5-dic («Cambios pequeños», D-200).
 - [x] T35 — Empleo público, etiquetado aparte: BOE (API), Andalucía (API, CC BY 4.0), sede de Madrid y BOA (D-141).
   - **Hecho (1-dic):** BOE (convocatorias de plazas de la sección II.B, 30 días) y Andalucía («En curso»),
     migración 0038, `tests/test_s14_t33_t35_fuentes.py`. La sede de Madrid responde 403 a su `robots.txt`: fuera.
@@ -330,9 +331,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
-- [ ] Lever y Ashby (D-200): censo semanal de los tablones para marcar los que tienen España (`country` o
-  `addressCountry`) y lectura diaria solo de esos. En Lever, la vigencia de RF-14.21 se comprueba por la API, no por
-  `jobs.lever.co`, que veta a agentes de IA.
+- [x] Lever y Ashby (D-200 y D-240; 5-dic; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
+  marcar los que tienen España (por país o lugar, también remotos abiertos) y lectura diaria solo de esos; un tablón
+  pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
+  RF-14.21 en Lever se pregunta a su API, nunca a `jobs.lever.co`. La marca va en `estado_incremental`, sin tocar
+  tablas. Las dos fuentes siguen inactivas y sin calificar.
 - [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
 - [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase

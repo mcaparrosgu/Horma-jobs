@@ -7,7 +7,7 @@ import json
 import logging
 import re
 import xml.etree.ElementTree as ET
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from scrapy.exceptions import IgnoreRequest
@@ -22,6 +22,9 @@ MAPEO = {"id": "id", "titulo": "titulo", "empresa": "empresa", "ubicacion": "ubi
          "fecha": "fecha", "url": "url", "remoto": "remoto", "descripcion": "descripcion"}
 GUARDAR_CADA = 25
 PAGINAS = 30
+DIAS_CENSO = 7
+CENSOS_CON_404 = 2
+LECTURAS_SIN_ESPANA = 2
 
 
 def _datos(plataforma: str) -> dict:
@@ -53,6 +56,23 @@ class SinLeer(Exception):
 class PorTablones(Conector):
     por_tablones = True
 
+    def lista(self, estado: dict) -> list[str]:
+        """Los tablones de este ciclo. El orden es estable: un ciclo cortado se retoma por su índice."""
+        return espana_primero(lista_de(self.name))
+
+    def leido(self, host: str, motivos: list[str | None]) -> None:
+        """Un tablón leído entero, con lo que el filtro dijo de cada oferta."""
+
+    def vetado(self, host: str) -> None:
+        pass
+
+    def recuerdo(self, completo: bool) -> dict:
+        """Lo que la plataforma guarda entre pasadas, además del punto por el que va."""
+        return {}
+
+    def contadas(self) -> int:
+        return len(self.parte.vistos) + self.parte.fuera
+
     async def ofertas_de(self, host: str) -> list[dict]:
         raise NotImplementedError
 
@@ -73,16 +93,17 @@ class PorTablones(Conector):
 
     async def _leer(self) -> None:
         t = self.trabajo
-        hosts = espana_primero(lista_de(self.name))
         estado = {"tablon": 0, "saltados": {}, "descubiertas": 0, **t.estado}
         saltados = dict(estado["saltados"])
+        hosts = self.lista(estado)
         i, previas, consumidas = estado["tablon"], estado["descubiertas"], 0
 
-        def guardar(indice: int, descubiertas: int) -> None:
-            t.al_pagina({"tablon": indice, "saltados": saltados, "descubiertas": descubiertas})
+        def guardar(indice: int, descubiertas: int, completo: bool = False) -> None:
+            t.al_pagina({"tablon": indice, "saltados": saltados, "descubiertas": descubiertas,
+                         **self.recuerdo(completo)})
 
         def hasta_aqui() -> int:
-            return previas + len(self.parte.vistos) + self.parte.fuera
+            return previas + self.contadas()
 
         while i < len(hosts):
             if consumidas >= t.limite or self.sin_tiempo():
@@ -92,8 +113,7 @@ class PorTablones(Conector):
             if host not in saltados:
                 try:
                     ofertas = await self.ofertas_de(host)
-                    for o in ofertas:
-                        self.emitir(o, MAPEO)
+                    self.leido(host, [self.emitir(o, MAPEO) for o in ofertas])
                     consumidas += len(ofertas)
                     self.parte.leidos.append(host)
                 except Parada:
@@ -101,6 +121,7 @@ class PorTablones(Conector):
                 except TablonVetado as e:
                     saltados[host] = str(e)[:200]
                     self.parte.saltados.append(host)
+                    self.vetado(host)
                     log.warning("tablón saltado %s: %s", host, e)
                 except (IgnoreRequest, SinLeer) as e:  # excluido, 5xx o formato: la próxima vez
                     log.info("tablón sin leer %s: %s", host, e)
@@ -111,7 +132,7 @@ class PorTablones(Conector):
                 guardar(i, hasta_aqui())
         self.parte.descubiertas = hasta_aqui()
         self.parte.completa = True
-        guardar(0, 0)
+        guardar(0, 0, completo=True)
 
 
 def _hijos(elemento) -> dict:
@@ -167,7 +188,43 @@ _NOMBRA_ESPANA = re.compile(r"(?i)\b(spain|españa)\b")
 
 
 class PorApi(PorTablones):
-    """Lever y Ashby: un JSON por empresa y todos los tablones en el mismo dominio."""
+    """Lever y Ashby: un JSON por empresa y todos los tablones en el mismo dominio.
+
+    Son miles y la lista no dice el país (D-200): cada semana se leen todos (censo) y se marcan los que
+    tienen alguna oferta que el filtro no da por de fuera de España; el resto de días, solo los marcados."""
+
+    def lista(self, estado: dict) -> list[str]:
+        ultimo = estado.get("censado")
+        toca = not ultimo or (datetime.now(UTC).date() - date.fromisoformat(ultimo)).days >= DIAS_CENSO
+        self.censando = estado.get("censando", False) if estado["tablon"] else toca
+        self.censado = ultimo
+        self.espana = dict(estado.get("espana") or {})  # marcado → lecturas seguidas sin España
+        self.faltas = dict(estado.get("faltas") or {})  # censos seguidos respondiendo 404
+        self.eu = set(estado.get("eu") or [])
+        if not self.censando:
+            return sorted(self.espana)
+        return [h for h in super().lista(estado) if self.faltas.get(h, 0) < CENSOS_CON_404]
+
+    def leido(self, slug: str, motivos: list[str | None]) -> None:
+        if any(m != "fuera_espana" for m in motivos):
+            self.espana[slug] = 0
+        elif slug in self.espana:
+            # Dos lecturas: así sus ofertas suman dos ausencias y se cierran (RF-14.19).
+            self.espana[slug] += 1
+            if self.espana[slug] >= LECTURAS_SIN_ESPANA:
+                del self.espana[slug]
+
+    def vetado(self, slug: str) -> None:
+        self.espana.pop(slug, None)
+
+    def recuerdo(self, completo: bool) -> dict:
+        censado = datetime.now(UTC).date().isoformat() if completo and self.censando else self.censado
+        return {"espana": self.espana, "faltas": self.faltas, "eu": sorted(self.eu),
+                "censando": self.censando and not completo, **({"censado": censado} if censado else {})}
+
+    def contadas(self) -> int:
+        # Sin las de otros países: el censo y los demás días tienen que poder compararse (RF-14.11).
+        return len(self.parte.vistos)
 
     def puestos(self, datos) -> list[dict]:
         raise NotImplementedError
@@ -179,9 +236,14 @@ class PorApi(PorTablones):
     def url_de(self, slug: str) -> str:
         return f"{self.trabajo.fuente.url}/{slug}"
 
+    async def respuesta_de(self, slug: str):
+        return await self.pedir(self.url_de(slug))
+
     async def ofertas_de(self, slug: str) -> list[dict]:
-        r = await self.pedir(self.url_de(slug))
+        r = await self.respuesta_de(slug)
         if r.status in (404, 410):
+            if self.censando:
+                self.faltas[slug] = self.faltas.get(slug, 0) + 1
             return []
         if r.status != 200:
             raise SinLeer(f"HTTP {r.status}")
@@ -189,6 +251,7 @@ class PorApi(PorTablones):
             puestos = self.puestos(self.json_de(r))
         except (ValueError, TypeError, KeyError):
             raise SinLeer("formato inesperado") from None
+        self.faltas.pop(slug, None)
         empresa = empresas_de(self.name).get(slug) or slug.replace("-", " ").title()
         salida = []
         for d in puestos:
@@ -209,7 +272,19 @@ class Lever(PorApi):
     name = "lever"
 
     def url_de(self, slug: str) -> str:
-        return f"{super().url_de(slug)}?mode=json"
+        url = f"{super().url_de(slug)}?mode=json"
+        return url.replace("//api.lever.co", "//api.eu.lever.co") if slug in self.eu else url
+
+    async def respuesta_de(self, slug: str):
+        """Los clientes europeos están en otro host: si no está en uno, se mira el otro y se recuerda."""
+        r = await super().respuesta_de(slug)
+        if r.status != 404:
+            return r
+        self.eu ^= {slug}
+        otra = await super().respuesta_de(slug)
+        if otra.status == 404:
+            self.eu ^= {slug}
+        return otra
 
     def puestos(self, datos) -> list[dict]:
         if not isinstance(datos, list):
