@@ -159,7 +159,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     5-dic; su primera pasada, en la siguiente tarea diaria.
     Meliá: su aviso legal limita el uso a personal y no comercial y prohíbe copiar sin autorización escrita (D-223).
     **Regla llevada a las specs el 5-dic (D-228):** cuatro resultados (no apta, a permiso, sin copiar y apta); se
-    construye en T51 a T56. Hasta entonces, las dudosas no se activan a mano.
+    construye en T51 a T56 (T51 a T54, hechas el 5-dic). Hasta desplegarla y recalificar (T55), las dudosas no se activan a mano.
 - [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
   ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
   de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
@@ -268,9 +268,10 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   - **Test:** cada combinación da su resultado: minería de datos → no apta; «no comercial» → a permiso; solo «prohibido
     reproducir» → sin copiar; nada → apta.
   *(5-dic: `tests/test_s14_t51_cuatro_resultados.py`; columna `limita_uso`, migración 0040.)*
-- [ ] T52 — 🛑 OK al gasto (~0,08 USD): set `fuentes` de 8 a 12 portales inventados: «solo para uso no comercial»,
+- [x] T52 — 🛑 OK al gasto (~0,08 USD): set `fuentes` de 8 a 12 portales inventados: «solo para uso no comercial»,
   «solo para uso personal y privado» y «prohibido extraer o reutilizar los contenidos» (a permiso), y «prohibida la
   minería de datos» (no apta); el caso 07 (prohíbe copiar) pasa a «sin copiar». Umbral de siempre (0,9).
+  *(5-dic: 12 de 12 casos, todos los campos a 1,00; 0,092 USD.)*
 - [x] T53 — «Sin copiar» (RF-14.16b): análisis con el texto entero; al terminar, se borran el texto y el extracto y queda
   la huella; las ofertas ya guardadas de esas fuentes, igual (las que esperan análisis, al analizarse). Sale el ajuste
   `texto_si_prohiben_copiar` y su línea de «Ajustes».
@@ -287,7 +288,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   *(5-dic: `tests/test_s14_t54_a_permiso.py`; migración 0042, con los tres «sí» anteriores como «no cubre» (D-236).
   Panel comprobado a 1280 y 390 px, en claro y en oscuro, sirviendo los ficheros del repo con datos inventados; con
   `capturas.js`, al reconstruir en T55.)*
-- [ ] T55 — 🛑 OK al gasto (~0,45 USD): recalificar con la regla nueva las activas (Santander, Vithas, Sanofi, Roche,
+- [ ] T55 — 🛑 OK al gasto (~0,45 USD de recalificar y hasta ~1,6 de reanalizar las «sin copiar»; dado el 5-dic): recalificar con la regla nueva las activas (Santander, Vithas, Sanofi, Roche,
   Teamtailor, Workable, McDonald's y Greenhouse; Himalayas, Arbeitnow y Jobicy, si no tienen calificación) y las dudosas
   (Michael Page, Grupo Crit, Lidl, Grifols, Hospiten, Cofares, Imán, Eurofirms, BBVA, Novartis y Ananda). Esperado:
   Santander y las dudosas, a permiso; Vithas, Sanofi, Roche y Teamtailor, sin copiar. Adecco (condiciones pintadas con
