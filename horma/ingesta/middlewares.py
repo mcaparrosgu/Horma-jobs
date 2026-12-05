@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from urllib.parse import urlparse
 
 from protego import Protego
 from scrapy import Request
@@ -13,7 +14,7 @@ from scrapy.exceptions import IgnoreRequest
 from scrapy.utils.asyncio import sleep
 from scrapy.utils.httpobj import urlparse_cached
 
-from horma.tools import candidatura_url
+from horma.tools import candidatura_url, dominio
 
 log = logging.getLogger("horma.ingesta")
 
@@ -78,6 +79,16 @@ def no_ahora(arana, motivo: str) -> IgnoreRequest:
     return arana.parte.parar(motivo)
 
 
+def veto(arana, request, motivo: str) -> IgnoreRequest:
+    """El `robots.txt` dice que no. Si se llegó por una redirección a otro dominio (la página de avería de
+    Workday lleva a `community.workday.com`, que veta a todos; 5-dic), no es un «no» de la fuente: falla
+    esta pasada. Dentro del mismo dominio, sí cuenta."""
+    origen = (request.meta.get("redirect_urls") or [None])[0]
+    if origen and dominio.registrable(origen) != dominio.registrable(request.url):
+        return no_ahora(arana, f"{motivo} (tras una redirección desde {urlparse(origen).netloc})")
+    return decir_no(arana, motivo)
+
+
 def bloqueo(texto: str) -> str | None:
     """Motivo si una página es un captcha o un inicio de sesión."""
     if _CAPTCHA.search(_ESTILOS.sub("", texto)):
@@ -112,19 +123,19 @@ class Robots:
         base = f"{url.scheme}://{url.netloc}"
         async with self.cerrojos.setdefault(base, asyncio.Lock()):
             if base not in self.reglas:
-                self.reglas[base] = await self._leer(base, url.hostname)
+                self.reglas[base] = await self._leer(base, url.hostname, request)
         if arana.parte.motivo:
             raise Parada(arana.parte.motivo)
         reglas = self.reglas[base]
         if reglas is None or arana.licencia_abierta:
             return
         if not reglas.can_fetch(request.url, AGENTE):
-            raise decir_no(arana, f"robots.txt de {url.netloc} veta esta ruta a todos los robots")
+            raise veto(arana, request, f"robots.txt de {url.netloc} veta esta ruta a todos los robots")
         for agente in AGENTES_IA:
             if not reglas.can_fetch(request.url, agente):
-                raise decir_no(arana, f"robots.txt de {url.netloc} veta a agentes de IA ({agente})")
+                raise veto(arana, request, f"robots.txt de {url.netloc} veta a agentes de IA ({agente})")
 
-    async def _leer(self, base: str, host: str) -> Protego | None:
+    async def _leer(self, base: str, host: str, request) -> Protego | None:
         arana = self.crawler.spider
         peticion = Request(f"{base}/robots.txt", meta={"es_robots": True}, dont_filter=True)
         try:
@@ -139,7 +150,7 @@ class Robots:
             return None
         texto = r.body.decode("utf-8", errors="replace")
         if _SIN_ENTRADA_IA.search(texto) and not arana.licencia_abierta:
-            raise decir_no(arana, f"robots.txt de {host} dice ai-input=no")
+            raise veto(arana, request, f"robots.txt de {host} dice ai-input=no")
         reglas = Protego.parse(texto)
         if pausa := reglas.crawl_delay(AGENTE):
             descargador = self.crawler.engine.downloader
