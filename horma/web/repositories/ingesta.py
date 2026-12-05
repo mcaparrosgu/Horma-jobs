@@ -132,6 +132,15 @@ def guardar_calificacion(s: Session, calificacion_id: int, c: CalificacionFuente
          "instr": j(c.instrucciones_embebidas)})
 
 
+def crear_calificacion_manual(s: Session, url: str, dominio: str, motivo: str, prohibe_copiar: bool) -> int:
+    """Apta por decisión de la administradora (D-225): ya hecha, sin tarea ni modelo."""
+    return s.execute(text(
+        "insert into calificaciones_fuente (url, dominio, estado, apta, prohibe_copiar, motivos, "
+        "calificada_en) values (:u, :d, 'hecha', true, :c, cast(:m as jsonb), now()) returning id"),
+        {"u": url, "d": dominio, "c": prohibe_copiar,
+         "m": json.dumps([motivo], ensure_ascii=False)}).scalar_one()
+
+
 def marcar_error_calificacion(s: Session, calificacion_id: int, motivo: str) -> None:
     s.execute(text("update calificaciones_fuente set estado='error', motivo_error=:m where id=:i"),
               {"i": calificacion_id, "m": motivo[:500]})

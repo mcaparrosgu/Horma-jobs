@@ -28,6 +28,9 @@ están en `specs/system.md`.
 - Simple primero (constitución): antes de proponer un agente, una tabla, una pantalla o un paso nuevo,
   comprueba si basta con código, con algo que ya existe o con quitar algo. Si propones añadir, di qué
   opción más simple descartaste y por qué.
+- Horma va a tener usuarias reales y a comercializarse en un futuro próximo (D-221): no propongas ni construyas
+  nada que solo valga mientras sea una prueba sin usuarias ni ingresos y haya que deshacer al abrir o al cobrar.
+  Cada recomendación dice si sigue valiendo entonces. Se puede probar, si lo que se mide sirve después.
 - Documentación mínima, también en los documentos de trabajo: nada de documentos nuevos si cabe como
   sección de uno existente; enlaza en vez de repetir; solo lo esencial.
 - Comunicación eficiente: empieza por la respuesta o el resultado; sin preámbulos ni recapitulaciones;
