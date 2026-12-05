@@ -63,6 +63,7 @@ from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import cv as servicio_cv
 from horma.web.services import estilo as servicio_estilo
+from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas
 from horma.web.services import sinonimos as servicio_sinonimos
@@ -193,6 +194,7 @@ class _CalificarFuente:
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_ingesta.guardar_calificacion(
             s, tarea["entidad_id"], CalificacionFuente.model_validate(estado["calificacion"]))
+        servicio_ingesta.aplicar_calificacion(s, repo_ingesta.calificacion(s, tarea["entidad_id"])["dominio"])
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
         repo_ingesta.marcar_error_calificacion(s, tarea["entidad_id"], motivo)

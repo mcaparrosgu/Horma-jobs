@@ -98,6 +98,21 @@ def excluir(s: Session, dominio: str) -> int:
     return _borrar(s, "motivo_cierre = 'excluida'")
 
 
+def retirar_fuente(s: Session, fuente_id: int) -> int:
+    """La fuente pasa a «a permiso»: sus ofertas salen como las de un dominio excluido (RF-14.16c)."""
+    s.execute(text("update ofertas set cerrada_en = coalesce(cerrada_en, now()), motivo_cierre = 'excluida' "
+                   "where fuente_id = :f and usuaria_id is null"), {"f": fuente_id})
+    s.execute(text("update fuentes set estado_incremental = cast('{}' as jsonb) where id = :f"),
+              {"f": fuente_id})
+    return _borrar(s, "motivo_cierre = 'excluida'")
+
+
+def reabrir_fuente(s: Session, fuente_ids: list[int]) -> None:
+    """Con el «sí», lo que se quedó cerrado por tener candidatura puede reabrirse en la próxima pasada."""
+    s.execute(text("update ofertas set motivo_cierre = 'reincluida' "
+                   "where fuente_id = any(:f) and motivo_cierre = 'excluida'"), {"f": fuente_ids})
+
+
 def incluir(s: Session, dominio: str) -> None:
     """Deshace `excluir` (D-193): lo que quedó cerrado puede reabrirse y sus fuentes se leen enteras."""
     p = {"p": _patron(dominio)}

@@ -56,7 +56,8 @@ def crear(proveedor: Proveedor | None = None,
     def auditar(e: dict) -> dict:
         if not e["condiciones"].strip():
             e["auditoria_modelo"] = {"son_condiciones": False, "permite_uso_automatizado": None,
-                                     "prohibe_copiar": False, "requiere_clave": False,
+                                     "prohibe_copiar": False, "limita_uso": False,
+                                     "requiere_clave": False,
                                      "motivos": ["No se encontraron las condiciones de uso."]}
             return e
         r = AuditorFuentes.run(EntradaAuditorFuentes(url=e["url"], condiciones=e["condiciones"],
@@ -80,13 +81,16 @@ def crear(proveedor: Proveedor | None = None,
             motivos.append("El robots.txt no permite el acceso automático a esta URL.")
         elif e["robots_permite"] is None:
             motivos.append("No se pudo leer el robots.txt.")
-        # D-177: apta salvo un «no» concreto. El silencio vale; lo que no se ha leído, no.
+        # D-177 y D-228: apta salvo un «no» concreto. El silencio vale; lo que no se ha leído, no.
+        limita = m.son_condiciones and m.limita_uso
         sin_no = m.permite_uso_automatizado is not False and e["robots_permite"] is True
         revisar = sin_no and not m.son_condiciones
         if revisar:
             motivos.append("Pendiente de revisar: no se han leído las condiciones de uso.")
+        if sin_no and limita:
+            motivos.append("A permiso: limitan el uso; hace falta un «sí» escrito o su feed.")
         e["calificacion"] = CalificacionFuente(
-            url=e["url"], apta=sin_no and not revisar,
+            url=e["url"], apta=sin_no and not revisar and not limita, limita_uso=limita,
             prohibe_copiar=m.son_condiciones and m.prohibe_copiar, pendiente_revisar=revisar,
             permite_uso_automatizado=m.permite_uso_automatizado, robots_permite=e["robots_permite"],
             requiere_clave=m.requiere_clave, motivos=motivos, citas=citas,

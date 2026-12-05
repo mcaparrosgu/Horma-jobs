@@ -95,7 +95,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - **RF-14.16c** *(D-222, D-228)* Una fuente «a permiso» (RF-1.7) NO DEBERÁ activarse sin un «sí» anotado o su feed.
   La administradora DEBERÁ poder anotar en el panel el «sí» de una fuente, con la calificación manual de RF-14.23
   (D-225): fecha, quién lo da y qué cubre (con
-  usuarias y de pago, o no; D-224). Con él, la fuente se activa con texto completo; si su web veta a los robots o
+  usuarias y de pago, o no; D-224 y D-236). Con él, la fuente se activa con texto completo; si su web veta a los robots o
   responde 403, entra solo por su feed. CUANDO una fuente activa pase a «a permiso», DEBERÁ desactivarse y sus ofertas
   saldrán del catálogo como las de un dominio excluido (RF-14.22); vuelven en la primera pasada tras el «sí».
 

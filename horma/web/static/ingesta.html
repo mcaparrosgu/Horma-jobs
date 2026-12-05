@@ -47,11 +47,6 @@
           <label>Tope diario de ingesta (USD) <input name="tope_ingesta_usd" type="number" min="0" max="50" step="0.1" required><span class="suave"></span></label>
           <label>Tope diario del vigía (USD) <input name="tope_vigia_usd" type="number" min="0" max="5" step="0.05" required><span class="suave"></span></label>
           <label>Antigüedad máxima (días) <input name="antiguedad_dias" type="number" min="1" max="365" step="1" required><span class="suave"></span></label>
-          <label>Si prohíben copiar contenidos
-            <select name="texto_si_prohiben_copiar">
-              <option value="0">Extracto y enlace</option>
-              <option value="1">Texto completo</option>
-            </select><span class="suave"></span></label>
         </div>
         <div class="fila"><button type="submit">Guardar ajustes</button></div>
       </form>
@@ -94,6 +89,27 @@
       <ul id="fuentes" class="lista"></ul>
       <p id="sin-fuentes" class="suave" hidden>Ninguna fuente coincide.</p>
       <button id="nueva-fuente" class="secundario" type="button">Añadir fuente</button>
+    </section>
+
+    <section id="permiso" class="panel" hidden aria-labelledby="t-permiso">
+      <h2 id="t-permiso">Anotar permiso</h2>
+      <form id="form-permiso">
+        <div class="rejilla">
+          <label>Fecha del «sí» <input name="fecha" type="date" required></label>
+          <label>Quién lo da <input name="quien" required maxlength="120" placeholder="Empresa"></label>
+          <label>Qué cubre
+            <select name="cubre" required>
+              <option value="">Elige…</option>
+              <option value="si">Con usuarias y de pago</option>
+              <option value="no">No cubre usuarias ni pago</option>
+            </select></label>
+          <label>Dónde consta <input name="motivo" required minlength="10" maxlength="500" placeholder="Correo al buzón del robot"></label>
+        </div>
+        <div class="fila">
+          <button type="submit">Guardar permiso</button>
+          <button id="cancelar-permiso" class="secundario" type="button">Cancelar</button>
+        </div>
+      </form>
     </section>
 
     <section id="editor" class="panel" hidden aria-labelledby="t-editor">

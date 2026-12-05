@@ -174,6 +174,7 @@ def test_calificar_por_la_api_y_el_worker(cliente, motor_app):
     r = cliente.post("/api/fuentes/calificaciones", json={"url": "https://www.arbeitnow.com/"},
                      headers=h)
     prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                                "limita_uso": False,
                                "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["API pública."]}])
     assert worker.procesar_una(motor_app, prov, descargador=paginas.__getitem__) == "hecha"

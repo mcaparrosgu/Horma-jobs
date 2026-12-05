@@ -88,10 +88,12 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
             excluidos = repo_ingesta.excluidos(s)
             if any(candidatura_url.excluida(u, excluidos) for u in (url, url_candidatura, f["web"])):
                 return {"id": None, "estado": None, "nueva": False, "excluida": True}
+            sin_copiar = servicio_ingesta.sin_copiar(s, f)
             extracto = servicio_ingesta.solo_extracto(s, f)
             if extracto:  # nunca el texto entero (RF-14.16), venga como venga
                 texto = texto[:MAX_TEXTO_EXTRACTO]
-            marcas = {"sin_texto_completo": extracto, "empleo_publico": f["empleo_publico"],
+            marcas = {"sin_texto_completo": extracto or sin_copiar, "sin_copiar": sin_copiar,
+                      "empleo_publico": f["empleo_publico"],
                       "url_candidatura": candidatura_url.clave(url_candidatura or url),
                       "cada_horas": f["cada_horas"] or repo_vigencia.CADA_HORAS, **(lugar or {})}
         oferta_id, estado, nueva = repo.crear(s, texto, fuente_id=fuente_id, clave_id=clave_id,
@@ -102,6 +104,8 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
         if nueva and fuente_id:
             repo.marcar_ingesta(s, oferta_id, marcas)
         if not nueva and fuente_id and id_externo:
+            if marcas["sin_copiar"]:  # guardada antes de la regla
+                repo.marcar_sin_copiar(s, oferta_id)
             cambio = repo.cambio_de_fuente(s, oferta_id, texto, url, caduca_en)
         encolar = nueva or (cambio == "reanalizar" and not tareas.pendiente(s, TIPO_TAREA, oferta_id))
         if fuente_id and a.horma_ingesta_lotes:  # la recoge el lote, dentro del tope (RF-14.17)

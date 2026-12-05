@@ -109,14 +109,15 @@ def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
     """Marcas de la fuente, lugar y plazo de una oferta recién entrada; si su URL de candidatura (o su id de
     ATS) ya está en otra, queda agrupada como repetida, sin borrarla (RF-14.13)."""
     s.execute(text(
-        "update ofertas set sin_texto_completo=:x, empleo_publico=:p, url_candidatura=:u, "
+        "update ofertas set sin_texto_completo=:x, sin_copiar=:s, empleo_publico=:p, url_candidatura=:u, "
         "municipio_ine=:m, provincia_ine=:r, comunidad_ine=:c, "
         "vigente_hasta=now() + make_interval(hours => 2 * :h), "
         "repetida_de=(select id from ofertas o where o.usuaria_id is null and o.id <> :i "
         "and o.url_candidatura = cast(:u as text) and o.repetida_de is null order by o.id limit 1) where "
         "id=:i"),
-        {"i": oferta_id, "x": m["sin_texto_completo"], "p": m["empleo_publico"], "u": m["url_candidatura"],
-         "m": m.get("municipio_ine"), "r": m.get("provincia_ine"), "c": m.get("comunidad_ine"),
+        {"i": oferta_id, "x": m["sin_texto_completo"], "s": m["sin_copiar"], "p": m["empleo_publico"],
+         "u": m["url_candidatura"], "m": m.get("municipio_ine"), "r": m.get("provincia_ine"),
+         "c": m.get("comunidad_ine"),
          "h": m["cada_horas"]})
 
 
@@ -130,18 +131,24 @@ def cambio_de_fuente(s: Session, oferta_id: int, texto: str, url: str | None, ca
     si
     basta con guardarlo y «reanalizar» si cambió algo que el análisis lee. Sigue visible con el análisis
     anterior."""
-    f = s.execute(text("select texto_crudo, huella, url, caduca_en, estado from ofertas where id=:i for "
-                       "update"),
+    f = s.execute(text("select texto_crudo, huella, huella_analisis, sin_copiar, url, caduca_en, estado "
+                       "from ofertas where id=:i for update"),
                   {"i": oferta_id}).mappings().one()
     igual = f["huella"] == huella(texto) and (caduca_en is None or caduca_en == f["caduca_en"])
     if igual and (url is None or url == f["url"]):
         return None
-    reanalizar = f["estado"] == "error" or huella_analisis(f["texto_crudo"]) != huella_analisis(texto)
+    anterior = f["huella_analisis"] if not f["texto_crudo"] else huella_analisis(f["texto_crudo"])
+    nueva = huella_analisis(texto)
+    reanalizar = f["estado"] == "error" or anterior != nueva
+    # «Sin copiar» ya borrada: si no hay que analizar otra vez, el texto no vuelve (RF-14.16b).
+    borrada = f["sin_copiar"] and not f["texto_crudo"] and not reanalizar
     s.execute(text(
         "update ofertas set texto_crudo=:t, huella=:h, url=coalesce(:u, url), caduca_en=:x, "
+        "huella_analisis=:a, "
         "analisis=case when :r then 'pendiente' else analisis end, "
         "estado=case when estado='error' and :r then 'pendiente' else estado end where id=:i"),
-        {"t": texto, "h": huella(texto), "u": url, "x": caduca_en, "r": reanalizar, "i": oferta_id})
+        {"t": "" if borrada else texto, "h": huella(texto), "u": url, "x": caduca_en, "r": reanalizar,
+         "a": nueva if borrada else None, "i": oferta_id})
     return "reanalizar" if reanalizar else "datos"
 
 
@@ -216,6 +223,48 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
         s.execute(text("insert into origen (entidad, entidad_id, campo, fragmento) "
                        "values ('oferta', :i, :c, :f)"),
                   {"i": oferta_id, "c": campo, "f": fragmento})
+    borrar_texto_sin_copiar(s, oferta_id)
+
+
+def borrar_texto_sin_copiar(s: Session, oferta_id: int) -> None:
+    """RF-14.16b: terminado el análisis de una oferta «sin copiar», se borran su texto y sus fragmentos
+    literales; quedan la huella (para ver cambios) y el enlace."""
+    texto = s.execute(text("select texto_crudo from ofertas where id=:i and sin_copiar"),
+                      {"i": oferta_id}).scalar_one_or_none()
+    if texto is None:
+        return
+    if texto:
+        s.execute(text("update ofertas set texto_crudo='', huella_analisis=:a where id=:i"),
+                  {"a": huella_analisis(texto), "i": oferta_id})
+    s.execute(text("delete from origen where entidad='oferta' and entidad_id=:i and usuaria_id is null"),
+              {"i": oferta_id})
+
+
+def marcar_sin_copiar(s: Session, oferta_id: int) -> None:
+    s.execute(text("update ofertas set sin_copiar=true, sin_texto_completo=true where id=:i"),
+              {"i": oferta_id})
+
+
+def devolver_texto(s: Session, fuente_ids: list[int]) -> None:
+    """Con un «sí», fuera «sin copiar»: sin huella, la próxima pasada vuelve a entregar el texto."""
+    p = {"f": fuente_ids}
+    s.execute(text("update ofertas set huella='' where fuente_id = any(:f) and sin_copiar "
+                   "and texto_crudo = ''"), p)
+    s.execute(text("update ofertas set sin_copiar=false, sin_texto_completo=false "
+                   "where fuente_id = any(:f) and sin_copiar"), p)
+    s.execute(text("update fuentes set estado_incremental = cast('{}' as jsonb) where id = any(:f)"), p)
+
+
+def aplicar_sin_copiar(s: Session, fuente_ids: list[int]) -> None:
+    """Las ofertas ya guardadas de fuentes que pasan a «sin copiar»: las analizadas pierden el texto ya;
+    las que esperan análisis, al analizarse."""
+    p = {"f": fuente_ids}
+    s.execute(text("update ofertas set sin_copiar=true, sin_texto_completo=true "
+                   "where fuente_id = any(:f) and usuaria_id is null and not sin_copiar"), p)
+    for oferta_id in s.execute(text(
+            "select id from ofertas where fuente_id = any(:f) and sin_copiar and texto_crudo <> '' "
+            "and analisis = 'hecho'"), p).scalars().all():
+        borrar_texto_sin_copiar(s, oferta_id)
 
 
 _GRUPOS = {"familias": "familia", "sectores": "sector", "niveles": "nivel", "contratos": "tipo_contrato",
@@ -349,6 +398,7 @@ def marcar_error(s: Session, oferta_id: int, motivo: str) -> None:
     # Si falla un reanálisis, se queda el análisis anterior.
     s.execute(text("update ofertas set estado=case when estado='procesada' then estado else 'error' end, "
                    "motivo_error=:m, analisis='hecho' where id=:i"), {"i": oferta_id, "m": motivo[:500]})
+    borrar_texto_sin_copiar(s, oferta_id)
 
 
 def listar(s: Session, limite: int = 200) -> list[dict]:
@@ -401,8 +451,8 @@ def original(s: Session, oferta_id: int) -> dict | None:
     """El texto completo y su origen; la URL solo si es http(s) (RF-8.3b)."""
     f = s.execute(text(
         "select o.titulo, o.empresa, o.atribucion, o.usuaria_id is not null as propia, "
-        "o.fecha_publicacion, o.url, o.texto_crudo as texto, f.nombre as fuente, "
-        "o.sin_texto_completo, o.empleo_publico "
+        "o.fecha_publicacion, o.url, case when o.sin_copiar then '' else o.texto_crudo end as texto, "
+        "f.nombre as fuente, o.sin_texto_completo, o.sin_copiar, o.empleo_publico "
         "from ofertas o left join fuentes f on f.id = o.fuente_id where o.id = :i"),
         {"i": oferta_id}).mappings().first()
     if f is None:
@@ -411,6 +461,7 @@ def original(s: Session, oferta_id: int) -> dict | None:
     return {"titulo": f["titulo"], "empresa": f["empresa"], "atribucion": f["atribucion"],
             "fuente": f["fuente"], "propia": f["propia"], "fecha_publicacion": f["fecha_publicacion"],
             "url": url, "texto": f["texto"], "sin_texto_completo": f["sin_texto_completo"],
+            "sin_copiar": f["sin_copiar"],
             "empleo_publico": f["empleo_publico"]}
 
 

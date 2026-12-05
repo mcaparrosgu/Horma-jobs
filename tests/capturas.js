@@ -40,6 +40,7 @@ const pantallas = (candidatura) => [
   ['candidatura', `/candidaturas/${candidatura}`],
   ['admin-ingesta', '/ingesta'],
   ['admin-ingesta-excluidos', '/ingesta', { excluidos: true, ventana: true, accion: async (p) => { await p.locator('#t-exclusiones').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
+  ['admin-ingesta-permiso', '/ingesta', { permiso: true, ventana: true, accion: async (p) => { await p.getByRole('button', { name: 'Anotar permiso' }).first().click(); await p.waitForTimeout(500); } }],
   ['admin-catalogo', '/catalogo'],
   ['admin-costes', '/costes'],
   ['admin-envios', '/envios'],
@@ -63,7 +64,7 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos } = {}] of pantallas(candidatura)) {
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso } = {}] of pantallas(candidatura)) {
           const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));
@@ -73,6 +74,13 @@ const pantallas = (candidatura) => [
           if (excluidos) await ctx.route('**/api/ingesta/resumen', async (r) => {
             const respuesta = await r.fetch();
             await r.fulfill({ response: respuesta, json: { ...(await respuesta.json()), exclusiones: ['empresa-de-prueba.es', 'otra-con-un-dominio-largo.com'] } });
+          });
+          // «A permiso» se fuerza en la respuesta sobre la primera fuente: nada se guarda.
+          if (permiso) await ctx.route('**/api/ingesta/resumen', async (r) => {
+            const respuesta = await r.fetch();
+            const datos = await respuesta.json();
+            Object.assign(datos.fuentes[0], { activa: false, apta: false, a_permiso: true, estado: 'activa' });
+            await r.fulfill({ response: respuesta, json: datos });
           });
           if (aviso) await ctx.route('**/api/recomendaciones', async (r) => {
             const respuesta = await r.fetch();
