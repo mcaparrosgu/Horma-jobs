@@ -156,8 +156,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
   4,9 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429.
-- [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
-  *(3-dic: pasado B.1 a B.6. 4-dic: B.7, tarea diaria registrada. Falta B.8, su primer registro, que va con T31.)*
+- [x] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
+  *(3-dic: pasado B.1 a B.6. 4-dic: B.7, tarea diaria registrada. 5-dic: B.8, dos pasadas terminadas en su registro.)*
 
 ### C · Fuentes nuevas, navegador y muestras (rama `ingesta-c`; RF-14.23 a 14.27)
 - [ ] T33 — Michael Page (sin «Nombre del consultor»), Adecco (fuera si la ficha pide captcha) y Gi Group (respetando
