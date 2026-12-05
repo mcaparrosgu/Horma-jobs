@@ -5,7 +5,7 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 
 from horma.config import ajustes
-from horma.schemas.fuente import Fuente
+from horma.schemas.fuente import CalificacionFuente, Fuente
 from horma.tools import candidatura_url, dominio
 from horma.web import alertas
 from horma.web.db import sesion_sistema
@@ -39,12 +39,40 @@ def es_apta(s, f: dict) -> bool:
     return bool(c and c["apta"])
 
 
-def solo_extracto(s, f: dict) -> bool:
-    """La fuente declara extracto, o sus condiciones prohíben copiar y el ajuste sigue de fábrica (D-177)."""
-    if f["extracto"] or f["licencia_abierta"]:
-        return f["extracto"]
+def sin_copiar(s, f: dict) -> bool:
+    """Sus condiciones solo prohíben copiar: se analiza entera y no se guarda el texto (RF-14.16b)."""
+    if f["licencia_abierta"]:
+        return False
     c = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
-    return bool(c and c["prohibe_copiar"]) and repo.ajuste(s, "texto_si_prohiben_copiar") != 1
+    return bool(c and c["apta"] and c["prohibe_copiar"])
+
+
+def solo_extracto(s, f: dict) -> bool:
+    """La fuente declara extracto (RF-14.16). «Sin copiar» manda: ahí se lee entera y no se guarda."""
+    return f["extracto"] and not sin_copiar(s, f)
+
+
+def a_permiso(s, f: dict) -> bool:
+    """Sus condiciones limitan el uso y no hay un «sí» anotado (RF-14.16c)."""
+    if es_apta(s, f):
+        return False
+    c = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
+    return bool(c) and CalificacionFuente.model_validate(c).resultado == "a_permiso"
+
+
+def aplicar_calificacion(s, dominio_: str) -> None:
+    """Lo que cambia en las fuentes de un dominio tras calificarlo (RF-14.16b y 14.16c)."""
+    suyas = [f for f in repo.fuentes(s) if dominio.de_calificacion(f["web"]) == dominio_]
+    c = repo.ultima_calificacion(s, dominio_)
+    if ids := [f["id"] for f in suyas if sin_copiar(s, f)]:
+        repo_ofertas.aplicar_sin_copiar(s, ids)
+    elif c and c["permiso_fecha"] and suyas:
+        repo_ofertas.devolver_texto(s, [f["id"] for f in suyas])
+        repo_vigencia.reabrir_fuente(s, [f["id"] for f in suyas])
+    for f in suyas:
+        if f["activa"] and a_permiso(s, f):
+            repo.desactivar(s, f["id"])
+            repo_vigencia.retirar_fuente(s, f["id"])
 
 
 def _comprobar_fuente(s, f: Fuente) -> None:
@@ -52,7 +80,9 @@ def _comprobar_fuente(s, f: Fuente) -> None:
         if (portal := dominio.excluida_por_regla(url)):
             raise NoValida(f"Excluida por regla: {portal} nunca se usa como fuente.")
     if f.activa and not es_apta(s, f.model_dump()):
-            raise Conflicto("Solo se activa una fuente con una calificación apta de su dominio.")
+        if a_permiso(s, f.model_dump()):
+            raise Conflicto("Necesita un «sí» escrito o su feed.")
+        raise Conflicto("Solo se activa una fuente con una calificación apta de su dominio.")
 
 
 def crear_fuente(engine: Engine, f: Fuente) -> int:
@@ -80,6 +110,7 @@ def resumen(engine: Engine) -> dict:
         for f in lista:
             f["calificacion"] = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
             f["apta"], f["solo_extracto"] = es_apta(s, f), solo_extracto(s, f)
+            f["sin_copiar"], f["a_permiso"] = sin_copiar(s, f), a_permiso(s, f)
         return {"fuentes": lista, "ofertas_por_estado": repo_ofertas.por_estado(s),
                 "gasto_hoy_usd": round(repo_lotes.gasto_de_hoy(s), 4),
                 "ajustes": repo.ajustes_sistema(s), "exclusiones": repo.excluidos(s),
@@ -212,6 +243,8 @@ def cerrar_ejecucion(engine: Engine, ejecucion_id: int, *, completa: bool = Fals
             repo.marcar_estado(s, fuente_id, "pausada", numeros.get("motivo"))
             alertas.avisar_ingesta(s, "ingesta_pausa", fuente["nombre"], PASADAS_PARA_PAUSAR,
                                    PASADAS_PARA_PAUSAR)
+        if sin_copiar(s, fuente):  # lo guardado antes de la regla (RF-14.16b)
+            repo_ofertas.aplicar_sin_copiar(s, [fuente_id])
         cerradas += repo_vigencia.cerrar_caducadas(s)
         repo_vigencia.borrar_cerradas(s)
         repo.guardar_embudo(s, ejecucion_id, {**embudo, "retiradas": cerradas,
@@ -219,16 +252,13 @@ def cerrar_ejecucion(engine: Engine, ejecucion_id: int, *, completa: bool = Fals
 
 
 # Mínimo y máximo de cada ajuste (RF-14.35): los topes admiten 0 (no gastar); la antigüedad, no.
-LIMITES_AJUSTE = {"tope_ingesta_usd": (0, 50), "tope_vigia_usd": (0, 5), "antiguedad_dias": (1, 365),
-                  "texto_si_prohiben_copiar": (0, 1)}
+LIMITES_AJUSTE = {"tope_ingesta_usd": (0, 50), "tope_vigia_usd": (0, 5), "antiguedad_dias": (1, 365)}
 
 
 def guardar_ajuste(engine: Engine, clave: str, valor: float) -> None:
     if clave not in LIMITES_AJUSTE:
         raise NoEncontrada(clave)
     minimo, maximo = LIMITES_AJUSTE[clave]
-    if clave == "texto_si_prohiben_copiar" and valor not in (0, 1):
-        raise NoValida("Elige una de las dos opciones.")
     if not minimo <= valor <= maximo:
         raise NoValida(f"Escribe un valor entre {minimo} y {maximo}.")
     with sesion_sistema(engine) as s:
@@ -266,7 +296,8 @@ def pedir_calificacion(engine: Engine, url: str, condiciones_url: str | None = N
         return {"id": cid, "estado": "pendiente"}
 
 
-def calificar_a_mano(engine: Engine, url: str, motivo: str, prohibe_copiar: bool = False) -> dict:
+def calificar_a_mano(engine: Engine, url: str, motivo: str, prohibe_copiar: bool = False,
+                     permiso: dict | None = None) -> dict:
     """La administradora anota una calificación apta con su motivo (D-225): un «sí» por escrito o una
     web sin condiciones. No salta la exclusión por regla; el `robots.txt` lo sigue mirando el ingestor."""
     if (portal := dominio.excluida_por_regla(url)):
@@ -274,7 +305,9 @@ def calificar_a_mano(engine: Engine, url: str, motivo: str, prohibe_copiar: bool
     with sesion_sistema(engine) as s:
         cid = repo.crear_calificacion_manual(
             s, url, dominio.de_calificacion(url) or url,
-            f"Calificación manual de la administradora: {motivo.strip()}", prohibe_copiar)
+            f"Calificación manual de la administradora: {motivo.strip()}",
+            prohibe_copiar and not permiso, permiso)  # con un «sí», texto completo
+        aplicar_calificacion(s, dominio.de_calificacion(url) or url)
         return {"id": cid, "estado": "hecha"}
 
 

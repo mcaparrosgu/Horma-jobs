@@ -384,8 +384,12 @@ async function verOriginal(id) {
     a.rel = "noopener noreferrer";
     cuerpo.append(a);
   }
-  if (o.sin_texto_completo) cuerpo.append(nodo("p", TEXTOS.extractoExplicado, "alerta"));
-  cuerpo.append(textoBonito(o.texto));
+  if (o.sin_copiar) {
+    cuerpo.append(nodo("p", TEXTOS.leelaEnLaWeb(o.empresa), "alerta"));
+  } else {
+    if (o.sin_texto_completo) cuerpo.append(nodo("p", TEXTOS.extractoExplicado, "alerta"));
+    cuerpo.append(textoBonito(o.texto));
+  }
   v.addEventListener("close", () => { if (disparador && disparador.isConnected) disparador.focus(); }, { once: true });
   v.showModal();
 }

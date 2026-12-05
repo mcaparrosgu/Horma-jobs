@@ -261,26 +261,32 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 
 ### E · Regla de calificación de D-228 (rama `ingesta-e`; RF-1.7 de la spec 001, RF-14.16b, 14.16c y 14.35)
 Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, sin copiar y apta. Sonnet construye.
-- [ ] T51 — `auditor_fuentes`, prompt y esquema (RF-1.7): campo nuevo `limita_uso` (limita el uso a personal, privado
+- [x] T51 — `auditor_fuentes`, prompt y esquema (RF-1.7): campo nuevo `limita_uso` (limita el uso a personal, privado
   o no comercial, o prohíbe extraer o reutilizar los contenidos); `permite_uso_automatizado` es falso también ante la
   «minería de datos»; `prohibe_copiar` queda solo para copiar o reproducir. El flujo `calificar_fuente` decide los
   cuatro resultados por código; columna nueva en `calificaciones_fuente`.
   - **Test:** cada combinación da su resultado: minería de datos → no apta; «no comercial» → a permiso; solo «prohibido
     reproducir» → sin copiar; nada → apta.
+  *(5-dic: `tests/test_s14_t51_cuatro_resultados.py`; columna `limita_uso`, migración 0040.)*
 - [ ] T52 — 🛑 OK al gasto (~0,08 USD): set `fuentes` de 8 a 12 portales inventados: «solo para uso no comercial»,
   «solo para uso personal y privado» y «prohibido extraer o reutilizar los contenidos» (a permiso), y «prohibida la
   minería de datos» (no apta); el caso 07 (prohíbe copiar) pasa a «sin copiar». Umbral de siempre (0,9).
-- [ ] T53 — «Sin copiar» (RF-14.16b): análisis con el texto entero; al terminar, se borran el texto y el extracto y queda
+- [x] T53 — «Sin copiar» (RF-14.16b): análisis con el texto entero; al terminar, se borran el texto y el extracto y queda
   la huella; las ofertas ya guardadas de esas fuentes, igual (las que esperan análisis, al analizarse). Sale el ajuste
   `texto_si_prohiben_copiar` y su línea de «Ajustes».
   - **Test:** tras el análisis, la oferta no guarda texto ni extracto; el `matcher` la puntúa con su análisis; un
     cambio en la web se detecta por la huella; la ficha enseña «Léela en la web de <empresa>».
-- [ ] T54 — «A permiso» y «Anotar permiso» (RF-14.16c y 14.35): estado nuevo en el panel, «Activar» bloqueado con
+  *(5-dic: `tests/test_s14_t53_sin_copiar.py`; migración 0041. Las ya guardadas se limpian al calificar y al cerrar
+  cada pasada.)*
+- [x] T54 — «A permiso» y «Anotar permiso» (RF-14.16c y 14.35): estado nuevo en el panel, «Activar» bloqueado con
   «Necesita un «sí» escrito o su feed», y el «sí» anotado (fecha, quién y qué cubre) en la tarjeta. «Anotar permiso»
   es el formulario del panel para la calificación manual que ya existe (`POST /api/fuentes/calificaciones/manual`,
   D-225), con «qué cubre» añadido; no una ruta nueva. Comprobado a 1280 y 390 px, en claro y en oscuro.
   - **Test:** una fuente a permiso no se activa (409) y se ve como «a permiso»; con el «sí» anotado se activa y guarda
     el texto entero; una fuente activa que pasa a «a permiso» se desactiva y sus ofertas salen del catálogo.
+  *(5-dic: `tests/test_s14_t54_a_permiso.py`; migración 0042, con los tres «sí» anteriores como «no cubre» (D-236).
+  Panel comprobado a 1280 y 390 px, en claro y en oscuro, sirviendo los ficheros del repo con datos inventados; con
+  `capturas.js`, al reconstruir en T55.)*
 - [ ] T55 — 🛑 OK al gasto (~0,45 USD): recalificar con la regla nueva las activas (Santander, Vithas, Sanofi, Roche,
   Teamtailor, Workable, McDonald's y Greenhouse; Himalayas, Arbeitnow y Jobicy, si no tienen calificación) y las dudosas
   (Michael Page, Grupo Crit, Lidl, Grifols, Hospiten, Cofares, Imán, Eurofirms, BBVA, Novartis y Ananda). Esperado:
