@@ -188,9 +188,11 @@ def reclamar_ejecucion(s: Session, navegador: bool = False) -> dict | None:
 
 
 def fuentes_vencidas(s: Session, ahora, cada_horas: int, margen_minutos: int) -> list[int]:
-    """Fuentes activas y aptas sin ejecución pendiente cuya última venció, o se cortó por tiempo."""
+    """Fuentes activas y aptas sin ejecución pendiente cuya última venció, o se cortó por tiempo.
+    Apta: la última calificación de su dominio, o dato abierto con licencia expresa (D-104)."""
     filas = s.execute(text(
-        "select f.id, f.web, u.creada_en, u.estado, coalesce((u.embudo->>'cortada')::boolean, false) "
+        "select f.id, f.web, f.licencia_abierta, u.creada_en, u.estado, "
+        "coalesce((u.embudo->>'cortada')::boolean, false) "
         "cortada, "
         "coalesce(f.cada_horas, :c) * 60 - :m as minutos from fuentes f left join lateral ("
         "select creada_en, estado, embudo from ejecuciones_ingesta e where e.fuente_id = f.id "
@@ -200,7 +202,8 @@ def fuentes_vencidas(s: Session, ahora, cada_horas: int, margen_minutos: int) ->
             if f["estado"] not in ("pendiente", "en_curso")
             and (f["creada_en"] is None or (f["cortada"] and f["estado"] == "hecha")
                  or ahora - f["creada_en"] >= timedelta(minutes=f["minutos"]))
-            and (c := ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")) and c["apta"]]
+            and (f["licencia_abierta"]
+                 or ((c := ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")) and c["apta"]))]
 
 
 def cerrar_ejecucion(s: Session, ejecucion_id: int, *, recibidas: int, nuevas: int, repetidas: int,

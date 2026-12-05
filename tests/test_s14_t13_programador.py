@@ -72,6 +72,15 @@ def test_sin_calificacion_o_inactiva_no_se_programa(motor_app):
 
 
 @pytest.mark.usefixtures("bd_limpia")
+def test_dato_abierto_con_licencia_se_programa_sin_calificacion(motor_app):
+    """D-104: la licencia abierta vale como calificación apta, también para el programador."""
+    with sesion_sistema(motor_app) as s:
+        s.execute(text("update fuentes set activa=true, licencia_abierta=true where nombre='lanbide'"))
+    assert programador.comprobar(motor_app, AHORA) == 1
+    assert _ejecuciones(motor_app) == [("lanbide", "pendiente", None)]
+
+
+@pytest.mark.usefixtures("bd_limpia")
 def test_no_se_reclaman_a_la_vez_dos_fuentes_con_un_host_comun(motor_app):
     activar(motor_app)
     activar(motor_app, "jobicy")
