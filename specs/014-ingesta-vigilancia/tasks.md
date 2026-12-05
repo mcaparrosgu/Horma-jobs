@@ -112,8 +112,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   se fuerza.
   - **Hecho salvo el texto de Lanbide:** los tres conectores con sus tests. Lanbide entra con el texto cortado de su
     feed; leer su ficha web queda por decidir.
-  - 5-dic: Feina Activa, calificada apta (licencia abierta de la Generalitat); su fichero está al día. Lanbide, con su
-    licencia marcada (D-104); su servidor de datos no respondía ese día. Ninguna activada.
+  - 5-dic: Feina Activa, calificada apta (licencia abierta de la Generalitat) y activada; su fichero está al día.
+    Lanbide, con su licencia marcada (D-104) y sin activar: su servidor de datos no respondía ese día.
 - [x] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
   Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
 - [x] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
@@ -140,7 +140,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - **En Horma (1-dic, noche; D-182): 9 calificadas, 0,19 USD.** Aptas y activadas: ECyL, Teamtailor, Workable, Vithas,
   McDonald's, Santander, Sanofi y Roche. Greenhouse, pendiente de revisar esa noche (su página legal es un índice); recalificada apta después (D-187). Roche,
   desactivada: su pasada fallaba (413, arreglado después; sigue desactivada hasta el OK de Mar). Cada una se activó con una ejecución limitada, para no lanzar T31.
-- **Punto 2 de la hoja (5-dic, D-218): 10 calificadas en Horma, 0,198 USD; ninguna activada** (resultado en
+- **Punto 2 de la hoja (5-dic, D-218): 10 calificadas en Horma, 0,198 USD** (resultado en
   `Extra Horma jobs\copias\calificacion-5dic-punto2.json`).
   - Apta: Feina Activa. Ya aptas: Lanbide (D-104) y Roche (por reactivar). Amavir y la CUN ya entran por Teamtailor.
   - Dudosas (Horma las da aptas con extracto): Adecco y Grupo Crit prohíben extraer; Michael Page, Lidl, Grifols,
@@ -148,6 +148,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     pintan con JavaScript) y se leyó a mano.
   - No aptas: Telefónica (prohíbe la minería de datos) y Manfred (sus condiciones responden 403).
   - Sin calificar: Meliá (aviso legal con 403) y Mapfre (no publica condiciones).
+  - **Activadas el 5-dic (PR #67 fusionado e imagen reconstruida):** Feina Activa (primera pasada completa: 3.531
+    nuevas y 1.387 descartadas por antiguas), Roche (8 nuevas; paró en un 429 de Workday) y Santander, reactivada (su
+    próxima pasada, al día siguiente). Lanbide, sin activar: su servidor de datos seguía sin responder.
 - [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
   ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
   de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
@@ -253,10 +256,10 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   analizar, y las pasadas a la vez se ajustan con `HORMA_INGESTA_MAX_PASADAS` (4 de fábrica;
   `tests/test_s14_t14_script.py`).
 - [x] El programador pedía una calificación apta del dominio también a los datos abiertos con licencia (D-104): Lanbide,
-  activada, no se habría leído nunca (5-dic; `tests/test_s14_t13_programador.py`). Llega al `worker` al reconstruir la imagen.
+  activada, no se habría leído nunca (5-dic; `tests/test_s14_t13_programador.py`). En Docker desde el 5-dic.
 - [x] Un veto de otro dominio tras una redirección ya no deja la fuente «no apta»: falla esa pasada (D-219). El 5-dic, una
   avería de Workday (`ERR_TENANT_OUTAGE`) llevó Santander a `community.workday.com` y Horma la desactivó
-  (`tests/test_s14_t04_robots.py`). Llega al `ingestor` al reconstruir la imagen.
+  (`tests/test_s14_t04_robots.py`). En Docker desde el 5-dic.
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
