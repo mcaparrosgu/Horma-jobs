@@ -68,7 +68,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   con hosts compartidos a la vez. El ingestor pasa de una ejecución a la vez (rama A) a hasta 4. Las cargas largas
   retoman por cursor: dar a cada pasada un límite que llegue a lo nuevo.
   - **Test:** con reloj falso, tras 3 días dormido crea una sola ejecución por fuente; no crea otra si hay una pendiente.
-- [ ] T14 — (script y test hechos; falta registrarlo) Script de la tarea programada de Windows (`scripts/ingesta-diaria.ps1`): despierta el PC, levanta Docker,
+- [x] T14 — (registrada por Mar el 4-dic; desde el 5-dic, cada día a las 10:00: a las 04:00, con batería, el portátil no despertaba) Script de la tarea programada de Windows (`scripts/ingesta-diaria.ps1`): despierta el PC, levanta Docker,
   espera al fin de la pasada y lo deja dormir. 🛑 Mar lo registra en su PC (permisos de administradora).
 - [x] T15 — Pasada completa y embudo (RF-14.9 a 14.11): `completa` con evidencia, embudo por fuente, aviso por cero o
   caída de más del 50 %, pausa tras 3 fallos.
@@ -147,7 +147,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
   4,9 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429.
 - [ ] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
-  *(3-dic: pasado B.1 a B.6; faltan B.7 y B.8, la tarea diaria, que van con T31.)*
+  *(3-dic: pasado B.1 a B.6. 4-dic: B.7, tarea diaria registrada. Falta B.8, su primer registro, que va con T31.)*
 
 ### C · Fuentes nuevas, navegador y muestras (rama `ingesta-c`; RF-14.23 a 14.27)
 - [ ] T33 — Michael Page (sin «Nombre del consultor»), Adecco (fuera si la ficha pide captcha) y Gi Group (respetando
@@ -267,8 +267,12 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - Fuentes con permiso (D-025, D-149, D-153, D-156): cada una entra aquí con su línea cuando conteste que sí.
   El 1-dic se enviaron 11 correos; el 4-dic, los formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
   Se suman Stratos, Colejobs, Ticjob y Domestika (D-201) y XALOC (D-210), con la petición de la URL del feed (D-203).
-  - [ ] Infoempleo: feed XML de todas las provincias y perfiles, citando la fuente (D-211). Falta recibir la URL.
-  - [ ] Hacesfalta: feed RSS recibido el 3-dic (URL, en `hormabot@gmail.com`); el 4-dic les pregunté si hay más condiciones.
+  - [ ] Infoempleo: feed XML de todas las provincias y perfiles, citando la fuente (D-211). URL recibida el 4-dic (en
+    `hormabot@gmail.com`); se actualiza cada mañana, de 7:00 a 8:30. Falta conectarlo.
+  - [ ] Hacesfalta: feed RSS recibido el 3-dic (URL, en `hormabot@gmail.com`); el 4-dic confirmaron que
+    el uso que les describí está bien. Falta conectarlo.
+  - [ ] Stratos: «sí» el 4-dic, con RSS, XML de Jooble o API con clave (todo en `hormabot@gmail.com`); piden retirar las
+    ofertas que ya no estén vigentes. Falta elegir la vía y conectarlo.
   - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
