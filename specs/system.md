@@ -92,7 +92,7 @@ RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-
 Estado actual. La historia de cada fase está en su spec.
 
 **Base**
-- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon.
+- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En Vercel: un Postgres gestionado de la UE, por contratar al desplegar (D-233).
 - **Identidad:** Google OAuth 2.0; sesión en cookie segura; CSRF. Sin email ni contraseña propios.
 - **Librería del modelo:** SDK `anthropic` envuelto en `horma.llm` (no Claude Agent SDK: los agentes son llamadas de un paso con esquema y el único bucle lo lleva el flujo).
 - **Herramientas:** `uv`, Typer, `import-linter`, `pytest`, `ruff`.

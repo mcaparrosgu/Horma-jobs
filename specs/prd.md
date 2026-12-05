@@ -188,7 +188,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 
 - **Qué incluye** (RF-010, RF-011, RF-017). El detalle, las fuentes y las tandas, en la spec 014:
   - Ingesta programada, sin la administradora, en el PC de Mar unas horas al día (D-161); al abrir a
-    usuarias, en un servidor pequeño alquilado, aparte de Vercel (D-232). El programador de tareas
+    usuarias, en un servidor pequeño alquilado, aparte de Vercel (D-232); la base, en un Postgres gestionado de la
+    UE (D-233). El programador de tareas
     se crea aquí y lo reutiliza el paso 7.
   - Ritmo y buenas prácticas: el ingestor cumple RT-15 a RT-19 de `system.md`. Señales de IA al calificar una fuente
     (D-104): no apta si su `robots.txt` veta a agentes de IA o dice `ai-input=no`, salvo un dato abierto con licencia
