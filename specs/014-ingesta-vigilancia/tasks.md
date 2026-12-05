@@ -209,13 +209,27 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
   con el informe cuáles se activan. *(D-228)* El informe cuenta, por empresa, las ofertas de las fuentes a permiso
   (Adecco, Imán, Michael Page, Eurofirms, Grupo Crit, Santander y la segunda tanda).
-- [ ] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
+- [x] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
   - **Test:** con una página guardada, se usa el JSON de la página y no se abre el navegador; un captcha para la fuente.
-  - **Código y test hechos (1-dic; `tests/test_s14_t37_navegador.py`); falta construir la imagen** y probar Chromium
-    de verdad (T38). Las fuentes `navegador` las atiende solo `ingestor-navegador`, de una en una. Supuesto: «sin modo
+  - **Hecha (código y test, 1-dic; imagen, 5-dic; `tests/test_s14_t37_navegador.py`):** la imagen pesa 2,54 GB y
+    Chromium pinta una página local, sin red. Faltan el conector de cada web y pasar de página, tras probarlas (T38). Las fuentes `navegador` las atiende solo `ingestor-navegador`, de una en una. Supuesto: «sin modo
     oculto» es sin disfraces (Chromium va sin ventana).
-- [ ] T38 — 🛑 OK a la prueba (0 USD; mide minutos y memoria): SAE y Castilla-La Mancha por Playwright, nunca por su
+- [x] T38 — 🛑 OK a la prueba (0 USD; mide minutos y memoria): SAE y Castilla-La Mancha por Playwright, nunca por su
   API interna (D-157).
+  - **Hecha (5-dic, 0 USD; OK de Mar al recorrido del listado, D-243),** con 10 s entre páginas, sin guardar nada en
+    la base y sin 403 ni captcha. Se leyó la página pintada; la propia web llama a su API interna, Horma no.
+
+    | | SAE | Castilla-La Mancha |
+    |---|---|---|
+    | Ofertas (páginas de 10) | 632 (64), 181 con «Empleo público» | 277 (28) |
+    | Filas repetidas al recorrerlas | 13 | 1 |
+    | Listado entero | 11,6 min | 5 min |
+    | Memoria máxima del contenedor | 407 MB | 479 MB |
+    | `robots.txt` | 404 | no tiene (devuelve la aplicación) |
+    | Ficha (5 de 5, sin correos ni teléfonos) | `detalle-oferta?ofertaId=…` | `oferta-publica/detalle;id=…` |
+
+    Carga inicial de las fichas, a ~15 s cada una [E]: SAE ~2,7 h y Castilla-La Mancha ~1,2 h. Las filas del listado
+    no enlazan: la URL de cada ficha sale al pulsarla. `renderizar` aún no pulsa ni pasa de página.
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
   más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
   escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
@@ -331,7 +345,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
-- [x] Lever y Ashby (D-200 y D-240; 5-dic; #70; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
+- [x] Lever y Ashby (D-200 y D-240; 5-dic; #70, fusionado; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
   marcar los que tienen España (por país o lugar, también remotos abiertos) y lectura diaria solo de esos; un tablón
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
   RF-14.21 en Lever se pregunta a su API, nunca a `jobs.lever.co`. La marca va en `estado_incremental`, sin tocar
