@@ -222,6 +222,7 @@
       "atribucion": "Fuente: Junta de Andalucía (CC BY 4.0)",
       "activa": false,
       "empleo_publico": true,
+      "licencia_abierta": true,
       "hosts": [
         "datos.juntadeandalucia.es",
         "www.juntadeandalucia.es"
@@ -241,9 +242,10 @@
       "conector": "boe",
       "via": "api",
       "cada_horas": 24,
-      "atribucion": "Fuente: Agencia Estatal BOE",
+      "atribucion": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
       "activa": false,
-      "empleo_publico": true
+      "empleo_publico": true,
+      "licencia_abierta": true
     },
     {
       "nombre": "grifols",

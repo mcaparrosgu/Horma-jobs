@@ -187,11 +187,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Then lo comprueba antes, no gasta en ella y la retira
 
 - **Qué incluye** (RF-010, RF-011, RF-017). El detalle, las fuentes y las tandas, en la spec 014:
-  - Ingesta programada, sin la administradora, en el PC de Mar unas horas al día (D-161). El programador de tareas
+  - Ingesta programada, sin la administradora, en el PC de Mar unas horas al día (D-161); al abrir a
+    usuarias, en un servidor pequeño alquilado, aparte de Vercel (D-232). El programador de tareas
     se crea aquí y lo reutiliza el paso 7.
   - Ritmo y buenas prácticas: el ingestor cumple RT-15 a RT-19 de `system.md`. Señales de IA al calificar una fuente
     (D-104): no apta si su `robots.txt` veta a agentes de IA o dice `ai-input=no`, salvo un dato abierto con licencia
-    expresa (Lanbide, D-103). Es apta salvo un «no» concreto: el silencio de las condiciones vale (D-177).
+    expresa (Lanbide, D-103). Cuatro resultados, también para las fuentes ya activas (D-177, D-228): no apta si
+    prohíben robots o minería de datos; a permiso si limitan el uso a personal o no comercial o prohíben extraer;
+    «sin copiar» (datos, análisis de Horma y enlace) si solo prohíben copiar; apta si callan.
   - Comprobar con código que la oferta sigue abierta antes de puntuarla, redactar o enviar (F7-D4).
   - Cómo ampliar las ofertas (F7-D2, cambiada por D-136 y D-137): leer enteras las fuentes y medir el embudo de
     cada una; Scrapy como base y un método por tipo de web (D-138): feeds de ATS, datos abiertos, HTML y sitemap de
@@ -204,12 +207,16 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     A prueba, sin decidir: búsqueda web para el vigía (D-196).
     Alertas de empleo que la usuaria hace llegar a su dirección de Horma (D-214; paso 7): InfoJobs, Indeed y
     LinkedIn (este, tras su prueba).
-  - Fuentes de extracto con enlace, marcadas «sin texto completo» (D-141, D-145, D-164), y empleo público, aparte.
-    Las fuentes «con permiso» entran solo con un «sí» por escrito (D-025, D-149, D-153, D-156). Ninguna se activa sin
-    calificación apta; con ella, cada fuente es un cambio pequeño.
-  - Tope de gasto de la ingesta: 3 USD al día para el analizador y Apify, ajustable por la administradora (D-160),
-    con filtro por código antes del modelo y lotes (D-107). Comprar un feed, solo para el hueco que quede y tras su
-    muestra (D-151).
+  - Fuentes de extracto con enlace (D-141, D-145) y «sin copiar» (D-228), marcadas «sin texto completo», y empleo
+    público, aparte. Las fuentes «con permiso» y las «a permiso» entran solo con un «sí» por escrito o su feed (D-025,
+    D-149, D-153, D-156, D-222); sus ofertas llegan también por canales con permiso y por lo que trae la usuaria
+    (D-228). Ninguna se activa sin calificación apta; con ella, cada fuente es un cambio pequeño.
+  - Tope de gasto de la ingesta: 3 USD al día como máximo para el analizador y Apify, ajustable por la administradora
+    (D-160); hoy, 1 USD al día: 30 USD al mes (D-231), que sube por tramos al abrir cada fuente grande. Con filtro por
+    código antes del modelo y lotes (D-107). Comprar un feed, solo para el hueco que quede y tras su muestra (D-151).
+  - Fuentes de pago: se analiza todo lo nuevo de España, tras quitar las repetidas por código (D-229). Entran por
+    tramos: muestras; después Indeed y LinkedIn; InfoJobs y el feed comprado, con ingresos o si su muestra lo
+    justifica (D-230).
   - Vigía diario (D-142, D-162): salud de fuentes y herramientas por código y hasta 10 calificaciones al día de
     fuentes candidatas, con un tope de 0,30 USD al día. Propone; no activa nada.
   - Enseñar el texto de la oferta según las condiciones de cada fuente.
@@ -373,6 +380,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     5 USD al día).
   - Avisos de presupuesto pendientes de la pasada (L2 y L3).
   - Supuesto sin medir: 0,50 USD al día ≈ 150 ofertas puntuadas.
+  - Coste de partida (estudio de costes del 5-dic, estimado): ~5,5 USD por usuaria en un mes tipo y 30 USD en el
+    peor caso con el tope diario; el modelo por usuaria es del 65 al 97 % del gasto total según el tamaño.
 - **Puerta de salida:** [pendiente: informe de gasto]; test del worker con tope bajo; la usuaria ve su consumo
   y recibe el aviso antes del límite (NFR-06).
 - **Depende de:** DEP-02 (límites de gasto en la competencia y precio) y el paso 2.
@@ -436,7 +445,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | NFR-03 | Seguridad | 100 % de instrucciones embebidas sin efecto en ofertas, CV, formularios y correos | Casos adversarios de cada eval; `red-teaming` |
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
-| NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual: [pendiente: spec 017] | Tabla `llm_llamadas`; test del worker con tope bajo |
+| NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual por usuaria: [pendiente: spec 017]; ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
 | NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven hoy en la memoria de un solo proceso (el de la ingesta lo resuelve RT-16, paso 5) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
