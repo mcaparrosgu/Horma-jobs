@@ -113,7 +113,7 @@ Cada fuente entra con su calificación apta, su fixture y su test (RF-14.23). [L
 | 1 | Teamtailor (todos los tablones, con Leroy Merlin, Sanitas, Dia, Temporing y Sacyr), Workable (fichero global), Personio (todos los tablones), Greenhouse (todas las de su lista) | `feed`, `api` | 4.000-6.000 [E] |
 | 1 | Feina Activa, Lanbide (D-103), ECyL (D-104) | `api` (dato abierto) | ~6.400 [L/E] |
 | 1 | Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá, Mapfre, Vithas), Workday, Lidl, McDonald's (1 cada 10 s) | `html`, `sitemap` | ~7.500 [E] |
-| 1 | Ananda, solo extracto (D-164) | `extracto` | 548 [L] |
+| 1 | Ananda, solo extracto (D-164; sustituida por D-228: a permiso) | `extracto` | 548 [L] |
 | 2 | Michael Page (sin consultor), Adecco (fuera si la ficha pide captcha), Gi Group (D-148, D-154) | `html`, `sitemap` | hasta ~7.500 [L/T] |
 | 2 | Amavir, Grifols, Hospiten, Cofares, CUN; Telefónica y CaixaBank (SuccessFactors); Lever, Ashby; Manfred; lista LastRound | según plataforma | ~1.000 [E] |
 | 2 | Empleo público, aparte: BOE, Andalucía (API), sede de Madrid, BOA | `api` | ~4.000 convocatorias [L] |

@@ -14,7 +14,7 @@ import httpx
 
 from horma.ingesta import filtro, scrapy_base
 from horma.ingesta.api import ClienteApi, ErrorApi
-from horma.ingesta.conectores import fichas, ficheros, publico, tablones
+from horma.ingesta.conectores import feeds, fichas, ficheros, publico, tablones
 from horma.ingesta.conectores.api_json import ApiJson
 from horma.ingesta.conectores.base import Trabajo
 from horma.ingesta.middlewares import Parte
@@ -27,7 +27,7 @@ CONECTORES = {c.name: c for c in (
     ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
     fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
-    publico.Boa)}
+    publico.Boa, feeds.FeedXml, feeds.FeedFichas)}
 _VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 

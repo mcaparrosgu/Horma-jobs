@@ -222,6 +222,7 @@
       "atribucion": "Fuente: Junta de Andalucía (CC BY 4.0)",
       "activa": false,
       "empleo_publico": true,
+      "licencia_abierta": true,
       "hosts": [
         "datos.juntadeandalucia.es",
         "www.juntadeandalucia.es"
@@ -241,9 +242,10 @@
       "conector": "boe",
       "via": "api",
       "cada_horas": 24,
-      "atribucion": "Fuente: Agencia Estatal BOE",
+      "atribucion": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado",
       "activa": false,
-      "empleo_publico": true
+      "empleo_publico": true,
+      "licencia_abierta": true
     },
     {
       "nombre": "grifols",
@@ -362,6 +364,46 @@
       "empleo_publico": true,
       "extracto": true,
       "licencia_abierta": true
+    },
+    {
+      "nombre": "stratos",
+      "web": "https://stratos-ad.com",
+      "url": "https://stratos-ad.com/jooble",
+      "metodo": "GET",
+      "parametros": {
+        "etiqueta": "job"
+      },
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {
+        "id": "id",
+        "titulo": "name",
+        "empresa": "company",
+        "ubicacion": "region",
+        "fecha": "pubDate",
+        "url": "link",
+        "descripcion": "description"
+      },
+      "conector": "feed_xml",
+      "via": "feed",
+      "cada_horas": 24,
+      "atribucion": "Ofertas de Stratos (stratos-ad.com)",
+      "activa": false
+    },
+    {
+      "nombre": "hacesfalta",
+      "web": "https://www.hacesfalta.org",
+      "url": "https://www.hacesfalta.org/oportunidades/remuneradas/buscador/rss.aspx?c=oportunidadesremuneradas_hf&&idPais=60.rss",
+      "metodo": "GET",
+      "parametros": {},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "feed_fichas",
+      "via": "feed",
+      "cada_horas": 24,
+      "atribucion": "Fuente: Hacesfalta.org",
+      "activa": false
     }
   ]
 }

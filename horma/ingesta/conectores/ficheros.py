@@ -7,7 +7,7 @@ from horma.ingesta.conectores.base import Conector, sin_espacio
 from horma.tools import lugar
 
 MAPEO = {"id": "id", "titulo": "titulo", "empresa": "empresa", "ubicacion": "ubicacion", "pais": "pais",
-         "fecha": "fecha", "url": "url", "remoto": "remoto", "descripcion": "descripcion"}
+         "fecha": "fecha", "url": "url", "remoto": "remoto", "caduca": "caduca", "descripcion": "descripcion"}
 ESPERA_FICHERO = 600  # segundos: el fichero global de Workable es grande
 
 
@@ -23,7 +23,7 @@ class FicheroXml(Conector):
             if suceso == "start":
                 raiz = el if raiz is None else raiz
             elif sin_espacio(el.tag) == self.etiqueta:
-                yield {sin_espacio(h.tag): (h.text or "").strip() for h in el}
+                yield {**el.attrib, **{sin_espacio(h.tag): (h.text or "").strip() for h in el}}
                 raiz.clear()
 
     async def _leer(self) -> None:

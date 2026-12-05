@@ -33,6 +33,12 @@ def test_las_fuentes_nuevas_entran_inactivas():
     assert SEMILLA["boa-empleo-publico"].licencia_abierta
 
 
+def test_andalucia_y_el_boe_son_dato_abierto_con_licencia():
+    """D-226: CC BY 4.0 (catálogo de la Junta) y la licencia tipo del BOE, que pide esa cita literal."""
+    assert SEMILLA["andalucia-empleo-publico"].licencia_abierta and SEMILLA["boe"].licencia_abierta
+    assert SEMILLA["boe"].atribucion == "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado"
+
+
 def test_amavir_y_la_clinica_universidad_de_navarra_van_en_la_lista_de_teamtailor():
     assert {"empleo.amavir.es", "jobs.cun.es"} <= set(tablones.lista_de("teamtailor"))
 

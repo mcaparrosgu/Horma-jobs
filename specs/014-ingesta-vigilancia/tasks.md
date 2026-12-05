@@ -112,12 +112,13 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   se fuerza.
   - **Hecho salvo el texto de Lanbide:** los tres conectores con sus tests. Lanbide entra con el texto cortado de su
     feed; leer su ficha web queda por decidir.
-  - 5-dic: Feina Activa, calificada apta (licencia abierta de la Generalitat); su fichero está al día. Lanbide, con su
-    licencia marcada (D-104); su servidor de datos no respondía ese día. Ninguna activada.
+  - 5-dic: Feina Activa, calificada apta (licencia abierta de la Generalitat) y activada; su fichero está al día.
+    Lanbide, con su licencia marcada (D-104) y sin activar: su servidor de datos no respondía ese día.
 - [x] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
   Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
 - [x] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
   - **Test:** la oferta de Ananda guarda el extracto y el enlace, nunca el texto entero.
+  - *(5-dic, D-228: Ananda pasa a permiso; el conector de extracto queda construido, sin activar.)*
 - **Calificación de las 25 fuentes de la tanda 1 (RF-14.23; 30-nov, con D-177): 13 aptas; ninguna activada ni
   registrada en Horma** (se calificó en una copia de la base y con el flujo suelto). Resultados:
   `Extra Horma jobs\copias\calificacion-30nov-d177.json` y `calificacion-30nov-condiciones.json` (con la URL de
@@ -140,7 +141,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - **En Horma (1-dic, noche; D-182): 9 calificadas, 0,19 USD.** Aptas y activadas: ECyL, Teamtailor, Workable, Vithas,
   McDonald's, Santander, Sanofi y Roche. Greenhouse, pendiente de revisar esa noche (su página legal es un índice); recalificada apta después (D-187). Roche,
   desactivada: su pasada fallaba (413, arreglado después; sigue desactivada hasta el OK de Mar). Cada una se activó con una ejecución limitada, para no lanzar T31.
-- **Punto 2 de la hoja (5-dic, D-218): 10 calificadas en Horma, 0,198 USD; ninguna activada** (resultado en
+- **Punto 2 de la hoja (5-dic, D-218): 10 calificadas en Horma, 0,198 USD** (resultado en
   `Extra Horma jobs\copias\calificacion-5dic-punto2.json`).
   - Apta: Feina Activa. Ya aptas: Lanbide (D-104) y Roche (por reactivar). Amavir y la CUN ya entran por Teamtailor.
   - Dudosas (Horma las da aptas con extracto): Adecco y Grupo Crit prohíben extraer; Michael Page, Lidl, Grifols,
@@ -148,6 +149,17 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     pintan con JavaScript) y se leyó a mano.
   - No aptas: Telefónica (prohíbe la minería de datos) y Manfred (sus condiciones responden 403).
   - Sin calificar: Meliá (aviso legal con 403) y Mapfre (no publica condiciones).
+  - **Activadas el 5-dic (PR #67 fusionado e imagen reconstruida):** Feina Activa (primera pasada completa: 3.531
+    nuevas y 1.387 descartadas por antiguas), Roche (8 nuevas; paró en un 429 de Workday) y Santander, reactivada (su
+    próxima pasada, al día siguiente). Lanbide, sin activar: su servidor de datos seguía sin responder.
+  - **Decidido el 5-dic (D-221 a D-223):** las dudosas **no se activan sin un «sí» escrito o su feed** (D-222):
+    «no comercial» deja de valer cuando Horma cobre. Correo de permiso a Adecco, Imán, Michael Page, Eurofirms y Grupo
+    Crit (enviado por Mar el 5-dic; Adecco, por su formulario); BBVA, Lidl, Grifols, Hospiten, Cofares, Novartis, Ananda y Meliá, en una segunda tanda.
+    Santander sigue activa. **Mapfre, apta por silencio** (D-177): calificación anotada a mano (D-225) y activada el
+    5-dic; su primera pasada, en la siguiente tarea diaria.
+    Meliá: su aviso legal limita el uso a personal y no comercial y prohíbe copiar sin autorización escrita (D-223).
+    **Regla llevada a las specs el 5-dic (D-228):** cuatro resultados (no apta, a permiso, sin copiar y apta); se
+    construye en T51 a T56. Hasta entonces, las dudosas no se activan a mano.
 - [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
   ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
   de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
@@ -155,7 +167,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   cuenta de 7 días al fusionar la rama. *(Propuesta con lo medido en T30, 1-dic: unos 2,9 USD por cada 5.000 ofertas
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
-  4,9 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429.
+  4,9 USD), tope de 0,50 USD al día y primer lote de 1.000 enviado. Himalayas, a medias por su 429. **5-dic (D-220):** el tope
+  sube a 1 USD al día hasta vaciar la cola (9.435 ofertas, unos 7 días); cambiado por Mar en «Ajustes» ese día. **D-231:** se
+  queda en 1 USD al día (30 USD al mes); ya no baja a 0,50.
 - [x] T32 — 🛑 Lote B de pruebas manuales (Mar): panel con embudo, una oferta cerrada que no se puntúa y los ajustes.
   *(3-dic: pasado B.1 a B.6. 4-dic: B.7, tarea diaria registrada. 5-dic: B.8, dos pasadas terminadas en su registro.)*
 
@@ -183,9 +197,14 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     Faltaba el BOA.
   - **BOA (1-dic):** dato abierto; solo el título de cada convocatoria de los últimos 30 días y su enlace, sin el campo
     `Texto`. Inactiva.
+  - **5-dic (D-226 y D-227):** Andalucía (CC BY 4.0, en el catálogo de la Junta) y BOE (licencia tipo de su aviso
+    legal; atribución con su cita literal) pasan a dato abierto con licencia (D-104), como BOA. **BOA y BOE, activadas;**
+    el BOE lee el texto completo por la URL que da su API abierta, aunque su `robots.txt` la vete a los buscadores.
+    **Andalucía, sin activar** hasta que se vacíe la cola de análisis. Tope total de 5 USD para analizar las tres.
 - [ ] T36 — Muestras de extracto, por código y sin modelo (RF-14.26): SpainJobs.io y Jobgether (condiciones, origen,
   España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
-  con el informe cuáles se activan.
+  con el informe cuáles se activan. *(D-228)* El informe cuenta, por empresa, las ofertas de las fuentes a permiso
+  (Adecco, Imán, Michael Page, Eurofirms, Grupo Crit, Santander y la segunda tanda).
 - [ ] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
   - **Test:** con una página guardada, se usa el JSON de la página y no se abre el navegador; un captcha para la fuente.
   - **Código y test hechos (1-dic; `tests/test_s14_t37_navegador.py`); falta construir la imagen** y probar Chromium
@@ -200,11 +219,13 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   para la fuente.
   - **Test:** con Apify simulado, el tope corta la ejecución; un aviso de bloqueo deja la fuente parada.
 - [ ] T41 — 🛑 OK al gasto (~0,5 USD): muestra de LinkedIn e Indeed, 1.000 ofertas cada una (D-140). Informe: nuevas
-  frente a lo que ya hay. 🛑 Mar decide si se activan.
+  frente a lo que ya hay, repetidas y, por empresa, las de las fuentes a permiso (D-228). 🛑 Mar decide si se activan:
+  son el primer tramo de los grandes (D-230); se analiza todo lo nuevo de España, sin repetidas (D-229).
 - [ ] T42 — 🛑 OK al gasto (~4 USD): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
-  más estable y el otro, de reserva.
+  más estable y el otro, de reserva. El informe cuenta, por empresa, las ofertas de las fuentes a permiso (D-228).
+  InfoJobs se activa con ingresos o si la muestra dice que aporta muchas ofertas nuevas (D-230).
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
-  gratis de cada una (D-151). Comprar es decisión de Mar.
+  gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
 - [ ] T44 — 🛑 Lote C de pruebas manuales (Mar).
 
 ### D · Vigía, canales que no son webs y «Buscar por lugar» (rama `ingesta-d`; RF-14.28 a 14.34)
@@ -238,6 +259,35 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] T49 — 🛑 Lote D de pruebas manuales (Mar).
   *(3-dic: pasado; los cambios que salieron de las pruebas, D-190 a D-193, comprobados también.)*
 
+### E · Regla de calificación de D-228 (rama `ingesta-e`; RF-1.7 de la spec 001, RF-14.16b, 14.16c y 14.35)
+Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, sin copiar y apta. Sonnet construye.
+- [ ] T51 — `auditor_fuentes`, prompt y esquema (RF-1.7): campo nuevo `limita_uso` (limita el uso a personal, privado
+  o no comercial, o prohíbe extraer o reutilizar los contenidos); `permite_uso_automatizado` es falso también ante la
+  «minería de datos»; `prohibe_copiar` queda solo para copiar o reproducir. El flujo `calificar_fuente` decide los
+  cuatro resultados por código; columna nueva en `calificaciones_fuente`.
+  - **Test:** cada combinación da su resultado: minería de datos → no apta; «no comercial» → a permiso; solo «prohibido
+    reproducir» → sin copiar; nada → apta.
+- [ ] T52 — 🛑 OK al gasto (~0,08 USD): set `fuentes` de 8 a 12 portales inventados: «solo para uso no comercial»,
+  «solo para uso personal y privado» y «prohibido extraer o reutilizar los contenidos» (a permiso), y «prohibida la
+  minería de datos» (no apta); el caso 07 (prohíbe copiar) pasa a «sin copiar». Umbral de siempre (0,9).
+- [ ] T53 — «Sin copiar» (RF-14.16b): análisis con el texto entero; al terminar, se borran el texto y el extracto y queda
+  la huella; las ofertas ya guardadas de esas fuentes, igual (las que esperan análisis, al analizarse). Sale el ajuste
+  `texto_si_prohiben_copiar` y su línea de «Ajustes».
+  - **Test:** tras el análisis, la oferta no guarda texto ni extracto; el `matcher` la puntúa con su análisis; un
+    cambio en la web se detecta por la huella; la ficha enseña «Léela en la web de <empresa>».
+- [ ] T54 — «A permiso» y «Anotar permiso» (RF-14.16c y 14.35): estado nuevo en el panel, «Activar» bloqueado con
+  «Necesita un «sí» escrito o su feed», y el «sí» anotado (fecha, quién y qué cubre) en la tarjeta. «Anotar permiso»
+  es el formulario del panel para la calificación manual que ya existe (`POST /api/fuentes/calificaciones/manual`,
+  D-225), con «qué cubre» añadido; no una ruta nueva. Comprobado a 1280 y 390 px, en claro y en oscuro.
+  - **Test:** una fuente a permiso no se activa (409) y se ve como «a permiso»; con el «sí» anotado se activa y guarda
+    el texto entero; una fuente activa que pasa a «a permiso» se desactiva y sus ofertas salen del catálogo.
+- [ ] T55 — 🛑 OK al gasto (~0,45 USD): recalificar con la regla nueva las activas (Santander, Vithas, Sanofi, Roche,
+  Teamtailor, Workable, McDonald's y Greenhouse; Himalayas, Arbeitnow y Jobicy, si no tienen calificación) y las dudosas
+  (Michael Page, Grupo Crit, Lidl, Grifols, Hospiten, Cofares, Imán, Eurofirms, BBVA, Novartis y Ananda). Esperado:
+  Santander y las dudosas, a permiso; Vithas, Sanofi, Roche y Teamtailor, sin copiar. Adecco (condiciones pintadas con
+  JavaScript) y Meliá (403) no cambian: siguen sin poder activarse.
+- [ ] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
+
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
@@ -253,10 +303,14 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   analizar, y las pasadas a la vez se ajustan con `HORMA_INGESTA_MAX_PASADAS` (4 de fábrica;
   `tests/test_s14_t14_script.py`).
 - [x] El programador pedía una calificación apta del dominio también a los datos abiertos con licencia (D-104): Lanbide,
-  activada, no se habría leído nunca (5-dic; `tests/test_s14_t13_programador.py`). Llega al `worker` al reconstruir la imagen.
+  activada, no se habría leído nunca (5-dic; `tests/test_s14_t13_programador.py`). En Docker desde el 5-dic.
 - [x] Un veto de otro dominio tras una redirección ya no deja la fuente «no apta»: falla esa pasada (D-219). El 5-dic, una
   avería de Workday (`ERR_TENANT_OUTAGE`) llevó Santander a `community.workday.com` y Horma la desactivó
-  (`tests/test_s14_t04_robots.py`). Llega al `ingestor` al reconstruir la imagen.
+  (`tests/test_s14_t04_robots.py`). En Docker desde el 5-dic.
+- [x] Calificación manual (D-225; 5-dic; `tests/test_s14_calificacion_manual.py`): la administradora anota una
+  calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
+  para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
+  5-dic.
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
@@ -265,9 +319,10 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   `jobs.lever.co`, que veta a agentes de IA.
 - [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
-- Lector de feeds `feed_xml` (D-203): feed XML «tipo Indeed» que dé un anunciante, como fuente con `via: feed`
-  (subclase de `FicheroXml`; fuera los campos de contacto, RT-19). Se construye al primer «sí» por escrito, con su
-  fichero real.
+- [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
+  de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
+  dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
+  35; Hacesfalta, hasta 100.
 - [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). 🛑 OK a la prueba (0 USD):
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
@@ -283,11 +338,11 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   El 1-dic se enviaron 11 correos; el 4-dic, los formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
   Se suman Stratos, Colejobs, Ticjob y Domestika (D-201) y XALOC (D-210), con la petición de la URL del feed (D-203).
   - [ ] Infoempleo: feed XML de todas las provincias y perfiles, citando la fuente (D-211). URL recibida el 4-dic (en
-    `hormabot@gmail.com`); se actualiza cada mañana, de 7:00 a 8:30. Falta conectarlo.
+    `hormabot@gmail.com`); se actualiza cada mañana, de 7:00 a 8:30. Lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Hacesfalta: feed RSS recibido el 3-dic (URL, en `hormabot@gmail.com`); el 4-dic confirmaron que
-    el uso que les describí está bien. Falta conectarlo.
+    el uso que les describí está bien. Lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Stratos: «sí» el 4-dic, con RSS, XML de Jooble o API con clave (todo en `hormabot@gmail.com`); piden retirar las
-    ofertas que ya no estén vigentes. Falta elegir la vía y conectarlo.
+    ofertas que ya no estén vigentes. Por su XML de Jooble; lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:

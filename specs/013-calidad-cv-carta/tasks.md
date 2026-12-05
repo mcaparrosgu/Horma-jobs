@@ -79,10 +79,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
 - [ ] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»
-  al preparar, salvo la misma fuente de extracto (Ananda) o un portal vetado; si falla, ventana para pegar el texto o
-  la URL, con «Seguir con el extracto»; aviso arriba de la candidatura. Primero en la guía, si hace falta un componente.
+  al preparar, salvo la misma fuente de extracto (hoy ninguna; Ananda, a permiso por D-228) o un portal vetado; si
+  falla, ventana para pegar el texto o la URL, con «Seguir con el extracto»; aviso arriba de la candidatura. Las «sin
+  copiar» (D-228), igual, con sus datos y su análisis. Primero en la guía, si hace falta un componente.
   - **Test:** una oferta de Adzuna con enlace legible se prepara sobre la copia privada con el texto entero y otra
-    usuaria no la ve; una de Ananda no se lee y pide el texto; un portal vetado no se lee; sin texto, el aviso sale;
+    usuaria no la ve; una de una fuente de extracto cuyo enlace vuelve a ella misma no se lee y pide el texto; una
+    «sin copiar» sin enlace legible avisa «sin el texto completo»; un portal vetado no se lee; sin texto, el aviso sale;
     una oferta cerrada no llama al modelo (RF-13.37).
   - **Navegador:** Ofertas y candidatura, 1280 y 390 px, claro y oscuro.
 - [ ] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la

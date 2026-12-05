@@ -198,8 +198,10 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
 - **RF-13.36** CUANDO la usuaria pulse «Preparar candidatura» en una oferta «sin texto completo» (RF-14.16), Horma
   DEBERÁ intentar leer la oferta original por su enlace con la vía de «Por URL» (RF-10.6b; `validar_url` en cada
   salto) y guardarla como oferta suya y privada, con el texto entero y «Añadida por ti»; la candidatura se prepara
-  sobre esa copia. NO DEBERÁ leerla sola SI el enlace lleva a la misma fuente de solo extracto (hoy, Ananda, D-164) o
-  a un portal vetado.
+  sobre esa copia. NO DEBERÁ leerla sola SI el enlace lleva a la misma fuente de solo extracto (hoy ninguna; Ananda,
+  a permiso, D-228) o a un portal vetado. Las ofertas «sin copiar» (RF-14.16b, D-228) se tratan igual; como no tienen
+  extracto, se preparan con sus datos y su análisis, y el aviso de RF-13.36c dice «sin el texto completo» en vez de
+  «con un extracto».
 - **RF-13.36b** SI no puede leerla, ENTONCES DEBERÁ pedirle que pegue el texto o la URL de la original, en la ventana
   de «+ Añadir oferta», con la opción de seguir sin él.
 - **RF-13.36c** SI la candidatura se prepara sin el texto completo, ENTONCES DEBERÁ decir, arriba de la candidatura,
@@ -219,7 +221,7 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   en el detalle de la oferta, y la candidatura se puede aprobar igual.
 - La candidatura enseña «Cómo lo leerán» con sus tres líneas, del texto final.
 - Una oferta «sin texto completo» con enlace legible se prepara sobre su copia privada con el texto entero; una de
-  Ananda pide el texto; sin texto, la candidatura lo avisa.
+  una fuente de solo extracto cuyo enlace vuelve a ella misma pide el texto; sin texto, la candidatura lo avisa.
 - Ningún prompt lleva el correo ni el teléfono (test).
 - Eval `cv` con 0 frases sin origen y sembrados al 100 % (NFR-01); eval `perfil` y set `lector-ia` en sus umbrales;
   panel en los umbrales de RF-13.32.

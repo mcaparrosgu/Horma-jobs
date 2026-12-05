@@ -29,6 +29,13 @@ class Trabajo:
     hasta: float = float("inf")  # instante (`time.monotonic`) en que la pasada se corta sola
 
 
+def sin_ruta(texto: str, url: str | None) -> str:
+    """El texto sin la ruta de un feed dado en privado: la URL no pide clave (D-203)."""
+    if not url or (ruta := urlsplit(url).path) in ("", "/"):
+        return texto
+    return texto.replace(ruta, "/…")
+
+
 def sin_espacio(etiqueta: str) -> str:
     """«{http://…}city» → «city»."""
     return etiqueta.rsplit("}", 1)[-1]
@@ -36,6 +43,8 @@ def sin_espacio(etiqueta: str) -> str:
 
 class Conector(scrapy.Spider):
     por_tablones = False  # D-175: un «no» salta solo ese tablón
+    url_autorizada: str | None = None  # el feed que dio el anunciante: manda sobre su robots.txt (D-203)
+    acceso_en_ventana = False  # sus fichas llevan una ventana de acceso encima de la oferta
 
     async def start(self):
         try:
@@ -43,7 +52,7 @@ class Conector(scrapy.Spider):
         except Parada:
             pass
         except Exception as e:  # noqa: BLE001 - la ejecución queda en error con el motivo
-            self.parte.parar(f"{type(e).__name__}: {e}")
+            self.parte.parar(sin_ruta(f"{type(e).__name__}: {e}", self.url_autorizada))
         return
         yield  # Scrapy espera un generador
 
@@ -59,7 +68,8 @@ class Conector(scrapy.Spider):
     def exigir_200(self, respuesta) -> None:
         if respuesta.status != 200:
             partes = urlsplit(respuesta.url)
-            raise self.parte.parar(f"{partes.netloc}{partes.path} → {respuesta.status}")
+            donde = sin_ruta(f"{partes.netloc}{partes.path}", self.url_autorizada)
+            raise self.parte.parar(f"{donde} → {respuesta.status}")
 
     def visto(self, identificador) -> None:
         """La fuente sigue ofreciendo esta oferta (RF-14.19), entre o no por el filtro."""
