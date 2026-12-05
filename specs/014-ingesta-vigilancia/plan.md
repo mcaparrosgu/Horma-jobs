@@ -118,7 +118,7 @@ Cada fuente entra con su calificación apta, su fixture y su test (RF-14.23). [L
 | 2 | Amavir, Grifols, Hospiten, Cofares, CUN; Telefónica y CaixaBank (SuccessFactors); Lever, Ashby; Manfred; lista LastRound | según plataforma | ~1.000 [E] |
 | 2 | Empleo público, aparte: BOE, Andalucía (API), sede de Madrid, BOA | `api` | ~4.000 convocatorias [L] |
 | 2 | Extracto tras muestra: SpainJobs.io, Jobgether (D-145), Adzuna (mientras dure su prueba), Jooble (100 peticiones al día) | `extracto` | [?] |
-| 3 | SAE y Castilla-La Mancha (D-157): JSON de la página, si no, Playwright; ScrapingBee y Apify, medidos (D-139) | `navegador` | ~780 [L] |
+| 3 | SAE y Castilla-La Mancha (D-157): JSON de la página, si no, Playwright; ScrapingBee y Apify, medidos (D-139) | `navegador` | ~910 (T38) |
 | 4 | LinkedIn, Indeed e InfoJobs por Apify (D-140, D-143; dos conectores de InfoJobs, D-147); Fantastic.jobs y Hirebase, solo muestra (D-151) | `apify` | lo que quepa en el tope [E] |
 | 5 | Telegram público y boletines del buzón del robot (D-150) | `extracto` | [?] |
 

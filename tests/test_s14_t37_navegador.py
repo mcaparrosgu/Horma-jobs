@@ -145,4 +145,7 @@ def test_la_imagen_con_navegador_va_aparte_y_con_un_solo_contexto():
     assert 'profiles: ["navegador"]' in servicio_ and "env_file" not in servicio_
     assert 'HORMA_INGESTA_NAVEGADOR: "1"' in servicio_ and 'HORMA_INGESTA_MAX_PASADAS: "1"' in servicio_
     assert "playwright install" in (RAIZ / "docker" / "navegador.Dockerfile").read_text(encoding="utf-8")
+    # La base «slim» no trae libatomic1 y el instalador de Playwright no arranca sin ella.
+    receta = (RAIZ / "docker" / "navegador.Dockerfile").read_text(encoding="utf-8")
+    assert "libatomic1" in receta.split("playwright install")[0]
     assert "playwright" not in (RAIZ / "Dockerfile").read_text(encoding="utf-8")
