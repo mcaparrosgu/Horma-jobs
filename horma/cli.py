@@ -354,9 +354,12 @@ def ingestar(
 def _veredicto(c: dict) -> str:
     if c.get("pendiente_revisar"):
         return "PENDIENTE DE REVISAR"
+    a_permiso = c.get("limita_uso") and c.get("robots_permite")
+    if a_permiso and not c["apta"] and c.get("permite_uso_automatizado") is not False:
+        return "A PERMISO (hace falta un «sí» escrito o su feed)"
     if not c["apta"]:
         return "NO APTA"
-    return "APTA (prohíbe copiar contenidos)" if c.get("prohibe_copiar") else "APTA"
+    return "APTA SIN COPIAR" if c.get("prohibe_copiar") else "APTA"
 
 
 def _mostrar_calificacion(c: dict) -> None:

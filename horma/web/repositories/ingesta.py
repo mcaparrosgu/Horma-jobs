@@ -85,6 +85,10 @@ def guardar_estado(s: Session, fuente_id: int, estado: dict) -> None:
               {"e": json.dumps(estado), "f": fuente_id})
 
 
+def desactivar(s: Session, fuente_id: int) -> None:
+    s.execute(text("update fuentes set activa=false where id=:f"), {"f": fuente_id})
+
+
 def parar_fuente(s: Session, fuente_id: int, motivo: str) -> None:
     s.execute(text("update fuentes set activa=false, estado='no_apta', motivo_estado=:m where id=:f"),
               {"m": motivo, "f": fuente_id})
@@ -94,7 +98,8 @@ def parar_fuente(s: Session, fuente_id: int, motivo: str) -> None:
 COLUMNAS_CALIFICACION = (
     "id, url, condiciones_url, dominio, estado, apta, excluida_por_regla, permite_uso_automatizado, "
     "robots_permite, "
-    "prohibe_copiar, pendiente_revisar, "
+    "prohibe_copiar, limita_uso, pendiente_revisar, "
+    "permiso_fecha, permiso_quien, permiso_cubre_pago, "
     "requiere_clave, motivos, citas, instrucciones_embebidas, motivo_error, creada_en, calificada_en")
 
 
@@ -112,7 +117,9 @@ def calificacion(s: Session, calificacion_id: int) -> dict | None:
 
 def ultima_calificacion(s: Session, dominio: str) -> dict | None:
     fila = s.execute(text(f"select {COLUMNAS_CALIFICACION} from calificaciones_fuente "
-                          "where dominio=:d and estado='hecha' order by id desc limit 1"),
+                          # Con un «sí» anotado, manda él: recalificar no lo pisa (RF-14.16c).
+                          "where dominio=:d and estado='hecha' "
+                          "order by (permiso_fecha is not null) desc, id desc limit 1"),
                      {"d": dominio}).mappings().first()
     return dict(fila) if fila else None
 
@@ -122,23 +129,27 @@ def guardar_calificacion(s: Session, calificacion_id: int, c: CalificacionFuente
     s.execute(text(
         "update calificaciones_fuente set estado='hecha', apta=:apta, "
         "excluida_por_regla=:excluida, permite_uso_automatizado=:permite, robots_permite=:robots, "
-        "prohibe_copiar=:copiar, pendiente_revisar=:revisar, "
+        "prohibe_copiar=:copiar, limita_uso=:limita, pendiente_revisar=:revisar, "
         "requiere_clave=:clave, motivos=cast(:motivos as jsonb), citas=cast(:citas as jsonb), "
         "instrucciones_embebidas=cast(:instr as jsonb), calificada_en=now() where id=:id"),
         {"id": calificacion_id, "apta": c.apta, "excluida": c.excluida_por_regla,
          "permite": c.permite_uso_automatizado, "robots": c.robots_permite,
-         "copiar": c.prohibe_copiar, "revisar": c.pendiente_revisar,
+         "copiar": c.prohibe_copiar, "limita": c.limita_uso, "revisar": c.pendiente_revisar,
          "clave": c.requiere_clave, "motivos": j(c.motivos), "citas": j(c.citas),
          "instr": j(c.instrucciones_embebidas)})
 
 
-def crear_calificacion_manual(s: Session, url: str, dominio: str, motivo: str, prohibe_copiar: bool) -> int:
-    """Apta por decisión de la administradora (D-225): ya hecha, sin tarea ni modelo."""
+def crear_calificacion_manual(s: Session, url: str, dominio: str, motivo: str, prohibe_copiar: bool,
+                              permiso: dict | None = None) -> int:
+    """Apta por decisión de la administradora (D-225): ya hecha, sin tarea ni modelo. `permiso`: el «sí»
+    escrito, con `fecha`, `quien` y `cubre_pago`."""
+    p = permiso or {}
     return s.execute(text(
         "insert into calificaciones_fuente (url, dominio, estado, apta, prohibe_copiar, motivos, "
-        "calificada_en) values (:u, :d, 'hecha', true, :c, cast(:m as jsonb), now()) returning id"),
-        {"u": url, "d": dominio, "c": prohibe_copiar,
-         "m": json.dumps([motivo], ensure_ascii=False)}).scalar_one()
+        "calificada_en, permiso_fecha, permiso_quien, permiso_cubre_pago) values (:u, :d, 'hecha', true, :c, "
+        "cast(:m as jsonb), now(), :pf, :pq, :pc) returning id"),
+        {"u": url, "d": dominio, "c": prohibe_copiar, "m": json.dumps([motivo], ensure_ascii=False),
+         "pf": p.get("fecha"), "pq": p.get("quien"), "pc": p.get("cubre_pago")}).scalar_one()
 
 
 def marcar_error_calificacion(s: Session, calificacion_id: int, motivo: str) -> None:

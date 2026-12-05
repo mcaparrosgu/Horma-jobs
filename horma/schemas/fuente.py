@@ -79,10 +79,22 @@ class CalificacionFuente(BaseModel):
     apta: bool
     excluida_por_regla: bool = False
     permite_uso_automatizado: bool | None = None
-    prohibe_copiar: bool = False  # solo extracto, según el ajuste (D-177)
+    prohibe_copiar: bool = False  # apta «sin copiar» (RF-14.16b)
+    limita_uso: bool = False  # personal, no comercial o sin extraer ni reutilizar (D-228)
     pendiente_revisar: bool = False  # no se han leído las condiciones: no es silencio (D-177)
     robots_permite: bool | None = None
     requiere_clave: bool = False
     motivos: list[str] = Field(default_factory=list)
     citas: list[str] = Field(default_factory=list)  # citas literales de las condiciones
     instrucciones_embebidas: list[str] = Field(default_factory=list)
+
+    @property
+    def resultado(self) -> Literal["apta", "sin_copiar", "a_permiso", "pendiente", "no_apta"]:
+        """Los cuatro resultados de RF-1.7, más «pendiente de revisar» (D-177)."""
+        if self.apta:
+            return "sin_copiar" if self.prohibe_copiar else "apta"
+        if self.pendiente_revisar:
+            return "pendiente"
+        if self.limita_uso and self.robots_permite and self.permite_uso_automatizado is not False:
+            return "a_permiso"
+        return "no_apta"

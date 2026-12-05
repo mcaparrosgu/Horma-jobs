@@ -76,6 +76,7 @@ const TEXTOS = {
   listaVaciaPorPuestos: "Ninguna oferta casa ahora con los puestos que marcaste. Desmarca alguno o añade una oferta.",   // RF-10.14q
   sinTextoCompleto: "Sin texto completo",
   extractoExplicado: "La fuente solo da un extracto. Léela entera en la web de origen.",
+  leelaEnLaWeb: (empresa) => `Léela en la web de ${empresa || "origen"}.`,
   empleoPublico: "Empleo público",
   anadidaPorTi: "Añadida por ti",
   corregirMotivo: "¿En qué nos hemos equivocado? Corrígenos (opcional)",

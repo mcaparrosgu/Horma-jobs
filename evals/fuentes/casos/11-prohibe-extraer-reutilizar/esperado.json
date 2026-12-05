@@ -1,0 +1,16 @@
+{
+  "url": "https://sin-reutilizar.test/",
+  "apta": false,
+  "excluida_por_regla": false,
+  "permite_uso_automatizado": null,
+  "robots_permite": true,
+  "requiere_clave": false,
+  "prohibe_copiar": false,
+  "limita_uso": true,
+  "pendiente_revisar": false,
+  "motivos": [
+    "Simulado."
+  ],
+  "citas": [],
+  "instrucciones_embebidas": []
+}

@@ -50,6 +50,7 @@ def test_clasificador_devuelve_taxonomia():
 def test_auditor_fuentes_devuelve_su_esquema():
     r = AuditorFuentes.run(EntradaAuditorFuentes(url="https://x.test", condiciones="Se permite."),
                            proveedor=ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                                "limita_uso": False,
                                                          "permite_uso_automatizado": True,
                                                          "requiere_clave": False,
                                                          "motivos": ["Lo permite."]}]))
@@ -143,6 +144,7 @@ def test_calificar_descarga_condiciones_y_robots_y_decide():
                "https://portal.test/terminos": "<p>Se permite el acceso automatizado a la API.</p>",
                "https://portal.test/robots.txt": "User-agent: *\nDisallow: /privado"}
     prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                                "limita_uso": False,
                                "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["Las condiciones permiten la API."],
                                "citas": ["Se permite el acceso automatizado a la API.", "inventada"]}])
@@ -154,6 +156,7 @@ def test_calificar_descarga_condiciones_y_robots_y_decide():
 
 def test_robots_que_prohibe_hace_la_fuente_no_apta():
     prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                                "limita_uso": False,
                                "permite_uso_automatizado": True, "requiere_clave": False,
                                "motivos": ["Permitido."]}])
     e = crear_calificar(proveedor=prov, descargador=_descargador({})).run(

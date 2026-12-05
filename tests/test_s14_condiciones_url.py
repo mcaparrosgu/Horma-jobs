@@ -45,6 +45,7 @@ def test_la_url_de_condiciones_llega_al_flujo_y_se_guarda(cliente, motor_app):  
         "url": "https://empleo.empresa.test/", "condiciones_url": "https://legal.empresa.test/aviso"})
     assert r.status_code == 202, r.text
     prov = ProveedorSimulado([{"son_condiciones": True, "prohibe_copiar": False,
+                                "limita_uso": False,
                                "permite_uso_automatizado": None, "requiere_clave": False,
                                "motivos": ["Sin restricciones."]}])
     # La página de inicio no está: si el flujo la pidiera en vez de ir a las condiciones, fallaría.
