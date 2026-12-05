@@ -288,11 +288,16 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   *(5-dic: `tests/test_s14_t54_a_permiso.py`; migración 0042, con los tres «sí» anteriores como «no cubre» (D-236).
   Panel comprobado a 1280 y 390 px, en claro y en oscuro, sirviendo los ficheros del repo con datos inventados; con
   `capturas.js`, al reconstruir en T55.)*
-- [ ] T55 — 🛑 OK al gasto (~0,45 USD de recalificar y hasta ~1,6 de reanalizar las «sin copiar»; dado el 5-dic): recalificar con la regla nueva las activas (Santander, Vithas, Sanofi, Roche,
+- [x] T55 — 🛑 OK al gasto (~0,45 USD de recalificar y hasta ~1,6 de reanalizar las «sin copiar»; dado el 5-dic): recalificar con la regla nueva las activas (Santander, Vithas, Sanofi, Roche,
   Teamtailor, Workable, McDonald's y Greenhouse; Himalayas, Arbeitnow y Jobicy, si no tienen calificación) y las dudosas
   (Michael Page, Grupo Crit, Lidl, Grifols, Hospiten, Cofares, Imán, Eurofirms, BBVA, Novartis y Ananda). Esperado:
   Santander y las dudosas, a permiso; Vithas, Sanofi, Roche y Teamtailor, sin copiar. Adecco (condiciones pintadas con
   JavaScript) y Meliá (403) no cambian: siguen sin poder activarse.
+  *(5-dic: hecha, 0,379 USD; no todo salió como se esperaba. A permiso: Santander, Michael Page, Grupo Crit, Grifols,
+  Hospiten, Cofares, Ananda y también Vithas, Sanofi, Roche y Teamtailor (se esperaba «sin copiar»): desactivadas y
+  2.369 ofertas borradas; Vithas, Sanofi y Roche se quedan así (D-238). Lidl, sin copiar, sin activar (D-239). Imán y Eurofirms, pendientes de revisar
+  (sin condiciones); BBVA y Novartis, error al descargar. Workable, McDonald's y Greenhouse, aptas. Nada que
+  reanalizar. Después, D-237: Teamtailor, «sin copiar» a mano y reactivada. `capturas.js` pasado, con `admin-ingesta-permiso` a 1280 y 390 px, claro y oscuro.)*
 - [ ] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
 
 ### Puerta
