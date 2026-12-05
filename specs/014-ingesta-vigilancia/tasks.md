@@ -14,6 +14,9 @@ stale_after: null
 
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
+PR en `main`: `ingesta-a` #55, `ingesta-b` #56, arreglos de T30 #58, «Buscar por lugar» #59, `ingesta-c` #61, arreglos de
+pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla de calificación #69.
+
 ## Forma de trabajo
 - **Ramas:** `ingesta-a`, `ingesta-b`, `ingesta-c` e `ingesta-d`, un PR cada una y en ese orden. Cada rama se construye
   entera, sin parar entre tareas, salvo en las 🛑.
@@ -259,7 +262,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] T49 — 🛑 Lote D de pruebas manuales (Mar).
   *(3-dic: pasado; los cambios que salieron de las pruebas, D-190 a D-193, comprobados también.)*
 
-### E · Regla de calificación de D-228 (rama `ingesta-e`; RF-1.7 de la spec 001, RF-14.16b, 14.16c y 14.35)
+### E · Regla de calificación de D-228 (fusionada, PR #69; RF-1.7 de la spec 001, RF-14.16b, 14.16c y 14.35)
 Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, sin copiar y apta. Sonnet construye.
 - [x] T51 — `auditor_fuentes`, prompt y esquema (RF-1.7): campo nuevo `limita_uso` (limita el uso a personal, privado
   o no comercial, o prohíbe extraer o reutilizar los contenidos); `permite_uso_automatizado` es falso también ante la
@@ -299,6 +302,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   (sin condiciones); BBVA y Novartis, error al descargar. Workable, McDonald's y Greenhouse, aptas. Nada que
   reanalizar. Después, D-237: Teamtailor, «sin copiar» a mano y reactivada. `capturas.js` pasado, con `admin-ingesta-permiso` a 1280 y 390 px, claro y oscuro.)*
 - [ ] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
+  *(5-dic: E.1 a E.3, bien. Falta E.4, tras la pasada del 6-dic.)*
 
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
