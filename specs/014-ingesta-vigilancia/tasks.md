@@ -331,7 +331,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
-- [x] Lever y Ashby (D-200 y D-240; 5-dic; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
+- [x] Lever y Ashby (D-200 y D-240; 5-dic; #70; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
   marcar los que tienen España (por país o lugar, también remotos abiertos) y lectura diaria solo de esos; un tablón
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
   RF-14.21 en Lever se pregunta a su API, nunca a `jobs.lever.co`. La marca va en `estado_incremental`, sin tocar
