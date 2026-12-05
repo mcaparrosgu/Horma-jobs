@@ -119,7 +119,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   que nunca se leen enteras (Jobicy enseña las últimas 50). Las ausencias solo cuentan en pasadas completas.
 - **RF-14.21** CUANDO Horma vaya a redactar o enviar una candidatura, DEBERÁ además pedir la URL original con las
   reglas de RT-15 a RT-17 y la guardia de red (`validar_url` en cada salto de redirección); SI responde 404, 410 o la página dice que está cerrada,
-  ENTONCES la retira sin gastar y lo dice. En LinkedIn, Indeed e InfoJobs NO DEBERÁ pedir su página (D-140): vale la
+  ENTONCES la retira sin gastar y lo dice. *(D-200)* En Lever pide la oferta a su API, nunca `jobs.lever.co`. En LinkedIn, Indeed e InfoJobs NO DEBERÁ pedir su página (D-140): vale la
   última pasada de Apify.
 - **RF-14.22** CUANDO un sitio pida que no se le lea, la administradora DEBERÁ poder excluir su dominio: el ingestor no
   lo pide más y sus ofertas se borran. *(D-193)* DEBERÁ poder volver a incluirlo; sus ofertas vuelven en la próxima
