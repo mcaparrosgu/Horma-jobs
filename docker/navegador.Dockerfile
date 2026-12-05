@@ -7,6 +7,8 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project --extra navegador
+# El instalador de Playwright necesita libatomic1, que la base «slim» no trae.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1
 RUN .venv/bin/playwright install --with-deps chromium
 COPY horma ./horma
 COPY config ./config
