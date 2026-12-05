@@ -309,8 +309,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   (`tests/test_s14_t04_robots.py`). En Docker desde el 5-dic.
 - [x] Calificación manual (D-225; 5-dic; `tests/test_s14_calificacion_manual.py`): la administradora anota una
   calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
-  para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). **Falta
-  reconstruir la imagen de Docker** para que la ruta esté en la API en marcha.
+  para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
+  5-dic.
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
@@ -319,9 +319,10 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   `jobs.lever.co`, que veta a agentes de IA.
 - [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
-- Lector de feeds `feed_xml` (D-203): feed XML «tipo Indeed» que dé un anunciante, como fuente con `via: feed`
-  (subclase de `FicheroXml`; fuera los campos de contacto, RT-19). Se construye al primer «sí» por escrito, con su
-  fichero real.
+- [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
+  de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
+  dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
+  35; Hacesfalta, hasta 100.
 - [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). 🛑 OK a la prueba (0 USD):
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
@@ -337,11 +338,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   El 1-dic se enviaron 11 correos; el 4-dic, los formularios (Welcome to the Jungle, Tecnoempleo y Open Data Euskadi).
   Se suman Stratos, Colejobs, Ticjob y Domestika (D-201) y XALOC (D-210), con la petición de la URL del feed (D-203).
   - [ ] Infoempleo: feed XML de todas las provincias y perfiles, citando la fuente (D-211). URL recibida el 4-dic (en
-    `hormabot@gmail.com`); se actualiza cada mañana, de 7:00 a 8:30. Falta conectarlo.
+    `hormabot@gmail.com`); se actualiza cada mañana, de 7:00 a 8:30. Lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Hacesfalta: feed RSS recibido el 3-dic (URL, en `hormabot@gmail.com`); el 4-dic confirmaron que
-    el uso que les describí está bien. Falta conectarlo.
+    el uso que les describí está bien. Lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Stratos: «sí» el 4-dic, con RSS, XML de Jooble o API con clave (todo en `hormabot@gmail.com`); piden retirar las
-    ofertas que ya no estén vigentes. Falta elegir la vía y conectarlo.
+    ofertas que ya no estén vigentes. Por su XML de Jooble; lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:

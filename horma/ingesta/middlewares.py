@@ -89,11 +89,12 @@ def veto(arana, request, motivo: str) -> IgnoreRequest:
     return decir_no(arana, motivo)
 
 
-def bloqueo(texto: str) -> str | None:
+def bloqueo(texto: str, *, acceso_en_ventana: bool = False) -> str | None:
     """Motivo si una página es un captcha o un inicio de sesión."""
     if _CAPTCHA.search(_ESTILOS.sub("", texto)):
         return "la página es un captcha"
-    if _SESION.search(texto):
+    # Si la página enseña la oferta (`JobPosting`), su ventana de acceso no la tapa.
+    if _SESION.search(texto) and not (acceso_en_ventana and '"JobPosting"' in texto):
         return "la página pide iniciar sesión"
     return None
 
@@ -118,7 +119,7 @@ class Robots:
         # RF-14.22: ni siquiera su robots.txt. No para la fuente: otros tablones suyos siguen.
         if candidatura_url.excluida(request.url, getattr(arana, "excluidos", [])):
             raise IgnoreRequest(f"{url.netloc} está excluido")
-        if request.meta.get("es_robots"):
+        if request.meta.get("es_robots") or request.url == getattr(arana, "url_autorizada", None):
             return
         base = f"{url.scheme}://{url.netloc}"
         async with self.cerrojos.setdefault(base, asyncio.Lock()):
@@ -184,6 +185,11 @@ class Reacciones:
     def from_crawler(cls, crawler):
         return cls(crawler)
 
+    def _donde(self, request) -> str:
+        url = urlparse_cached(request)
+        privada = getattr(getattr(self.crawler, "spider", None), "url_autorizada", None)
+        return f"{url.netloc}{'/…' if request.url == privada else url.path}"
+
     def _anotar(self, request, response) -> None:
         url = urlparse_cached(request)
         # La hora de salida, que es la que marca el ritmo: la de llegada menos lo que tardó en contestar.
@@ -191,7 +197,7 @@ class Reacciones:
         antes = self.anterior.get(url.netloc)
         self.anterior[url.netloc] = ahora
         # Sin la consulta: puede llevar la clave de la fuente.
-        log.info("%s %s%s → %s · User-Agent: %s · %s", request.method, url.netloc, url.path, response.status,
+        log.info("%s %s → %s · User-Agent: %s · %s", request.method, self._donde(request), response.status,
                  request.headers.get("User-Agent", b"").decode("latin-1"),
                  "primera" if antes is None else f"+{ahora - antes:.1f} s")
 
@@ -201,8 +207,7 @@ class Reacciones:
         if not request.meta.get("es_robots"):
             codigo = str(response.status)
             parte.peticiones[codigo] = parte.peticiones.get(codigo, 0) + 1
-        url = urlparse_cached(request)
-        donde = f"{url.netloc}{url.path}"
+        donde = self._donde(request)
         if response.status in (429, 503):
             hechos = request.meta.get("reintentos", 0)
             if hechos >= REINTENTOS:
@@ -219,6 +224,7 @@ class Reacciones:
             raise decir_no(arana, f"{donde} → 403")
         if (response.status == 200 and not request.meta.get("es_robots")
                 and b"html" in response.headers.get("Content-Type", b"")
-                and (motivo := bloqueo(response.body.decode("utf-8", errors="replace")))):
+                and (motivo := bloqueo(response.body.decode("utf-8", errors="replace"),
+                                       acceso_en_ventana=getattr(arana, "acceso_en_ventana", False)))):
             raise decir_no(arana, f"{donde}: {motivo}")
         return response

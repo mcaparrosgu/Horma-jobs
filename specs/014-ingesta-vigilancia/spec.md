@@ -35,7 +35,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   `HormaBot/0.1 (hormabot@gmail.com)` en Scrapy, Playwright y cualquier petición propia (D-105). Antes de pedir nada a
   un host, DEBERÁ leer su `robots.txt` y aplicar D-104: no apta si veta a agentes de IA o a todos los robots, o dice
   `ai-input=no`; un `robots.txt` con error 5xx cuenta como veto total. La excepción del dato abierto con licencia
-  expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta.
+  expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta. *(D-234)* El feed que un
+  anunciante da con su «sí» (conector `feed_xml`) se pide aunque su `robots.txt` lo vete: solo esa URL exacta; su ruta
+  no sale en el registro ni en los errores.
   *(D-177, D-228)* La calificación sigue los cuatro resultados de RF-1.7 (spec 001): no apta, a permiso, apta sin
   copiar o apta con texto completo.
 - **RF-14.3** (RT-16) El ingestor DEBERÁ hacer una sola petición a la vez por dominio, con la pausa mínima de la fuente
@@ -45,7 +47,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después, la ejecución queda en `error`.
   CUANDO responda 403, o una página 200 sea un captcha, un inicio de sesión o un esquema irreconocible, DEBERÁ parar
   esa fuente y dejarla «no apta» con el motivo, pendiente de revisión. Nunca cambia de identidad, IP ni proxy para
-  seguir. (D-175) En una fuente con muchos tablones (Teamtailor, Personio), el veto de RF-14.2, el 403, el captcha o
+  seguir. *(D-235)* Una ficha que enseña la oferta (`JobPosting`) con una ventana de acceso encima no cuenta como
+  inicio de sesión (solo en `feed_fichas`). (D-175) En una fuente con muchos tablones (Teamtailor, Personio), el veto de RF-14.2, el 403, el captcha o
   el inicio de sesión de un tablón DEBERÁN saltar solo ese tablón: no se vuelve a pedir, sus ofertas se retiran, los
   demás siguen y el panel dice cuántos se han saltado.
 - **RF-14.5** (RT-18) El ingestor DEBERÁ respetar `cada_horas`, pedir el detalle solo de las ofertas nuevas o
