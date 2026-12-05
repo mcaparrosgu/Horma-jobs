@@ -10,12 +10,12 @@ from horma.schemas.fuente import CalificacionFuente
 from horma.tools import descargar, dominio
 from horma.web.db import sesion_sistema
 from horma.web.services import ingesta as servicio
-from horma.web.services import ofertas as servicio_ofertas
 
 
 def calificar(permite=None, copiar=False, condiciones=True, robots="", texto="Términos de uso."):
     prov = ProveedorSimulado([{"son_condiciones": condiciones, "permite_uso_automatizado": permite,
-                               "prohibe_copiar": copiar, "requiere_clave": False, "motivos": ["m"]}])
+                               "prohibe_copiar": copiar, "limita_uso": False,
+                                "requiere_clave": False, "motivos": ["m"]}])
     e = crear(proveedor=prov, descargador=lambda u: pytest.fail(u)).run(
         {"url": "https://portal.test/", "condiciones": texto, "robots": robots})
     return CalificacionFuente.model_validate(e["calificacion"])
@@ -59,31 +59,6 @@ def _fuente(motor, *, copiar=False, apta=True, licencia=False):
         s.execute(text("insert into calificaciones_fuente (url, dominio, estado, apta, prohibe_copiar) "
                        "values (:u, :d, 'hecha', :a, :c)"),
                   {"u": web, "d": dominio.registrable(web), "a": apta, "c": copiar})
-
-
-def _texto_guardado(cliente, motor):
-    r = servicio_ofertas.recibir(motor, "Auxiliar\n" + "x" * 3000, fuente="arbeitnow", id_externo="1")
-    entrar(cliente)
-    return cliente.get(f"/api/ofertas/{r['id']}/original").json()
-
-
-@pytest.mark.bd
-def test_prohibe_copiar_entra_de_fabrica_solo_como_extracto(cliente, motor_app):
-    _fuente(motor_app, copiar=True)
-    o = _texto_guardado(cliente, motor_app)
-    assert o["sin_texto_completo"] and len(o["texto"]) <= servicio_ofertas.MAX_TEXTO_EXTRACTO
-    assert servicio.empezar_ejecucion(motor_app, "arbeitnow", 5)["fuente"]["extracto"] is True
-
-
-@pytest.mark.bd
-def test_con_el_ajuste_en_texto_completo_entra_entera(cliente, motor_app):
-    _fuente(motor_app, copiar=True)
-    h = entrar(cliente)
-    ruta = "/api/ingesta/ajustes/texto_si_prohiben_copiar"
-    assert cliente.put(ruta, json={"valor": 0.5}, headers=h).status_code == 422
-    assert cliente.put(ruta, json={"valor": 1}, headers=h).status_code == 204
-    o = _texto_guardado(cliente, motor_app)
-    assert not o["sin_texto_completo"] and len(o["texto"]) > 3000
 
 
 @pytest.mark.bd

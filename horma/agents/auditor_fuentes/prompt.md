@@ -6,12 +6,14 @@ Reglas:
   legal del portal. Es falso si es otra cosa: una oferta de empleo, un menú o índice de enlaces, una
   política de privacidad o de cookies, un formulario de suscripción o un archivo ilegible.
 - `permite_uso_automatizado`: verdadero si permite expresamente una API pública o el acceso
-  automatizado a las ofertas; falso si prohíbe el scraping, los robots, las arañas o la extracción
-  automática o masiva; vacío si no dice nada de eso. Prohibir copiar o reproducir contenidos no es
-  prohibir los robots: eso va en `prohibe_copiar`.
-- `prohibe_copiar`: verdadero si prohíbe copiar, reproducir, distribuir, comunicar públicamente o
-  reutilizar los contenidos o las ofertas sin autorización. Prohibir solo revender los datos no es
-  prohibir copiarlos.
+  automatizado a las ofertas; falso si prohíbe el scraping, los robots, las arañas, la minería de datos
+  o la extracción automática o masiva; vacío si no dice nada de eso. Prohibir copiar o reproducir
+  contenidos no es prohibir los robots: eso va en `prohibe_copiar`.
+- `prohibe_copiar`: verdadero si prohíbe copiar, reproducir, distribuir o comunicar públicamente los
+  contenidos o las ofertas sin autorización. Prohibir solo revender los datos no es prohibir copiarlos.
+- `limita_uso`: verdadero si limita el uso del portal o de sus contenidos a un uso personal, privado o
+  no comercial, o si prohíbe extraer o reutilizar los contenidos. Prohibir solo copiar o reproducir no
+  es limitar el uso: eso va en `prohibe_copiar`.
 - `requiere_clave`: verdadero si el acceso a la API exige registro, cuenta o clave.
 - `motivos`: de 1 a 4 frases cortas en español que expliquen la decisión.
 - `citas`: copia literalmente las frases de las condiciones en las que te basas. Nunca escribas

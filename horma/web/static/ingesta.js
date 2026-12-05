@@ -29,7 +29,11 @@ function textoEjecucion(c) {
   return base;
 }
 
-const veredicto = (c) => (c.pendiente_revisar ? "PENDIENTE DE REVISAR" : c.apta ? "APTA" : "NO APTA");
+function veredicto(c) {
+  if (c.pendiente_revisar) return "PENDIENTE DE REVISAR";
+  if (c.apta) return c.prohibe_copiar ? "APTA SIN COPIAR" : "APTA";
+  return c.limita_uso && c.robots_permite && c.permite_uso_automatizado !== false ? "A PERMISO" : "NO APTA";
+}
 
 // Estado de la fuente (RF-14.35): activa, pausada, no apta, con aviso o inactiva.
 function estadoFuente(f) {
@@ -37,6 +41,7 @@ function estadoFuente(f) {
   if (f.estado !== "no_apta" && !f.apta && f.calificacion && f.calificacion.pendiente_revisar) {
     return ["pendiente de revisar", "estado error"];
   }
+  if (f.estado !== "no_apta" && f.a_permiso) return ["a permiso", "estado error"];
   if (f.estado === "no_apta" || (f.calificacion && !f.apta)) return ["no apta", "estado error"];
   if (f.estado === "aviso") return ["con aviso", "estado error"];
   return f.activa ? ["activa", "estado"] : ["inactiva", "estado apagado"];
@@ -64,11 +69,17 @@ function tarjetaFuente(f) {
   if (f.motivo_estado) li.append(nodo("p", f.motivo_estado, "alerta"));
   const c = f.calificacion;
   if (c) {
+    if (c.permiso_fecha) {
+      const cubre = c.permiso_cubre_pago ? "cubre usuarias y pago" : "no cubre usuarias ni pago";
+      li.append(nodo("p", `«Sí» de ${c.permiso_quien}, ${new Date(c.permiso_fecha).toLocaleDateString("es-ES")}: ${cubre}.`));
+    }
     li.append(nodo("p", `Calificación: ${veredicto(c)} (${fechaHora(c.calificada_en)})`, c.apta ? null : "alerta"));
     for (const m of c.motivos || []) li.append(nodo("p", `· ${m}`, "suave"));
   } else if (!f.apta) {
     li.append(nodo("p", "Sin calificar: no se puede activar.", "suave"));
   }
+  if (f.a_permiso) li.append(nodo("p", "Necesita un «sí» escrito o su feed.", "alerta"));
+  if (f.sin_copiar) li.append(nodo("p", "Sin copiar: solo datos, análisis y enlace.", "suave"));
   if (f.solo_extracto) li.append(nodo("p", "Solo extracto y enlace al original.", "suave"));
   li.append(nodo("p", f.cada_horas ? `Intervalo: cada ${f.cada_horas} h` : "Intervalo: cada 24 h (por defecto)", "suave"));
   const completa = f.ultima_completa;
@@ -101,17 +112,47 @@ function tarjetaFuente(f) {
   const activar = boton(f.activa ? "Desactivar" : "Activar", () => cambiarActiva(f), "secundario");
   if (!f.activa && !f.apta) {
     activar.disabled = true;
-    activar.title = "Solo se activa una fuente con calificación apta";
+    activar.title = f.a_permiso ? "Necesita un «sí» escrito o su feed" : "Solo se activa una fuente con calificación apta";
   }
   acciones.append(activar);
+  if (f.a_permiso) acciones.append(boton("Anotar permiso", () => abrirPermiso(f), "secundario"));
   acciones.append(boton("Editar", () => abrirEditor(f), "secundario"));
   acciones.append(boton("Calificar", () => calificar(f.web), "secundario"));
   li.append(acciones);
   return li;
 }
 
+// «Anotar permiso» (RF-14.16c): la calificación manual de siempre, con fecha, quién y qué cubre.
+let conPermiso = null;
+function abrirPermiso(f) {
+  conPermiso = f;
+  $("form-permiso").reset();
+  $("t-permiso").textContent = `Anotar permiso: ${f.nombre}`;
+  $("permiso").hidden = false;
+  $("form-permiso").elements.fecha.focus();
+}
+$("cancelar-permiso").addEventListener("click", () => {
+  $("permiso").hidden = true;
+});
+$("form-permiso").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const c = e.target.elements;
+  try {
+    await llamar("POST", "/api/fuentes/calificaciones/manual", {
+      url: conPermiso.web,
+      motivo: c.motivo.value.trim(),
+      permiso: { fecha: c.fecha.value, quien: c.quien.value.trim(), cubre_pago: c.cubre.value === "si" },
+    });
+    $("permiso").hidden = true;
+    avisar(`Permiso anotado. Ya puedes activar ${conPermiso.nombre}.`);
+    await cargar();
+  } catch (err) {
+    avisar(err.message, true);
+  }
+});
+
 async function cambiarActiva(f) {
-  const { id, calificacion, ultima_ejecucion, ultima_completa, apta, solo_extracto, ...datos } = f;
+  const { id, calificacion, ultima_ejecucion, ultima_completa, apta, solo_extracto, sin_copiar, a_permiso, ...datos } = f;
   try {
     await llamar("PUT", `/api/fuentes/${id}`, { ...datos, activa: !f.activa });
     avisar(`${f.nombre}: ${f.activa ? "desactivada" : "activada"}.`);

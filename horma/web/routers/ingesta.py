@@ -1,4 +1,5 @@
 """Dashboard de ingesta (solo administradoras) y rutas del ingestor (clave de alcance `ingesta`)."""
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
@@ -161,10 +162,18 @@ def pedir_calificacion(datos: PedirCalificacion, request: Request):
     return r
 
 
+class Permiso(BaseModel):
+    """El «sí» escrito: cuándo, quién lo da y si cubre usuarias y pago (RF-14.16c, D-224)."""
+    fecha: date
+    quien: str = Field(pattern=r"\S", max_length=120)
+    cubre_pago: bool
+
+
 class CalificacionManual(BaseModel):
     url: str = Field(pattern=r"^https://", max_length=2000)
     motivo: str = Field(pattern=r"\S(.*\S){9,}", max_length=500)  # al menos 10 caracteres con contenido
     prohibe_copiar: bool = False
+    permiso: Permiso | None = None
 
 
 @router.post("/api/fuentes/calificaciones/manual", status_code=201,
@@ -172,7 +181,7 @@ class CalificacionManual(BaseModel):
 def calificar_a_mano(datos: CalificacionManual, request: Request):
     """Solo la administradora, con su sesión: la clave del ingestor no califica (D-225)."""
     return _errores(servicio.calificar_a_mano, request.app.state.engine, datos.url, datos.motivo,
-                    datos.prohibe_copiar)
+                    datos.prohibe_copiar, datos.permiso.model_dump() if datos.permiso else None)
 
 
 @router.get("/api/fuentes/calificaciones/{calificacion_id}", dependencies=[Depends(admin_o_ingesta)])
