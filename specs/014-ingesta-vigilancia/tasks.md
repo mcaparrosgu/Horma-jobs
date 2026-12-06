@@ -240,7 +240,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
   escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
 - [ ] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
-  para la fuente.
+  para la fuente. *(F15, 7.2; D-249)* Búsqueda por provincia y «últimas 24 h» (los conectores dan 1.000 por ejecución
+  como máximo); aviso si una ejecución devuelve el máximo justo; cierre a los 30 días sin verse.
   - **Test:** con Apify simulado, el tope corta la ejecución; un aviso de bloqueo deja la fuente parada.
 - [ ] T41 — 🛑 OK al gasto (~0,5 USD): muestra de LinkedIn e Indeed, 1.000 ofertas cada una (D-140). Informe: nuevas
   frente a lo que ya hay, repetidas y, por empresa, las de las fuentes a permiso (D-228). 🛑 Mar decide si se activan:
@@ -348,6 +349,21 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
   para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
   5-dic.
+- [ ] Pausa del navegador desde la última petición (D-246; RF-14.3): `Sesion` anota la hora de la última respuesta
+  del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
+  En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.
+  - **Test:** con reloj falso, dos peticiones nunca distan menos que la pausa; una acción sin petición no espera.
+- [ ] Caché de prompt de 1 hora en los lotes (D-247; RF-14.18). Antes, medir (0 USD) la parte fija de la entrada y de
+  qué se componen los 1.540 tokens de salida; apuntarlo aquí.
+  - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
+    lecturas de caché a su precio.
+- [ ] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18).
+  - **Test:** con una carga de 5.000 ofertas antiguas de una fuente, las de hoy de otra salen en el primer lote.
+- [ ] Huella blanda de repetidas (D-247; RF-14.13), antes de T41 y T42: sus informes la usan para contar repetidas.
+  - **Test:** la copia de un agregador hereda el análisis sin llamar al modelo; dos ofertas de la misma fuente, o con
+    ids de ATS distintos, o sin empresa, no se juntan.
+- [ ] Entrega de ofertas en lotes de ~100 (D-247 y D-248): ninguna petición a `POST /ofertas` pasa de 4,5 MB.
+  - **Test:** una pasada de 1.000 ofertas llega en varios lotes; si uno falla, se repite solo ese.
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
