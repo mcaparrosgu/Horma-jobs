@@ -17,6 +17,7 @@ resto va tal cual a la entrada del conector:
 | `tope_usd`           | máximo de coste por ejecución (`maxTotalChargeUsd`)               |
 | `tope_pasada_usd`    | máximo estimado de la pasada entera; al alcanzarlo no se lanza otra |
 | `precio_oferta_usd`  | lo que cobra el conector por resultado (para la estimación)       |
+| `inicio_usd`         | lo que cuesta arrancarlo, por ejecución (por defecto, 0,001)      |
 | `campo_fecha`, `valor_fecha` | ventana de lo publicado (solo lo nuevo)                    |
 
 Una ejecución que devuelve justo el máximo queda anotada (`parte.llenas`): puede haber más. La pasada nunca es
@@ -38,7 +39,7 @@ MAX_RESULTADOS = 1000  # lo máximo que dan estos conectores por ejecución (F15
 INICIO_USD = 0.001  # lo que cobra Apify por arrancar un conector
 ESPERA_S = 310  # Apify corta una ejecución síncrona a los 300 s
 _RESERVADAS = {"campo_lugar", "lugar_en_lista", "campo_tope", "tope_resultados", "tope_usd",
-               "tope_pasada_usd",
+               "tope_pasada_usd", "inicio_usd",
                "precio_oferta_usd", "campo_fecha", "valor_fecha"}
 _BLOQUEO = re.compile(r"captcha|blocked|bloquead|forbidden|access denied|verify you are human|rate.?limit"
                       r"|too many requests|sign.?in required|login required|\b403\b|\b429\b", re.I)
@@ -48,6 +49,13 @@ def lugares_de(nombre: str) -> list[str]:
     """Lugares de la fuente (`config/apify/<nombre>.json`, clave `lugares`); sin ellos, una ejecución."""
     ruta = RUTA / f"{nombre}.json"
     return json.loads(ruta.read_text(encoding="utf-8")).get("lugares", []) if ruta.exists() else []
+
+
+def entrada_de(nombre: str) -> dict:
+    """Entrada fija del conector que no cabe en `parametros` (objetos y listas: p. ej. `proxyConfiguration`),
+    en `config/apify/<nombre>.json`, clave `entrada`."""
+    ruta = RUTA / f"{nombre}.json"
+    return json.loads(ruta.read_text(encoding="utf-8")).get("entrada", {}) if ruta.exists() else {}
 
 
 def _error_de(item: dict) -> str | None:
@@ -77,8 +85,8 @@ class Apify(Conector):
         p = t.parametros
         tope = int(min(self._tope("tope_resultados", MAX_RESULTADOS), MAX_RESULTADOS))
         tope_usd, tope_pasada = self._tope("tope_usd"), self._tope("tope_pasada_usd")
-        precio = self._tope("precio_oferta_usd", 0.0)
-        entrada = {k: v for k, v in p.items() if k not in _RESERVADAS}
+        precio, inicio = self._tope("precio_oferta_usd", 0.0), self._tope("inicio_usd", INICIO_USD)
+        entrada = {**entrada_de(t.fuente.nombre), **{k: v for k, v in p.items() if k not in _RESERVADAS}}
         if "campo_fecha" in p and "valor_fecha" in p:
             entrada[p["campo_fecha"]] = p["valor_fecha"]
         lugares = lugares_de(t.fuente.nombre) if "campo_lugar" in p else []
@@ -104,7 +112,7 @@ class Apify(Conector):
                                  cabeceras={**t.cabeceras, "Content-Type": "application/json"},
                                  espera=ESPERA_S)
             items = self._items(r, lugar)
-            gastado += INICIO_USD + len(items) * precio
+            gastado += inicio + len(items) * precio
             if len(items) >= maximo:
                 self.parte.llenas.append(lugar or "")
             for item in items:

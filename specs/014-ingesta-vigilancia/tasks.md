@@ -261,9 +261,17 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     0,40 USD y 24 min. Indeed: 1.000 de España, 749 nuevas, 20 ya estaban, 6 repetidas entre sí y 225 sin poder
     comparar; 0,08 USD y 1 min. Las diez ejecuciones de cada una llegaron al máximo (hay más). De fuentes a permiso:
     LinkedIn, Michael Page 7, Grupo Crit 2 y Lidl 1; Indeed, Imán 11 y Lidl 9. Sin activar ninguna.
-- [ ] T42 — 🛑 OK al gasto (~4 USD): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
+- [ ] T42 — 🛑 OK al gasto (~4 USD; Mar fijó un tope de 5 USD entre T41 y T42): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
   más estable y el otro, de reserva. El informe cuenta, por empresa, las ofertas de las fuentes a permiso (D-228).
   InfoJobs se activa con ingresos o si la muestra dice que aporta muchas ofertas nuevas (D-230).
+  - **A medias (6-dic; tope de 5 USD para T41 y T42; llevo ~1,2 USD):** `infojobs-a` (`shahidirfan~infojobs-scraper`),
+    6 provincias × 100 pedidas: **162 ofertas** (unas 27 por búsqueda; ninguna ejecución llegó al máximo), 160 nuevas,
+    2 repetidas entre sí, todas con texto, empresa, fecha y municipio; 0,11 USD y 1 min. Una de Imán. **Falta
+    `infojobs-b` (`easyapi~infojobs-job-scraper`):** tres intentos sueltos (con `maxTotalChargeUsd` de 0,15 abortó; sin
+    proxy devolvió `[]`; con `useApifyProxy` falló con `ERR_NETWORK_CHANGED`) costaron 0,36 USD y 0 ofertas (cobra
+    ~0,18 por arrancar, no 0,09; usa un navegador con `rebrowser-puppeteer`). Después, la cuenta de Apify (plan gratuito)
+    se quedó sin uso mensual (5,13 USD gastados; le quedaban 0,03 USD) y responde 402: **no se puede medir hasta subir el
+    límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
 - [ ] T44 — 🛑 Lote C de pruebas manuales (Mar).

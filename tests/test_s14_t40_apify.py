@@ -87,6 +87,13 @@ def test_el_tope_de_la_pasada_corta_antes_de_lanzar_otra_ejecucion(lugares):
     assert len(falso.cuerpos) == 1 and api.cierres[-1]["embudo"]["cortada"] is True
 
 
+def test_el_coste_de_arrancar_cuenta_para_el_tope_de_la_pasada(lugares):
+    lugares("A", "B", "C")
+    falso = Apify([puesto(1)])  # 0,4 de arranque + 0,0004: la segunda ejecución ya no cabe en 0,5
+    api, _, _ = pasar(falso, linkedin(inicio_usd=0.4, tope_pasada_usd=0.3))
+    assert len(falso.cuerpos) == 1
+
+
 def test_el_limite_de_la_pasada_acorta_el_tope_de_cada_ejecucion(lugares):
     lugares("A", "B")
     falso = Apify([puesto(1), puesto(2)])
@@ -100,6 +107,14 @@ def test_el_lugar_puede_ir_como_lista_de_uno(lugares):
     falso = Apify([puesto(1)])
     pasar(falso, linkedin(campo_lugar="searchUrls", lugar_en_lista=True))
     assert falso.cuerpos[0]["searchUrls"] == ["https://www.infojobs.net/ofertas-trabajo/madrid"]
+
+
+def test_la_entrada_fija_del_conector_va_con_cada_ejecucion(lugares, monkeypatch):
+    lugares("A")
+    monkeypatch.setattr(apify, "entrada_de", lambda nombre: {"proxyConfiguration": {"useApifyProxy": True}})
+    falso = Apify([puesto(1)])
+    pasar(falso)
+    assert falso.cuerpos[0]["proxyConfiguration"] == {"useApifyProxy": True}
 
 
 def test_sin_lugares_es_una_sola_ejecucion(lugares):

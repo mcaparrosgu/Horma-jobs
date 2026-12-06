@@ -4,7 +4,7 @@ Lee la fuente con el conector de `horma/ingesta/conectores/apify.py` sin entrega
 leído en una carpeta de trabajo (fuera del repo) y saca el informe: de España, nuevas frente al catálogo,
 repetidas, texto completo, campos, fallos, gasto y, por empresa, las de las fuentes a permiso (D-228).
 
-    uv run python scripts/muestra_apify.py leer <muestra> [por_lugar]   # gasta Apify (por defecto, 100)
+    uv run python scripts/muestra_apify.py leer <muestra> [por_lugar [n_lugares [tope_usd]]]   # gasta Apify
     uv run python scripts/muestra_apify.py informe <muestra>            # no gasta; lee el catálogo
 
 El catálogo se lee solo (`select`) en el contenedor de Postgres; hace falta Docker arriba. Las muestras:
@@ -67,15 +67,16 @@ MUESTRAS = {
                   "fecha": "published_at", "url": "offer_url", "descripcion": "description_text",
                   "contrato": "contract_type"}},
     "infojobs-b": {
-        "actor": "easyapi~infojobs-job-scraper", "precio": 0.00299, "inicio": 0.09,
+        "actor": "easyapi~infojobs-job-scraper", "precio": 0.00299, "inicio": 0.18,
         "campo_lugar": "searchUrls", "lugar_en_lista": True, "campo_tope": "maxItems",
-        "lugares": [f"https://www.infojobs.net/ofertas-trabajo/{p}" for p in _INFOJOBS], "entrada": {},
+        "lugares": [f"https://www.infojobs.net/ofertas-trabajo/{p}" for p in _INFOJOBS],
+        "entrada": {}, "fija": {"proxyConfiguration": {"useApifyProxy": True}},
         "mapeo": {"id": "id", "titulo": "title", "empresa": "company", "ubicacion": "location",
                   "url": "url", "descripcion": "description", "contrato": "contract"}},
 }
 
 
-def _fuente(nombre: str, por_lugar: int) -> Fuente:
+def _fuente(nombre: str, por_lugar: int, tope_pasada: float | None = None) -> Fuente:
     m = MUESTRAS[nombre]
     inicio = m.get("inicio", 0.001)
     parametros = {
@@ -83,7 +84,9 @@ def _fuente(nombre: str, por_lugar: int) -> Fuente:
         "tope_resultados": por_lugar,
         "tope_usd": round((por_lugar * m["precio"] + inicio) * 1.5 + 0.01, 3),
         "tope_pasada_usd": round(len(m["lugares"]) * (por_lugar * m["precio"] + inicio) * 1.3 + 0.05, 2),
-        "precio_oferta_usd": m["precio"], **m["entrada"]}
+        "precio_oferta_usd": m["precio"], "inicio_usd": inicio, **m["entrada"]}
+    if tope_pasada is not None:
+        parametros["tope_pasada_usd"] = tope_pasada
     if m.get("lugar_en_lista"):
         parametros["lugar_en_lista"] = True
     return Fuente(
@@ -109,11 +112,13 @@ def _gasto_del_mes(token: str) -> float:
     return float(r.json()["data"]["current"]["monthlyUsageUsd"])
 
 
-def leer(nombre: str, por_lugar: int) -> None:
+def leer(nombre: str, por_lugar: int, n_lugares: int | None = None, tope_pasada: float | None = None) -> None:
     token = _token()
     antes = _gasto_del_mes(token)
     SALIDA.mkdir(parents=True, exist_ok=True)
-    apify.lugares_de = lambda _n: MUESTRAS[nombre]["lugares"]  # noqa: ARG005 - la muestra fija sus lugares
+    lugares = MUESTRAS[nombre]["lugares"][:n_lugares]
+    apify.lugares_de = lambda _n: lugares  # noqa: ARG005 - la muestra fija sus lugares
+    apify.entrada_de = lambda _n: MUESTRAS[nombre].get("fija", {})  # noqa: ARG005
     leidas: list[dict] = []
 
     def al_leer(o) -> None:
@@ -122,8 +127,8 @@ def leer(nombre: str, por_lugar: int) -> None:
 
     pasada.MINUTOS_DE_LECTURA = 90  # una muestra de 1.000 tarda más que la pasada diaria (20 min)
     inicio = time.monotonic()
-    limite = len(MUESTRAS[nombre]["lugares"]) * por_lugar
-    parte = pasada.leer(_fuente(nombre, por_lugar), limite=limite, al_leer=al_leer)
+    fuente = _fuente(nombre, por_lugar, tope_pasada)
+    parte = pasada.leer(fuente, limite=len(lugares) * por_lugar, al_leer=al_leer)
     gasto = round(_gasto_del_mes(token) - antes, 4)
     meta = {"muestra": nombre, "fecha": datetime.now(UTC).isoformat(timespec="minutes"), "gasto_usd": gasto,
             "minutos": round((time.monotonic() - inicio) / 60, 1), "motivo": parte.motivo,
@@ -223,6 +228,8 @@ if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("leer", "informe") or sys.argv[2] not in MUESTRAS:
         sys.exit(__doc__)
     if sys.argv[1] == "leer":
-        leer(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 100)
+        extra = sys.argv[3:]
+        leer(sys.argv[2], int(extra[0]) if extra else 100, int(extra[1]) if len(extra) > 1 else None,
+             float(extra[2]) if len(extra) > 2 else None)
     else:
         informe(sys.argv[2])
