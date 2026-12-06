@@ -230,6 +230,12 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 
     Carga inicial de las fichas, a ~15 s cada una [E]: SAE ~2,7 h y Castilla-La Mancha ~1,2 h. Las filas del listado
     no enlazan: la URL de cada ficha sale al pulsarla. `renderizar` aún no pulsa ni pasa de página.
+- [x] Conectores de SAE y Castilla-La Mancha (D-157 y D-244; 5-dic; `tests/test_s14_pintadas_sae_clm.py`, migración
+  0043; la tarea diaria levanta también `ingestor-navegador`): `sae` y `clm` pasan de página, abren solo las filas nuevas (recordadas por su texto, porque no enlazan) y
+  leen la página pintada; 10 s antes de cada clic; ante un 403 o un captcha, paran. SAE carga cada página por su URL
+  (su pestaña se colgaba tras diez idas y vueltas) y retoma donde se cortó. Las pasadas de navegador duran hasta 120 min (el subproceso, 125; la API las da por muertas a los 130; las demás, 20, 25 y 30; D-245). Calificadas aptas (0,101 USD). Probados
+  en real sin guardar: ~30 s por ficha, así que la carga inicial es ~5 h (SAE) y ~2,3 h (Castilla-La Mancha), no 2,7
+  y 1,2 h. Fuentes `sae` y `castilla-la-mancha`, inactivas.
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
   más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
   escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
@@ -356,7 +362,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
   35; Hacesfalta, hasta 100.
-- [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). 🛑 OK a la prueba (0 USD):
+- [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
   captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
