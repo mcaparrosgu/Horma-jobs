@@ -87,7 +87,7 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095); el paso 11 va en dos partes, tras el 3 y tras el 8 (D-252). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253); el paso 11 va en dos partes, tras el 3 y tras el 8 (D-252). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
 
 | Paso | Qué | Spec | Historia |
@@ -96,6 +96,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 2 | `matcher` y puestos afines | 012 | US-002 |
 | 5 | Ingesta y vigilancia | 014 | US-005 |
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 |
+| 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 |
 | 11 (parte 1) | Despliegue en Vercel: preparar el código, en local | 018 | — |
 | 4 | Privacidad y cuenta | 015 | US-003 |
 | 6 | Entrevista por texto | 016 | US-008 |
@@ -225,6 +226,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Enseñar el texto de la oferta según las condiciones de cada fuente.
   - Buscar por lugar (D-163; RF-017): uno o varios lugares que se suman (municipio, comarca, provincia, comunidad
     autónoma, país o remoto), con la tabla del INE y sin modelo; lo ambiguo se pregunta, nunca se adivina.
+  - Corte (D-253): el paso se cierra con las muestras de los grandes (LinkedIn, Indeed e InfoJobs), lo ya construido
+    activado, el vigía de salud y la puerta. Abrir los grandes de pago y descubrir fuentes nuevas pasa al paso 5b.
 - **Puerta de salida:** la ingesta corre sola 7 días seguidos, sin la administradora; 5.000 ofertas vigentes de
   España en el catálogo (D-024); una oferta cerrada se retira sin gastar (test); tests de RT-15 a RT-19 en verde.
 - **Depende de:** DEP-01 (F5) y el paso 2.
@@ -273,6 +276,18 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   (D-042; spec 013, RF-13.32).
 - **Depende de:** el paso 2 y DEP-05. Gasto real: ~3,6-5,2 USD en todo el paso, en varias veces (evals `cv`,
   `perfil`, `ofertas`, `lector-ia` e `ideas-logros`; detalle en el plan de la spec 013), cada vez con el OK de Mar.
+
+### Paso 5b · Ingesta: grandes de pago y fuentes nuevas (spec 014)
+
+- **Por qué va ahí:** tras el paso 3 (D-253): no frena lo que lee la empresa, y los grandes cuestan cada mes desde
+  que se abren.
+- **Historia:** US-005, la misma del paso 5.
+- **Qué incluye** (RF-010; las tareas siguen en la spec 014): abrir los grandes por tramos (D-229, D-230), con lo
+  que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, Telegram y boletines, lector genérico de
+  `JobPosting`, Cornerstone, Personio completo y Gi Group); índices para un catálogo grande; y probar el
+  razonamiento limitado del analizador antes de abrir Indeed y LinkedIn.
+- **Puerta de salida:** cada fuente nueva, calificada y con su embudo medido; ningún día por encima de los topes.
+- **Depende de:** los pasos 5 y 3. Cada gasto, con el OK de Mar.
 
 ### Paso 4 · Privacidad y cuenta (spec 015)
 

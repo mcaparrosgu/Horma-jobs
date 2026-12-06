@@ -31,6 +31,9 @@ están en `specs/system.md`.
 - Horma va a tener usuarias reales y a comercializarse en un futuro próximo (D-221): no propongas ni construyas
   nada que solo valga mientras sea una prueba sin usuarias ni ingresos y haya que deshacer al abrir o al cobrar.
   Cada recomendación dice si sigue valiendo entonces. Se puede probar, si lo que se mide sirve después.
+- Un paso en marcha no crece (D-254): una idea nueva se aparca en la hoja de ruta y se repasa al cerrar el paso. Entra
+  solo si es un fallo, si sin ella no se pasa la puerta del paso o si es pequeña (menos de un día, sin migración,
+  fuente, pantalla ni agente nuevos y sin gasto).
 - Documentación mínima, también en los documentos de trabajo: nada de documentos nuevos si cabe como
   sección de uno existente; enlaza en vez de repetir; solo lo esencial.
 - Comunicación eficiente: empieza por la respuesta o el resultado; sin preámbulos ni recapitulaciones;
