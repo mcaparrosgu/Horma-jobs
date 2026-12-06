@@ -25,7 +25,7 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
   falla y su línea aquí. Si la calificación no pasa, se anota el motivo y la fuente no entra.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Sin red: transporte simulado, reloj falso y fixtures.
 - **Pruebas manuales:** un lote al cerrar cada rama (D-114).
-- **Corte del paso 5 (D-253):** lo cierran T31, T40 a T42 (muestras de los grandes), T45, la pausa del navegador
+- **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
   (D-246), T44, T56 y T50. **Pasan al paso 5b,** tras el paso 3: T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
   T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
 
@@ -347,8 +347,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   2.369 ofertas borradas; Vithas, Sanofi y Roche se quedan así (D-238). Lidl, sin copiar, sin activar (D-239). Imán y Eurofirms, pendientes de revisar
   (sin condiciones); BBVA y Novartis, error al descargar. Workable, McDonald's y Greenhouse, aptas. Nada que
   reanalizar. Después, D-237: Teamtailor, «sin copiar» a mano y reactivada. `capturas.js` pasado, con `admin-ingesta-permiso` a 1280 y 390 px, claro y oscuro.)*
-- [ ] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
-  *(5-dic: E.1 a E.3, bien. Falta E.4, tras la pasada del 6-dic.)*
+- [x] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
+  *(5-dic: E.1 a E.3, bien. 6-dic: E.4, bien con una oferta de Teamtailor (CONVOTIS Iberia): marca «Sin texto completo», «Léela en la web de <empresa>» con enlace y ningún texto ni extracto. Hecha con los puestos de la usuaria vaciados un rato, ya restaurados.)*
 
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
