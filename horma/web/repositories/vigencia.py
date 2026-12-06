@@ -5,7 +5,17 @@ from sqlalchemy.orm import Session
 CADA_HORAS = 24
 DIAS_CERRADA = 30
 # Una oferta se puntúa mientras se haya visto hace menos de dos intervalos de su fuente (RF-14.20).
-VIGENTE_HASTA = "now() + make_interval(hours => 2 * coalesce(f.cada_horas, :c))"
+# Las fuentes que solo entregan lo nuevo (Apify) no vuelven a enseñar lo ya visto: valen 30 días (D-249).
+HORAS_SIN_VERSE = 24 * DIAS_CERRADA
+VIGENTE_HASTA = ("now() + make_interval(hours => case when f.via = 'apify' then " + str(HORAS_SIN_VERSE)
+                 + " else 2 * coalesce(f.cada_horas, :c) end)")
+
+
+def horas_de_vigencia(fuente: dict) -> int:
+    """Cuánto vale una oferta recién entrada: dos intervalos de su fuente, o 30 días si solo da lo nuevo."""
+    if fuente["via"] == "apify":
+        return HORAS_SIN_VERSE
+    return 2 * (fuente["cada_horas"] or CADA_HORAS)
 
 
 def vistas(s: Session, fuente_id: int, ids: list[str]) -> None:
@@ -53,6 +63,14 @@ def pasada_completa(s: Session, fuente_id: int, ids: list[str],
     return s.execute(text("update ofertas set cerrada_en = now(), motivo_cierre = 'ausente' "
                           "where fuente_id = :f and cerrada_en is null "
                           "and ausencias >= 2" + solo), p).rowcount
+
+
+def sin_verse(s: Session, fuente_id: int) -> int:
+    """Sin pasada completa (solo entregan lo nuevo): se cierra lo que lleva 30 días sin verse."""
+    return s.execute(text("update ofertas set cerrada_en = now(), motivo_cierre = 'sin verse en 30 días' "
+                          "where fuente_id = :f and cerrada_en is null and usuaria_id is null "
+                          "and vista_ultima < now() - make_interval(days => :d)"),
+                     {"f": fuente_id, "d": DIAS_CERRADA}).rowcount
 
 
 def cerrar_caducadas(s: Session) -> int:
