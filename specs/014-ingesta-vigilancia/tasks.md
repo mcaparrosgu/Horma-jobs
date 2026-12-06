@@ -264,6 +264,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T42 — 🛑 OK al gasto (~4 USD; Mar fijó un tope de 5 USD entre T41 y T42): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
   más estable y el otro, de reserva. El informe cuenta, por empresa, las ofertas de las fuentes a permiso (D-228).
   InfoJobs se activa con ingresos o si la muestra dice que aporta muchas ofertas nuevas (D-230).
+  - **Decisión de Mar (6-dic): `infojobs-b` se mide en el paso 5b**, con el límite mensual de Apify renovado; T42 sigue abierta hasta entonces.
   - **A medias (6-dic; tope de 5 USD para T41 y T42; llevo ~1,2 USD):** `infojobs-a` (`shahidirfan~infojobs-scraper`),
     6 provincias × 100 pedidas: **162 ofertas** (unas 27 por búsqueda; ninguna ejecución llegó al máximo), 160 nuevas,
     2 repetidas entre sí, todas con texto, empresa, fecha y municipio; 0,11 USD y 1 min. Una de Imán. **Falta
