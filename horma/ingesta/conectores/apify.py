@@ -11,6 +11,7 @@ resto va tal cual a la entrada del conector:
 | clave                | qué es                                                            |
 |----------------------|-------------------------------------------------------------------|
 | `campo_lugar`        | campo de la entrada donde va cada lugar (lista en `config/apify/`) |
+| `lugar_en_lista`     | el lugar va como lista de uno (`searchUrls` de InfoJobs)          |
 | `campo_tope`         | campo de la entrada con el máximo de resultados                   |
 | `tope_resultados`    | máximo por ejecución (Apify da 1.000 como mucho; por defecto, 1.000) |
 | `tope_usd`           | máximo de coste por ejecución (`maxTotalChargeUsd`)               |
@@ -36,7 +37,8 @@ _CONECTOR = re.compile(r"^/v2/acts/[\w.-]+~[\w.-]+/run-sync-get-dataset-items$")
 MAX_RESULTADOS = 1000  # lo máximo que dan estos conectores por ejecución (F15, 7.2)
 INICIO_USD = 0.001  # lo que cobra Apify por arrancar un conector
 ESPERA_S = 310  # Apify corta una ejecución síncrona a los 300 s
-_RESERVADAS = {"campo_lugar", "campo_tope", "tope_resultados", "tope_usd", "tope_pasada_usd",
+_RESERVADAS = {"campo_lugar", "lugar_en_lista", "campo_tope", "tope_resultados", "tope_usd",
+               "tope_pasada_usd",
                "precio_oferta_usd", "campo_fecha", "valor_fecha"}
 _BLOQUEO = re.compile(r"captcha|blocked|bloquead|forbidden|access denied|verify you are human|rate.?limit"
                       r"|too many requests|sign.?in required|login required|\b403\b|\b429\b", re.I)
@@ -91,7 +93,7 @@ class Apify(Conector):
             maximo = int(min(tope, t.limite - consumidas))
             cuerpo = dict(entrada)
             if lugar is not None:
-                cuerpo[p["campo_lugar"]] = lugar
+                cuerpo[p["campo_lugar"]] = [lugar] if p.get("lugar_en_lista") else lugar
             if "campo_tope" in p:
                 cuerpo[p["campo_tope"]] = maximo
             consulta = f"?maxItems={maximo}"

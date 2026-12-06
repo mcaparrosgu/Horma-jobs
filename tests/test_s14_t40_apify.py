@@ -94,6 +94,14 @@ def test_el_limite_de_la_pasada_acorta_el_tope_de_cada_ejecucion(lugares):
     assert falso.consultas[0]["maxItems"] == "2" and len(falso.cuerpos) == 1
 
 
+def test_el_lugar_puede_ir_como_lista_de_uno(lugares):
+    """InfoJobs de `easyapi` pide `searchUrls`, una lista de direcciones de búsqueda."""
+    lugares("https://www.infojobs.net/ofertas-trabajo/madrid")
+    falso = Apify([puesto(1)])
+    pasar(falso, linkedin(campo_lugar="searchUrls", lugar_en_lista=True))
+    assert falso.cuerpos[0]["searchUrls"] == ["https://www.infojobs.net/ofertas-trabajo/madrid"]
+
+
 def test_sin_lugares_es_una_sola_ejecucion(lugares):
     lugares()
     falso = Apify([puesto(1)])

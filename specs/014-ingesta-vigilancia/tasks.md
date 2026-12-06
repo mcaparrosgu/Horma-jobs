@@ -252,9 +252,15 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     402 (sin saldo) falla la pasada sin marcarla no apta. Solo `api.apify.com/v2/acts/<usuario>~<conector>/run-sync-
     get-dataset-items`. En el servidor, las fuentes `via = apify` valen 30 días y cierran a los 30 sin verse
     (`test_s14_t20_servidor.py`). Aún sin fuente sembrada ni activa (T41 a T42).
-- [ ] T41 — 🛑 OK al gasto (~0,5 USD): muestra de LinkedIn e Indeed, 1.000 ofertas cada una (D-140). Informe: nuevas
+- [x] T41 — 🛑 OK al gasto (~0,5 USD): muestra de LinkedIn e Indeed, 1.000 ofertas cada una (D-140). Informe: nuevas
   frente a lo que ya hay, repetidas y, por empresa, las de las fuentes a permiso (D-228). 🛑 Mar decide si se activan:
   son el primer tramo de los grandes (D-230); se analiza todo lo nuevo de España, sin repetidas (D-229).
+  - **Hecha (6-dic; `scripts/muestra_apify.py`; 0,59 USD de Apify, 0 USD de modelo; informes en `Extra Horma jobs/
+    muestras-apify`):** 10 provincias × 100, sin palabra clave, leídas en seco (nada entra en el catálogo).
+    LinkedIn: 1.000 leídas, 950 de España, 722 nuevas, 5 ya estaban, 101 repetidas entre sí y 122 sin poder comparar;
+    0,40 USD y 24 min. Indeed: 1.000 de España, 749 nuevas, 20 ya estaban, 6 repetidas entre sí y 225 sin poder
+    comparar; 0,08 USD y 1 min. Las diez ejecuciones de cada una llegaron al máximo (hay más). De fuentes a permiso:
+    LinkedIn, Michael Page 7, Grupo Crit 2 y Lidl 1; Indeed, Imán 11 y Lidl 9. Sin activar ninguna.
 - [ ] T42 — 🛑 OK al gasto (~4 USD): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
   más estable y el otro, de reserva. El informe cuenta, por empresa, las ofertas de las fuentes a permiso (D-228).
   InfoJobs se activa con ingresos o si la muestra dice que aporta muchas ofertas nuevas (D-230).
