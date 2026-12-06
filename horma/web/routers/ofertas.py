@@ -61,6 +61,40 @@ def crear(datos: NuevaOferta, request: Request, response: Response):
     return r
 
 
+class LoteOfertas(BaseModel):
+    ofertas: list[NuevaOferta] = Field(min_length=1, max_length=100)
+
+
+@router.post("/ofertas/lote")
+def crear_lote(datos: LoteOfertas, request: Request):
+    """Hasta 100 ofertas de la ingesta en una petición (D-248). Cada una se guarda por su cuenta, como en
+    `POST /ofertas`: si una no vale, su resultado trae `error` y las demás siguen. Repetirlo es seguro."""
+    clave = claves.clave_valida(request, {"ingesta"})
+    claves.contar_ritmo(request, clave)
+    engine = request.app.state.engine
+    resultados = []
+    for o in datos.ofertas:
+        if not o.fuente:
+            resultados.append({"error": "Falta la fuente", "estado_http": 422})
+            continue
+        try:
+            r = servicio.recibir(engine, o.texto, fuente=o.fuente, clave_id=clave.id,
+                                 id_externo=o.id_externo, url=o.url, caduca_en=o.caduca_en,
+                                 url_candidatura=o.url_candidatura,
+                                 lugar={c: getattr(o, c) for c in
+                                        ("municipio_ine", "provincia_ine", "comunidad_ine")})
+        except servicio.FuenteNoValida as e:
+            resultados.append({"error": f"Fuente no válida o inactiva: {e}", "estado_http": 409})
+            continue
+        except servicio.NoPareceOferta as e:
+            resultados.append({"error": str(e), "estado_http": 422})
+            continue
+        if r["nueva"] and ajustes().horma_flujo_en_linea:  # solo desarrollo: sin cola ni worker aparte
+            r["estado"] = "procesada" if servicio.procesar_en_linea(engine) == "hecha" else "pendiente"
+        resultados.append(r)
+    return {"resultados": resultados}
+
+
 class NuevaUrl(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
     releer: bool = False   # «Leer de nuevo» (RF-11.29): vuelve a leer una oferta ya añadida

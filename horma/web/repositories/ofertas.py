@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from horma.schemas.oferta import Auditoria, Oferta, Salario
 from horma.schemas.taxonomia import Taxonomia
+from horma.tools import huella_blanda
 from horma.tools.normalizar import huella, huella_analisis
 from horma.tools.normalizar_oferta import normalizar_oferta
 from horma.tools.normalizar_titulo import es_generico, normalizar_titulo, variantes_genero
@@ -110,15 +111,64 @@ def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
     ATS) ya está en otra, queda agrupada como repetida, sin borrarla (RF-14.13)."""
     s.execute(text(
         "update ofertas set sin_texto_completo=:x, sin_copiar=:s, empleo_publico=:p, url_candidatura=:u, "
-        "municipio_ine=:m, provincia_ine=:r, comunidad_ine=:c, "
+        "municipio_ine=:m, provincia_ine=:r, comunidad_ine=:c, publicada_en=:pub, "
         "vigente_hasta=now() + make_interval(hours => 2 * :h), "
         "repetida_de=(select id from ofertas o where o.usuaria_id is null and o.id <> :i "
         "and o.url_candidatura = cast(:u as text) and o.repetida_de is null order by o.id limit 1) where "
         "id=:i"),
         {"i": oferta_id, "x": m["sin_texto_completo"], "s": m["sin_copiar"], "p": m["empleo_publico"],
          "u": m["url_candidatura"], "m": m.get("municipio_ine"), "r": m.get("provincia_ine"),
-         "c": m.get("comunidad_ine"),
+         "c": m.get("comunidad_ine"), "pub": m.get("publicada_en"),
          "h": m["cada_horas"]})
+
+
+_ANALISIS = ("titulo, empresa, ubicacion, remoto, modalidad, contrato, salario_minimo, salario_maximo, "
+             "salario_moneda, idiomas, requisitos, fecha_publicacion, instrucciones_embebidas, fantasma, "
+             "motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
+             "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack, pais, "
+             "tipo_contrato, idiomas_norm, salario_anual_eur_min, salario_anual_eur_max, titulo_norm")
+DIAS_HUELLA_BLANDA = 30
+
+
+def heredar_analisis(s: Session, original_id: int) -> int:
+    """Las repetidas de una oferta ya analizada y aún pendientes toman su análisis, sin pasar por el modelo
+    (RF-14.13). Siguen agrupadas y escondidas mientras el original esté abierto."""
+    return s.execute(text(
+        "update ofertas r set estado='procesada', analisis='hecho', motivo_error=null, procesada_en=now(), "
+        + ", ".join(f"{c}=o.{c}" for c in _ANALISIS.split(", ")) +
+        " from ofertas o where o.id=:o and o.analisis='hecho' and o.estado='procesada' "
+        "and r.repetida_de=o.id and r.analisis='pendiente' and r.usuaria_id is null"),
+        {"o": original_id}).rowcount
+
+
+def agrupar_blanda(s: Session, oferta_id: int, fuente_id: int, clave: str) -> None:
+    """Huella blanda (RF-14.13, D-247): empresa + título + municipio iguales en otra fuente y en 30 días. Solo
+    si al menos una de las dos es de un portal o agregador; manda la directa, luego el portal y al final el
+    agregador. La que pierde queda «repetida», sin borrarla, y toma el análisis de la que manda."""
+    s.execute(text("update ofertas set huella_blanda=:k where id=:i"), {"k": clave, "i": oferta_id})
+    mia = s.execute(text(
+        "select f.origen, o.repetida_de from ofertas o join fuentes f on f.id=o.fuente_id where o.id=:i"),
+        {"i": oferta_id}).one()
+    if mia.repetida_de is not None:  # ya agrupada por la URL de candidatura
+        return
+    rango = huella_blanda.RANGO
+    candidatas = [c for c in s.execute(text(
+        "select o.id, f.origen from ofertas o join fuentes f on f.id=o.fuente_id "
+        "where o.huella_blanda=:k and o.id<>:i and o.fuente_id<>:f and o.usuaria_id is null "
+        "and o.cerrada_en is null and o.repetida_de is null "
+        "and o.creada_en > now() - make_interval(days => :d) order by o.id"),
+        {"k": clave, "i": oferta_id, "f": fuente_id, "d": DIAS_HUELLA_BLANDA}).all()
+        if mia.origen != "directa" or c.origen != "directa"]  # dos con id de ATS son vacantes distintas
+    if not candidatas:
+        return
+    mejor = min(candidatas, key=lambda c: (rango[c.origen], c.id))
+    if rango[mia.origen] < rango[mejor.origen]:  # la nueva manda: las que ya había pasan a repetidas
+        ids = [c.id for c in candidatas]
+        s.execute(text("update ofertas set repetida_de=:n where id = any(:c) or repetida_de = any(:c)"),
+                  {"n": oferta_id, "c": ids})
+        return
+    s.execute(text("update ofertas set repetida_de=:m where id=:i"), {"m": mejor.id, "i": oferta_id})
+    heredar_analisis(s, mejor.id)
 
 
 def agrupadas(s: Session, fuente_id: int) -> int:
@@ -223,6 +273,7 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
         s.execute(text("insert into origen (entidad, entidad_id, campo, fragmento) "
                        "values ('oferta', :i, :c, :f)"),
                   {"i": oferta_id, "c": campo, "f": fragmento})
+    heredar_analisis(s, oferta_id)  # sus repetidas ya agrupadas no pasan por el modelo (RF-14.13)
     borrar_texto_sin_copiar(s, oferta_id)
 
 

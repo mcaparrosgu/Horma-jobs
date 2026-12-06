@@ -3,7 +3,7 @@ import hashlib
 import html
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 
 MAX_TEXTO = 20000
@@ -59,6 +59,17 @@ def huella_analisis(texto: str) -> str:
     cabecera, separador, resto = texto.partition("\n\n")
     fijas = [x for x in cabecera.split("\n") if not x.startswith(("Publicada: ", "URL: "))]
     return huella("\n".join(fijas) + separador + resto)
+
+
+def fecha_publicada(texto: str) -> date | None:
+    """El día de la línea «Publicada: …» de la cabecera del texto; None si falta o no es una fecha ISO."""
+    cabecera = texto.partition("\n\n")[0]
+    if not (m := re.search(r"^Publicada: (\d{4}-\d{2}-\d{2})", cabecera, re.MULTILINE)):
+        return None
+    try:
+        return date.fromisoformat(m.group(1))
+    except ValueError:
+        return None
 
 
 def obtener(datos, ruta: str | None):

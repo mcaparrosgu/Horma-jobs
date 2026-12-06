@@ -2,6 +2,7 @@
 se
 valida y se registra como siempre (RT-03 y RT-06)."""
 import json
+from dataclasses import replace
 from typing import Protocol
 
 from horma.llm.gateway import _modelo_real
@@ -50,5 +51,5 @@ class YaRespondida:
     def generar(self, **kw) -> Respuesta:
         if (r := self._respuesta) is not None:
             self._respuesta = None
-            return Respuesta(r.texto, r.tokens_entrada, r.tokens_salida, factor=DESCUENTO)
+            return replace(r, factor=DESCUENTO)
         return self._normal.generar(**kw)

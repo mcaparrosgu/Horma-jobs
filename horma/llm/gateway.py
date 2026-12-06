@@ -7,7 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from horma.config import ajustes
 from horma.llm import metricas, vigilancia
-from horma.llm.proveedor import Proveedor
+from horma.llm.proveedor import ESCRITURA_CACHE_1H, LECTURA_CACHE, Proveedor
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA
 
 
@@ -99,9 +99,11 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
                     cerrar("error")
                     raise
                 dormir(2 ** intento)
-        t_in += r.tokens_entrada
+        t_in += r.tokens_entrada + r.tokens_cache_lectura + r.tokens_cache_escritura
         t_out += r.tokens_salida
-        gastado += (r.tokens_entrada * p_in + r.tokens_salida * p_out) * r.factor
+        entrada = (r.tokens_entrada + r.tokens_cache_lectura * LECTURA_CACHE
+                   + r.tokens_cache_escritura * ESCRITURA_CACHE_1H)
+        gastado += (entrada * p_in + r.tokens_salida * p_out) * r.factor
         try:
             salida = esquema_salida.model_validate(json.loads(r.texto))
         except (ValidationError, json.JSONDecodeError) as e:

@@ -14,6 +14,9 @@ def sembrar_fuentes(conexion: Connection, ruta: Path = RUTA, *, campos_fase5: bo
     `campos_fase5=False` es para la migración 0002, cuando la tabla aún no tiene los campos de la
     fase 5 (auth_basica, detalle, cada_horas, atribucion)."""
     n = 0
+    con_origen = campos_fase5 and conexion.execute(text(
+        "select 1 from information_schema.columns where table_name='fuentes' and column_name='origen'")
+    ).first() is not None   # la columna llega con la migración 0044
     for f in fuentes_semilla(ruta):
         columnas = "nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, activa"
         valores = (":nombre, :web, :url, :metodo, cast(:parametros as jsonb), "
@@ -22,6 +25,8 @@ def sembrar_fuentes(conexion: Connection, ruta: Path = RUTA, *, campos_fase5: bo
             columnas += ", auth_basica, detalle, cada_horas, atribucion"
             valores += (", cast(:auth_basica as jsonb), cast(:detalle as jsonb), :cada_horas, "
                         ":atribucion")
+        if con_origen:
+            columnas, valores = columnas + ", origen", valores + ", :origen"
         n += conexion.execute(text(
             f"insert into fuentes ({columnas}) values ({valores}) on conflict (nombre) do nothing"),
             {**f.model_dump(), "parametros": json.dumps(f.parametros),

@@ -11,10 +11,20 @@ _PENDIENTES = (
     "and t.estado in ('pendiente', 'en_curso'))")
 
 
+# Ninguna fuente ocupa más de esta parte del lote mientras otras esperan (RF-14.18).
+PARTE_POR_FUENTE = 0.25
+
+
 def pendientes(s: Session, limite: int) -> list[dict]:
+    """Las más recientes primero, por fecha de publicación (sin ella, la de llegada). Cada fuente tiene
+    derecho a una parte fija del lote; lo que sobra de las demás se reparte por fecha."""
+    cuota = max(1, int(limite * PARTE_POR_FUENTE))
     return [dict(f) for f in s.execute(text(
-        f"select o.id, o.texto_crudo as texto, o.url, f.nombre as fuente {_PENDIENTES} "
-        "order by o.id desc limit :l"), {"l": limite}).mappings()]
+        "select id, texto, url, fuente from (select o.id, o.texto_crudo as texto, o.url, f.nombre as fuente, "
+        "least(coalesce(o.publicada_en, o.creada_en::date), current_date) as dia, "
+        f"row_number() over (partition by o.fuente_id order by least(coalesce(o.publicada_en, "
+        f"o.creada_en::date), current_date) desc, o.id desc) as puesto {_PENDIENTES}) c "
+        "order by (puesto > :c), dia desc, id desc limit :l"), {"c": cuota, "l": limite}).mappings()]
 
 
 def marcar_enviadas(s: Session, ids: list[int], lote_id: str) -> None:
@@ -38,10 +48,16 @@ def devolver(s: Session, oferta_id: int) -> None:
     s.execute(text("update ofertas set analisis='pendiente', lote_id=null where id=:i"), {"i": oferta_id})
 
 
-def devolver_viejas(s: Session, horas: int) -> int:
-    return s.execute(text(
-        "update ofertas set analisis='pendiente', lote_id=null where analisis='en_lote' "
-        "and lote_enviado_en < now() - make_interval(hours => :h)"), {"h": horas}).rowcount
+def lotes_viejos(s: Session, horas: int) -> set[str]:
+    """Los lotes con alguna oferta enviada hace más de `horas`."""
+    return set(s.execute(text(
+        "select distinct lote_id from ofertas where analisis='en_lote' "
+        "and lote_enviado_en < now() - make_interval(hours => :h)"), {"h": horas}).scalars())
+
+
+def devolver_lote(s: Session, lote_id: str) -> int:
+    return s.execute(text("update ofertas set analisis='pendiente', lote_id=null "
+                          "where analisis='en_lote' and lote_id=:l"), {"l": lote_id}).rowcount
 
 
 def gasto_de_hoy(s: Session) -> float:
