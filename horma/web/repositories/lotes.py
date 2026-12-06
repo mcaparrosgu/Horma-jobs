@@ -48,10 +48,16 @@ def devolver(s: Session, oferta_id: int) -> None:
     s.execute(text("update ofertas set analisis='pendiente', lote_id=null where id=:i"), {"i": oferta_id})
 
 
-def devolver_viejas(s: Session, horas: int) -> int:
-    return s.execute(text(
-        "update ofertas set analisis='pendiente', lote_id=null where analisis='en_lote' "
-        "and lote_enviado_en < now() - make_interval(hours => :h)"), {"h": horas}).rowcount
+def lotes_viejos(s: Session, horas: int) -> set[str]:
+    """Los lotes con alguna oferta enviada hace más de `horas`."""
+    return set(s.execute(text(
+        "select distinct lote_id from ofertas where analisis='en_lote' "
+        "and lote_enviado_en < now() - make_interval(hours => :h)"), {"h": horas}).scalars())
+
+
+def devolver_lote(s: Session, lote_id: str) -> int:
+    return s.execute(text("update ofertas set analisis='pendiente', lote_id=null "
+                          "where analisis='en_lote' and lote_id=:l"), {"l": lote_id}).rowcount
 
 
 def gasto_de_hoy(s: Session) -> float:

@@ -349,7 +349,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
   para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
   5-dic.
-- [ ] Un lote que tarda más de 24 horas no se pierde (RF-14.18): hoy `avanzar` devuelve a la cola las ofertas de un
+- [x] Un lote que tarda más de 24 horas no se pierde (RF-14.18; 6-dic; `tests/test_s14_lotes_robustos.py`): hoy `avanzar` devuelve a la cola las ofertas de un
   lote viejo antes de intentar recogerlo, y si el lote había terminado se paga y se vuelve a mandar. Primero se
   recoge; solo vuelve a la cola lo que no tiene respuesta.
   - **Test:** un lote de más de 24 horas que ya tiene respuestas se guarda y no se reenvía; uno sin respuestas vuelve
