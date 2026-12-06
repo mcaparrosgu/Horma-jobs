@@ -42,7 +42,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   copiar o apta con texto completo.
 - **RF-14.3** (RT-16) El ingestor DEBERÁ hacer una sola petición a la vez por dominio, con la pausa mínima de la fuente
   (1 s por defecto; el `Crawl-delay` si es mayor) y `AutoThrottle` activado. Los dominios distintos pueden ir a la vez,
-  con un máximo global configurable.
+  con un máximo global configurable. (D-246) En las fuentes con navegador, la pausa se cuenta desde la última petición
+  al servidor de la fuente; una acción que no hace ninguna petición no espera.
 - **RF-14.4** (RT-17) CUANDO una fuente responda 429 o 503, el ingestor DEBERÁ esperar lo que diga `Retry-After` o, si
   falta, reintentar con espera exponencial y aleatoria, tres veces como máximo; después, la ejecución queda en `error`.
   CUANDO responda 403, o una página 200 sea un captcha, un inicio de sesión o un esquema irreconocible, DEBERÁ parar
@@ -79,7 +80,11 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   publicada hace 60 días como mucho si no trae fecha de cierre futura (ajuste de RF-14.35).
 - **RF-14.13** El sistema NO DEBERÁ borrar duplicados: CUANDO dos ofertas compartan la URL de candidatura o el id del
   ATS, la segunda DEBERÁ quedar «repetida» y agrupada con la primera. La regla única empresa + título + localidad
-  desaparece (D-136); RF-1.11 sigue valiendo para el mismo `id_externo` y el mismo texto normalizado.
+  desaparece (D-136); RF-1.11 sigue valiendo para el mismo `id_externo` y el mismo texto normalizado. (D-247) Huella
+  blanda: CUANDO una oferta de un portal o agregador sin id de ATS coincida en empresa, título y municipio
+  normalizados con otra de otra fuente vista en los últimos 30 días, DEBERÁ quedar «repetida» y heredar su análisis,
+  sin pasar por el modelo. NO DEBERÁ aplicarse entre ofertas de la misma fuente, con ids de ATS distintos o sin empresa.
+  Manda la fuente directa sobre el portal, y el portal sobre el agregador.
 - **RF-14.14** CUANDO entre una oferta, el ingestor DEBERÁ convertir su lugar en municipio, provincia y comunidad
   autónoma (códigos del INE) con la tabla del INE guardada en el repo, sin red ni modelo, y conservar el texto
   original. SI no lo reconoce, ENTONCES DEBERÁ dejar los códigos vacíos y contarlo en el embudo.
@@ -105,10 +110,14 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   las ofertas pendientes esperan al día siguiente, sin perderse. (D-231) El tope en uso es de 1 USD al día (30 USD al mes) y sube por tramos, con el OK de Mar, al abrir cada fuente grande (D-230). (D-229) De las fuentes de pago se analiza todo lo nuevo de España, tras quitar las repetidas por código antes del modelo. (D-174) CUANDO una fuente vuelva a entregar una oferta con otro contenido, DEBERÁ actualizarla y analizarla otra vez solo si cambia algo más que la fecha de publicación, la URL o el cierre; mientras, sigue visible con el análisis anterior.
 - **RF-14.18** El analizador de la ingesta DEBERÁ usar la API de lotes de Anthropic a través de `horma.llm` (RT-02), con
   el registro de RT-06 por cada oferta. SI un lote no vuelve en 24 horas, ENTONCES sus ofertas DEBERÁN volver a la cola.
+  (D-247) Los lotes DEBERÁN marcar la parte fija de la petición para la caché de prompt de 1 hora. La cola DEBERÁ
+  ordenarse por fecha de publicación, la más reciente primero, con reparto por fuente: ninguna ocupa más de una parte
+  fija del lote mientras otras esperan. Las entregas a `POST /ofertas` DEBERÁN ir en lotes de unas 100 ofertas (D-248).
 
 ### D · Vigencia (RF-011)
 - **RF-14.19** Una oferta DEBERÁ quedar cerrada solo si falta en 2 pasadas completas seguidas de su fuente, si pasa su
-  fecha de cierre o si su URL responde 410 o dos veces 404. NO DEBERÁ cerrarse por 429, 5xx, captcha, fuente pausada,
+  fecha de cierre o si su URL responde 410 o dos veces 404. (D-249) En las fuentes que solo entregan lo nuevo (Apify y
+  API con filtro de fecha), DEBERÁ cerrarse a los 30 días sin volver a verse. NO DEBERÁ cerrarse por 429, 5xx, captcha, fuente pausada,
   pasada incompleta ni aviso de RF-14.11. Una oferta cerrada sale de la recomendación y se conserva su historia; si
   vuelve a aparecer, se reabre. A los 30 días de cerrada, si no tiene candidatura, se borra (sustituye al borrado
   inmediato por `caduca_en` de la spec 005).
@@ -136,7 +145,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   el dato no viene en un JSON de la página; sin modo oculto, con imágenes y tipos de letra bloqueados y un solo contexto
   a la vez. Cada ejecución guarda sus minutos por oferta.
 - **RF-14.25** Los conectores de Apify DEBERÁN ir fijados por nombre, con tope de resultados y de coste por ejecución,
-  pidiendo solo lo publicado desde la pasada anterior. SI el conector informa de un bloqueo o un captcha, ENTONCES la
+  pidiendo solo lo publicado desde la pasada anterior (F15, 7.2: por provincia y «últimas 24 h», con aviso si una
+  ejecución devuelve el máximo justo). SI el conector informa de un bloqueo o un captcha, ENTONCES la
   fuente DEBERÁ pararse (D-137). LinkedIn, Indeed e InfoJobs entran solo así (D-140, D-143), nunca para enviar.
 - **RF-14.26** Cada muestra (D-139, D-140, D-145, D-147, D-150, D-151) DEBERÁ medir por código, sin pasar por el
   modelo: ofertas de España, nuevas frente a las que ya hay, texto completo, campos, fallos y coste por oferta nueva.
@@ -187,7 +197,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - [ ] «Buscar por lugar» comprobado en el navegador a 1280 y 390 px, en claro y en oscuro.
 
 ## Fuera de alcance
-- Servidor alquilado (D-161; llega al abrir a usuarias, D-232), Common Crawl, búsqueda web del vigía y radio en km.
+- Servidor alquilado (D-161; llega al abrir a usuarias, D-232; con toda la lectura, D-248), Common Crawl, búsqueda web del vigía y radio en km.
 - Firecrawl y Zyte, hasta que una fuente concreta los necesite (cambio pequeño).
 - Comprar un feed: aquí solo la muestra gratis (D-151); comprar es decisión de Mar.
 - Fuentes «con permiso» sin respuesta, Empléate (D-146), Careerjet, Clece por `canaldeempleo.es`, Remotive y RemoteOK.
