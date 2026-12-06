@@ -108,7 +108,7 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
 2. Para probarlo sin web: `horma flujo correr candidatura` (ver Consola).
 3. Puerta de salida: `horma eval correr cv` con el modelo real (tope de 1 USD, solo de construcción).
 
-### Pausa, calidad y salida (despliegue local; Vercel, después)
+### Pausa, calidad y salida (despliegue local; Vercel, en el paso 11)
 1. `HORMA_FLOW_IMPL` vale `langgraph` por defecto (RF-10.11b): el worker prepara CV y carta y se para antes de
    `entregar`; al aprobar se reanuda y los PDF quedan fijos. Con `plain` todo funciona como en la fase 3 y los
    PDF se generan al descargar; se conserva como referencia en los tests.

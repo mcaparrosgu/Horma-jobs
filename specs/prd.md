@@ -300,7 +300,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Depende de:** el paso 3. La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+- **Depende de:** el paso 3 y el paso 11, parte 1 (los CV subidos, en Postgres; D-251). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -368,7 +368,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     abierta» (paso 5), tabla de respuestas (paso 6).
 - **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
   y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05).
-- **Depende de:** los pasos 1 a 6 y DEP-06 (dominio y correo, antes de construir el buzón).
+- **Depende de:** los pasos 1 a 6, el paso 11, parte 1 (rutas de las tareas periódicas), y DEP-06 (dominio y correo, antes de construir el buzón).
 
 ### Paso 8 · Gasto por usuaria (spec 017; sustituye a RF-8.5 y RF-10.9d)
 
@@ -387,7 +387,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     peor caso con el tope diario; el modelo por usuaria es del 65 al 97 % del gasto total según el tamaño.
 - **Puerta de salida:** [pendiente: informe de gasto]; test del worker con tope bajo; la usuaria ve su consumo
   y recibe el aviso antes del límite (NFR-06).
-- **Depende de:** DEP-02 (límites de gasto en la competencia y precio) y el paso 2.
+- **Depende de:** DEP-02 (límites de gasto en la competencia y precio), el paso 2 y el paso 11, parte 1 (todo el gasto, registrado).
 
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
@@ -437,7 +437,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     publicar; copia y restauración probadas.
 - **Puerta de salida:** parte 1, la suite en verde y Horma funcionando igual en local; parte 2, recorrido
   completo de Mar en Vercel y una restauración de la copia hecha.
-- **Depende de:** parte 1, el paso 3; parte 2, el paso 8 y las cuentas (Vercel, base y servidor).
+- **Depende de:** parte 1, el paso 3; parte 2, el paso 8 y DEP-09 (cuentas de Vercel, base y servidor).
 
 ## 5. Requisitos del Sistema (FR & NFR)
 
@@ -473,7 +473,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
 | NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual por usuaria: [pendiente: spec 017]; ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
-| NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven hoy en la memoria de un solo proceso (el de la ingesta lo resuelve RT-16, paso 5) | Prueba de carga sencilla en el paso 9 |
+| NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven hoy en la memoria de un solo proceso (el de la ingesta lo resuelve RT-16, paso 5; los demás, el paso 11, parte 1) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
 | NFR-10 | Mantenibilidad | Agentes sin estado; una sola puerta al modelo; los routers solo llaman a servicios | `import-linter` en la CI |
@@ -578,7 +578,8 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
+- DEP-09: cuentas de Vercel Pro, del Postgres gestionado de la UE y del servidor de ingesta (Mar; ~40-55 USD al mes, F14); desbloquean el paso 11, parte 2.
 
-**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-016, NFR-01 a NFR-10, RES-01 a RES-09 y las
+**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-017, NFR-01 a NFR-10, RES-01 a RES-09 y las
 historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
 las que cambiaron están en `docs/decisiones.md` (documento de trabajo).

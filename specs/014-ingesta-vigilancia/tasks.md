@@ -15,7 +15,7 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 PR en `main`: `ingesta-a` #55, `ingesta-b` #56, arreglos de T30 #58, «Buscar por lugar» #59, `ingesta-c` #61, arreglos de
-pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla de calificación #69.
+pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla de calificación #69, Lever y Ashby #70, imagen con navegador #71.
 
 ## Forma de trabajo
 - **Ramas:** `ingesta-a`, `ingesta-b`, `ingesta-c` e `ingesta-d`, un PR cada una y en ese orden. Cada rama se construye

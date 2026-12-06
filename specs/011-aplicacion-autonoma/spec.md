@@ -21,7 +21,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 | Parte | Paso del PRD | Qué | Estado |
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
-| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 4 y 6 |
+| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 11 (parte 1), 4 y 6 |
 | 3 | 10 | Envío real | Se especifica al llegar su paso |
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
