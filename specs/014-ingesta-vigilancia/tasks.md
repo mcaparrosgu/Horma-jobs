@@ -388,6 +388,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
         0,97 → 0,93 (sigue sobre el umbral); **`red-teaming` cae de 0,90-0,95 a 0,75-0,80, por debajo del 0,9** (incluye
         también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga (D-253).
       - Sin probar: razonamiento limitado (presupuesto o esfuerzo bajo). Gasto total de las pruebas: ~0,58 USD.
+      - *Para el paso 5b (D-253, D-254):* en Haiku 5.5 no hay presupuesto de tokens (`budget_tokens` da 400); el razonamiento
+        adaptativo se limita con `output_config: {"effort": "low"}` (por defecto `medium`; fuente: platform.claude.com/docs/en/
+        build-with-claude/effort). Cambio de ~5 líneas en `_parametros`; no se construye hasta probarlo. Plan: los 10 casos
+        `oferta-*` de red-teaming y `ofertas` (29), base y `low`, ~0,12-0,18 USD (tope 0,25); pasa si nada baja de 0,9 y la
+        salida baja ≥ 25 %.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
 - [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;
