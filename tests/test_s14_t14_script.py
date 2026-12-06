@@ -11,7 +11,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "ingesta-diaria.ps1"
 
 def test_hace_cada_paso():
     s = SCRIPT.read_text(encoding="utf-8")
-    for trozo in ("SetThreadExecutionState", "Docker Desktop.exe", "--profile ingesta up -d",
+    for trozo in ("SetThreadExecutionState", "Docker Desktop.exe",
+                  "--profile ingesta --profile navegador up -d",
                   "ejecuciones_ingesta", "'pendiente', 'en_curso'", "-WakeToRun", "Register-ScheduledTask"):
         assert trozo in s, trozo
 

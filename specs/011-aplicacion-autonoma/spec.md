@@ -21,7 +21,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 | Parte | Paso del PRD | Qué | Estado |
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
-| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 4 y 6 |
+| 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 11 (parte 1), 4 y 6 |
 | 3 | 10 | Envío real | Se especifica al llegar su paso |
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
@@ -345,7 +345,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   API.
 
 ## Dependencias de otros pasos
-Por orden de construcción (D-095), la parte 2 va después de los pasos 3, 4 y 6. En las tareas, lo que espera a otro
+Por orden de construcción (D-095 y D-252), la parte 2 va después de los pasos 3, 11 (parte 1), 4 y 6. En las tareas, lo que espera a otro
 paso lleva 🔒.
 
 | Paso | Spec | Qué usa la parte 2 | Requisitos que esperan |
@@ -355,6 +355,7 @@ paso lleva 🔒.
 | 6 | 016 (sin spec) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
 | 5 | 014 (en construcción; programador y «¿sigue abierta?» ya en `main`, PR #56) | Programador genérico (RF-14.8); vigencia antes de enviar (RF-14.20, 14.21); script que despierta el PC (T14) | RF-11.3b, 11.12 (punto 7), 11.21, 11.23, 11.35 |
 | 2 | 012 (cerrado, D-127) | Nivel de cada puesto (RF-12.10) | RF-11.4 |
+| 11, parte 1 | 018 (sin spec) | Ruta protegida de cada tarea periódica, que nunca corre dos veces a la vez; límites de ritmo fuera de la memoria del proceso (D-250) | RF-11.35; el límite de copias del bloque G |
 | — | DEP-06 | Dominio, cuenta de AWS y SES en Irlanda (D-180) | RF-11.18 a 11.20 con correo real |
 
 Sin dependencias de otros pasos: el portal de mentira y su guardia (RF-11.16, RT-20), el canal de navegador (bloque F)

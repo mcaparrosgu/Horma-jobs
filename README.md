@@ -4,7 +4,7 @@ Asistente de búsqueda de empleo: ingiere y audita ofertas de fuentes registrada
 
 Es una sola aplicación. Los agentes son código Python que se prueba uno a uno desde la consola `horma`.
 
-> Estado de cada fase: [`specs/index.md`](./specs/index.md). Qué viene y por qué (specs 011 a 017):
+> Estado de cada fase: [`specs/index.md`](./specs/index.md). Qué viene y por qué (specs 011 a 018):
 > [`specs/prd.md`](./specs/prd.md). Despliegue local con Docker Compose.
 
 **Recorrido de la usuaria:** Landing → Perfil (sube su CV) → Ofertas (compatibilidad 0-100) → Candidatura
@@ -108,7 +108,7 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
 2. Para probarlo sin web: `horma flujo correr candidatura` (ver Consola).
 3. Puerta de salida: `horma eval correr cv` con el modelo real (tope de 1 USD, solo de construcción).
 
-### Pausa, calidad y salida (despliegue local; Vercel, después)
+### Pausa, calidad y salida (despliegue local; Vercel, en el paso 11)
 1. `HORMA_FLOW_IMPL` vale `langgraph` por defecto (RF-10.11b): el worker prepara CV y carta y se para antes de
    `entregar`; al aprobar se reanuda y los PDF quedan fijos. Con `plain` todo funciona como en la fase 3 y los
    PDF se generan al descargar; se conserva como referencia en los tests.

@@ -112,7 +112,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 # Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
 ## Forma de trabajo
-- **Orden:** después de los pasos 3, 4 y 6 (D-095). Una rama por bloque, desde `main` al día: B → C → D → F → G → H.
+- **Orden:** después de los pasos 3, 11 (parte 1), 4 y 6 (D-095 y D-252). Una rama por bloque, desde `main` al día: B → C → D → F → G → H.
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
 - **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
@@ -122,6 +122,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   (RF-11.24b). Si no se pudo comprobar, se dice.
 - **Pruebas de Mar:** un lote al cerrar cada bloque, como sección de `docs/plan-pruebas-manuales.md` (D-114).
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
+- **Sin tareas todavía:** el bloque I, alertas de empleo (RF-11.36 a 11.36i; D-214), firmado el 4-dic. Se escriben,
+  con su parte del plan, antes de construir el paso 7.
 
 ### Spec
 - [x] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar (1-dic). Los cambios de constitución y de

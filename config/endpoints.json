@@ -404,6 +404,40 @@
       "cada_horas": 24,
       "atribucion": "Fuente: Hacesfalta.org",
       "activa": false
+    },
+    {
+      "nombre": "sae",
+      "web": "https://saempleo.es",
+      "url": "https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista?origin=portal",
+      "metodo": "GET",
+      "parametros": {"pais": "ES"},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "sae",
+      "via": "navegador",
+      "pausa_s": 10,
+      "cada_horas": 24,
+      "atribucion": "Información obtenida del Portal de la Junta de Andalucía",
+      "activa": false,
+      "hosts": ["saempleo.es"]
+    },
+    {
+      "nombre": "castilla-la-mancha",
+      "web": "https://empleo.castillalamancha.es",
+      "url": "https://empleo.castillalamancha.es/public/ofertas-publica",
+      "metodo": "GET",
+      "parametros": {"pais": "ES"},
+      "cabeceras": {},
+      "variable_clave": null,
+      "mapeo": {},
+      "conector": "clm",
+      "via": "navegador",
+      "pausa_s": 10,
+      "cada_horas": 24,
+      "atribucion": "Fuente: Junta de Comunidades de Castilla-La Mancha",
+      "activa": false,
+      "hosts": ["empleo.castillalamancha.es"]
     }
   ]
 }

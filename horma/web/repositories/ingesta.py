@@ -171,14 +171,18 @@ def crear_ejecucion(s: Session, fuente_id: int, limite: int, en_curso: bool = Fa
 
 
 MINUTOS_ATASCADA = 30
+MINUTOS_ATASCADA_NAVEGADOR = 130  # sus pasadas duran hasta 120 min
 
 
 def cerrar_atascadas(s: Session) -> int:
-    """Cierra como error las ejecuciones que llevan más de 30 min «en curso» (RF-10.14r)."""
+    """Cierra como error las ejecuciones que llevan más de 30 min «en curso» (130 si es de navegador;
+    RF-10.14r)."""
     return s.execute(text(
-        "update ejecuciones_ingesta set estado='error', motivo_error='Se cortó sin terminar', "
-        "terminada_en=now() where estado='en_curso' "
-        "and iniciada_en < now() - make_interval(mins => :m)"), {"m": MINUTOS_ATASCADA}).rowcount
+        "update ejecuciones_ingesta e set estado='error', motivo_error='Se cortó sin terminar', "
+        "terminada_en=now() from fuentes f where f.id = e.fuente_id and e.estado='en_curso' "
+        "and e.iniciada_en < now() - make_interval("
+        "mins => case when f.via = 'navegador' then :n else :m end)"),
+        {"m": MINUTOS_ATASCADA, "n": MINUTOS_ATASCADA_NAVEGADOR}).rowcount
 
 
 def _hosts(fila) -> set[str]:
