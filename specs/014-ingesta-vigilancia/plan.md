@@ -60,7 +60,7 @@ worker: analizador por lotes, dentro del tope diario → catálogo · cierre de 
 | `horma/ingesta/filtro.py` | Embudo por código (RF-14.12) |
 | `horma/tools/lugar.py` | Tabla del INE: texto → municipio, provincia y comunidad. Pura, la usan la ingesta y las preferencias |
 | `horma/ingesta/navegador.py` | Playwright (rama `ingesta-c`) |
-| `horma/ingesta/apify.py` | Conectores de Apify con tope de resultados y coste |
+| `horma/ingesta/conectores/apify.py` | Conectores de Apify con tope de resultados y coste |
 | `horma/ingesta/vigia.py` | Comprobaciones de red del vigía (`robots.txt`, condiciones, estado de Apify, semillas) |
 | `horma/ingesta/pasada.py` | Ejecuta una ejecución (`python -m horma.ingesta`, con el encargo por la entrada estándar: así no hace falta una ruta para pedirlo por id) |
 | `horma/web/queue/worker.py` | Programador, lotes, cierre de caducadas y la parte de base del vigía |
