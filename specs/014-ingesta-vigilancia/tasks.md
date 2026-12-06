@@ -386,7 +386,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
         `fraude` e `instrucciones_embebidas` no cambian. Sin verdad etiquetada: solo dice que el resultado cambia.
       - Evals con verdad: `ofertas` (umbral 0,9) baja `fantasma` 1,00 → 0,97, `motivos_fantasma` 1,00 → 0,93 y `familia`
         0,97 → 0,93 (sigue sobre el umbral); **`red-teaming` cae de 0,90-0,95 a 0,75-0,80, por debajo del 0,9** (incluye
-        también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga.
+        también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga (D-253).
       - Sin probar: razonamiento limitado (presupuesto o esfuerzo bajo). Gasto total de las pruebas: ~0,58 USD.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
