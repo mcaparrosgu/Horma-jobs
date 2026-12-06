@@ -87,7 +87,7 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095); el paso 11 va en dos partes, tras el 3 y tras el 8 (D-252). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
 
 | Paso | Qué | Spec | Historia |
@@ -96,10 +96,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 2 | `matcher` y puestos afines | 012 | US-002 |
 | 5 | Ingesta y vigilancia | 014 | US-005 |
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 |
+| 11 (parte 1) | Despliegue en Vercel: preparar el código, en local | 018 | — |
 | 4 | Privacidad y cuenta | 015 | US-003 |
 | 6 | Entrevista por texto | 016 | US-008 |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 |
 | 8 | Gasto por usuaria | 017 | US-006 |
+| 11 (parte 2) | Despliegue en Vercel: contratar y desplegar | 018 | — |
 | 9 | Salida a usuarias | sin spec propia | — |
 | 10 | Envío real | 011 (parte 3) | US-001 |
 
@@ -399,10 +401,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
-  - Límites de ritmo: hoy viven en la memoria de un proceso; con varios, pasan a Postgres (NFR-07).
+  - Límites de ritmo fuera de la memoria del proceso (NFR-07): se hacen en el paso 11, parte 1.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su umbral (NFR-03); prueba con
   cinco personas hecha; evaluación de impacto hecha.
-- **Depende de:** los pasos 2 a 8, DEP-03, DEP-04 y DEP-08.
+- **Depende de:** los pasos 2 a 8, el paso 11 (Horma desplegada), DEP-03, DEP-04 y DEP-08.
 
 ### Paso 10 · Envío real (spec 011, parte 3)
 
@@ -412,6 +414,30 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   envía un agente de IA (RES-05).
 - **Puerta de salida:** [pendiente: se fija al especificar la parte 3 de la 011].
 - **Depende de:** el paso 9, DEP-03, DEP-04 y DEP-07 (portal elegido y sus condiciones, leídas).
+
+### Paso 11 · Despliegue en Vercel (spec 018)
+
+- **Por qué va ahí:** en dos partes (D-252). La parte 1 va tras el paso 3 y antes del 4, para que los pasos 4, 6
+  y 7 (ficheros, tareas y correo) nazcan con la forma definitiva. La parte 2 va tras el paso 8 y antes del 9:
+  hace falta para abrir a personas y desde ese día se paga (~40-55 USD al mes, F14).
+- **Historia:** ninguna nueva.
+- **Qué incluye** (evidencia: `docs/investigacion/f16-vercel.md`):
+  - Parte 1 · Preparar, en local, sin cuenta y a 0 USD:
+    - Tareas sin `worker` (D-250): una ruta que trabaja la cola y una por tarea periódica, con secreto; el
+      `worker` local llama a las mismas. Una tarea cortada vuelve a la cola por tiempo; plazo por tarea; nunca
+      dos tareas periódicas a la vez; `candidatura` reanuda desde el último paso guardado.
+    - Gasto: todo el gasto queda registrado y el presupuesto no se pasa con varias tareas a la vez.
+    - CV de la usuaria en Postgres (D-251), con 4 MB por fichero y un fichero por petición.
+    - Seguridad: producción por defecto si falta `APP_ENV`, IP real de quien llama y límites de ritmo fuera
+      de la memoria del proceso (NFR-07).
+    - Medir cuánto duran una candidatura y una tanda de puntuar.
+  - Parte 2 · Desplegar: web, API y tareas cortas en Vercel, en una región de la UE; base en un Postgres
+    gestionado de la UE (D-233); lectura de ofertas en el servidor de ingesta (D-232 y D-248), que además hace
+    de segundo despertador de la cola (D-250); entorno de pruebas sin datos reales; migraciones antes de
+    publicar; copia y restauración probadas.
+- **Puerta de salida:** parte 1, la suite en verde y Horma funcionando igual en local; parte 2, recorrido
+  completo de Mar en Vercel y una restauración de la copia hecha.
+- **Depende de:** parte 1, el paso 3; parte 2, el paso 8 y las cuentas (Vercel, base y servidor).
 
 ## 5. Requisitos del Sistema (FR & NFR)
 
@@ -466,7 +492,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): 1 USD al día por usuaria; el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose; una sola construcción a la vez (fuente: profesor, 17-nov; Mar).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252); una sola construcción a la vez (fuente: profesor, 17-nov; Mar).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
@@ -521,7 +547,6 @@ No son exclusiones de principio: no entran ahora.
 - Fuera de España y otros idiomas.
 - Embeddings y taxonomías externas.
 - Precio y planes de pago: esperan a su estudio de mercado.
-- Alojamiento en la UE y despliegue fuera de local.
 - Compra de ofertas a proveedores, salvo el hueco que quede tras la muestra (7.1; D-137, D-141 y D-151).
 
 Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.

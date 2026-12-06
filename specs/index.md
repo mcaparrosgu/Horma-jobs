@@ -54,6 +54,7 @@ Qué es cada una, por qué y en qué orden se construye: [PRD](./prd.md), secci�
 | `015` | Privacidad y cuenta (RGPD y Configuración) | US-003 · RF-012, RF-013 | **Sin spec** |
 | `016` | Entrevista por texto (sustituye a la parte 9b de la 009) | US-008 · RF-014 | **Sin spec** |
 | `017` | Gasto por usuaria (sustituye a RF-8.5 y RF-10.9d) | US-006 · RF-015 | **Sin spec;** espera a su investigación |
+| `018` | Despliegue en Vercel, en dos partes: preparar y desplegar (paso 11; D-250 a D-252) | — | **Sin spec** |
 
 **Antes de usuarias reales, además:** `evals-reales` en la CI (con el set `ofertas` estable), red-teaming, repaso a
 390 px de todas las pantallas (006 T17 y 010 T36, con `tests/capturas.js`), `/costes` revisado en el móvil y prueba

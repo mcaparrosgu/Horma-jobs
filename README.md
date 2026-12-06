@@ -4,7 +4,7 @@ Asistente de búsqueda de empleo: ingiere y audita ofertas de fuentes registrada
 
 Es una sola aplicación. Los agentes son código Python que se prueba uno a uno desde la consola `horma`.
 
-> Estado de cada fase: [`specs/index.md`](./specs/index.md). Qué viene y por qué (specs 011 a 017):
+> Estado de cada fase: [`specs/index.md`](./specs/index.md). Qué viene y por qué (specs 011 a 018):
 > [`specs/prd.md`](./specs/prd.md). Despliegue local con Docker Compose.
 
 **Recorrido de la usuaria:** Landing → Perfil (sube su CV) → Ofertas (compatibilidad 0-100) → Candidatura
