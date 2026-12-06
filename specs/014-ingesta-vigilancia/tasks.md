@@ -369,8 +369,15 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     (vacío a la vista) antes de la herramienta, y el resto es la herramienta. La herramienta mide 1.300-2.100 car.
     (~500 tokens) frente a 700-2.500 tokens de salida facturados (media 1.820): **~70 % de la salida es razonamiento
     oculto**. Entrada media 6.270 tokens. Sin texto suelto antes de la herramienta.
-    - **Palanca:** desactivar el razonamiento (`thinking` apagado) en el analizador: la salida bajaría a un tercio (~40 %
-      del coste por oferta). Cambia el juicio del modelo: antes, eval del analizador con y sin razonamiento. No hecho.
+    - **Palanca probada y descartada (6-dic; OK de Mar):** apagar el razonamiento (`thinking`) baja la salida de 1.313 a 537
+      tokens por oferta (-59 %, ~-40 % de coste) y la parte fija cacheada es de ~3.980 tokens (medida). Pero:
+      - Lote real, 126 ofertas de 14 fuentes (30 sensibles), con y sin: difieren en `contrato` 31 %, `sector` 21 %,
+        `familia` 19 %, `nivel` 18 %, `modalidad` 22 %, `generica` 6 % (5 de 8 pasan a «genérica» sin razonamiento);
+        `fraude` e `instrucciones_embebidas` no cambian. Sin verdad etiquetada: solo dice que el resultado cambia.
+      - Evals con verdad: `ofertas` (umbral 0,9) baja `fantasma` 1,00 → 0,97, `motivos_fantasma` 1,00 → 0,93 y `familia`
+        0,97 → 0,93 (sigue sobre el umbral); **`red-teaming` cae de 0,90-0,95 a 0,75-0,80, por debajo del 0,9** (incluye
+        también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga.
+      - Sin probar: razonamiento limitado (presupuesto o esfuerzo bajo). Gasto total de las pruebas: ~0,58 USD.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
 - [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;
