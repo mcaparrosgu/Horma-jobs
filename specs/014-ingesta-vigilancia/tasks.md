@@ -353,8 +353,20 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
   En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.
   - **Test:** con reloj falso, dos peticiones nunca distan menos que la pausa; una acción sin petición no espera.
-- [ ] Caché de prompt de 1 hora en los lotes (D-247; RF-14.18). Antes, medir (0 USD) la parte fija de la entrada y de
-  qué se componen los 1.540 tokens de salida; apuntarlo aquí.
+- [x] Caché de prompt de 1 hora en los lotes (D-247; RF-14.18; 6-dic; `tests/test_s14_cache_lotes.py`). La marca va en
+  el bloque de sistema, tras la herramienta; el coste cuenta lecturas a 0,1 y escrituras de 1 hora a 2 veces el precio de
+  entrada, y `tokens_entrada` suma los de la caché. No hay columna para ver los aciertos: se miran en el coste.
+  La estimación del lote no los descuenta (cota alta, para no pasar del tope).
+  - **Medido el 6-dic (0 USD; lectura de la base y del repo):**
+    - *Parte fija de la entrada:* prompt 4.442 car. + esquema de la herramienta 4.020 + frase de cierre 60 = ~8.520 car.,
+      **~2.800-3.900 tokens [E]** (a 3 y a 2,2 car. por token). La entrada media registrada es de 5.245 tokens (4.789
+      llamadas bien): la parte fija es el 55-75 %. El recuento exacto lo da `count_tokens` (gratuito, pero con la clave real).
+    - *Salida:* mediana de 1.253 tokens (media de 1.540 el 4-dic). Rehecho el JSON de 800 análisis guardados: 665 car. (321 de
+      valores y 344 de claves y signos), **~220-300 tokens [E]**; de ellos, requisitos 119 car. (1,7 por oferta). Lo guardado
+      explica solo un 20 % de la salida: el 80 % restante no está en la base (texto antes de la herramienta, `tool_choice` en
+      «auto», o razonamiento). Recortar los requisitos no basta ni es lo que pesa.
+  - 🛑 **Para saber de qué es ese 80 %:** 5 llamadas sueltas (~0,006 USD) mirando los bloques de la respuesta. Falta el
+    OK de Mar; hasta entonces, la salida no se recorta.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
 - [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;

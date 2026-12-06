@@ -18,11 +18,15 @@ class ProveedorAnthropic:
         return _respuesta(r)
 
 
-def _parametros(modelo: str, sistema: str, usuario: str, esquema: dict) -> dict:
+def _parametros(modelo: str, sistema: str, usuario: str, esquema: dict, cache: bool = False) -> dict:
     # Salida estructurada: una herramienta cuyo esquema es el de salida. Los modelos 5.x no
     # admiten forzarla (tool_choice "tool"/"any"), así que va en "auto" y el sistema la exige.
+    # Con `cache`, la parte fija (herramienta y sistema) lleva la marca de la caché de 1 hora (D-247).
+    sistema = f"{sistema}\n\nResponde únicamente llamando a la herramienta `salida`."
+    if cache:
+        sistema = [{"type": "text", "text": sistema, "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
     return {"model": modelo, "max_tokens": 16000,
-            "system": f"{sistema}\n\nResponde únicamente llamando a la herramienta `salida`.",
+            "system": sistema,
             "messages": [{"role": "user", "content": usuario}],
             "tools": [{"name": "salida", "description": "Devuelve el resultado.", "input_schema": esquema}],
             "tool_choice": {"type": "auto"}}
@@ -31,7 +35,9 @@ def _parametros(modelo: str, sistema: str, usuario: str, esquema: dict) -> dict:
 def _respuesta(r) -> Respuesta:
     bloque = next(b for b in r.content if b.type == "tool_use")
     return Respuesta(texto=json.dumps(bloque.input, ensure_ascii=False),
-                     tokens_entrada=r.usage.input_tokens, tokens_salida=r.usage.output_tokens)
+                     tokens_entrada=r.usage.input_tokens, tokens_salida=r.usage.output_tokens,
+                     tokens_cache_lectura=getattr(r.usage, "cache_read_input_tokens", 0) or 0,
+                     tokens_cache_escritura=getattr(r.usage, "cache_creation_input_tokens", 0) or 0)
 
 
 class LotesAnthropic:
@@ -43,7 +49,7 @@ class LotesAnthropic:
     def enviar(self, peticiones: list[dict]) -> str:
         return self._lotes.create(requests=[
             {"custom_id": p["id"],
-             "params": _parametros(p["modelo"], p["sistema"], p["usuario"], p["esquema"])}
+             "params": _parametros(p["modelo"], p["sistema"], p["usuario"], p["esquema"], cache=True)}
             for p in peticiones]).id
 
     def recoger(self, lote_id: str) -> dict[str, Respuesta | None] | None:
