@@ -46,11 +46,20 @@ class ClienteApi:
         r = self._pedir("POST", "/api/ingesta/reclamar", params={"navegador": True} if navegador else None)
         return None if r.status_code == 204 else r.json()
 
+    @staticmethod
+    def _cuerpo(oferta: normalizar.OfertaNormalizada, fuente: str, extra: dict | None) -> dict:
+        return {"texto": oferta.texto, "fuente": fuente, "id_externo": oferta.id_externo, "url": oferta.url,
+                "caduca_en": oferta.caduca.isoformat() if oferta.caduca else None, **(extra or {})}
+
     def publicar(self, oferta: normalizar.OfertaNormalizada, fuente: str, extra: dict | None = None) -> dict:
-        return self._pedir("POST", "/ofertas", json={
-            "texto": oferta.texto, "fuente": fuente, "id_externo": oferta.id_externo,
-            "url": oferta.url,
-            "caduca_en": oferta.caduca.isoformat() if oferta.caduca else None, **(extra or {})}).json()
+        return self._pedir("POST", "/ofertas", json=self._cuerpo(oferta, fuente, extra)).json()
+
+    def publicar_lote(self, fuente: str,
+                      items: list[tuple[normalizar.OfertaNormalizada, dict | None]]) -> list[dict]:
+        """Hasta ~100 ofertas en una petición (D-248). Un resultado por oferta, en su orden; si una falla, su
+        resultado trae `error` y las demás siguen."""
+        cuerpo = {"ofertas": [self._cuerpo(o, fuente, extra) for o, extra in items]}
+        return self._pedir("POST", "/ofertas/lote", json=cuerpo).json()["resultados"]
 
     def conocidas(self, fuente: str) -> dict:
         """Ofertas ya guardadas (id_externo → huella) y el estado incremental de la fuente (RT-18)."""

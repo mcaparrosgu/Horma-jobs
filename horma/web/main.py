@@ -42,6 +42,7 @@ HSTS = "max-age=31536000; includeSubDomains"
 PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 MAX_CUERPO = 64 * 1024  # RF-1.3: límite de tamaño de cualquier petición
 MAX_CIERRE_INGESTA = 16 * 1024 * 1024  # el cierre de una pasada lleva todas las URL vistas (sitemaps grandes)
+MAX_LOTE_OFERTAS = 4_500_000  # lo que admite una función de Vercel (D-248): lotes de ~100 ofertas
 MARGEN_MULTIPART = 64 * 1024  # cabeceras y campos del formulario que acompañan al archivo
 
 
@@ -81,8 +82,9 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
         ruta = request.url.path
         cierre = (request.method == "POST" and ruta.startswith("/api/ingesta/ejecuciones/")
                   and ruta.endswith("/fin"))  # solo con la clave de ingesta (la exige la ruta)
+        lote_ofertas = request.method == "POST" and ruta == "/ofertas/lote"  # solo con la clave de ingesta
         maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida else (
-            MAX_CIERRE_INGESTA if cierre else MAX_CUERPO)
+            MAX_CIERRE_INGESTA if cierre else MAX_LOTE_OFERTAS if lote_ofertas else MAX_CUERPO)
         if not longitud.isdigit() or int(longitud) > maximo:
             r = JSONResponse({"detail": "Petición demasiado grande"}, status_code=413)
         else:
