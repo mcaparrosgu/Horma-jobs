@@ -354,7 +354,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   recoge; solo vuelve a la cola lo que no tiene respuesta.
   - **Test:** un lote de más de 24 horas que ya tiene respuestas se guarda y no se reenvía; uno sin respuestas vuelve
     a la cola.
-- [ ] Una oferta que falla al guardarse no bloquea su lote (RF-14.18): hoy la excepción de `guardar` corta `avanzar`,
+- [x] Una oferta que falla al guardarse no bloquea su lote (RF-14.18; 6-dic; `tests/test_s14_lotes_robustos.py`): hoy la excepción de `guardar` corta `avanzar`,
   se repite en cada vuelta y no se recoge ni se envía nada más. Esa oferta queda con error y su motivo, sus llamadas
   se registran y el lote sigue.
   - **Test:** con una oferta cuyo guardado falla, las demás del lote quedan analizadas, el gasto queda registrado y

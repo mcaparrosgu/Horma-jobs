@@ -40,13 +40,19 @@ def _analizar(engine: Engine, oferta_id: int, respuesta, normal: Proveedor, reso
                                            un_agente=True).run(entrada)
         except Exception as e:  # noqa: BLE001
             motivo = motivo_seguro(e)
-    with sesion_sistema(engine) as s:
+    with sesion_sistema(engine) as s:  # ya se pagó: las llamadas se registran pase lo que pase después
         repo_tareas.registrar_llamadas(s, None, llamadas)
-        if motivo:
+    if not motivo:
+        try:
+            with sesion_sistema(engine) as s:
+                repo_ofertas.guardar(s, oferta_id, procesar_oferta.Oferta.model_validate(estado["oferta"]),
+                                     [tuple(o) for o in estado["origenes"]])
+        except Exception as e:  # noqa: BLE001 - una oferta que no se guarda no bloquea su lote
+            motivo = motivo_seguro(e)
+            log.warning("oferta %s no guardada: %s", oferta_id, motivo)
+    if motivo:
+        with sesion_sistema(engine) as s:
             repo_ofertas.marcar_error(s, oferta_id, motivo)
-        else:
-            repo_ofertas.guardar(s, oferta_id, procesar_oferta.Oferta.model_validate(estado["oferta"]),
-                                 [tuple(o) for o in estado["origenes"]])
     return not motivo
 
 
