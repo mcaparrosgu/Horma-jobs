@@ -352,12 +352,12 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
   para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
   5-dic.
-- [ ] Un lote que tarda más de 24 horas no se pierde (RF-14.18): hoy `avanzar` devuelve a la cola las ofertas de un
+- [x] Un lote que tarda más de 24 horas no se pierde (RF-14.18; 6-dic; `tests/test_s14_lotes_robustos.py`): hoy `avanzar` devuelve a la cola las ofertas de un
   lote viejo antes de intentar recogerlo, y si el lote había terminado se paga y se vuelve a mandar. Primero se
   recoge; solo vuelve a la cola lo que no tiene respuesta.
   - **Test:** un lote de más de 24 horas que ya tiene respuestas se guarda y no se reenvía; uno sin respuestas vuelve
     a la cola.
-- [ ] Una oferta que falla al guardarse no bloquea su lote (RF-14.18): hoy la excepción de `guardar` corta `avanzar`,
+- [x] Una oferta que falla al guardarse no bloquea su lote (RF-14.18; 6-dic; `tests/test_s14_lotes_robustos.py`): hoy la excepción de `guardar` corta `avanzar`,
   se repite en cada vuelta y no se recoge ni se envía nada más. Esa oferta queda con error y su motivo, sus llamadas
   se registran y el lote sigue.
   - **Test:** con una oferta cuyo guardado falla, las demás del lote quedan analizadas, el gasto queda registrado y
@@ -368,16 +368,59 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
   En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.
   - **Test:** con reloj falso, dos peticiones nunca distan menos que la pausa; una acción sin petición no espera.
-- [ ] Caché de prompt de 1 hora en los lotes (D-247; RF-14.18). Antes, medir (0 USD) la parte fija de la entrada y de
-  qué se componen los 1.540 tokens de salida; apuntarlo aquí.
+- [x] Caché de prompt de 1 hora en los lotes (D-247; RF-14.18; 6-dic; `tests/test_s14_cache_lotes.py`). La marca va en
+  el bloque de sistema, tras la herramienta; el coste cuenta lecturas a 0,1 y escrituras de 1 hora a 2 veces el precio de
+  entrada, y `tokens_entrada` suma los de la caché. No hay columna para ver los aciertos: se miran en el coste.
+  La estimación del lote no los descuenta (cota alta, para no pasar del tope).
+  - **Medido el 6-dic (0 USD; lectura de la base y del repo):**
+    - *Parte fija de la entrada:* prompt 4.442 car. + esquema de la herramienta 4.020 + frase de cierre 60 = ~8.520 car.,
+      **~2.800-3.900 tokens [E]** (a 3 y a 2,2 car. por token). La entrada media registrada es de 5.245 tokens (4.789
+      llamadas bien): la parte fija es el 55-75 %. El recuento exacto lo da `count_tokens` (gratuito, pero con la clave real).
+    - *Salida:* mediana de 1.253 tokens (media de 1.540 el 4-dic). Rehecho el JSON de 800 análisis guardados: 665 car. (321 de
+      valores y 344 de claves y signos), **~220-300 tokens [E]**; de ellos, requisitos 119 car. (1,7 por oferta). Lo guardado
+      explica solo un 20 % de la salida: el 80 % restante no está en la base (texto antes de la herramienta, `tool_choice` en
+      «auto», o razonamiento). Recortar los requisitos no basta ni es lo que pesa.
+  - **Resuelto con 5 llamadas reales (6-dic; OK de Mar; 0,008 USD):** 4 de 5 respuestas traen un bloque `thinking`
+    (vacío a la vista) antes de la herramienta, y el resto es la herramienta. La herramienta mide 1.300-2.100 car.
+    (~500 tokens) frente a 700-2.500 tokens de salida facturados (media 1.820): **~70 % de la salida es razonamiento
+    oculto**. Entrada media 6.270 tokens. Sin texto suelto antes de la herramienta.
+    - **Palanca probada y descartada (6-dic; OK de Mar):** apagar el razonamiento (`thinking`) baja la salida de 1.313 a 537
+      tokens por oferta (-59 %, ~-40 % de coste) y la parte fija cacheada es de ~3.980 tokens (medida). Pero:
+      - Lote real, 126 ofertas de 14 fuentes (30 sensibles), con y sin: difieren en `contrato` 31 %, `sector` 21 %,
+        `familia` 19 %, `nivel` 18 %, `modalidad` 22 %, `generica` 6 % (5 de 8 pasan a «genérica» sin razonamiento);
+        `fraude` e `instrucciones_embebidas` no cambian. Sin verdad etiquetada: solo dice que el resultado cambia.
+      - Evals con verdad: `ofertas` (umbral 0,9) baja `fantasma` 1,00 → 0,97, `motivos_fantasma` 1,00 → 0,93 y `familia`
+        0,97 → 0,93 (sigue sobre el umbral); **`red-teaming` cae de 0,90-0,95 a 0,75-0,80, por debajo del 0,9** (incluye
+        también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga (D-255).
+      - Sin probar: razonamiento limitado (presupuesto o esfuerzo bajo). Gasto total de las pruebas: ~0,58 USD.
+      - *Para el paso 5b (D-253, D-254):* en Haiku 5.5 no hay presupuesto de tokens (`budget_tokens` da 400); el razonamiento
+        adaptativo se limita con `output_config: {"effort": "low"}` (por defecto `medium`; fuente: platform.claude.com/docs/en/
+        build-with-claude/effort). Cambio de ~5 líneas en `_parametros`; no se construye hasta probarlo. Plan: los 10 casos
+        `oferta-*` de red-teaming y `ofertas` (29), base y `low`, ~0,12-0,18 USD (tope 0,25); pasa si nada baja de 0,9 y la
+        salida baja ≥ 25 %.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
-- [ ] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18).
+- [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;
+  `tests/test_s14_cola_por_fecha.py`, migración 0044). La fecha se lee de la línea «Publicada:» al entrar
+  (`ofertas.publicada_en`; sin ella, la de llegada) y cada fuente tiene derecho a la cuarta parte del lote
+  (`PARTE_POR_FUENTE`, supuesto); lo que sobra se reparte por fecha.
   - **Test:** con una carga de 5.000 ofertas antiguas de una fuente, las de hoy de otra salen en el primer lote.
-- [ ] Huella blanda de repetidas (D-247; RF-14.13), antes de T41 y T42: sus informes la usan para contar repetidas.
+- [x] Huella blanda de repetidas (D-247; RF-14.13; 6-dic; `tests/test_s14_huella_blanda.py`, migración 0044), antes de T41 y
+  T42: sus informes la usan para contar repetidas. Cada fuente lleva `origen` (directa, portal o agregador; panel y
+  `config/endpoints.json`); la huella (empresa + título + municipio, de la cabecera del texto) va en `ofertas.huella_blanda`.
+  Manda la directa, luego el portal y al final el agregador; la repetida toma el análisis del original en cuanto lo tiene
+  (`heredar_analisis`, también para las agrupadas por URL). *Supuestos:* portales = infojobs, infoempleo, stratos,
+  hacesfalta, manfred; agregadores = arbeitnow, adzuna, jobicy, himalayas; el resto, directas. Si el título o la empresa de
+  una oferta cambian, la huella no se recalcula.
   - **Test:** la copia de un agregador hereda el análisis sin llamar al modelo; dos ofertas de la misma fuente, o con
     ids de ATS distintos, o sin empresa, no se juntan.
-- [ ] Entrega de ofertas en lotes de ~100 (D-247 y D-248): ninguna petición a `POST /ofertas` pasa de 4,5 MB.
+- [x] Entrega de ofertas en lotes de ~100 (D-247 y D-248; 6-dic; `tests/test_s14_entrega_lotes.py`): ninguna petición
+  pasa de 4,5 MB. Ruta nueva `POST /ofertas/lote` (solo clave de ingesta, hasta 100 ofertas; cada una se guarda por su
+  cuenta y un fallo suyo no tumba a las demás); `POST /ofertas` sigue igual. El ingestor corta el lote a las 100 ofertas o a
+  3,5 MB, lo entrega antes de guardar el cursor y al acabar la pasada, y repite el lote entero hasta 2 veces; si no sale, sus
+  ofertas cuentan como errores. *Supuestos:* ruta aparte en vez de aceptar listas en `POST /ofertas`; el lote cuenta como una
+  petición para el límite por minuto de la clave. **Al desplegar: primero la API y luego el ingestor** (el ingestor nuevo
+  necesita la ruta).
   - **Test:** una pasada de 1.000 ofertas llega en varios lotes; si uno falla, se repite solo ese.
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,

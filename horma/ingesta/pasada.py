@@ -29,6 +29,11 @@ CONECTORES = {c.name: c for c in (
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
     fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
     publico.Boa, feeds.FeedXml, feeds.FeedFichas, pintadas.Sae, pintadas.CastillaLaMancha)}
+OFERTAS_POR_LOTE = 100  # una función de Vercel admite 4,5 MB por petición (D-248)
+BYTES_POR_LOTE = 3_500_000  # tope propio, con margen sobre esos 4,5 MB
+REINTENTOS_LOTE = 2  # un lote que falla se repite entero, con esta espera
+ESPERA_LOTE_S = 5
+dormir = time.sleep
 _VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
@@ -77,9 +82,19 @@ def leer(fuente: Fuente, *, limite: int, al_leer: Callable, al_pagina: Callable 
     return parte
 
 
+def _peso(o: normalizar.OfertaNormalizada, extra: dict) -> int:
+    """Bytes que ocupará la oferta en la petición: el texto, ya escapado a JSON, y el resto, por lo alto."""
+    return (len(json.dumps(o.texto, ensure_ascii=False).encode()) + 2 * len(o.url or "")
+            + 2 * len(extra.get("url_candidatura") or "") + 1500)
+
+
 def _entrega(api: ClienteApi, fuente: Fuente, conocidas: dict, antiguedad: float, numeros: dict,
              embudo: dict):
-    """Lo que se hace con cada oferta leída: filtro (RF-14.12), lugar (RF-14.14) y `POST /ofertas`."""
+    """Lo que se hace con cada oferta leída: filtro (RF-14.12), lugar (RF-14.14) y entrega en lotes de ~100 a
+    `POST /ofertas/lote` (D-248). Devuelve `al_leer` y `vaciar`, que entrega lo que queda en el lote."""
+    lote: list[tuple[normalizar.OfertaNormalizada, dict]] = []
+    lote_bytes = [0]
+
     def al_leer(o: normalizar.OfertaNormalizada | None) -> str | None:
         numeros["recibidas"] += 1
         if o is None:
@@ -100,20 +115,46 @@ def _entrega(api: ClienteApi, fuente: Fuente, conocidas: dict, antiguedad: float
             numeros["repetidas"] += 1
             embudo["sin_cambios"] += 1
             return
-        try:
-            r = api.publicar(o, fuente.nombre, {
-                "municipio_ine": sitio.municipio, "provincia_ine": sitio.provincia,
-                "comunidad_ine": sitio.comunidad, "url_candidatura": o.datos.get("url_candidatura")})
-            if r.get("excluida"):
+        extra = {"municipio_ine": sitio.municipio, "provincia_ine": sitio.provincia,
+                 "comunidad_ine": sitio.comunidad, "url_candidatura": o.datos.get("url_candidatura")}
+        peso = _peso(o, extra)
+        if lote and lote_bytes[0] + peso > BYTES_POR_LOTE:
+            vaciar()
+        lote.append((o, extra))
+        lote_bytes[0] += peso
+        if len(lote) >= OFERTAS_POR_LOTE:
+            vaciar()
+
+    def vaciar() -> None:
+        """Entrega el lote pendiente (D-248). Si la petición falla, se repite ese mismo lote; si se agotan los
+        intentos, sus ofertas cuentan como errores y la pasada sigue."""
+        if not lote:
+            return
+        enviadas, lote[:] = list(lote), []
+        lote_bytes[0] = 0
+        resultados = None
+        for intento in range(REINTENTOS_LOTE + 1):
+            try:
+                resultados = api.publicar_lote(fuente.nombre, enviadas)
+                break
+            except (ErrorApi, httpx.HTTPError) as e:
+                log.warning("lote de %s ofertas no entregado (intento %s): %s", len(enviadas), intento + 1, e)
+                if intento < REINTENTOS_LOTE:
+                    dormir(ESPERA_LOTE_S)
+        if resultados is None:
+            numeros["errores"] += len(enviadas)
+            return
+        for (o, _), r in zip(enviadas, resultados, strict=True):
+            if r.get("error"):
+                numeros["errores"] += 1
+                log.warning("oferta %s no entregada: %s", o.id_externo, r["error"])
+            elif r.get("excluida"):
                 embudo["descartadas"]["excluida"] = embudo["descartadas"].get("excluida", 0) + 1
-                return
-            numeros["nuevas" if r["nueva"] else "repetidas"] += 1
-            embudo["nuevas"] += r["nueva"]
-            embudo["cambiadas"] += bool(r.get("cambiada"))
-        except ErrorApi as e:
-            numeros["errores"] += 1
-            log.warning("oferta %s no entregada: %s", o.id_externo, e)
-    return al_leer
+            else:
+                numeros["nuevas" if r["nueva"] else "repetidas"] += 1
+                embudo["nuevas"] += r["nueva"]
+                embudo["cambiadas"] += bool(r.get("cambiada"))
+    return al_leer, vaciar
 
 
 def _tablones(fuente: Fuente, parte: Parte) -> dict | None:
@@ -136,16 +177,21 @@ def ejecutar(api: ClienteApi, encargo: dict, transporte: httpx.Client | None = N
         else:
             previo = api.conocidas(fuente.nombre)
 
+            al_leer, vaciar = _entrega(api, fuente, previo["ofertas"], encargo.get("antiguedad_dias", 60),
+                                       numeros, embudo)
+
             def al_pagina(estado: dict) -> None:
+                vaciar()  # el cursor solo avanza sobre lo ya entregado
                 if not numeros["errores"]:  # sin entregar todo, la próxima vez se relee desde aquí
                     api.guardar_estado(fuente.nombre, estado)
 
-            al_leer = _entrega(api, fuente, previo["ofertas"], encargo.get("antiguedad_dias", 60), numeros,
-                               embudo)
-            parte = leer(fuente, limite=ejecucion["limite"] or float("inf"), al_leer=al_leer,
-                         al_pagina=al_pagina, transporte=transporte, entorno=entorno,
-                         excluidos=encargo.get("excluidos"),
-                         estado=previo["estado_incremental"], conocidas=previo["ofertas"], bucle=bucle)
+            try:
+                parte = leer(fuente, limite=ejecucion["limite"] or float("inf"), al_leer=al_leer,
+                             al_pagina=al_pagina, transporte=transporte, entorno=entorno,
+                             excluidos=encargo.get("excluidos"),
+                             estado=previo["estado_incremental"], conocidas=previo["ofertas"], bucle=bucle)
+            finally:
+                vaciar()
             motivo = parte.motivo
             if parte.no_apta:
                 api.parar(fuente.nombre, motivo[:500])

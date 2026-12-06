@@ -40,25 +40,35 @@ def _analizar(engine: Engine, oferta_id: int, respuesta, normal: Proveedor, reso
                                            un_agente=True).run(entrada)
         except Exception as e:  # noqa: BLE001
             motivo = motivo_seguro(e)
-    with sesion_sistema(engine) as s:
+    with sesion_sistema(engine) as s:  # ya se pagó: las llamadas se registran pase lo que pase después
         repo_tareas.registrar_llamadas(s, None, llamadas)
-        if motivo:
+    if not motivo:
+        try:
+            with sesion_sistema(engine) as s:
+                repo_ofertas.guardar(s, oferta_id, procesar_oferta.Oferta.model_validate(estado["oferta"]),
+                                     [tuple(o) for o in estado["origenes"]])
+        except Exception as e:  # noqa: BLE001 - una oferta que no se guarda no bloquea su lote
+            motivo = motivo_seguro(e)
+            log.warning("oferta %s no guardada: %s", oferta_id, motivo)
+    if motivo:
+        with sesion_sistema(engine) as s:
             repo_ofertas.marcar_error(s, oferta_id, motivo)
-        else:
-            repo_ofertas.guardar(s, oferta_id, procesar_oferta.Oferta.model_validate(estado["oferta"]),
-                                 [tuple(o) for o in estado["origenes"]])
     return not motivo
 
 
 def avanzar(engine: Engine, cliente: lotes.ClienteLotes, *, proveedor: Proveedor | None = None,
             resolver=dominio.resuelve) -> dict:
-    """Devuelve a la cola lo que no vuelve, guarda lo que ha vuelto y manda lo que cabe hoy."""
+    """Guarda lo que ha vuelto, devuelve a la cola lo que no vuelve y manda lo que cabe hoy. Un lote de más de
+    24 horas se recoge igual: solo vuelve a la cola si aún no tiene respuestas."""
     cuenta = {"devueltas": 0, "analizadas": 0, "enviadas": 0}
     with sesion_sistema(engine) as s:
-        cuenta["devueltas"] = repo.devolver_viejas(s, HORAS_PARA_VOLVER)
+        viejos = repo.lotes_viejos(s, HORAS_PARA_VOLVER)
         en_camino = repo.en_camino(s)
     for lote_id, ids in en_camino.items():
         if (respuestas := cliente.recoger(lote_id)) is None:
+            if lote_id in viejos:
+                with sesion_sistema(engine) as s:
+                    cuenta["devueltas"] += repo.devolver_lote(s, lote_id)
             continue
         for oferta_id in ids:
             if (r := respuestas.get(str(oferta_id))) is None:

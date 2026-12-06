@@ -2,7 +2,7 @@
   "_comentario": "Semilla de la tabla fuentes (RF-1.1). Todas empiezan inactivas: solo se activan con una calificación apta. Sin LinkedIn ni Indeed: solo entrarán por conectores de Apify, con la spec 014 (D-140). Fase 5: atribucion = cita que se muestra con cada oferta; cada_horas = intervalo mínimo entre ejecuciones; caduca = fecha tras la cual la fuente exige retirar la oferta.",
   "fuentes": [
     {
-      "nombre": "arbeitnow",
+      "nombre": "arbeitnow", "origen": "agregador",
       "web": "https://www.arbeitnow.com",
       "url": "https://www.arbeitnow.com/api/job-board-api",
       "metodo": "GET",
@@ -25,7 +25,7 @@
       "activa": false
     },
     {
-      "nombre": "adzuna",
+      "nombre": "adzuna", "origen": "agregador",
       "web": "https://www.adzuna.es",
       "url": "https://api.adzuna.com/v1/api/jobs/es/search/1",
       "metodo": "GET",
@@ -52,7 +52,7 @@
       "activa": false
     },
     {
-      "nombre": "jobicy",
+      "nombre": "jobicy", "origen": "agregador",
       "web": "https://jobicy.com",
       "url": "https://jobicy.com/api/v2/remote-jobs",
       "metodo": "GET",
@@ -77,7 +77,7 @@
       "activa": false
     },
     {
-      "nombre": "infojobs",
+      "nombre": "infojobs", "origen": "portal",
       "_comentario": "API oficial. INACTIVA hasta tener las condiciones de uso por escrito (RF-5.5b). La lista no trae la descripción: `detalle` pide una segunda llamada por oferta.",
       "web": "https://www.infojobs.net",
       "url": "https://api.infojobs.net/api/9/offer",
@@ -111,7 +111,7 @@
       "activa": false
     },
     {
-      "nombre": "himalayas",
+      "nombre": "himalayas", "origen": "agregador",
       "web": "https://himalayas.app",
       "url": "https://himalayas.app/jobs/api",
       "metodo": "GET",
@@ -330,7 +330,7 @@
       "activa": false
     },
     {
-      "nombre": "manfred",
+      "nombre": "manfred", "origen": "portal",
       "web": "https://www.getmanfred.com",
       "url": "https://www.getmanfred.com/sitemap-offers.xml",
       "metodo": "GET",
@@ -366,7 +366,7 @@
       "licencia_abierta": true
     },
     {
-      "nombre": "stratos",
+      "nombre": "stratos", "origen": "portal",
       "web": "https://stratos-ad.com",
       "url": "https://stratos-ad.com/jooble",
       "metodo": "GET",
@@ -391,7 +391,7 @@
       "activa": false
     },
     {
-      "nombre": "hacesfalta",
+      "nombre": "hacesfalta", "origen": "portal",
       "web": "https://www.hacesfalta.org",
       "url": "https://www.hacesfalta.org/oportunidades/remuneradas/buscador/rss.aspx?c=oportunidadesremuneradas_hf&&idPais=60.rss",
       "metodo": "GET",

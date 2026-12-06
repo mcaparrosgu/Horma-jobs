@@ -73,9 +73,11 @@ class Web:
 
 
 class ApiFalsa:
-    def __init__(self, ofertas: dict | None = None, estado: dict | None = None):
+    def __init__(self, ofertas: dict | None = None, estado: dict | None = None, fallos=()):
         self.conocidas_, self.estado = dict(ofertas or {}), dict(estado or {})
         self.publicadas, self.extras, self.cierres, self.paradas = [], [], [], []
+        # Entrega en lotes: cada intento (ids), los lotes que salieron bien y qué intentos fallan (0, 1, 2…).
+        self.intentos, self.lotes_enviados, self.fallos = [], [], set(fallos)
 
     def conocidas(self, fuente):
         return {"ofertas": dict(self.conocidas_), "estado_incremental": dict(self.estado)}
@@ -91,6 +93,15 @@ class ApiFalsa:
         self.publicadas.append(oferta)
         self.extras.append(extra)
         return {"nueva": nueva}
+
+    def publicar_lote(self, fuente, items):
+        from horma.ingesta.api import ErrorApi
+
+        self.intentos.append([o.id_externo for o, _ in items])
+        if len(self.intentos) - 1 in self.fallos:
+            raise ErrorApi("POST /ofertas/lote → 500")
+        self.lotes_enviados.append([o for o, _ in items])
+        return [self.publicar(o, fuente, extra) for o, extra in items]
 
     def parar(self, fuente, motivo):
         self.paradas.append(motivo)

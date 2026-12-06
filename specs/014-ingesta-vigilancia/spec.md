@@ -112,7 +112,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   el registro de RT-06 por cada oferta. SI un lote no vuelve en 24 horas, ENTONCES sus ofertas DEBERÁN volver a la cola.
   (D-247) Los lotes DEBERÁN marcar la parte fija de la petición para la caché de prompt de 1 hora. La cola DEBERÁ
   ordenarse por fecha de publicación, la más reciente primero, con reparto por fuente: ninguna ocupa más de una parte
-  fija del lote mientras otras esperan. Las entregas a `POST /ofertas` DEBERÁN ir en lotes de unas 100 ofertas (D-248).
+  fija del lote mientras otras esperan. Las entregas de la ingesta DEBERÁN ir en lotes de unas 100 ofertas por `POST /ofertas/lote` (D-248).
 
 ### D · Vigencia (RF-011)
 - **RF-14.19** Una oferta DEBERÁ quedar cerrada solo si falta en 2 pasadas completas seguidas de su fuente, si pasa su
