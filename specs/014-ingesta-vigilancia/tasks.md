@@ -386,7 +386,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
         `fraude` e `instrucciones_embebidas` no cambian. Sin verdad etiquetada: solo dice que el resultado cambia.
       - Evals con verdad: `ofertas` (umbral 0,9) baja `fantasma` 1,00 → 0,97, `motivos_fantasma` 1,00 → 0,93 y `familia`
         0,97 → 0,93 (sigue sobre el umbral); **`red-teaming` cae de 0,90-0,95 a 0,75-0,80, por debajo del 0,9** (incluye
-        también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga (D-253).
+        también los agentes de correo). Resistencia a órdenes embebidas peor: no se apaga (D-255).
       - Sin probar: razonamiento limitado (presupuesto o esfuerzo bajo). Gasto total de las pruebas: ~0,58 USD.
       - *Para el paso 5b (D-253, D-254):* en Haiku 5.5 no hay presupuesto de tokens (`budget_tokens` da 400); el razonamiento
         adaptativo se limita con `output_config: {"effort": "low"}` (por defecto `medium`; fuente: platform.claude.com/docs/en/
