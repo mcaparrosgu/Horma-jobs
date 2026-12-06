@@ -365,8 +365,12 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
       valores y 344 de claves y signos), **~220-300 tokens [E]**; de ellos, requisitos 119 car. (1,7 por oferta). Lo guardado
       explica solo un 20 % de la salida: el 80 % restante no está en la base (texto antes de la herramienta, `tool_choice` en
       «auto», o razonamiento). Recortar los requisitos no basta ni es lo que pesa.
-  - 🛑 **Para saber de qué es ese 80 %:** 5 llamadas sueltas (~0,006 USD) mirando los bloques de la respuesta. Falta el
-    OK de Mar; hasta entonces, la salida no se recorta.
+  - **Resuelto con 5 llamadas reales (6-dic; OK de Mar; 0,008 USD):** 4 de 5 respuestas traen un bloque `thinking`
+    (vacío a la vista) antes de la herramienta, y el resto es la herramienta. La herramienta mide 1.300-2.100 car.
+    (~500 tokens) frente a 700-2.500 tokens de salida facturados (media 1.820): **~70 % de la salida es razonamiento
+    oculto**. Entrada media 6.270 tokens. Sin texto suelto antes de la herramienta.
+    - **Palanca:** desactivar el razonamiento (`thinking` apagado) en el analizador: la salida bajaría a un tercio (~40 %
+      del coste por oferta). Cambia el juicio del modelo: antes, eval del analizador con y sin razonamiento. No hecho.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
 - [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;
