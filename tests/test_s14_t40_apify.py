@@ -1,0 +1,155 @@
+"""Spec 014 · T40 (RF-14.25; D-140, D-143, D-249): conector de Apify con tope de resultados y de coste, solo
+lo nuevo y parada ante un bloqueo. Apify inventado: sin red ni gasto."""
+import json
+from urllib.parse import parse_qs
+
+import httpx
+import pytest
+from ingesta_falsa import ApiFalsa, Web, fuente
+
+from horma.ingesta import pasada
+from horma.ingesta.conectores import apify
+
+CONECTOR = "https://api.apify.com/v2/acts/valig~linkedin-jobs-scraper/run-sync-get-dataset-items"
+RUTA = "api.apify.com/v2/acts/valig~linkedin-jobs-scraper/run-sync-get-dataset-items"
+ENTORNO = {"APIFY_TOKEN": "token-de-prueba"}
+
+
+def linkedin(**parametros) -> dict:
+    return fuente(
+        nombre="linkedin", web="https://www.linkedin.com", url=CONECTOR, metodo="POST", conector="apify",
+        via="apify", pausa_s=1, variable_clave="APIFY_TOKEN",
+        cabeceras={"Authorization": "Bearer ${APIFY_TOKEN}"},
+        parametros={"campo_lugar": "location", "campo_tope": "limit", "tope_resultados": 3, "tope_usd": 0.5,
+                    "precio_oferta_usd": 0.0004, "campo_fecha": "datePosted", "valor_fecha": "r86400",
+                    "keywords": "", **parametros},
+        mapeo={"id": "id", "titulo": "title", "empresa": "company", "descripcion": "description",
+               "ubicacion": "location", "url": "url", "pais": "country"})
+
+
+def puesto(i, **mas):
+    return {"id": f"l{i}", "title": f"Puesto {i}", "company": "Acme", "description": f"Texto {i}",
+            "location": "Madrid", "country": "ES", "url": f"https://www.linkedin.com/jobs/view/{i}", **mas}
+
+
+@pytest.fixture
+def lugares(monkeypatch):
+    def poner(*nombres):
+        monkeypatch.setattr(apify, "lugares_de", lambda nombre: list(nombres))
+    return poner
+
+
+class Apify:
+    """Apify inventado: una respuesta por ejecución, y apunta lo que se le pidió."""
+
+    def __init__(self, *respuestas, estado=201):
+        self.respuestas, self.estado = list(respuestas), estado
+        self.cuerpos, self.consultas, self.cabeceras = [], [], []
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.cuerpos.append(json.loads(request.content))
+        self.consultas.append({k: v[0] for k, v in parse_qs(request.url.query.decode()).items()})
+        self.cabeceras.append(request.headers)
+        valor = self.respuestas.pop(0) if len(self.respuestas) > 1 else self.respuestas[0]
+        return valor if isinstance(valor, httpx.Response) else httpx.Response(self.estado, json=valor)
+
+
+def pasar(apify_falso, f=None, limite=1000, api=None):
+    api = api or ApiFalsa()
+    web = Web({RUTA: apify_falso})
+    encargo = {"ejecucion": {"id": 1, "limite": limite}, "fuente": f or linkedin()}
+    res = pasada.ejecutar(api, encargo, web.http(), entorno=ENTORNO)
+    return api, res, web
+
+
+def test_una_ejecucion_por_lugar_con_su_tope_y_solo_lo_ultimo(lugares):
+    lugares("Madrid, Spain", "Barcelona, Spain")
+    falso = Apify([puesto(1), puesto(2)], [puesto(3)])
+    api, res, _ = pasar(falso)
+    assert [c["location"] for c in falso.cuerpos] == ["Madrid, Spain", "Barcelona, Spain"]
+    assert all(c["limit"] == 3 and c["datePosted"] == "r86400" for c in falso.cuerpos)
+    assert all(c["maxItems"] == "3" and c["maxTotalChargeUsd"] == "0.5" for c in falso.consultas)
+    assert falso.cabeceras[0]["Authorization"] == "Bearer token-de-prueba"
+    assert res["estado"] == "hecha" and len(api.publicadas) == 3 and api.cierres[-1]["completa"] is False
+
+
+def test_una_ejecucion_que_devuelve_el_maximo_justo_deja_aviso(lugares):
+    lugares("Madrid, Spain", "Soria, Spain")
+    _, _, _ = pasar(Apify([puesto(1), puesto(2), puesto(3)], [puesto(4)]), api=(api := ApiFalsa()))
+    assert api.cierres[-1]["embudo"]["llenas"] == ["Madrid, Spain"]
+
+
+def test_el_tope_de_la_pasada_corta_antes_de_lanzar_otra_ejecucion(lugares):
+    lugares("A", "B", "C")
+    f = linkedin(precio_oferta_usd=0.2, tope_pasada_usd=0.5)
+    falso = Apify([puesto(1), puesto(2), puesto(3)])  # 3 × 0,2 + 0,001 ya pasa de 0,5
+    api, _, _ = pasar(falso, f)
+    assert len(falso.cuerpos) == 1 and api.cierres[-1]["embudo"]["cortada"] is True
+
+
+def test_el_limite_de_la_pasada_acorta_el_tope_de_cada_ejecucion(lugares):
+    lugares("A", "B")
+    falso = Apify([puesto(1), puesto(2)])
+    pasar(falso, limite=2)
+    assert falso.consultas[0]["maxItems"] == "2" and len(falso.cuerpos) == 1
+
+
+def test_sin_lugares_es_una_sola_ejecucion(lugares):
+    lugares()
+    falso = Apify([puesto(1)])
+    pasar(falso)
+    assert len(falso.cuerpos) == 1 and "location" not in falso.cuerpos[0]
+
+
+@pytest.mark.parametrize("error", ["Blocked by LinkedIn: captcha", "Request blocked (403)",
+                                   "Too many requests"])
+def test_un_aviso_de_bloqueo_deja_la_fuente_parada(lugares, error):
+    lugares("A", "B")
+    falso = Apify([puesto(1), {"error": error}], [puesto(2)])
+    api, res, _ = pasar(falso)
+    assert res["estado"] == "error" and len(api.paradas) == 1 and len(falso.cuerpos) == 1
+    assert "bloqueo" in res["motivo_error"] and [o.id_externo for o in api.publicadas] == ["l1"]
+
+
+def test_un_error_que_no_es_bloqueo_se_salta_y_sigue(lugares):
+    lugares("A")
+    api, res, _ = pasar(Apify([{"error": "ficha sin contenido"}, puesto(1)]))
+    assert res["estado"] == "hecha" and api.paradas == [] and len(api.publicadas) == 1
+
+
+def test_sin_saldo_para_la_pasada_pero_no_marca_la_fuente_como_no_apta(lugares):
+    lugares("A")
+    api, res, _ = pasar(Apify(httpx.Response(402, json={"error": {"type": "not-enough-usage"}})))
+    assert res["estado"] == "error" and "402" in res["motivo_error"] and api.paradas == []
+
+
+def test_un_403_para_la_fuente(lugares):
+    lugares("A")
+    api, res, _ = pasar(Apify(httpx.Response(403)))
+    assert res["estado"] == "error" and len(api.paradas) == 1
+
+
+def test_una_respuesta_que_no_es_una_lista_para_la_pasada(lugares):
+    lugares("A")
+    api, res, _ = pasar(Apify({"datos": []}))
+    assert res["estado"] == "error" and "lista" in res["motivo_error"]
+
+
+@pytest.mark.parametrize("url", [
+    "https://api.apify.com/v2/acts/valig~linkedin-jobs-scraper/runs",
+    "https://api.apify.com/v2/acts/valig~linkedin-jobs-scraper/run-sync-get-dataset-items?token=x",
+    "https://otro.example/v2/acts/valig~linkedin-jobs-scraper/run-sync-get-dataset-items",
+    "https://api.apify.com/v2/acts/linkedin/run-sync-get-dataset-items"])
+def test_solo_un_conector_fijado_por_nombre_en_apify(lugares, url):
+    lugares("A")
+    web = Web({})
+    api = ApiFalsa()
+    res = pasada.ejecutar(api, {"ejecucion": {"id": 1, "limite": 10}, "fuente": linkedin() | {"url": url}},
+                          web.http(), entorno=ENTORNO)
+    assert res["estado"] == "error" and "fijado por nombre" in res["motivo_error"] and web.peticiones == []
+
+
+def test_el_token_no_sale_en_el_motivo_de_un_fallo(lugares):
+    lugares("A")
+    _, res, _ = pasar(Apify(httpx.Response(500, text="token-de-prueba")))
+    assert "token-de-prueba" not in (res["motivo_error"] or "")

@@ -242,10 +242,16 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
   más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
   escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
-- [ ] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
+- [x] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
   para la fuente. *(F15, 7.2; D-249)* Búsqueda por provincia y «últimas 24 h» (los conectores dan 1.000 por ejecución
   como máximo); aviso si una ejecución devuelve el máximo justo; cierre a los 30 días sin verse.
   - **Test:** con Apify simulado, el tope corta la ejecución; un aviso de bloqueo deja la fuente parada.
+  - **Hecha (6-dic; `tests/test_s14_t40_apify.py`, 0 USD):** `conector = apify`, una ejecución por lugar (lista en
+    `config/apify/<fuente>.json`), `maxItems` y `maxTotalChargeUsd` en cada una, tope estimado de la pasada, aviso
+    `llenas` en el embudo y token por `variable_clave`. Un error con captcha o bloqueo, o un 403, para la fuente; un
+    402 (sin saldo) falla la pasada sin marcarla no apta. Solo `api.apify.com/v2/acts/<usuario>~<conector>/run-sync-
+    get-dataset-items`. En el servidor, las fuentes `via = apify` valen 30 días y cierran a los 30 sin verse
+    (`test_s14_t20_servidor.py`). Aún sin fuente sembrada ni activa (T41 a T42).
 - [ ] T41 — 🛑 OK al gasto (~0,5 USD): muestra de LinkedIn e Indeed, 1.000 ofertas cada una (D-140). Informe: nuevas
   frente a lo que ya hay, repetidas y, por empresa, las de las fuentes a permiso (D-228). 🛑 Mar decide si se activan:
   son el primer tramo de los grandes (D-230); se analiza todo lo nuevo de España, sin repetidas (D-229).

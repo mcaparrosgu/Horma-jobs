@@ -14,7 +14,7 @@ import httpx
 
 from horma.ingesta import filtro, scrapy_base
 from horma.ingesta.api import ClienteApi, ErrorApi
-from horma.ingesta.conectores import feeds, fichas, ficheros, pintadas, publico, tablones
+from horma.ingesta.conectores import apify, feeds, fichas, ficheros, pintadas, publico, tablones
 from horma.ingesta.conectores.api_json import ApiJson
 from horma.ingesta.conectores.base import Trabajo
 from horma.ingesta.middlewares import Parte
@@ -28,7 +28,7 @@ CONECTORES = {c.name: c for c in (
     ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
     fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
-    publico.Boa, feeds.FeedXml, feeds.FeedFichas, pintadas.Sae, pintadas.CastillaLaMancha)}
+    publico.Boa, feeds.FeedXml, feeds.FeedFichas, pintadas.Sae, pintadas.CastillaLaMancha, apify.Apify)}
 OFERTAS_POR_LOTE = 100  # una función de Vercel admite 4,5 MB por petición (D-248)
 BYTES_POR_LOTE = 3_500_000  # tope propio, con margen sobre esos 4,5 MB
 REINTENTOS_LOTE = 2  # un lote que falla se repite entero, con esta espera
@@ -204,6 +204,8 @@ def ejecutar(api: ClienteApi, encargo: dict, transporte: httpx.Client | None = N
         embudo["descartadas"]["fuera_espana"] = embudo["descartadas"].get("fuera_espana", 0) + parte.fuera
     if parte.cortada:
         embudo["cortada"] = True
+    if parte.llenas:  # puede haber más de lo que devolvió (RF-14.25)
+        embudo["llenas"] = parte.llenas
     api.cerrar(ejecucion["id"], **numeros, motivo=motivo, completa=parte.completa and not motivo,
                sin_cambios=parte.sin_cambios, embudo=embudo, peticiones=parte.peticiones,
                vistos=list(parte.vistos), tablones=_tablones(fuente, parte),
