@@ -223,6 +223,8 @@ def cerrar_ejecucion(engine: Engine, ejecucion_id: int, *, completa: bool = Fals
         fuente = repo.fuente(s, fuente_id=fuente_id)
         repo_vigencia.vistas(s, fuente_id, vistos)
         cerradas = repo_vigencia.con_410(s, fuente_id, retiradas or [])
+        if fuente["via"] == "apify":  # solo da lo nuevo: cierra a los 30 días sin verse (D-249)
+            cerradas += repo_vigencia.sin_verse(s, fuente_id)
         if tablones is not None:  # por tablones: se retira según lo leído en cada pasada (D-175)
             leidos, saltados = tablones.get("leidos", []), tablones.get("saltados", [])
             aviso = completa and _vigilar(s, fuente, ejecucion_id, embudo.get("descubiertas", 0))

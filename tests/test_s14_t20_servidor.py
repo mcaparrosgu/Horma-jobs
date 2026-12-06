@@ -241,3 +241,17 @@ def test_un_304_solo_renueva_lo_que_estaba_en_la_ultima_lectura(motor_app, fuent
     _sql(motor_app, "update ofertas set vigente_hasta = now() - interval '1 hour'")
     _pasada(motor_app, [], sin_cambios=True)
     assert _vigentes(motor_app) == {"2"}
+
+
+def test_una_fuente_de_apify_vale_30_dias_y_se_cierra_a_los_30_sin_verse(motor_app, fuente):
+    """D-249: solo entrega lo nuevo, así que no hay ausencias; la oferta vale y se cierra por antigüedad."""
+    _sql(motor_app, "update fuentes set via = 'apify' where nombre = 'arbeitnow'")
+    for i in (1, 2):
+        _dar(motor_app, i)
+    horas = _sql(motor_app, "select extract(epoch from vigente_hasta - now()) / 3600 "
+                 "from ofertas limit 1")[0][0]
+    assert 719 < horas <= 720
+    _sql(motor_app, "update ofertas set vista_ultima = now() - interval '31 days' where id_externo = '2'")
+    _pasada(motor_app, [1], completa=False)
+    assert _estado(motor_app)["2"] == (0, True, "sin verse en 30 días")
+    assert _estado(motor_app)["1"] == (0, False, None)

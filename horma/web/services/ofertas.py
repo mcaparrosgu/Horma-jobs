@@ -96,7 +96,7 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
                       "empleo_publico": f["empleo_publico"],
                       "url_candidatura": candidatura_url.clave(url_candidatura or url),
                       "publicada_en": fecha_publicada(texto),
-                      "cada_horas": f["cada_horas"] or repo_vigencia.CADA_HORAS, **(lugar or {})}
+                      "horas_de_vigencia": repo_vigencia.horas_de_vigencia(f), **(lugar or {})}
         oferta_id, estado, nueva = repo.crear(s, texto, fuente_id=fuente_id, clave_id=clave_id,
                                               id_externo=id_externo, url=url, usuaria_id=usuaria_id,
                                               caduca_en=caduca_en, atribucion=atribucion)
