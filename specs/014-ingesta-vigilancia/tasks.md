@@ -383,7 +383,13 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   una oferta cambian, la huella no se recalcula.
   - **Test:** la copia de un agregador hereda el análisis sin llamar al modelo; dos ofertas de la misma fuente, o con
     ids de ATS distintos, o sin empresa, no se juntan.
-- [ ] Entrega de ofertas en lotes de ~100 (D-247 y D-248): ninguna petición a `POST /ofertas` pasa de 4,5 MB.
+- [x] Entrega de ofertas en lotes de ~100 (D-247 y D-248; 6-dic; `tests/test_s14_entrega_lotes.py`): ninguna petición
+  pasa de 4,5 MB. Ruta nueva `POST /ofertas/lote` (solo clave de ingesta, hasta 100 ofertas; cada una se guarda por su
+  cuenta y un fallo suyo no tumba a las demás); `POST /ofertas` sigue igual. El ingestor corta el lote a las 100 ofertas o a
+  3,5 MB, lo entrega antes de guardar el cursor y al acabar la pasada, y repite el lote entero hasta 2 veces; si no sale, sus
+  ofertas cuentan como errores. *Supuestos:* ruta aparte en vez de aceptar listas en `POST /ofertas`; el lote cuenta como una
+  petición para el límite por minuto de la clave. **Al desplegar: primero la API y luego el ingestor** (el ingestor nuevo
+  necesita la ruta).
   - **Test:** una pasada de 1.000 ofertas llega en varios lotes; si uno falla, se repite solo ese.
 - [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
