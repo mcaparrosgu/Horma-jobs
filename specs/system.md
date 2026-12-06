@@ -99,9 +99,11 @@ Estado actual. La historia de cada fase está en su spec.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
 - **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
-- **Despliegue:** local con Docker Compose y PostgreSQL; Vercel, más adelante (profesor, 17-nov). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
+- **Despliegue:** local con Docker Compose y PostgreSQL; Vercel, en el paso 11 del PRD (profesor, 17-nov; D-252). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
   Lo nuevo se diseña para encajar en Vercel (Mar, 1-dic): tareas programadas idempotentes que se pueden lanzar desde el
   worker o desde Vercel Cron, nada en disco, lo que llega de fuera por aviso web y el navegador en su propio contenedor.
+  El paso a Vercel es el paso 11 del PRD (spec 018, sin escribir; D-252): las tareas de la cola las hacen funciones de Vercel, con el
+  servidor de ingesta como segundo despertador (D-250), y los CV de la usuaria van a Postgres (D-251).
 - **Correo de la dirección de Horma:** Amazon SES en Irlanda (D-180; spec 011, parte 2, sin construir).
 
 **Agentes** (spec 010 y siguientes)

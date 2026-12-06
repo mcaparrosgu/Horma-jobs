@@ -3,6 +3,7 @@ webs que pintan sus ofertas en el navegador no hay nada que leer en la respuesta
 
 La página se pide primero con Scrapy (`robots.txt`, ritmo, 403 y captcha, como siempre) y, si el dato ya viene
 en un JSON suyo, no se abre nada. Playwright solo está en la imagen `ingestor-navegador`."""
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -36,7 +37,10 @@ async def _pestana(excluidos):
             await contexto.route("**/*", guardia)
             yield await contexto.new_page()
         finally:
-            await navegador.close()
+            try:  # con la pestaña colgada, cerrar tampoco contesta
+                await asyncio.wait_for(navegador.close(), 30)
+            except TimeoutError:
+                log.warning("el navegador no cerró a tiempo")
 
 
 async def renderizar(url: str, excluidos=()) -> tuple[int, str]:

@@ -15,7 +15,7 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 PR en `main`: `ingesta-a` #55, `ingesta-b` #56, arreglos de T30 #58, «Buscar por lugar» #59, `ingesta-c` #61, arreglos de
-pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla de calificación #69.
+pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla de calificación #69, Lever y Ashby #70, imagen con navegador #71.
 
 ## Forma de trabajo
 - **Ramas:** `ingesta-a`, `ingesta-b`, `ingesta-c` e `ingesta-d`, un PR cada una y en ese orden. Cada rama se construye
@@ -25,6 +25,9 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
   falla y su línea aquí. Si la calificación no pasa, se anota el motivo y la fuente no entra.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Sin red: transporte simulado, reloj falso y fixtures.
 - **Pruebas manuales:** un lote al cerrar cada rama (D-114).
+- **Corte del paso 5 (D-253):** lo cierran T31, T40 a T42 (muestras de los grandes), T45, la pausa del navegador
+  (D-246), T44, T56 y T50. **Pasan al paso 5b,** tras el paso 3: T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
+  T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
 
 ### Spec
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar (30-nov, D-165; con D-160 a D-164).
@@ -359,6 +362,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   se registran y el lote sigue.
   - **Test:** con una oferta cuyo guardado falla, las demás del lote quedan analizadas, el gasto queda registrado y
     se envía el lote siguiente.
+- [x] Tope a cada gesto del navegador (RF-14.24; fallo del 6-dic, ejecución 202: una pasada de SAE se colgó 2 h y se perdió todo): 240 s por gesto y 30 s al cerrar el navegador; una pestaña colgada corta la pasada y guarda lo leído, y si no leyó ninguna ficha es error.
+  - **Test:** una ficha colgada corta la pasada y guarda lo leído; si la primera se cuelga, error.
 - [ ] Pausa del navegador desde la última petición (D-246; RF-14.3): `Sesion` anota la hora de la última respuesta
   del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
   En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.

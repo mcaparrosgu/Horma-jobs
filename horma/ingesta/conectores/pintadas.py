@@ -2,6 +2,7 @@
 
 Se pasa de página y se pulsa cada fila nueva; la URL de la ficha, con su id, sale al abrirla. Como la fila no
 dice el id, se recuerda por su texto (`estado["filas"]`). Se lee la página pintada, nunca la API interna."""
+import asyncio
 import logging
 import re
 from datetime import UTC, datetime, timedelta
@@ -24,6 +25,18 @@ from horma.ingesta.conectores.fichas import (
 from horma.ingesta.middlewares import AGENTE, AGENTES_IA, bloqueo
 
 log = logging.getLogger("horma.ingesta")
+PASO_S = 240  # tope de cada gesto del navegador: una pestaña colgada no contesta nunca
+
+
+class Colgada(Exception):
+    pass
+
+
+async def _paso(gesto):
+    try:
+        return await asyncio.wait_for(gesto, PASO_S)
+    except TimeoutError as e:
+        raise Colgada from e
 
 
 class Pintadas(Fichas):
@@ -85,7 +98,7 @@ class Pintadas(Fichas):
         try:
             async with navegador.abrir(getattr(self, "excluidos", [])) as web:
                 url = self.url_pagina(n) if n > 1 else t.fuente.url
-                pagina = self.mirar(web, await web.ir(url, self.FILA), url)
+                pagina = self.mirar(web, await _paso(web.ir(url, self.FILA)), url)
                 while n < PAGINAS:
                     filas = self.filas(pagina)
                     if not filas:
@@ -110,7 +123,7 @@ class Pintadas(Fichas):
                             self.parte.cortada = True
                             return
                         await sleep(pausa)
-                        ficha = self.mirar(web, await web.pulsar(self.VER, i, self.FICHA), "ficha")
+                        ficha = self.mirar(web, await _paso(web.pulsar(self.VER, i, self.FICHA)), "ficha")
                         pedidas += 1
                         destino = web.url
                         for agente in (AGENTE, *AGENTES_IA):
@@ -130,7 +143,7 @@ class Pintadas(Fichas):
                         if pedidas % GUARDAR_CADA == 0:
                             guardar()
                         await sleep(pausa)
-                        pagina = self.mirar(web, await web.volver(self.FILA), url)
+                        pagina = self.mirar(web, await _paso(web.volver(self.FILA)), url)
                         if self.filas(pagina) != filas:  # se movió el listado: no pulsar a ciegas
                             self.parte.cortada = True
                             return
@@ -145,9 +158,9 @@ class Pintadas(Fichas):
                     # idas y vueltas.
                     if siguiente := self.url_pagina(n + 1):
                         url = siguiente
-                        pagina = self.mirar(web, await web.ir(url, self.FILA), url)
+                        pagina = self.mirar(web, await _paso(web.ir(url, self.FILA)), url)
                     else:
-                        pagina = self.mirar(web, await web.pulsar(self.SIGUIENTE, 0, self.FILA), url)
+                        pagina = self.mirar(web, await _paso(web.pulsar(self.SIGUIENTE, 0, self.FILA)), url)
                     if self.filas(pagina) == filas:
                         raise self.parte.parar(f"{url} → la página {n + 1} no avanza")
                     n += 1
@@ -155,6 +168,11 @@ class Pintadas(Fichas):
                     for ident in ciclo:  # lo visto en las pasadas anteriores del mismo recorrido
                         self.visto(ident)
                     self.parte.completa = True
+        except Colgada:
+            if not pedidas:  # sin avanzar nada: error, para no repetir el cuelgue sin fin
+                raise self.parte.parar(f"{url} → la pestaña se colgó sin leer ninguna ficha") from None
+            log.warning("la pestaña se colgó; la pasada se corta y retoma después")
+            self.parte.cortada = True
         finally:
             guardar()
 
