@@ -1,5 +1,6 @@
 """Spec 014 · RF-14.24 y D-157: SAE y Castilla-La Mancha, leyendo la página pintada. Páginas inventadas."""
 # ruff: noqa: E501 - el HTML inventado va en líneas largas
+import asyncio
 from contextlib import asynccontextmanager
 
 import pytest
@@ -56,10 +57,11 @@ def clm_ficha(i):
 class Sitio:
     """Un navegador inventado: `paginas` de ids; recuerda qué se ha pulsado."""
 
-    def __init__(self, lista, ficha, url_ficha, paginas, bloqueada_en=None, captcha_en=None):
+    def __init__(self, lista, ficha, url_ficha, paginas, bloqueada_en=None, captcha_en=None, cuelga_en=None):
         self.lista, self.ficha, self.url_ficha, self.paginas = lista, ficha, url_ficha, paginas
         self.n, self.url, self.bloqueo = 0, "", None
         self.abiertas, self.idas, self.bloqueada_en, self.captcha_en = [], [], bloqueada_en, captcha_en
+        self.cuelga_en = cuelga_en
 
     def _lista(self):
         return self.lista(self.paginas[self.n], self.n + 1 < len(self.paginas))
@@ -75,6 +77,8 @@ class Sitio:
             return self._lista()
         i = self.paginas[self.n][n]
         self.abiertas.append(i)
+        if i == self.cuelga_en:
+            await asyncio.Event().wait()  # la pestaña se cuelga y no contesta nunca
         self.url = self.url_ficha.format(i)
         if i == self.bloqueada_en:
             self.bloqueo = "403"
@@ -262,3 +266,20 @@ def test_la_api_da_por_muerta_una_de_navegador_a_los_130_minutos(motor_app):
         vivas = s.execute(text("select f.nombre, extract(epoch from now() - e.iniciada_en)/60 from ejecuciones_ingesta e "
                                "join fuentes f on f.id = e.fuente_id where e.estado = 'en_curso'")).all()
     assert [(n, round(m / 10)) for n, m in vivas] == [("arbeitnow", 10)]
+
+
+# --- una pestaña colgada no deja la pasada colgada ---------------------------------------------
+@pytest.mark.parametrize("caso", CASOS)
+def test_una_ficha_colgada_corta_la_pasada_y_guarda_lo_leido(monkeypatch, pausas, caso):
+    """En real, el 6-dic una pasada de SAE se quedó 2 h sin contestar y se perdió todo lo leído."""
+    monkeypatch.setattr(pintadas, "PASO_S", 0.2)
+    s = sitio(caso, [[1, 2, 3]], cuelga_en=2)
+    api, fin = pasada(monkeypatch, caso, s)
+    assert [o.id_externo for o in api.publicadas] == [ID[caso].format(1)]
+    assert fin["motivo"] is None and not fin["completa"] and fin["embudo"]["cortada"] and api.estado["filas"]
+
+
+def test_si_la_primera_ficha_se_cuelga_es_un_error_y_no_se_reintenta_sin_fin(monkeypatch, pausas):
+    monkeypatch.setattr(pintadas, "PASO_S", 0.2)
+    api, fin = pasada(monkeypatch, "sae", sitio("sae", [[1, 2]], cuelga_en=1))
+    assert fin["motivo"] and "colg" in fin["motivo"] and not fin["completa"]
