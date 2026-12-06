@@ -25,7 +25,7 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
   falla y su línea aquí. Si la calificación no pasa, se anota el motivo y la fuente no entra.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Sin red: transporte simulado, reloj falso y fixtures.
 - **Pruebas manuales:** un lote al cerrar cada rama (D-114).
-- **Corte del paso 5 (D-253):** lo cierran T31, T40 a T42 (muestras de los grandes), T45, la pausa del navegador
+- **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
   (D-246), T44, T56 y T50. **Pasan al paso 5b,** tras el paso 3: T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
   T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
 
