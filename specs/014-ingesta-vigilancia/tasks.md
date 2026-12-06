@@ -349,6 +349,16 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
   para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
   5-dic.
+- [ ] Un lote que tarda más de 24 horas no se pierde (RF-14.18): hoy `avanzar` devuelve a la cola las ofertas de un
+  lote viejo antes de intentar recogerlo, y si el lote había terminado se paga y se vuelve a mandar. Primero se
+  recoge; solo vuelve a la cola lo que no tiene respuesta.
+  - **Test:** un lote de más de 24 horas que ya tiene respuestas se guarda y no se reenvía; uno sin respuestas vuelve
+    a la cola.
+- [ ] Una oferta que falla al guardarse no bloquea su lote (RF-14.18): hoy la excepción de `guardar` corta `avanzar`,
+  se repite en cada vuelta y no se recoge ni se envía nada más. Esa oferta queda con error y su motivo, sus llamadas
+  se registran y el lote sigue.
+  - **Test:** con una oferta cuyo guardado falla, las demás del lote quedan analizadas, el gasto queda registrado y
+    se envía el lote siguiente.
 - [ ] Pausa del navegador desde la última petición (D-246; RF-14.3): `Sesion` anota la hora de la última respuesta
   del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
   En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.
