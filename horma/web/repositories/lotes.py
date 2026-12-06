@@ -11,10 +11,20 @@ _PENDIENTES = (
     "and t.estado in ('pendiente', 'en_curso'))")
 
 
+# Ninguna fuente ocupa más de esta parte del lote mientras otras esperan (RF-14.18).
+PARTE_POR_FUENTE = 0.25
+
+
 def pendientes(s: Session, limite: int) -> list[dict]:
+    """Las más recientes primero, por fecha de publicación (sin ella, la de llegada). Cada fuente tiene
+    derecho a una parte fija del lote; lo que sobra de las demás se reparte por fecha."""
+    cuota = max(1, int(limite * PARTE_POR_FUENTE))
     return [dict(f) for f in s.execute(text(
-        f"select o.id, o.texto_crudo as texto, o.url, f.nombre as fuente {_PENDIENTES} "
-        "order by o.id desc limit :l"), {"l": limite}).mappings()]
+        "select id, texto, url, fuente from (select o.id, o.texto_crudo as texto, o.url, f.nombre as fuente, "
+        "least(coalesce(o.publicada_en, o.creada_en::date), current_date) as dia, "
+        f"row_number() over (partition by o.fuente_id order by least(coalesce(o.publicada_en, "
+        f"o.creada_en::date), current_date) desc, o.id desc) as puesto {_PENDIENTES}) c "
+        "order by (puesto > :c), dia desc, id desc limit :l"), {"c": cuota, "l": limite}).mappings()]
 
 
 def marcar_enviadas(s: Session, ids: list[int], lote_id: str) -> None:

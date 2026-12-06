@@ -111,14 +111,14 @@ def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
     ATS) ya está en otra, queda agrupada como repetida, sin borrarla (RF-14.13)."""
     s.execute(text(
         "update ofertas set sin_texto_completo=:x, sin_copiar=:s, empleo_publico=:p, url_candidatura=:u, "
-        "municipio_ine=:m, provincia_ine=:r, comunidad_ine=:c, "
+        "municipio_ine=:m, provincia_ine=:r, comunidad_ine=:c, publicada_en=:pub, "
         "vigente_hasta=now() + make_interval(hours => 2 * :h), "
         "repetida_de=(select id from ofertas o where o.usuaria_id is null and o.id <> :i "
         "and o.url_candidatura = cast(:u as text) and o.repetida_de is null order by o.id limit 1) where "
         "id=:i"),
         {"i": oferta_id, "x": m["sin_texto_completo"], "s": m["sin_copiar"], "p": m["empleo_publico"],
          "u": m["url_candidatura"], "m": m.get("municipio_ine"), "r": m.get("provincia_ine"),
-         "c": m.get("comunidad_ine"),
+         "c": m.get("comunidad_ine"), "pub": m.get("publicada_en"),
          "h": m["cada_horas"]})
 
 

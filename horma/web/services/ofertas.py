@@ -7,7 +7,7 @@ from sqlalchemy import Engine
 
 from horma.config import ajustes
 from horma.tools import candidatura_url, huella_blanda
-from horma.tools.normalizar import huella
+from horma.tools.normalizar import fecha_publicada, huella
 from horma.tools.validar_url import url_canonica
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import importaciones, tareas
@@ -95,6 +95,7 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
             marcas = {"sin_texto_completo": extracto or sin_copiar, "sin_copiar": sin_copiar,
                       "empleo_publico": f["empleo_publico"],
                       "url_candidatura": candidatura_url.clave(url_candidatura or url),
+                      "publicada_en": fecha_publicada(texto),
                       "cada_horas": f["cada_horas"] or repo_vigencia.CADA_HORAS, **(lugar or {})}
         oferta_id, estado, nueva = repo.crear(s, texto, fuente_id=fuente_id, clave_id=clave_id,
                                               id_externo=id_externo, url=url, usuaria_id=usuaria_id,

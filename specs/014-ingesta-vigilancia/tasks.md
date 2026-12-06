@@ -357,7 +357,10 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   qué se componen los 1.540 tokens de salida; apuntarlo aquí.
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
-- [ ] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18).
+- [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;
+  `tests/test_s14_cola_por_fecha.py`, migración 0044). La fecha se lee de la línea «Publicada:» al entrar
+  (`ofertas.publicada_en`; sin ella, la de llegada) y cada fuente tiene derecho a la cuarta parte del lote
+  (`PARTE_POR_FUENTE`, supuesto); lo que sobra se reparte por fecha.
   - **Test:** con una carga de 5.000 ofertas antiguas de una fuente, las de hoy de otra salen en el primer lote.
 - [x] Huella blanda de repetidas (D-247; RF-14.13; 6-dic; `tests/test_s14_huella_blanda.py`, migración 0044), antes de T41 y
   T42: sus informes la usan para contar repetidas. Cada fuente lleva `origen` (directa, portal o agregador; panel y
