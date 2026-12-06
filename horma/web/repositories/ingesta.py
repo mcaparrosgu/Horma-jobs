@@ -13,7 +13,7 @@ from horma.tools import dominio
 
 CAMPOS_FUENTE = ("id, nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, activa, "
                  "auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, licencia_abierta, "
-                 "estado, motivo_estado, hosts, extracto, empleo_publico")
+                 "estado, motivo_estado, hosts, extracto, empleo_publico, origen")
 
 
 # --- fuentes -----------------------------------------------------------------------------------
@@ -28,10 +28,10 @@ def crear_fuente(s: Session, f: Fuente) -> int:
     return s.execute(text(
         "insert into fuentes (nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, "
         "activa, auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, "
-        "licencia_abierta, hosts, extracto, empleo_publico) values (:nombre, :web, :url, :metodo, "
+        "licencia_abierta, hosts, extracto, empleo_publico, origen) values (:nombre, :web, :url, :metodo, "
         "cast(:parametros as jsonb), cast(:cabeceras as jsonb), :variable_clave, cast(:mapeo as jsonb), "
         ":activa, cast(:auth_basica as jsonb), cast(:detalle as jsonb), :cada_horas, :atribucion, "
-        ":conector, :via, :pausa_s, :licencia_abierta, :hosts, :extracto, :empleo_publico) "
+        ":conector, :via, :pausa_s, :licencia_abierta, :hosts, :extracto, :empleo_publico, :origen) "
         "returning id"),
         _parametros_fuente(f)).scalar_one()
 
@@ -44,7 +44,7 @@ def actualizar_fuente(s: Session, fuente_id: int, f: Fuente) -> bool:
         "auth_basica=cast(:auth_basica as jsonb), detalle=cast(:detalle as jsonb), "
         "cada_horas=:cada_horas, atribucion=:atribucion, conector=:conector, via=:via, "
         "pausa_s=:pausa_s, licencia_abierta=:licencia_abierta, hosts=:hosts, extracto=:extracto, "
-        "empleo_publico=:empleo_publico, "
+        "empleo_publico=:empleo_publico, origen=:origen, "
         # Reactivarla es revisarla; con otra URL o parámetros, el cursor y el ETag ya no valen.
         "estado=case when :activa then 'activa' else estado end, "
         "motivo_estado=case when :activa then null else motivo_estado end, "

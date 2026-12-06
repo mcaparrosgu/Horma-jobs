@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import Engine
 
 from horma.config import ajustes
-from horma.tools import candidatura_url
+from horma.tools import candidatura_url, huella_blanda
 from horma.tools.normalizar import huella
 from horma.tools.validar_url import url_canonica
 from horma.web.db import sesion_de, sesion_sistema
@@ -103,6 +103,8 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
         cambio = None
         if nueva and fuente_id:
             repo.marcar_ingesta(s, oferta_id, marcas)
+            if clave := huella_blanda.clave(texto, marcas.get("municipio_ine")):
+                repo.agrupar_blanda(s, oferta_id, fuente_id, clave)
         if not nueva and fuente_id and id_externo:
             if marcas["sin_copiar"]:  # guardada antes de la regla
                 repo.marcar_sin_copiar(s, oferta_id)

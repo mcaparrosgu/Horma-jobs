@@ -51,6 +51,8 @@ class Fuente(BaseModel):
     hosts: list[str] = Field(default_factory=list, description="Hosts que pide; vacío = los de sus URL.")
     extracto: bool = Field(default=False, description="Solo extracto y enlace al original (RF-14.16).")
     empleo_publico: bool = False
+    origen: Literal["directa", "portal", "agregador"] = Field(
+        default="directa", description="Quién manda entre dos copias de una oferta (RF-14.13).")
 
     @field_validator("auth_basica")
     @classmethod

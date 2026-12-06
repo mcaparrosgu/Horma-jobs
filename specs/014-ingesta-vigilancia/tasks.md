@@ -359,7 +359,13 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     lecturas de caché a su precio.
 - [ ] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18).
   - **Test:** con una carga de 5.000 ofertas antiguas de una fuente, las de hoy de otra salen en el primer lote.
-- [ ] Huella blanda de repetidas (D-247; RF-14.13), antes de T41 y T42: sus informes la usan para contar repetidas.
+- [x] Huella blanda de repetidas (D-247; RF-14.13; 6-dic; `tests/test_s14_huella_blanda.py`, migración 0044), antes de T41 y
+  T42: sus informes la usan para contar repetidas. Cada fuente lleva `origen` (directa, portal o agregador; panel y
+  `config/endpoints.json`); la huella (empresa + título + municipio, de la cabecera del texto) va en `ofertas.huella_blanda`.
+  Manda la directa, luego el portal y al final el agregador; la repetida toma el análisis del original en cuanto lo tiene
+  (`heredar_analisis`, también para las agrupadas por URL). *Supuestos:* portales = infojobs, infoempleo, stratos,
+  hacesfalta, manfred; agregadores = arbeitnow, adzuna, jobicy, himalayas; el resto, directas. Si el título o la empresa de
+  una oferta cambian, la huella no se recalcula.
   - **Test:** la copia de un agregador hereda el análisis sin llamar al modelo; dos ofertas de la misma fuente, o con
     ids de ATS distintos, o sin empresa, no se juntan.
 - [ ] Entrega de ofertas en lotes de ~100 (D-247 y D-248): ninguna petición a `POST /ofertas` pasa de 4,5 MB.
