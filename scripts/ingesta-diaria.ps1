@@ -42,7 +42,7 @@ try {
         do { Start-Sleep -Seconds 10; docker info *> $null } while ($LASTEXITCODE -ne 0 -and (Get-Date) -lt $limite)
         if ($LASTEXITCODE -ne 0) { throw 'Docker no arrancó en 10 minutos.' }
     }
-    docker compose --profile ingesta up -d
+    docker compose --profile ingesta --profile navegador up -d
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo levantar la aplicación.' }
     Write-Registro 'En marcha.'
 

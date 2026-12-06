@@ -45,7 +45,7 @@ Las rutas de archivo son las del 23-nov: se comprueban antes de tocar.
 
 # Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
-Rutas relativas a `horma/`. Antes llegan los pasos 3, 4 y 6, que tocan los mismos archivos: se comprueban antes de
+Rutas relativas a `horma/`. Antes llegan los pasos 3, 11 (parte 1), 4 y 6, que tocan los mismos archivos: se comprueban antes de
 tocar. Cada tabla nueva se añade a «borrar mi cuenta» y «descargar mis datos» de la spec 015.
 
 ## Arquitectura
@@ -161,7 +161,8 @@ Con RLS por usuaria, salvo `portales_envio`.
   `GET /api/tareas/<nombre>`, que llama Vercel Cron con `Authorization: Bearer <CRON_SECRET>`.
 - Nada en disco: PDF, capturas y correos, en Postgres.
 - Correo por aviso web (SNS → `POST /api/correo/entrante`), no por un proceso que escucha.
-- El navegador, en su contenedor: con Horma en Vercel vive fuera de las funciones; dónde, se decide en la parte 3.
+- El navegador, en su contenedor: con Horma en Vercel vive fuera de las funciones; dónde, se decide en la parte 3
+  (propuesta sin decidir, del estudio del paso 11: el servidor de ingesta de D-232, que pediría el trabajo a la API).
 - ⚠️ Al desplegar (no en esta parte): la tanda a su hora y las tareas cada pocos minutos piden Vercel Pro, 20 USD al mes;
   el plan gratuito admite una tarea al día, con hasta una hora de margen, y no admite uso comercial [L].
 

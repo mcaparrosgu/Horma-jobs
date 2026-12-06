@@ -14,7 +14,7 @@ import httpx
 
 from horma.ingesta import filtro, scrapy_base
 from horma.ingesta.api import ClienteApi, ErrorApi
-from horma.ingesta.conectores import feeds, fichas, ficheros, publico, tablones
+from horma.ingesta.conectores import feeds, fichas, ficheros, pintadas, publico, tablones
 from horma.ingesta.conectores.api_json import ApiJson
 from horma.ingesta.conectores.base import Trabajo
 from horma.ingesta.middlewares import Parte
@@ -23,11 +23,12 @@ from horma.tools import lugar, normalizar
 
 log = logging.getLogger("horma.ingesta")
 MINUTOS_DE_LECTURA = 20  # el subproceso se corta a los 25 y la API da la ejecución por muerta a los 30
+MINUTOS_NAVEGADOR = 120  # SAE y Castilla-La Mancha, ~30 s por ficha; el subproceso, 125; la API, 130
 CONECTORES = {c.name: c for c in (
     ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
     fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
-    publico.Boa, feeds.FeedXml, feeds.FeedFichas)}
+    publico.Boa, feeds.FeedXml, feeds.FeedFichas, pintadas.Sae, pintadas.CastillaLaMancha)}
 _VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
@@ -66,8 +67,9 @@ def leer(fuente: Fuente, *, limite: int, al_leer: Callable, al_pagina: Callable 
         par = ":".join(_sustituir(fuente.auth_basica[k], variables, entorno) for k in ("usuario", "clave"))
         cabeceras["Authorization"] = "Basic " + base64.b64encode(par.encode()).decode()
     parte = Parte()
+    minutos = MINUTOS_NAVEGADOR if fuente.via == "navegador" else MINUTOS_DE_LECTURA
     trabajo = Trabajo(fuente, parametros, cabeceras, limite, al_leer, al_pagina, estado or {}, set(conocidas),
-                      time.monotonic() + MINUTOS_DE_LECTURA * 60)
+                      time.monotonic() + minutos * 60)
     if fuente.conector not in CONECTORES:
         raise ValueError(f"no hay conector «{fuente.conector}»")
     scrapy_base.correr(CONECTORES[fuente.conector], fuente.pausa_s, transporte, bucle, trabajo=trabajo,

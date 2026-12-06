@@ -23,6 +23,7 @@ __all__ = ["ClienteApi", "ErrorApi", "atender_una", "configurar_registro", "en_s
 
 log = logging.getLogger("horma.ingesta")
 MINUTOS_MAXIMOS = 25  # antes de que la API la dé por cortada (30 min)
+MINUTOS_MAXIMOS_NAVEGADOR = 125  # (130 min en la API)
 
 
 def leer_fuente(fuente: Fuente, http: httpx.Client | None = None, limite: int = 20,
@@ -54,12 +55,13 @@ def atender_una(api: ClienteApi, http_fuentes: httpx.Client | None = None,
 
 def en_subproceso(api: ClienteApi, encargo: dict) -> None:
     """Una ejecución en su propio proceso; si se cae o se cuelga, se cierra como error."""
+    minutos = MINUTOS_MAXIMOS_NAVEGADOR if encargo["fuente"].get("via") == "navegador" else MINUTOS_MAXIMOS
     try:
         codigo = subprocess.run([sys.executable, "-m", "horma.ingesta"], input=json.dumps(encargo),
-                                text=True, encoding="utf-8", timeout=MINUTOS_MAXIMOS * 60).returncode
+                                text=True, encoding="utf-8", timeout=minutos * 60).returncode
         motivo = f"El proceso de la pasada acabó con el código {codigo}." if codigo else None
     except subprocess.TimeoutExpired:
-        motivo = f"La pasada superó los {MINUTOS_MAXIMOS} minutos."
+        motivo = f"La pasada superó los {minutos} minutos."
     if motivo:
         log.warning("ejecución %s: %s", encargo["ejecucion"]["id"], motivo)
         api.cerrar(encargo["ejecucion"]["id"], recibidas=0, nuevas=0, repetidas=0, errores=0, motivo=motivo)
