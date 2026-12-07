@@ -88,6 +88,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
 - [ ] T15 — Gasto, dentro del sobre (~2,5-3 USD; tope por ejecución subido para esa ejecución). Eval `cv` entero: 0 frases sin
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
+  *Primera pasada (7-dic, sin aprobar):* 30 de 39 casos, 3,60 USD (paró en el tope). `datos` 0,73 y `adversarias` 0,5,
+  por los casos 10, 11, 12, 24, 25, 28, 29 y 30; el resto al 100 % y cobertura ATS media 0,88. Resultado:
+  `evals/resultados/2026-12-07T180657-cv.json`. Sobre ampliado a 7,7 USD (OK de Mar, 7-dic 18:10): buscar la causa
+  sin gastar, arreglar, repetir esos 8 casos y hacer los 9 que faltan.
 - [ ] T16 — Cierre de R: suite verde, `system.md` (12 agentes en uso), `specs/index.md` al día y PR.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
