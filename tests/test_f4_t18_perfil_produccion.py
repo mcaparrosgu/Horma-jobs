@@ -17,7 +17,8 @@ def servicios():
     r = subprocess.run(
         ["docker", "compose", "-f", "docker-compose.yml", "-f", "docker-compose.prod.yml",
          "--profile", "ingesta", "config", "--format", "json"],
-        cwd=RAIZ, capture_output=True, text=True, env={**os.environ, "HORMA_DOMINIO": "localhost"})
+        cwd=RAIZ, capture_output=True, text=True,
+        env={**os.environ, "HORMA_DOMINIO": "localhost", "HORMA_VERSION": "prueba"})
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)["services"]
 

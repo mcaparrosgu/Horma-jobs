@@ -74,15 +74,19 @@ con el tope restante (RF-18.7).
   Suite en verde, `specs/index.md` al día y PR (sin lote: va en T13).
 
 ### Parte 1 · `despliegue-servidor` (RF-18.11 a 18.15) — 0 USD
-- [ ] T10 — `deploy/preparar-servidor.sh` y `deploy/README.md`.
+Hecho el 7-dic en el carril B (`tests/test_s18_publicar.py`, con `docker` simulado; `tests/test_s18_servidor_docker.py`, con
+contenedores y con `HORMA_PRUEBAS_DOCKER=1`, que la CI pone). Supuestos en las aclaraciones. Imágenes de GHCR
+privadas con token de solo lectura (D-269); el almacén S3 de la prueba de copias es `rclone serve s3` (MinIO ya no se
+publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y con imágenes reales en T16.
+- [x] T10 — `deploy/preparar-servidor.sh` y `deploy/README.md`.
   - **Test:** `shellcheck` en la CI; ejecutado dos veces en un contenedor Debian de prueba, la segunda no cambia nada;
     `sshd_config` queda sin contraseña ni `root`; `ufw` solo con 22, 80 y 443.
-- [ ] T11 — Imágenes en la CI y publicar: `desplegar.yml`, `deploy/publicar.sh`, clave de publicar restringida y
+- [x] T11 — Imágenes en la CI y publicar: `desplegar.yml`, `deploy/publicar.sh`, clave de publicar restringida y
   `image: …:${HORMA_VERSION}` en el Compose de producción.
   - **Test:** el flujo solo corre en `main` y tras `calidad`; las imágenes no llevan `.env` ni `data/`; en local,
     publicar A y después una B cuyo `/salud` no responde deja A en marcha y da el latido de fallo; una migración que
     falla no publica; publicar el SHA anterior vuelve atrás sin migrar.
-- [ ] T12 — Copias: `deploy/copia.sh`, `deploy/restaurar.sh` y su temporizador.
+- [x] T12 — Copias: `deploy/copia.sh`, `deploy/restaurar.sh` y su temporizador.
   - **Test:** en local, con MinIO y dos claves `age` de usar y tirar: la copia se abre con cualquiera de las dos y no
     sin ellas; se
     restaura en una base aparte con las mismas filas y las mismas huellas de los documentos; las de más de 14 días se

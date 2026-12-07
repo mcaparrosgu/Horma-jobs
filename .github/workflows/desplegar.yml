@@ -1,0 +1,60 @@
+name: Desplegar
+
+# Solo al entrar en main y con la CI (calidad incluida) en verde (RF-18.12). Ninguna otra rama se publica.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: desplegar
+  cancel-in-progress: false
+
+jobs:
+  imagenes:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Registro en minúsculas
+        run: echo "REGISTRO=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.REGISTRO }}/horma:${{ env.SHA }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/navegador.Dockerfile
+          push: true
+          tags: ${{ env.REGISTRO }}/horma-navegador:${{ env.SHA }}
+
+  publicar:
+    needs: imagenes
+    runs-on: ubuntu-latest
+    environment: produccion
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # Secretos del entorno `produccion` (parte 2): SERVIDOR_HOST, SERVIDOR_HUELLA (known_hosts), CLAVE_PUBLICAR (privada).
+      - name: "Publicar por SSH (clave restringida: solo lanza publicar.sh con el SHA)"
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SERVIDOR_HUELLA }}" > ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.CLAVE_PUBLICAR }}" > ~/.ssh/publicar
+          chmod 600 ~/.ssh/publicar
+          ssh -i ~/.ssh/publicar -o StrictHostKeyChecking=yes "horma@${{ secrets.SERVIDOR_HOST }}" "$SHA"

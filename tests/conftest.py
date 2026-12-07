@@ -10,6 +10,9 @@ from horma.config import ajustes
 
 RAIZ = Path(__file__).resolve().parent.parent
 
+# El Compose de producción exige HORMA_VERSION (el SHA publicado, spec 018): los tests usan una cualquiera.
+os.environ.setdefault("HORMA_VERSION", "prueba")
+
 # Entrada cerrada de fábrica (spec 015, RF-15.1); los tests la usan abierta, con datos inventados de la
 # responsable. `tests/test_s15_entrada.py` prueba la cerrada.
 for _k, _v in {"HORMA_ENTRADA": "abierta", "HORMA_RESPONSABLE_NOMBRE": "Responsable Inventada",
