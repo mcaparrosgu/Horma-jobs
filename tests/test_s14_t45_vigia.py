@@ -243,3 +243,28 @@ def test_el_worker_mira_cada_hora_y_un_fallo_no_lo_para(monkeypatch):
     assert ultima == 1000.0 and len(llamadas) == 1
     assert worker.comprobar_vigia(None, ultima, 1000.0 + 3599) == 1000.0 and len(llamadas) == 1
     assert worker.comprobar_vigia(None, ultima, 1000.0 + 3600) == 4600.0 and len(llamadas) == 2
+
+
+# --- días sin pasada (7-dic: el PC dormido tumbó la pasada de las 10:00 sin que nadie lo viera) ----------
+def _pasada_hace(motor, horas):
+    with sesion_sistema(motor) as s:
+        fid = s.execute(text("select id from fuentes where nombre='arbeitnow'")).scalar_one()
+        s.execute(text("insert into ejecuciones_ingesta (fuente_id, estado, completa, terminada_en) "
+                       "values (:f, 'hecha', true, now() - make_interval(hours => :h))"), {"f": fid, "h": horas})
+
+
+@pytest.mark.usefixtures("bd_limpia")
+@pytest.mark.parametrize(("horas", "aviso"), [(30, True), (2, False)])
+def test_el_informe_avisa_si_pasan_mas_de_26_horas_sin_pasada_completa(motor_app, horas, aviso):
+    activar(motor_app)
+    _pasada_hace(motor_app, horas)
+    servicio.revisar(motor_app, Web().cliente(), dormir=lambda s: None, hoy="2026-12-01")
+    sin = informe(motor_app)["fuentes"]["sin_pasada"]
+    assert sin["aviso"] is aviso and abs(sin["horas"] - horas) < 1
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_sin_ninguna_pasada_todavia_no_se_avisa(motor_app):
+    activar(motor_app)
+    servicio.revisar(motor_app, Web().cliente(), dormir=lambda s: None, hoy="2026-12-01")
+    assert informe(motor_app)["fuentes"]["sin_pasada"] == {"horas": None, "aviso": False}
