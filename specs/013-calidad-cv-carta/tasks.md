@@ -107,7 +107,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «sin copiar» sin enlace legible avisa «sin el texto completo»; un portal vetado no se lee; sin texto, el aviso sale;
     una oferta cerrada no llama al modelo (RF-13.37).
   - **Navegador:** Ofertas y candidatura, 1280 y 390 px, claro y oscuro.
-  - **Hecho (8-dic, sin navegador aún; se mira al cerrar D):** `POST /api/candidaturas` en una oferta «sin texto
+  - **Hecho (8-dic; navegador: candidatura a 1280 y 390 px, claro y oscuro, vista):** `POST /api/candidaturas` en una oferta «sin texto
     completo» devuelve `leer` (importación de «Por URL» o copia ya hecha), `pedir_texto` (sin enlace legible,
     portal vetado, fuente de extracto que vuelve a sí misma) o 409 si está cerrada; `con_extracto` sigue sin leer.
     El detalle trae `texto_parcial` (`extracto` o `sin_texto`) y la candidatura lo avisa arriba. Supuesto (D-262): la
@@ -118,7 +118,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** la API devuelve las tres líneas del texto final; tras editar, la de programas cambia y las otras dicen
     «Leído antes de tus cambios»; «Detalles» ya no enseña el %; con un eliminatorio, «Aprobar y descargar» funciona.
   - **Navegador:** candidatura y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
-  - **Hecho (8-dic, sin navegador aún):** migración 0049 (`lectura_ia`, `preguntas_persona`, `editada` en
+  - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** migración 0049 (`lectura_ia`, `preguntas_persona`, `editada` en
     `candidaturas`, siguiente libre tras la 0048; `despliegue-servidor` y `entrada-cerrada` solo llegan a la 0046);
     `como_lo_leeran` en el detalle (programas sobre el PDF de hoy, sin modelo); componente en la guía de la 006; los
     eliminatorios arriba y en Ofertas ya estaban desde R (T08).
@@ -126,7 +126,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** las preguntas generales salen sin esperar; las del puesto llegan después; nada de ellas aparece en el
     CV de una candidatura.
   - **Navegador:** Perfil, 1280 y 390 px, claro y oscuro.
-  - **Hecho (8-dic, sin navegador aún):** el servicio y el agente venían de R (T10b); ahora `GET
+  - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** el servicio y el agente venían de R (T10b); ahora `GET
     /api/perfil/ideas-logros/generales` (sin modelo), el botón en el aviso «Sin cifras» (suelto y agrupado) y el
     componente en la guía de la 006.
 - [ ] T18 — Tres diseños de CV y papelería de la carta; elección junto a «Aprobar y descargar» y «Descargar PDF».
@@ -142,7 +142,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.
   - **Navegador:** 1280 y 390 px, claro y oscuro, también con teclado.
-  - **Hecho (8-dic, sin navegador aún):** `editor.js` (hoja editable con barra Negrita/Lista/Título para el CV, solo
+  - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** `editor.js` (hoja editable con barra Negrita/Lista/Título para el CV, solo
     párrafos en la carta, pegado sin formato; la conversión Markdown a bloques y vuelta corre en node) y componente en la
     guía de la 006. Supuesto (D-262): un título es `##`; los demás niveles y `*cursiva*` se conservan tal cual.
 - [x] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
