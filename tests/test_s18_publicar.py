@@ -120,6 +120,7 @@ def servidor(tmp_path):
     bin_.mkdir()
     for n, c in (("docker", STUB_DOCKER), ("curl", STUB_CURL)):
         (bin_ / n).write_text(c, newline="\n")
+        (bin_ / n).chmod(0o755)  # en Linux el simulado ha de ser ejecutable
     log = tmp_path / "log.txt"
     log.write_text("")
     env = {**os.environ, "PATH": _p(bin_) + os.pathsep + os.environ["PATH"], "HORMA_DIR": _p(horma),
