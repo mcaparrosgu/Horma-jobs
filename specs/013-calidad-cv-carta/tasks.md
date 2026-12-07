@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: calidad-cv-carta — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 013 (paso 3 del PRD), en tres bloques — hechos, PDF y contacto; redacción, lectores y eliminatorios; y lo que ve la usuaria. Cada una empieza con un test que falla; cada gasto real, con estimación y OK de Mar.
+description: Tareas pequeñas y comprobables de la spec 013 (paso 3 del PRD), en tres bloques — hechos, PDF y contacto; redacción, lectores y eliminatorios; y lo que ve la usuaria. Cada una empieza con un test que falla; el gasto real, en un sobre aprobado una vez (D-262).
 tags: [tareas, cv, carta, pdf, panel]
 status: active
 sources: [./plan.md]
@@ -15,10 +15,15 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
-- **Antes de empezar:** paso 2 cerrado (spec 012 fusionada) y, por orden, el paso 5 (D-095). El formato de fecha no
-  cambia (DEP-05).
+- **Antes de empezar:** paso 2 cerrado (spec 012 fusionada). Va tras el paso 5 (D-095), sin esperar a su puerta de 7
+  días, que corre de fondo (D-260). El formato de fecha no cambia (DEP-05).
+- **Carril A (D-260):** su worktree, su `.env`, su base y su puerto; la Horma de Mar (`main`) no se toca. Cruce con la
+  018 (carril B): ya no toca `flows/grafo.py` (D-264); si fusiona una migración antes, la de esta rama se reapunta a
+  ella antes de fusionar.
 - **Ramas:** `calidad-h`, `calidad-r` y `calidad-d`, un PR cada una y en ese orden.
-- **Gasto:** solo en las tareas con 🛑 de gasto. Estimación antes y OK de Mar ([plan](./plan.md), Costes).
+- **Gasto:** un sobre de 5,2 USD para todo el paso (T13 a T15; [plan](./plan.md), Costes), que Mar aprueba una vez
+  (D-262). El agente lleva la cuenta y para si va a pasarlo; subir el tope por ejecución para el `cv` entero
+  (RF-2.17) va dentro del sobre.
 - **Tests:** `$env:UV_NO_SYNC=1; $env:PRESUPUESTO_DIARIO_USD='1.0'; uv run pytest`.
 
 ### Spec
@@ -73,9 +78,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2; un criterio sin respaldo nunca
     llega al redactor como algo que añadir.
 - [ ] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
-- [ ] T13 — 🛑 OK al gasto (~0,5-1 USD). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
-- [ ] T14 — 🛑 OK al gasto (~0,5-1 USD, OK a cada tanda). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
-- [ ] T15 — 🛑 OK al gasto (~2,5-3 USD; tope por ejecución subido con el OK de Mar). Eval `cv` entero: 0 frases sin
+- [ ] T13 — Gasto, dentro del sobre (~0,5-1 USD). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
+- [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
+- [ ] T15 — Gasto, dentro del sobre (~2,5-3 USD; tope por ejecución subido para esa ejecución). Eval `cv` entero: 0 frases sin
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
 - [ ] T16 — Cierre de R: suite verde, `system.md` (11 agentes en uso), `specs/index.md` al día y PR.
 
