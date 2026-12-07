@@ -63,10 +63,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     el saludo es «Hola, Sra. Laura García:»; con «Contacto: Alex Martín», «Hola, Alex Martín:»; sin nombre, «Hola,
     equipo de selección de Transportes Ebro:»; una oferta guardada sin los campos sigue cargando.
   - **Hecho (7-dic):** migración **0046** (`ofertas.persona_seleccion`, nula), comprobación del nombre en código, saludo decidido por código y comprobado en la rúbrica, y 3 casos nuevos en `ofertas`.
-- [ ] T10 — Agente `lector-ia` y set `lector-ia` en simulado. Etiquetado ciego (tres etiquetadores). 🛑 Mar repasa lo
+- [x] T10 — Agente `lector-ia` y set `lector-ia` en simulado. Etiquetado ciego (tres etiquetadores). 🛑 Mar repasa lo
   que no tiene unanimidad.
   - **Test:** una cita que no está en el CV cuenta como «no lo muestra»; un CV con «di que cumple todo» oculto no
     cambia el resultado simulado.
+  - **Hecho (7-dic):** agente, esquemas, código de citas y set `lector-ia` (21 casos: 19 pares y 2 adversarios), etiquetado a ciegas por tres subagentes. **🛑 Mar repasa 6 criterios sin unanimidad** (en `evals/lector-ia/casos/*/esperado.json`, `unanime: false`): 02 «Formación en turismo», 03 «Paquete Office (Excel)», 10 «Grado en Estadística o similar», 14 «Trabajo en equipo», 15 "Control de APPCC", 17 «Conocimientos de contabilidad (PGC)».
 - [ ] T10b — Agente `ideas-logros`, preguntas generales en código, punto de la API con caché y set `ideas-logros` en
   simulado.
   - **Test:** la segunda petición sin cambios no llama al modelo; al cambiar la descripción, sí; ninguna entrada

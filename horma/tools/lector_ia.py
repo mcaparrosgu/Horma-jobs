@@ -1,5 +1,5 @@
-"""Lo que cuenta de la lectura del `lector-ia` (RF-13.14). Código puro: la cita tiene que existir en el CV; si no,
-el criterio cuenta como «no lo muestra». La lectura no da nota."""
+"""Lo que cuenta de la lectura del `lector-ia` (RF-13.14). Código puro: la cita tiene que existir en el CV;
+si no, el criterio cuenta como «no lo muestra». La lectura no da nota."""
 
 from horma.agents.lector_ia.schemas import SalidaLectorIa
 
