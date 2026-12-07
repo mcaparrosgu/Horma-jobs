@@ -50,7 +50,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** 6 palabras copiadas de la oferta fallan y el título del puesto no; 6 viñetas en un puesto fallan; una
     carta con «vuestra» y «ustedes» falla; una carta con «quedo a su disposición» falla (K12); «manejo de ordenador»
     no sale como hueco; una oferta que no quiere carta no la redacta.
-- [ ] T08 — Eliminatorios en el estado de la candidatura y en el detalle de la oferta (API).
+- [x] T08 — Eliminatorios en el estado de la candidatura y en el detalle de la oferta (API).
   - **Test:** inglés C1 sin inglés en el perfil es eliminatorio y no se repite en «No consta»; «Imprescindible carné
     B» también; el permiso de trabajo sale siempre con «Horma no lo sabe».
 - [ ] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma

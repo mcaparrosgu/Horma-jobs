@@ -19,6 +19,7 @@ from horma.schemas.candidatura import (
     transicion,
 )
 from horma.tools.avisos_vigentes import avisos_vigentes
+from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
 from horma.tools.generar_pdf import generar_pdf
 from horma.tools.medir_ats import errores_ats
 from horma.tools.muletillas_ia import errores_muletillas
@@ -127,9 +128,15 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         if f is None:
             raise ErrorCandidatura(404, "No existe esa candidatura")
         eventos = repo.eventos(s, candidatura_id)
+        perfil = perfiles.por_version(s, f["perfil_version"]) if f.get("perfil_version") else None
+        oferta = repo_ofertas.completas(s, [f["oferta_id"]]).get(f["oferta_id"])
+    # RF-13.22: lo eliminatorio sale arriba y no se repite en «No consta en tu CV»; avisa y no frena.
+    elim = (eliminatorios(oferta, (perfil or {}).get("datos"), (perfil or {}).get("cv_maestro") or "")
+            if oferta else [])
     union = ("oferta_titulo", "oferta_empresa", "cv_base_nombre", "cv_base_desfasado", "cv_pdf",
              "carta_pdf")
     return {**{k: v for k, v in f.items() if k not in union}, "desfasada": bool(f["desfasada"]),
+            "eliminatorios": elim, "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
             "oferta": {"id": f["oferta_id"], "titulo": f["oferta_titulo"], "empresa": f["oferta_empresa"]},
             "cv_base": ({"id": f["cv_base_id"], "nombre": f["cv_base_nombre"],
                          "desfasado": bool(f["cv_base_desfasado"])} if f["cv_base_id"] else None),
