@@ -84,15 +84,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (7-dic):** paso `leer` (lector-ia) tras `comprobar`; el panel (criterios con respaldo y preguntas E1-E10 en «no») entra en la vuelta única; el juez y el lector releen lo rehecho; `plain` y `langgraph`. Sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2. El tope del eval pasa a 6 llamadas mayores. **Pendiente (T14):** casos de flujo del eval `cv` con preguntas etiquetadas y «oferta sin carta» (RF-13.12).
 - [x] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
   - **Hecho (7-dic):** regla en el prompt (cada viñeta, entera), métrica `lineas_conservadas` (exigida al 100 %) y caso `19-descripciones-sin-recortar` en `perfil`. Su efecto real se mide en T13.
-- [ ] T13 — Gasto, dentro del sobre (~0,5-1 USD; sin resultado real guardado a 7-dic). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
-- [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas; sin resultado real guardado a 7-dic; los casos nuevos entran en la T15). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
+- [x] T13 — Gasto, dentro del sobre (0,44 USD, aprobados el 7-dic: `T151625-lector-ia`, `T151650-ideas-logros`, `T151838-ofertas`, `T152245-perfil`). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
+- [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). *7-dic:* casos 34 a 37 y 39 pasan; el 38 (carta conforme) lo rechazó el juez 2 de 3 veces (0,09 USD). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
 - [ ] T15 — Gasto, dentro del sobre (~2,5-3 USD; tope por ejecución subido para esa ejecución). Eval `cv` entero: 0 frases sin
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
   *Primera pasada (7-dic, sin aprobar):* 30 de 39 casos, 3,60 USD (paró en el tope). `datos` 0,73 y `adversarias` 0,5,
   por los casos 10, 11, 12, 24, 25, 28, 29 y 30; el resto al 100 % y cobertura ATS media 0,88. Resultado:
   `evals/resultados/2026-12-07T180657-cv.json`. Sobre ampliado a 7,7 USD (OK de Mar, 7-dic 18:10): buscar la causa
   sin gastar, arreglar, repetir esos 8 casos y hacer los 9 que faltan.
-  *Causa (7-dic):* los 8 son flujos con vuelta; el eval contaba el titular del CV («Camarera · Atención de mesas · TPV») como cabecera de puesto. Arreglo: `_cabeceras(sin_titular=True)` en `datos`, con test.
+  *Causa (7-dic):* los 8 son flujos con vuelta; el eval contaba el titular del CV («Camarera · Atención de mesas · TPV») como cabecera de puesto. Arreglo: `_cabeceras(sin_titular=True)` en `datos`, con test. Repetidos los 8 (2,57 USD): `datos` falla en 5 (12, 24, 25, 28, 30) y el 12, suelto, pasa: queda variabilidad del redactor (cabecera o frase sin origen); falta ver el CV de un fallo. Gasto ~7,5 de 7,7 USD: parada hasta el OK de Mar.
 - [ ] T16 — Cierre de R: suite verde, `system.md` (12 agentes en uso), `specs/index.md` al día y PR.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
