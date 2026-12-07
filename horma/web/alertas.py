@@ -26,6 +26,8 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "La ingesta trae mucho menos", f"{valor:.0f} ofertas (venía trayendo {umbral:.0f})"
     if tipo == "ingesta_pausa":
         return "Fuente de ingesta en pausa", f"{valor:.0f} pasadas fallidas seguidas"
+    if tipo == "pdf_ilegible":
+        return "Un PDF no se lee bien", f"{valor:.0f} PDF con fallos graves de lectura"
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     return "Tasa de errores", f"{valor * 100:.1f} % (umbral {umbral * 100:.1f} %)"
@@ -83,10 +85,18 @@ def avisar_ingesta(s, tipo: str, fuente: str, valor: float, umbral: float) -> No
               {"t": tipo, "v": valor, "u": umbral, "d": fuente})
 
 
+def avisar_pdf(engine: Engine, claves: list[str]) -> None:
+    """Un PDF que se lee mal es un fallo de Horma, no de la usuaria (RF-13.20, S10): una alerta por conjunto
+    de fallos y día. Lleva solo las claves de los fallos (texto, orden, contacto…), nunca texto de nadie."""
+    with sesion_sistema(engine) as s:
+        avisar_ingesta(s, "pdf_ilegible", ",".join(sorted(set(claves))), 1, 0)
+
+
 def _enviar_pendientes_de_ingesta(s, a: Ajustes, enviar: Enviar) -> None:
     if not correo_configurado(a):
         return
-    for f in s.execute(text("select id, tipo, valor, umbral, detalle from alertas where tipo like 'ingesta%' "
+    for f in s.execute(text("select id, tipo, valor, umbral, detalle from alertas "
+                            "where (tipo like 'ingesta%' or tipo = 'pdf_ilegible') "
                             "and not correo_enviado and creada_en > now() - interval '1 day'")
                        ).mappings().all():
         asunto, cuerpo = _texto_correo(f["tipo"], float(f["valor"]), float(f["umbral"]), a)

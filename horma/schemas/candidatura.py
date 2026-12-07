@@ -35,6 +35,21 @@ _SIGUIENTE: dict[str, str] = {"borrador": "aprobada", "aprobada": "enviada", "en
 class TrazaFrase(BaseModel):
     frase: str = Field(min_length=1, description="Línea del documento, tal cual.")
     fragmento: str = Field(min_length=1, description="Cita literal de la fuente de la que sale.")
+    fragmentos: list[str] = Field(
+        default_factory=list, max_length=3,
+        description="Hasta tres citas literales cuando la línea junta frases distintas (RF-13.2); la primera "
+                    "es `fragmento`. Vacía en las trazas guardadas con una sola cita.")
+
+    @model_validator(mode="after")
+    def _hasta_tres_citas(self):
+        if len(self.citas) > 3:
+            raise ValueError("Una línea admite hasta tres citas")
+        return self
+
+    @property
+    def citas(self) -> list[str]:
+        """Todas las citas de la línea, sin repetir y con `fragmento` primero."""
+        return list(dict.fromkeys([self.fragmento, *self.fragmentos]))
 
 
 class Hueco(BaseModel):

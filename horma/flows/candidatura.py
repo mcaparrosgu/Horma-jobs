@@ -7,7 +7,9 @@ Estado de entrada: {"usuaria_id": int, "perfil_version": int, "oferta": Oferta, 
 "cvs_base": [{id, usuaria_id, nombre, sector, familia, contenido, estado, perfil_version, creado_en}, ...]
 (opcional), "guia_estilo": GuiaEstilo | None (opcional, RF-5.6e), "longitud_cv": "mantener" | "sintetizar" |
 None (opcional, RF-10.3b), "informacion_usuaria": str | None (opcional, RF-10.15b: lo que ella añadió al
-corregir la explicación de esta oferta; es una fuente más, al final del CV maestro)}
+corregir la explicación de esta oferta; es una fuente más, al final del CV maestro),
+"contacto": str | None y "nombre_usuaria": str | None (solo para `entregar`: la línea de contacto y el nombre
+que salen en el PDF, RF-13.25; ningún agente los recibe)}
 Sin CV base (lo normal desde la simplificación, RF-10.3) el flujo parte del CV maestro. Si el worker pasa
 CV base (respaldo, RF-10.3d), el código elige uno y descarta los rechazados y los de otras usuarias.
 Estado de salida: además, lo de `EstadoCandidatura` (cv_base_id, cv_base_motivo, cv_contenido, cv_traza,
@@ -133,7 +135,7 @@ CLAVES_INTERNAS = frozenset({
     "errores_cv", "errores_carta", "errores_formato", "palabras_sugeridas", "ausentes_sin_origen",
     "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
-    "otros_resumenes", "informacion_usuaria"})
+    "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria"})
 
 
 CLAVES_ESTADO = frozenset(EstadoCandidatura.model_fields) | CLAVES_INTERNAS
@@ -275,10 +277,13 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
 
     def entregar(e: dict) -> dict:
         """Código puro, sin modelo: los dos PDF con el texto que haya en el estado (el aprobado). No cambia
-        `estado`: eso lo hace el servicio (RF-4.3c)."""
+        `estado`: eso lo hace el servicio (RF-4.3c). `contacto` (la línea de contacto) y `nombre_usuaria` solo
+        llegan aquí, nunca a un agente (RF-13.24, NFR-04)."""
         titulo = Oferta.model_validate(e["oferta"]).titulo or "oferta"
-        e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}")
-        e["carta_pdf"] = generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta")
+        contacto, nombre = e.get("contacto"), e.get("nombre_usuaria")
+        e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre)
+        e["carta_pdf"] = generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
+                                     contacto=contacto, nombre=nombre)
         return e
 
     pasos = {"elegir_cv_base": elegir, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,

@@ -5,7 +5,11 @@ Dos diseños sobrios, con la tipografía de la marca (Familjen Grotesk y DM Mono
 texto real, sin tablas ni imágenes (RF-10.4b):
 - `tipo="cv"`: nombre grande, titular debajo en gris, secciones en mayúsculas con una línea fina,
   «puesto · empresa» en negrita con las fechas a la derecha, habilidades e idiomas en una línea.
-- `tipo="carta"`: solo párrafos, sin negritas ni secciones.
+- `tipo="carta"`: solo párrafos, sin negritas ni secciones; con nombre y contacto en la cabecera y el nombre
+  al pie.
+
+El contacto (RF-13.25) llega ya compuesto desde fuera, como una línea de texto: bajo el nombre del CV y en la
+cabecera de la carta. Ningún agente lo ve: el flujo solo lo pasa en `entregar`.
 
 Sin páginas sueltas (RF-10.14o): una sección no empieza al pie de una página ni deja una línea sola en la
 siguiente; si la última página sale con menos de tres líneas, se vuelve a componer algo más apretado.
@@ -70,18 +74,22 @@ def _lineas_de_la_ultima(contenido: bytes) -> tuple[int, int]:
     return len(paginas), len([x for x in texto.splitlines() if x.strip()])
 
 
-def generar_pdf(markdown: str, titulo: str, tipo: str = "cv") -> bytes:
-    """Compone el PDF; si deja una última página con menos de tres líneas, lo recompone más apretado."""
+def generar_pdf(markdown: str, titulo: str, tipo: str = "cv", contacto: str | None = None,
+                nombre: str | None = None) -> bytes:
+    """Compone el PDF; si deja una última página con menos de tres líneas, lo recompone más apretado.
+    `contacto`: la línea de contacto (`Contacto.linea()`); `nombre`: el de la usuaria, para la carta y para un
+    CV sin «# Nombre»."""
     resultado = b""
     for escala in _ESCALAS:
-        resultado = _componer(markdown, titulo, tipo, escala)
+        resultado = _componer(markdown, titulo, tipo, escala, contacto, nombre)
         paginas, lineas = _lineas_de_la_ultima(resultado)
         if paginas == 1 or lineas >= _MIN_LINEAS_ULTIMA:
             break
     return resultado
 
 
-def _componer(markdown: str, titulo: str, tipo: str, k: float) -> bytes:
+def _componer(markdown: str, titulo: str, tipo: str, k: float, contacto: str | None = None,
+              nombre: str | None = None) -> bytes:
     pdf = FPDF(format="A4")
     pdf.set_title(titulo)
     pdf.set_margins(22, 20, 22)
@@ -116,14 +124,20 @@ def _componer(markdown: str, titulo: str, tipo: str, k: float) -> bytes:
         return False
 
     if tipo == "carta":
-        _carta(markdown, texto, escribir)
+        _carta(markdown, texto, escribir, contacto, nombre)
     else:
-        _cv(markdown, pdf, ancho, texto, etiqueta, escribir, reservar, k)
+        _cv(markdown, pdf, ancho, texto, etiqueta, escribir, reservar, k, contacto, nombre)
     return bytes(pdf.output())
 
 
-def _carta(markdown: str, texto: str, escribir) -> None:
-    """Párrafos: cada línea se respeta (saludo, despedida) y una línea en blanco abre un espacio mayor."""
+def _carta(markdown: str, texto: str, escribir, contacto: str | None = None,
+           nombre: str | None = None) -> None:
+    """Párrafos: cada línea se respeta (saludo, despedida) y una línea en blanco abre un espacio mayor.
+    Cabecera con nombre y contacto (si los hay) y el nombre al pie."""
+    if nombre:
+        escribir(nombre, texto, "B", 16, interlineado=1.2, despues=0.5)
+    if contacto:
+        escribir(contacto, texto, "", 9.5, color=_GRIS, despues=7)
     previa_en_blanco = False
     for linea in markdown.splitlines():
         if not linea.strip():
@@ -133,14 +147,23 @@ def _carta(markdown: str, texto: str, escribir) -> None:
         escribir(_limpio(m.group(m.lastindex) if m else linea), texto, "", 10.5, interlineado=1.6,
                  antes=3.5 if previa_en_blanco else 0)
         previa_en_blanco = False
+    if nombre:
+        escribir(nombre, texto, "B", 10.5, interlineado=1.6, antes=6)
 
 
 def _cv(markdown: str, pdf: FPDF, ancho: float, texto: str, etiqueta: str, escribir, reservar,
-        k: float) -> None:
+        k: float, contacto: str | None = None, nombre: str | None = None) -> None:
     seccion = ""
     pendiente: list[str] = []   # habilidades e idiomas: todo en una línea
     nombre_visto = False
     titular_visto = False
+
+    sin_nombre = not any((m := _ENCABEZADO.match(x)) and len(m.group(1)) == 1 for x in markdown.splitlines())
+    if sin_nombre and nombre:   # un CV sin «# Nombre»: el de la usuaria abre el documento (RF-13.13)
+        escribir(nombre, texto, "B", 24, interlineado=1.2, despues=1)
+        nombre_visto = True
+    if contacto and sin_nombre:   # sin nombre en el Markdown, el contacto abre el documento
+        escribir(contacto, texto, "", 9.5, color=_GRIS, despues=2)
 
     def volcar() -> None:
         if pendiente:
@@ -156,6 +179,8 @@ def _cv(markdown: str, pdf: FPDF, ancho: float, texto: str, etiqueta: str, escri
             if len(m.group(1)) == 1 and not nombre_visto:
                 nombre_visto = True
                 escribir(contenido, texto, "B", 24, interlineado=1.2, despues=1)
+                if contacto:   # RF-13.25: una línea de texto bajo el nombre
+                    escribir(contacto, texto, "", 9.5, color=_GRIS, despues=1)
                 continue
             seccion = contenido.casefold()
             if not reservar(32):   # el título y al menos dos líneas de lo que sigue

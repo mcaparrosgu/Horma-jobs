@@ -65,7 +65,7 @@ def test_tras_editar_y_aprobar_el_pdf_tiene_el_texto_editado_y_no_cambia(
         assert not _hay_hilo(motor_app, cid)
     antes = servicio.documento_pdf(motor_app, a, cid, "cv")
     assert antes == bytes(f["cv_pdf"])
-    monkeypatch.setattr("horma.web.services.candidaturas.generar_pdf", lambda *_: b"%PDF-otro")
+    monkeypatch.setattr("horma.web.services.candidaturas.generar_pdf", lambda *_, **__: b"%PDF-otro")
     assert servicio.documento_pdf(motor_app, a, cid, "cv") == antes  # lo guardado, no lo regenerado
     assert servicio.documento_pdf(motor_app, a, cid, "carta") == bytes(f["carta_pdf"])
 
@@ -75,7 +75,7 @@ def test_si_la_reanudacion_falla_la_candidatura_queda_aprobada_y_el_error_no_lle
     a, _, cid = _preparada(motor_app)
     servicio.editar(motor_app, a, cid, EDITADO, None)
 
-    def falla(texto, titulo):
+    def falla(texto, titulo, *_, **__):
         raise ValueError(f"texto privado: {texto[:20]}")
 
     monkeypatch.setattr("horma.flows.candidatura.generar_pdf", falla)

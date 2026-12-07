@@ -1,0 +1,41 @@
+"""Contacto de la usuaria (RF-13.24). Solo lo leen su pantalla y la composición del PDF (RF-13.25):
+ningún agente lo recibe."""
+from sqlalchemy import Engine
+
+from horma.schemas.contacto import Contacto
+from horma.web.db import sesion_de
+from horma.web.repositories import contacto as repo
+
+
+def ver(engine: Engine, usuaria_id: int) -> Contacto:
+    with sesion_de(engine, usuaria_id) as s:
+        return repo.ver(s)
+
+
+def guardar(engine: Engine, usuaria_id: int, c: Contacto) -> Contacto:
+    with sesion_de(engine, usuaria_id) as s:
+        repo.guardar(s, usuaria_id, c)
+    return c
+
+
+def prellenar_correo(engine: Engine, usuaria_id: int, correo: str | None) -> None:
+    """Al entrar con Google: el correo de su cuenta, solo si aún no ha escrito otro."""
+    if not correo:
+        return
+    with sesion_de(engine, usuaria_id) as s:
+        actual = repo.ver(s)
+        if actual.correo is None:
+            try:
+                nuevo = Contacto.model_validate({**actual.model_dump(), "correo": correo})
+                repo.guardar(s, usuaria_id, nuevo)
+            except ValueError:  # un correo que no pasa el esquema no se prellena
+                return
+
+
+def para_pdf(s) -> tuple[Contacto, str | None]:
+    """Contacto y nombre de la usuaria para componer sus PDF (RF-13.25). Solo los usa el código que
+    compone el PDF: ningún agente los recibe."""
+    from horma.web.repositories import perfiles
+
+    fila = perfiles.vigente(s)
+    return repo.ver(s), (perfiles.perfil_modelo(fila).nombre if fila else None)
