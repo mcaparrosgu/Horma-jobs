@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Atención al cliente en tienda",
+      "muestra": true,
+      "cita": "Atención al cliente en una tienda de ropa"
+    },
+    {
+      "criterio": "Reposición de producto",
+      "muestra": true,
+      "cita": "Reposición y control de stock"
+    },
+    {
+      "criterio": "Manejo de caja",
+      "muestra": true,
+      "cita": "Cobro en caja y cierre diario"
+    },
+    {
+      "criterio": "Experiencia en moda",
+      "muestra": true,
+      "cita": "Atención al cliente en una tienda de ropa"
+    },
+    {
+      "criterio": "Disponibilidad de tarde",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

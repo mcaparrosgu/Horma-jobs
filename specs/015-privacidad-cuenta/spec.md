@@ -124,7 +124,8 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 
 ## Fuera de alcance
 - Ajustes de comodidad en Configuración (tú o usted, nombre en las cartas, género de los puestos, avisos, consumo):
-  siguen en `mejoras-futuras.md`.
+  siguen en `mejoras-futuras.md`. El de la entrevista, «Incluir preguntas difíciles», llega en el paso 6 (spec 016,
+  RF-16.7b; D-270).
 - «Guardar para reutilizar» la fecha de nacimiento, la nacionalidad y el permiso (F9-D3) y los consentimientos del
   envío: paso 7 (spec 011, parte 2). El dictado en la nube: paso 6 (spec 016).
 - La evaluación de impacto en Gestiona RGPD (DEP-03), el registro de actividades y la asesoría legal (DEP-04): fuera

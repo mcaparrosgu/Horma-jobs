@@ -23,7 +23,7 @@ def test_cumple_la_interfaz_y_tiene_los_mismos_pasos():
 def test_todas_las_claves_que_escriben_los_pasos_estan_declaradas():
     # Se corre el flujo plano con la vuelta única (todos los pasos) y se mira cada clave que quedó escrita.
     juez = _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa"))
-    e, _ = _correr([_cv(), CARTA, juez, CARTA_2])
+    e, _ = _correr([_cv(), CARTA, juez, CARTA_2, APROBADO])
     assert set(e) - {"en_pausa"} <= candidatura.CLAVES_ESTADO
 
 
