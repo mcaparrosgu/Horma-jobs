@@ -186,6 +186,26 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
 14. Purdue OWL, «Quick Content Tips for Cover Letters». https://owl.purdue.edu/owl/job_search_writing/job_search_letters/cover_letters_1_quick_tips/quick_content_tips.html
 15. Harvard Business Review, «Cover Letters Still Matter. Write One That Works.» (2025; solo la parte abierta). https://hbr.org/tip/2025/04/cover-letters-still-matter-write-one-that-works
 
+## Supuestos del bloque H (7-dic-2026, D-262)
+- **Citas:** `TrazaFrase` gana `fragmentos` (hasta 3 en total con `fragmento`); `citas` las junta sin repetir. Una
+  traza guardada con una cita no cambia.
+- **Niveles de idioma:** un nivel con código (A1 a C2) cuenta como cifra aunque la línea sea corta; la tabla vale en
+  los dos sentidos («medio» ↔ B1/B2). «Intermedio alto» es solo B2.
+- **Correo de Google:** el inicio de sesión pide también el permiso `email` (antes solo `openid`) y guarda el correo
+  solo en el contacto de ella, si no tenía otro. Cambia lo que Google le enseña al entrar; lo revisa el paso 4
+  (spec 015, privacidad).
+- **Contacto:** columna `usuarias.contacto` (JSON) en vez de tabla; la ve y la cambia solo su dueña (RLS).
+- **Contacto en el flujo:** solo entra por la reanudación de `entregar` (línea ya compuesta y nombre); nunca en
+  `run`, así no pasa por ningún agente ni queda en el punto de control de la preparación.
+- **Aviso del teléfono (RF-13.25):** lo devuelve el lector de programas como fallo sin gravedad (`sin_telefono`); lo
+  muestra «Cómo lo leerán» (T17).
+- **Alerta de PDF ilegible:** tipo nuevo `pdf_ilegible` en `alertas` (migración 0045), una por conjunto de fallos y
+  día, solo con las claves de los fallos. Si el carril B crea otro tipo de alerta, la restricción de la tabla debe
+  llevar los dos.
+- **Orden de lectura:** cada línea del documento ha de estar en el PDF, seguida y en el orden del documento. El
+  nombre que se espera arriba es el `# Nombre` del propio CV; solo sin él se usa el del perfil.
+- **Estructura (RF-13.13, última viñeta):** ya la comprueba `validar_cv` en `comprobar`; el lector no la repite.
+
 ## Fuera de alcance
 - Marca de «generado con IA» en el PDF (F9-D7): espera a la asesoría legal (DEP-04).
 - Quitar el nombre antes del modelo: paso 4, spec 015 (F7-D7). El contacto nuevo nunca llega al modelo (D-039).
