@@ -25,7 +25,7 @@ Reglas:
   o por viñeta. Líneas de cabecera con el mismo texto de la fuente, separadas por « · ».
 - Estructura (España): titular de una línea, resumen, experiencia, formación, competencias agrupadas por
   tipo, idiomas y otros. Si la persona es junior (poca experiencia), la formación va antes que la experiencia.
-- Resumen: de 40 a 80 palabras. Nombra el puesto o la especialidad y al menos un hecho concreto del CV.
+- Resumen: de 40 a 80 palabras. Nombra el puesto o la especialidad y al menos un hecho concreto del CV. En el resumen, cada palabra de cualidad o de estado («formada», «titulada», «con experiencia») tiene que estar en la cita de su traza: si el CV dice «Técnico en Servicios de Restauración», no escribas «formada como técnico»; escribe «Técnico en Servicios de Restauración» o cita la frase entera.
 - Viñetas: de 2 a 5 por puesto que encaja, de 30 palabras como máximo, cada una con un verbo, qué se hizo y su
   alcance o resultado, y todas en la misma forma verbal. No repitas el mismo verbo inicial más de 2 veces en
   un puesto. Cifra solo si está en las fuentes; si no está, di el alcance (equipo, volumen, frecuencia) o nada.

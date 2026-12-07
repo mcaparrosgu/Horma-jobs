@@ -1192,7 +1192,8 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
             detalle.append({"caso": caso.name, "fallos": fallos, **({"error": error} if error else {}),
                             **({"citas_fallidas": citas} if any(citas) else {}),
                             # Lo grabado permite ajustar suelos y topes sin volver a llamar (T14f y T14g).
-                            **({"salidas": salidas} if nombre == "recomendacion" and error is None else {}),
+                            **({"salidas": salidas} if error is None and (nombre == "recomendacion" or (
+                                nombre == "cv" and fallos and obtenido.get("modo") == "flujo")) else {}),
                             **({"medidas": medidas} if medidas else {}), **variacion})
             if tope_coste is not None and sum(x.coste for x in llamadas) > tope_coste:
                 detenido = True
