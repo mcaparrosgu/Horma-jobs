@@ -63,7 +63,7 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
   línea** (puesto · empresa · fechas) por defecto, para no dejar huecos en las fechas. En cada CV base,
   la usuaria DEBERÁ poder marcar cada experiencia como «completa», «condensada» u «oculta»; al
   regenerar, se respeta lo que marcó.
-- **RF-5.1f** MIENTRAS una candidatura en borrador esté preparada con una versión anterior del perfil,
+- **RF-5.1f** *(Ampliado por la spec 016, RF-16.26: también con respuestas de la entrevista nuevas o cambiadas.)* MIENTRAS una candidatura en borrador esté preparada con una versión anterior del perfil,
   DEBERÁ mostrar el aviso «Preparada con una versión anterior de tu perfil» y un botón para volver a
   prepararla. La usuaria DEBERÁ poder aprobarla igualmente (P4).
 
