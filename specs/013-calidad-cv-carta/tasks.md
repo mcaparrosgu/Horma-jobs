@@ -93,6 +93,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `evals/resultados/2026-12-07T180657-cv.json`. Sobre ampliado a 7,7 USD (OK de Mar, 7-dic 18:10): buscar la causa
   sin gastar, arreglar, repetir esos 8 casos y hacer los 9 que faltan.
   *Causa (7-dic):* los 8 son flujos con vuelta; el eval contaba el titular del CV («Camarera · Atención de mesas · TPV») como cabecera de puesto. Arreglo: `_cabeceras(sin_titular=True)` en `datos`, con test. Repetidos los 8 (2,57 USD): `datos` falla en 5 (12, 24, 25, 28, 30) y el 12, suelto, pasa: queda variabilidad del redactor (cabecera o frase sin origen); falta ver el CV de un fallo. Gasto ~7,5 de 7,7 USD: parada hasta el OK de Mar.
+  *Sobre ampliado a 10,7 USD (OK de Mar, 7-dic ~18:52; «+3 USD con tope duro»).* Segunda repetición (1,48 USD): 12, 24, 25 y 28 pasan; el 30 falló por «formada» sin origen (prompt de `redactor-cv` ajustado). Tercera (1,39 USD, casos 30 a 39): `datos` 0,90; falla solo el 32 (el resumen une datos de dos líneas con un solo fragmento: «TPV» no está en él; prompt ajustado, sin repetir por falta de sobre); 30 y 38 pasan; cobertura ATS media 0,83. Gasto total del paso ~10,4 de 10,7 USD. **T15 queda sin aprobar**: falta repetir el 32 y la pasada entera de una vez (cada tanda no ha cubierto los 39 con el mismo código).
 - [ ] T16 — Cierre de R: suite verde, `system.md` (12 agentes en uso), `specs/index.md` al día y PR.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
