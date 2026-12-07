@@ -1,7 +1,7 @@
 ---
 type: system
 title: Horma — Spec de sistema
-description: Contrato de esquemas, arquitectura y requisitos transversales (RT-01…RT-20) que valen en todas las fases.
+description: Contrato de esquemas, arquitectura y requisitos transversales (RT-01…RT-22) que valen en todas las fases.
 tags: [sistema, arquitectura, sdd]
 status: active
 sources: [./constitution.md, ./prd.md, ../docs/Horma v2_ requerimientos por fases.pdf, ./000-cimientos/clarifications.md, ./001-ofertas/clarifications.md]
@@ -85,16 +85,19 @@ RT-20 y los textos nuevos de RT-09 y RT-10, desde la parte 2 de la spec 011).
 | RT-18 | El ingestor DEBERÁ extraer de forma incremental: respeta `cada_horas`, pide solo lo nuevo o cambiado desde la última ejecución (fecha, `id_externo`, `ETag` o `If-Modified-Since` si la fuente lo admite) y no vuelve a pedir el detalle de una oferta ya guardada. | Test: la segunda ejecución no repite peticiones de detalle |
 | RT-19 | El ingestor NO DEBERÁ guardar datos personales de terceros (nombres, correos ni teléfonos de personas): se retiran antes de `POST /ofertas`. | Fixtures con datos personales sembrados, 100 % retirados |
 | RT-20 | MIENTRAS `HORMA_ENVIO_MODO` no valga `real`, el sistema NO DEBERÁ hacer ninguna petición de envío a un dominio que no sea el portal de mentira ni mandar correo a una dirección fuera de la lista de pruebas (spec 011, parte 2). | Test del guardia de red y de correo |
+| RT-21 | Antes de cada llamada al modelo, la puerta única DEBERÁ sustituir por marcadores el nombre y los apellidos de la usuaria, su dirección y cualquier correo, teléfono o enlace, y reponerlos en la salida. Antes, el CV y los textos que ella escribe DEBERÁN perder las líneas con datos del art. 9, estado civil, hijos, fecha de nacimiento, nacionalidad y documento de identidad (spec 015). | Test que recorre todos los agentes con una usuaria sembrada y falla si algo de eso llega al proveedor (015, RF-15.7) |
+| RT-22 | Toda tabla con datos de una usuaria DEBERÁ tener RLS y estar en el registro de tablas con dueña, que recorren borrar la cuenta y descargar los datos (spec 015). | Test que compara la base con el registro (015, RF-15.15) |
 
-RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-20, desde la parte 2 de la spec 011.
+RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-20, desde la parte 2 de la spec 011; RT-21 y RT-22, desde la spec 015.
 
 ## Decisiones de sistema
 Estado actual. La historia de cada fase está en su spec.
 
 **Base**
 - **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En producción, el mismo Postgres en Docker, en el servidor de OVH y sin puerto abierto, con copia diaria cifrada en otra región (D-264; spec 018).
-- **Identidad:** Google OAuth 2.0; sesión en cookie segura; CSRF. Sin contraseña propia; el correo de su cuenta de Google
-  solo prellena su contacto de Perfil (RF-13.24), que no llega a ningún agente (NFR-04).
+- **Identidad:** Google OAuth 2.0; sesión en cookie segura, sin el identificador de Google (spec 015); CSRF. Sin
+  contraseña propia; el nombre y el correo de su cuenta de Google solo prellenan su contacto de Perfil (RF-13.24 y
+  RF-15.2), que no llega a ningún agente (NFR-04). Entrada cerrada hasta el paso 9 (RF-15.1).
 - **Librería del modelo:** SDK `anthropic` envuelto en `horma.llm` (no Claude Agent SDK: los agentes son llamadas de un paso con esquema y el único bucle lo lleva el flujo).
 - **Herramientas:** `uv`, Typer, `import-linter`, `pytest`, `ruff`.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
