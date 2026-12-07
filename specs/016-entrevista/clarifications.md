@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: entrevista por texto — Aclaraciones
-description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, las del informe F18 (D-270 a D-272: incómodas con un ajuste, aviso al empezar y un dilema como mucho), el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
+description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, las del informe F18 (D-270 a D-272, D-275 y D-276: incómodas con un ajuste y dos como mucho, aviso al empezar y un dilema como mucho), el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
 tags: [clarify, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md]
@@ -21,7 +21,7 @@ repo) y en specs firmadas. Aquí solo se citan.
 | PRD, paso 6 (US-008, RF-014) | Texto, dictado y un agente (`entrevistador`). Tras el CV completo: resuelve huecos, guarda respuestas con origen y capta el estilo. Una sola tabla de respuestas, compartida con el paso 7 |
 | RF-10.12 y 10.12b (spec 010, P8 y P9) | Solo texto: sin audio en Horma (RF-9.8 y 9.8b) ni `valorador_entrevista` (RF-9.9 a 9.9d). Entrevista de 20-30 minutos en su bloque «Tu entrevista» de Perfil |
 | F2-D7 | Se preguntan alcance y resultado; pedir siempre una cifra invita a inventar |
-| D-266, D-267 y D-270 a D-272 | Las de Mar del 7-dic, abajo |
+| D-266, D-267, D-270 a D-272, D-275 y D-276 | Las de Mar del 7-dic, abajo |
 | F7-D10 | Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo. Respuestas dictadas con un botón que usa el dictado del navegador |
 | F9-D6 | Dictado: en el dispositivo primero; si el navegador no puede, en la nube con aviso previo la primera vez; siempre se puede escribir. Textos del aviso: F9, apartado 11 |
 | PRD 7.2.7 | No es copiloto en vivo, ni entrevista por voz, ni valora las respuestas |
@@ -65,20 +65,14 @@ Sobre `main` del 7-dic (`008cba0`). Rutas relativas a `horma/`.
 | D-266 | Preguntas desde la oferta (F7-D10): el PRD las incluía sin decir cómo | **C · nada de la oferta ahora** («C: nada de la oferta ahora», Mar). Lo que la oferta pide y no consta sigue por «Corregir explicación» (RF-10.15); las preguntas salen solo del CV | A · «Cuéntalo» junto a cada requisito que no consta, con una pregunta escrita por código (0 USD; recomendación de Opus); B · además, 3-5 preguntas de recruiter por oferta escritas por el agente (~0,001-0,03 USD por oferta; ~1 día más) |
 | D-267 | Quién escribe el catálogo y con qué enfoque. Al firmar (18:30): «la 1 pero que sea Opus quien investigue las preguntas más útiles, sútiles y más usadas para recruiters en 2026 que indiquen la personalidad y psicología del candidato. De hecho, creo que podríamos mandar a fable a investigar» | **Lo investiga Fable** («Fable (Recomendado)», 18:33), en el encargo F18: informe con las preguntas y su porqué y propuesta de 100-150; Sonnet la pasa a fichero y Mar la aprueba. **Enfoque: «Comportamiento, sin psicología (Recomendado)»**: preguntas de comportamiento y situacionales que dejan ver cómo trabaja, qué la motiva y sus valores, sin test ni evaluación psicológica; el informe marca los límites del RGPD (art. 9) y del Reglamento de IA | Opus; Sonnet con el criterio de RF-9.6d (supuesto inicial de Opus); preguntas que midan la personalidad o la psicología |
 
-## Decisiones de Mar del 7-dic sobre el informe F18 (por la coordinadora, 19:27)
+## Decisiones de Mar del 7-dic sobre el informe F18 (por la coordinadora, 19:27 y 20:15)
 | # | Pregunta | Elegida | Alternativas descartadas |
 |---|---|---|---|
 | D-270 | F18-D1. Preguntas incómodas (un error, un conflicto, una crítica, algo que salió mal) | **«C: las elige ella»**: ajuste «Incluir preguntas difíciles» en Configuración, apagado de fábrica (RF-16.7 y 16.7b) | A · dentro, una como mucho y con «Prefiero no contarlo» (recomendación de Fable); B · dentro, sin freno; D · fuera |
-| D-271 | F18-D2. Aviso de datos delicados en la entrevista escrita | **«A: solo al empezar»**: «Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma no lo guarda.» (RF-16.5) | B · además, bajo cada pregunta de hueco (recomendación de Fable); C · nada, basta el filtro |
+| D-271 | F18-D2. Aviso de datos delicados en la entrevista escrita | **«A: solo al empezar»**: «Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma no lo guarda.» (RF-16.5; texto cambiado por D-276) | B · además, bajo cada pregunta de hueco (recomendación de Fable); C · nada, basta el filtro |
 | D-272 | F18-D3. Dilemas de trabajo («Te das cuenta de un error que nadie ha visto. ¿Qué haces?») | **«A: dentro, acotados (Recomendado)»**: solo de trabajo y como mucho uno por entrevista (RF-16.7) | B · fuera |
-
-**Pendiente de Mar** (antes de T09): con «Incluir preguntas difíciles» encendido, cuántas incómodas como mucho por
-entrevista y si llevan «Prefiero no contarlo». Recomendación de Opus: una y sí, como proponía F18-A; sin tope, pueden
-salir cinco o seis en la parte 2 y la entrevista parece un examen.
-
-**Aviso para Mar:** la línea de D-271 dice «Horma no lo guarda» también de «nada personal», y el filtro (RF-15.5)
-solo quita los datos delicados: lo personal que no lo es (una afición, un viaje) sí se guarda. Si se quiere exacta,
-«…: Horma no guarda los datos delicados». Hasta su respuesta, se construye con su texto.
+| D-275 | Con «Incluir preguntas difíciles» encendido, cuántas incómodas por entrevista y si llevan «Prefiero no contarlo» (20:15) | **«Dos, con «Prefiero no contarlo»»**: hasta dos, con la misma salida que los huecos (RF-16.7, 16.8 y 16.29) | Una y con «Prefiero no contarlo» (recomendación de Opus); sin tope |
+| D-276 | El aviso de D-271 decía «Horma no lo guarda» también de «nada personal», y el filtro (RF-15.5) solo quita lo delicado (20:15) | **«Texto exacto (Recomendado)»**: «Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma no guarda los datos delicados.» (RF-16.5) | Dejar el texto de D-271 |
 
 ## Supuestos de Opus (sin pregunta; corrígelos al firmar)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
@@ -124,9 +118,9 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   - El ajuste de D-270 va en Configuración de la 015, en un apartado «Tu entrevista»: sin pantalla nueva. Se guarda
     en `ajustes_perfil`. Apagarlo quita también las incómodas ya preparadas y sin responder: si dice que no las
     quiere, no se le enseñan.
-  - La línea de D-271 sale junto a «Empezar mi entrevista», una vez, antes de escribir nada.
-  - Los topes (un dilema; sin incómodas con el ajuste apagado) los asegura el código, no solo el prompt; el set
-    `entrevista` mide que el agente ya los cumple.
+  - La línea de D-271 y D-276 sale junto a «Empezar mi entrevista», una vez, antes de escribir nada.
+  - Los topes (un dilema; dos incómodas con el ajuste encendido y ninguna con él apagado) los asegura el código, no
+    solo el prompt; el set `entrevista` mide que el agente ya los cumple.
   - El prompt del `entrevistador` sigue el apartado 4 de F18: reparto por partes, una situacional (dos con «primer
     empleo») y las de personas a cargo, clientes o cuenta propia solo si el CV lo muestra. Sin código propio.
   - Las respuestas situacionales llegan a los redactores con una marca, por la etiqueta de su número en el catálogo
