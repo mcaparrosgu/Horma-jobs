@@ -108,7 +108,7 @@ def tratamientos_mezclados(contenido: str) -> list[str]:
     if _VOSOTROS.search(plano) and _USTEDES.search(plano):
         return ["La carta mezcla «vosotros» y «ustedes»."]
     if re.search(r"\b(usted|ustedes)\b", plano) and re.search(
-        r"\b(tu|tus|vuestra|vuestro|vuestras|vuestros)\b", plano
+        r"\b(tu|tus|te|ti|contigo|vuestra|vuestro|vuestras|vuestros)\b", plano
     ):
         return ["La carta mezcla el tuteo y el trato de usted."]
     return []

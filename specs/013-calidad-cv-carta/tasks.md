@@ -53,9 +53,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T08 — Eliminatorios en el estado de la candidatura y en el detalle de la oferta (API).
   - **Test:** inglés C1 sin inglés en el perfil es eliminatorio y no se repite en «No consta»; «Imprescindible carné
     B» también; el permiso de trabajo sale siempre con «Horma no lo sabe».
-- [ ] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma
+- [x] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma
   flexible de D-054), y casos nuevos del eval `cv` (0 USD), en simulado.
   - **Test:** el juez simulado con una pregunta en «no» la manda a la vuelta; los casos nuevos se cargan y validan.
+  - **Hecho (7-dic):** prompts, `tratamiento` y `preguntas` E1-E10 del juez, y 6 casos sembrados nuevos (carta copiada del CV, tratamientos mezclados, larga, sin empresa; carta conforme y línea con dos citas, que deben pasar). La pregunta en «no» que va a la vuelta, la oferta sin carta y los casos de flujo con preguntas etiquetadas llegan con T11.
 - [ ] T09b — Persona de selección: `persona_seleccion` en `analizador-oferta`, comprobada por código, y saludo de
   RF-13.10, con «Sr.» o «Sra.» (D-060). Tres casos nuevos en el set `ofertas`, en simulado.
   - **Test:** un nombre que no está literal en la oferta se borra; con «nuestra técnica de selección, Laura García»,

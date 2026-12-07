@@ -1,0 +1,47 @@
+{
+  "modo": "sembrado",
+  "usuaria": "ana",
+  "cv_base_id": 1,
+  "oferta": "camarera-bar-luna",
+  "documento": "carta",
+  "rubrica": true,
+  "contenido": "Hola equipo,\nEl puesto de Camarera en Bar Luna me interesa porque llevo tres años atendiendo mesas en sala. Trabajé en Bar Sol como camarera. Allí aprendí a organizar el servicio con calma, a tratar con amabilidad a cada cliente y a mantener la barra ordenada durante los turnos más largos del fin de semana.\nMi día a día consistía en recibir a los clientes, tomar nota de cada pedido y cobrar en caja con el TPV. Cerraba la caja al final de cada turno y dejaba la sala preparada para el equipo de la mañana. Esa rutina me enseñó a trabajar con rapidez sin perder la atención al detalle.\nMe gustaría seguir aprendiendo de un equipo con más volumen de trabajo y aportar mi experiencia en sala. Si usted quiere, te cuento más en una entrevista.\nUn saludo",
+  "traza": [
+    {
+      "frase": "El puesto de Camarera en Bar Luna me interesa porque llevo tres años atendiendo mesas en sala.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024",
+      "fragmentos": [
+        "Bar Luna",
+        "Camarera"
+      ]
+    },
+    {
+      "frase": "Trabajé en Bar Sol como camarera.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Allí aprendí a organizar el servicio con calma, a tratar con amabilidad a cada cliente y a mantener la barra ordenada durante los turnos más largos del fin de semana.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Mi día a día consistía en recibir a los clientes, tomar nota de cada pedido y cobrar en caja con el TPV.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Cerraba la caja al final de cada turno y dejaba la sala preparada para el equipo de la mañana.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Esa rutina me enseñó a trabajar con rapidez sin perder la atención al detalle.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Me gustaría seguir aprendiendo de un equipo con más volumen de trabajo y aportar mi experiencia en sala.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Si usted quiere, te cuento más en una entrevista.",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    }
+  ]
+}

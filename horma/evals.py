@@ -614,9 +614,10 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
     comprobado = candidatura.crear(proveedor=prov).run_step("comprobar", {
         **_estado_candidatura(e), "cv_base_contenido": base, "cv_contenido": cv, "cv_traza": cv_traza,
         "carta_contenido": texto_carta, "carta_traza": carta_traza})
-    # Los casos sembrados prueban la veracidad y la traza, no el estilo: la rúbrica (spec 013) no los rechaza.
+    # Los sembrados antiguos prueban la veracidad y la traza, no el estilo: la rúbrica (spec 013) solo los
+    # rechaza si el caso lo pide (`rubrica: true`).
     errores = [x for x in comprobado["errores_carta" if carta else "errores_cv"]
-               if not x.startswith("Rúbrica")]
+               if e.get("rubrica") or not x.startswith("Rúbrica")]
     if errores:
         return {"modo": "sembrado", "rechazado_por": "verificador", "errores": errores}
     r = JuezCandidatura.run(EntradaJuezCandidatura(
@@ -732,6 +733,8 @@ def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     if e.tipo == "sembrado":
         if e.rechazado_por == "verificador":
             return []
+        if e.rechazado_por is None and e.problema is None:   # debe pasar: el juez simulado lo aprueba
+            return [{"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}]
         carta = entrada["documento"] == "carta"
         frase = next(t["frase"] for t in entrada["traza"])
         return [{"veredicto_cv": "aprobado" if carta else "corregir",
