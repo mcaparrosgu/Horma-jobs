@@ -10,6 +10,13 @@ from horma.config import ajustes
 
 RAIZ = Path(__file__).resolve().parent.parent
 
+# Entrada cerrada de fábrica (spec 015, RF-15.1); los tests la usan abierta, con datos inventados de la
+# responsable. `tests/test_s15_entrada.py` prueba la cerrada.
+for _k, _v in {"HORMA_ENTRADA": "abierta", "HORMA_RESPONSABLE_NOMBRE": "Responsable Inventada",
+               "HORMA_RESPONSABLE_NIF": "00000000T", "HORMA_RESPONSABLE_DOMICILIO": "Calle Falsa 1, Sevilla",
+               "HORMA_RESPONSABLE_CORREO": "responsable@ejemplo.test"}.items():
+    os.environ.setdefault(_k, _v)
+
 
 def _url_test(url: str) -> str:
     u = make_url(url)

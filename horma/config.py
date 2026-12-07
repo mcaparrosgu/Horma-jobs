@@ -32,6 +32,14 @@ class Ajustes(BaseSettings):
 
     # Fase 1
     horma_admins: str = ""  # identificadores `sub` de Google separados por comas
+    # Entrada (spec 015, RF-15.1): cerrada hasta el paso 9. Solo entran las admins y los correos verificados
+    # de la lista de pruebas. Abrirla exige `abierta` y los datos de la responsable (RF-15.21).
+    horma_entrada: str = "cerrada"
+    horma_cuentas_prueba: str = ""  # correos verificados de Google separados por comas
+    horma_responsable_nombre: str = ""
+    horma_responsable_nif: str = ""
+    horma_responsable_domicilio: str = ""
+    horma_responsable_correo: str = ""
     limite_ofertas_por_minuto: int = 60  # por clave de API
     # Ingestor y consola: hablan con la API, nunca con la base de datos (RF-1.2)
     horma_api_url: str = "http://127.0.0.1:8000"
@@ -95,6 +103,15 @@ class Ajustes(BaseSettings):
     smtp_password: str = ""
     alertas_correo: str = ""
     horma_dominio: str = ""  # para el enlace a /costes del correo
+
+    def cuentas_prueba(self) -> set[str]:
+        return {s.strip().lower() for s in self.horma_cuentas_prueba.split(",") if s.strip()}
+
+    def entrada_abierta(self) -> bool:
+        """`HORMA_ENTRADA=abierta` y los cuatro datos de la responsable rellenos (RF-15.1)."""
+        datos = (self.horma_responsable_nombre, self.horma_responsable_nif,
+                 self.horma_responsable_domicilio, self.horma_responsable_correo)
+        return self.horma_entrada.strip().lower() == "abierta" and all(d.strip() for d in datos)
 
     def admins(self) -> set[str]:
         return {s.strip() for s in self.horma_admins.split(",") if s.strip()}

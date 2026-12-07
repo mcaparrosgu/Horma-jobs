@@ -1,15 +1,18 @@
 import secrets
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import text
 
 from horma.config import ajustes
+from horma.web.auth.entrada import puede_entrar
 from horma.web.auth.sesion import es_admin, exigir_csrf, usuaria_actual
 from horma.web.db import sesion_sin_usuaria
 from horma.web.limites import limite_login
 from horma.web.services import contacto
 
+ESTATICOS = Path(__file__).resolve().parent.parent / "static"
 router = APIRouter()
 
 
@@ -26,9 +29,11 @@ async def callback(request: Request):
         raise
     except Exception as e:  # noqa: BLE001 - estado inválido, código caducado, etc.
         raise HTTPException(status_code=400, detail="No se pudo iniciar sesión") from e
+    correo = getattr(request.state, "correo_google", None)   # solo si Google lo dio y está verificado
+    if not puede_entrar(sub, correo):  # entrada cerrada (RF-15.1): no se crea ninguna usuaria
+        return FileResponse(ESTATICOS / "cerrada.html", status_code=403)
     with sesion_sin_usuaria(request.app.state.engine) as s:
         usuaria_id = s.execute(text("select obtener_o_crear_usuaria(:s)"), {"s": sub}).scalar_one()
-    correo = getattr(request.state, "correo_google", None)   # solo si Google lo dio y está verificado
     contacto.prellenar_correo(request.app.state.engine, usuaria_id, correo)
     request.session.clear()  # sesión nueva: evita fijación de sesión
     request.session["usuaria_id"] = usuaria_id
