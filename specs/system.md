@@ -103,7 +103,7 @@ Estado actual. La historia de cada fase está en su spec.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
 - **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
-- **Despliegue:** local con Docker Compose y PostgreSQL; en producción, el mismo Compose en un servidor de OVH en la UE (paso 11 del PRD, spec 018; D-264), previsto para la semana 2 (D-261). Sustituye a Vercel (profesor, 17-nov; D-252), por coste. `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
+- **Despliegue:** local con Docker Compose y PostgreSQL; en producción, el mismo Compose en un servidor de OVH en la UE (paso 11 del PRD, spec 018; D-264), previsto para la semana 2 (D-261). Sustituye a Vercel (profesor, 17-nov; D-252), por coste. Guiones en `deploy/` (preparar, publicar, copia y restaurar); imágenes privadas en GHCR, que el servidor baja con un token de solo lectura (D-269). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
   En el servidor: Caddy (único con puertos, 80 y 443), API, cinco `worker` (cola y periódicas, sin repetirse), Postgres,
   ingesta y, cuando exista, el navegador del envío en su contenedor, que pide el trabajo a la API sin contraseña de la
   base ni clave del modelo (D-256). Se publica al fusionar en `main` (imágenes de la CI, con vuelta atrás); copia

@@ -28,6 +28,8 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
 - **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
   (D-246), T44, T56 y T50. **Pasan al paso 5b,** en el carril B tras desplegar (D-260): T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
   T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
+- **Lever y Ashby: no aptas hoy (Lever, a permiso; Ashby, sin condiciones halladas); 0,041 USD** (7-dic, `fuente calificar --local`).
+  Siguen inactivas; aparcadas al paso 5b (D-268).
 
 ### Spec
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas, firmados por Mar (30-nov, D-165; con D-160 a D-164).
