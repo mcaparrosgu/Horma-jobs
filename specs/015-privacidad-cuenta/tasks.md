@@ -1,0 +1,115 @@
+---
+type: tasks
+title: privacidad y cuenta — Desglose de tareas
+description: Tareas pequeñas y comprobables de la spec 015 (paso 4 del PRD), en cuatro ramas — entrada cerrada, lo que llega al modelo, seguridad y plazos, y cuenta —, cada tarea con su test, un sobre de 2,5 USD de modelo y un solo lote de pruebas de Mar en el servidor.
+tags: [tareas, rgpd, privacidad, cuenta, configuracion]
+status: active
+sources: [./plan.md]
+generated: { at: 2026-12-07 }
+verified: null
+stale_after: null
+---
+
+# privacidad y cuenta — Tareas
+
+El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
+
+## Forma de trabajo
+- **Cuándo:** `entrada-cerrada`, en cuanto se firme y antes de desplegar (018, semana 2). Lo demás, en el carril que
+  asigne la coordinadora tras el paso 3; cada rama en su worktree, con su `.env`, su base y su puerto.
+- **Cruces:** `privacidad-seguridad` toca `docker-compose.prod.yml` y el `Caddyfile`, como `despliegue-servidor`
+  (018): la segunda en fusionar se rebasa. Las migraciones se numeran al fusionar, tras la última de `main`.
+- **Ramas:** cuatro, un PR cada una. Cada rama se construye entera, sin parar, salvo en las 🛑.
+- **Gasto:** sobre del paso, 2,5 USD (D-262): eval `perfil` en T07 (≤ 2 USD) y pruebas de Mar en T22 (≤ 0,5 USD). El
+  resto, con el proveedor simulado.
+- **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Reloj falso donde haya plazos.
+- **Pruebas manuales (D-262):** un solo lote, en T22, en el servidor y con una cuenta de prueba. Las otras ramas
+  cierran con la suite en verde y su PR.
+
+### Spec
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página).
+
+### `entrada-cerrada` (RF-15.1) — 0 USD
+- [ ] T02 — Entrada cerrada de fábrica, lista de pruebas por correo verificado y datos de la responsable en ajustes.
+  - **Test:** con la entrada cerrada, una cuenta que no es administradora ni de prueba ve «Horma aún no está abierta»
+    y no se crea en `usuarias`; una administradora y una de prueba entran; con `HORMA_ENTRADA=abierta` y sin datos de
+    la responsable, sigue cerrada; con ellos, entra cualquiera.
+
+### `privacidad-modelo` (RF-15.2 a 15.7)
+- [ ] T03 — El nombre sale del perfil y pasa al contacto (migración `s15_nombre`); «Tu CV completo», los PDF y la
+  carta lo toman de ahí.
+  - **Test:** tras migrar, ningún `perfiles.datos` tiene `nombre` y el contacto lo tiene; el PDF del CV y la carta
+    llevan el nombre del contacto; el esquema que ve `extractor_perfil` ya no pide nombre.
+- [ ] T04 — Nombre al subir: alcance `profile` en Google, prellenado y campo obligatorio antes del primer CV; aviso
+  de RF-15.20 en «Sube tu CV».
+  - **Test:** con Google simulado que da `name`, el campo sale prellenado; sin nombre, `POST /api/cv` responde 422 con
+    el texto; con nombre, se guarda en el contacto; a 390 px, el campo y el aviso caben.
+- [ ] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
+  bloque plegado en Perfil.
+  - **Test:** un CV de prueba con una línea de cada categoría (salud, discapacidad, religión, sindicato, orientación,
+    estado civil, hijos, fecha de nacimiento, nacionalidad, DNI, NIE, pasaporte) las pierde todas y Perfil las
+    enseña; en los CV de `evals/perfil` no se quita ninguna línea útil (las que quite se listan para revisarlas);
+    «5 años de experiencia» y «Cruz Roja» no se quitan.
+- [ ] T06 — Marcadores (`llm/marcadores.py`) en la puerta única, con la variable de contexto que pone el `worker`.
+  - **Test:** con su nombre «Lucía Fernández Gómez», tapa «LUCIA FERNANDEZ», «Fernández» y «lucía fernández gómez» y
+    no «Lucía» suelta en otra frase; tapa correos, teléfonos (+34, 6xx, fijos), enlaces y «C/ Mayor 12, 3.º B», y no
+    «Madrid»; la salida repuesta valida y sus citas casan con el CV; sin usuaria en contexto (ingesta), solo tapa los
+    patrones; RT-03 y RF-4.5 siguen en verde.
+- [ ] T07 — Test de NFR-04 sobre todos los agentes (RT-21 en `specs/system.md`) y 🛑 eval `perfil` con marcadores
+  (≤ 2 USD, `--tope-coste 2`). Cierre: suite en verde, `specs/index.md` al día y PR.
+  - **Test:** con el proveedor simulado que guarda cada petición, ningún agente recibe el nombre, el correo, el
+    teléfono, la dirección ni un dato delicado de la usuaria sembrada; el eval `perfil` no baja de su umbral (si baja,
+    para y se lo trae a Mar con los casos).
+
+### `privacidad-seguridad` (RF-15.23 a 15.28) — 0 USD
+- [ ] T08 — RLS en los puntos de control (migración `s15_seguridad`) y conexión del checkpointer por tarea con la
+  usuaria puesta.
+  - **Test:** con la sesión de una usuaria, no se lee ni se escribe el hilo de una candidatura de otra; el flujo
+    `candidatura` con LangGraph se pausa y se reanuda igual; el `worker` no deja conexiones abiertas tras la tarea.
+- [ ] T09 — `llm_llamadas` solo de inserción para la app; agregados por funciones de la base.
+  - **Test:** `horma_app` no puede hacer `select` en `llm_llamadas`; `/costes` y las alertas dan las mismas cifras que
+    antes con los mismos datos; las funciones no devuelven ids.
+- [ ] T10 — Cookie sin `sub`; administradora comprobada en la base.
+  - **Test:** la cookie decodificada no lleva `sub`; `/api/yo` no lo devuelve; quitar a alguien de `HORMA_ADMINS` le
+    cierra el panel en la siguiente petición.
+- [ ] T11 — Periódica `plazos`; registro de accesos de Caddy a 30 días; la API sin registro de accesos en producción.
+  - **Test:** con reloj falso, borra llamadas de 13 meses y no las de 11; tareas e importaciones terminadas de 91 días
+    sí, de 89 no, y nunca las pendientes; el Compose de producción lleva `--no-access-log` y el `Caddyfile`,
+    `roll_keep_for 720h`.
+- [ ] T12 — «Exportar» y `--traza` solo para administradoras, con sus datos, en `.local/` y con la marca; test de la CI
+  contra la marca.
+  - **Test:** una usuaria no administradora recibe 403 al exportar; una administradora no puede exportar el caso de
+    otra; el archivo lleva la marca; un archivo con la marca en `git ls-files` hace fallar el test.
+- [ ] T13 — Proveedores en `docs/revision-lineas-rojas.md`. Cierre: suite en verde, `specs/index.md` al día y PR.
+
+### `privacidad-cuenta` (RF-15.8 a 15.22) — 0 USD
+- [ ] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.
+  - **Test:** el registro cubre las 16 tablas de hoy y `checkpoints`; una tabla de prueba con `usuaria_id` sin
+    registrar, o sin RLS, hace fallar el test.
+- [ ] T15 — «Descargar mis datos».
+  - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
+    originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
+- [ ] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
+  - **Test:** al pedirla, la sesión se cierra, sus tareas pendientes se cancelan y no se encolan nuevas; al entrar a los
+    10 días ve la fecha y «Recuperar» deja todo igual; a los 31 días (reloj falso) no queda ninguna fila suya en
+    ninguna tabla del registro, ni sus archivos, ni su fila, y sí la línea de `cuentas_borradas`; los datos de otra
+    usuaria siguen intactos.
+- [ ] T17 — Borrar un CV borra lo derivado.
+  - **Test:** tras eliminar un CV, no hay citas de `origen` que lo señalen ni versiones anteriores del perfil hechas
+    con él; lo que ella escribió (origen «usuaria») sigue; las candidaturas no cambian.
+- [ ] T18 — «Borrar esta candidatura».
+  - **Test:** borra la candidatura, sus eventos, sus versiones del CV y su hilo; otra suya no cambia; sin sesión o con
+    la de otra, 404.
+- [ ] T19 — Periódica `inactividad`.
+  - **Test:** con reloj falso, a los 12 meses sin entrar anota el aviso (o lo envía si ya hay canal de correo); si entra,
+    se anula; al mes del aviso se borra como en T16; sin correo, se borra a los 13 meses.
+- [ ] T20 — Configuración: nombre en la cabecera, consentimientos y tus datos.
+  - **Test:** el nombre abre Configuración en todas las pantallas; con un consentimiento de prueba, «Retirar» lo deja
+    con fecha de retirada y la función que lo usa lo ve retirado al momento; sin ninguno, sale el texto de RF-15.18; a
+    390 px, todo cabe.
+- [ ] T21 — Política, proveedores, aviso legal, texto bajo Google y versión de la política.
+  - **Test:** las tres páginas responden sin sesión y llevan los datos de la responsable de los ajustes; con una versión
+    nueva, la usuaria la ve al entrar antes de seguir y queda registrada; el texto bajo el botón de Google es el de
+    RF-15.19.
+- [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
+  `specs/index.md` y PRD al día, y PR.

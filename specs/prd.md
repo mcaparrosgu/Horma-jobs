@@ -302,22 +302,28 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Scenario: Borrar la cuenta
   Given tengo perfil, candidaturas y documentos subidos
   When pulso «Borrar mi cuenta» en Configuración y lo confirmo
-  Then no queda ningún dato mío, salvo lo mínimo bloqueado que exige la ley
+  Then mi cuenta se cierra al momento y, si no la recupero en 30 días, no queda ningún dato mío
+  (en las copias de seguridad, 14 días después)
   And mi nombre, correo y teléfono nunca han llegado al modelo
 
 - **Qué incluye** (RF-012, RF-013; informe F9):
-  - Quitar nombre, correo y teléfono antes del modelo, en la puerta única (RT nuevo).
+  - Entrada cerrada hasta el paso 9: solo administradoras y cuentas de prueba.
+  - Quitar nombre, correo, teléfono, dirección y enlaces antes del modelo, en la puerta única (RT-21); el nombre se
+    pide al subir el primer CV, prellenado con el de Google (D-265).
   - Política de privacidad, avisos y consentimientos (F9, apartado 11); página de subencargados y «no
     entrenamos».
-  - Borrar la cuenta, descargar los datos y plazos de conservación (F9-D8).
+  - Borrar la cuenta (con 30 días para recuperarla, D-265), borrar una candidatura, descargar los datos y plazos
+    de conservación (F9-D8). Borrar y descargar recorren por código las tablas con dueña (RT-22).
   - Arreglos de F9 (apartado 3): borrar un CV borra lo derivado (RF-10.14); RLS en los puntos de control de
-    LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo; plazos y limpieza de registros;
+    LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo, con las líneas quitadas a su vista (D-265); plazos y limpieza de registros;
     `exportar` y `--traza` sin datos reales; Anthropic y Google en `revision-lineas-rojas.md`.
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Depende de:** el paso 3. Se prueba ya en producción (D-261). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+- **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
+- **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
+  desplegar (018, semana 2). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
