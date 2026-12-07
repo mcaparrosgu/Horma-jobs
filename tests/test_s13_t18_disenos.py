@@ -12,7 +12,8 @@ EXPERIENCIAS = "\n".join(
     f"**Puesto número {i} · Empresa Inventada {i} · {2000 + i}-{2001 + i}**\n"
     + "\n".join(f"- Tarea {j} del puesto {i}, hecha con atención y orden" for j in range(1, 5))
     for i in range(1, 9))
-CV_LARGO = f"# {NOMBRE}\n\nAuxiliar administrativa\n\n## Experiencia\n{EXPERIENCIAS}\n\n## Idiomas\nInglés B1\n"
+CV_LARGO = (f"# {NOMBRE}\n\nAuxiliar administrativa\n\n## Experiencia\n{EXPERIENCIAS}\n\n"
+            "## Idiomas\nInglés B1\n")
 CV_CORTO = "# Ana Inventada\n\nCamarera\n\n## Experiencia\n**Camarera · Bar Sol · 2020-2022**\n- Atendí sala y barra\n"
 CARTA = ("Hola, equipo de selección de Bar Luna:\nMe interesa la plaza de camarera.\n"
          "En Bar Sol atendí sala y barra.\nUn saludo")
