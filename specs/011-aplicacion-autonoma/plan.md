@@ -1,8 +1,8 @@
 ---
 type: plan
 title: aplicacion-autonoma — Plan
-description: Piezas y archivos de la spec 011. Parte 1 (cerrada) — medición de destinos y mejoras pequeñas, sin modelo ni migraciones. Parte 2 (firmada el 1-dic; D-178) — envío en modo prueba con el estado en una sola tabla (D-004), un agente nuevo y uno desaparcado, portal de mentira, canal de navegador en su contenedor, buzón con Amazon SES en Irlanda (D-180) y tareas programadas preparadas para Vercel.
-tags: [plan, envio, medicion, correo, frontend, vercel]
+description: Piezas y archivos de la spec 011. Parte 1 (cerrada) — medición de destinos y mejoras pequeñas, sin modelo ni migraciones. Parte 2 (firmada el 1-dic; D-178) — envío en modo prueba con el estado en una sola tabla (D-004), un agente nuevo y uno desaparcado, portal de mentira, canal de navegador en su contenedor, buzón con Amazon SES en Irlanda (D-180) y tareas programadas preparadas para producción.
+tags: [plan, envio, medicion, correo, frontend, despliegue]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-11-25 }
@@ -45,18 +45,20 @@ Las rutas de archivo son las del 23-nov: se comprueban antes de tocar.
 
 # Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
-Rutas relativas a `horma/`. Antes llegan los pasos 3, 11 (parte 1), 4 y 6, que tocan los mismos archivos: se comprueban antes de
-tocar. Cada tabla nueva se añade a «borrar mi cuenta» y «descargar mis datos» de la spec 015.
+Rutas relativas a `horma/`. Antes llegan los pasos 3, 11, 4 y 6, que tocan los mismos archivos: se comprueban antes de
+tocar. Cada tabla nueva con dueña lleva su `usuaria_id`: «borrar mi cuenta» y «descargar mis datos» de la spec 015
+recorren todas las tablas con dueña (F17).
 
 ## Arquitectura
 - **Agentes:** uno nuevo, `rellenador-formulario` (modelo pequeño); uno desaparcado, `clasificador-respuesta`, con la
-  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el navegador y el correo los mueve el worker.
+  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el correo lo mueve el worker (o la ruta del aviso web) y el
+  navegador pide su trabajo a la API (D-256).
 - **Estado en un solo sitio (D-004, confirmado):** la fila de `envios`. Cada paso (`preparar`, `responder`, `puerta`,
   `enviar`, `confirmar`) es una función que toma la fila con bloqueo (`FOR UPDATE SKIP LOCKED`), avanza un paso y la
   guarda; lanzarla dos veces no repite nada. La pausa es el estado `pendiente_de_ti`, no un punto de control. La única
   llamada a un agente vive en `flows/aplicar.py`, detrás de `Flow` (RT-12).
   - Descartado: un grafo de LangGraph con checkpointer, como `candidatura`. Guardaría el estado en dos sitios
-    (checkpointer y `envios`), contra D-004, y es una pieza más que llevar a Vercel.
+    (checkpointer y `envios`), contra D-004, y es una pieza más que desplegar.
 - **Dos interfaces con E/S,** en `web/`: `Canal` (leer formulario, enviar, confirmar) y `Buzon` (recoger, copiar).
 - **Simple primero, descartado:** una IA que mira y pulsa (1-2 USD por formulario y obedece al texto de la página); un
   lector genérico de formularios con IA (frágil y caro); conectar el buzón de la usuaria (auditoría de Gmail); una
@@ -77,7 +79,7 @@ candidatura ─▶ preparar ─▶ responder ─▶ puerta ─┬─▶ en_tanda
 | RF-11.17 y 11.17b | `web/canales/base.py`, `navegador.py` (cliente); contenedor `navegador-envio` con `pasos/mentira.py` |
 | RF-11.18 a 11.20c | `web/buzon/base.py`, `local.py`, `ses.py`; `web/routers/correo.py`; `tools/emparejar_correo.py`; `flows/clasificar_respuesta.py` y `agents/clasificador_respuesta/` (existen) |
 | RF-11.21 a 11.23b | Tareas `aviso_vispera`, `tanda`, `vigilar_portales`, `aviso_24h`, `limpiar_envios`; `web/routers/tareas.py`; `static/candidaturas.*`; `static/envios.*` (Admin, ya existe) |
-| RF-11.35 a 11.35d | Las mismas piezas; ver «Vercel» |
+| RF-11.35 a 11.35d | Las mismas piezas; ver «Producción» |
 
 ## Datos (una migración por bloque, con el número que toque)
 Con RLS por usuaria, salvo `portales_envio`.
@@ -129,8 +131,11 @@ Con RLS por usuaria, salvo `portales_envio`.
 - Registro: `GET /api/envios/{id}`, con PDF y captura guardados en Postgres (`bytea`).
 
 ## Bloque F · Canal de navegador (rama `envio-f`)
-- Contenedor `navegador-envio` (Playwright y Chromium, +300-500 MB) con una API interna pequeña; el worker lo llama por
-  `Canal`. Si la imagen `ingestor-navegador` de la 014 (T37) sirve, se reutiliza.
+- Contenedor `navegador-envio` (Playwright y Chromium, +300-500 MB) que pide a la API, con su clave (alcance `envio`),
+  los pasos de navegador pendientes (`leer_formulario`, `enviar`, `confirmar`) y devuelve el resultado y la captura,
+  como el ingestor reclama sus pasadas (D-256). El `Canal` de navegador, en la API, deja el paso pedido en la fila de
+  `envios` y lo recoge al volver: el estado sigue en un solo sitio (D-004). Sin contraseña de la base ni clave del
+  modelo. Si la imagen `ingestor-navegador` de la 014 (T37) sirve, se reutiliza.
 - `pasos/mentira.py`: selectores y orden fijos. Captcha detectado por selector → `enviala_tu`, sin tocarlo. Captura de
   la página de «gracias».
 
@@ -140,7 +145,7 @@ Con RLS por usuaria, salvo `portales_envio`.
   Claves de un usuario de AWS con permisos mínimos, en `.env` y documentadas en `.env.example`.
 - `web/buzon/base.py`: `recoger()` y `copiar(correo, destino)`. `local.py` lee `.eml` de una carpeta. `ses.py` lee de
   S3 y copia con SES: `From` del dominio (DMARC no deja conservar el original) y `Reply-To` con el remitente original.
-- Entrada: `POST /api/correo/entrante` recibe el aviso de SNS (firma comprobada) en Vercel; en local, la tarea
+- Entrada: `POST /api/correo/entrante` recibe el aviso de SNS (firma comprobada) en producción; en local, la tarea
   `leer_buzon` lee S3 cada pocos minutos con el PC encendido. Las dos llaman a `procesar_correo()`.
 - `tools/emparejar_correo.py` → `flows/clasificar_respuesta.py` → evento con origen `correo` y «Deshacer».
 - Límite de copias por dirección y hora en `web/limites.py`, con alerta.
@@ -154,17 +159,16 @@ Con RLS por usuaria, salvo `portales_envio`.
 - `tanda`: avanza los `en_tanda` hasta el tope; «Parar todo» y el apagado general (en `ajustes_sistema`, como los topes
   de la ingesta, D-169) se miran antes de cada envío.
 - `static/candidaturas.*`: bloque «Horma envía por ti». `static/envios.*` (Admin): portales, «Reactivar» y apagado.
-- Script de la tarea programada de la 014 (`scripts/ingesta-diaria.ps1`, T14): despierta también a la hora de la tanda.
 
-## Vercel (bloque V; `system.md`, Despliegue)
-- Cada tarea programada es una función idempotente con dos entradas: el programador del worker (local) y
-  `GET /api/tareas/<nombre>`, que llama Vercel Cron con `Authorization: Bearer <CRON_SECRET>`.
+## Producción (bloque V; `system.md`, Despliegue)
+- Cada tarea programada es una función idempotente en el programador del worker (RF-14.8), con el cerrojo de las
+  periódicas de la 018 (RF-18.5): con cinco `worker`, corre una sola vez por turno. Un solo camino, el mismo en local
+  y en el servidor: sin script de Windows para la tanda (D-261).
 - Nada en disco: PDF, capturas y correos, en Postgres.
 - Correo por aviso web (SNS → `POST /api/correo/entrante`), no por un proceso que escucha.
-- El navegador, en su contenedor: con Horma en Vercel vive fuera de las funciones; dónde, se decide en la parte 3
-  (propuesta sin decidir, del estudio del paso 11: el servidor de ingesta de D-232, que pediría el trabajo a la API).
-- ⚠️ Al desplegar (no en esta parte): la tanda a su hora y las tareas cada pocos minutos piden Vercel Pro, 20 USD al mes;
-  el plan gratuito admite una tarea al día, con hasta una hora de margen, y no admite uso comercial [L].
+- El navegador, en su contenedor, pide el trabajo a la API: en local, junto al worker; en producción, en el mismo
+  servidor que el resto de Horma (D-256 y D-264).
+- La tanda a su hora y las tareas cada pocos minutos no cuestan nada más: las lleva el `worker` del servidor (D-264).
 
 ## Costes
 | Concepto | Coste |
