@@ -5,6 +5,7 @@ import logging
 import re
 import unicodedata
 from datetime import date
+from urllib.parse import urlsplit
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
@@ -25,14 +26,17 @@ from horma.tools.medir_ats import errores_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.validar_cv import validar_cv
+from horma.tools.validar_url import url_canonica, validar_url
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
 from horma.web import checkpointer
-from horma.web.db import sesion_de
+from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo
+from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles, tareas
 from horma.web.services import contacto as servicio_contacto
+from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import pdf as servicio_pdf
 from horma.web.services import presupuesto
 
@@ -81,9 +85,55 @@ def _transicionar(s, usuaria_id: int, c: dict, destino: str, **datos) -> None:
                           canal=datos.get("canal"))
 
 
+MOTIVO_CERRADA = "La oferta ya no está abierta: no se ha gastado nada."
+MOTIVO_PEGAR = ("No se ha podido leer la oferta original. Pega el texto o la dirección de la original, "
+                "o sigue con lo que hay.")
+
+
+def _texto_parcial(o: dict | None) -> str | None:
+    """Qué le falta a la oferta de la candidatura (RF-13.36c): «extracto» o «sin_texto» («sin copiar»)."""
+    if not o or not o["sin_texto_completo"]:
+        return None
+    return "sin_texto" if o["sin_copiar"] else "extracto"
+
+
+def _url_legible(engine: Engine, o: dict) -> str | None:
+    """La dirección de la original si Horma puede leerla sola (RF-13.36): https público, portal no vetado
+    (`validar_url`) y que no vuelva a la misma fuente de extracto. Si no, None."""
+    url = (o["url"] or "").strip()
+    if not url or validar_url(url) is not None:
+        return None
+    with sesion_sistema(engine) as s:
+        hosts = repo_ingesta.hosts_de_extracto(s)
+    host = (urlsplit(url).hostname or "").casefold()
+    if any(host == h or host.endswith(f".{h}") for h in hosts):
+        return None
+    return url
+
+
 # --- crear, tablero y detalle ------------------------------------------------------------------
-def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False) -> dict:
+def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str) -> dict:
+    """Pide la lectura de la original por la vía de «Por URL» y guarda una copia privada y entera
+    (RF-13.36). Si ya hay una copia con esa dirección, la usa: si está analizada, prepara sobre ella."""
+    canonica = url_canonica(url)
+    with sesion_de(engine, usuaria_id) as s:
+        previa = next((x for x in repo_ofertas.propias_con_url(s, usuaria_id)
+                       if url_canonica(x["url"]) == canonica), None)
+        lista = bool(previa) and repo.oferta_procesada(s, previa["id"])
+    if previa and lista:
+        return crear(engine, usuaria_id, previa["id"])
+    if previa:
+        return {"leer": {"oferta_id": previa["id"]}}
+    r = servicio_ofertas.pedir_lectura_url(engine, usuaria_id, url)
+    return {"leer": {"importacion_id": r["id"]}}
+
+
+def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False,
+          con_extracto: bool = False) -> dict:
+    """Con una oferta «sin texto completo» (RF-14.16) intenta antes leer la original (RF-13.36): devuelve
+    `leer` (lectura en marcha) o `pedir_texto` (que lo pegue, RF-13.36b); con `con_extracto` sigue sin él."""
     a = ajustes()
+    url = None
     with sesion_de(engine, usuaria_id) as s:
         if not repo.oferta_procesada(s, oferta_id):
             raise ErrorCandidatura(404, "No existe esa oferta")
@@ -97,6 +147,14 @@ def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False
             raise ErrorCandidatura(409, f"Ya preparaste el CV y la carta para esta oferta el "
                                         f"{previa['actualizado_en']:%d/%m/%Y} y se cerró{motivo}. "
                                         "Revisa Candidaturas > Cerradas o confirma para preparar otra.")
+        o = None if con_extracto else repo_ofertas.para_original(s, oferta_id)
+        if o and o["sin_texto_completo"] and not o["propia"]:
+            if o["cerrada"]:   # RF-13.37: sin llamar al modelo
+                raise ErrorCandidatura(409, MOTIVO_CERRADA)
+            url = _url_legible(engine, o) or ""
+    if url is not None:
+        return _leer_original(engine, usuaria_id, oferta_id, url) if url else {"pedir_texto": MOTIVO_PEGAR}
+    with sesion_de(engine, usuaria_id) as s:
         try:
             with s.begin_nested():
                 # RF-10.15b: la información de la corrección de esta oferta viaja con la candidatura nueva.
@@ -130,13 +188,15 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         eventos = repo.eventos(s, candidatura_id)
         perfil = perfiles.por_version(s, f["perfil_version"]) if f.get("perfil_version") else None
         oferta = repo_ofertas.completas(s, [f["oferta_id"]]).get(f["oferta_id"])
+        parcial = _texto_parcial(repo_ofertas.para_original(s, f["oferta_id"]))
     # RF-13.22: lo eliminatorio sale arriba y no se repite en «No consta en tu CV»; avisa y no frena.
     elim = (eliminatorios(oferta, (perfil or {}).get("datos"), (perfil or {}).get("cv_maestro") or "")
             if oferta else [])
     union = ("oferta_titulo", "oferta_empresa", "cv_base_nombre", "cv_base_desfasado", "cv_pdf",
              "carta_pdf")
     return {**{k: v for k, v in f.items() if k not in union}, "desfasada": bool(f["desfasada"]),
-            "eliminatorios": elim, "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
+            "eliminatorios": elim, "texto_parcial": parcial,
+            "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
             "oferta": {"id": f["oferta_id"], "titulo": f["oferta_titulo"], "empresa": f["oferta_empresa"]},
             "cv_base": ({"id": f["cv_base_id"], "nombre": f["cv_base_nombre"],
                          "desfasado": bool(f["cv_base_desfasado"])} if f["cv_base_id"] else None),

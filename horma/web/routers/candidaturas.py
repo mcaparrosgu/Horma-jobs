@@ -16,6 +16,7 @@ router = APIRouter()
 
 class Nueva(BaseModel):
     oferta_id: int
+    con_extracto: bool = False  # sigue sin leer la original (RF-13.36b)
     repetir: bool = False  # confirma preparar otra aunque ya haya una cerrada para la oferta
 
 
@@ -45,7 +46,8 @@ def _llamar(funcion, request: Request, usuaria_id: int, *args):
              dependencies=[Depends(exigir_csrf), Depends(limite_candidaturas)])
 def crear(datos: Nueva, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     """Crea la candidatura en borrador y encola su preparación; el CV base lo elige Horma (RF-3.1b)."""
-    return _llamar(servicio.crear, request, usuaria_id, datos.oferta_id, datos.repetir)
+    return _llamar(servicio.crear, request, usuaria_id, datos.oferta_id, datos.repetir,
+                   datos.con_extracto)
 
 
 @router.get("/api/candidaturas")

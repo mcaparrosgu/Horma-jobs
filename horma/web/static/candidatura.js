@@ -73,6 +73,14 @@ function eliminatorios() {
   return s;
 }
 
+// Aviso arriba cuando la oferta se preparó sin su texto completo (RF-13.36c).
+function avisoTextoParcial() {
+  const s = nodo("section", null, "panel");
+  if (!c.texto_parcial) { s.hidden = true; return s; }
+  s.append(nodo("p", c.texto_parcial === "sin_texto" ? TEXTOS.avisoSinTexto : TEXTOS.avisoExtracto, "tarjeta alerta"));
+  return s;
+}
+
 function revisaEsto() {
   const s = nodo("section", null, "panel");
   const hayAlgo = c.huecos.length > 0 || c.avisos.length > 0;
@@ -306,7 +314,7 @@ function pintar() {
     partes.push(boton("Reintentar", () => accion(`/api/candidaturas/${ID}/reintentar`, {}, "Preparando de nuevo…")));
   } else {
     if (c.desfasada) partes.push(avisoDesfasada());
-    partes.push(eliminatorios(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
+    partes.push(avisoTextoParcial(), eliminatorios(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
       documento("Carta de presentación", "carta_contenido"), detalles());
     if (c.estado === "borrador") partes.push(aprobar());
     else if (c.estado !== "cerrada") partes.push(descargas());

@@ -98,7 +98,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (7-dic):** `main` dentro (4a87370; migraciones 0047 y 0048 tras la 0046), suite con base: 2601 pasan, 7 omitidas. Gasto de evals reales de R: ~10,4 de 10,7 USD.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
-- [ ] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»
+- [x] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»
   al preparar, salvo la misma fuente de extracto (hoy ninguna; Ananda, a permiso por D-228) o un portal vetado; si
   falla, ventana para pegar el texto o la URL, con «Seguir con el extracto»; aviso arriba de la candidatura. Las «sin
   copiar» (D-228), igual, con sus datos y su análisis. Primero en la guía, si hace falta un componente.
@@ -107,6 +107,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «sin copiar» sin enlace legible avisa «sin el texto completo»; un portal vetado no se lee; sin texto, el aviso sale;
     una oferta cerrada no llama al modelo (RF-13.37).
   - **Navegador:** Ofertas y candidatura, 1280 y 390 px, claro y oscuro.
+  - **Hecho (8-dic, sin navegador aún; se mira al cerrar D):** `POST /api/candidaturas` en una oferta «sin texto
+    completo» devuelve `leer` (importación de «Por URL» o copia ya hecha), `pedir_texto` (sin enlace legible,
+    portal vetado, fuente de extracto que vuelve a sí misma) o 409 si está cerrada; `con_extracto` sigue sin leer.
+    El detalle trae `texto_parcial` (`extracto` o `sin_texto`) y la candidatura lo avisa arriba. Supuesto (D-262): la
+    ventana de pegar es la de «+ Añadir oferta», con «Seguir con el extracto»; reintentar tras pegar se hace desde
+    la oferta nueva.
 - [ ] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la
   guía.
   - **Test:** la API devuelve las tres líneas del texto final; tras editar, la de programas cambia y las otras dicen

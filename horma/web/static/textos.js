@@ -121,6 +121,10 @@ const TEXTOS = {
   anadirAplazada: "Oferta guardada. La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
+  leyendoOriginal: "Leyendo la oferta original…",   // RF-13.36
+  seguirConExtracto: "Seguir con el extracto",   // RF-13.36b
+  avisoExtracto: "Preparada con un extracto de la oferta: pueden faltar requisitos.",   // RF-13.36c
+  avisoSinTexto: "Preparada sin el texto completo de la oferta: pueden faltar requisitos.",   // RF-13.36c
   anadirUrlFallida: "Estamos teniendo problemas para leer esa dirección. Mejor copia y pega aquí el texto de la oferta.",
   anadirError: "No se ha podido analizar la oferta añadida. Prueba a pegar su texto de nuevo.",
   nadaQueCalificar: "No queda ninguna oferta por calificar.",
