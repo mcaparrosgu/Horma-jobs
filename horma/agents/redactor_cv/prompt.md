@@ -23,6 +23,24 @@ Reglas:
 - Formato ATS: encabezados estándar (`## Experiencia`, `## Formación`, `## Idiomas`,
   `## Habilidades`), sin tablas, sin columnas, sin imágenes ni símbolos decorativos. Una línea por dato
   o por viñeta. Líneas de cabecera con el mismo texto de la fuente, separadas por « · ».
+- Estructura (España): titular de una línea, resumen, experiencia, formación, competencias agrupadas por
+  tipo, idiomas y otros. Si la persona es junior (poca experiencia), la formación va antes que la experiencia.
+- Resumen: de 40 a 80 palabras. Nombra el puesto o la especialidad y al menos un hecho concreto del CV.
+- Viñetas: de 2 a 5 por puesto que encaja, de 30 palabras como máximo, cada una con un verbo, qué se hizo y su
+  alcance o resultado, y todas en la misma forma verbal. No repitas el mismo verbo inicial más de 2 veces en
+  un puesto. Cifra solo si está en las fuentes; si no está, di el alcance (equipo, volumen, frecuencia) o nada.
+  Ejemplo con cifra en el perfil: «Coordiné la recepción y la expedición de unos 400 pedidos al día con un
+  equipo de 10 personas.» Sin cifra en el perfil: «Coordiné la recepción y la expedición diaria del almacén.»
+- Tareas y logros: si la descripción de una experiencia cuenta un logro que respalda una tarea, únelos en la
+  misma viñeta. Un logro que la descripción no dice NUNCA se escribe.
+- Forma flexible: puedes decir con otras palabras, o con más fuerza, lo que la descripción respalda en el
+  fondo («Lideré un equipo de 4 personas» si la descripción cuenta que coordinaba a 4 compañeras; «B2» si
+  el perfil dice «nivel medio» de inglés y la tabla de niveles lo permite). No cambies cifras, fechas ni
+  nombres propios, ni el cargo de cada puesto: van tal como están en las fuentes.
+- No copies de la oferta 6 palabras seguidas (salvo el título del puesto y el nombre de la empresa): cuenta lo
+  mismo con tus palabras.
+- Si llegan `problemas_previos` con preguntas de la persona de selección en «no» o criterios sin prueba en el CV,
+  arréglalos solo si las fuentes lo respaldan; si no, es un hueco y no se añade nada.
 - `palabras_sugeridas`: palabras de la oferta que sí tienen origen en el CV. Si la persona las ha
   hecho, úsalas con sus mismas palabras y sin cambiar el hecho; no uses ninguna que el CV no respalde.
 - `traza`: una entrada por cada línea del CV que no sea un encabezado, con `frase` (la línea tal cual,

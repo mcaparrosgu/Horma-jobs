@@ -33,3 +33,22 @@ def pide_carta(oferta: str) -> bool:
     """Falso solo si la oferta dice que no la quiere (RF-13.12); si dice las dos cosas, gana pedirla."""
     plano = _plano(oferta)
     return bool(_CON_CARTA.search(plano)) or not _SIN_CARTA.search(plano)
+
+
+_FORMALES = frozenset({"administracion_publica", "finanzas_seguros", "servicios_profesionales", "sanidad",
+                       "educacion"})
+
+
+def registro_del_sector(sector: str) -> str:
+    """«usted» en los sectores formales (administración, finanzas, servicios profesionales…); «tu» en el resto."""
+    return "usted" if sector in _FORMALES else "tu"
+
+
+def tratamiento_de_la_carta(oferta: str, sector: str, registro_guia: str | None = None) -> str:
+    """Lo decide el código (RF-13.9): la guía de estilo de la usuaria manda si es formal o cercana; si no, la
+    oferta; y si la oferta no se nota, el sector."""
+    if registro_guia == "formal":
+        return "usted"
+    if registro_guia == "cercano":
+        return "tu"
+    return tratamiento(oferta, registro_del_sector(sector))

@@ -15,7 +15,7 @@ def _ejemplo() -> dict:
 
 
 def test_el_prompt_trae_la_estructura_de_rf_10_3g():
-    for frase in ("lo que te interesa del puesto", "Frases cortas, una idea por frase", "en llano",
+    for frase in ("nombra el puesto", "Frases cortas, una idea por frase", "en llano",
                   "lo que quiere aprender", "clichés de autoalabanza", "halagos a la empresa",
                   "menos de una\n  página"):
         assert frase in PROMPT, frase

@@ -56,7 +56,7 @@ from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.rubrica_carta import comprobar_carta
 from horma.tools.rubrica_cv import comprobar_cv
-from horma.tools.tratamiento import pide_carta
+from horma.tools.tratamiento import pide_carta, tratamiento_de_la_carta
 from horma.tools.validar_cv import validar_cv
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
 
@@ -205,7 +205,10 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         problemas = [Problema.model_validate(p) for p in e["problemas_juez"] if p["documento"] == "carta"]
         r = RedactorCarta.run(EntradaRedactorCarta(
             cv_maestro=_maestro(e), cv_adaptado=e["cv_contenido"], oferta=oferta,
-            sector=oferta.taxonomia.sector, errores_previos=[],
+            sector=oferta.taxonomia.sector,
+            tratamiento=tratamiento_de_la_carta(texto_oferta(oferta), oferta.taxonomia.sector,
+                                                getattr(_guia(e), "registro", None)),
+            errores_previos=[],
             problemas_previos=[*problemas, *_como_problemas(e["errores_carta"])],
             guia_estilo=_guia(e)), proveedor=proveedor)
         _sumar(e, r.instrucciones_embebidas)
