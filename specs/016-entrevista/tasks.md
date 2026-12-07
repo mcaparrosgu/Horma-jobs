@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: entrevista por texto — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor.
+description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor. Ajustadas con F18 (D-270 a D-272).
 tags: [tareas, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [./plan.md]
@@ -31,16 +31,19 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   D-267).
 
 ### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
-- [ ] T02 — 🔒 F18 entregado. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la propuesta del informe
-  F18 de Fable (D-267). Si F18 aún no está, seguir con T04 y volver aquí al entregarse; avisar a la coordinadora
-  para T03.
-  - **Test:** 100-150 preguntas con número único, parte y etiquetas válidas; ninguna con palabras del art. 9; al menos
-    una neutra de hueco; las de logros no piden «cifra» ni dan ejemplos.
-- [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca en la tabla de F18 qué quitar o cambiar; Sonnet lo aplica y sube
-  la versión. No bloquea T04 a T08; bloquea T09.
-- [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas`), en el registro de tablas con dueña.
+- [ ] T02 — 🔒 T03 (Mar ha marcado la tabla de F18). Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la
+  tabla del apartado 5 del informe F18 de Fable (130 preguntas; D-267), con lo que Mar haya quitado o cambiado.
+  Mientras no la marque, seguir con T04 y volver aquí después.
+  - **Test:** 100-150 preguntas con número único, parte y etiquetas de RF-16.1; ninguna con palabras del art. 9 ni con
+    «personal», «tu vida» o «cómo te sentiste»; al menos una de hueco, con `{desde}` y `{hasta}` y sin «por qué» ni
+    «motivo»; las incómodas y los dilemas, con su etiqueta de tipo; las de logros no piden «cifra» ni dan ejemplos.
+- [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca en la tabla de F18 (apartado 5) qué quitar o cambiar; con eso,
+  T02. Un cambio posterior lo aplica Sonnet y sube la versión. No bloquea T04 a T08; bloquea T09.
+- [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas` y `ajustes_perfil.entrevista_dificiles`), en el
+  registro de tablas con dueña.
   - **Test:** RLS en las dos (otra usuaria no lee ni escribe); el test RT-22 de la 015 las encuentra en el registro;
-    «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria.
+    «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria;
+    `entrevista_dificiles`, `false` de fábrica.
 - [ ] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
   «Prefiero no contarlo», «Contar algo más» y hueco dado por visto.
   - **Test:** una respuesta con una enfermedad y una fecha de nacimiento se guarda sin esas líneas y la respuesta de
@@ -57,32 +60,37 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas
     guardadas y no las de «Prefiero no contarlo» ni las borradas; una frase que cita una respuesta pasa la
     trazabilidad y una que no está en ninguna fuente no; sin respuestas, la entrada es idéntica a la de hoy; un
-    borrador anterior a una respuesta nueva deja «Volver a preparar»; el
+    borrador anterior a una respuesta nueva deja «Volver a preparar»; una respuesta situacional llega con su marca; el
     `analizador_estilo` recibe un documento `entrevista`.
-- [ ] T08 — 🛑 Eval `cv` con los cuatro casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
+- [ ] T08 — 🛑 Eval `cv` con los seis casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
 
-### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03 y la rama anterior en `main`
+### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03, la rama anterior en `main` y el tope de D-270
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
-    por código, sin «por qué» ni «motivo»; un número que no existe, una pregunta repetida o con «edad», y una con una
-    empresa que no está en el CV pasan al literal del catálogo; nunca vuelve una pregunta respondida o declinada; el
-    seguimiento solo pregunta lo nuevo; sin novedades, no se ofrece ni se llama.
+    por código con las fechas en `{desde}` y `{hasta}`, sin «por qué» ni «motivo» y sin repetir texto; un número que
+    no existe, una pregunta repetida o con «edad», y una con una empresa que no está en el CV pasan al literal del
+    catálogo; con dos dilemas queda uno; con el ajuste apagado, el agente no recibe las incómodas y una que devuelva
+    se quita; nunca vuelve una pregunta respondida o declinada; el seguimiento solo pregunta lo nuevo; sin novedades,
+    no se ofrece ni se llama.
 - [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
   modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
   - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,
-    repetida, instrucción obedecida).
+    repetida, dos dilemas, una incómoda con el ajuste apagado, instrucción obedecida).
 - [ ] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
   si la guía no está editada.
   - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
     reanaliza y se ofrece «Actualizar con mi entrevista»; sin editar, se reanaliza una vez.
-- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con «Ideas para medirlo» en las preguntas de
-  experiencias sin cifras.
-  - **Test:** los cuatro estados con datos inventados; el título cuenta las pendientes; «Saltar por ahora» la deja
-    pendiente; se deja a medias y al volver sigue en la misma; «Ideas para medirlo» abre las de esa experiencia; la
-    fila de RF-10.2 dice el texto nuevo; nada dice «match», «ATS» ni «trazabilidad». Capturas a 1280 y 390 px, claro y
-    oscuro, en `tests/capturas.js`.
+- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-271 al empezar e «Ideas para
+  medirlo» en las preguntas de experiencias sin cifras; apartado «Tu entrevista» de Configuración con «Incluir
+  preguntas difíciles» (RF-16.7b).
+  - **Test:** los cuatro estados con datos inventados; «sin empezar» lleva la línea de RF-16.5 y ningún otro estado
+    la repite; el título cuenta las pendientes; «Saltar por ahora» la deja pendiente; se deja a medias y al volver
+    sigue en la misma; «Ideas para medirlo» abre las de esa experiencia; la fila de RF-10.2 dice el texto nuevo; nada
+    dice «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
+    responder dejan de salir. Capturas de Perfil y Configuración a 1280 y 390 px, claro y oscuro, en
+    `tests/capturas.js`.
 - [ ] T13 — Política y proveedores con la entrevista y el dictado (versión nueva); test de NFR-04 con el
   `entrevistador` y los redactores con respuestas.
   - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador` ni de los redactores
