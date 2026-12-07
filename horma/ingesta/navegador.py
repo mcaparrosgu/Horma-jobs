@@ -5,6 +5,7 @@ La página se pide primero con Scrapy (`robots.txt`, ritmo, 403 y captcha, como 
 en un JSON suyo, no se abre nada. Playwright solo está en la imagen `ingestor-navegador`."""
 import asyncio
 import logging
+import time
 from contextlib import asynccontextmanager
 
 from horma.ingesta.conectores.base import Conector
@@ -13,13 +14,14 @@ from horma.ingesta.scrapy_base import USER_AGENT
 from horma.tools import candidatura_url, dominio
 
 BLOQUEADOS = {"image", "font", "media"}
+PETICIONES = {"document", "xhr", "fetch"}  # lo que cuenta como una petición de la fuente para la pausa
 ESPERA_MS = 60_000
 ASENTAR_MS = 3_000
 log = logging.getLogger("horma.ingesta")
 
 
 @asynccontextmanager
-async def _pestana(excluidos):
+async def _pestana(excluidos, antes=None):
     """Un solo contexto, sin disfraces: se presenta como Horma (D-105)."""
     from playwright.async_api import async_playwright  # solo existe en la imagen con navegador
 
@@ -28,6 +30,8 @@ async def _pestana(excluidos):
         if peticion.resource_type in BLOQUEADOS or candidatura_url.excluida(peticion.url, list(excluidos)):
             await ruta.abort()
         else:
+            if antes:
+                await antes(peticion)
             await ruta.continue_()
 
     async with async_playwright() as p:
@@ -52,14 +56,56 @@ async def renderizar(url: str, excluidos=()) -> tuple[int, str]:
 
 class Sesion:
     """Una pestaña que se maneja como la usaría una persona: abrir, pulsar y volver. `bloqueo` dice si la web
-    contestó 403, 429 o 503 a algo de lo que pintaba."""
+    contestó 403, 429 o 503 a algo de lo que pintaba.
 
-    def __init__(self, pagina):
-        self.pagina, self.bloqueo = pagina, None
+    Pausa (RF-14.3, D-246): se cuenta desde la última petición al servidor de la fuente, no desde
+    que la página termina de pintarse. Cada gesto espera lo que falte antes de su primera petición;
+    si no hace ninguna, no espera. `tras_scrapy`: el listado y el `robots.txt` se acaban de pedir
+    a ese mismo servidor."""
+
+    def __init__(self, pagina=None, pausa_s: float = 0, tras_scrapy: bool = False, reloj=time.monotonic,
+                 dormir=asyncio.sleep):
+        self.pagina, self.bloqueo = None, None
+        self.pausa_s, self._reloj, self._dormir = pausa_s, reloj, dormir
+        self._ultima = reloj() if tras_scrapy else None
+        self._dominio = None
+        self._espera = None
+        if pagina is not None:
+            self.atar(pagina)
+
+    def atar(self, pagina) -> None:
+        self.pagina = pagina
         pagina.on("response", self._respuesta)
+        pagina.on("requestfinished", self._terminada)
+
+    def _suya(self, peticion) -> bool:
+        """Una petición de datos al servidor de la fuente (no una imagen ni un recurso de otro dominio)."""
+        if peticion.resource_type not in PETICIONES:
+            return False
+        if self._dominio is None:
+            self._dominio = dominio.registrable(self.pagina.url if self.pagina.url.startswith("http")
+                                                else peticion.url)
+        return dominio.registrable(peticion.url) == self._dominio
+
+    def _nuevo_gesto(self) -> None:
+        self._espera = None
+
+    async def antes(self, peticion) -> None:
+        """Antes de dejar salir cada petición: la primera de un gesto espera lo que falte hasta la pausa."""
+        if not self._suya(peticion):
+            return
+        if self._espera is None:
+            falta = 0 if self._ultima is None else self._ultima + self.pausa_s - self._reloj()
+            self._espera = asyncio.ensure_future(self._dormir(falta) if falta > 0 else asyncio.sleep(0))
+        await self._espera
+        self._ultima = self._reloj()
+
+    def _terminada(self, peticion) -> None:
+        if self._suya(peticion):
+            self._ultima = self._reloj()
 
     def _respuesta(self, r) -> None:
-        if (r.status in (403, 429, 503) and r.request.resource_type in ("document", "xhr", "fetch")
+        if (r.status in (403, 429, 503) and r.request.resource_type in PETICIONES
                 and dominio.registrable(r.url) == dominio.registrable(self.pagina.url)):
             self.bloqueo = str(r.status)
 
@@ -68,14 +114,17 @@ class Sesion:
         return self.pagina.url
 
     async def ir(self, url: str, espera: str) -> str:
+        self._nuevo_gesto()
         await self.pagina.goto(url, wait_until="networkidle", timeout=ESPERA_MS)
         return await self._pintada(espera)
 
     async def pulsar(self, selector: str, n: int, espera: str) -> str:
+        self._nuevo_gesto()
         await self.pagina.locator(selector).nth(n).click()
         return await self._pintada(espera)
 
     async def volver(self, espera: str) -> str:
+        self._nuevo_gesto()
         await self.pagina.go_back()
         return await self._pintada(espera)
 
@@ -91,9 +140,11 @@ class Sesion:
 
 
 @asynccontextmanager
-async def abrir(excluidos=()):
-    async with _pestana(excluidos) as pagina:
-        yield Sesion(pagina)
+async def abrir(excluidos=(), pausa_s: float = 0):
+    sesion = Sesion(pausa_s=pausa_s, tras_scrapy=True)
+    async with _pestana(excluidos, sesion.antes) as pagina:
+        sesion.atar(pagina)
+        yield sesion
 
 
 class Navegador(Conector):

@@ -67,6 +67,7 @@ from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas
 from horma.web.services import sinonimos as servicio_sinonimos
+from horma.web.services import vigia as servicio_vigia
 
 log = logging.getLogger("horma.worker")
 
@@ -588,6 +589,18 @@ def comprobar_lotes(engine: Engine, ultima: float | None, ahora: float) -> float
     return ahora
 
 
+def comprobar_vigia(engine: Engine, ultima: float | None, ahora: float) -> float | None:
+    """Cada hora mira si hoy falta el informe del vigía (RF-14.28); solo hace algo una vez al día."""
+    if ultima is not None and ahora - ultima < 3600:
+        return ultima
+    try:
+        if servicio_vigia.revisar(engine, token_apify=ajustes().apify_token):
+            log.info("Informe del vigía de hoy guardado")
+    except Exception as e:  # noqa: BLE001 - un fallo del vigía no para el worker
+        log.error("No se pudo hacer el informe del vigía (%s)", type(e).__name__)
+    return ahora
+
+
 def main() -> None:
     configurar_logs()
     engine = motor()
@@ -600,7 +613,9 @@ def main() -> None:
     ultima_aplazadas: float | None = None
     ultima_programadas: float | None = None
     ultima_lotes: float | None = None
+    ultima_vigia: float | None = None
     while True:
+        ultima_vigia = comprobar_vigia(engine, ultima_vigia, time.monotonic())
         ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
         ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())
         ultima = comprobar_alertas(engine, ultima, time.monotonic())
