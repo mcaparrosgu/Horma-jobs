@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from horma.tools.ideas_logros import GENERALES
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
 from horma.web.services import ideas_logros as servicio_ideas
 from horma.web.services import perfil as servicio
@@ -93,6 +94,12 @@ def elegir_longitud(datos: Longitud, request: Request, usuaria_id: int = Depends
 class PedidoIdeas(BaseModel):
     cargo: str = Field(min_length=1, max_length=200)
     descripcion: str = Field(default="", max_length=4000)
+
+
+@router.get("/api/perfil/ideas-logros/generales")
+def ideas_generales(usuaria_id: int = Depends(usuaria_actual)):
+    """Las preguntas generales de «Ideas para medirlo»: de código, sin esperar y sin modelo (RF-13.4b)."""
+    return {"generales": list(GENERALES)}
 
 
 @router.post("/api/perfil/ideas-logros", dependencies=[Depends(exigir_csrf)])

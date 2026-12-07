@@ -456,24 +456,61 @@ function preguntarTipoDeHueco(li, acciones) {
   li.insertBefore(caja, acciones);
 }
 
+// «Ideas para medirlo» (RF-13.4b): las preguntas generales salen al momento; las del puesto, cuando las da Horma.
+// Son solo preguntas: no entran en el CV (lo que cuenta es lo que ella escribe en la experiencia).
+async function mostrarIdeas(caja, indice) {
+  if (caja.dataset.listo) { caja.hidden = !caja.hidden; return; }
+  caja.dataset.listo = "1";
+  const x = perfilActual?.experiencias?.[indice];
+  const lista = (titulo, preguntas) => {
+    const g = nodo("div", null, "grupo-avisos");
+    g.append(nodo("h4", titulo, "etiqueta-mono"));
+    const ul = nodo("ul", null, "lista");
+    ul.append(...preguntas.map((p) => nodo("li", p)));
+    g.append(ul);
+    return g;
+  };
+  caja.append(nodo("p", TEXTOS.ideasAviso, "suave"));
+  const generales = await api("/api/perfil/ideas-logros/generales");
+  if (generales.ok) caja.append(lista(TEXTOS.ideasGenerales, generales.datos.generales));
+  if (!x?.puesto) return;
+  const espera = nodo("p", TEXTOS.ideasCargando, "suave");
+  caja.append(espera);
+  const r = await api("/api/perfil/ideas-logros", { metodo: "POST", cuerpo: { cargo: x.puesto, descripcion: x.descripcion || "" } });
+  espera.remove();
+  if (r.ok && r.datos.del_puesto.length) caja.append(lista(TEXTOS.ideasDelPuesto, r.datos.del_puesto));
+  else caja.append(nodo("p", r.ok ? TEXTOS.ideasSinPuesto : r.motivo, "suave"));
+}
+
 // Mismo diseño que las preguntas: etiqueta, titular y acciones (la primera, destacada).
 function avisoFila(a) {
   const li = nodo("li", null, "tarjeta aviso-accion");
   li.append(nodo("span", ETIQUETA_AVISO[a.regla] || "Aviso", "estado apagado"));
   li.append(nodo("h3", a.texto));
   if (a.regla === "sin_cifras") li.append(nodo("p", TEXTOS.ejemplosCifras, "suave"));   // RF-10.14k
+  const ideas = nodo("div", null, "ideas-medir");   // sus preguntas, que se abren y se cierran
+  const botonIdeas = (indice, caja) => {
+    const b = nodo("button", TEXTOS.ideasBoton, "secundario");
+    b.type = "button";
+    b.addEventListener("click", () => mostrarIdeas(caja, indice));
+    return b;
+  };
   if (a.elementos.length > 1) {   // aviso agrupado: sus elementos debajo (RF-10.13)
     const ul = nodo("ul", null, "lista");
     ul.append(...a.elementos.map((x) => {
-      const e = nodo("li", null, "fila");
+      const item = nodo("li");
+      const e = nodo("div", null, "fila");
+      const caja = nodo("div", null, "ideas-medir");
+      item.append(e, caja);
       e.append(nodo("span", x.texto, "suave"));
       if (x.indice != null) {   // un «Corregir» por experiencia
         const b = nodo("button", "Corregir", "secundario");
         b.type = "button";
         b.addEventListener("click", () => corregirExperiencia(x.indice));
         e.append(b);
+        if (a.regla === "sin_cifras") e.append(botonIdeas(x.indice, caja));
       }
-      return e;
+      return item;
     }));
     li.append(ul);
   }
@@ -492,9 +529,12 @@ function avisoFila(a) {
     const porElemento = a.elementos.length > 1 && a.elementos.every((x) => x.indice != null);   // cada uno tiene su «Corregir»
     if (a.seccion === "hueco") boton("Añadir", () => preguntarTipoDeHueco(li, acciones));
     else if (!porElemento) boton("Corregir", () => (a.elementos[0]?.indice != null ? corregirExperiencia(a.elementos[0].indice) : corregirAviso(a)));
+    if (a.regla === "sin_cifras" && a.elementos.length === 1 && a.elementos[0].indice != null) {
+      boton(TEXTOS.ideasBoton, () => mostrarIdeas(ideas, a.elementos[0].indice));
+    }
     boton("Dar por visto", () => verAviso(a));
   }
-  li.append(acciones);
+  li.append(acciones, ideas);
   return li;
 }
 

@@ -56,6 +56,12 @@ const TEXTOS = {
     candidaturas: "Tus candidaturas, por estado. Se crean desde Ofertas con «Preparar candidatura». Horma prepara el CV y la carta; tú los revisas, los apruebas y los envías.",
     candidatura: "Horma prepara el CV y la carta para esta oferta con lo que dice tu perfil; tú los revisas, los corriges, los apruebas y los envías.",
   },
+  ideasBoton: "Ideas para medirlo",   // RF-13.4b
+  ideasGenerales: "Para cualquier puesto",
+  ideasDelPuesto: "Para este puesto",
+  ideasCargando: "Pensando en tu puesto…",
+  ideasSinPuesto: "No hemos podido pensar ideas para este puesto ahora. Prueba con las generales.",
+  ideasAviso: "Son solo preguntas para que te acuerdes: no entran en tu CV. Lo que escribas tú en la experiencia, sí.",
   ejemplosCifras: "Un logro medible no tiene por qué ser de ventas: mesas o cubiertos por servicio, aforo, caja diaria, personas formadas, temporadas repetidas, ascensos, idiomas con los que atendías.",   // RF-10.14k
   preguntaTipoHueco: "¿Fue un empleo u otra cosa?",   // RF-10.14i
   resumenesPorCv: "Horma guarda el resumen de cada CV. Tu CV completo usa el del más reciente; al redactar un CV para una oferta, elige el que mejor encaja.",   // RF-10.14d

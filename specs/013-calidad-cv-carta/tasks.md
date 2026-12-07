@@ -122,10 +122,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     `candidaturas`, siguiente libre tras la 0048; `despliegue-servidor` y `entrada-cerrada` solo llegan a la 0046);
     `como_lo_leeran` en el detalle (programas sobre el PDF de hoy, sin modelo); componente en la guía de la 006; los
     eliminatorios arriba y en Ofertas ya estaban desde R (T08).
-- [ ] T17b — «Ideas para medirlo» en el aviso «Sin cifras» de Perfil. Primero en la guía.
+- [x] T17b — «Ideas para medirlo» en el aviso «Sin cifras» de Perfil. Primero en la guía.
   - **Test:** las preguntas generales salen sin esperar; las del puesto llegan después; nada de ellas aparece en el
     CV de una candidatura.
   - **Navegador:** Perfil, 1280 y 390 px, claro y oscuro.
+  - **Hecho (8-dic, sin navegador aún):** el servicio y el agente venían de R (T10b); ahora `GET
+    /api/perfil/ideas-logros/generales` (sin modelo), el botón en el aviso «Sin cifras» (suelto y agrupado) y el
+    componente en la guía de la 006.
 - [ ] T18 — Tres diseños de CV y papelería de la carta; elección junto a «Aprobar y descargar» y «Descargar PDF».
   - **Test:** el lector de programas pasa al 100 % con los tres diseños y con CV difíciles (dos páginas, nombres
     largos, tildes); Horma recuerda el último diseño.
