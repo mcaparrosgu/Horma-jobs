@@ -45,12 +45,14 @@ Las rutas de archivo son las del 23-nov: se comprueban antes de tocar.
 
 # Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
-Rutas relativas a `horma/`. Antes llegan los pasos 3, 11 (parte 1), 4 y 6, que tocan los mismos archivos: se comprueban antes de
-tocar. Cada tabla nueva se añade a «borrar mi cuenta» y «descargar mis datos» de la spec 015.
+Rutas relativas a `horma/`. Antes llegan los pasos 3, 11, 4 y 6, que tocan los mismos archivos: se comprueban antes de
+tocar. Cada tabla nueva con dueña lleva su `usuaria_id`: «borrar mi cuenta» y «descargar mis datos» de la spec 015
+recorren todas las tablas con dueña (F17).
 
 ## Arquitectura
 - **Agentes:** uno nuevo, `rellenador-formulario` (modelo pequeño); uno desaparcado, `clasificador-respuesta`, con la
-  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el navegador y el correo los mueve el worker.
+  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el correo lo mueve el worker (o su ruta, en Vercel) y el
+  navegador pide su trabajo a la API (D-256).
 - **Estado en un solo sitio (D-004, confirmado):** la fila de `envios`. Cada paso (`preparar`, `responder`, `puerta`,
   `enviar`, `confirmar`) es una función que toma la fila con bloqueo (`FOR UPDATE SKIP LOCKED`), avanza un paso y la
   guarda; lanzarla dos veces no repite nada. La pausa es el estado `pendiente_de_ti`, no un punto de control. La única
@@ -129,8 +131,11 @@ Con RLS por usuaria, salvo `portales_envio`.
 - Registro: `GET /api/envios/{id}`, con PDF y captura guardados en Postgres (`bytea`).
 
 ## Bloque F · Canal de navegador (rama `envio-f`)
-- Contenedor `navegador-envio` (Playwright y Chromium, +300-500 MB) con una API interna pequeña; el worker lo llama por
-  `Canal`. Si la imagen `ingestor-navegador` de la 014 (T37) sirve, se reutiliza.
+- Contenedor `navegador-envio` (Playwright y Chromium, +300-500 MB) que pide a la API, con su clave (alcance `envio`),
+  los pasos de navegador pendientes (`leer_formulario`, `enviar`, `confirmar`) y devuelve el resultado y la captura,
+  como el ingestor reclama sus pasadas (D-256). El `Canal` de navegador, en la API, deja el paso pedido en la fila de
+  `envios` y lo recoge al volver: el estado sigue en un solo sitio (D-004). Sin contraseña de la base ni clave del
+  modelo. Si la imagen `ingestor-navegador` de la 014 (T37) sirve, se reutiliza.
 - `pasos/mentira.py`: selectores y orden fijos. Captcha detectado por selector → `enviala_tu`, sin tocarlo. Captura de
   la página de «gracias».
 
@@ -154,17 +159,19 @@ Con RLS por usuaria, salvo `portales_envio`.
 - `tanda`: avanza los `en_tanda` hasta el tope; «Parar todo» y el apagado general (en `ajustes_sistema`, como los topes
   de la ingesta, D-169) se miran antes de cada envío.
 - `static/candidaturas.*`: bloque «Horma envía por ti». `static/envios.*` (Admin): portales, «Reactivar» y apagado.
-- Script de la tarea programada de la 014 (`scripts/ingesta-diaria.ps1`, T14): despierta también a la hora de la tanda.
 
 ## Vercel (bloque V; `system.md`, Despliegue)
-- Cada tarea programada es una función idempotente con dos entradas: el programador del worker (local) y
-  `GET /api/tareas/<nombre>`, que llama Vercel Cron con `Authorization: Bearer <CRON_SECRET>`.
+- Cada tarea programada es una función idempotente de la lista única de periódicas de la 018 (RF-18.2): la recorren
+  el worker en local y `GET /api/sistema/periodicas` en Vercel, que llama Vercel Cron con
+  `Authorization: Bearer <CRON_SECRET>`, con cerrojo (RF-18.3). Un solo camino: sin script de Windows para la tanda
+  (D-261).
 - Nada en disco: PDF, capturas y correos, en Postgres.
 - Correo por aviso web (SNS → `POST /api/correo/entrante`), no por un proceso que escucha.
-- El navegador, en su contenedor: con Horma en Vercel vive fuera de las funciones; dónde, se decide en la parte 3
-  (propuesta sin decidir, del estudio del paso 11: el servidor de ingesta de D-232, que pediría el trabajo a la API).
-- ⚠️ Al desplegar (no en esta parte): la tanda a su hora y las tareas cada pocos minutos piden Vercel Pro, 20 USD al mes;
-  el plan gratuito admite una tarea al día, con hasta una hora de margen, y no admite uso comercial [L].
+- El navegador, en su contenedor, pide el trabajo a la API: en local, junto al worker; con Horma en Vercel, en el
+  servidor de ingesta de D-232 (D-256).
+- La tanda a su hora y las tareas cada pocos minutos piden Vercel Pro, 20 USD al mes, contratado en el paso 11
+  (semana 2, D-261); el plan gratuito admite una tarea al día, con hasta una hora de margen, y no admite uso
+  comercial [L].
 
 ## Costes
 | Concepto | Coste |

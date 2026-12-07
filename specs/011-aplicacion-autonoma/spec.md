@@ -1,7 +1,7 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica al llegar su paso.
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica por adelantado (F17).
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -22,7 +22,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
 | 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 11 (parte 1), 4 y 6 |
-| 3 | 10 | Envío real | Se especifica al llegar su paso |
+| 3 | 10 | Envío real | Se especifica por adelantado; su canal se prueba contra una copia grabada del portal (F17) |
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
 Sin aclaraciones propias: las decisiones son de Mar (23 y 25-nov) y se citan aquí. Las de la parte 2 están en
@@ -341,11 +341,13 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 - **RF-11.35b** Los PDF exactos, las capturas y los correos DEBERÁN guardarse en Postgres, con RLS, no en disco.
 - **RF-11.35c** El correo entrante DEBERÁ procesarse con el mismo código si llega por el aviso web de SES (Vercel) o se
   lee de su almacén (local).
-- **RF-11.35d** El canal de navegador DEBERÁ correr en su propio contenedor, al que llama el worker; nunca dentro de la
-  API.
+- **RF-11.35d** *(D-256, cambia «al que llama el worker»)* El canal de navegador DEBERÁ correr en su propio
+  contenedor, que pide cada paso de navegador a la API con su propia clave y le devuelve el resultado y la captura, sin
+  guardar nada; nunca dentro de la API ni con la contraseña de la base o la clave del modelo. Con Horma en Vercel, ese
+  contenedor vive en el servidor de ingesta (spec 018).
 
 ## Dependencias de otros pasos
-Por orden de construcción (D-095 y D-252), la parte 2 va después de los pasos 3, 11 (parte 1), 4 y 6. En las tareas, lo que espera a otro
+Por orden de construcción (D-095, D-260 y D-261), la parte 2 va después de los pasos 3, 4 y 6, con el paso 11 ya desplegado. En las tareas, lo que espera a otro
 paso lleva 🔒.
 
 | Paso | Spec | Qué usa la parte 2 | Requisitos que esperan |
@@ -355,7 +357,7 @@ paso lleva 🔒.
 | 6 | 016 (sin spec) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
 | 5 | 014 (en construcción; programador y «¿sigue abierta?» ya en `main`, PR #56) | Programador genérico (RF-14.8); vigencia antes de enviar (RF-14.20, 14.21); script que despierta el PC (T14) | RF-11.3b, 11.12 (punto 7), 11.21, 11.23, 11.35 |
 | 2 | 012 (cerrado, D-127) | Nivel de cada puesto (RF-12.10) | RF-11.4 |
-| 11, parte 1 | 018 (sin spec) | Ruta protegida de cada tarea periódica, que nunca corre dos veces a la vez; límites de ritmo fuera de la memoria del proceso (D-250) | RF-11.35; el límite de copias del bloque G |
+| 11 | 018 (escrita, pendiente de firma; RF-18.2, 18.3 y 18.22) | Ruta protegida de las tareas periódicas, que nunca corren dos veces a la vez; límites de ritmo en Postgres (D-250, D-257); Horma en Vercel (D-261) | RF-11.35; el límite de copias del bloque G |
 | — | DEP-06 | Dominio, cuenta de AWS y SES en Irlanda (D-180) | RF-11.18 a 11.20 con correo real |
 
 Sin dependencias de otros pasos: el portal de mentira y su guardia (RF-11.16, RT-20), el canal de navegador (bloque F)
@@ -380,7 +382,7 @@ y el buzón local.
 
 ## Fuera de alcance (parte 2)
 En [clarifications.md](./clarifications.md), «Fuera de esta parte»: modo real y primer portal, correo a empresas,
-confirmar las primeras tandas si lo pide la asesoría, dónde vive el navegador en Vercel, contraseñas, Greenhouse,
+confirmar las primeras tandas si lo pide la asesoría, contraseñas, Greenhouse,
 «Conectar Outlook» y «Conectar Gmail», extensión y marca de «generado con IA».
 
 ## Riesgos (parte 2)

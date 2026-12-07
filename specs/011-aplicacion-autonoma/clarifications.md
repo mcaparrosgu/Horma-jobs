@@ -81,14 +81,15 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
   pruebas, que solo envía a direcciones verificadas; pedir el modo normal es de la parte 3.
 - **Preparada para Vercel** (`system.md`, Despliegue): tareas programadas idempotentes, llamables desde el programador
   del worker o desde Vercel Cron; documentos y capturas en Postgres, no en disco; correo por aviso web; navegador en su
-  propio contenedor. Dónde vive ese contenedor con Horma en Vercel se decide en la parte 3.
+  propio contenedor, que pide el trabajo a la API. **D-256 (6-dic, spec 018):** con Horma en Vercel, ese contenedor
+  vive en el servidor de ingesta; cambia RF-11.35d («al que llama el worker»).
 - **Tabla de respuestas:** la crea la spec 016 (paso 6), compartida con el envío. Esta parte necesita, como mínimo,
   usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación; si la 016 lo cambia, se regenera
   esta parte.
 - **Consentimientos y Configuración:** los crea la spec 015 (paso 4). Esta parte añade dos tipos (`envio` y
-  `guardar_datos_envio`) y una sección de Configuración; sus tablas nuevas entran en «borrar» y «descargar» de la 015.
+  `guardar_datos_envio`) y una sección de Configuración; sus tablas nuevas llevan su `usuaria_id`, y el borrado y la descarga de la 015 recorren todas las tablas con dueña (F17).
 
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
-tandas, si lo pide la asesoría; dónde vive el navegador en Vercel; canal con contraseñas (F9-D5); Greenhouse y API de
+tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de
 Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail»; extensión de navegador; marca de «generado con IA» (F9-D7).

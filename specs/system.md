@@ -92,18 +92,20 @@ RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-
 Estado actual. La historia de cada fase está en su spec.
 
 **Base**
-- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En Vercel: un Postgres gestionado de la UE, por contratar al desplegar (D-233).
+- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En Vercel: un Postgres gestionado de la UE, por contratar al desplegar (D-233; semana 2, D-261), con conexión cifrada y certificado verificado (spec 018).
 - **Identidad:** Google OAuth 2.0; sesión en cookie segura; CSRF. Sin email ni contraseña propios.
 - **Librería del modelo:** SDK `anthropic` envuelto en `horma.llm` (no Claude Agent SDK: los agentes son llamadas de un paso con esquema y el único bucle lo lleva el flujo).
 - **Herramientas:** `uv`, Typer, `import-linter`, `pytest`, `ruff`.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
 - **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
-- **Despliegue:** local con Docker Compose y PostgreSQL; Vercel, en el paso 11 del PRD (profesor, 17-nov; D-252). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
+- **Despliegue:** local con Docker Compose y PostgreSQL; Vercel, en el paso 11 del PRD (profesor, 17-nov; D-252), previsto para la semana 2 (D-261). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
   Lo nuevo se diseña para encajar en Vercel (Mar, 1-dic): tareas programadas idempotentes que se pueden lanzar desde el
-  worker o desde Vercel Cron, nada en disco, lo que llega de fuera por aviso web y el navegador en su propio contenedor.
-  El paso a Vercel es el paso 11 del PRD (spec 018, sin escribir; D-252): las tareas de la cola las hacen funciones de Vercel, con el
-  servidor de ingesta como segundo despertador (D-250), y los CV de la usuaria van a Postgres (D-251).
+  worker o desde Vercel Cron, nada en disco, lo que llega de fuera por aviso web y el navegador en su propio contenedor,
+  que pide el trabajo a la API (con Horma en Vercel, en el servidor de ingesta; D-256).
+  El paso a Vercel es el paso 11 del PRD (spec 018; D-252): las tareas de la cola las hacen funciones de Vercel que despierta un cron cada minuto, con el
+  servidor de ingesta como segundo despertador (D-250; el aviso al encolar, solo si la prueba en Vercel lo justifica, D-263); los CV de la usuaria van a Postgres (D-251) y los límites de
+  ritmo se cuentan en Postgres (D-257).
 - **Correo de la dirección de Horma:** Amazon SES en Irlanda (D-180; spec 011, parte 2, sin construir).
 
 **Agentes** (spec 010 y siguientes)

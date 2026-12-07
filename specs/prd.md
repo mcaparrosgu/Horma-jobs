@@ -87,24 +87,24 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253); el paso 11 va en dos partes, tras el 3 y tras el 8 (D-252). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7 y 8); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
 
-| Paso | Qué | Spec | Historia |
-|---|---|---|---|
-| 1 | Medición de destinos y mejoras pequeñas | 011 (parte 1) | US-001 (solo medir) |
-| 2 | `matcher` y puestos afines | 012 | US-002 |
-| 5 | Ingesta y vigilancia | 014 | US-005 |
-| 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 |
-| 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 |
-| 11 (parte 1) | Despliegue en Vercel: preparar el código, en local | 018 | — |
-| 4 | Privacidad y cuenta | 015 | US-003 |
-| 6 | Entrevista por texto | 016 | US-008 |
-| 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 |
-| 8 | Gasto por usuaria | 017 | US-006 |
-| 11 (parte 2) | Despliegue en Vercel: contratar y desplegar | 018 | — |
-| 9 | Salida a usuarias | sin spec propia | — |
-| 10 | Envío real | 011 (parte 3) | US-001 |
+| Paso | Qué | Spec | Historia | Carril |
+|---|---|---|---|---|
+| 1 | Medición de destinos y mejoras pequeñas | 011 (parte 1) | US-001 (solo medir) | — |
+| 2 | `matcher` y puestos afines | 012 | US-002 | — |
+| 5 | Ingesta y vigilancia | 014 | US-005 | B (cierre) |
+| 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
+| 11 (parte 1) | Despliegue en Vercel: preparar el código, en local | 018 | — | B |
+| 4 | Privacidad y cuenta | 015 | US-003 | A |
+| 11 (parte 2) | Despliegue en Vercel: contratar y desplegar (semana 2) | 018 | — | B |
+| 6 | Entrevista por texto | 016 | US-008 | A |
+| 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
+| 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
+| 8 | Gasto por usuaria | 017 | US-006 | A |
+| 9 | Salida a usuarias | sin spec propia | — | B, lo técnico; después, las personas |
+| 10 | Envío real | 011 (parte 3) | US-001 | — |
 
 ### Paso 1 · Medición de destinos y mejoras pequeñas (spec 011, parte 1)
 
@@ -227,7 +227,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Buscar por lugar (D-163; RF-017): uno o varios lugares que se suman (municipio, comarca, provincia, comunidad
     autónoma, país o remoto), con la tabla del INE y sin modelo; lo ambiguo se pregunta, nunca se adivina.
   - Corte (D-253): el paso se cierra con las muestras de los grandes (LinkedIn, Indeed e InfoJobs), lo ya construido
-    activado, el vigía de salud y la puerta. Abrir los grandes de pago y descubrir fuentes nuevas pasa al paso 5b.
+    activado, el vigía de salud y la puerta. Abrir los grandes de pago y descubrir fuentes nuevas pasa al paso 5b. La
+    puerta de 7 días corre de fondo: el paso 3 no la espera (D-260).
 - **Puerta de salida:** la ingesta corre sola 7 días seguidos, sin la administradora; 5.000 ofertas vigentes de
   España en el catálogo (D-024); una oferta cerrada se retira sin gastar (test); tests de RT-15 a RT-19 en verde.
 - **Depende de:** DEP-01 (F5) y el paso 2.
@@ -235,7 +236,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 3 · Calidad de CV y carta, con PDF comprobado (spec 013)
 
 - **Por qué va ahí:** lo que lee la empresa tiene que ser bueno y estar comprobado antes de que Horma pueda
-  enviarlo. Va tras el paso 5 (D-095) y necesita el 2 porque el aviso de eliminatorios se apoya en la compatibilidad.
+  enviarlo. Va tras el paso 5 (D-095), sin esperar a su puerta de 7 días (D-260), y necesita el 2 porque el aviso de
+  eliminatorios se apoya en la compatibilidad.
 - **Historia — US-004 [MUST HAVE / Riesgo Medio]: Un CV y una carta que pasan a quien los lee.**
   Como candidata, quiero que mi CV y mi carta pasen el ATS, la IA de selección y a la recruiter sin inventar
   nada, para llegar a la entrevista.
@@ -274,20 +276,21 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Puerta de salida:** eval `cv` con 0 frases sin origen (NFR-01); el PDF, comprobado en el 100 % de las
   candidaturas; eval `perfil` en su umbral; panel de lectores: programas 100 %, IA ≥ 0,90 y persona ≥ 0,90
   (D-042; spec 013, RF-13.32).
-- **Depende de:** el paso 2 y DEP-05. Gasto real: ~3,6-5,2 USD en todo el paso, en varias veces (evals `cv`,
-  `perfil`, `ofertas`, `lector-ia` e `ideas-logros`; detalle en el plan de la spec 013), cada vez con el OK de Mar.
+- **Depende de:** el paso 2 y DEP-05. Gasto real: ~3,6-5,2 USD en todo el paso (evals `cv`, `perfil`, `ofertas`,
+  `lector-ia` e `ideas-logros`; detalle en el plan de la spec 013), en un sobre de 5,2 USD que Mar aprueba una vez
+  (D-262); el agente para si va a pasarlo.
 
 ### Paso 5b · Ingesta: grandes de pago y fuentes nuevas (spec 014)
 
-- **Por qué va ahí:** tras el paso 3 (D-253): no frena lo que lee la empresa, y los grandes cuestan cada mes desde
-  que se abren.
+- **Por qué va ahí:** en el carril B, tras desplegar (D-253 y D-260): no frena lo que lee la empresa, los grandes
+  cuestan cada mes desde que se abren y su lectura ya corre en el servidor de ingesta (D-248).
 - **Historia:** US-005, la misma del paso 5.
 - **Qué incluye** (RF-010; las tareas siguen en la spec 014): abrir los grandes por tramos (D-229, D-230), con lo
   que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, Telegram y boletines, lector genérico de
   `JobPosting`, Cornerstone, Personio completo y Gi Group); índices para un catálogo grande; y probar el
   razonamiento limitado del analizador antes de abrir Indeed y LinkedIn.
 - **Puerta de salida:** cada fuente nueva, calificada y con su embudo medido; ningún día por encima de los topes.
-- **Depende de:** los pasos 5 y 3. Cada gasto, con el OK de Mar.
+- **Depende de:** el paso 5 y el paso 11, parte 2 (Horma desplegada). Cada gasto, con el OK de Mar.
 
 ### Paso 4 · Privacidad y cuenta (spec 015)
 
@@ -315,7 +318,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Depende de:** el paso 3 y el paso 11, parte 1 (los CV subidos, en Postgres; D-251). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+- **Depende de:** el paso 3 y, del paso 11, parte 1, la rama de ficheros (los CV subidos, en Postgres; D-251). Se
+  prueba ya en Vercel (D-261). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -378,12 +382,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Con la regla, una oferta con un eliminatorio que no consta no sale sola: va a «Pendientes de ti» (D-179).
   - El envío guarda su estado en un solo sitio, la tabla de envíos (D-004, confirmado en el plan de la parte 2).
   - Preparado para Vercel: tareas programadas que se pueden lanzar dos veces sin repetir nada, correo por aviso web
-    y navegador en su propio contenedor.
+    y navegador en su propio contenedor, que pide el trabajo a la API (D-256).
   - Pasan a otros pasos: Configuración y consentimientos (paso 4), programador de tareas y «la oferta sigue
     abierta» (paso 5), tabla de respuestas (paso 6).
 - **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
   y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05).
-- **Depende de:** los pasos 1 a 6, el paso 11, parte 1 (rutas de las tareas periódicas), y DEP-06 (dominio y correo, antes de construir el buzón).
+- **Depende de:** los pasos 1 a 6, el paso 11 (rutas de las tareas periódicas y Horma ya en Vercel, D-261: la tanda
+  la lanza su cron, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
+  B → C → D → H en el A y G → alertas → F en el B. Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
 
 ### Paso 8 · Gasto por usuaria (spec 017; sustituye a RF-8.5 y RF-10.9d)
 
@@ -402,7 +408,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     peor caso con el tope diario; el modelo por usuaria es del 65 al 97 % del gasto total según el tamaño.
 - **Puerta de salida:** [pendiente: informe de gasto]; test del worker con tope bajo; la usuaria ve su consumo
   y recibe el aviso antes del límite (NFR-06).
-- **Depende de:** DEP-02 (límites de gasto en la competencia y precio), el paso 2 y el paso 11, parte 1 (todo el gasto, registrado).
+- **Depende de:** el paso 2 y el paso 11, parte 1 (todo el gasto, registrado). No espera al precio (DEP-02, F8): se
+  construye el mecanismo (contador por usuaria, topes por plan, avisos y unidades) con valores provisionales (1 USD al
+  día; 10 USD al mes, F1-E1) que después se cambian en la configuración, sin código (F17).
 
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
@@ -417,6 +425,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
   - Límites de ritmo fuera de la memoria del proceso (NFR-07): se hacen en el paso 11, parte 1.
+  - Entorno de pruebas en Vercel, con su propia base y solo datos inventados (D-258), montado en la puerta de este
+    paso (D-261; spec 018, T27).
+  - Lo técnico (`evals-reales` en la CI, red-teaming, repaso a 390 px y landing) se adelanta al carril B (D-260): el
+    paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su umbral (NFR-03); prueba con
   cinco personas hecha; evaluación de impacto hecha.
 - **Depende de:** los pasos 2 a 8, el paso 11 (Horma desplegada), DEP-03, DEP-04 y DEP-08.
@@ -426,33 +438,44 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Por qué va ahí:** un envío real no se deshace. Va el último, con todo probado y la parte legal cerrada.
 - **Historia:** US-001, fuera del modo prueba.
 - **Qué incluye:** ensayo real con Mar y escribir a empresas por correo, diciendo que lo
-  envía un agente de IA (RES-05).
+  envía un agente de IA (RES-05). La parte 3 de la 011 se especifica por adelantado y el canal del portal elegido se
+  construye y se prueba contra una copia grabada de su formulario, sin tocar el portal real: el día del «sí» legal
+  solo queda el ensayo (F17).
 - **Puerta de salida:** [pendiente: se fija al especificar la parte 3 de la 011].
-- **Depende de:** el paso 9, DEP-03, DEP-04 y DEP-07 (portal elegido y sus condiciones, leídas).
+- **Depende de:** para especificar y construir, DEP-07 (portal elegido y sus condiciones, leídas); para enviar de
+  verdad, el paso 9, DEP-03 y DEP-04.
 
 ### Paso 11 · Despliegue en Vercel (spec 018)
 
-- **Por qué va ahí:** en dos partes (D-252). La parte 1 va tras el paso 3 y antes del 4, para que los pasos 4, 6
-  y 7 (ficheros, tareas y correo) nazcan con la forma definitiva. La parte 2 va tras el paso 8 y antes del 9:
-  hace falta para abrir a personas y desde ese día se paga (~40-55 USD al mes, F14).
+- **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3,
+  para que los pasos 4, 6 y 7 (ficheros, tareas y correo) nazcan con la forma definitiva. La parte 2 va en la semana
+  2 (14 a 20-dic, D-261), solo con la cuenta de Mar: los pasos 4, 6 y 7 se prueban ya allí, y desde ese día se paga
+  (~40-55 USD al mes, F14).
 - **Historia:** ninguna nueva.
-- **Qué incluye** (evidencia: `docs/investigacion/f16-vercel.md`):
+- **Qué incluye** (evidencia: `docs/investigacion/f16-vercel.md`; revisión externa del 7-dic, D-263):
   - Parte 1 · Preparar, en local, sin cuenta y a 0 USD:
-    - Tareas sin `worker` (D-250): una ruta que trabaja la cola y una por tarea periódica, con secreto; el
-      `worker` local llama a las mismas. Una tarea cortada vuelve a la cola por tiempo; plazo por tarea; nunca
-      dos tareas periódicas a la vez; `candidatura` reanuda desde el último paso guardado.
-    - Gasto: todo el gasto queda registrado y el presupuesto no se pasa con varias tareas a la vez.
-    - CV de la usuaria en Postgres (D-251), con 4 MB por fichero y un fichero por petición.
+    - Tareas sin `worker` (D-250): una ruta que trabaja la cola y dos para las tareas periódicas, con secreto;
+      el `worker` local llama a las mismas. Una tarea cortada vuelve a la cola por tiempo; plazo por tarea, sin
+      gastar intentos al pasarlo; nunca dos tareas periódicas a la vez; `candidatura` reanuda desde el último paso
+      guardado; alerta si la cola se para.
+    - Gasto: cada llamada al modelo queda registrada al terminarla y el presupuesto no se pasa con varias tareas.
+    - CV de la usuaria en Postgres (D-251), con 4 MB por fichero, que la web comprueba antes de enviar, y un fichero
+      por petición.
     - Seguridad: producción por defecto si falta `APP_ENV`, IP real de quien llama y límites de ritmo fuera
-      de la memoria del proceso (NFR-07).
+      de la memoria del proceso, contados en Postgres con la IP seudonimizada (NFR-07, D-257).
+    - Ninguna petición entre el ingestor y la API pasa de 4,5 MB; Scrapy, fuera del paquete de la web.
     - Medir cuánto duran una candidatura y una tanda de puntuar.
   - Parte 2 · Desplegar: web, API y tareas cortas en Vercel, en una región de la UE; base en un Postgres
-    gestionado de la UE (D-233); lectura de ofertas en el servidor de ingesta (D-232 y D-248), que además hace
-    de segundo despertador de la cola (D-250); entorno de pruebas sin datos reales; migraciones antes de
-    publicar; copia y restauración probadas.
-- **Puerta de salida:** parte 1, la suite en verde y Horma funcionando igual en local; parte 2, recorrido
-  completo de Mar en Vercel y una restauración de la copia hecha.
-- **Depende de:** parte 1, el paso 3; parte 2, el paso 8 y DEP-09 (cuentas de Vercel, base y servidor).
+    gestionado de la UE (D-233), con conexión cifrada y certificado verificado; lectura de ofertas en el servidor de
+    ingesta (D-232 y D-248), endurecido, que además hace de segundo despertador de la cola (D-250) y, cuando exista,
+    lleva el navegador del envío (D-256); migraciones antes de publicar, se publica el commit que migró y se vuelve
+    atrás con un clic; comprobaciones en producción con datos inventados antes de mudar los de Mar y copia
+    restaurada en el Postgres local (D-261). El aviso al encolar (empujón), solo si la prueba en Vercel demuestra que
+    funciona (D-263). El entorno de pruebas con su base (D-258), en el paso 9.
+- **Puerta de salida:** parte 1, la suite en verde, Horma funcionando igual en local y un lote de pruebas de Mar;
+  parte 2, recorrido completo de Mar en Vercel y una restauración de la copia hecha.
+- **Depende de:** parte 1, nada: empieza ya (la reanudación de `candidatura`, tras el bloque R del paso 3); parte 2,
+  la parte 1 y DEP-09 (cuentas de Vercel, base y servidor); mudar los datos de Mar, la puerta del paso 5 (T50).
 
 ## 5. Requisitos del Sistema (FR & NFR)
 
@@ -507,7 +530,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): 1 USD al día por usuaria; el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252); una sola construcción a la vez (fuente: profesor, 17-nov; Mar).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; semana 2, D-261); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
