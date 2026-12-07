@@ -67,4 +67,4 @@ mkdir -p "$DOCS"; tar -xf "$TRABAJO/archivos.tar" -C "$DOCS"
 grep '^huella ' "$TRABAJO/manifiesto.txt" > "$TRABAJO/huellas-esperadas.txt"
 if diff "$TRABAJO/huellas-esperadas.txt" "$TRABAJO/huellas.txt" >&2; then registrar "huellas de documentos: iguales ($(wc -l < "$TRABAJO/huellas.txt") archivos)"; else registrar "huellas de documentos: DISTINTAS"; malo=1; fi
 
-[ "$malo" -eq 0 ] && registrar "restauración correcta en «$DESTINO»" || { registrar "restauración con diferencias"; exit 1; }
+if [ "$malo" -eq 0 ]; then registrar "restauración correcta en «$DESTINO»"; else registrar "restauración con diferencias"; exit 1; fi

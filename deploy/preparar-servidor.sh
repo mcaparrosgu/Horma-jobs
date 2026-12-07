@@ -71,6 +71,7 @@ CFG
 
 # Docker y su plugin de Compose, del repositorio oficial
 if ! command -v docker >/dev/null 2>&1; then
+  # shellcheck source=/dev/null
   . /etc/os-release
   install -m 0755 -d /etc/apt/keyrings
   curl -fsSL "https://download.docker.com/linux/$ID/gpg" -o /etc/apt/keyrings/docker.asc
