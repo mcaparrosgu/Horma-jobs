@@ -1,9 +1,9 @@
 ---
 type: tasks
 title: entrevista por texto — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, la aprobación del catálogo por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor.
+description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor.
 tags: [tareas, entrevista, dictado, respuestas, estilo]
-status: draft
+status: active
 sources: [./plan.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -27,15 +27,17 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   su PR.
 
 ### Spec
-- [ ] T01 — 🛑 Aclaraciones, spec, plan y tareas (Mar firma el resumen de una página).
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página; D-266 y
+  D-267).
 
 ### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
-- [ ] T02 — Catálogo (`assets/catalogo_entrevista.json`, versión 1) y su tabla para Mar en
-  `Extra Horma jobs\entrevista-016\catalogo.md`. Avisar a la coordinadora para T03 y seguir con T04.
+- [ ] T02 — 🔒 F18 entregado. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la propuesta del informe
+  F18 de Fable (D-267). Si F18 aún no está, seguir con T04 y volver aquí al entregarse; avisar a la coordinadora
+  para T03.
   - **Test:** 100-150 preguntas con número único, parte y etiquetas válidas; ninguna con palabras del art. 9; al menos
     una neutra de hueco; las de logros no piden «cifra» ni dan ejemplos.
-- [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca qué quitar o cambiar; Sonnet lo aplica y sube la versión. No
-  bloquea T04 a T08; bloquea T09.
+- [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca en la tabla de F18 qué quitar o cambiar; Sonnet lo aplica y sube
+  la versión. No bloquea T04 a T08; bloquea T09.
 - [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas`), en el registro de tablas con dueña.
   - **Test:** RLS en las dos (otra usuaria no lee ni escribe); el test RT-22 de la 015 las encuentra en el registro;
     «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria.

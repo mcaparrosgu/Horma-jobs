@@ -1,9 +1,9 @@
 ---
 type: spec
 title: entrevista por texto — Spec funcional
-description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Escrita el 7-dic, sin firmar.
+description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Firmada el 7-dic.
 tags: [spec, entrevista, dictado, respuestas, estilo, agentes]
-status: draft
+status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../011-aplicacion-autonoma/spec.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -13,7 +13,7 @@ stale_after: null
 # entrevista por texto — Especificación
 
 **PRD:** paso 6 · US-008 · RF-014 · NFR-01, NFR-03, NFR-04, NFR-06, NFR-09. Desarrolla RF-10.12 y RF-10.12b (spec 010).
-Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266 (propuesta) y lo vigente de la 9b archivada
+Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267 y lo vigente de la 9b archivada
 ([clarifications.md](./clarifications.md)).
 
 ## Contexto
@@ -29,14 +29,16 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.1** Horma DEBERÁ tener un catálogo de 100-150 preguntas de recruiter en castellano, con versión. Cada
   pregunta DEBERÁ llevar número fijo, parte (1 · trayectoria y huecos; 2 · logros y cómo trabajas; 3 · qué buscas y
   por qué) y etiquetas de situación (hueco, cambio de sector, primer empleo, reincorporación, perfil sénior, logros y
-  alcance, forma de trabajar, motivación). Las preguntas DEBERÁN ser indirectas, de
-  comportamiento o situacionales.
+  alcance, forma de trabajar, motivación). Las preguntas DEBERÁN ser de comportamiento o
+  situacionales, las que usan los recruiters para ver cómo trabaja una persona, qué la motiva y sus valores, sin
+  preguntarlo de frente. NUNCA DEBERÁN ser un test ni una evaluación psicológica (D-267).
 - **RF-16.2** El catálogo NO DEBERÁ tener preguntas sobre edad, nacionalidad, salud, embarazo o planes de familia,
   estado civil, religión o creencias, ideología, afiliación sindical, orientación sexual ni otras categorías del
   art. 9 del RGPD (RT-09).
 - **RF-16.3** Las preguntas de logros DEBERÁN pedir alcance (personas, volumen, frecuencia) y resultado, sin exigir
   una cifra y sin dar ejemplos de logros (F2-D7).
-- **RF-16.4** Mar DEBERÁ aprobar el catálogo antes de construir el agente; cambiarlo después DEBERÁ llevar su OK y
+- **RF-16.4** El catálogo DEBERÁ salir del informe F18 de Fable (D-267). Mar DEBERÁ aprobarlo antes de construir el
+  agente; cambiarlo después DEBERÁ llevar su OK y
   una versión nueva.
 
 ### E · La entrevista (RF-9.7 a 9.7g)
@@ -154,13 +156,13 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   7.2.7).
 - Avisos de recruiter del agente (RF-9.7d archivado): los da el lector «persona» de la 013.
 - Ejemplos de logros del puesto dentro de las preguntas (RF-9.7h archivado): los da «Ideas para medirlo» (RF-16.11).
-- Preguntas desde la oferta (D-266, propuesta): lo que la oferta pide y no consta sigue por «Corregir explicación»
+- Preguntas desde la oferta (D-266): lo que la oferta pide y no consta sigue por «Corregir explicación»
   (RF-10.15). Las preguntas salen solo del CV.
 - Que la compatibilidad use las respuestas: el `matcher` (012) no cambia.
 - Más tandas a petición, otros idiomas y accesibilidad específica para personas sordas o ciegas (P4).
 
 ## Puerta del paso 6
-1. Catálogo aprobado por Mar (RF-16.4).
+1. Catálogo del informe F18, aprobado por Mar (RF-16.4).
 2. Set `entrevista` en 1,0; los casos nuevos del eval `cv`, con 0 frases sin origen; eval `estilo` en su umbral.
 3. Tests: una respuesta se usa en un CV o una carta con su cita; «Prefiero no contarlo» y las borradas, nunca; el
    audio no llega nunca a Horma; las tablas nuevas, en el registro y con RLS.

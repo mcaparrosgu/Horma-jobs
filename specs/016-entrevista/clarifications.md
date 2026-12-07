@@ -1,9 +1,9 @@
 ---
 type: clarifications
 title: entrevista por texto — Aclaraciones
-description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y la decisión de Mar del 7-dic sobre las preguntas desde la oferta (D-266, propuesta) —, el inventario comprobado en el código y los supuestos de Opus. Escrita el 7-dic, sin firmar.
+description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
 tags: [clarify, entrevista, dictado, respuestas, estilo]
-status: draft
+status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -21,6 +21,7 @@ repo) y en specs firmadas. Aquí solo se citan.
 | PRD, paso 6 (US-008, RF-014) | Texto, dictado y un agente (`entrevistador`). Tras el CV completo: resuelve huecos, guarda respuestas con origen y capta el estilo. Una sola tabla de respuestas, compartida con el paso 7 |
 | RF-10.12 y 10.12b (spec 010, P8 y P9) | Solo texto: sin audio en Horma (RF-9.8 y 9.8b) ni `valorador_entrevista` (RF-9.9 a 9.9d). Entrevista de 20-30 minutos en su bloque «Tu entrevista» de Perfil |
 | F2-D7 | Se preguntan alcance y resultado; pedir siempre una cifra invita a inventar |
+| D-266 y D-267 | Las de Mar del 7-dic, abajo |
 | F7-D10 | Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo. Respuestas dictadas con un botón que usa el dictado del navegador |
 | F9-D6 | Dictado: en el dispositivo primero; si el navegador no puede, en la nube con aviso previo la primera vez; siempre se puede escribir. Textos del aviso: F9, apartado 11 |
 | PRD 7.2.7 | No es copiloto en vivo, ni entrevista por voz, ni valora las respuestas |
@@ -43,7 +44,7 @@ Sobre `main` del 7-dic (`008cba0`). Rutas relativas a `horma/`.
 
 | Qué | En el código | Qué implica |
 |---|---|---|
-| **El catálogo no existe.** Solo existe el requisito (RF-9.6) en la 9b archivada | `Horma-archivo\specs-25nov\` | F17 contaba con él: hay que escribirlo (T02, ~medio día) y Mar lo aprueba (T03, ~1 h) |
+| **El catálogo no existe.** Solo existe el requisito (RF-9.6) en la 9b archivada | `Horma-archivo\specs-25nov\` | F17 contaba con él: lo investiga Fable (F18, D-267), Sonnet lo pasa a fichero (T02) y Mar lo aprueba (T03, ~1 h) |
 | Huecos por código, ≥ 6 meses, clave `hueco:AAAA-MM:AAAA-MM` | `tools/detectar_huecos.py` | Las preguntas de huecos las escribe el código desde aquí |
 | Avisos con `clave` y `huella`; «Sin cifras» con clave `sin_cifras:{puesto}\|{empresa}` | `tools/avisos_perfil.py` | El agente sabe qué experiencias no tienen alcance ni resultado |
 | «Dar por visto» guardado por usuaria | Tabla `avisos_vistos`; `web/services/perfil.py` (`dar_por_visto`) | Responder la pregunta de un hueco lo da por visto, sin código nuevo |
@@ -56,10 +57,11 @@ Sobre `main` del 7-dic (`008cba0`). Rutas relativas a `horma/`.
 | Modelo pequeño: Haiku 5.5 (0,10 / 0,50 USD por millón); mayor: Sonnet 5.5 (2 / 10) | `config.py:14-20` | Coste por entrevista: ~0,001 USD con el pequeño; ~0,03 con el mayor |
 | Ficheros de datos del producto | `horma/assets/` | El catálogo va en `assets/catalogo_entrevista.json` |
 
-## Decisión de Mar del 7-dic (por la coordinadora, 18:30)
+## Decisiones de Mar del 7-dic (por la coordinadora, 18:30 y 18:33)
 | # | Pregunta | Elegida | Alternativas descartadas |
 |---|---|---|---|
-| D-266 (propuesta; número, al anotarla en `decisiones.md`) | Preguntas desde la oferta (F7-D10): el PRD las incluía sin decir cómo | **C · nada de la oferta ahora** («C: nada de la oferta ahora», Mar). Lo que la oferta pide y no consta sigue por «Corregir explicación» (RF-10.15); las preguntas salen solo del CV | A · «Cuéntalo» junto a cada requisito que no consta, con una pregunta escrita por código (0 USD; recomendación de Opus); B · además, 3-5 preguntas de recruiter por oferta escritas por el agente (~0,001-0,03 USD por oferta; ~1 día más) |
+| D-266 | Preguntas desde la oferta (F7-D10): el PRD las incluía sin decir cómo | **C · nada de la oferta ahora** («C: nada de la oferta ahora», Mar). Lo que la oferta pide y no consta sigue por «Corregir explicación» (RF-10.15); las preguntas salen solo del CV | A · «Cuéntalo» junto a cada requisito que no consta, con una pregunta escrita por código (0 USD; recomendación de Opus); B · además, 3-5 preguntas de recruiter por oferta escritas por el agente (~0,001-0,03 USD por oferta; ~1 día más) |
+| D-267 | Quién escribe el catálogo y con qué enfoque. Al firmar (18:30): «la 1 pero que sea Opus quien investigue las preguntas más útiles, sútiles y más usadas para recruiters en 2026 que indiquen la personalidad y psicología del candidato. De hecho, creo que podríamos mandar a fable a investigar» | **Lo investiga Fable** («Fable (Recomendado)», 18:33), en el encargo F18: informe con las preguntas y su porqué y propuesta de 100-150; Sonnet la pasa a fichero y Mar la aprueba. **Enfoque: «Comportamiento, sin psicología (Recomendado)»**: preguntas de comportamiento y situacionales que dejan ver cómo trabaja, qué la motiva y sus valores, sin test ni evaluación psicológica; el informe marca los límites del RGPD (art. 9) y del Reglamento de IA | Opus; Sonnet con el criterio de RF-9.6d (supuesto inicial de Opus); preguntas que midan la personalidad o la psicología |
 
 ## Supuestos de Opus (sin pregunta; corrígelos al firmar)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
@@ -74,9 +76,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   (RF-13.4b), que se abre desde la pregunta de una experiencia sin cifras. Un solo sitio para las ideas.
 - **Sin avisos de recruiter del agente** (RF-9.7d archivado): ya los da el lector «persona» de la 013 en cada
   candidatura.
-- **El catálogo lo escribe Sonnet** con el criterio de RF-9.6d (preguntas indirectas, de comportamiento y
-  situacionales), sin la skill temporal `asesor-recruiter`: no hace falta otra pieza para un fichero de datos. Mar lo
-  lee en una tabla fuera del repo y marca qué quitar o cambiar.
+- **Sin la skill temporal `asesor-recruiter`** (RF-9.6d archivado): el catálogo sale del informe F18 (D-267) y Mar
+  marca en su tabla qué quitar o cambiar.
 - **Una tabla `respuestas` para todo** (entrevista, «Contar algo más» y, en el paso 7, formulario) y otra,
   `entrevistas`, con las preguntas preparadas de cada tanda. Guardar es confirmar: la fecha de confirmación es la de
   guardar (la pide la 011).

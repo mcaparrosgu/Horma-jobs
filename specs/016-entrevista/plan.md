@@ -3,7 +3,7 @@ type: plan
 title: entrevista por texto — Plan
 description: Piezas, archivos, datos, ramas y costes de la spec 016 (paso 6 del PRD). Dos ramas — respuestas y dictado; agente y entrevista —, un agente nuevo (`entrevistador`), dos tablas, el dictado del navegador sin proveedor nuevo, 0 € al mes y un sobre de 3 USD de modelo.
 tags: [plan, entrevista, dictado, respuestas, estilo]
-status: draft
+status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -21,8 +21,9 @@ encargado más para lo que el navegador ya hace), una pantalla propia para la en
 `valorador_entrevista` (RF-10.12), avisos de recruiter del agente (los da la 013), ejemplos de logros generados en cada
 pregunta (los da «Ideas para medirlo»), un agente para las preguntas de huecos (las escribe el código desde el
 catálogo), tocar los prompts de los redactores o `verificar_trazabilidad` (las respuestas entran como la
-información de RF-10.15b) y la skill temporal `asesor-recruiter` (el catálogo es un fichero de datos). Lo nuevo: un
-catálogo, un agente pequeño, un flujo, dos tablas, un servicio, un componente y un bloque de Perfil.
+información de RF-10.15b) y la skill temporal `asesor-recruiter` (el catálogo sale del informe F18 de Fable,
+D-267). Lo nuevo: un catálogo, un agente pequeño, un flujo, dos tablas, un servicio, un componente y un bloque de
+Perfil.
 
 ## Arquitectura
 ```
@@ -49,9 +50,9 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - Consentimiento nuevo `dictado_nube` en la tabla `consentimientos` de la 015, con su texto y versión.
 
 ## Rama `entrevista-respuestas` (Q, R, D, U; RF-16.1 a 16.4, 16.13 a 16.28, 16.32 y 16.36, 16.37)
-- **Catálogo (`assets/catalogo_entrevista.json`):** `version` y `preguntas` (número, parte, texto, etiquetas). Lo
-  escribe Sonnet con el criterio de RF-16.1 y RF-16.3, desde guías públicas de selección por competencias. Para la
-  revisión de Mar, una tabla por partes en `Extra Horma jobs\entrevista-016\catalogo.md` (fuera del repo).
+- **Catálogo (`assets/catalogo_entrevista.json`):** `version` y `preguntas` (número, parte, texto, etiquetas).
+  Sonnet pasa a fichero la propuesta del informe F18 de Fable (D-267: comportamiento y situacionales, sin evaluación
+  psicológica) con los cambios que Mar marque en su tabla (`docs/investigacion/f18-preguntas-entrevista.md`).
   `tests/test_s16_catalogo.py`: 100-150 preguntas, números únicos, partes y etiquetas válidas, ninguna con palabras
   del art. 9 (la lista de `tools/datos_delicados.py` de la 015 más «edad», «hijos», «embarazo», «casad», «religi»…),
   al menos una pregunta neutra de hueco.
@@ -121,7 +122,7 @@ Si los casos nuevos del eval `cv` fallan y hay que tocar los prompts de los reda
 
 ## Orden y cruces
 1. Tras el paso 4 (015) en `main`: usa su filtro, su registro, sus consentimientos, Configuración y la política.
-2. `entrevista-respuestas` primero; empieza por el catálogo (T02) para que Mar lo lea mientras se construye el resto.
+2. `entrevista-respuestas` primero; T02 (catálogo) entra cuando Fable entregue F18 y no frena T04 a T08.
 3. `entrevista-agente`, tras la aprobación del catálogo (T03) y con la primera rama fusionada.
 4. Cruces: `flows/candidatura.py` (013, bloque R; 018, T06), `web/queue/worker.py` (018 y 015), `static/perfil.js`,
    `textos.js` y `estilo.css` (013, bloque D; 015). La segunda en fusionar trae `main`; la migración se numera al
