@@ -49,7 +49,7 @@ def _alertas(motor):
 def test_un_pdf_que_se_lee_mal_no_se_aprueba_y_el_motivo_llega_en_llano(motor_app, bd_limpia, monkeypatch):
     a, cid = _preparada(motor_app)
 
-    def sin_texto(markdown, titulo, tipo="cv", contacto=None, nombre=None):   # PDF sin texto real
+    def sin_texto(markdown, titulo, tipo="cv", contacto=None, nombre=None, diseno="clasico"):   # PDF sin texto real
         return generar_real("", titulo, tipo)
 
     monkeypatch.setattr("horma.web.services.candidaturas.generar_pdf", sin_texto)
