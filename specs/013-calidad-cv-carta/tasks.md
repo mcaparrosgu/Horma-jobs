@@ -133,10 +133,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** el lector de programas pasa al 100 % con los tres diseños y con CV difíciles (dos páginas, nombres
     largos, tildes); Horma recuerda el último diseño.
   - **Navegador:** los PDF abiertos a mano en los tres diseños; selector a 1280 y 390 px, claro y oscuro.
-- [ ] T19 — Editor con formato para el CV y la carta. Primero en la guía.
+- [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.
   - **Navegador:** 1280 y 390 px, claro y oscuro, también con teclado.
+  - **Hecho (8-dic, sin navegador aún):** `editor.js` (hoja editable con barra Negrita/Lista/Título para el CV, solo
+    párrafos en la carta, pegado sin formato; la conversión Markdown a bloques y vuelta corre en node) y componente en la
+    guía de la 006. Supuesto (D-262): un título es `##`; los demás niveles y `*cursiva*` se conservan tal cual.
 - [ ] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.

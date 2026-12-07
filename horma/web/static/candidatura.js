@@ -158,25 +158,22 @@ function documento(titulo, clave) {
       acciones.hidden = true;
       hoja.hidden = true;
       const f = nodo("form", null, "editor");
-      const t = nodo("textarea");
-      t.rows = 18;
-      t.required = true;
-      t.maxLength = 20000;
-      t.value = c[clave];
-      t.setAttribute("aria-label", `Texto de ${titulo}`);
+      const editor = editorConFormato(c[clave], clave === "carta_contenido" ? "carta" : "cv", `Texto de ${titulo}`);   // RF-13.28
       const cancelar = boton("Cancelar", () => { f.remove(); hoja.hidden = false; acciones.hidden = false; }, "secundario");
       const fila = nodo("div", null, "fila");
       fila.append(nodo("button", "Guardar"), cancelar);
-      f.append(t, nodo("p", TEXTOS.editaDocumento, "suave"), fila);
+      f.append(editor.caja, nodo("p", TEXTOS.editaDocumento, "suave"), fila);
       f.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const r = await api(`/api/candidaturas/${ID}`, { metodo: "PATCH", cuerpo: { [clave]: t.value } });
+        const texto = editor.valor();
+        if (!texto.trim()) return avisar("El texto no puede quedar vacío.", true);
+        const r = await api(`/api/candidaturas/${ID}`, { metodo: "PATCH", cuerpo: { [clave]: texto } });
         if (!r.ok) return avisar(r.motivo, true);
         avisar("Guardado.");
         await cargar();
       });
       s.append(f);
-      t.focus();
+      editor.area.focus();
     }, "secundario");
     acciones.append(editar);
     s.append(acciones);
