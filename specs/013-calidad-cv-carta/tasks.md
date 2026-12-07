@@ -133,6 +133,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** el lector de programas pasa al 100 % con los tres diseños y con CV difíciles (dos páginas, nombres
     largos, tildes); Horma recuerda el último diseño.
   - **Navegador:** los PDF abiertos a mano en los tres diseños; selector a 1280 y 390 px, claro y oscuro.
+  - **Hecho (8-dic):** selector (`selectorDiseno`) junto a «Aprobar y descargar», a las descargas de la candidatura y
+    a «Descargar PDF» de Perfil; `?diseno=` en las descargas y `diseno` al aprobar; Horma recuerda el último
+    (migración 0050, `ajustes_perfil.diseno_pdf`). **Falta, y por eso T18 sigue abierta:** los diseños de Mar (llegan
+    de Claude Design a `Extra Horma jobs\disenos-013\claude-design`; los tres de ahora son provisionales), pasar el
+    lector con ellos y mirarlos en el navegador.
 - [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.

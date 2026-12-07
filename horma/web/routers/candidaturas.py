@@ -69,9 +69,14 @@ def editar(candidatura_id: int, datos: Edicion, request: Request, usuaria_id: in
                    datos.carta_contenido)
 
 
+class Aprobacion(BaseModel):
+    diseno: str | None = Field(default=None, max_length=40)   # el diseño del PDF (RF-13.26)
+
+
 @router.post("/api/candidaturas/{candidatura_id}/aprobar", dependencies=[Depends(exigir_csrf)])
-def aprobar(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    return _llamar(servicio.aprobar, request, usuaria_id, candidatura_id)
+def aprobar(candidatura_id: int, request: Request, datos: Aprobacion | None = None,
+            usuaria_id: int = Depends(usuaria_actual)):
+    return _llamar(servicio.aprobar, request, usuaria_id, candidatura_id, datos.diseno if datos else None)
 
 
 @router.post("/api/candidaturas/{candidatura_id}/reintentar", status_code=202,
@@ -96,19 +101,22 @@ def cerrar(candidatura_id: int, datos: Cierre, request: Request, usuaria_id: int
     return _llamar(servicio.cerrar, request, usuaria_id, candidatura_id, datos.motivo)
 
 
-def _descarga(cual: Literal["cv", "carta"], candidatura_id: int, request: Request, usuaria_id: int):
+def _descarga(cual: Literal["cv", "carta"], candidatura_id: int, request: Request, usuaria_id: int,
+              diseno: str | None):
     """El nombre lleva el puesto y la empresa (RF-10.4e); si quiere otro, lo cambia ella a mano."""
-    pdf = _llamar(servicio.documento_pdf, request, usuaria_id, candidatura_id, cual)
+    pdf = _llamar(servicio.documento_pdf, request, usuaria_id, candidatura_id, cual, diseno)
     nombre = _llamar(servicio.nombre_descarga, request, usuaria_id, candidatura_id, cual)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
 
 @router.get("/api/candidaturas/{candidatura_id}/cv.pdf")
-def cv_pdf(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    return _descarga("cv", candidatura_id, request, usuaria_id)
+def cv_pdf(candidatura_id: int, request: Request, diseno: str | None = None,
+           usuaria_id: int = Depends(usuaria_actual)):
+    return _descarga("cv", candidatura_id, request, usuaria_id, diseno)
 
 
 @router.get("/api/candidaturas/{candidatura_id}/carta.pdf")
-def carta_pdf(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    return _descarga("carta", candidatura_id, request, usuaria_id)
+def carta_pdf(candidatura_id: int, request: Request, diseno: str | None = None,
+              usuaria_id: int = Depends(usuaria_actual)):
+    return _descarga("carta", candidatura_id, request, usuaria_id, diseno)

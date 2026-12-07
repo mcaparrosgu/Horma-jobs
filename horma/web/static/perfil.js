@@ -1087,3 +1087,7 @@ $("estilo-reanalizar").addEventListener("click", async () => {
   await cargarCvs();
   await cargarPerfil();
 })();
+
+// El diseño del PDF de «Tu CV completo» (RF-13.26): el enlace lleva el diseño elegido.
+const disenoMaestro = selectorDiseno((clave) => { $("maestro-pdf").href = `/api/perfil/cv.pdf?diseno=${encodeURIComponent(clave)}`; });
+$("maestro-diseno").append(disenoMaestro.caja);

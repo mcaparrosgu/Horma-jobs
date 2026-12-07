@@ -182,23 +182,33 @@ function documento(titulo, clave) {
 }
 
 // --- botones según el estado --------------------------------------------------------------------
+let disenoElegido = null;   // el diseño del PDF (RF-13.26): lo da el selector y Horma recuerda el último
+const conDiseno = (ruta) => `/api/candidaturas/${ID}/${ruta}${disenoElegido ? `?diseno=${encodeURIComponent(disenoElegido)}` : ""}`;
+
 function descargas() {
-  const s = nodo("div", null, "fila");
-  for (const [texto, ruta] of [["Descargar CV (PDF)", "cv.pdf"], ["Descargar carta (PDF)", "carta.pdf"]]) {
+  const s = nodo("div");
+  const selector = selectorDiseno((clave) => { disenoElegido = clave; enlaces.forEach((a, i) => { a.href = conDiseno(RUTAS[i]); }); });
+  const RUTAS = ["cv.pdf", "carta.pdf"];
+  const fila = nodo("div", null, "fila");
+  const enlaces = [["Descargar CV (PDF)", RUTAS[0]], ["Descargar carta (PDF)", RUTAS[1]]].map(([texto, ruta]) => {
     const a = nodo("a", texto, "boton secundario");
-    a.href = `/api/candidaturas/${ID}/${ruta}`;
+    a.href = conDiseno(ruta);
     a.setAttribute("download", "");   // el nombre lo pone el servidor: tipo, puesto y empresa
-    s.append(a);
-  }
+    fila.append(a);
+    return a;
+  });
+  s.append(selector.caja, fila);
   return s;
 }
 
 // «Aprobar y descargar»: aprobar cuenta como haber revisado los avisos; después salen los dos PDF.
 async function aprobarYDescargar() {
-  if (!(await accion(`/api/candidaturas/${ID}/aprobar`, {}, "Candidatura aprobada."))) return;
+  const diseno = disenoElegido;
+  if (!(await accion(`/api/candidaturas/${ID}/aprobar`, diseno ? { diseno } : {}, "Candidatura aprobada."))) return;
+  disenoElegido = diseno;
   for (const ruta of ["cv.pdf", "carta.pdf"]) {
     const a = nodo("a");
-    a.href = `/api/candidaturas/${ID}/${ruta}`;
+    a.href = conDiseno(ruta);
     a.setAttribute("download", "");   // el nombre lo pone el servidor: tipo, puesto y empresa
     document.body.append(a);
     a.click();
@@ -209,6 +219,7 @@ async function aprobarYDescargar() {
 function aprobar() {
   const s = nodo("section", null, "panel");
   s.append(nodo("p", "Puedes aprobar aunque queden avisos: al aprobar, se dan por revisados.", "suave"));
+  s.append(selectorDiseno((clave) => { disenoElegido = clave; }).caja);
   const fila = nodo("div", null, "fila");
   fila.append(boton("Aprobar y descargar", aprobarYDescargar));
   s.append(fila);

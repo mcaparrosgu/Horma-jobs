@@ -151,6 +151,9 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 
 /* ── Panel, lista editorial y filas ── */
 .panel{ border: var(--bw) solid var(--panel-border); background: transparent; padding: 20px; margin: 0 0 1rem; }
+/* Selector del diseño del PDF (RF-13.26) */
+.selector-diseno{ margin: 0.75rem 0; max-width: 24rem; }
+.selector-diseno select{ width: 100%; }
 /* Editor con formato (RF-13.28): la barra de formato y la hoja editable, con la misma cara que el documento */
 .editor-formato{ margin: 0 0 1rem; }
 .editor-barra{ margin: 0 0 8px; }

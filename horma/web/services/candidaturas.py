@@ -22,7 +22,7 @@ from horma.schemas.candidatura import (
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.como_leeran import linea_ia, linea_persona, linea_programas
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
-from horma.tools.generar_pdf import generar_pdf
+from horma.tools.generar_pdf import DISENO_POR_DEFECTO, DISENOS, generar_pdf
 from horma.tools.leer_pdf import leer_pdf
 from horma.tools.medir_ats import errores_ats
 from horma.tools.muletillas_ia import errores_muletillas
@@ -69,6 +69,17 @@ def _borrador_desfasado(s, c: dict) -> bool:
     return (c["estado"] == "borrador" and c["preparacion"] in ("lista", "pendiente_de_ti")
             and bool(c["perfil_version"]) and vigente is not None
             and c["perfil_version"] < vigente["version"])
+
+
+def _diseno(s, usuaria_id: int, pedido: str | None) -> str:
+    """El diseño del PDF (RF-13.26): el que pide ella (y Horma lo recuerda), si no el último que eligió."""
+    if pedido is not None:
+        if pedido not in DISENOS:
+            raise ErrorCandidatura(422, "Ese diseño no existe.")
+        perfiles.fijar_diseno(s, usuaria_id, pedido)
+        return pedido
+    guardado = perfiles.diseno_pdf(s)
+    return guardado if guardado in DISENOS else DISENO_POR_DEFECTO
 
 
 def _preparada(c: dict) -> None:
@@ -286,7 +297,7 @@ def editar(engine: Engine, usuaria_id: int, candidatura_id: int, cv: str | None,
 
 
 # --- aprobar y transiciones --------------------------------------------------------------------
-def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
+def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int, diseno: str | None = None) -> dict:
     """Los avisos no bloquean: pulsar «Aprobar y descargar» cuenta como haberlos revisado (RF-3.8a).
     Primero se guarda la aprobación; después se reanuda el flujo (`entregar`) con el texto de la fila y se
     guardan los PDF. Si la reanudación falla, la aprobación sigue en pie y las descargas generan el PDF al
@@ -297,12 +308,13 @@ def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         _preparada(c)
         oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
         contacto, nombre = servicio_contacto.para_pdf(s)
-    _exigir_pdf_legible(engine, c, oferta, contacto, nombre)   # RF-13.20: antes de aprobar
+        diseno = _diseno(s, usuaria_id, diseno)
+    _exigir_pdf_legible(engine, c, oferta, contacto, nombre, diseno)   # RF-13.20: antes de aprobar
     with sesion_de(engine, usuaria_id) as s:
         c = _cargar(s, candidatura_id)
         _transicionar(s, usuaria_id, c, "aprobada")
         repo.aprobar(s, candidatura_id)
-    _entregar(engine, usuaria_id, c, oferta, contacto, nombre)
+    _entregar(engine, usuaria_id, c, oferta, contacto, nombre, diseno)
     return {"id": candidatura_id, "estado": "aprobada"}
 
 
@@ -310,33 +322,37 @@ def _titulo_oferta(oferta) -> str:
     return (oferta.titulo if oferta else None) or "oferta"
 
 
-def _exigir_pdf_legible(engine: Engine, c: dict, oferta, contacto, nombre) -> None:
+def _exigir_pdf_legible(engine: Engine, c: dict, oferta, contacto, nombre,
+                        diseno: str = DISENO_POR_DEFECTO) -> None:
     """Compone los dos PDF como los compondrá `entregar` y los lee como un programa de selección. Un fallo
     grave no aprueba nada: responde con el motivo y avisa a la administradora (RF-13.20, S10)."""
     titulo = _titulo_oferta(oferta)
     linea = contacto.linea() or None
     try:
         servicio_pdf.exigir_legible(
-            engine, generar_pdf(c["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre),
+            engine, generar_pdf(c["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre,
+                        diseno=diseno),
             c["cv_contenido"], contacto, nombre, "cv")
         if not (c["carta_contenido"] or "").strip():   # la oferta no pide carta (RF-13.12)
             return
         servicio_pdf.exigir_legible(
             engine, generar_pdf(c["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
-                                contacto=linea, nombre=nombre),
+                                contacto=linea, nombre=nombre, diseno=diseno),
             c["carta_contenido"], contacto, nombre, "carta")
     except servicio_pdf.PdfIlegible as e:
         raise ErrorCandidatura(409, e.motivo) from e
 
 
-def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre) -> None:
+def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre,
+              diseno: str = DISENO_POR_DEFECTO) -> None:
     """Reanuda con el texto de la fila (lo que la usuaria aprobó) y guarda los PDF. Nunca rompe la
     aprobación; en el log solo quedan el paso y el tipo del error, sin texto."""
     cid = c["id"]
     try:
         textos = {"cv_contenido": c["cv_contenido"], "carta_contenido": c["carta_contenido"]}
         estado = {**textos, "oferta": oferta.model_dump(mode="json") if oferta else {},
-                  "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre}
+                  "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre,
+                  "diseno": diseno}
         r = checkpointer.flujo_candidatura(engine).reanudar(checkpointer.hilo_de(cid), textos, estado=estado)
         with sesion_de(engine, usuaria_id) as s:
             repo.guardar_pdfs(s, cid, r["cv_pdf"], r["carta_pdf"])
@@ -397,16 +413,19 @@ def cerrar(engine: Engine, usuaria_id: int, candidatura_id: int, motivo: str) ->
 
 
 # --- descargas ---------------------------------------------------------------------------------
-def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str) -> bytes:
-    """PDF del CV adaptado o de la carta. Solo desde que se aprobó (RF-3.8c)."""
+def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str,
+                  diseno: str | None = None) -> bytes:
+    """PDF del CV adaptado o de la carta. Solo desde que se aprobó (RF-3.8c). Con `diseno` se compone ahora
+    en ese diseño (y Horma lo recuerda); sin él, el guardado al aprobar o, si falta, el último elegido."""
     with sesion_de(engine, usuaria_id) as s:
         c = repo.detalle(s, candidatura_id)
         if c is None:
             raise ErrorCandidatura(404, "No existe esa candidatura")
         aprobada = c["estado"] in ("aprobada", "enviada", "entrevista") or (
             c["estado"] == "cerrada" and repo.fue_aprobada(s, candidatura_id))
-        guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada else None
+        guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada and diseno is None else None
         contacto, nombre = servicio_contacto.para_pdf(s)
+        elegido = _diseno(s, usuaria_id, diseno)
     if not aprobada:
         raise ErrorCandidatura(403, "Los PDF se pueden descargar cuando apruebas la candidatura.")
     if guardado is not None:
@@ -414,7 +433,7 @@ def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: st
     texto = c["cv_contenido"] if cual == "cv" else c["carta_contenido"]
     titulo = f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}"
     return generar_pdf(texto, titulo, "cv" if cual == "cv" else "carta", contacto=contacto.linea() or None,
-                       nombre=nombre)
+                       nombre=nombre, diseno=elegido)
 
 
 def _slug(texto: str | None, maximo: int = 40) -> str:
