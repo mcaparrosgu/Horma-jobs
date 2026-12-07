@@ -38,6 +38,13 @@ def registrar_llamadas(s: Session, tarea_id: int, llamadas: list[Llamada]) -> No
              "s": list(ll.senales_entrada)})
 
 
+def sumar_coste(s: Session, tarea_id: int, coste: float) -> None:
+    """El gasto de una llamada, en cuanto termina (RF-18.7)."""
+    if coste:
+        s.execute(text("update tareas set coste_acumulado = coste_acumulado + :c where id = :i"),
+                  {"i": tarea_id, "c": coste})
+
+
 def actualizar(s: Session, tarea_id: int, estado: str, coste_extra: float = 0.0,
                motivo: str | None = None) -> None:
     s.execute(text("update tareas set estado=:e, coste_acumulado=coste_acumulado+:c, "

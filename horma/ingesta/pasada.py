@@ -29,7 +29,7 @@ CONECTORES = {c.name: c for c in (
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
     fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
     publico.Boa, feeds.FeedXml, feeds.FeedFichas, pintadas.Sae, pintadas.CastillaLaMancha, apify.Apify)}
-OFERTAS_POR_LOTE = 100  # una función de Vercel admite 4,5 MB por petición (D-248)
+OFERTAS_POR_LOTE = 100  # lotes de ~4,5 MB: la petición no crece sin límite ni pierde un lote entero (D-264)
 BYTES_POR_LOTE = 3_500_000  # tope propio, con margen sobre esos 4,5 MB
 REINTENTOS_LOTE = 2  # un lote que falla se repite entero, con esta espera
 ESPERA_LOTE_S = 5

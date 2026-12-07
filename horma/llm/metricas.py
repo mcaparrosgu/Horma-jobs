@@ -33,11 +33,18 @@ def registrar(llamada: Llamada) -> None:
 
 
 @contextmanager
-def capturar(tope: float | None = None) -> Iterator[list[Llamada]]:
+def capturar(tope: float | None = None,
+             al_cerrar: Callable[[Llamada], None] | None = None) -> Iterator[list[Llamada]]:
     """Recoge las llamadas hechas dentro del bloque (el worker las guarda en `llm_llamadas`).
-    Con `tope` (USD), `comprobar_tope()` corta antes de la llamada siguiente si lo acumulado ya lo supera."""
+    Con `tope` (USD), `comprobar_tope()` corta antes de la llamada siguiente si lo acumulado ya lo supera.
+    Con `al_cerrar`, cada llamada se entrega en cuanto termina (RF-18.7): el gasto no espera al final."""
     recogidas: list[Llamada] = []
-    destino = recogidas.append
+
+    def destino(llamada: Llamada) -> None:
+        recogidas.append(llamada)
+        if al_cerrar:
+            al_cerrar(llamada)
+
     _destinos.append(destino)
     if tope is not None:
         _topes.append((recogidas, tope))
