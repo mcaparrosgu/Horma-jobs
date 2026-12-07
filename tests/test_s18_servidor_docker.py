@@ -43,7 +43,7 @@ echo "TEMPORIZADOR $(ls /etc/systemd/system | tr '\n' ' ')"
 
 def test_preparar_servidor_en_un_debian_se_puede_repetir_y_endurece():
     r = _docker("run", "--rm", "-v", f"{RAIZ / 'deploy'}:/deploy:ro", "debian:bookworm", "bash", "-c", PREPARAR)
-    s = dict(l.split(" ", 1) for l in r.stdout.splitlines() if " " in l)
+    s = dict(x.split(" ", 1) for x in r.stdout.splitlines() if " " in x)
     assert s["SNAP1"] == s["SNAP2"], "la segunda ejecución cambió algo"
     assert "PasswordAuthentication no" in s["SSHD"] and "PermitRootLogin no" in s["SSHD"]
     assert s["PUERTOS"].strip() == "ufw allow 22/tcp,ufw allow 443/tcp,ufw allow 80/tcp,"

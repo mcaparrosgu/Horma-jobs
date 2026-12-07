@@ -17,11 +17,13 @@ Horma entera en un servidor de OVH con el Compose de producción (D-264). Los gu
    (la clave de publicar es la pública de la privada que guardas solo en el entorno `produccion` de GitHub).
 2. Copia tu `.env.produccion` completo a `/srv/horma/.env.produccion` (por `scp`, nunca por el chat) y pon en
    `/srv/horma/claves-copia.pub` las dos claves públicas de `age`.
-3. Las imágenes de GHCR se hacen públicas una vez (el repositorio lo es y no llevan secretos).
+3. Las imágenes de GHCR son privadas (D-269). Crea un token clásico de GitHub solo con `read:packages` y ponlo en
+   `/srv/horma/.env.produccion` como `GHCR_USUARIA` (tu usuario) y `GHCR_TOKEN`. Es un secreto: nunca por el chat ni
+   en el repositorio. `publicar.sh` hace `docker login ghcr.io` con él antes de bajar cada versión.
 4. Cada PR fusionado en `main`: `desplegar.yml` construye `horma` y `horma-navegador` con el SHA y lanza `publicar.sh`.
 
 ## Variables
-`.env.produccion`: `HORMA_LATIDO_URL` (servicio de aviso; el de fallo es la misma URL con `/fail`),
+`.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (servicio de aviso; el de fallo es la misma URL con `/fail`),
 `HORMA_ALMACEN` (remoto de `rclone`, p. ej. `almacen:horma-copias`) y las `RCLONE_CONFIG_ALMACEN_*` de su
 almacén, `COMPOSE_PROFILES` (`ingesta,navegador` cuando toque, tras la mudanza).
 Solo para pruebas: `HORMA_DIR`, `HORMA_PG_CMD`, `HORMA_ARCHIVOS_CMD`, `HORMA_CURL`, `HORMA_SALUD_ESPERA`, `HORMA_SALUD_INTENTOS`.

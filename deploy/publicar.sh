@@ -26,6 +26,14 @@ main() {
   git checkout --quiet --force --detach "$sha"
 
   export HORMA_VERSION="$sha"
+  # Imágenes privadas (D-269): login con el token de solo lectura del .env.produccion; sin token, solo vale lo ya descargado
+  local ghcr_usuaria ghcr_token
+  ghcr_usuaria="$(leer_env GHCR_USUARIA)"; ghcr_token="$(leer_env GHCR_TOKEN)"
+  if [ -n "$ghcr_token" ] && [ -n "$ghcr_usuaria" ]; then
+    printf '%s' "$ghcr_token" | docker login ghcr.io -u "$ghcr_usuaria" --password-stdin >/dev/null
+  else
+    registrar "sin GHCR_USUARIA y GHCR_TOKEN en .env.produccion: solo se publicarán imágenes ya descargadas"
+  fi
   dc pull --quiet
 
   # Un SHA ya publicado antes es una vuelta atrás: la versión anterior funciona con el esquema nuevo (RF-18.13)

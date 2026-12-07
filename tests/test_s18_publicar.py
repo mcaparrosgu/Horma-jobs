@@ -78,6 +78,7 @@ def test_el_compose_de_produccion_usa_la_imagen_del_sha_y_no_construye():
 STUB_DOCKER = """#!/usr/bin/env bash
 echo "${HORMA_VERSION:-} | $*" >> "$STUB_LOG"
 case "$*" in
+  *login*) cat > "$STUB_LOGIN"; exit 0 ;;
   *pg_dump*) echo volcado ;;
   *alembic*) exit "${STUB_MIGRA_RC:-0}" ;;
   *urlopen*) grep -qxF "$(cat "$STUB_ESTADO" 2>/dev/null)" <<< "${STUB_ROTAS:-}" && exit 1; exit 0 ;;
@@ -111,7 +112,8 @@ def servidor(tmp_path):
     _git(tmp_path, "clone", "-q", str(origen), str(horma))
     _git(horma, "fetch", "-q", "origin", "otra")  # C existe en el servidor pero no es de main
     _git(horma, "checkout", "-q", "--detach", shas["A"])
-    (horma / ".env.produccion").write_text("POSTGRES_USER=horma\nPOSTGRES_DB=horma\nHORMA_LATIDO_URL=http://aviso.test/x\n")
+    (horma / ".env.produccion").write_text("POSTGRES_USER=horma\nPOSTGRES_DB=horma\nHORMA_LATIDO_URL=http://aviso.test/x\n"
+                                          "GHCR_USUARIA=mar\nGHCR_TOKEN=ghp_token_de_prueba\n")
     for f in ("docker-compose.yml", "docker-compose.prod.yml"):
         (horma / f).write_text("")
     bin_ = tmp_path / "bin"
@@ -122,7 +124,7 @@ def servidor(tmp_path):
     log.write_text("")
     env = {**os.environ, "PATH": _p(bin_) + os.pathsep + os.environ["PATH"], "HORMA_DIR": _p(horma),
            "STUB_LOG": _p(log), "STUB_ESTADO": _p(tmp_path / "estado"), "HORMA_SALUD_ESPERA": "0",
-           "HORMA_SALUD_INTENTOS": "2", "HORMA_CURL": _p(bin_ / "curl")}
+           "HORMA_SALUD_INTENTOS": "2", "STUB_LOGIN": _p(tmp_path / "login-stdin"), "HORMA_CURL": _p(bin_ / "curl")}
 
     class S:
         pass
@@ -186,3 +188,12 @@ def test_solo_acepta_un_sha_completo_y_lee_el_de_ssh(servidor):
     r = subprocess.run([BASH, _p(servidor.horma / "deploy/publicar.sh")],
                        env={**servidor.env, "SSH_ORIGINAL_COMMAND": servidor.shas["A"]}, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+def test_las_imagenes_privadas_se_bajan_con_login_y_el_token_no_va_en_los_argumentos(servidor):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    ll = servidor.llamadas()
+    assert "login ghcr.io -u mar --password-stdin" in ll
+    assert "ghp_token_de_prueba" not in ll  # el token entra por la entrada estándar, no por la línea de órdenes
+    assert (servidor.horma.parent / "login-stdin").read_text() == "ghp_token_de_prueba"
+    assert ll.index("login") < ll.index(" pull")

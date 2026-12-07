@@ -109,6 +109,11 @@ if ! grep -q '^DATABASE_URL_MIGRACIONES=' "$env_prod"; then
   echo "DATABASE_URL_MIGRACIONES=postgresql+psycopg://horma_migrador:${mig}@postgres:5432/horma" >> "$env_prod"
 fi
 
+# Imágenes privadas de GHCR (D-269): usuaria y token de solo lectura (`read:packages`), que pones tú en este archivo
+for v in GHCR_USUARIA GHCR_TOKEN HORMA_LATIDO_URL HORMA_ALMACEN; do
+  grep -q "^$v=" "$env_prod" || echo "$v=" >> "$env_prod"
+done
+
 # Copia diaria a las 04:00 (RF-18.14): temporizador de systemd
 escribir /etc/systemd/system/horma-copia.service 644 <<CFG
 [Unit]
@@ -132,4 +137,4 @@ if command -v systemctl >/dev/null 2>&1; then
   systemctl enable --now horma-copia.timer
 fi
 
-echo "Servidor listo. Siguiente: copia tu .env.produccion completo a $env_prod (sin pasarlo por el chat)."
+echo "Servidor listo. Siguiente: copia tu .env.produccion completo a $env_prod (sin pasarlo por el chat), con GHCR_USUARIA y GHCR_TOKEN."
