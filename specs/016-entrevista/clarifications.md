@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: entrevista por texto — Aclaraciones
-description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262 y lo que sigue valiendo de la parte 9b archivada —, el inventario comprobado en el código, la pregunta abierta a Mar y los supuestos de Opus. Escrita el 7-dic, sin firmar.
+description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y la decisión de Mar del 7-dic sobre las preguntas desde la oferta (D-266, propuesta) —, el inventario comprobado en el código y los supuestos de Opus. Escrita el 7-dic, sin firmar.
 tags: [clarify, entrevista, dictado, respuestas, estilo]
 status: draft
 sources: [../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md]
@@ -56,15 +56,10 @@ Sobre `main` del 7-dic (`008cba0`). Rutas relativas a `horma/`.
 | Modelo pequeño: Haiku 5.5 (0,10 / 0,50 USD por millón); mayor: Sonnet 5.5 (2 / 10) | `config.py:14-20` | Coste por entrevista: ~0,001 USD con el pequeño; ~0,03 con el mayor |
 | Ficheros de datos del producto | `horma/assets/` | El catálogo va en `assets/catalogo_entrevista.json` |
 
-## Pregunta a Mar (pendiente; enviada por la coordinadora)
-**Preguntas desde la oferta (F7-D10).** El PRD las incluye, pero no dice cómo. Recomendación de Opus, escrita ya
-en la spec (bloque O) hasta que responda:
-- **A (recomendada):** en la candidatura, junto a «La oferta pide X y no consta en tu perfil», un botón «Cuéntalo»
-  con una pregunta escrita por código. La respuesta vale para esa candidatura («Volver a preparar») y las siguientes.
-  0 USD la pregunta; volver a preparar, ~0,15 USD, como hoy.
-- B: además, 3-5 preguntas de recruiter para esa oferta, escritas por el agente, en un bloque nuevo de la
-  candidatura (~0,001-0,03 USD por oferta; ~1 día más).
-- C: nada de la oferta en este paso; lo que falte sigue por «Corregir explicación» (RF-10.15).
+## Decisión de Mar del 7-dic (por la coordinadora, 18:30)
+| # | Pregunta | Elegida | Alternativas descartadas |
+|---|---|---|---|
+| D-266 (propuesta; número, al anotarla en `decisiones.md`) | Preguntas desde la oferta (F7-D10): el PRD las incluía sin decir cómo | **C · nada de la oferta ahora** («C: nada de la oferta ahora», Mar). Lo que la oferta pide y no consta sigue por «Corregir explicación» (RF-10.15); las preguntas salen solo del CV | A · «Cuéntalo» junto a cada requisito que no consta, con una pregunta escrita por código (0 USD; recomendación de Opus); B · además, 3-5 preguntas de recruiter por oferta escritas por el agente (~0,001-0,03 USD por oferta; ~1 día más) |
 
 ## Supuestos de Opus (sin pregunta; corrígelos al firmar)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
@@ -82,7 +77,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **El catálogo lo escribe Sonnet** con el criterio de RF-9.6d (preguntas indirectas, de comportamiento y
   situacionales), sin la skill temporal `asesor-recruiter`: no hace falta otra pieza para un fichero de datos. Mar lo
   lee en una tabla fuera del repo y marca qué quitar o cambiar.
-- **Una tabla `respuestas` para todo** (entrevista, «Contar algo más», oferta y, en el paso 7, formulario) y otra,
+- **Una tabla `respuestas` para todo** (entrevista, «Contar algo más» y, en el paso 7, formulario) y otra,
   `entrevistas`, con las preguntas preparadas de cada tanda. Guardar es confirmar: la fecha de confirmación es la de
   guardar (la pide la 011).
 - **Saltar no guarda nada:** la pregunta sigue pendiente. «Prefiero no contarlo» se guarda sin texto, para no

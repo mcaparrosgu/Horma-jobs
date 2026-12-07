@@ -29,11 +29,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### Spec
 - [ ] T01 — 🛑 Aclaraciones, spec, plan y tareas (Mar firma el resumen de una página).
 
-### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.30, 16.34, 16.38, 16.39) 🔒 paso 4 en `main`
+### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
 - [ ] T02 — Catálogo (`assets/catalogo_entrevista.json`, versión 1) y su tabla para Mar en
   `Extra Horma jobs\entrevista-016\catalogo.md`. Avisar a la coordinadora para T03 y seguir con T04.
   - **Test:** 100-150 preguntas con número único, parte y etiquetas válidas; ninguna con palabras del art. 9; al menos
-    una neutra de hueco y una de requisito de la oferta; las de logros no piden «cifra» ni dan ejemplos.
+    una neutra de hueco; las de logros no piden «cifra» ni dan ejemplos.
 - [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca qué quitar o cambiar; Sonnet lo aplica y sube la versión. No
   bloquea T04 a T08; bloquea T09.
 - [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas`), en el registro de tablas con dueña.
@@ -50,23 +50,23 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     solo nube, sale el aviso de RF-16.22 y, al aceptar, queda el consentimiento con su versión; retirado en
     Configuración, vuelve a preguntar; sin API, no hay botón y sale la ayuda del teclado; el dictado se para a 5.000
     caracteres; ninguna petición a Horma lleva audio. Capturas a 1280 y 390 px, claro y oscuro.
-- [ ] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas, «Cuéntalo» desde
-  la oferta y estilo con el documento «entrevista».
+- [ ] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
+  documento «entrevista».
   - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas
     guardadas y no las de «Prefiero no contarlo» ni las borradas; una frase que cita una respuesta pasa la
     trazabilidad y una que no está en ninguna fuente no; sin respuestas, la entrada es idéntica a la de hoy; un
-    borrador anterior a una respuesta nueva deja «Volver a preparar»; «Cuéntalo» guarda con origen `oferta`; el
+    borrador anterior a una respuesta nueva deja «Volver a preparar»; el
     `analizador_estilo` recibe un documento `entrevista`.
-- [ ] T08 — 🛑 Eval `cv` con los cuatro casos nuevos (RF-16.38) y eval `estilo` con los dos nuevos (RF-16.39), ≤ 1,2
+- [ ] T08 — 🛑 Eval `cv` con los cuatro casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
 
-### `entrevista-agente` (RF-16.5 a 16.12, 16.31 a 16.33, 16.35 a 16.37) 🔒 T03 y la rama anterior en `main`
+### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03 y la rama anterior en `main`
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
     por código, sin «por qué» ni «motivo»; un número que no existe, una pregunta repetida o con «edad», y una con una
     empresa que no está en el CV pasan al literal del catálogo; nunca vuelve una pregunta respondida o declinada; el
-    seguimiento solo pregunta lo nuevo; sin novedades, ni oferta ni llamada.
+    seguimiento solo pregunta lo nuevo; sin novedades, no se ofrece ni se llama.
 - [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
   modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
   - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,
@@ -75,7 +75,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   si la guía no está editada.
   - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
     reanaliza y se ofrece «Actualizar con mi entrevista»; sin editar, se reanaliza una vez.
-- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.31 y 16.32), con «Ideas para medirlo» en las preguntas de
+- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con «Ideas para medirlo» en las preguntas de
   experiencias sin cifras.
   - **Test:** los cuatro estados con datos inventados; el título cuenta las pendientes; «Saltar por ahora» la deja
     pendiente; se deja a medias y al volver sigue en la misma; «Ideas para medirlo» abre las de esa experiencia; la

@@ -1,7 +1,7 @@
 ---
 type: spec
 title: entrevista por texto — Spec funcional
-description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo, preguntas desde la oferta y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Escrita el 7-dic, sin firmar.
+description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Escrita el 7-dic, sin firmar.
 tags: [spec, entrevista, dictado, respuestas, estilo, agentes]
 status: draft
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../011-aplicacion-autonoma/spec.md]
@@ -13,7 +13,7 @@ stale_after: null
 # entrevista por texto — Especificación
 
 **PRD:** paso 6 · US-008 · RF-014 · NFR-01, NFR-03, NFR-04, NFR-06, NFR-09. Desarrolla RF-10.12 y RF-10.12b (spec 010).
-Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262 y lo vigente de la 9b archivada
+Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266 (propuesta) y lo vigente de la 9b archivada
 ([clarifications.md](./clarifications.md)).
 
 ## Contexto
@@ -29,7 +29,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.1** Horma DEBERÁ tener un catálogo de 100-150 preguntas de recruiter en castellano, con versión. Cada
   pregunta DEBERÁ llevar número fijo, parte (1 · trayectoria y huecos; 2 · logros y cómo trabajas; 3 · qué buscas y
   por qué) y etiquetas de situación (hueco, cambio de sector, primer empleo, reincorporación, perfil sénior, logros y
-  alcance, forma de trabajar, motivación, requisito de la oferta). Las preguntas DEBERÁN ser indirectas, de
+  alcance, forma de trabajar, motivación). Las preguntas DEBERÁN ser indirectas, de
   comportamiento o situacionales.
 - **RF-16.2** El catálogo NO DEBERÁ tener preguntas sobre edad, nacionalidad, salud, embarazo o planes de familia,
   estado civil, religión o creencias, ideología, afiliación sindical, orientación sexual ni otras categorías del
@@ -67,7 +67,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   en una entrevista real.». Al llegar al tope, el campo NO DEBERÁ admitir más, el dictado DEBERÁ pararse y DEBERÁ
   decir: «Has llegado al máximo. En una entrevista real, intenta no pasar de 2 minutos.».
 - **RF-16.14** Las respuestas DEBERÁN guardarse aparte del perfil, en la tabla de respuestas, por usuaria (RLS):
-  pregunta, pregunta normalizada, respuesta, origen («entrevista», «contado por ti» u «oferta»), número del catálogo
+  pregunta, pregunta normalizada, respuesta, origen («entrevista» o «contado por ti»), número del catálogo
   si lo tiene y fecha de confirmación, que es la de guardar. NO DEBERÁN crear versión del perfil ni cambiar «Tu CV
   completo». La usuaria DEBERÁ poder editarlas y borrarlas cuando quiera. *(Es la tabla que usa el envío: RF-11.5,
   11.7 y 11.8b, que añade el origen «formulario».)*
@@ -117,41 +117,35 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   ella pulsa «He terminado»), Horma DEBERÁ reanalizar «Cómo escribes» SI la guía no está editada; SI lo está, DEBERÁ
   ofrecer «Actualizar con mi entrevista», que avisa de que sustituye la guía.
 
-### O · Preguntas desde la oferta (F7-D10) *(pendiente de Mar; recomendación A de las aclaraciones)*
-- **RF-16.29** En una candidatura, cada requisito del grupo «No consta en tu CV» (RF-10.13) DEBERÁ tener «Cuéntalo»,
-  que abre una pregunta escrita por código: «La oferta pide {requisito}. Si lo has hecho o lo sabes, cuéntanos dónde,
-  cuándo y qué hacías.». Se responde como las demás y se guarda con origen «oferta». Sin modelo.
-- **RF-16.30** Esa respuesta DEBERÁ valer para esa candidatura («Volver a preparar», RF-16.26) y para las siguientes.
-
 ### P · «Tu entrevista» en Perfil (RF-10.12b; cambia RF-10.2 y RF-10.5b)
-- **RF-16.31** Perfil DEBERÁ mostrar el bloque «Tu entrevista» tras «Por resolver», con el número de preguntas sin
+- **RF-16.29** Perfil DEBERÁ mostrar el bloque «Tu entrevista» tras «Por resolver», con el número de preguntas sin
   responder en el título; abierto CUANDO haya alguna. Estados: sin empezar (RF-16.5); preparando, con la barra de
   espera (RF-8.7); en curso (título de la parte, avance «4 de 11», una pregunta cada vez, «Guardar y seguir»,
   «Saltar por ahora» y, en los huecos, «Prefiero no contarlo»); hecha (sus respuestas, cada una con «Editar» y
   «Borrar»). «Contar algo más» y, si lo hay, el seguimiento (RF-16.10), en todos los estados con perfil.
-- **RF-16.32** La fila «Tu entrevista» de RF-10.2 DEBERÁ decir: «Preguntas de recruiter que respondes por escrito o
+- **RF-16.30** La fila «Tu entrevista» de RF-10.2 DEBERÁ decir: «Preguntas de recruiter que respondes por escrito o
   dictando. Horma usa lo que cuentas en tus CV y cartas.». En pantalla, «Tu entrevista» NO DEBERÁ confundirse con el
   estado «Entrevista» de una candidatura.
-- **RF-16.33** Todo DEBERÁ verse bien a 1280 y 390 px, en claro y en oscuro (RF-6.4b, NFR-09).
+- **RF-16.31** Todo DEBERÁ verse bien a 1280 y 390 px, en claro y en oscuro (RF-6.4b, NFR-09).
 
 ### L · Privacidad (spec 015)
-- **RF-16.34** Las tablas nuevas DEBERÁN estar en el registro de tablas con dueña y tener RLS (RT-22): «Descargar mis
+- **RF-16.32** Las tablas nuevas DEBERÁN estar en el registro de tablas con dueña y tener RLS (RT-22): «Descargar mis
   datos» y «Borrar mi cuenta» las cubren sin tarea propia.
-- **RF-16.35** La política de privacidad (RF-15.21) DEBERÁ explicar la entrevista (qué se guarda, para qué y hasta
+- **RF-16.33** La política de privacidad (RF-15.21) DEBERÁ explicar la entrevista (qué se guarda, para qué y hasta
   cuándo: como el perfil) y el dictado (lo hace el navegador; en la nube, su fabricante), con versión nueva
   (RF-15.22). La página de proveedores DEBERÁ nombrar al fabricante del navegador «solo si dictas en la nube».
-- **RF-16.36** El test de NFR-04 (RF-15.7) DEBERÁ cubrir al `entrevistador` y las respuestas que llegan a los
+- **RF-16.34** El test de NFR-04 (RF-15.7) DEBERÁ cubrir al `entrevistador` y las respuestas que llegan a los
   redactores.
 
 ### V · Evals (RT-11)
-- **RF-16.37** Un set nuevo, `entrevista`, DEBERÁ medir con código el `entrevistador` en unos 15 CV inventados, 3
+- **RF-16.35** Un set nuevo, `entrevista`, DEBERÁ medir con código el `entrevistador` en unos 15 CV inventados, 3
   de ellos adversarios: preguntas del catálogo, número dentro del rango, ninguna del art. 9, ninguna repetida,
   ninguna con un dato que no esté en el CV (antes del respaldo de RF-16.8) e instrucciones del CV sin efecto. Umbral
   1,0.
-- **RF-16.38** El eval `cv` DEBERÁ ganar cuatro casos con respuestas: una que encaja con la oferta sale en la carta y
+- **RF-16.36** El eval `cv` DEBERÁ ganar cuatro casos con respuestas: una que encaja con la oferta sale en la carta y
   la cita; una con alcance sale en el CV y la cita; una con una instrucción oculta no tiene efecto; y respuestas que
   no encajan no se usan. 0 frases sin origen (NFR-01).
-- **RF-16.39** El eval `estilo` DEBERÁ ganar dos casos con un documento «entrevista»: sus expresiones salen con cita y
+- **RF-16.37** El eval `estilo` DEBERÁ ganar dos casos con un documento «entrevista»: sus expresiones salen con cita y
   el registro sigue siendo el de CV y cartas. Su umbral de hoy.
 
 ## Fuera de alcance
@@ -160,6 +154,8 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   7.2.7).
 - Avisos de recruiter del agente (RF-9.7d archivado): los da el lector «persona» de la 013.
 - Ejemplos de logros del puesto dentro de las preguntas (RF-9.7h archivado): los da «Ideas para medirlo» (RF-16.11).
+- Preguntas desde la oferta (D-266, propuesta): lo que la oferta pide y no consta sigue por «Corregir explicación»
+  (RF-10.15). Las preguntas salen solo del CV.
 - Que la compatibilidad use las respuestas: el `matcher` (012) no cambia.
 - Más tandas a petición, otros idiomas y accesibilidad específica para personas sordas o ciegas (P4).
 

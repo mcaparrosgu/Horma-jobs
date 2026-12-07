@@ -338,7 +338,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     009; parte de RF-10.12 y RF-10.12b.
   - Tras el CV maestro: resuelve huecos, guarda respuestas con origen y capta el estilo. Pregunta cifras y
     alcance (F2-D7). Una sola tabla de respuestas, compartida con el paso 7.
-  - Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo (F7-D10).
+  - Preguntas escritas desde el CV; nunca copiloto en vivo (F7-D10). Desde la oferta, nada en este paso (D-266): lo
+    que pide y no consta sigue por «Corregir explicación» (RF-10.15).
   - Dictado con un botón de micrófono: primero en el dispositivo; si no se puede, en la nube y con aviso
     previo (F9-D6).
 - **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0 y los casos nuevos de los

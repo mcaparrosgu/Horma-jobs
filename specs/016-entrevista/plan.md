@@ -19,8 +19,8 @@ tablas con dueña, los consentimientos, Configuración y la política: aquí se 
 **Simple primero. Descartado:** transcribir audio en Horma (Whisper u otro proveedor: un contenedor, memoria y un
 encargado más para lo que el navegador ya hace), una pantalla propia para la entrevista (va en Perfil, RF-10.12b), el
 `valorador_entrevista` (RF-10.12), avisos de recruiter del agente (los da la 013), ejemplos de logros generados en cada
-pregunta (los da «Ideas para medirlo»), un agente para las preguntas de huecos o de la oferta (las escribe el código
-desde el catálogo), tocar los prompts de los redactores o `verificar_trazabilidad` (las respuestas entran como la
+pregunta (los da «Ideas para medirlo»), un agente para las preguntas de huecos (las escribe el código desde el
+catálogo), tocar los prompts de los redactores o `verificar_trazabilidad` (las respuestas entran como la
 información de RF-10.15b) y la skill temporal `asesor-recruiter` (el catálogo es un fichero de datos). Lo nuevo: un
 catálogo, un agente pequeño, un flujo, dos tablas, un servicio, un componente y un bloque de Perfil.
 
@@ -40,21 +40,21 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - **`entrevistas`:** `id`, `usuaria_id`, `tipo` (`inicial` o `seguimiento`), `catalogo_version`, `preguntas` jsonb
   (orden, número del catálogo, parte, texto, motivo: `hueco`, `sin_cifras` o `general`, con su clave), `creada_en`,
   `terminada_en`. RLS.
-- **`respuestas`** (compartida con la 011): `id`, `usuaria_id`, `origen` (`entrevista`, `contado`, `oferta`; la 011
-  añade `formulario`), `clave` (única por usuaria cuando existe: `catalogo:N`, la del hueco o `oferta:{id}:{requisito}`),
-  `entrevista_id`, `catalogo`, `oferta_id`, `pregunta`, `pregunta_normalizada` (por código, `tools/normalizar.py`),
+- **`respuestas`** (compartida con la 011): `id`, `usuaria_id`, `origen` (`entrevista`, `contado`; la 011 añade
+  `formulario`), `clave` (única por usuaria cuando existe: `catalogo:N` o la del hueco), `entrevista_id`, `catalogo`,
+  `pregunta`, `pregunta_normalizada` (por código, `tools/normalizar.py`),
   `respuesta` (vacía con «Prefiero no contarlo»), `prefiere_no`, `confirmada_en`, `creada_en`, `actualizada_en`.
   RLS; `DELETE` para `horma_app`. Cumple el mínimo de la 011 (clarifications, «Tabla de respuestas»).
 - Las dos, en el registro de tablas con dueña de la 015 (`web/privacidad/registro.py`).
 - Consentimiento nuevo `dictado_nube` en la tabla `consentimientos` de la 015, con su texto y versión.
 
-## Rama `entrevista-respuestas` (Q, R, D, U, O; RF-16.1 a 16.4, 16.13 a 16.30, 16.34 y 16.38, 16.39)
+## Rama `entrevista-respuestas` (Q, R, D, U; RF-16.1 a 16.4, 16.13 a 16.28, 16.32 y 16.36, 16.37)
 - **Catálogo (`assets/catalogo_entrevista.json`):** `version` y `preguntas` (número, parte, texto, etiquetas). Lo
   escribe Sonnet con el criterio de RF-16.1 y RF-16.3, desde guías públicas de selección por competencias. Para la
   revisión de Mar, una tabla por partes en `Extra Horma jobs\entrevista-016\catalogo.md` (fuera del repo).
   `tests/test_s16_catalogo.py`: 100-150 preguntas, números únicos, partes y etiquetas válidas, ninguna con palabras
   del art. 9 (la lista de `tools/datos_delicados.py` de la 015 más «edad», «hijos», «embarazo», «casad», «religi»…),
-  al menos una pregunta neutra de hueco y una de requisito de la oferta.
+  al menos una pregunta neutra de hueco.
 - **Servicio y rutas:** `web/repositories/entrevista.py`, `web/services/entrevista.py`, `web/routers/entrevista.py`:
   `GET /api/entrevista` (estado, preguntas, respuestas y si hay seguimiento), `POST /api/entrevista` (preparar,
   202), `POST /api/entrevista/respuestas`, `PUT` y `DELETE /api/entrevista/respuestas/{id}`, `POST
@@ -67,7 +67,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
   botón y ayuda del teclado. Para al llegar a 5.000 caracteres. El audio nunca sale del navegador hacia Horma: no hay
   ruta que lo reciba.
 - **Componente «Respuesta con dictado»:** campo, contador, botón de micrófono (44 px, estados con texto), guía de
-  RF-16.13 y aviso de tope. Primero en la guía de diseño (spec 006), luego en Perfil y en la candidatura.
+  RF-16.13 y aviso de tope. Primero en la guía de diseño (spec 006), luego en Perfil.
 - **«Contar algo más»:** el mismo componente, origen `contado`, sin modelo.
 - **Respuestas como fuente:** `web/queue/worker.py` carga las respuestas guardadas (sin `prefiere_no`) en el estado de
   la candidatura como `respuestas_entrevista`; `flows/candidatura.py` las añade a `_maestro` con el título «Lo que
@@ -75,15 +75,12 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
   RF-10.15b. Juez y trazabilidad las ven por el mismo camino. Prompts de los redactores, sin cambios.
 - **«Volver a preparar»:** `web/services/candidaturas.py` (`reintentar`) acepta también un borrador preparado antes de
   la última respuesta nueva o cambiada; `static/candidatura.js` enseña el botón en ese caso.
-- **Preguntas desde la oferta:** en `static/candidatura.js`, «Cuéntalo» en cada requisito de «No consta en tu CV»;
-  la pregunta sale de una plantilla del catálogo (etiqueta «requisito de la oferta») con el requisito; se guarda con
-  origen `oferta` y su clave. *(Pendiente de Mar: si elige B o C, se regenera esta parte.)*
 - **Estilo:** `agents/analizador_estilo/schemas.py` añade `entrevista` a `DocumentoEstilo.tipo`; una línea en su
   `prompt.md` (personalidad y expresiones de la entrevista; registro de CV y cartas); `web/services/estilo.py` pasa
   todas las respuestas guardadas como un documento `entrevista`, `escrito_por_ella`.
-- **Evals:** `evals/cv/casos` gana cuatro casos (RF-16.38) y `evals/estilo/casos`, dos (RF-16.39).
+- **Evals:** `evals/cv/casos` gana cuatro casos (RF-16.36) y `evals/estilo/casos`, dos (RF-16.37).
 
-## Rama `entrevista-agente` (E, P, L, V; RF-16.5 a 16.12, 16.31 a 16.33, 16.35 a 16.37)
+## Rama `entrevista-agente` (E, P, L, V; RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35)
 - **Agente (`agents/entrevistador/`):** `prompt.md`, `schemas.py` y `agent.py` (`modelo = "pequeno"`). Entrada: CV
   completo (no fiable), catálogo sin las preguntas ya hechas, experiencias sin cifras, novedades (solo en el
   seguimiento) y cuántas preguntas faltan. Salida: preguntas (número, texto adaptado, clave del motivo) e
@@ -91,13 +88,13 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - **Código (`tools/preguntas_entrevista.py`):** `cargar_catalogo`, `pregunta_de_hueco` (la neutra del catálogo con
   las fechas), `validar_pregunta` (RF-16.8: número, repetida, art. 9, cifras y nombres propios contra CV y pregunta
   original; si falla, el literal), `novedades` (experiencias, huecos y «Sin cifras» que ninguna entrevista ha
-  preguntado) y la plantilla de la oferta.
+  preguntado).
 - **Flujo (`flows/entrevista.py`, `PlainFlow`):** huecos por código (tres como mucho) → agente → validar → 10-12 en la
   inicial, 3-5 en el seguimiento, ordenadas por parte. Sin novedades, el seguimiento no se ofrece ni se llama.
 - **Tarea `preparar_entrevista`:** en la tabla de tareas del worker (RF-10.11), con su tope de coste (RT-14) y el
   avance de RF-8.7. Al terminar la inicial (`POST /api/entrevista/terminar` o última pregunta), encola
   `analizar_estilo` si la guía no está editada.
-- **Perfil:** bloque «Tu entrevista» en `static/perfil.js` tras «Por resolver», con sus estados (RF-16.31) y «Ideas
+- **Perfil:** bloque «Tu entrevista» en `static/perfil.js` tras «Por resolver», con sus estados (RF-16.29) y «Ideas
   para medirlo» junto a las preguntas de una experiencia sin cifras (el componente de la 013, RF-13.4b). Textos en
   `static/textos.js` (fila de RF-10.2 y los de esta spec).
 - **Privacidad:** párrafos de la entrevista y del dictado en `static/privacidad.html` y una fila en
