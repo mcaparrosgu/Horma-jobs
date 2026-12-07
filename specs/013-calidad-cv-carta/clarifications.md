@@ -206,6 +206,14 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
   nombre que se espera arriba es el `# Nombre` del propio CV; solo sin él se usa el del perfil.
 - **Estructura (RF-13.13, última viñeta):** ya la comprueba `validar_cv` en `comprobar`; el lector no la repite.
 
+## Supuestos del bloque R (7-dic-2026, D-262)
+
+- Los tests de flujo con modelo simulado se reescriben de una vez con T07, T09 y T11: sus cartas de ejemplo
+  ahora cumplen la rúbrica de código (`tests/cartas_validas.py`) y el eval `cv` simulado usa una carta propia
+  conforme (`horma/evals.py`). Los casos «sembrados» ignoran la rúbrica: prueban veracidad y traza, no estilo.
+- Oferta sin carta (RF-13.12): el flujo marca `sin_carta`, no redacta ni comprueba la carta y no genera su PDF.
+- Las sugerencias de `medir_ats` (título en titular o resumen, siglas con su forma completa) no fuerzan nada.
+
 ## Fuera de alcance
 - Marca de «generado con IA» en el PDF (F9-D7): espera a la asesoría legal (DEP-04).
 - Quitar el nombre antes del modelo: paso 4, spec 015 (F7-D7). El contacto nuevo nunca llega al modelo (D-039).

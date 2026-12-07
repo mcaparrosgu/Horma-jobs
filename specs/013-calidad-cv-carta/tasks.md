@@ -45,7 +45,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     falla igual con el código de `main` (intermitente según la hoja). El PR espera a la fusión del entorno del carril B.
 
 ### R · Redacción, lectores y eliminatorios (RF-13.3 a 13.12, 13.14 a 13.17, 13.21, 13.29 a 13.33)
-- [ ] T07 — Rúbricas en código (CV y carta), tres sugerencias de `medir_ats`, genéricos que no son hueco,
+- [x] T07 — Rúbricas en código (CV y carta), tres sugerencias de `medir_ats`, genéricos que no son hueco,
   tratamiento y oferta sin carta, en simulado.
   - **Test:** 6 palabras copiadas de la oferta fallan y el título del puesto no; 6 viñetas en un puesto fallan; una
     carta con «vuestra» y «ustedes» falla; una carta con «quedo a su disposición» falla (K12); «manejo de ordenador»

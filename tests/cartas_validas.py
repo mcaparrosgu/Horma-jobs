@@ -7,7 +7,7 @@ FRAGMENTO = "Camarera en Bar Sol, 2020-2023"
 _FRASES = re.compile(r"(?<=[.!?])\s+")
 
 _APERTURA = (
-    "El puesto de Camarera en Bar Luna me interesa porque llevo tres años atendiendo mesas en sala. "
+    "El puesto de {titulo} en {empresa} me interesa porque llevo tres años atendiendo mesas en sala. "
     "{marca} Allí aprendí a organizar el servicio con calma, a tratar con amabilidad a cada cliente y a "
     "mantener la barra ordenada durante los turnos más largos del fin de semana."
 )
@@ -22,8 +22,9 @@ _CIERRE = (
 )
 
 
-def carta_valida(marca: str = "Trabajé en Bar Sol desde 2020.", despedida: str = "Un saludo") -> dict:
-    parrafos = [_APERTURA.format(marca=marca), _CUERPO, _CIERRE]
+def carta_valida(marca: str = "Trabajé en Bar Sol desde 2020.", despedida: str = "Un saludo",
+                 titulo: str = "Camarera", empresa: str = "Bar Luna") -> dict:
+    parrafos = [_APERTURA.format(marca=marca, titulo=titulo, empresa=empresa), _CUERPO, _CIERRE]
     contenido = "Hola equipo,\n" + "\n".join(parrafos) + f"\n{despedida}"
     frases = [f for p in parrafos for f in _FRASES.split(p) if f.strip()]
     return {"contenido": contenido, "traza": [{"frase": f, "fragmento": FRAGMENTO} for f in frases]}

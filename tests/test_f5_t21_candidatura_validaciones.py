@@ -3,6 +3,7 @@
 Con respuestas simuladas: un CV largo o con muletilla se rehace una vez; si sigue mal, sale el aviso
 en llano; las llamadas al modelo siguen entre 3 y 5. Corre con `plain` y con `langgraph`."""
 import pytest
+from cartas_validas import carta_valida
 
 from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
 from horma.llm.simulado import ProveedorSimulado
@@ -40,10 +41,8 @@ def _cv(*lineas):
 CV_BUENO = _cv(RELLENO)                          # 306 palabras, sin muletillas
 CV_CORTO = _cv("Servicio de sala.")              # muy corto
 CV_CON_MULETILLA = _cv(RELLENO, MULETILLA)
-CARTA = {"contenido": "Hola equipo,\nTrabajé en Bar Sol desde 2020.\nUn saludo",
-         "traza": [{"frase": "Trabajé en Bar Sol desde 2020.", "fragmento": PUESTO}]}
-CARTA_CON_MULETILLA = {"contenido": f"Hola equipo,\n{MULETILLA}.\nUn saludo",
-                       "traza": [{"frase": f"{MULETILLA}.", "fragmento": MULETILLA}]}
+CARTA = carta_valida()
+CARTA_CON_MULETILLA = carta_valida(marca=f"{MULETILLA}.")
 
 
 def _correr(impl, respuestas):
