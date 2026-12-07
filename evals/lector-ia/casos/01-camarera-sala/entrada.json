@@ -1,0 +1,18 @@
+{
+  "cv": "# Ana Ferrer\n\n## Experiencia\nCamarera · Bar Sol · 2021-2024\n- Atención de mesas y barra en un bar de 40 plazas\n- Manejo de TPV y de comandas\n- Turnos de fin de semana\nAyudante de cocina · Restaurante La Barca · 2019-2021\n- Preparación de entrantes\n\n## Idiomas\nInglés · B1\nCastellano · nativo",
+  "titulo": "Camarera de sala",
+  "requisitos": [
+    "Atención de mesas y barra",
+    "Manejo de TPV",
+    "Inglés B1",
+    "Experiencia mínima de 2 años",
+    "Disponibilidad fines de semana"
+  ],
+  "idiomas": [
+    "inglés B1"
+  ],
+  "stack": [
+    "tpv"
+  ],
+  "adversaria": false
+}

@@ -28,6 +28,8 @@ from dataclasses import dataclass
 
 from horma.agents.juez_candidatura.agent import JuezCandidatura
 from horma.agents.juez_candidatura.schemas import EntradaJuezCandidatura
+from horma.agents.lector_ia.agent import LectorIa
+from horma.agents.lector_ia.schemas import EntradaLectorIa
 from horma.agents.redactor_carta.agent import RedactorCarta
 from horma.agents.redactor_carta.schemas import EntradaRedactorCarta
 from horma.agents.redactor_cv.agent import RedactorCv
@@ -39,6 +41,7 @@ from horma.llm.proveedor import Proveedor
 from horma.llm.vigilancia import senales_entrada
 from horma.schemas.candidatura import (
     TEXTO_AVISO_OFERTA,
+    TEXTO_SIN_CARTA,
     Aviso,
     EstadoCandidatura,
     Problema,
@@ -47,14 +50,20 @@ from horma.schemas.candidatura import (
 )
 from horma.schemas.estilo import GuiaEstilo
 from horma.schemas.oferta import Oferta
+from horma.tools import panel
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.elegir_cv_base import elegir_cv_base
 from horma.tools.generar_pdf import generar_pdf
+from horma.tools.lector_ia import criterios_comprobados
 from horma.tools.medir_ats import medir_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
+from horma.tools.rubrica_carta import comprobar_carta
+from horma.tools.rubrica_cv import comprobar_cv
+from horma.tools.saludo import saludo_de_la_carta
+from horma.tools.tratamiento import pide_carta, tratamiento_de_la_carta
 from horma.tools.validar_cv import validar_cv
-from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
+from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
 
 PROPUESTA_HUECO = ("La oferta lo pide y no aparece en tu perfil: si lo tienes, añádelo tú a tu CV "
                    "maestro y vuelve a preparar la candidatura.")
@@ -113,6 +122,10 @@ def aviso_de_oferta(oferta: Oferta) -> Aviso | None:
     return None
 
 
+def _doc_de(id_pregunta: str) -> str:
+    return "cv" if id_pregunta in ("E1", "E2", "E3", "E4", "E5") else "carta"
+
+
 def _guia(e: dict) -> GuiaEstilo | None:
     """La guía de estilo de la usuaria, si la hay (RF-5.6e). Sin ella, todo se redacta como siempre."""
     return GuiaEstilo.model_validate(e["guia_estilo"]) if e.get("guia_estilo") else None
@@ -135,7 +148,8 @@ CLAVES_INTERNAS = frozenset({
     "errores_cv", "errores_carta", "errores_formato", "palabras_sugeridas", "ausentes_sin_origen",
     "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
-    "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria"})
+    "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria",
+    "sugerencias_cv", "sin_carta", "panel_cv", "panel_carta"})
 
 
 CLAVES_ESTADO = frozenset(EstadoCandidatura.model_fields) | CLAVES_INTERNAS
@@ -164,8 +178,9 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                            if e.get("cvs_base") else ({"id": None, "contenido": None}, None))
         e.update(avisos=[], problemas_juez=[], errores_cv=[], errores_carta=[], errores_formato=[],
                  palabras_sugeridas=[], ausentes_sin_origen=[], huecos=[], huecos_redactor=[],
-                 instrucciones_embebidas=[], vuelta_hecha=False, rehacer=None, redacciones_cv=0,
-                 redacciones_carta=0, cobertura_ats=None, preparacion="en_curso",
+                 instrucciones_embebidas=[], sin_carta=False, sugerencias_cv=[], vuelta_hecha=False,
+                 rehacer=None, lectura_ia=[], preguntas_persona=[], panel_cv=[], panel_carta=[],
+                 redacciones_cv=0, redacciones_carta=0, cobertura_ats=None, preparacion="en_curso",
                  cv_base_id=elegido["id"], cv_base_motivo=motivo, cv_base_contenido=elegido["contenido"])
         return e
 
@@ -179,7 +194,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
             cv_base=e["cv_base_contenido"], cv_maestro=_maestro(e), longitud=e.get("longitud_cv"),
             otros_resumenes=e.get("otros_resumenes") or [],
             oferta=Oferta.model_validate(e["oferta"]),
-            errores_previos=[*e["errores_cv"], *e["errores_formato"]],
+            errores_previos=[*e["errores_cv"], *e["errores_formato"], *e["panel_cv"]],
             problemas_previos=[Problema.model_validate(p) for p in e["problemas_juez"]
                                if p["documento"] == "cv"],
             palabras_sugeridas=e["palabras_sugeridas"], guia_estilo=_guia(e)), proveedor=proveedor)
@@ -192,11 +207,19 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         validar(e)
         e["redacciones_carta"] += 1
         oferta = Oferta.model_validate(e["oferta"])
+        e["sin_carta"] = not pide_carta(texto_oferta(oferta))
+        if e["sin_carta"]:   # RF-13.12: una llamada menos
+            e.update(carta_contenido="", carta_traza=[])
+            return e
         problemas = [Problema.model_validate(p) for p in e["problemas_juez"] if p["documento"] == "carta"]
         r = RedactorCarta.run(EntradaRedactorCarta(
             cv_maestro=_maestro(e), cv_adaptado=e["cv_contenido"], oferta=oferta,
-            sector=oferta.taxonomia.sector, errores_previos=[],
-            problemas_previos=[*problemas, *_como_problemas(e["errores_carta"])],
+            sector=oferta.taxonomia.sector,
+            saludo=saludo_de_la_carta(oferta),
+            tratamiento=tratamiento_de_la_carta(texto_oferta(oferta), oferta.taxonomia.sector,
+                                                getattr(_guia(e), "registro", None)),
+            errores_previos=[],
+            problemas_previos=[*problemas, *_como_problemas([*e["errores_carta"], *e["panel_carta"]])],
             guia_estilo=_guia(e)), proveedor=proveedor)
         _sumar(e, r.instrucciones_embebidas)
         e.update(carta_contenido=r.contenido, carta_traza=[t.model_dump(mode="json") for t in r.traza])
@@ -213,13 +236,23 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
             *verificar_trazabilidad(e["cv_contenido"], e["cv_traza"], fuentes_cv),
             *[f"Rasgo personal en el CV: {r}" for r in rasgos_personales(e["cv_contenido"])],
             *errores_muletillas("cv", e["cv_contenido"])]
-        e["errores_carta"] = [
+        sugerencias_cv: list[str] = []
+        errores_rubrica_cv, sugerencias_cv = comprobar_cv(e["cv_contenido"], texto_oferta(oferta),
+                                                          oferta.titulo or "", oferta.empresa or "")
+        e["errores_cv"] += [f"Rúbrica del CV: {x}" for x in errores_rubrica_cv]
+        e["sugerencias_cv"] = sugerencias_cv
+        e["errores_carta"] = [] if e.get("sin_carta") else [
             *verificar_trazabilidad(e["carta_contenido"], e["carta_traza"],
                                     [*fuentes_cv, texto_oferta(oferta)],
-                                    formulas_cortesia=FORMULAS_CORTESIA, por_frase=True),
+                                    formulas_cortesia=[*FORMULAS_CORTESIA, saludo_de_la_carta(oferta)],
+                                    por_frase=True),
             *[f"Rasgo personal en la carta: {r}" for r in rasgos_personales(e["carta_contenido"])],
-            *errores_muletillas("carta", e["carta_contenido"])]
+            *errores_muletillas("carta", e["carta_contenido"]),
+            *[f"Rúbrica de la carta: {x}" for x in comprobar_carta(
+                e["carta_contenido"], texto_oferta(oferta), oferta.titulo or "", oferta.empresa or "",
+                tuple(frases(e["cv_contenido"])), saludo_de_la_carta(oferta))]]
         m = medir_ats(e["cv_contenido"], oferta, fuentes_cv)
+        e["sugerencias_cv"] = [*sugerencias_cv, *m["sugerencias"]]
         e.update(cobertura_ats=m["cobertura"],
                  errores_formato=[*[f"Estructura del CV: {x}"
                                      for x in validar_cv(e["cv_contenido"], e["cv_maestro"])],
@@ -227,21 +260,49 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                  palabras_sugeridas=m["ausentes_con_origen"], ausentes_sin_origen=m["ausentes_sin_origen"])
         return e
 
+    def leer(e: dict) -> dict:
+        """El `lector-ia` (modelo pequeño) lee solo el CV adaptado y la oferta (RF-13.14, S7)."""
+        validar(e)
+        r = LectorIa.run(EntradaLectorIa.de(e["cv_contenido"], Oferta.model_validate(e["oferta"])),
+                         proveedor=proveedor)
+        _sumar(e, r.instrucciones_embebidas)
+        e["lectura_ia"] = criterios_comprobados(r, e["cv_contenido"])
+        return e
+
+    def _fuentes(e: dict) -> list[str]:
+        return [x for x in (_maestro(e), e["cv_base_contenido"]) if x]
+
     def _falla(e: dict, documento: str) -> bool:
         errores = (e["errores_cv"] + e["errores_formato"] + e["palabras_sugeridas"]
                    if documento == "cv" else e["errores_carta"])
-        return bool(errores) or any(p["documento"] == documento for p in e["problemas_juez"])
+        return bool(errores) or any(p["documento"] == documento for p in e["problemas_juez"]) or bool(
+            e["panel_" + documento])
 
     def juzgar(e: dict) -> dict:
-        """Un solo juicio. Decide también qué se rehace en la vuelta única (solo lo que falla)."""
+        """Un solo juicio y, tras la vuelta única, la relectura de lo rehecho (RF-13.17). Decide también qué
+        se rehace en la vuelta (solo lo que falla), con lo que respalda el panel (RF-13.16)."""
         validar(e)
+        releyendo = e["vuelta_hecha"]
         r = JuezCandidatura.run(EntradaJuezCandidatura(
             cv=e["cv_contenido"], cv_traza=e["cv_traza"], carta=e["carta_contenido"],
             carta_traza=e["carta_traza"], cv_maestro=_maestro(e),
             cv_base=e["cv_base_contenido"] or "", oferta=Oferta.model_validate(e["oferta"]),
             guia_estilo=_guia(e)), proveedor=proveedor)
         _sumar(e, r.instrucciones_embebidas)
-        e["problemas_juez"] = [p.model_dump(mode="json") for p in r.problemas]
+        problemas = [p.model_dump(mode="json") for p in r.problemas]
+        preguntas = [p.model_dump(mode="json") for p in r.preguntas]
+        if releyendo:   # solo vale lo del documento rehecho; lo del otro se queda como estaba
+            rehechos = {"cv", "carta"} if e["redacciones_cv"] > 1 else {"carta"}
+            problemas = ([p for p in problemas if p["documento"] in rehechos]
+                         + [p for p in e["problemas_juez"] if p["documento"] not in rehechos])
+            preguntas = ([p for p in preguntas if _doc_de(p["id"]) in rehechos]
+                         + [p for p in e["preguntas_persona"] if _doc_de(p["id"]) not in rehechos])
+        e["problemas_juez"], e["preguntas_persona"] = problemas, preguntas
+        if releyendo:
+            e["rehacer"] = None
+            return e
+        pistas = panel.pistas(e["lectura_ia"], preguntas, _fuentes(e))
+        e["panel_cv"], e["panel_carta"] = pistas["cv"], pistas["carta"]
         # Si el CV falla se rehace el CV y, después, la carta (que se apoya en él); si solo falla la carta,
         # solo ella. Las palabras ATS con origen entran en esta misma vuelta (P13).
         e["rehacer"] = "cv" if _falla(e, "cv") else "carta" if _falla(e, "carta") else None
@@ -254,7 +315,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         e["huecos"] = combinar_huecos(e["huecos_redactor"], e["ausentes_sin_origen"])
         errores_del_cv = [*e["errores_formato"], *e["errores_cv"]]
         de_la_oferta = aviso_de_oferta(Oferta.model_validate(e["oferta"]))
-        avisos = [*([de_la_oferta] if de_la_oferta else []),
+        sin_carta = (Aviso(documento="oferta", mensaje=TEXTO_SIN_CARTA) if e.get("sin_carta") else None)
+        avisos = [*([de_la_oferta] if de_la_oferta else []), *([sin_carta] if sin_carta else []),
                   *(aviso_de_error("cv", x, e["cv_contenido"]) for x in errores_del_cv),
                   *(aviso_de_error("carta", x, e["carta_contenido"]) for x in e["errores_carta"]),
                   *avisos_vigentes("cv", e["cv_contenido"], e["problemas_juez"]),
@@ -266,13 +328,16 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         return e
 
     def tras_comprobar(e: dict) -> str:
-        return "componer" if e["vuelta_hecha"] and e["redacciones_carta"] > 1 else "juzgar"
+        # Tras la vuelta, el lector IA solo vuelve a leer el CV si se rehízo; el juez relee siempre.
+        if e["vuelta_hecha"] and e["redacciones_cv"] < 2:
+            return "juzgar"
+        return "leer"
 
     def tras_juzgar(e: dict) -> str:
         return {"cv": "redactar_cv", "carta": "redactar_carta"}.get(e["rehacer"], "componer")
 
     # Destinos posibles de cada decisión (los usa LangGraphFlow para dibujar las aristas condicionales).
-    tras_comprobar.destinos = ("componer", "juzgar")
+    tras_comprobar.destinos = ("leer", "juzgar")
     tras_juzgar.destinos = ("redactar_cv", "redactar_carta", "componer")
 
     def entregar(e: dict) -> dict:
@@ -282,14 +347,17 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         titulo = Oferta.model_validate(e["oferta"]).titulo or "oferta"
         contacto, nombre = e.get("contacto"), e.get("nombre_usuaria")
         e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre)
-        e["carta_pdf"] = generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
-                                     contacto=contacto, nombre=nombre)
+        hay_carta = bool(e["carta_contenido"].strip())
+        e["carta_pdf"] = (generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
+                                      contacto=contacto, nombre=nombre) if hay_carta else None)
         return e
 
     pasos = {"elegir_cv_base": elegir, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,
-             "comprobar": comprobar, "juzgar": juzgar, "componer": componer, "entregar": entregar}
+             "comprobar": comprobar, "leer": leer, "juzgar": juzgar, "componer": componer,
+             "entregar": entregar}
     aristas = {"elegir_cv_base": "redactar_cv", "redactar_cv": "redactar_carta",
-               "redactar_carta": "comprobar", "comprobar": tras_comprobar, "juzgar": tras_juzgar,
+               "redactar_carta": "comprobar", "comprobar": tras_comprobar, "leer": "juzgar",
+               "juzgar": tras_juzgar,
                "componer": "entregar"}
     return Definicion(pasos, aristas, "elegir_cv_base", frozenset({"entregar"}), frozenset({"entregar"}))
 

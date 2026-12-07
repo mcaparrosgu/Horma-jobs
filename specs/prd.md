@@ -31,7 +31,7 @@ como `[pendiente]`; no se inventa.
 **Situación actual.** Quien busca empleo adapta el CV y la carta a mano para cada oferta, o usa una
 herramienta de IA que escribe por ella. Horma ya hace (fases 0 a 10, en `main`): perfil desde el CV con el
 origen de cada dato, ofertas con compatibilidad 0-100 explicada, y CV y carta adaptados que la usuaria aprueba
-y descarga. Corre en local, con datos inventados y 10 agentes en uso.
+y descarga. Corre en local, con datos inventados y 12 agentes en uso.
 
 **Dolor medido.**
 - La IA genérica penaliza: el 51 % de 200 personas de RR. HH. en España descartaría un CV sospechoso de IA
@@ -67,7 +67,7 @@ usuaria real.
 | CV y carta sin inventar | Frases sin origen en el eval `cv` | 0 (33/33, 22-nov) | 0, y además el PDF final comprobado en el 100 % de las candidaturas |
 | Más ofertas de España | Ofertas vigentes de España en el catálogo | 30 de 179 (29-nov); 2 fuentes activas | 5.000 (D-024) |
 | Envío dentro de una regla | Envíos con una respuesta inventada o fuera de la regla | N/A: no existe | 0; porcentaje que sale sin intervención: [pendiente: tras la medición de destinos] |
-| Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | 1 USD al día y 10 USD al mes por usuaria, provisionales y cambiables en Admin (spec 017); los definitivos, con F8 y dos semanas de uso real (F1-E5) |
+| Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | 2 USD al día y 10 USD al mes por usuaria, provisionales y cambiables en Admin (spec 017, D-273); los definitivos, con F8 y dos semanas de uso real (F1-E5) |
 | Privacidad lista para usuarias | Hallazgos abiertos de la revisión de RGPD | 9 | 0, con la evaluación de impacto hecha |
 
 ## 3. Personas y Usuarios
@@ -336,8 +336,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Qué incluye** (RF-014):
   - Una sola spec con texto, dictado y un agente (`entrevistador`). Sustituye a la 9b, retirada de la spec
     009; parte de RF-10.12 y RF-10.12b.
-  - Catálogo de 100-150 preguntas de comportamiento y situacionales, sin test ni evaluación psicológica, que investiga
-    Fable (F18) y aprueba Mar (D-267).
+  - Catálogo de 100-150 preguntas de comportamiento y situacionales, sin test ni evaluación psicológica: propuesta de
+    130 de Fable (F18), que aprueba Mar (D-267). Las incómodas, solo si ella las enciende en Configuración (D-270); un
+    dilema de trabajo como mucho por entrevista (D-272); al empezar, una línea le pide contar solo lo profesional
+    (D-271).
   - Tras el CV maestro: resuelve huecos, guarda respuestas con origen y capta el estilo. Pregunta cifras y
     alcance (F2-D7). Una sola tabla de respuestas, compartida con el paso 7.
   - Preguntas escritas desde el CV; nunca copiloto en vivo (F7-D10). Desde la oferta, nada en este paso (D-266): lo
@@ -349,8 +351,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   de «Prefiero no contarlo»; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»). Coste por
   entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor); se mide en la spec 016 (T15). Sobre
   del paso: 3 USD (D-262).
-- **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267).
-- **Depende de:** el paso 4 y, para el catálogo, el informe F18 de Fable (D-267).
+- **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267) y ajustada ese día con el
+  informe F18 (D-270 a D-272).
+- **Depende de:** el paso 4 y, para el catálogo, que Mar marque la tabla de F18 (entregado el 7-dic; D-267).
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)
 
@@ -416,20 +419,22 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 
   Scenario: Llego al límite
   Given he preparado mis 30 candidaturas de diciembre
-  When pulso «Preparar el 1 de enero» en una oferta
-  Then Horma la guarda «En espera» y la prepara sola el 1 de enero
+  When pido otra candidatura
+  Then [pendiente de F19: qué hace Horma con ella]
   And todo lo que ya he hecho sigue aquí
 
 - **Qué incluye** (RF-015; punto 12, obligatorio para Mar; F1, apartado 12: E1 a E5, E13 y E14; E15, con F8):
   - Topes por plan, cambiables en Admin sin código: candidaturas al mes, USD al día, USD al mes y USD al día de lo que
-    Horma puntúa sola. Un plan, «base», para todas. Valores de fábrica provisionales: 30 candidaturas, 1 USD al día
-    (RF-10.9), 10 USD al mes (F1-E1) y 0,10 USD al día para puntuar sola. Sustituye a RF-10.9d.
+    Horma puntúa sola. Un plan, «base», para todas. Valores de fábrica provisionales (D-273): 30 candidaturas, 2 USD
+    al día, 10 USD al mes (F1-E1) y 0,10 USD al día para puntuar sola. Sustituye a RF-10.9d.
   - Un solo cálculo del margen, al encolar y al empezar cada tarea (RF-10.9b, RF-18.10).
   - La usuaria ve candidaturas del mes, nunca dinero (E2); aviso al quedarle el 20 % y, al llegar, la fecha de vuelta
     (E3). Una candidatura cuenta una vez, al quedar preparada; ni errores, ni reintentos, ni rehacerla (E4).
-  - Lo que pide sin margen queda «En espera» y se hace solo al volver (E3); lo ya hecho se conserva.
-  - Puntuar sin botón sigue como RF-8.5, con un tope propio para lo que Horma hace sola, sin mensaje de bloqueo (E13).
-    Sustituye a RF-8.5.
+  - Qué pasa al pedir una candidatura sin margen: `[pendiente de F19]` (Fable investiga cómo lo hace la competencia).
+    Las ofertas propias y el perfil siguen quedando para luego (RF-10.9e, RF-10.18g), con la fecha; lo ya hecho se
+    conserva.
+  - Puntuar sin botón sigue como RF-8.5, al abrir Ofertas, con un tope propio para lo que Horma hace sola, sin mensaje
+    de bloqueo (E13, D-274). Sustituye a RF-8.5.
   - Se arreglan los avisos de presupuesto de la pasada del 22-nov (L2 y L3).
   - Para la administradora: uso por usuaria solo en agregados, para medir dos semanas de uso real (E5), y una alerta
     diaria si alguna llega a su tope. La de más de 5 USD al día no cambia.
@@ -438,9 +443,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     según el tamaño.
 - **Puerta de salida:** test del worker con tope bajo para cada tope (NFR-06); coste medio de una candidatura tras el
   paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el servidor: ve su contador, el aviso
-  antes del límite y la candidatura en espera que se prepara sola (spec 017, «Puerta del paso 8»). Sobre del paso: 1
-  USD (D-262).
-- **Spec:** `specs/017-gasto-usuaria/`, escrita el 7-dic; pendiente de la firma de Mar (D-262).
+  antes del límite y qué pasa al llegar (spec 017, «Puerta del paso 8»). Sobre del paso: 1 USD (D-262).
+- **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273 y D-274); la candidatura sin margen,
+  `[pendiente de F19]`.
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). No espera al precio (DEP-02, F8): se construye el mecanismo con valores
   provisionales que después se cambian en Admin, sin código (F17).
@@ -540,7 +545,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | NFR-03 | Seguridad | 100 % de instrucciones embebidas sin efecto en ofertas, CV, formularios y correos | Casos adversarios de cada eval; `red-teaming` |
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
-| NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual por usuaria: 10 USD, provisional y cambiable en Admin (spec 017); ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
+| NFR-06 | Coste | ≤ 2 USD por usuaria y día, ≤ 10 USD por usuaria y mes y ≤ 1 USD por candidatura, provisionales y cambiables en Admin (spec 017, D-273); ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
 | NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven en la memoria del único proceso de la API y en el servidor valen (D-264; el de la ingesta, RT-16, paso 5). Varias tareas a la vez: cinco `worker` (paso 11, parte 1) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
@@ -558,7 +563,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   constitución; revisión de RGPD).
 - RES-05 (Reglamento de IA): un mensaje escrito por un agente a una persona dice que es una IA y en nombre de
   quién (fuente: art. 50.1).
-- RES-06 (Presupuesto): 1 USD al día por usuaria; el gasto real en evals necesita estimación y el OK de Mar
+- RES-06 (Presupuesto): 2 USD al día y 10 USD al mes por usuaria, provisionales (D-273; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
 - RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; semana 2, D-261), y desde entonces el mismo Compose en un servidor de OVH (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
@@ -638,8 +643,8 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet, terminada el 29-nov); desbloquean el paso 5 y RF-010.
 - DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio,
   pendiente (Fable); dan los valores definitivos del paso 8 y de NFR-06. El mecanismo no los espera (F17).
-- DEP-03: evaluación de impacto en Gestiona RGPD (Mar), mientras se construye el paso 8 (D-066); desbloquea los
-  pasos 9 y 10.
+- DEP-03: evaluación de impacto en Gestiona RGPD (Mar), del 14 al 16-dic, con la spec 015 escrita (F17; adelanta el
+  momento de D-066); desbloquea los pasos 9 y 10.
 - DEP-04: asesoría legal (agente de abogacía, que se crea mientras se construye el paso 8, D-066); cierra la casilla de privacidad, la marca de
   «generado con IA» y el modo real.
 - DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha (26-nov); ya no frena el paso 3.

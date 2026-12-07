@@ -114,7 +114,11 @@ def crear(proveedor: Proveedor | None = None,
                 f"¿Podríais indicarme la banda salarial prevista para el puesto de "
                 f"{extraida.titulo}?"))
         todas = list(dict.fromkeys(extraida.instrucciones_embebidas + instr))
-        oferta = Oferta(**extraida.model_dump(exclude={"instrucciones_embebidas"}),
+        persona = extraida.persona_seleccion   # el nombre tiene que estar tal cual en la oferta (S19)
+        if persona and not origen_oferta.linea_con(texto, persona.nombre):
+            persona = None
+        oferta = Oferta(**extraida.model_dump(exclude={"instrucciones_embebidas", "persona_seleccion"}),
+                        persona_seleccion=persona,
                         instrucciones_embebidas=todas, auditoria=auditoria,
                         taxonomia=tax.model_copy(update={"stack": stack}))
         ya = {tuple(o) for o in e["origenes"]}

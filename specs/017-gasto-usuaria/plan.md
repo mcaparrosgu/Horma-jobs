@@ -1,9 +1,9 @@
 ---
 type: plan
 title: gasto por usuaria — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes con valores de fábrica que se cambian en Admin, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, la espera de candidaturas en la periódica de aplazadas y agregados para la administradora. Sin agente nuevo, 0 € al mes y un sobre de 1 USD.
+description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes con valores de fábrica que se cambian en Admin, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, agregados para la administradora y, para la candidatura sin margen, lo que decida F19. Sin agente nuevo, 0 € al mes y un sobre de 1 USD. Firmado el 7-dic (D-273 y D-274).
 tags: [plan, gasto, topes, planes, avisos]
-status: draft
+status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md, ../018-despliegue/plan.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -29,21 +29,22 @@ Encolar (API) ─┐
 Empezar tarea (worker) ─┴─> presupuesto.margen(usuaria, tipo, sola)
       = min(día − gasto_hoy, mes − gasto_mes, [sola] puntuar_dia − gasto_sola_hoy)  y, en candidatura, cupo
       ├─ hay margen ─> la tarea corre con ese tope (RT-14)
-      └─ sin margen ─> candidatura «en_espera» · propias y perfil aplazados · lo demás, SinPresupuesto con fecha
+      └─ sin margen ─> candidatura: [pendiente de F19] · propias y perfil aplazados · lo demás, SinPresupuesto con fecha
 Candidatura preparada por primera vez ─> consumo +1 y contada_en (misma transacción)
-comprobar_aplazadas (cada 5 min) ─> propias, perfil y candidaturas en espera, por orden, si hay margen
+comprobar_aplazadas (cada 5 min) ─> propias y perfil, si hay margen (y las candidaturas en espera, si F19 elige la espera)
 GET /api/uso ─> contador, avisos y fecha (sin importes)
 comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identificadores)
 ```
 
 ## Datos (migración `s17_gasto`; número, al fusionar)
 - **`planes`** (sin dueña): `clave` (PK), `nombre`, `candidaturas_mes`, `tope_dia_usd`, `tope_mes_usd`,
-  `puntuar_dia_usd`, `fabrica` jsonb (los cuatro de fábrica). `CHECK` ≥ 0. Semilla: `base` con 30, 1,00, 10,00 y
-  0,10 (RF-17.3). Lectura para `horma_app`; escritura, solo en modo sistema (Admin).
+  `puntuar_dia_usd`, `fabrica` jsonb (los cuatro de fábrica). `CHECK` ≥ 0. Semilla: `base` con 30, 2,00, 10,00 y
+  0,10 (RF-17.3, D-273). Lectura para `horma_app`; escritura, solo en modo sistema (Admin).
 - **`usuarias.plan`**: `text NOT NULL DEFAULT 'base' REFERENCES planes(clave)`.
 - **`consumo`** (con dueña): `usuaria_id`, `mes` (date, día 1 del mes de Madrid), `candidaturas` int; PK
   (`usuaria_id`, `mes`). RLS por usuaria; en el registro de tablas con dueña de la 015 (`web/privacidad/registro.py`).
-- **`candidaturas`**: `contada_en` timestamptz (nula hasta que cuenta); `preparacion` admite `en_espera`.
+- **`candidaturas`**: `contada_en` timestamptz (nula hasta que cuenta). Si F19 elige la espera, `preparacion` admite
+  `en_espera`.
 - **`tareas.sola`**: boolean, por defecto `false`; `true` solo en lo que se puntúa al abrir Ofertas.
 - **Funciones** (como `gasto_hoy_usuaria`, migración 0022: `SECURITY DEFINER`, solo para ella o en modo sistema):
   `gasto_mes_usuaria(u, desde)` y `gasto_sola_hoy(u)`. Para Admin, `uso_por_usuaria()` devuelve una fila de agregados
@@ -56,16 +57,16 @@ comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identifi
   el motivo (`dia`, `mes`, `cupo`) y la fecha de vuelta. `encolar` y `encolar_oferta_propia` lo usan; `SinPresupuesto`
   lleva motivo y fecha. `restante_hoy` se retira.
 - **Worker (`web/queue/worker.py`):** `_restante_del_dia` se sustituye por `presupuesto.margen` (un solo cálculo,
-  RF-10.9b). Una candidatura que empieza sin margen pasa a `en_espera`, no a `error`. `_Candidatura.guardar` cuenta la
+  RF-10.9b). Una candidatura que empieza sin margen no llama al modelo (qué estado toma: `[pendiente de F19]`). `_Candidatura.guardar` cuenta la
   candidatura (`consumo` +1 y `contada_en`) en la misma transacción, solo si `contada_en` es nula y queda `lista` o
   `pendiente_de_ti`.
 - **Puntuar sola (`web/services/recomendaciones.py`):** `recomendar(..., motivo_pedido)` encola con `sola = True` si el
   motivo es `abrir`; guardar «Qué buscas» y `puntuar_ahora`, con `sola = False`. El flujo `recomendar` no cambia: su
   tope de coste ya corta las tandas.
-- **En espera (`web/services/candidaturas.py`):** preparar sin margen crea la candidatura en `en_espera` y devuelve la
-  fecha; `preparar_en_espera(engine)` las encola por `creada_en` mientras haya margen, comprobando antes que la oferta
-  sigue abierta (RF-011); si no, la deja en `error` con el texto de RF-17.21. Se llama desde `comprobar_aplazadas`.
-  Borrar una en espera no cuenta nada.
+- **Candidatura sin margen (`web/services/candidaturas.py`):** `[pendiente de F19]`. Si F19 elige la espera (propuesta de
+  Opus): preparar sin margen la crea en `en_espera` y devuelve la fecha; `preparar_en_espera(engine)` las encola por
+  `creada_en` mientras haya margen, comprobando antes que la oferta sigue abierta (RF-011), desde
+  `comprobar_aplazadas`. Si elige desactivar el botón, basta con `SinPresupuesto` con motivo y fecha.
 - **Configuración:** `presupuesto_diario_usd` sale de `config.py` y de `.env.example` (lo sustituye `planes`).
   `intervalo_recomendar_min` y los topes por tipo (RT-14) se quedan.
 - **Alerta (`web/alertas.py`):** tipo `tope_usuarias`, una al día, con el recuento de usuarias en su tope del día y
@@ -75,9 +76,9 @@ comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identifi
 - **Ruta de la usuaria (`web/routers/uso.py`, `web/services/uso.py`):** `GET /api/uso` →
   `{candidaturas: {usadas, total, mes, renuevan}, aviso: null | "quedan_pocas" | "agotadas" | "dia" | "mes", vuelve,
   puntuar_sola_agotado}`. Sin importes (RF-17.19).
-- **Pantallas:** `static/candidaturas.js` (contador y avisos arriba; candidaturas «En espera» con su fecha);
-  `static/ofertas.js` («Preparar mañana» o «el 1 de enero», línea de RF-17.13, L2: el aviso sale al cargar con
-  `/api/uso`; L3: «Puntuar ahora» desactivado al abrir); `static/candidatura.js` (estado «En espera»);
+- **Pantallas:** `static/candidaturas.js` (contador y avisos arriba); `static/ofertas.js` («Preparar candidatura»
+  sin margen, según F19; línea de RF-17.13; L2: el aviso sale al cargar con `/api/uso`; L3: «Puntuar ahora»
+  desactivado al abrir); `static/candidatura.js` (el estado que dé F19, si lo hay);
   `static/perfil.js` (aviso del perfil con fecha). Textos en `static/textos.js`; se retiran «presupuesto» y «límite de
   gasto». `tests/test_textos_usuaria.py` añade «presupuesto», «gasto» e importes en USD a `PROHIBIDAS`.
 - **Admin (`static/costes.html` y `costes.js`, `web/services/costes.py`, `web/routers/costes.py`):** «Topes por
