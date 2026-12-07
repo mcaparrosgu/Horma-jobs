@@ -22,6 +22,35 @@ function campo(etiqueta, control) {
   return l;
 }
 
+// Selector del diseño del PDF (RF-13.26): lo ofrece el servidor y recuerda el último. `alCambiar(clave)` se llama
+// al cargar y cada vez que ella elige otro; `valor()` da el elegido.
+function selectorDiseno(alCambiar) {
+  const caja = nodo("div", null, "selector-diseno");
+  const sel = nodo("select");
+  const describe = nodo("p", null, "suave");
+  const l = campo("Diseño del PDF", sel);
+  caja.append(l, describe);
+  const estado = { clave: null, valor: () => estado.clave, caja };
+  let lista = [];
+  const ver = () => {
+    estado.clave = sel.value;
+    describe.textContent = (lista.find((d) => d.clave === sel.value) || {}).describe || "";
+    alCambiar?.(estado.clave);
+  };
+  api("/api/perfil/disenos").then((r) => {
+    if (!r.ok) { caja.hidden = true; return; }
+    lista = r.datos.disenos;
+    for (const d of lista) { const o = nodo("option", d.titulo); o.value = d.clave; sel.append(o); }
+    sel.value = r.datos.actual;
+    ver();
+  });
+  sel.addEventListener("change", () => {
+    ver();
+    api("/api/perfil/diseno", { metodo: "PUT", cuerpo: { diseno: sel.value } });
+  });
+  return estado;
+}
+
 // Icono de papelera (SVG con DOM, sin HTML): el botón que lo lleva debe tener aria-label.
 function iconoPapelera() {
   const ns = "http://www.w3.org/2000/svg";

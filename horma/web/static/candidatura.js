@@ -73,6 +73,49 @@ function eliminatorios() {
   return s;
 }
 
+// Aviso arriba cuando la oferta se preparó sin su texto completo (RF-13.36c).
+function avisoTextoParcial() {
+  const s = nodo("section", null, "panel");
+  if (!c.texto_parcial) { s.hidden = true; return s; }
+  s.append(nodo("p", c.texto_parcial === "sin_texto" ? TEXTOS.avisoSinTexto : TEXTOS.avisoExtracto, "tarjeta alerta"));
+  return s;
+}
+
+// «Cómo lo leerán» (RF-13.18): tres líneas, una por lector. Las de la IA y la persona dicen «Leído antes de tus
+// cambios» cuando ella editó después (RF-13.19).
+function lineaLector(titulo, texto, estado, extra, leidoAntes) {
+  const f = nodo("div", null, "linea-lector");
+  f.append(nodo("h4", titulo, "etiqueta-mono"));
+  f.append(nodo("p", texto, estado === "falla" ? "titulo-lector alerta" : "titulo-lector"));
+  if (leidoAntes) f.append(nodo("p", TEXTOS.leidoAntes, "suave"));
+  if (extra.length) {
+    const ul = nodo("ul", null, "lista");
+    ul.append(...extra.map((t) => nodo("li", t)));
+    f.append(ul);
+  }
+  return f;
+}
+
+function comoLoLeeran() {
+  const s = nodo("section", null, "panel");
+  const k = c.como_lo_leeran;
+  if (!k) { s.hidden = true; return s; }
+  s.append(nodo("h3", "Cómo lo leerán", "subtitulo"));
+  const filas = nodo("div", null, "lineas-lector");
+  filas.append(lineaLector("Programas de selección", k.programas.texto, k.programas.estado,
+    [...k.programas.fallos.map((x) => `${x.documento === "carta" ? "Carta: " : ""}${x.texto}`), ...k.programas.notas], false));
+  if (k.ia) {
+    filas.append(lineaLector("IA de selección", k.ia.texto, "bien",
+      k.ia.faltan.map((x) => `${x.criterio}: ${x.en_perfil ? TEXTOS.constaEnPerfil : TEXTOS.noConstaEnPerfil}`),
+      k.ia.leido_antes));
+  }
+  if (k.persona) {
+    filas.append(lineaLector("Persona de selección", k.persona.texto, "bien", k.persona.mejoras, k.persona.leido_antes));
+  }
+  s.append(filas);
+  return s;
+}
+
 function revisaEsto() {
   const s = nodo("section", null, "panel");
   const hayAlgo = c.huecos.length > 0 || c.avisos.length > 0;
@@ -115,25 +158,22 @@ function documento(titulo, clave) {
       acciones.hidden = true;
       hoja.hidden = true;
       const f = nodo("form", null, "editor");
-      const t = nodo("textarea");
-      t.rows = 18;
-      t.required = true;
-      t.maxLength = 20000;
-      t.value = c[clave];
-      t.setAttribute("aria-label", `Texto de ${titulo}`);
+      const editor = editorConFormato(c[clave], clave === "carta_contenido" ? "carta" : "cv", `Texto de ${titulo}`);   // RF-13.28
       const cancelar = boton("Cancelar", () => { f.remove(); hoja.hidden = false; acciones.hidden = false; }, "secundario");
       const fila = nodo("div", null, "fila");
       fila.append(nodo("button", "Guardar"), cancelar);
-      f.append(t, nodo("p", TEXTOS.editaDocumento, "suave"), fila);
+      f.append(editor.caja, nodo("p", TEXTOS.editaDocumento, "suave"), fila);
       f.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const r = await api(`/api/candidaturas/${ID}`, { metodo: "PATCH", cuerpo: { [clave]: t.value } });
+        const texto = editor.valor();
+        if (!texto.trim()) return avisar("El texto no puede quedar vacío.", true);
+        const r = await api(`/api/candidaturas/${ID}`, { metodo: "PATCH", cuerpo: { [clave]: texto } });
         if (!r.ok) return avisar(r.motivo, true);
         avisar("Guardado.");
         await cargar();
       });
       s.append(f);
-      t.focus();
+      editor.area.focus();
     }, "secundario");
     acciones.append(editar);
     s.append(acciones);
@@ -141,34 +181,34 @@ function documento(titulo, clave) {
   return s;
 }
 
-// --- «Detalles»: plegado, con lo que Horma decidió por su cuenta ---------------------------------
-function detalles() {
-  const d = nodo("details", null, "leer");
-  d.append(nodo("summary", "Detalles"));
-  if (c.cobertura_ats !== null && c.cobertura_ats !== undefined) {
-    d.append(nodo("p", `Palabras de la oferta que aparecen en el CV: ${Math.round(Number(c.cobertura_ats) * 100)} %`, "suave"));
-  }
-  return d;
-}
-
 // --- botones según el estado --------------------------------------------------------------------
+let disenoElegido = null;   // el diseño del PDF (RF-13.26): lo da el selector y Horma recuerda el último
+const conDiseno = (ruta) => `/api/candidaturas/${ID}/${ruta}${disenoElegido ? `?diseno=${encodeURIComponent(disenoElegido)}` : ""}`;
+
 function descargas() {
-  const s = nodo("div", null, "fila");
-  for (const [texto, ruta] of [["Descargar CV (PDF)", "cv.pdf"], ["Descargar carta (PDF)", "carta.pdf"]]) {
+  const s = nodo("div");
+  const selector = selectorDiseno((clave) => { disenoElegido = clave; enlaces.forEach((a, i) => { a.href = conDiseno(RUTAS[i]); }); });
+  const RUTAS = ["cv.pdf", "carta.pdf"];
+  const fila = nodo("div", null, "fila");
+  const enlaces = [["Descargar CV (PDF)", RUTAS[0]], ["Descargar carta (PDF)", RUTAS[1]]].map(([texto, ruta]) => {
     const a = nodo("a", texto, "boton secundario");
-    a.href = `/api/candidaturas/${ID}/${ruta}`;
+    a.href = conDiseno(ruta);
     a.setAttribute("download", "");   // el nombre lo pone el servidor: tipo, puesto y empresa
-    s.append(a);
-  }
+    fila.append(a);
+    return a;
+  });
+  s.append(selector.caja, fila);
   return s;
 }
 
 // «Aprobar y descargar»: aprobar cuenta como haber revisado los avisos; después salen los dos PDF.
 async function aprobarYDescargar() {
-  if (!(await accion(`/api/candidaturas/${ID}/aprobar`, {}, "Candidatura aprobada."))) return;
+  const diseno = disenoElegido;
+  if (!(await accion(`/api/candidaturas/${ID}/aprobar`, diseno ? { diseno } : {}, "Candidatura aprobada."))) return;
+  disenoElegido = diseno;
   for (const ruta of ["cv.pdf", "carta.pdf"]) {
     const a = nodo("a");
-    a.href = `/api/candidaturas/${ID}/${ruta}`;
+    a.href = conDiseno(ruta);
     a.setAttribute("download", "");   // el nombre lo pone el servidor: tipo, puesto y empresa
     document.body.append(a);
     a.click();
@@ -179,6 +219,7 @@ async function aprobarYDescargar() {
 function aprobar() {
   const s = nodo("section", null, "panel");
   s.append(nodo("p", "Puedes aprobar aunque queden avisos: al aprobar, se dan por revisados.", "suave"));
+  s.append(selectorDiseno((clave) => { disenoElegido = clave; }).caja);
   const fila = nodo("div", null, "fila");
   fila.append(boton("Aprobar y descargar", aprobarYDescargar));
   s.append(fila);
@@ -306,8 +347,8 @@ function pintar() {
     partes.push(boton("Reintentar", () => accion(`/api/candidaturas/${ID}/reintentar`, {}, "Preparando de nuevo…")));
   } else {
     if (c.desfasada) partes.push(avisoDesfasada());
-    partes.push(eliminatorios(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
-      documento("Carta de presentación", "carta_contenido"), detalles());
+    partes.push(avisoTextoParcial(), eliminatorios(), comoLoLeeran(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
+      documento("Carta de presentación", "carta_contenido"));
     if (c.estado === "borrador") partes.push(aprobar());
     else if (c.estado !== "cerrada") partes.push(descargas());
     if (c.estado === "aprobada") partes.push(formularioEnviada());

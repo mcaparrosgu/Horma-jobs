@@ -13,7 +13,7 @@ from horma.schemas.perfil import CAMPO_PROPUESTA, Perfil, PeriodoCubierto
 from horma.tools.avisos_perfil import agrupar_avisos, aviso_de_hueco, avisos_perfil
 from horma.tools.componer_cv_maestro import componer_cv_maestro
 from horma.tools.detectar_huecos import detectar_huecos
-from horma.tools.generar_pdf import generar_pdf
+from horma.tools.generar_pdf import DISENO_POR_DEFECTO, DISENOS, generar_pdf
 from horma.tools.huella_perfil import huella_clasificacion
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
 from horma.web.db import sesion_de
@@ -281,15 +281,40 @@ def ver(engine: Engine, usuaria_id: int) -> dict:
                 "origenes": perfiles.origenes(s, fila["id"]), **estado}
 
 
-def cv_completo_pdf(engine: Engine, usuaria_id: int) -> bytes:
+class DisenoDesconocido(ValueError):
+    """La clave no es de ningún diseño."""
+
+
+def disenos(engine: Engine, usuaria_id: int) -> dict:
+    """Los diseños de PDF y el último que eligió (RF-13.26)."""
+    with sesion_de(engine, usuaria_id) as s:
+        actual = perfiles.diseno_pdf(s)
+    return {"disenos": [{"clave": k, "titulo": d["titulo"], "describe": d["describe"]}
+                        for k, d in DISENOS.items()],
+            "actual": actual if actual in DISENOS else DISENO_POR_DEFECTO}
+
+
+def elegir_diseno(engine: Engine, usuaria_id: int, diseno: str) -> str:
+    if diseno not in DISENOS:
+        raise DisenoDesconocido(diseno)
+    with sesion_de(engine, usuaria_id) as s:
+        perfiles.fijar_diseno(s, usuaria_id, diseno)
+    return diseno
+
+
+def cv_completo_pdf(engine: Engine, usuaria_id: int, diseno: str | None = None) -> bytes:
     """PDF de «Tu CV completo» (RF-10.4): el CV maestro del perfil vigente, sin modelo."""
     with sesion_de(engine, usuaria_id) as s:
         fila = perfiles.vigente(s)
         contacto, nombre = servicio_contacto.para_pdf(s)
+        guardado = perfiles.diseno_pdf(s)
     if fila is None or not (fila["cv_maestro"] or "").strip():
         raise SinPerfil
+    if diseno is not None and diseno not in DISENOS:
+        raise DisenoDesconocido(diseno)
     pdf = generar_pdf(fila["cv_maestro"], f"CV completo · {nombre}" if nombre else "CV completo",
-                      contacto=contacto.linea() or None, nombre=nombre)
+                      contacto=contacto.linea() or None, nombre=nombre,
+                      diseno=diseno or (guardado if guardado in DISENOS else DISENO_POR_DEFECTO))
     # RF-13.20: con un fallo grave lanza PdfIlegible
     servicio_pdf.exigir_legible(engine, pdf, fila["cv_maestro"], contacto, nombre)
     return pdf

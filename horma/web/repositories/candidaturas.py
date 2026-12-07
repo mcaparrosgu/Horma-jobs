@@ -86,7 +86,9 @@ def contenido_cv_base(s: Session, cv_base_id: int | None) -> str:
 def guardar_edicion(s: Session, candidatura_id: int, cv: str, carta: str, avisos: list[dict],
                     preparacion: str) -> None:
     s.execute(text("update candidaturas set cv_contenido = :cv, carta_contenido = :ca, "
-                   "avisos = cast(:a as jsonb), preparacion = :p, actualizado_en = now() where id = :i"),
+                   "avisos = cast(:a as jsonb), preparacion = :p, "
+                   "editada = editada or cv_contenido is distinct from :cv "
+                   "or carta_contenido is distinct from :ca, actualizado_en = now() where id = :i"),
               {"i": candidatura_id, "cv": cv, "ca": carta, "a": _j(avisos), "p": preparacion})
 
 
@@ -144,7 +146,8 @@ def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r:
         "cv_contenido = :cv, cv_traza = cast(:cvt as jsonb), carta_contenido = :ca, "
         "carta_traza = cast(:cat as jsonb), huecos = cast(:h as jsonb), avisos = cast(:a as jsonb), "
         "cobertura_ats = :ats, redacciones_cv = :rcv, redacciones_carta = :rca, "
-        "problemas_juez = cast(:pj as jsonb), "
+        "problemas_juez = cast(:pj as jsonb), lectura_ia = cast(:li as jsonb), "
+        "preguntas_persona = cast(:pp as jsonb), editada = false, "
         "instrucciones_embebidas = cast(:ie as jsonb), preparacion = :p, motivo_error = null, "
         "actualizado_en = now() where id = :i"),
         {"i": candidatura_id, "cb": r["cv_base_id"], "cm": r["cv_base_motivo"], "pv": perfil_version,
@@ -152,6 +155,7 @@ def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r:
          "cat": _j(r["carta_traza"]), "h": _j(r["huecos"]), "a": _j(r["avisos"]),
          "ats": r["cobertura_ats"],
          "rcv": r["redacciones_cv"], "rca": r["redacciones_carta"], "pj": _j(r["problemas_juez"]),
+         "li": _j(r.get("lectura_ia") or []), "pp": _j(r.get("preguntas_persona") or []),
          "ie": _j(r["instrucciones_embebidas"]), "p": r["preparacion"]})
 
 

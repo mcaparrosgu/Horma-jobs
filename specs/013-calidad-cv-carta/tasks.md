@@ -98,7 +98,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (7-dic):** `main` dentro (4a87370; migraciones 0047 y 0048 tras la 0046), suite con base: 2601 pasan, 7 omitidas. Gasto de evals reales de R: ~10,4 de 10,7 USD.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
-- [ ] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»
+- [x] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»
   al preparar, salvo la misma fuente de extracto (hoy ninguna; Ananda, a permiso por D-228) o un portal vetado; si
   falla, ventana para pegar el texto o la URL, con «Seguir con el extracto»; aviso arriba de la candidatura. Las «sin
   copiar» (D-228), igual, con sus datos y su análisis. Primero en la guía, si hace falta un componente.
@@ -107,23 +107,48 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «sin copiar» sin enlace legible avisa «sin el texto completo»; un portal vetado no se lee; sin texto, el aviso sale;
     una oferta cerrada no llama al modelo (RF-13.37).
   - **Navegador:** Ofertas y candidatura, 1280 y 390 px, claro y oscuro.
-- [ ] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la
+  - **Hecho (8-dic; navegador: candidatura a 1280 y 390 px, claro y oscuro, vista):** `POST /api/candidaturas` en una oferta «sin texto
+    completo» devuelve `leer` (importación de «Por URL» o copia ya hecha), `pedir_texto` (sin enlace legible,
+    portal vetado, fuente de extracto que vuelve a sí misma) o 409 si está cerrada; `con_extracto` sigue sin leer.
+    El detalle trae `texto_parcial` (`extracto` o `sin_texto`) y la candidatura lo avisa arriba. Supuesto (D-262): la
+    ventana de pegar es la de «+ Añadir oferta», con «Seguir con el extracto»; reintentar tras pegar se hace desde
+    la oferta nueva.
+- [x] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la
   guía.
   - **Test:** la API devuelve las tres líneas del texto final; tras editar, la de programas cambia y las otras dicen
     «Leído antes de tus cambios»; «Detalles» ya no enseña el %; con un eliminatorio, «Aprobar y descargar» funciona.
   - **Navegador:** candidatura y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
-- [ ] T17b — «Ideas para medirlo» en el aviso «Sin cifras» de Perfil. Primero en la guía.
+  - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** migración 0049 (`lectura_ia`, `preguntas_persona`, `editada` en
+    `candidaturas`, siguiente libre tras la 0048; `despliegue-servidor` y `entrada-cerrada` solo llegan a la 0046);
+    `como_lo_leeran` en el detalle (programas sobre el PDF de hoy, sin modelo); componente en la guía de la 006; los
+    eliminatorios arriba y en Ofertas ya estaban desde R (T08).
+- [x] T17b — «Ideas para medirlo» en el aviso «Sin cifras» de Perfil. Primero en la guía.
   - **Test:** las preguntas generales salen sin esperar; las del puesto llegan después; nada de ellas aparece en el
     CV de una candidatura.
   - **Navegador:** Perfil, 1280 y 390 px, claro y oscuro.
+  - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** el servicio y el agente venían de R (T10b); ahora `GET
+    /api/perfil/ideas-logros/generales` (sin modelo), el botón en el aviso «Sin cifras» (suelto y agrupado) y el
+    componente en la guía de la 006.
 - [ ] T18 — Tres diseños de CV y papelería de la carta; elección junto a «Aprobar y descargar» y «Descargar PDF».
   - **Test:** el lector de programas pasa al 100 % con los tres diseños y con CV difíciles (dos páginas, nombres
     largos, tildes); Horma recuerda el último diseño.
   - **Navegador:** los PDF abiertos a mano en los tres diseños; selector a 1280 y 390 px, claro y oscuro.
-- [ ] T19 — Editor con formato para el CV y la carta. Primero en la guía.
+  - **Hecho (8-dic):** selector (`selectorDiseno`) junto a «Aprobar y descargar», a las descargas de la candidatura y
+    a «Descargar PDF» de Perfil; `?diseno=` en las descargas y `diseno` al aprobar; Horma recuerda el último
+    (migración 0050, `ajustes_perfil.diseno_pdf`). **Falta, y por eso T18 sigue abierta:** los diseños de Mar (llegan
+    de Mar a `Extra Horma jobs\disenos-013`; los tres de ahora son provisionales), pasar el
+    lector con ellos y mirarlos en el navegador.
+- [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.
   - **Navegador:** 1280 y 390 px, claro y oscuro, también con teclado.
-- [ ] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
+  - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** `editor.js` (hoja editable con barra Negrita/Lista/Título para el CV, solo
+    párrafos en la carta, pegado sin formato; la conversión Markdown a bloques y vuelta corre en node) y componente en la
+    guía de la 006. Supuesto (D-262): un título es `##`; los demás niveles y `*cursiva*` se conservan tal cual.
+- [x] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
+  - **Hecho (8-dic):** quita «de varias webs» (qué fuentes están activas lo decide la puesta en marcha, no la landing) y
+    «ya no existen» pasa a «ya no están abiertas»; añade que el PDF se comprueba (RF-13.20). Nada más prometía algo
+    que no funcione: el envío no se menciona.
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
+  - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md`. Espera a los diseños de T18 y al OK de Mar.

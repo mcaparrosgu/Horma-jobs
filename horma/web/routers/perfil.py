@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from horma.tools.ideas_logros import GENERALES
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
 from horma.web.services import ideas_logros as servicio_ideas
 from horma.web.services import perfil as servicio
@@ -29,11 +30,32 @@ def ver(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return servicio.ver(request.app.state.engine, usuaria_id)
 
 
+class Diseno(BaseModel):
+    diseno: str = Field(min_length=1, max_length=40)
+
+
+@router.get("/api/perfil/disenos")
+def disenos(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """Los diseños de PDF y el último que eligió (RF-13.26)."""
+    return servicio.disenos(request.app.state.engine, usuaria_id)
+
+
+@router.put("/api/perfil/diseno", dependencies=[Depends(exigir_csrf)])
+def elegir_diseno(datos: Diseno, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    try:
+        servicio.elegir_diseno(request.app.state.engine, usuaria_id, datos.diseno)
+    except servicio.DisenoDesconocido as e:
+        raise HTTPException(status_code=422, detail="Ese diseño no existe.") from e
+    return servicio.disenos(request.app.state.engine, usuaria_id)
+
+
 @router.get("/api/perfil/cv.pdf")
-def cv_completo_pdf(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+def cv_completo_pdf(request: Request, diseno: str | None = None, usuaria_id: int = Depends(usuaria_actual)):
     """PDF de «Tu CV completo» (RF-10.4): el CV maestro del perfil vigente, sin modelo. Solo su dueña."""
     try:
-        pdf = servicio.cv_completo_pdf(request.app.state.engine, usuaria_id)
+        pdf = servicio.cv_completo_pdf(request.app.state.engine, usuaria_id, diseno)
+    except servicio.DisenoDesconocido as e:
+        raise HTTPException(status_code=422, detail="Ese diseño no existe.") from e
     except servicio.SinPerfil as e:
         raise HTTPException(status_code=404, detail="Aún no tienes un perfil: sube un CV primero.") from e
     except PdfIlegible as e:
@@ -93,6 +115,12 @@ def elegir_longitud(datos: Longitud, request: Request, usuaria_id: int = Depends
 class PedidoIdeas(BaseModel):
     cargo: str = Field(min_length=1, max_length=200)
     descripcion: str = Field(default="", max_length=4000)
+
+
+@router.get("/api/perfil/ideas-logros/generales")
+def ideas_generales(usuaria_id: int = Depends(usuaria_actual)):
+    """Las preguntas generales de «Ideas para medirlo»: de código, sin esperar y sin modelo (RF-13.4b)."""
+    return {"generales": list(GENERALES)}
 
 
 @router.post("/api/perfil/ideas-logros", dependencies=[Depends(exigir_csrf)])

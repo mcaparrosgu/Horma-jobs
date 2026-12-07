@@ -215,6 +215,12 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
 - La persona de selección se guarda en una columna nueva de `ofertas` (migración 0047, nula en las guardadas antes): el
   analizador corre una sola vez al procesar la oferta, así que no puede calcularse al redactar.
 - Las sugerencias de `medir_ats` (título en titular o resumen, siglas con su forma completa) no fuerzan nada.
+- Bloque D (8-dic), supuestos de una sola salida razonable (D-262): al preparar una oferta «sin texto completo»,
+  `POST /api/candidaturas` devuelve `leer` (lectura en marcha o copia ya hecha) o `pedir_texto` en vez de la
+  candidatura; la web espera la lectura y su análisis y vuelve a pedirla sobre la copia privada. La ventana para pegar
+  es la de «+ Añadir oferta». «Cómo lo leerán» guarda lo que leyeron la IA y la persona en tres columnas de
+  `candidaturas` (migración 0049); la fila de programas se recalcula al pedir el detalle, sin modelo. El último diseño
+  de PDF se guarda en `ajustes_perfil` (migración 0050). Un título del editor es `##`.
 
 ## Fuera de alcance
 - Marca de «generado con IA» en el PDF (F9-D7): espera a la asesoría legal (DEP-04).

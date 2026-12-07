@@ -58,6 +58,8 @@ def test_la_landing_dice_lo_que_hace_horma_y_lleva_directo_a_google():
         assert frase in html
     assert "<script>" not in html and "style=" not in html
     assert not PROHIBIDAS.search(re.sub(r"<[^>]+>", " ", html))
+    # RF-13.35: solo promete lo que ya funciona (ninguna fuente concreta ni el envío, que llega en el paso 7)
+    assert "varias webs" not in html and "se lea bien" in html and "Nada sale sin tu aprobación" in html
 
 
 def test_la_landing_enlaza_tokens_antes_que_estilo_y_el_tema():
