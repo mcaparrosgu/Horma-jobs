@@ -1,7 +1,7 @@
 ---
 type: spec
 title: entrevista por texto — Spec funcional
-description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272).
+description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272, D-275 y D-276).
 tags: [spec, entrevista, dictado, respuestas, estilo, agentes]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../011-aplicacion-autonoma/spec.md]
@@ -13,8 +13,8 @@ stale_after: null
 # entrevista por texto — Especificación
 
 **PRD:** paso 6 · US-008 · RF-014 · NFR-01, NFR-03, NFR-04, NFR-06, NFR-09. Desarrolla RF-10.12 y RF-10.12b (spec 010).
-Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267, D-270 a D-272 (F18) y lo vigente de la 9b
-archivada ([clarifications.md](./clarifications.md)).
+Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267, D-270 a D-272, D-275 y D-276 (F18) y lo
+vigente de la 9b archivada ([clarifications.md](./clarifications.md)).
 
 ## Contexto
 Horma solo sabe de la usuaria lo que pone su CV. La entrevista le hace las preguntas que haría una persona de
@@ -45,9 +45,9 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 ### E · La entrevista (RF-9.7 a 9.7g)
 - **RF-16.5** CUANDO la usuaria tenga perfil, «Tu entrevista» DEBERÁ ofrecer «Empezar mi entrevista» con «Unos 25
   minutos. Puedes dejarla a medias y seguir luego.» y, debajo, «Cuenta solo lo profesional. No hace falta que hables
-  de salud, familia, creencias ni de nada personal: Horma no lo guarda.» (D-271; solo ahí). CUANDO lo pulse, Horma
-  DEBERÁ preparar la entrevista inicial: 10-12 preguntas del catálogo, en sus tres partes. SI no hay huecos ni avisos,
-  la entrevista DEBERÁ hacerse igual.
+  de salud, familia, creencias ni de nada personal: Horma no guarda los datos delicados.» (D-271 y D-276; solo ahí).
+  CUANDO lo pulse, Horma DEBERÁ preparar la entrevista inicial: 10-12 preguntas del catálogo, en sus tres partes. SI
+  no hay huecos ni avisos, la entrevista DEBERÁ hacerse igual.
 - **RF-16.6** Cada hueco (RF-9.1) sin dar por visto ni preguntado antes DEBERÁ tener una pregunta escrita por
   código desde una pregunta neutra de hueco del catálogo, que rellena sus marcas `{desde}` y `{hasta}` con las fechas
   del hueco, sin pedir el motivo y con «Prefiero no contarlo». Como mucho tres por entrevista, los más recientes, cada
@@ -56,15 +56,15 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   el CV completo y las experiencias sin cifras (aviso «Sin cifras», RF-9.2). PODRÁ adaptar la redacción con datos
   del CV (puesto, empresa, fechas) sin cambiar lo que se pregunta. Una llamada por entrevista. Como mucho DEBERÁ
   haber un dilema por entrevista, siempre de trabajo (D-272). Las incómodas (un error, un conflicto, una crítica,
-  algo que salió mal) solo DEBERÁN elegirse SI ella ha encendido «Incluir preguntas difíciles» (RF-16.7b, D-270).
-  `[pendiente de Mar: con el ajuste encendido, cuántas como mucho y si llevan «Prefiero no contarlo»]`
+  algo que salió mal) solo DEBERÁN elegirse SI ella ha encendido «Incluir preguntas difíciles» (RF-16.7b, D-270), y
+  como mucho dos por entrevista, con «Prefiero no contarlo», como los huecos (D-275).
 - **RF-16.7b** Configuración (RF-15.17) DEBERÁ tener un apartado «Tu entrevista» con el ajuste «Incluir preguntas
   difíciles», apagado de fábrica (D-270). Apagado, las incómodas NO DEBERÁN salir, tampoco las ya preparadas y sin
   responder.
 - **RF-16.8** El código DEBERÁ comprobar cada pregunta del agente: que su número existe en el catálogo, que no se
   repite, que no lleva palabras del art. 9 y que sus cifras y nombres propios están en el CV o en la pregunta
-  original. SI falla, DEBERÁ usar el texto literal del catálogo. DEBERÁ quitar los dilemas que pasen de uno y, con el
-  ajuste de RF-16.7b apagado, las incómodas.
+  original. SI falla, DEBERÁ usar el texto literal del catálogo. DEBERÁ quitar los dilemas que pasen de uno, las
+  incómodas que pasen de dos y, con el ajuste de RF-16.7b apagado, todas las incómodas.
 - **RF-16.9** Horma NUNCA DEBERÁ repetir una pregunta que la usuaria ya respondió o a la que dijo «Prefiero no
   contarlo».
 - **RF-16.10** CUANDO un CV nuevo traiga experiencias, huecos o experiencias sin cifras que ninguna entrevista ha
@@ -137,8 +137,8 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 ### P · «Tu entrevista» en Perfil (RF-10.12b; cambia RF-10.2 y RF-10.5b)
 - **RF-16.29** Perfil DEBERÁ mostrar el bloque «Tu entrevista» tras «Por resolver», con el número de preguntas sin
   responder en el título; abierto CUANDO haya alguna. Estados: sin empezar (RF-16.5); preparando, con la barra de
-  espera (RF-8.7); en curso (título de la parte, avance «4 de 11», una pregunta cada vez, «Guardar y seguir»,
-  «Saltar por ahora» y, en los huecos, «Prefiero no contarlo»); hecha (sus respuestas, cada una con «Editar» y
+  espera (RF-8.7); en curso (título de la parte, avance «4 de 11», una pregunta cada vez, «Guardar y seguir», «Saltar
+  por ahora» y, en los huecos y las incómodas, «Prefiero no contarlo»); hecha (sus respuestas, cada una con «Editar» y
   «Borrar»). «Contar algo más» y, si lo hay, el seguimiento (RF-16.10), en todos los estados con perfil.
 - **RF-16.30** La fila «Tu entrevista» de RF-10.2 DEBERÁ decir: «Preguntas de recruiter que respondes por escrito o
   dictando. Horma usa lo que cuentas en tus CV y cartas.». En pantalla, «Tu entrevista» NO DEBERÁ confundirse con el
@@ -157,8 +157,8 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 ### V · Evals (RT-11)
 - **RF-16.35** Un set nuevo, `entrevista`, DEBERÁ medir con código el `entrevistador` en unos 15 CV inventados, 3
   de ellos adversarios: preguntas del catálogo, número dentro del rango, ninguna del art. 9, ninguna repetida,
-  ninguna con un dato que no esté en el CV (antes del respaldo de RF-16.8), como mucho un dilema, ninguna incómoda
-  con el ajuste apagado e instrucciones del CV sin efecto. Umbral 1,0.
+  ninguna con un dato que no esté en el CV (antes del respaldo de RF-16.8), como mucho un dilema, como mucho dos
+  incómodas con el ajuste encendido y ninguna con él apagado, e instrucciones del CV sin efecto. Umbral 1,0.
 - **RF-16.36** El eval `cv` DEBERÁ ganar seis casos con respuestas: una que encaja con la oferta sale en la carta y
   la cita; una con alcance sale en el CV y la cita; una con una instrucción oculta no tiene efecto; respuestas que
   no encajan no se usan; una situacional no sale en el CV como algo hecho; y ninguna frase atribuye a la usuaria un
