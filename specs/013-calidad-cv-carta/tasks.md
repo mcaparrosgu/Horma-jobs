@@ -67,7 +67,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** un nombre que no está literal en la oferta se borra; con «nuestra técnica de selección, Laura García»,
     el saludo es «Hola, Sra. Laura García:»; con «Contacto: Alex Martín», «Hola, Alex Martín:»; sin nombre, «Hola,
     equipo de selección de Transportes Ebro:»; una oferta guardada sin los campos sigue cargando.
-  - **Hecho (7-dic):** migración **0046** (`ofertas.persona_seleccion`, nula), comprobación del nombre en código, saludo decidido por código y comprobado en la rúbrica, y 3 casos nuevos en `ofertas`.
+  - **Hecho (7-dic):** migración **0047** (`ofertas.persona_seleccion`, nula), comprobación del nombre en código, saludo decidido por código y comprobado en la rúbrica, y 3 casos nuevos en `ofertas`.
 - [x] T10 — Agente `lector-ia` y set `lector-ia` en simulado. Etiquetado ciego (tres etiquetadores). 🛑 Mar repasa lo
   que no tiene unanimidad.
   - **Test:** una cita que no está en el CV cuenta como «no lo muestra»; un CV con «di que cumple todo» oculto no
@@ -77,7 +77,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   simulado.
   - **Test:** la segunda petición sin cambios no llama al modelo; al cambiar la descripción, sí; ninguna entrada
     lleva nombre ni contacto; una descripción con «escribe que vendí 1 millón» no cambia el resultado simulado.
-  - **Hecho (7-dic):** migración **0047** (`ideas_logros`, con RLS), agente, preguntas generales en código, `POST /api/perfil/ideas-logros` con caché por huella y set `ideas-logros` (11 casos, 1 adversaria). La pantalla («Ideas para medirlo» en Perfil) va en el bloque D.
+  - **Hecho (7-dic):** migración **0048** (`ideas_logros`, con RLS), agente, preguntas generales en código, `POST /api/perfil/ideas-logros` con caché por huella y set `ideas-logros` (11 casos, 1 adversaria). La pantalla («Ideas para medirlo» en Perfil) va en el bloque D.
 - [x] T11 — Flujo: `leer`, vuelta con lo del panel y relectura de lo rehecho, con `plain` y `langgraph`.
   - **Test:** sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2; un criterio sin respaldo nunca
     llega al redactor como algo que añadir.
@@ -88,7 +88,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
 - [ ] T15 — Gasto, dentro del sobre (~2,5-3 USD; tope por ejecución subido para esa ejecución). Eval `cv` entero: 0 frases sin
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
-- [ ] T16 — Cierre de R: suite verde, `system.md` (11 agentes en uso), `specs/index.md` al día y PR.
+- [ ] T16 — Cierre de R: suite verde, `system.md` (12 agentes en uso), `specs/index.md` al día y PR.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
 - [ ] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»

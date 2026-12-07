@@ -212,7 +212,7 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
   ahora cumplen la rúbrica de código (`tests/cartas_validas.py`) y el eval `cv` simulado usa una carta propia
   conforme (`horma/evals.py`). Los casos «sembrados» ignoran la rúbrica: prueban veracidad y traza, no estilo.
 - Oferta sin carta (RF-13.12): el flujo marca `sin_carta`, no redacta ni comprueba la carta y no genera su PDF.
-- La persona de selección se guarda en una columna nueva de `ofertas` (migración 0046, nula en las guardadas antes): el
+- La persona de selección se guarda en una columna nueva de `ofertas` (migración 0047, nula en las guardadas antes): el
   analizador corre una sola vez al procesar la oferta, así que no puede calcularse al redactar.
 - Las sugerencias de `medir_ats` (título en titular o resumen, siglas con su forma completa) no fuerzan nada.
 
