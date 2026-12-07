@@ -1,7 +1,7 @@
 ---
 type: plan
 title: entrevista por texto — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 016 (paso 6 del PRD). Dos ramas — respuestas y dictado; agente y entrevista —, un agente nuevo (`entrevistador`), dos tablas, el dictado del navegador sin proveedor nuevo, 0 € al mes y un sobre de 3 USD de modelo. Ajustado con el informe F18 (D-270 a D-272).
+description: Piezas, archivos, datos, ramas y costes de la spec 016 (paso 6 del PRD). Dos ramas — respuestas y dictado; agente y entrevista —, un agente nuevo (`entrevistador`), dos tablas, el dictado del navegador sin proveedor nuevo, 0 € al mes y un sobre de 3 USD de modelo. Ajustado con el informe F18 (D-270 a D-272, D-275 y D-276).
 tags: [plan, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md]
@@ -98,8 +98,8 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - **Código (`tools/preguntas_entrevista.py`):** `cargar_catalogo`, `pregunta_de_hueco` (rellena `{desde}` y `{hasta}`
   de la primera de hueco del catálogo; con dos o tres huecos, las siguientes, para no repetir texto),
   `validar_pregunta` (RF-16.8: número, repetida, art. 9, cifras y nombres propios contra CV y pregunta original; si
-  falla, el literal), `aplicar_topes` (un dilema; sin incómodas con el ajuste apagado), `novedades` (experiencias,
-  huecos y «Sin cifras» que ninguna entrevista ha preguntado).
+  falla, el literal), `aplicar_topes` (un dilema; dos incómodas con el ajuste encendido y ninguna con él apagado),
+  `novedades` (experiencias, huecos y «Sin cifras» que ninguna entrevista ha preguntado).
 - **Flujo (`flows/entrevista.py`, `PlainFlow`):** huecos por código (tres como mucho) → agente (con el catálogo sin
   incómodas si el ajuste está apagado) → validar y topes → 10-12 en la inicial, 3-5 en el seguimiento, ordenadas por
   parte. Sin novedades, el seguimiento no se ofrece ni se llama.
@@ -107,8 +107,9 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
   avance de RF-8.7. Al terminar la inicial (`POST /api/entrevista/terminar` o última pregunta), encola
   `analizar_estilo` si la guía no está editada.
 - **Perfil:** bloque «Tu entrevista» en `static/perfil.js` tras «Por resolver», con sus estados (RF-16.29), la línea
-  de D-271 junto a «Empezar mi entrevista» y «Ideas para medirlo» junto a las preguntas de una experiencia sin cifras
-  (el componente de la 013, RF-13.4b). Textos en `static/textos.js` (fila de RF-10.2 y los de esta spec).
+  de D-271 y D-276 («…: Horma no guarda los datos delicados.») junto a «Empezar mi entrevista» y «Ideas para medirlo»
+  junto a las preguntas de una experiencia sin cifras (el componente de la 013, RF-13.4b). Textos en
+  `static/textos.js` (fila de RF-10.2 y los de esta spec).
 - **Configuración (D-270):** apartado «Tu entrevista» en `static/configuracion.html` y `.js` (de la 015) con la
   casilla «Incluir preguntas difíciles»; `PUT /api/entrevista/ajustes`. `GET /api/entrevista` no devuelve las
   incómodas sin responder si está apagado.

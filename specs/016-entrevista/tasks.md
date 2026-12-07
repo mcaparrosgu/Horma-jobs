@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: entrevista por texto — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor. Ajustadas con F18 (D-270 a D-272).
+description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor. Ajustadas con F18 (D-270 a D-272, D-275 y D-276).
 tags: [tareas, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [./plan.md]
@@ -66,29 +66,30 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
 
-### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03, la rama anterior en `main` y el tope de D-270
+### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03 y la rama anterior en `main`
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
     por código con las fechas en `{desde}` y `{hasta}`, sin «por qué» ni «motivo» y sin repetir texto; un número que
     no existe, una pregunta repetida o con «edad», y una con una empresa que no está en el CV pasan al literal del
-    catálogo; con dos dilemas queda uno; con el ajuste apagado, el agente no recibe las incómodas y una que devuelva
-    se quita; nunca vuelve una pregunta respondida o declinada; el seguimiento solo pregunta lo nuevo; sin novedades,
-    no se ofrece ni se llama.
+    catálogo; con dos dilemas queda uno; con el ajuste encendido y tres incómodas, quedan dos; con el ajuste apagado,
+    el agente no recibe las incómodas y una que devuelva se quita; nunca vuelve una pregunta respondida o declinada;
+    el seguimiento solo pregunta lo nuevo; sin novedades, no se ofrece ni se llama.
 - [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
   modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
   - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,
-    repetida, dos dilemas, una incómoda con el ajuste apagado, instrucción obedecida).
+    repetida, dos dilemas, tres incómodas con el ajuste encendido, una con él apagado, instrucción obedecida).
 - [ ] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
   si la guía no está editada.
   - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
     reanaliza y se ofrece «Actualizar con mi entrevista»; sin editar, se reanaliza una vez.
-- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-271 al empezar e «Ideas para
+- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-276 al empezar e «Ideas para
   medirlo» en las preguntas de experiencias sin cifras; apartado «Tu entrevista» de Configuración con «Incluir
   preguntas difíciles» (RF-16.7b).
-  - **Test:** los cuatro estados con datos inventados; «sin empezar» lleva la línea de RF-16.5 y ningún otro estado
-    la repite; el título cuenta las pendientes; «Saltar por ahora» la deja pendiente; se deja a medias y al volver
-    sigue en la misma; «Ideas para medirlo» abre las de esa experiencia; la fila de RF-10.2 dice el texto nuevo; nada
-    dice «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
+  - **Test:** los cuatro estados con datos inventados; «sin empezar» lleva la línea de RF-16.5 («…: Horma no guarda
+    los datos delicados.») y ningún otro estado la repite; los huecos y las incómodas llevan «Prefiero no contarlo»;
+    el título cuenta las pendientes; «Saltar por ahora» la deja pendiente; se deja a medias y al volver sigue en la
+    misma; «Ideas para medirlo» abre las de esa experiencia; la fila de RF-10.2 dice el texto nuevo; nada dice
+    «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
     responder dejan de salir. Capturas de Perfil y Configuración a 1280 y 390 px, claro y oscuro, en
     `tests/capturas.js`.
 - [ ] T13 — Política y proveedores con la entrevista y el dictado (versión nueva); test de NFR-04 con el
