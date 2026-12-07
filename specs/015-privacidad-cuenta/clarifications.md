@@ -1,0 +1,129 @@
+---
+type: clarifications
+title: privacidad y cuenta — Aclaraciones
+description: Decisiones que sostienen la spec 015 (paso 4 del PRD, privacidad y cuenta) — F9-D1 a D8, D-039, D-262, D-264 y las tres de Mar del 7-dic (nombre al subir, quitar y enseñar lo delicado, 30 días de gracia) —, el inventario comprobado en el código, los nueve hallazgos de F9 con su requisito y los supuestos de Opus. Firmada el 7-dic.
+tags: [clarify, rgpd, privacidad, cuenta, configuracion]
+status: active
+sources: [../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md, ../018-despliegue/spec.md]
+generated: { at: 2026-12-07 }
+verified: null
+stale_after: null
+---
+
+# privacidad y cuenta — Aclaraciones
+
+## Decisiones ya tomadas (no se repreguntan)
+Están en `docs/decisiones.md` y en el informe F9 (`docs/investigacion/f9-rgpd.md`), documentos de trabajo fuera
+del repo. Aquí solo se citan.
+
+| Decisión | Qué dice |
+|---|---|
+| F7-D7 | Quitar nombre, correo y teléfono antes del modelo, en la puerta única; publicar subencargados y «no entrenamos» |
+| F9-D1 | Evaluación de impacto completa en Gestiona RGPD antes de usuarias reales (DEP-03; 14 a 16-dic, D-066) |
+| F9-D3 | Fecha de nacimiento, nacionalidad y tipo de permiso: «usar y borrar» de fábrica; «guardar», solo si ella lo activa en Configuración (llega con el paso 7) |
+| F9-D8 | Derechos y plazos: botones (borrar cuenta, descargar mis datos, borrar candidatura) y limpieza automática con los plazos del apartado 3 de F9 |
+| D-039 | El contacto vive en Perfil, aparte del perfil que leen los agentes; el código lo pone en el PDF y nunca llega al modelo (RF-13.24 y 13.25) |
+| D-221 | Todo vale con usuarias reales y cobrando |
+| D-261 | El paso 4 se prueba ya en producción, en el servidor |
+| D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado |
+| D-264 | Horma en un servidor de OVH (Francia); copias cifradas 14 días en otra región; los CV siguen en disco |
+| F17, apartado 5 | Borrar y descargar recorren por código todas las tablas con dueña, con un test que falla si una tabla nueva no está cubierta. La 011 (T11), la 016 y la 017 no llevan tarea propia de borrar |
+
+## Decisiones de Mar del 7-dic (con AskUserQuestion)
+| # | Pregunta | Elegida | Alternativas descartadas |
+|---|---|---|---|
+| 1 | Cómo sabe Horma su nombre para quitarlo antes del modelo | **A · Se pide al subir el primer CV, prellenado con el nombre de su cuenta de Google** (0 €; el método más fiable) | B · adivinarlo de las primeras líneas del CV (falla si el CV empieza de otra forma); C · detector de nombres en el servidor (confunde empresas y lugares) |
+| 2 | Datos delicados del CV (art. 9, estado civil, hijos, fecha de nacimiento, nacionalidad, DNI) | **A · El código quita esas líneas antes del modelo y se las enseña en Perfil** (0 €; puede quitar alguna línea útil de más, que ella ve) | B · preguntar línea a línea antes de seguir (un paso más y más pantalla); C · solo avisar (deja abierto el hallazgo 4 y no cumple la puerta) |
+| 3 | «Borrar mi cuenta»: al momento o con plazo | **C · 30 días de gracia:** la cuenta se cierra al momento y se borra a los 30 días; si entra antes, puede recuperarla. Del todo, también de las copias, a los 44 días | A · al momento (sin vuelta atrás); B · 14 días de gracia |
+
+## Inventario comprobado en el código
+Sobre `main` del 7-dic (`8b4b595`). Rutas relativas a `horma/`.
+
+| Qué | En el código | Qué implica |
+|---|---|---|
+| 16 tablas con `usuaria_id`, todas con RLS, más `usuarias` | Migraciones 0001 a 0045 | El registro de tablas con dueña sale de aquí; el test lo compara con la base (RF-15.15) |
+| `llm_llamadas` sin RLS ni dueña; `tarea_id` sin clave ajena | Migración 0001 | Hallazgo 5: nadie salvo los agregados debe leerla (RF-15.24) |
+| Tablas del checkpointer de LangGraph sin RLS; hilo `candidatura-<id>`; una conexión fija por proceso | Migración 0008; `web/checkpointer.py` | Hallazgo 5: RLS por el hilo y conexión con la usuaria puesta (RF-15.23) |
+| 12 claves ajenas a `usuarias` sin `ON DELETE CASCADE` | Migraciones 0001, 0002, 0003 y 0006 | El borrado no puede fiarse de la cascada: recorre el registro (RF-15.12) |
+| `Perfil.nombre` lo saca el modelo del CV | `schemas/perfil.py:129`; flujo `perfilar` | El nombre pasa al contacto y sale del perfil que leen los agentes (RF-15.2) |
+| Contacto en `usuarias.contacto` (correo, teléfono, ciudad, LinkedIn), con RLS | Migración 0045; `web/repositories/contacto.py` | El nombre se guarda ahí también |
+| Google con `openid email`; el correo solo prellena el contacto | `web/auth/identidad.py:43` | Se añade `profile` para prellenar el nombre |
+| La sesión guarda el `sub` de Google para ver si es administradora | `web/routers/auth.py:35`; `web/auth/sesion.py:23` | Hallazgo 6 (cookie firmada, no cifrada): fuera el `sub` (RF-15.25) |
+| Cualquier cuenta de Google crea una usuaria al entrar | `obtener_o_crear_usuaria`, `web/routers/auth.py:30` | Al desplegar (018, semana 2), cualquiera podría entrar: entrada cerrada (RF-15.1) |
+| El filtro de datos sensibles actúa después del modelo | `flows/perfilar.py:290` (`quitar_sensibles`) | Hallazgo 4: filtro previo (RF-15.5); el de después se queda como segunda barrera |
+| La puerta única serializa la entrada a JSON y la manda | `llm/gateway.py:63-125` (`completar`) | Ahí se ponen y se quitan los marcadores (RF-15.4) |
+| Borrar un CV rehace el perfil; quedan versiones anteriores y citas | `web/services/cv.py:273`; `web/repositories/perfiles.py` | Hallazgo 3 (RF-15.13) |
+| No hay borrar candidatura | `web/routers/candidaturas.py` | Hallazgo 2 (RF-15.14) |
+| «Exportar» un caso de nota, para cualquier usuaria | `web/routers/recomendaciones.py:154` | Hallazgo 9 (RF-15.27) |
+| `--traza` escribe cada paso en disco | `cli.py:192` | Hallazgo 9 (RF-15.27) |
+| CV originales en el volumen `horma_archivos` | `web/services/cv.py:35` (`carpeta()`) | Borrar y descargar los alcanzan; entran en la copia de 14 días (D-264) |
+
+## Los nueve hallazgos de F9 (apartado 3) y dónde se cierran
+| # | Hallazgo | Requisito |
+|---|---|---|
+| 1 | Ningún texto legal en la web | RF-15.19 a 15.22 |
+| 2 | No hay borrar la cuenta, descargar ni borrar una candidatura | RF-15.8 a 15.12, 15.14 |
+| 3 | Borrar un CV no borra lo derivado | RF-15.13 |
+| 4 | El CV va entero al modelo; el filtro del art. 9 actúa después | RF-15.2 a 15.7 |
+| 5 | Puntos de control de LangGraph y `llm_llamadas` sin RLS | RF-15.23, 15.24 |
+| 6 | La cookie de sesión lleva el `sub` | RF-15.25 |
+| 7 | Sin plazos ni limpieza de llamadas, tareas, importaciones y registros | RF-15.26 |
+| 8 | `revision-lineas-rojas.md` solo lista a Apify | RF-15.28 |
+| 9 | `--traza` y `exportar` con datos reales | RF-15.27 |
+
+## Supuestos de Opus (sin pregunta; corrígelos al firmar)
+Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
+- **Entrada cerrada hasta el paso 9:** hoy cualquiera con cuenta de Google entra. Hasta abrir, solo entran las
+  administradoras y una lista de pruebas. Es pequeño y, si la 015 no está fusionada al desplegar, se adelanta a la
+  018 (T02).
+- **Marcadores, no borrado:** la puerta única cambia nombre, correo, teléfono, enlaces y dirección por marcadores
+  (`[NOMBRE]`, `[CORREO_1]`…) y los repone en la salida. Así las citas siguen casando con el CV (RT-08) y nada se rompe
+  si el modelo copia un marcador. También se tapan correos, teléfonos y enlaces de terceras (referencias).
+- **Su nombre se tapa entero, con sus apellidos sueltos y en cualquier forma** (mayúsculas, sin tildes). El nombre de
+  pila solo, únicamente junto a un apellido o en la cabecera: «Mar» suelto rompería «Mar Menor». La ciudad no se tapa:
+  hace falta para la distancia a las ofertas.
+- **El filtro del art. 9 es una lista de palabras y patrones, por líneas**, en un módulo propio y con tests. Se aplica
+  al CV y a los textos libres que ella escribe y van al modelo. Si quita una línea útil, ella la reescribe sin el dato
+  delicado (lo que escribe pasa por el mismo filtro).
+- **El archivo original del CV se conserva** (ella lo ve y lo borra cuando quiera); su texto guardado y todo lo
+  derivado van sin esas líneas. Por eso el aviso dice «no los usamos» y no «no los guardamos». **Tensión con la línea
+  roja** («las del art. 9 nunca se guardan»): va a la asesoría como ampliación de la pregunta 7 de F9.
+- **30 días de gracia:** al pedir el borrado, la sesión se cierra, se cancelan sus tareas pendientes y Horma deja de
+  tratar sus datos (ni tareas, ni notas de ofertas nuevas, ni alertas, ni envíos). Si entra en esos días, elige
+  «Recuperar mi cuenta» o «Seguir con el borrado»; no se recupera sola.
+- **Tras borrar no se bloquea nada suyo** (art. 32 LOPDGDD): Horma no tiene obligación legal que lo pida. Queda una
+  línea sin datos personales («cuenta n.º X borrada el día Y») para demostrar que se cumplió. Va a la asesoría
+  (pregunta 13 de F9).
+- **Descarga en un ZIP, al momento:** `datos.json` con cada tabla con dueña (también notas, explicaciones e
+  inferencias, art. 15), sus CV originales y un `LEEME.txt`. Sin los puntos de control de LangGraph (copia técnica de
+  lo que ya está en sus candidaturas) ni los PDF: cada uno se descarga desde su candidatura.
+- **Inactividad (F9-D8):** 12 meses sin entrar → aviso al correo de su contacto → si no entra en un mes, se borra.
+  El aviso sale por el canal de correo del paso 7 (SES, spec 011, bloque G); hasta entonces la tarea solo anota a
+  quién avisaría. No hay usuarias reales antes del paso 9.
+- **Consentimientos:** en este paso se construye el mecanismo (qué texto, qué versión, cuándo se dio y cuándo se
+  retiró) y la lista en Configuración. Los primeros que lo usan son los de los pasos 6 y 7. La política no se
+  «consiente»: se registra qué versión vio y cuándo.
+- **Ajustes de comodidad** (tú o usted, nombre en las cartas, género de los puestos, avisos, consumo): no entran en
+  este paso; siguen en `mejoras-futuras.md`. Configuración nace solo con lo legal.
+- **«Borrar esta candidatura», en la candidatura** y no en Configuración (F9-D8 decía Configuración): es donde se
+  busca. Cambia el sitio, no lo que hace.
+- **Datos de la responsable** (nombre, correo, domicilio; LSSI, art. 10), en ajustes del servidor. Mientras falten,
+  la entrada no se abre. Qué datos de Mar deben salir, pregunta 8 de F9.
+- **Edad mínima, 16 años**, declarada al entrar (pregunta 13 de F9).
+- **Plazos:** `llm_llamadas`, 12 meses; tareas e importaciones terminadas, 90 días (la 017 necesita el mes);
+  registro de accesos de Caddy, 30 días (`roll_keep_for`); la API, sin registro de accesos propio en producción.
+- **`llm_llamadas`:** la conexión de la app solo inserta; `/costes` y las alertas leen agregados por funciones de la
+  base, sin identificadores.
+- **Puntos de control:** RLS por el hilo (`candidatura-<id>` de una candidatura suya). La conexión del checkpointer
+  se abre por tarea con la usuaria puesta, como `sesion_de`.
+- **Cookie:** guarda solo el número interno; ser administradora se mira en la base (su `google_sub`) en cada
+  petición de administración.
+- **«Exportar» y `--traza`:** solo administradoras y solo con sus datos; escriben en `.local/` (ignorada por git) con
+  una marca «datos reales»; la CI falla si un archivo con esa marca entra en el repo.
+- **Sentry y el servicio de aviso** (018) entran en la página de subencargados y en `revision-lineas-rojas.md`.
+
+## Sin comprobar
+- Que Google dé el nombre con el alcance `profile` sin pedir verificación de la app (es un alcance no sensible).
+- Cuántas líneas útiles quita de más el filtro del art. 9 en los CV de prueba (se mide en T05).
+- Cuánto baja la calidad del perfil con los marcadores (se mide con el eval `perfil` en T07).
+- Los textos legales los revisa la asesoría (DEP-04) antes del paso 9; aquí van los borradores de F9, apartado 11.
