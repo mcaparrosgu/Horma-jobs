@@ -64,11 +64,22 @@ def partes_de_la_carta(contenido: str) -> tuple[str, list[str], str]:
     return saludo, cuerpo, despedida
 
 
+def _clave_saludo(texto: str) -> str:
+    return " ".join(_plano(texto).replace(",", " ").replace(":", " ").split())
+
+
 def comprobar_carta(
-    contenido: str, oferta: str, titulo: str = "", empresa: str = "", lineas_del_cv: tuple[str, ...] = ()
+    contenido: str,
+    oferta: str,
+    titulo: str = "",
+    empresa: str = "",
+    lineas_del_cv: tuple[str, ...] = (),
+    saludo_esperado: str | None = None,
 ) -> list[str]:
     errores: list[str] = []
-    _, parrafos, despedida = partes_de_la_carta(contenido)
+    saludo, parrafos, despedida = partes_de_la_carta(contenido)
+    if saludo_esperado and _clave_saludo(saludo) != _clave_saludo(saludo_esperado):
+        errores.append(f"El saludo debe ser «{saludo_esperado}», con el nombre tal cual está en la oferta.")
     n = sum(len(palabras(p)) for p in parrafos)
     if n < PALABRAS_MIN or n > PALABRAS_MAX:
         errores.append(f"La carta tiene {n} palabras (entre {PALABRAS_MIN} y {PALABRAS_MAX}).")

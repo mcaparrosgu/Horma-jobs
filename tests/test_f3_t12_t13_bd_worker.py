@@ -165,7 +165,7 @@ def test_candidatura_guarda_el_cv_base_elegido_con_motivo_cv_carta_trazas_y_prep
     f = _fila(motor_app, a, cid)
     # Los dos coinciden en puesto y sector: gana el más reciente (id mayor); lo elige el código.
     assert f["cv_base_id"] == ids[1] and f["cv_base_motivo"] == "Coincide en puesto y sector con la oferta"
-    assert f["cv_contenido"].startswith("## Experiencia") and f["carta_contenido"].startswith("Hola equipo")
+    assert f["cv_contenido"].startswith("## Experiencia") and f["carta_contenido"].startswith("Hola, equipo de selección")
     assert f["cv_traza"][0]["frase"] == "Camarera en Bar Sol, 2020-2023"
     assert f["carta_traza"][0]["fragmento"] == "Camarera en Bar Sol, 2020-2023"
     assert [h["requisito"] for h in f["huecos"]] == ["inglés"]  # la oferta lo pide y el CV no lo tiene

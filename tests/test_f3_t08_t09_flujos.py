@@ -99,7 +99,7 @@ def test_sin_problemas_son_3_llamadas_y_termina_en_lista():
     assert e["preparacion"] == "lista" and e["avisos"] == [] and e["vuelta_hecha"] is False
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (1, 1)
     assert e["cv_base_id"] == 1 and e["cv_contenido"].startswith("## Experiencia")
-    assert e["carta_contenido"].startswith("Hola equipo") and e["problemas_juez"] == []
+    assert e["carta_contenido"].startswith("Hola, equipo de selección") and e["problemas_juez"] == []
     assert EstadoCandidatura.model_validate(e).preparacion == "lista"
 
 

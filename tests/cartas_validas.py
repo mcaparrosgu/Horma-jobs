@@ -25,6 +25,7 @@ _CIERRE = (
 def carta_valida(marca: str = "Trabajé en Bar Sol desde 2020.", despedida: str = "Un saludo",
                  titulo: str = "Camarera", empresa: str = "Bar Luna") -> dict:
     parrafos = [_APERTURA.format(marca=marca, titulo=titulo, empresa=empresa), _CUERPO, _CIERRE]
-    contenido = "Hola equipo,\n" + "\n".join(parrafos) + f"\n{despedida}"
+    saludo = f"Hola, equipo de selección de {empresa}:"
+    contenido = saludo + "\n" + "\n".join(parrafos) + f"\n{despedida}"
     frases = [f for p in parrafos for f in _FRASES.split(p) if f.strip()]
     return {"contenido": contenido, "traza": [{"frase": f, "fragmento": FRAGMENTO} for f in frases]}

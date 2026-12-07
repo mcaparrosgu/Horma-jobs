@@ -250,13 +250,15 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
         "senales_fraude=cast(:senales as jsonb), dominio_empresa=:dominio, "
         "empresa_validada=:validada, salario_publicado=:publicado, salario_rango=:rango, "
         "frase_pedir_salario=:frase, sector=:sector, familia=:familia, nivel=:nivel, "
-        "stack=cast(:stack as jsonb), pais=:pais, tipo_contrato=:tcontrato, "
+        "stack=cast(:stack as jsonb), persona_seleccion=cast(:persona as jsonb), pais=:pais, "
+        "tipo_contrato=:tcontrato, "
         "idiomas_norm=cast(:idiomas_norm as text[]), salario_anual_eur_min=:anual_min, "
         "salario_anual_eur_max=:anual_max, titulo_norm=:titulo_norm where id=:id"),
         {"id": oferta_id, "titulo": o.titulo, "empresa": o.empresa, "ubicacion": o.ubicacion,
          "remoto": o.remoto, "modalidad": o.modalidad,
          "contrato": o.contrato, "smin": sal.minimo if sal else None,
          "smax": sal.maximo if sal else None, "smon": sal.moneda if sal else None,
+         "persona": j(o.persona_seleccion.model_dump(mode="json")) if o.persona_seleccion else None,
          "idiomas": j(o.idiomas), "req": j(o.requisitos), "fecha": o.fecha_publicacion,
          "url": str(o.url) if o.url else None, "instr": j(o.instrucciones_embebidas),
          "fantasma": a.fantasma, "motivos": j(a.motivos_fantasma), "fraude": a.fraude,
@@ -382,8 +384,8 @@ def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
         "select id, titulo, empresa, ubicacion, remoto, modalidad, contrato, salario_minimo, salario_maximo, "
         "salario_moneda, idiomas, requisitos, fecha_publicacion, url, instrucciones_embebidas, "
         "fantasma, motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
-        "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack "
-        "from ofertas where estado = 'procesada' and id = any(cast(:ids as int[]))"),
+        "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack, "
+        "persona_seleccion from ofertas where estado = 'procesada' and id = any(cast(:ids as int[]))"),
         {"ids": list(ids)}).mappings().all()
     salida: dict[int, Oferta] = {}
     for f in filas:
@@ -397,8 +399,8 @@ def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
             titulo=f["titulo"] or "sin título", empresa=f["empresa"], ubicacion=f["ubicacion"],
             remoto=f["remoto"], modalidad=f["modalidad"], contrato=f["contrato"], salario=salario,
             idiomas=f["idiomas"],
-            requisitos=f["requisitos"], fecha_publicacion=f["fecha_publicacion"],
-            url=_url_valida(f["url"]), instrucciones_embebidas=f["instrucciones_embebidas"],
+            requisitos=f["requisitos"], persona_seleccion=f["persona_seleccion"],
+            fecha_publicacion=f["fecha_publicacion"], url=_url_valida(f["url"]), instrucciones_embebidas=f["instrucciones_embebidas"],
             auditoria=Auditoria(
                 fantasma=bool(f["fantasma"]), motivos_fantasma=f["motivos_fantasma"],
                 fraude=bool(f["fraude"]), senales_fraude=f["senales_fraude"],

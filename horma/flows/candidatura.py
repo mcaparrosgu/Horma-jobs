@@ -56,6 +56,7 @@ from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.rubrica_carta import comprobar_carta
 from horma.tools.rubrica_cv import comprobar_cv
+from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.tratamiento import pide_carta, tratamiento_de_la_carta
 from horma.tools.validar_cv import validar_cv
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
@@ -206,6 +207,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         r = RedactorCarta.run(EntradaRedactorCarta(
             cv_maestro=_maestro(e), cv_adaptado=e["cv_contenido"], oferta=oferta,
             sector=oferta.taxonomia.sector,
+            saludo=saludo_de_la_carta(oferta),
             tratamiento=tratamiento_de_la_carta(texto_oferta(oferta), oferta.taxonomia.sector,
                                                 getattr(_guia(e), "registro", None)),
             errores_previos=[],
@@ -234,12 +236,13 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         e["errores_carta"] = [] if e.get("sin_carta") else [
             *verificar_trazabilidad(e["carta_contenido"], e["carta_traza"],
                                     [*fuentes_cv, texto_oferta(oferta)],
-                                    formulas_cortesia=FORMULAS_CORTESIA, por_frase=True),
+                                    formulas_cortesia=[*FORMULAS_CORTESIA, saludo_de_la_carta(oferta)],
+                                    por_frase=True),
             *[f"Rasgo personal en la carta: {r}" for r in rasgos_personales(e["carta_contenido"])],
             *errores_muletillas("carta", e["carta_contenido"]),
             *[f"Rúbrica de la carta: {x}" for x in comprobar_carta(
                 e["carta_contenido"], texto_oferta(oferta), oferta.titulo or "", oferta.empresa or "",
-                tuple(frases(e["cv_contenido"])))]]
+                tuple(frases(e["cv_contenido"])), saludo_de_la_carta(oferta))]]
         m = medir_ats(e["cv_contenido"], oferta, fuentes_cv)
         e["sugerencias_cv"] = [*sugerencias_cv, *m["sugerencias"]]
         e.update(cobertura_ats=m["cobertura"],

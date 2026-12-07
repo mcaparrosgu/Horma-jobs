@@ -13,6 +13,8 @@ class EntradaRedactorCarta(BaseModel):
     cv_adaptado: str = Field(description="CV adaptado a la oferta: no fiable.")
     oferta: Oferta
     sector: Sector
+    saludo: str | None = Field(
+        default=None, description="Lo decide el código: la primera línea de la carta, tal cual.")
     tratamiento: Literal["tu", "usted"] | None = Field(
         default=None, description="Lo decide el código: «tu» (tuteo) o «usted». Sin él, el del `sector`.")
     errores_previos: list[str] = Field(default_factory=list)

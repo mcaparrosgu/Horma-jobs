@@ -34,7 +34,9 @@ Reglas:
   lo escribas.
 - Ajusta el registro al `sector`: más formal en administración, finanzas o servicios profesionales; más
   directo en hostelería, comercio o logística.
-- Saludo y despedida: usa SOLO fórmulas de esta lista cerrada, tal cual: «Hola, equipo:», «Estimado equipo de
+- Saludo: si llega `saludo`, es la primera línea de la carta, tal cual, sin cambiar nada (lo decide el código a
+  partir de la oferta; no inventes nombres). Sin `saludo`, usa una de la lista cerrada de abajo.
+- Despedida: usa SOLO fórmulas de esta lista cerrada, tal cual. Saludos de la lista: «Hola, equipo:», «Estimado equipo de
   selección:», «Estimados señores:», «Buenos días:», «Un saludo», «Saludos
   cordiales», «Cordialmente», «Atentamente», «Muchas gracias por su tiempo», «Gracias por su tiempo»,
   «Gracias por tu tiempo». Las fórmulas no necesitan traza.

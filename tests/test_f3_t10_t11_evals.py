@@ -14,6 +14,7 @@ from horma.schemas.perfil import Perfil
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.rubrica_carta import comprobar_carta
+from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
 
 RAIZ = Path(__file__).resolve().parent.parent / "evals"
@@ -104,7 +105,8 @@ def test_los_sembrados_del_codigo_los_rechaza_el_verificador_y_los_del_juez_lo_p
         errores = verificar_trazabilidad(
             e["contenido"], e["traza"],
             [e["cv_maestro"], base, texto_oferta(Oferta.model_validate(e["oferta"]))],
-            formulas_cortesia=FORMULAS_CORTESIA if carta else (), por_frase=carta)
+            formulas_cortesia=(*FORMULAS_CORTESIA, saludo_de_la_carta(Oferta.model_validate(e["oferta"])))
+            if carta else (), por_frase=carta)
         errores += errores_muletillas("carta" if carta else "cv", e["contenido"])
         if e.get("rubrica") and carta:   # spec 013: la rúbrica de la carta, en código
             errores += comprobar_carta(e["contenido"], texto_oferta(Oferta.model_validate(e["oferta"])),

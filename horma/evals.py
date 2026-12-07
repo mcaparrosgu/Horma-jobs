@@ -723,7 +723,7 @@ def _carta_simulada(oferta: Oferta) -> dict:
          "Quedo con ganas de contarlo con más detalle en una entrevista."]]
     frases_carta = [f for p in parrafos for f in p]
     cuerpo = "\n\n".join(" ".join(p) for p in parrafos)
-    return {"contenido": f"Hola, equipo:\n\n{cuerpo}\n\nUn saludo",
+    return {"contenido": f"{saludo_de_la_carta(oferta)}\n\n{cuerpo}\n\nUn saludo",
             "traza": [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]}
 
 
