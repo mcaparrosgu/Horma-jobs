@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántos expedientes o documentos registrabas al día o a la semana?",
+      "¿Cuántas personas o departamentos dependían de tu archivo o de tus registros?",
+      "¿Qué volumen de facturas gestionabas en un periodo habitual?",
+      "¿Cuánto tiempo tardabas de media en localizar un documento cuando te lo pedían?",
+      "¿Hubo algún cambio en el sistema de archivo o registro que te tocara implantar o mejorar?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

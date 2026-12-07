@@ -152,6 +152,7 @@ Estado actual. La historia de cada fase está en su spec.
 | 5 | `005-correcciones-profesor` | `analizador_estilo` (cambian `extractor-perfil`, `juez-candidatura`, `generador-cv-base` y los redactores) | Evals `perfil`, `cv`, `cv-base` y `estilo` en umbral |
 | 6-9 | `006` a `009` (rediseño, ajustes de pantalla, portada de ofertas, CV maestro y entrevista) | `analizador-estilo` sin cambios; ver [`index.md`](./index.md) | Ver cada spec |
 | 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres en el flujo); aparcados `clasificador-respuesta` y `generador-cv-base` | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |
+| 13 | `013-calidad-cv-carta` | `lector-ia` (modelo pequeño: lee el CV como un filtro automático) e `ideas-logros` (preguntas para medir un logro); cambian `juez-candidatura` (preguntas E1-E10), los redactores y `extractor-perfil` | Sets `lector-ia`, `ideas-logros`, `ofertas`, `perfil` y `cv` en umbral; 0 frases sin origen |
 
 Las fases no tienen fechas: se pasa de una a otra cuando se cumple su puerta. Si hace falta
 recortar, se recortan pantallas, nunca agentes ni evals.

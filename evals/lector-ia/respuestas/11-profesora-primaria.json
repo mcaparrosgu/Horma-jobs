@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Grado en Educación Primaria",
+        "muestra": true,
+        "cita": "Grado en Educación Primaria"
+      },
+      {
+        "criterio": "Experiencia en aula",
+        "muestra": true,
+        "cita": "Maestra de apoyo · CEIP Alameda · 2021-2024"
+      },
+      {
+        "criterio": "Programación didáctica",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Mención en inglés",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Valenciano",
+        "muestra": true,
+        "cita": "Valenciano · nativo"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

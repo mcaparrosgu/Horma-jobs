@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "SQL",
+        "muestra": true,
+        "cita": "Consultas SQL para informes semanales"
+      },
+      {
+        "criterio": "Python",
+        "muestra": true,
+        "cita": "Automatización de informes con Python"
+      },
+      {
+        "criterio": "Power BI",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Informes automatizados",
+        "muestra": true,
+        "cita": "Automatización de informes con Python"
+      },
+      {
+        "criterio": "Grado en Estadística o similar",
+        "muestra": true,
+        "cita": "Grado en Matemáticas · Universidad de Murcia · 2022"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

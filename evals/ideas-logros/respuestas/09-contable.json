@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántas facturas contabilizabas al mes?",
+      "¿Cuántas cuentas bancarias conciliabas y con qué frecuencia?",
+      "¿Qué volumen de movimientos manejabas en una conciliación típica?",
+      "¿Cuántas diferencias o incidencias resolvías por cierre?",
+      "¿Trabajabas sola o formabas parte de un equipo, y de cuántas personas?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

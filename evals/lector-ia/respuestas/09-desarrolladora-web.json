@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Conocimientos de JavaScript y React",
+        "muestra": true,
+        "cita": "Interfaces en React para tiendas online"
+      },
+      {
+        "criterio": "Experiencia con API REST",
+        "muestra": true,
+        "cita": "Consumo de APIs REST con JavaScript"
+      },
+      {
+        "criterio": "Manejo de Git",
+        "muestra": true,
+        "cita": "Control de versiones con Git"
+      },
+      {
+        "criterio": "Inglés nivel B2",
+        "muestra": true,
+        "cita": "Inglés · B2"
+      },
+      {
+        "criterio": "Experiencia de 2 años",
+        "muestra": true,
+        "cita": "Desarrolladora web · Estudio Pixel · 2022-2024"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
