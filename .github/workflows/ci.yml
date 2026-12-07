@@ -38,6 +38,8 @@ jobs:
         run: uv run ruff check .
       - name: Arquitectura (RT-02, RT-13)
         run: uv run lint-imports
+      - name: Guiones del servidor (shellcheck)
+        run: shellcheck -x -P SCRIPTDIR deploy/*.sh
       - name: Postgres de pruebas
         run: |
           {
@@ -54,7 +56,9 @@ jobs:
             echo "DATABASE_URL_MIGRACIONES=postgresql+psycopg://horma_migrador:${HORMA_MIGRADOR_PASSWORD}@127.0.0.1:5434/horma"
           } >> .env
           docker compose up -d --wait postgres
-      - name: Tests (incluye RLS, cola y camino completo)
+      - name: Tests (incluye RLS, cola, camino completo y guiones del servidor en contenedores)
+        env:
+          HORMA_PRUEBAS_DOCKER: "1"
         run: uv run pytest -q
       - name: Evals en simulado (prueban el harness y los umbrales de evals/umbrales.json; NO miden el modelo)
         run: |
