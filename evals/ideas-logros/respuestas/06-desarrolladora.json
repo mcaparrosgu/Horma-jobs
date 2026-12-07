@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántas tiendas online llevabas o tenías a tu cargo al mismo tiempo?",
+      "¿Cuántas interfaces o pantallas nuevas entregabas al trimestre?",
+      "¿Cuántas personas formaban el equipo con el que trabajabas y qué papel tenías en él?",
+      "¿Qué métricas de la tienda, como conversión o tiempo de carga, se vieron afectadas por tu trabajo?",
+      "¿Con qué frecuencia desplegabas cambios en producción?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

@@ -80,6 +80,7 @@ class Aviso(BaseModel):
                             description="Grupo en el que se ve; las antiguas, sin él, van en «revisa».")
 
 
+TEXTO_SIN_CARTA = "Esta oferta no pide carta."
 TEXTO_AVISO_OFERTA = "Esta oferta contiene texto que intenta dar órdenes a la IA; no se ha obedecido."
 
 
@@ -107,6 +108,7 @@ TEXTOS_ERROR: dict[str, str] = {
     "rasgo": "Menciona un dato personal ({dato}); quítalo del documento.",
     "estructura": "Revisa el CV: {dato}.",
     "muletilla": "Suena a texto genérico de IA («{dato}»); cuéntalo con un hecho tuyo.",
+    "rubrica": "{dato}",
     "otro": "Hay algo que revisar aquí.",
 }
 # Frases sin origen o con un dato que no consta: van en «Dato dudoso» (RF-10.13); el resto, en «Revisa».
@@ -142,6 +144,8 @@ def aviso_de_error(documento: str, error: str, contenido: str = "") -> Aviso:
         m = _RE_FRASE_FINAL.search(error)
         termino = _RE_COMILLAS.match(error)
         return aviso("dato_nuevo", termino.group(1) if termino else "", m.group(1) if m else None)
+    if error.startswith(("Rúbrica del CV: ", "Rúbrica de la carta: ")):
+        return aviso("rubrica", error.split(": ", 1)[1])
     if error.startswith("Muletilla de IA"):
         m = _RE_FRASE_FINAL.search(error)
         dato = error.split(": ", 1)[-1].split(" (frase")[0]
@@ -209,6 +213,8 @@ class Candidatura(BaseModel):
     redacciones_cv: int = Field(default=0, ge=0)
     redacciones_carta: int = Field(default=0, ge=0)
     instrucciones_embebidas: list[str] = Field(default_factory=list)
+    lectura_ia: list[dict] = Field(default_factory=list, description="Panel: lo que lee el `lector-ia`.")
+    preguntas_persona: list[dict] = Field(default_factory=list, description="Panel: E1-E10 del juez.")
     canal: Canal | None = None
     canal_otro: str | None = Field(default=None, max_length=MAX_CANAL_OTRO)
     enviada_en: date | None = None
@@ -253,6 +259,8 @@ class EstadoCandidatura(BaseModel):
     redacciones_cv: int = Field(default=0, ge=0, le=2)
     redacciones_carta: int = Field(default=0, ge=0, le=2)
     instrucciones_embebidas: list[str] = Field(default_factory=list)
+    lectura_ia: list[dict] = Field(default_factory=list)
+    preguntas_persona: list[dict] = Field(default_factory=list)
     preparacion: Preparacion = "en_curso"
     motivo_error: str | None = None
 

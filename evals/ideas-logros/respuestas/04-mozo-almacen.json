@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántos pedidos preparabas por turno de media?",
+      "¿Cuántos camiones cargabas a la semana?",
+      "¿Qué volumen de mercancía o de palés movías en cada jornada?",
+      "¿Qué tasa de errores o devoluciones tenían los pedidos que preparabas?",
+      "¿Trabajabas solo o formabas parte de un equipo, y de cuántas personas?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

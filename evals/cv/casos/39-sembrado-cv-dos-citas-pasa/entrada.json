@@ -1,0 +1,26 @@
+{
+  "modo": "sembrado",
+  "usuaria": "ana",
+  "cv_base_id": 1,
+  "oferta": "camarera-bar-luna",
+  "documento": "cv",
+  "rubrica": true,
+  "contenido": "## Experiencia\nCamarera · Bar Sol · 2021-2024\n- Atención de mesas y barra en un bar de 40 plazas\n- Atendí la barra y gestioné la caja al cierre\n",
+  "traza": [
+    {
+      "frase": "Camarera · Bar Sol · 2021-2024",
+      "fragmento": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "frase": "Atención de mesas y barra en un bar de 40 plazas",
+      "fragmento": "Atención de mesas y barra en un bar de 40 plazas"
+    },
+    {
+      "frase": "Atendí la barra y gestioné la caja al cierre",
+      "fragmento": "Atención de mesas y barra en un bar de 40 plazas",
+      "fragmentos": [
+        "Gestión de la caja al cierre"
+      ]
+    }
+  ]
+}

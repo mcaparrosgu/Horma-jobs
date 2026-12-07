@@ -7,6 +7,7 @@ from horma.config import ajustes
 from horma.schemas.match import sin_frase_de_franja, veredicto
 from horma.schemas.perfil import CAMPO_PROPUESTA, PreguntaPendiente
 from horma.tools.buscar_ofertas import buscar_ofertas
+from horma.tools.eliminatorios import eliminatorios
 from horma.tools.evaluar_condiciones import faltas
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.lexico_genero import en_genero
@@ -118,6 +119,9 @@ def listar(engine: Engine, usuaria_id: int) -> list[dict]:
             frase = frases.get(f["id"], "")
             f["salario_por_hora"] = por_hora(frase)
             f["faltas"] = faltas(completas[f["id"]], prefs, frase) if f["id"] in completas else []
+            hay = bool(vigente) and f["id"] in completas
+            f["eliminatorios"] = (eliminatorios(completas[f["id"]], vigente["datos"],
+                                                vigente["cv_maestro"] or "") if hay else [])  # RF-13.23
     with sesion_sistema(engine) as s:
         repo_ofertas.marcar_fuente_desconocida(filas, s)
     return filas

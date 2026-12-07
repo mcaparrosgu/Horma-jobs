@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Grado en Educación Primaria",
+      "muestra": true,
+      "cita": "Grado en Educación Primaria · Universidad de Alicante · 2021"
+    },
+    {
+      "criterio": "Mención en inglés",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Experiencia en aula",
+      "muestra": true,
+      "cita": "Clases de refuerzo a grupos de 8 alumnos"
+    },
+    {
+      "criterio": "Programación didáctica",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Valenciano",
+      "muestra": true,
+      "cita": "Valenciano · nativo"
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

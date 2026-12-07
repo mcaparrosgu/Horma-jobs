@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántos pacientes atendías por turno en planta?",
+      "¿Cuántas administraciones de medicación realizabas en un turno habitual?",
+      "¿Cuántas personas formaban el equipo con el que trabajabas en cada turno?",
+      "¿Qué tipo de unidad o especialidad era la planta en la que trabajabas?",
+      "¿Llevabas a cargo la supervisión de otros profesionales o de estudiantes?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

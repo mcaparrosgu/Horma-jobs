@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Título de Cuidados Auxiliares de Enfermería",
+      "muestra": true,
+      "cita": "Técnico en Cuidados Auxiliares de Enfermería · IES Sanitario · 2020"
+    },
+    {
+      "criterio": "Experiencia con personas mayores",
+      "muestra": true,
+      "cita": "Aseo y movilización de personas mayores"
+    },
+    {
+      "criterio": "Movilización de pacientes",
+      "muestra": true,
+      "cita": "Aseo y movilización de personas mayores"
+    },
+    {
+      "criterio": "Valenciano",
+      "muestra": true,
+      "cita": "Valenciano · medio"
+    },
+    {
+      "criterio": "Carnet de conducir",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

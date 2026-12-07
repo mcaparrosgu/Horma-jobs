@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Manejo de Paquete Office (Excel)",
+        "muestra": true,
+        "cita": "Registro de facturas en hoja de cálculo"
+      },
+      {
+        "criterio": "Facturación",
+        "muestra": true,
+        "cita": "Registro de facturas en hoja de cálculo"
+      },
+      {
+        "criterio": "Atención telefónica",
+        "muestra": true,
+        "cita": "Archivo de documentación y atención telefónica"
+      },
+      {
+        "criterio": "Archivo de documentación",
+        "muestra": true,
+        "cita": "Archivo de documentación y atención telefónica"
+      },
+      {
+        "criterio": "Inglés básico",
+        "muestra": true,
+        "cita": "Inglés · A2"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

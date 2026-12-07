@@ -3,6 +3,7 @@
 Con respuestas simuladas: un CV largo o con muletilla se rehace una vez; si sigue mal, sale el aviso
 en llano; las llamadas al modelo siguen entre 3 y 5. Corre con `plain` y con `langgraph`."""
 import pytest
+from cartas_validas import carta_valida
 
 from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
 from horma.llm.simulado import ProveedorSimulado
@@ -40,10 +41,8 @@ def _cv(*lineas):
 CV_BUENO = _cv(RELLENO)                          # 306 palabras, sin muletillas
 CV_CORTO = _cv("Servicio de sala.")              # muy corto
 CV_CON_MULETILLA = _cv(RELLENO, MULETILLA)
-CARTA = {"contenido": "Hola equipo,\nTrabajé en Bar Sol desde 2020.\nUn saludo",
-         "traza": [{"frase": "Trabajé en Bar Sol desde 2020.", "fragmento": PUESTO}]}
-CARTA_CON_MULETILLA = {"contenido": f"Hola equipo,\n{MULETILLA}.\nUn saludo",
-                       "traza": [{"frase": f"{MULETILLA}.", "fragmento": MULETILLA}]}
+CARTA = carta_valida()
+CARTA_CON_MULETILLA = carta_valida(marca=f"{MULETILLA}.")
 
 
 def _correr(impl, respuestas):
@@ -65,16 +64,17 @@ def test_un_cv_normal_pasa_con_tres_llamadas(impl):
 
 
 def test_cv_largo_con_muletilla_se_rehace_una_vez_y_queda_limpio(impl):
-    r, prov = _correr(impl, [_cv(RELLENO, RELLENO_LARGO, MULETILLA), CARTA, APROBADO, CV_BUENO, CARTA])
-    assert len(prov.llamadas) == 5 and r["vuelta_hecha"] and r["redacciones_cv"] == 2
+    largo = _cv(RELLENO, RELLENO_LARGO, MULETILLA)
+    r, prov = _correr(impl, [largo, CARTA, APROBADO, CV_BUENO, CARTA, APROBADO])
+    assert len(prov.llamadas) == 6 and r["vuelta_hecha"] and r["redacciones_cv"] == 2
     errores = prov.llamadas[3]["usuario"]  # el segundo CV recibe lo que falló (RF-5.4c)
     assert "demasiado largo" in errores and "apasionada por" in errores
     assert r["avisos"] == [] and r["preparacion"] == "lista"
 
 
 def test_si_la_muletilla_sigue_tras_la_vuelta_sale_el_aviso(impl):
-    r, prov = _correr(impl, [CV_CON_MULETILLA, CARTA, APROBADO, CV_CON_MULETILLA, CARTA])
-    assert len(prov.llamadas) == 5
+    r, prov = _correr(impl, [CV_CON_MULETILLA, CARTA, APROBADO, CV_CON_MULETILLA, CARTA, APROBADO])
+    assert len(prov.llamadas) == 6
     avisos = _mensajes(r, "cv")
     assert len(avisos) == 1 and "genérico" in avisos[0] and "apasionada por" in avisos[0]
     assert next(a for a in r["avisos"])["frase"] == MULETILLA
@@ -82,19 +82,19 @@ def test_si_la_muletilla_sigue_tras_la_vuelta_sale_el_aviso(impl):
 
 
 def test_cv_corto_se_rehace_y_si_sigue_sale_el_aviso(impl):
-    r, prov = _correr(impl, [CV_CORTO, CARTA, APROBADO, CV_CORTO, CARTA])
-    assert len(prov.llamadas) == 5 and "demasiado corto" in prov.llamadas[3]["usuario"]
+    r, prov = _correr(impl, [CV_CORTO, CARTA, APROBADO, CV_CORTO, CARTA, APROBADO])
+    assert len(prov.llamadas) == 6 and "demasiado corto" in prov.llamadas[3]["usuario"]
     assert any("demasiado corto" in m for m in _mensajes(r, "cv"))
 
 
 def test_muletilla_solo_en_la_carta_rehace_solo_la_carta(impl):
-    r, prov = _correr(impl, [CV_BUENO, CARTA_CON_MULETILLA, APROBADO, CARTA])
-    assert len(prov.llamadas) == 4 and r["redacciones_cv"] == 1 and r["redacciones_carta"] == 2
+    r, prov = _correr(impl, [CV_BUENO, CARTA_CON_MULETILLA, APROBADO, CARTA, APROBADO])
+    assert len(prov.llamadas) == 5 and r["redacciones_cv"] == 1 and r["redacciones_carta"] == 2
     assert "apasionada por" in prov.llamadas[3]["usuario"]
     assert r["avisos"] == []
 
 
 def test_muletilla_persistente_en_la_carta_sale_como_aviso_de_la_carta(impl):
-    r, prov = _correr(impl, [CV_BUENO, CARTA_CON_MULETILLA, APROBADO, CARTA_CON_MULETILLA])
-    assert len(prov.llamadas) == 4
+    r, prov = _correr(impl, [CV_BUENO, CARTA_CON_MULETILLA, APROBADO, CARTA_CON_MULETILLA, APROBADO])
+    assert len(prov.llamadas) == 5
     assert any("genérico" in m for m in _mensajes(r, "carta")) and _mensajes(r, "cv") == []

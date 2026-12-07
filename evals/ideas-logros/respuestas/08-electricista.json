@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántas viviendas o instalaciones completaste en un año?",
+      "¿Cuántas personas formaban tu equipo y qué papel tenías en él?",
+      "¿Qué tipo de proyectos te tocaba coordinar o supervisar además de la instalación?",
+      "¿Cuánto tiempo solías tardar en cerrar una instalación completa desde que empezabas?",
+      "¿Qué certificaciones o revisiones de seguridad tenías que superar en tus trabajos?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

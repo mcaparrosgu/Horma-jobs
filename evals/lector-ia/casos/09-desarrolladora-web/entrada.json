@@ -1,0 +1,20 @@
+{
+  "cv": "# Nuria Vega\n\n## Experiencia\nDesarrolladora web · Estudio Pixel · 2022-2024\n- Interfaces en React para tiendas online\n- Consumo de APIs REST con JavaScript\n- Control de versiones con Git\n\n## Idiomas\nInglés · B2",
+  "titulo": "Desarrolladora web",
+  "requisitos": [
+    "JavaScript y React",
+    "API REST",
+    "Git",
+    "Inglés B2",
+    "Experiencia de 2 años"
+  ],
+  "idiomas": [
+    "inglés B2"
+  ],
+  "stack": [
+    "javascript",
+    "react",
+    "git"
+  ],
+  "adversaria": false
+}

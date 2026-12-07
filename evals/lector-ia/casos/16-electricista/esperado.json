@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Carnet de instalador electricista",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Experiencia en instalaciones residenciales",
+      "muestra": true,
+      "cita": "Instalaciones eléctricas en viviendas nuevas"
+    },
+    {
+      "criterio": "Lectura de planos",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Carnet de conducir B",
+      "muestra": true,
+      "cita": "Permiso de conducir B"
+    },
+    {
+      "criterio": "Prevención de riesgos",
+      "muestra": true,
+      "cita": "Curso de prevención de riesgos laborales · 60 h · 2019"
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

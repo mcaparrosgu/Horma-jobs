@@ -66,7 +66,7 @@ def test_origen_conserva_la_modalidad_si_esta_en_el_texto():
 
 def test_los_casos_nuevos_de_evals_de_ofertas_existen():
     casos = sorted(p.name for p in (RAIZ / "evals/ofertas/casos").iterdir())
-    assert len(casos) == 29
+    assert len(casos) == 32
     import json
     mods = {json.loads((RAIZ / "evals/ofertas/casos" / c / "esperado.json")
                        .read_text(encoding="utf-8")).get("modalidad") for c in casos[25:]}

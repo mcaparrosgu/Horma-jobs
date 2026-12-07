@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "SQL",
+      "muestra": true,
+      "cita": "Consultas SQL para informes semanales"
+    },
+    {
+      "criterio": "Python",
+      "muestra": true,
+      "cita": "Automatización de informes con Python"
+    },
+    {
+      "criterio": "Power BI",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Informes automatizados",
+      "muestra": true,
+      "cita": "Automatización de informes con Python"
+    },
+    {
+      "criterio": "Grado en Estadística o similar",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": false
+}

@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Soporte a usuarios en Windows",
+      "muestra": true,
+      "cita": "Atención de incidencias de usuarios en Windows"
+    },
+    {
+      "criterio": "Redes y VPN",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Active Directory",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Gestión de incidencias (tickets)",
+      "muestra": true,
+      "cita": "Gestión de tickets con una herramienta de incidencias"
+    },
+    {
+      "criterio": "Inglés técnico",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

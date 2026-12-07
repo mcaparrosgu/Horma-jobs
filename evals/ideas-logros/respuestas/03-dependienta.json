@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántos clientes atendías de media en un turno?",
+      "¿Cuántas referencias o artículos solías reponer o reorganizar por jornada?",
+      "¿Llevabas objetivos de ventas o de tickets medio, y cómo evolucionaron?",
+      "¿Con cuántas compañeras de equipo trabajabas habitualmente en cada turno?",
+      "¿Participabas en la apertura o el cierre de caja, o en la gestión de devoluciones y cambios?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

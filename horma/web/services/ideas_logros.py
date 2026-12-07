@@ -1,0 +1,35 @@
+"""«Ideas para medirlo» (RF-13.4b, D-055): las preguntas generales, de código, y las del puesto, que da el
+agente `ideas-logros` solo cuando ella lo pide. La respuesta se guarda con la huella del cargo y de la
+descripción y, si no cambian, se devuelve sin llamar al modelo. Al agente no le llega nombre ni contacto."""
+from sqlalchemy import Engine
+
+from horma.agents.ideas_logros.agent import IdeasLogros
+from horma.agents.ideas_logros.schemas import EntradaIdeasLogros
+from horma.llm.proveedor import Proveedor
+from horma.tools.ideas_logros import GENERALES, huella, solo_preguntas
+from horma.web.db import sesion_de
+from horma.web.repositories import ideas_logros as repo
+from horma.web.repositories import perfiles
+from horma.web.services import presupuesto
+from horma.web.services.presupuesto import SinPresupuesto
+
+__all__ = ["SinPresupuesto", "ideas"]
+
+
+def ideas(engine: Engine, usuaria_id: int, cargo: str, descripcion: str,
+          proveedor: Proveedor | None = None) -> dict:
+    clave = huella(cargo, descripcion)
+    with sesion_de(engine, usuaria_id) as s:
+        guardadas = repo.guardadas(s, clave)
+        if guardadas is not None:
+            return {"generales": list(GENERALES), "del_puesto": guardadas, "guardadas": True}
+        if presupuesto.restante_hoy(s, usuaria_id) <= 0:
+            raise SinPresupuesto("Hoy ya has usado todo el gasto del día.")
+        vigente = perfiles.vigente(s)
+        sector = vigente["sector"] if vigente and vigente["sector"] else "otros"
+    r = IdeasLogros.run(EntradaIdeasLogros(cargo=cargo, sector=sector, descripcion=descripcion),
+                        proveedor=proveedor)
+    preguntas = solo_preguntas(r.preguntas)
+    with sesion_de(engine, usuaria_id) as s:
+        repo.guardar(s, usuaria_id, clave, preguntas)
+    return {"generales": list(GENERALES), "del_puesto": preguntas, "guardadas": False}

@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Experiencia con ContaPlus o similar",
+        "muestra": true,
+        "cita": "Contabilización de facturas en ContaPlus"
+      },
+      {
+        "criterio": "Conocimientos de contabilidad (PGC)",
+        "muestra": true,
+        "cita": "Contabilización de facturas en ContaPlus"
+      },
+      {
+        "criterio": "Conciliaciones bancarias",
+        "muestra": true,
+        "cita": "Conciliaciones bancarias mensuales"
+      },
+      {
+        "criterio": "Grado en ADE o ciclo de Administración",
+        "muestra": true,
+        "cita": "Ciclo superior de Administración y Finanzas"
+      },
+      {
+        "criterio": "Excel intermedio",
+        "muestra": true,
+        "cita": "Tablas en Excel para el cierre trimestral"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

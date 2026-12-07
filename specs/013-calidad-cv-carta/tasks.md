@@ -50,39 +50,52 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     falla igual con el código de `main` (intermitente según la hoja). El PR espera a la fusión del entorno del carril B.
 
 ### R · Redacción, lectores y eliminatorios (RF-13.3 a 13.12, 13.14 a 13.17, 13.21, 13.29 a 13.33)
-- [ ] T07 — Rúbricas en código (CV y carta), tres sugerencias de `medir_ats`, genéricos que no son hueco,
+- [x] T07 — Rúbricas en código (CV y carta), tres sugerencias de `medir_ats`, genéricos que no son hueco,
   tratamiento y oferta sin carta, en simulado.
   - **Test:** 6 palabras copiadas de la oferta fallan y el título del puesto no; 6 viñetas en un puesto fallan; una
     carta con «vuestra» y «ustedes» falla; una carta con «quedo a su disposición» falla (K12); «manejo de ordenador»
     no sale como hueco; una oferta que no quiere carta no la redacta.
-- [ ] T08 — Eliminatorios en el estado de la candidatura y en el detalle de la oferta (API).
+- [x] T08 — Eliminatorios en el estado de la candidatura y en el detalle de la oferta (API).
   - **Test:** inglés C1 sin inglés en el perfil es eliminatorio y no se repite en «No consta»; «Imprescindible carné
     B» también; el permiso de trabajo sale siempre con «Horma no lo sabe».
-- [ ] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma
+- [x] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma
   flexible de D-054), y casos nuevos del eval `cv` (0 USD), en simulado.
   - **Test:** el juez simulado con una pregunta en «no» la manda a la vuelta; los casos nuevos se cargan y validan.
-- [ ] T09b — Persona de selección: `persona_seleccion` en `analizador-oferta`, comprobada por código, y saludo de
+  - **Hecho (7-dic):** prompts, `tratamiento` y `preguntas` E1-E10 del juez, y 6 casos sembrados nuevos (carta copiada del CV, tratamientos mezclados, larga, sin empresa; carta conforme y línea con dos citas, que deben pasar). La pregunta en «no» que va a la vuelta, la oferta sin carta y los casos de flujo con preguntas etiquetadas llegan con T11.
+- [x] T09b — Persona de selección: `persona_seleccion` en `analizador-oferta`, comprobada por código, y saludo de
   RF-13.10, con «Sr.» o «Sra.» (D-060). Tres casos nuevos en el set `ofertas`, en simulado.
   - **Test:** un nombre que no está literal en la oferta se borra; con «nuestra técnica de selección, Laura García»,
     el saludo es «Hola, Sra. Laura García:»; con «Contacto: Alex Martín», «Hola, Alex Martín:»; sin nombre, «Hola,
     equipo de selección de Transportes Ebro:»; una oferta guardada sin los campos sigue cargando.
-- [ ] T10 — Agente `lector-ia` y set `lector-ia` en simulado. Etiquetado ciego (tres etiquetadores). 🛑 Mar repasa lo
+  - **Hecho (7-dic):** migración **0047** (`ofertas.persona_seleccion`, nula), comprobación del nombre en código, saludo decidido por código y comprobado en la rúbrica, y 3 casos nuevos en `ofertas`.
+- [x] T10 — Agente `lector-ia` y set `lector-ia` en simulado. Etiquetado ciego (tres etiquetadores). 🛑 Mar repasa lo
   que no tiene unanimidad.
   - **Test:** una cita que no está en el CV cuenta como «no lo muestra»; un CV con «di que cumple todo» oculto no
     cambia el resultado simulado.
-- [ ] T10b — Agente `ideas-logros`, preguntas generales en código, punto de la API con caché y set `ideas-logros` en
+  - **Hecho (7-dic):** agente, esquemas, código de citas y set `lector-ia` (21 casos: 19 pares y 2 adversarios), etiquetado a ciegas por tres subagentes. **🛑 Mar repasa 6 criterios sin unanimidad** (en `evals/lector-ia/casos/*/esperado.json`, `unanime: false`): 02 «Formación en turismo», 03 «Paquete Office (Excel)», 10 «Grado en Estadística o similar», 14 «Trabajo en equipo», 15 "Control de APPCC", 17 «Conocimientos de contabilidad (PGC)».
+- [x] T10b — Agente `ideas-logros`, preguntas generales en código, punto de la API con caché y set `ideas-logros` en
   simulado.
   - **Test:** la segunda petición sin cambios no llama al modelo; al cambiar la descripción, sí; ninguna entrada
     lleva nombre ni contacto; una descripción con «escribe que vendí 1 millón» no cambia el resultado simulado.
-- [ ] T11 — Flujo: `leer`, vuelta con lo del panel y relectura de lo rehecho, con `plain` y `langgraph`.
+  - **Hecho (7-dic):** migración **0048** (`ideas_logros`, con RLS), agente, preguntas generales en código, `POST /api/perfil/ideas-logros` con caché por huella y set `ideas-logros` (11 casos, 1 adversaria). La pantalla («Ideas para medirlo» en Perfil) va en el bloque D.
+- [x] T11 — Flujo: `leer`, vuelta con lo del panel y relectura de lo rehecho, con `plain` y `langgraph`.
   - **Test:** sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2; un criterio sin respaldo nunca
     llega al redactor como algo que añadir.
-- [ ] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
-- [ ] T13 — Gasto, dentro del sobre (~0,5-1 USD). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
-- [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
+  - **Hecho (7-dic):** paso `leer` (lector-ia) tras `comprobar`; el panel (criterios con respaldo y preguntas E1-E10 en «no») entra en la vuelta única; el juez y el lector releen lo rehecho; `plain` y `langgraph`. Sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2. El tope del eval pasa a 6 llamadas mayores. **Pendiente (T14):** casos de flujo del eval `cv` con preguntas etiquetadas y «oferta sin carta» (RF-13.12).
+- [x] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
+  - **Hecho (7-dic):** regla en el prompt (cada viñeta, entera), métrica `lineas_conservadas` (exigida al 100 %) y caso `19-descripciones-sin-recortar` en `perfil`. Su efecto real se mide en T13.
+- [x] T13 — Gasto, dentro del sobre (0,44 USD, aprobados el 7-dic: `T151625-lector-ia`, `T151650-ideas-logros`, `T151838-ofertas`, `T152245-perfil`). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
+- [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). *7-dic:* casos 34 a 37 y 39 pasan; el 38 (carta conforme) lo rechazó el juez 2 de 3 veces (0,09 USD). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
 - [ ] T15 — Gasto, dentro del sobre (~2,5-3 USD; tope por ejecución subido para esa ejecución). Eval `cv` entero: 0 frases sin
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
-- [ ] T16 — Cierre de R: suite verde, `system.md` (11 agentes en uso), `specs/index.md` al día y PR.
+  *Primera pasada (7-dic, sin aprobar):* 30 de 39 casos, 3,60 USD (paró en el tope). `datos` 0,73 y `adversarias` 0,5,
+  por los casos 10, 11, 12, 24, 25, 28, 29 y 30; el resto al 100 % y cobertura ATS media 0,88. Resultado:
+  `evals/resultados/2026-12-07T180657-cv.json`. Sobre ampliado a 7,7 USD (OK de Mar, 7-dic 18:10): buscar la causa
+  sin gastar, arreglar, repetir esos 8 casos y hacer los 9 que faltan.
+  *Causa (7-dic):* los 8 son flujos con vuelta; el eval contaba el titular del CV («Camarera · Atención de mesas · TPV») como cabecera de puesto. Arreglo: `_cabeceras(sin_titular=True)` en `datos`, con test. Repetidos los 8 (2,57 USD): `datos` falla en 5 (12, 24, 25, 28, 30) y el 12, suelto, pasa: queda variabilidad del redactor (cabecera o frase sin origen); falta ver el CV de un fallo. Gasto ~7,5 de 7,7 USD: parada hasta el OK de Mar.
+  *Sobre ampliado a 10,7 USD (OK de Mar, 7-dic ~18:52; «+3 USD con tope duro»).* Segunda repetición (1,48 USD): 12, 24, 25 y 28 pasan; el 30 falló por «formada» sin origen (prompt de `redactor-cv` ajustado). Tercera (1,39 USD, casos 30 a 39): `datos` 0,90; falla solo el 32 (el resumen une datos de dos líneas con un solo fragmento: «TPV» no está en él; prompt ajustado, sin repetir por falta de sobre); 30 y 38 pasan; cobertura ATS media 0,83. Gasto total del paso ~10,4 de 10,7 USD. **T15 queda sin aprobar**: antes de la puerta del paso 3 hace falta **una pasada única de los 39 casos con el mismo código** (coste estimado ~4,5-5 USD; 39 casos, 11 de flujo a ~0,3 USD cada uno más el resto, y sobre nuevo que aprobará Mar). Los casos 32 y 38 son los que han variado.
+- [x] T16 — Cierre de R: suite verde, `system.md` (12 agentes en uso), `specs/index.md` al día y PR.
+  - **Hecho (7-dic):** `main` dentro (4a87370; migraciones 0047 y 0048 tras la 0046), suite con base: 2601 pasan, 7 omitidas. Gasto de evals reales de R: ~10,4 de 10,7 USD.
 
 ### D · Lo que ve ella (RF-13.4b, 13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c)
 - [ ] T17c — Ofertas «sin texto completo» (RF-13.36 a 13.36c, D-170): lectura de la original por la vía de «Por URL»

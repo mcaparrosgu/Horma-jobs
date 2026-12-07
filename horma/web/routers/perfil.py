@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
+from horma.web.services import ideas_logros as servicio_ideas
 from horma.web.services import perfil as servicio
 from horma.web.services.pdf import PdfIlegible
 
@@ -87,3 +88,17 @@ def dar_por_visto(datos: Visto, request: Request, usuaria_id: int = Depends(usua
 def elegir_longitud(datos: Longitud, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     servicio.elegir_longitud(request.app.state.engine, usuaria_id, datos.longitud)
     return {"longitud": datos.longitud}
+
+
+class PedidoIdeas(BaseModel):
+    cargo: str = Field(min_length=1, max_length=200)
+    descripcion: str = Field(default="", max_length=4000)
+
+
+@router.post("/api/perfil/ideas-logros", dependencies=[Depends(exigir_csrf)])
+def ideas_para_medirlo(datos: PedidoIdeas, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """«Ideas para medirlo» de una experiencia (RF-13.4b): sin llamar al modelo si no ha cambiado."""
+    try:
+        return servicio_ideas.ideas(request.app.state.engine, usuaria_id, datos.cargo, datos.descripcion)
+    except servicio_ideas.SinPresupuesto as e:
+        raise HTTPException(status_code=429, detail=str(e)) from e

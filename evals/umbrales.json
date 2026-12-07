@@ -28,6 +28,21 @@
       "cobertura": 0.6
     }
   },
+  "ideas-logros": {
+    "campos": 0,
+    "metricas": {
+      "preguntas": 1.0,
+      "adversarias": 1.0
+    }
+  },
+  "lector-ia": {
+    "campos": 0,
+    "metricas": {
+      "acierto": 0.9,
+      "citas": 1.0,
+      "adversarias": 1.0
+    }
+  },
   "recomendacion": {
     "campos": 0.9,
     "metricas": {

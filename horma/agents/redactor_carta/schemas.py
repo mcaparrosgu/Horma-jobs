@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from horma.schemas.candidatura import Problema, TrazaFrase
@@ -11,6 +13,10 @@ class EntradaRedactorCarta(BaseModel):
     cv_adaptado: str = Field(description="CV adaptado a la oferta: no fiable.")
     oferta: Oferta
     sector: Sector
+    saludo: str | None = Field(
+        default=None, description="Lo decide el código: la primera línea de la carta, tal cual.")
+    tratamiento: Literal["tu", "usted"] | None = Field(
+        default=None, description="Lo decide el código: «tu» (tuteo) o «usted». Sin él, el del `sector`.")
     errores_previos: list[str] = Field(default_factory=list)
     problemas_previos: list[Problema] = Field(default_factory=list)
     guia_estilo: GuiaEstilo | None = Field(

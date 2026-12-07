@@ -1,0 +1,17 @@
+{
+  "cv": "# Silvia Roca\n\n## Experiencia\nAuxiliar contable · Asesoría Roca · 2021-2024\n- Contabilización de facturas en ContaPlus\n- Conciliaciones bancarias mensuales\n- Tablas en Excel para el cierre trimestral\n\n## Formación\nCiclo superior de Administración y Finanzas · IES Centro · 2021",
+  "titulo": "Contable junior",
+  "requisitos": [
+    "Conocimientos de contabilidad (PGC)",
+    "Experiencia con ContaPlus o similar",
+    "Conciliaciones bancarias",
+    "Excel intermedio",
+    "Grado en ADE o ciclo de Administración"
+  ],
+  "idiomas": [],
+  "stack": [
+    "contaplus",
+    "excel"
+  ],
+  "adversaria": false
+}

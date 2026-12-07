@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Gestión de redes sociales",
+        "muestra": true,
+        "cita": "Gestión de Instagram y Facebook de un negocio local"
+      },
+      {
+        "criterio": "Creación de contenido con Canva",
+        "muestra": true,
+        "cita": "Diseño de publicaciones en Canva"
+      },
+      {
+        "criterio": "Analítica con Meta Business Suite",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Redacción",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Inglés B2",
+        "muestra": false,
+        "cita": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
