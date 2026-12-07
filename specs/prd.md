@@ -96,9 +96,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 2 | `matcher` y puestos afines | 012 | US-002 | — |
 | 5 | Ingesta y vigilancia | 014 | US-005 | B (cierre) |
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
-| 11 (parte 1) | Despliegue en Vercel: preparar el código, en local | 018 | — | B |
+| 11 (parte 1) | Despliegue en OVH: preparar, en local | 018 | — | B |
 | 4 | Privacidad y cuenta | 015 | US-003 | A |
-| 11 (parte 2) | Despliegue en Vercel: contratar y desplegar (semana 2) | 018 | — | B |
+| 11 (parte 2) | Despliegue en OVH: contratar y desplegar (semana 2) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
@@ -190,9 +190,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Then lo comprueba antes, no gasta en ella y la retira
 
 - **Qué incluye** (RF-010, RF-011, RF-017). El detalle, las fuentes y las tandas, en la spec 014:
-  - Ingesta programada, sin la administradora, en el PC de Mar unas horas al día (D-161); al abrir a
-    usuarias, en un servidor pequeño alquilado, aparte de Vercel (D-232), que hace toda la lectura (D-248); la base, en un Postgres gestionado de la
-    UE (D-233). El programador de tareas
+  - Ingesta programada, sin la administradora, en el PC de Mar unas horas al día (D-161); desde la
+    mudanza del paso 11, en el servidor de producción, junto a la web y la base (D-264). El programador de tareas
     se crea aquí y lo reutiliza el paso 7.
   - Ritmo y buenas prácticas: el ingestor cumple RT-15 a RT-19 de `system.md`. Señales de IA al calificar una fuente
     (D-104): no apta si su `robots.txt` veta a agentes de IA o dice `ai-input=no`, salvo un dato abierto con licencia
@@ -283,7 +282,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 5b · Ingesta: grandes de pago y fuentes nuevas (spec 014)
 
 - **Por qué va ahí:** en el carril B, tras desplegar (D-253 y D-260): no frena lo que lee la empresa, los grandes
-  cuestan cada mes desde que se abren y su lectura ya corre en el servidor de ingesta (D-248).
+  cuestan cada mes desde que se abren y su lectura ya corre en el servidor (D-264).
 - **Historia:** US-005, la misma del paso 5.
 - **Qué incluye** (RF-010; las tareas siguen en la spec 014): abrir los grandes por tramos (D-229, D-230), con lo
   que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, Telegram y boletines, lector genérico de
@@ -318,8 +317,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Depende de:** el paso 3 y, del paso 11, parte 1, la rama de ficheros (los CV subidos, en Postgres; D-251). Se
-  prueba ya en Vercel (D-261). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+- **Depende de:** el paso 3. Se prueba ya en producción (D-261). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -381,14 +379,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - De F9: la casilla de privacidad, solo como acuse (F9-D2); sin portal fijo, se elige tras medir (F9-D4).
   - Con la regla, una oferta con un eliminatorio que no consta no sale sola: va a «Pendientes de ti» (D-179).
   - El envío guarda su estado en un solo sitio, la tabla de envíos (D-004, confirmado en el plan de la parte 2).
-  - Preparado para Vercel: tareas programadas que se pueden lanzar dos veces sin repetir nada, correo por aviso web
-    y navegador en su propio contenedor, que pide el trabajo a la API (D-256).
+  - Preparado para producción: tareas programadas que se pueden lanzar dos veces sin repetir nada, correo por aviso
+    web y navegador en su propio contenedor, que pide el trabajo a la API (D-256).
   - Pasan a otros pasos: Configuración y consentimientos (paso 4), programador de tareas y «la oferta sigue
     abierta» (paso 5), tabla de respuestas (paso 6).
 - **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
   y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05).
-- **Depende de:** los pasos 1 a 6, el paso 11 (rutas de las tareas periódicas y Horma ya en Vercel, D-261: la tanda
-  la lanza su cron, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
+- **Depende de:** los pasos 1 a 6, el paso 11 (periódicas que no se repiten con varios `worker` y Horma ya en el
+  servidor, D-261: la tanda la lanza el `worker`, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
   B → C → D → H en el A y G → alertas → F en el B. Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
 
 ### Paso 8 · Gasto por usuaria (spec 017; sustituye a RF-8.5 y RF-10.9d)
@@ -424,9 +422,11 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
-  - Límites de ritmo fuera de la memoria del proceso (NFR-07): se hacen en el paso 11, parte 1.
-  - Entorno de pruebas en Vercel, con su propia base y solo datos inventados (D-258), montado en la puerta de este
-    paso (D-261; spec 018, T27).
+  - Límites de ritmo (NFR-07): con un solo proceso de API en el servidor valen en memoria (D-264); si la API pasa a
+    varios procesos, se cuentan en Postgres (D-257).
+  - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
+    proyecto en el mismo servidor (0 €) o un servidor pequeño aparte (~4,6 € al mes); se elige entonces (D-264; spec
+    018, T20).
   - Lo técnico (`evals-reales` en la CI, red-teaming, repaso a 390 px y landing) se adelanta al carril B (D-260): el
     paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su umbral (NFR-03); prueba con
@@ -445,37 +445,32 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Depende de:** para especificar y construir, DEP-07 (portal elegido y sus condiciones, leídas); para enviar de
   verdad, el paso 9, DEP-03 y DEP-04.
 
-### Paso 11 · Despliegue en Vercel (spec 018)
+### Paso 11 · Despliegue en un servidor de OVH (spec 018)
 
-- **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3,
-  para que los pasos 4, 6 y 7 (ficheros, tareas y correo) nazcan con la forma definitiva. La parte 2 va en la semana
-  2 (14 a 20-dic, D-261), solo con la cuenta de Mar: los pasos 4, 6 y 7 se prueban ya allí, y desde ese día se paga
-  (~40-55 USD al mes, F14).
+- **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3, y
+  no cambia nada a la vista. La parte 2 va en la semana 2 (14 a 20-dic, D-261), solo con la cuenta de Mar: los pasos
+  4, 6 y 7 se prueban ya allí, y desde ese día se paga (~10-11 € al mes con IVA, D-264).
 - **Historia:** ninguna nueva.
-- **Qué incluye** (evidencia: `docs/investigacion/f16-vercel.md`; revisión externa del 7-dic, D-263):
+- **Qué incluye** (evidencia: comparativa del 7-dic en `specs/018-despliegue/clarifications.md`; D-264):
+  - Horma entera en un servidor de OVH en la UE, con el Docker Compose de producción de hoy (web, API, `worker`,
+    Postgres e ingesta, detrás de Caddy con HTTPS). Sustituye al plan en Vercel (D-250 a D-252): unos 30 USD menos al
+    mes y unos 3 días menos de construcción. Riesgo aceptado: una sola máquina; si se estropea, Horma se para hasta
+    restaurar la copia.
   - Parte 1 · Preparar, en local, sin cuenta y a 0 USD:
-    - Tareas sin `worker` (D-250): una ruta que trabaja la cola y dos para las tareas periódicas, con secreto;
-      el `worker` local llama a las mismas. Una tarea cortada vuelve a la cola por tiempo; plazo por tarea, sin
-      gastar intentos al pasarlo; nunca dos tareas periódicas a la vez; `candidatura` reanuda desde el último paso
-      guardado; alerta si la cola se para.
+    - Cinco `worker` a la vez (NFR-07): nunca dos tareas de la misma usuaria, latido para devolver a la cola las de un
+      `worker` caído, parada ordenada al publicar y tareas periódicas que no se repiten; `/salud/cola` dice si la cola
+      se ha parado.
     - Gasto: cada llamada al modelo queda registrada al terminarla y el presupuesto no se pasa con varias tareas.
-    - CV de la usuaria en Postgres (D-251), con 4 MB por fichero, que la web comprueba antes de enviar, y un fichero
-      por petición.
-    - Seguridad: producción por defecto si falta `APP_ENV`, IP real de quien llama y límites de ritmo fuera
-      de la memoria del proceso, contados en Postgres con la IP seudonimizada (NFR-07, D-257).
-    - Ninguna petición entre el ingestor y la API pasa de 4,5 MB; Scrapy, fuera del paquete de la web.
-    - Medir cuánto duran una candidatura y una tanda de puntuar.
-  - Parte 2 · Desplegar: web, API y tareas cortas en Vercel, en una región de la UE; base en un Postgres
-    gestionado de la UE (D-233), con conexión cifrada y certificado verificado; lectura de ofertas en el servidor de
-    ingesta (D-232 y D-248), endurecido, que además hace de segundo despertador de la cola (D-250) y, cuando exista,
-    lleva el navegador del envío (D-256); migraciones antes de publicar, se publica el commit que migró y se vuelve
-    atrás con un clic; comprobaciones en producción con datos inventados antes de mudar los de Mar y copia
-    restaurada en el Postgres local (D-261). El aviso al encolar (empujón), solo si la prueba en Vercel demuestra que
-    funciona (D-263). El entorno de pruebas con su base (D-258), en el paso 9.
+    - Guiones del servidor, probados en local: puesta en marcha endurecida; publicar desde `main`, con vuelta atrás
+      sola si la versión no arranca; copia diaria cifrada y su restauración.
+  - Parte 2 · Desplegar: el servidor y su copia automática, el almacén de copias en otra región, un servicio de aviso
+    gratuito y Sentry; comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
+    y probadas (D-261). El navegador del envío, cuando exista, en su contenedor (D-256). El entorno de pruebas, en el
+    paso 9.
 - **Puerta de salida:** parte 1, la suite en verde, Horma funcionando igual en local y un lote de pruebas de Mar;
-  parte 2, recorrido completo de Mar en Vercel y una restauración de la copia hecha.
-- **Depende de:** parte 1, nada: empieza ya (la reanudación de `candidatura`, tras el bloque R del paso 3); parte 2,
-  la parte 1 y DEP-09 (cuentas de Vercel, base y servidor); mudar los datos de Mar, la puerta del paso 5 (T50).
+  parte 2, recorrido completo de Mar en producción y una restauración de la copia hecha.
+- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de OVH, aviso y Sentry); mudar los
+  datos de Mar, la puerta del paso 5 (T50).
 
 ## 5. Requisitos del Sistema (FR & NFR)
 
@@ -511,7 +506,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
 | NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual por usuaria: [pendiente: spec 017]; ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
-| NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven hoy en la memoria de un solo proceso (el de la ingesta lo resuelve RT-16, paso 5; los demás, el paso 11, parte 1) | Prueba de carga sencilla en el paso 9 |
+| NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven en la memoria del único proceso de la API y en el servidor valen (D-264; el de la ingesta, RT-16, paso 5). Varias tareas a la vez: cinco `worker` (paso 11, parte 1) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
 | NFR-10 | Mantenibilidad | Agentes sin estado; una sola puerta al modelo; los routers solo llaman a servicios | `import-linter` en la CI |
@@ -530,7 +525,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): 1 USD al día por usuaria; el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; semana 2, D-261); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; semana 2, D-261), y desde entonces el mismo Compose en un servidor de OVH (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
@@ -616,7 +611,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
-- DEP-09: cuentas de Vercel Pro, del Postgres gestionado de la UE y del servidor de ingesta (Mar; ~40-55 USD al mes, F14); desbloquean el paso 11, parte 2.
+- DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264); desbloquean el paso 11, parte 2.
 
 **Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-017, NFR-01 a NFR-10, RES-01 a RES-09 y las
 historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y

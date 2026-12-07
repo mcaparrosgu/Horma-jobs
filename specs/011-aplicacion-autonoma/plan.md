@@ -1,8 +1,8 @@
 ---
 type: plan
 title: aplicacion-autonoma — Plan
-description: Piezas y archivos de la spec 011. Parte 1 (cerrada) — medición de destinos y mejoras pequeñas, sin modelo ni migraciones. Parte 2 (firmada el 1-dic; D-178) — envío en modo prueba con el estado en una sola tabla (D-004), un agente nuevo y uno desaparcado, portal de mentira, canal de navegador en su contenedor, buzón con Amazon SES en Irlanda (D-180) y tareas programadas preparadas para Vercel.
-tags: [plan, envio, medicion, correo, frontend, vercel]
+description: Piezas y archivos de la spec 011. Parte 1 (cerrada) — medición de destinos y mejoras pequeñas, sin modelo ni migraciones. Parte 2 (firmada el 1-dic; D-178) — envío en modo prueba con el estado en una sola tabla (D-004), un agente nuevo y uno desaparcado, portal de mentira, canal de navegador en su contenedor, buzón con Amazon SES en Irlanda (D-180) y tareas programadas preparadas para producción.
+tags: [plan, envio, medicion, correo, frontend, despliegue]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-11-25 }
@@ -51,14 +51,14 @@ recorren todas las tablas con dueña (F17).
 
 ## Arquitectura
 - **Agentes:** uno nuevo, `rellenador-formulario` (modelo pequeño); uno desaparcado, `clasificador-respuesta`, con la
-  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el correo lo mueve el worker (o su ruta, en Vercel) y el
+  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el correo lo mueve el worker (o la ruta del aviso web) y el
   navegador pide su trabajo a la API (D-256).
 - **Estado en un solo sitio (D-004, confirmado):** la fila de `envios`. Cada paso (`preparar`, `responder`, `puerta`,
   `enviar`, `confirmar`) es una función que toma la fila con bloqueo (`FOR UPDATE SKIP LOCKED`), avanza un paso y la
   guarda; lanzarla dos veces no repite nada. La pausa es el estado `pendiente_de_ti`, no un punto de control. La única
   llamada a un agente vive en `flows/aplicar.py`, detrás de `Flow` (RT-12).
   - Descartado: un grafo de LangGraph con checkpointer, como `candidatura`. Guardaría el estado en dos sitios
-    (checkpointer y `envios`), contra D-004, y es una pieza más que llevar a Vercel.
+    (checkpointer y `envios`), contra D-004, y es una pieza más que desplegar.
 - **Dos interfaces con E/S,** en `web/`: `Canal` (leer formulario, enviar, confirmar) y `Buzon` (recoger, copiar).
 - **Simple primero, descartado:** una IA que mira y pulsa (1-2 USD por formulario y obedece al texto de la página); un
   lector genérico de formularios con IA (frágil y caro); conectar el buzón de la usuaria (auditoría de Gmail); una
@@ -79,7 +79,7 @@ candidatura ─▶ preparar ─▶ responder ─▶ puerta ─┬─▶ en_tanda
 | RF-11.17 y 11.17b | `web/canales/base.py`, `navegador.py` (cliente); contenedor `navegador-envio` con `pasos/mentira.py` |
 | RF-11.18 a 11.20c | `web/buzon/base.py`, `local.py`, `ses.py`; `web/routers/correo.py`; `tools/emparejar_correo.py`; `flows/clasificar_respuesta.py` y `agents/clasificador_respuesta/` (existen) |
 | RF-11.21 a 11.23b | Tareas `aviso_vispera`, `tanda`, `vigilar_portales`, `aviso_24h`, `limpiar_envios`; `web/routers/tareas.py`; `static/candidaturas.*`; `static/envios.*` (Admin, ya existe) |
-| RF-11.35 a 11.35d | Las mismas piezas; ver «Vercel» |
+| RF-11.35 a 11.35d | Las mismas piezas; ver «Producción» |
 
 ## Datos (una migración por bloque, con el número que toque)
 Con RLS por usuaria, salvo `portales_envio`.
@@ -145,7 +145,7 @@ Con RLS por usuaria, salvo `portales_envio`.
   Claves de un usuario de AWS con permisos mínimos, en `.env` y documentadas en `.env.example`.
 - `web/buzon/base.py`: `recoger()` y `copiar(correo, destino)`. `local.py` lee `.eml` de una carpeta. `ses.py` lee de
   S3 y copia con SES: `From` del dominio (DMARC no deja conservar el original) y `Reply-To` con el remitente original.
-- Entrada: `POST /api/correo/entrante` recibe el aviso de SNS (firma comprobada) en Vercel; en local, la tarea
+- Entrada: `POST /api/correo/entrante` recibe el aviso de SNS (firma comprobada) en producción; en local, la tarea
   `leer_buzon` lee S3 cada pocos minutos con el PC encendido. Las dos llaman a `procesar_correo()`.
 - `tools/emparejar_correo.py` → `flows/clasificar_respuesta.py` → evento con origen `correo` y «Deshacer».
 - Límite de copias por dirección y hora en `web/limites.py`, con alerta.
@@ -160,18 +160,15 @@ Con RLS por usuaria, salvo `portales_envio`.
   de la ingesta, D-169) se miran antes de cada envío.
 - `static/candidaturas.*`: bloque «Horma envía por ti». `static/envios.*` (Admin): portales, «Reactivar» y apagado.
 
-## Vercel (bloque V; `system.md`, Despliegue)
-- Cada tarea programada es una función idempotente de la lista única de periódicas de la 018 (RF-18.2): la recorren
-  el worker en local y `GET /api/sistema/periodicas` en Vercel, que llama Vercel Cron con
-  `Authorization: Bearer <CRON_SECRET>`, con cerrojo (RF-18.3). Un solo camino: sin script de Windows para la tanda
-  (D-261).
+## Producción (bloque V; `system.md`, Despliegue)
+- Cada tarea programada es una función idempotente en el programador del worker (RF-14.8), con el cerrojo de las
+  periódicas de la 018 (RF-18.5): con cinco `worker`, corre una sola vez por turno. Un solo camino, el mismo en local
+  y en el servidor: sin script de Windows para la tanda (D-261).
 - Nada en disco: PDF, capturas y correos, en Postgres.
 - Correo por aviso web (SNS → `POST /api/correo/entrante`), no por un proceso que escucha.
-- El navegador, en su contenedor, pide el trabajo a la API: en local, junto al worker; con Horma en Vercel, en el
-  servidor de ingesta de D-232 (D-256).
-- La tanda a su hora y las tareas cada pocos minutos piden Vercel Pro, 20 USD al mes, contratado en el paso 11
-  (semana 2, D-261); el plan gratuito admite una tarea al día, con hasta una hora de margen, y no admite uso
-  comercial [L].
+- El navegador, en su contenedor, pide el trabajo a la API: en local, junto al worker; en producción, en el mismo
+  servidor que el resto de Horma (D-256 y D-264).
+- La tanda a su hora y las tareas cada pocos minutos no cuestan nada más: las lleva el `worker` del servidor (D-264).
 
 ## Costes
 | Concepto | Coste |

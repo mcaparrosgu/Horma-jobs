@@ -112,7 +112,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 # Parte 2 · Envío y correo, en modo prueba (firmada el 1-dic)
 
 ## Forma de trabajo
-- **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en Vercel (paso 11; D-095, D-260 y D-261). Una rama por
+- **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en el servidor (paso 11; D-095, D-260 y D-261). Una rama por
   bloque, desde `main` al día, en dos carriles: B → C → D → H en el A y, a la vez, G → alertas (bloque I) → F en el B.
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
@@ -190,16 +190,17 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T27 — Portal de mentira y guardia (RT-20).
   - **Test:** las variantes de RF-11.16 responden; en modo prueba, un destino real lanza `EnvioBloqueado` y un correo
     fuera de la lista de pruebas también; con otro modo, el portal de mentira no existe.
-- [ ] T28 — Pasos del envío como funciones idempotentes, en la cola y en la lista única de periódicas de la 018
-  (RF-18.2): un solo camino, el mismo en local y en Vercel; encadenado tras `candidatura`.
+- [ ] T28 — Pasos del envío como funciones idempotentes, en la cola y en el programador del worker, con el cerrojo
+  de las periódicas de la 018 (RF-18.5): un solo camino, el mismo en local y en el servidor; encadenado tras
+  `candidatura`.
   - **Test:** se para sin respuesta y sigue al resolverla; un fallo antes de enviar reintenta una vez; un resultado
     dudoso queda «sin confirmar» y no reintenta; lo fallido no cuenta para el tope; las tareas programadas del envío
-    están en `periodicas` (la ruta y su clave ya las prueba la 018).
+    corren una vez por turno con dos `worker` (el cerrojo ya lo prueba la 018).
 - [ ] T29 — Registro del envío a la vista y marca «Prueba»; PDF y captura en Postgres.
   - **Test:** el registro trae PDF, respuestas con origen, captura, coste y enlace a la política; la candidatura no
     cambia de estado en modo prueba; nada se escribe en disco.
   - **Navegador:** el registro de un envío.
-- [ ] T30 — 🛑 Lote 1 de pruebas manuales de Mar, a mitad del paso (B, C y D, en Vercel), y PR.
+- [ ] T30 — 🛑 Lote 1 de pruebas manuales de Mar, a mitad del paso (B, C y D, en producción), y PR.
 
 ### F · Canal de navegador (rama `envio-f`; RF-11.17, 11.17b y 11.35d)
 - [ ] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
@@ -246,8 +247,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** «Reactivar» devuelve el portal a en marcha; la alerta no lleva datos personales; avisa si la tanda no
     arranca o el buzón calla.
   - **Navegador:** Admin › Envíos.
-- T46 — Retirada (D-261): con Horma en Vercel desde la semana 2, la tanda la lanza su cron; no hace falta despertar
+- T46 — Retirada (D-261): con Horma en el servidor desde la semana 2, la tanda la lanza su `worker`; no hace falta despertar
   el PC.
 - [ ] T47 — 🛑 Puerta del paso 7 (Mar): lote 2 (F, G con su dirección de Horma, alertas y H) y recorrido completo en
-  modo prueba, en Vercel; evals `formulario` y `respuestas` en umbral;
+  modo prueba, en producción; evals `formulario` y `respuestas` en umbral;
   0 peticiones a un portal real (NFR-05); `system.md`, `specs/index.md` y landing al día (RF-11.24c); PR.

@@ -1,7 +1,7 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para Vercel. La parte 3 (envío real) se especifica por adelantado (F17).
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para producción. La parte 3 (envío real) se especifica por adelantado (F17).
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -334,17 +334,17 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   alineación y simetría). SI no se pudo comprobar, se dice.
 - **RF-11.24c** La landing NO DEBERÁ prometer el envío hasta que exista el modo real (parte 3).
 
-### V · Preparada para Vercel (`system.md`, Despliegue)
+### V · Preparada para producción (`system.md`, Despliegue)
 - **RF-11.35** Cada tarea programada del envío (aviso de la víspera, tanda, vigilancia, buzón, aviso de 24 h y limpieza
-  a 30 días) DEBERÁ poder lanzarse desde el programador del worker (RF-14.8) o desde una ruta protegida con clave
-  (Vercel Cron). Lanzarla dos veces NO DEBERÁ enviar dos veces.
+  a 30 días) DEBERÁ lanzarse desde el programador del worker (RF-14.8) y correr una sola vez aunque haya varios
+  `worker` (RF-18.5). Lanzarla dos veces NO DEBERÁ enviar dos veces.
 - **RF-11.35b** Los PDF exactos, las capturas y los correos DEBERÁN guardarse en Postgres, con RLS, no en disco.
-- **RF-11.35c** El correo entrante DEBERÁ procesarse con el mismo código si llega por el aviso web de SES (Vercel) o se
+- **RF-11.35c** El correo entrante DEBERÁ procesarse con el mismo código si llega por el aviso web de SES (producción) o se
   lee de su almacén (local).
 - **RF-11.35d** *(D-256, cambia «al que llama el worker»)* El canal de navegador DEBERÁ correr en su propio
   contenedor, que pide cada paso de navegador a la API con su propia clave y le devuelve el resultado y la captura, sin
-  guardar nada; nunca dentro de la API ni con la contraseña de la base o la clave del modelo. Con Horma en Vercel, ese
-  contenedor vive en el servidor de ingesta (spec 018).
+  guardar nada; nunca dentro de la API ni con la contraseña de la base o la clave del modelo. En producción, ese
+  contenedor va en el mismo servidor que el resto de Horma (spec 018, D-264).
 
 ## Dependencias de otros pasos
 Por orden de construcción (D-095, D-260 y D-261), la parte 2 va después de los pasos 3, 4 y 6, con el paso 11 ya desplegado. En las tareas, lo que espera a otro
@@ -357,7 +357,7 @@ paso lleva 🔒.
 | 6 | 016 (sin spec) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
 | 5 | 014 (en construcción; programador y «¿sigue abierta?» ya en `main`, PR #56) | Programador genérico (RF-14.8); vigencia antes de enviar (RF-14.20, 14.21); script que despierta el PC (T14) | RF-11.3b, 11.12 (punto 7), 11.21, 11.23, 11.35 |
 | 2 | 012 (cerrado, D-127) | Nivel de cada puesto (RF-12.10) | RF-11.4 |
-| 11 | 018 (escrita, pendiente de firma; RF-18.2, 18.3 y 18.22) | Ruta protegida de las tareas periódicas, que nunca corren dos veces a la vez; límites de ritmo en Postgres (D-250, D-257); Horma en Vercel (D-261) | RF-11.35; el límite de copias del bloque G |
+| 11 | 018 (escrita, pendiente de firma; RF-18.5) | Tareas periódicas que nunca corren dos veces a la vez, aunque haya varios `worker`; Horma en el servidor de OVH (D-261, D-264) | RF-11.35 |
 | — | DEP-06 | Dominio, cuenta de AWS y SES en Irlanda (D-180) | RF-11.18 a 11.20 con correo real |
 
 Sin dependencias de otros pasos: el portal de mentira y su guardia (RF-11.16, RT-20), el canal de navegador (bloque F)
@@ -394,4 +394,4 @@ confirmar las primeras tandas si lo pide la asesoría, contraseñas, Greenhouse,
 | La empresa ve una dirección que no es la suya | Dirección con su nombre; se avisa al activar |
 | Reenviar correo no deseado daña la reputación del dominio | Límite de copias por dirección y hora; alerta a la administradora |
 | Pocas candidaturas saldrán solas (D-028) | La medición se repite tras el paso 5; lo no automático queda «Envíala tú» |
-| Lo construido no encaja en Vercel | Bloque V: tareas idempotentes, nada en disco, correo por aviso web, navegador aparte |
+| Lo construido no encaja en producción | Bloque V: tareas idempotentes que no se repiten con varios `worker`, nada en disco, correo por aviso web, navegador aparte |

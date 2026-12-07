@@ -2,7 +2,7 @@
 type: clarifications
 title: aplicacion-autonoma — Aclaraciones
 description: Decisiones que sostienen la parte 2 de la spec 011 (paso 7 del PRD, envío y correo en modo prueba) — las ya tomadas en F3, F9, F4 y el PRD, las que Mar cierra al especificarla (desde D-178) y los supuestos. La parte 1 no tiene aclaraciones propias.
-tags: [clarify, envio, correo, formularios, rgpd, vercel]
+tags: [clarify, envio, correo, formularios, rgpd, despliegue]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-01 }
@@ -47,7 +47,7 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
   JobCopilot no publican cómo lo tratan, y las quejas del sector son por envíos a puestos que no encajan (F3). →
   **D-179:** con «Enviar candidaturas por mí», una oferta con un eliminatorio que no consta en el perfil no sale sola:
   va a «Pendientes de ti» con «Envíala igual» o «Descártala».
-- **Buzón de la dirección de Horma.** Dato traído: Horma vivirá en Vercel (`system.md`, Despliegue), que no recibe
+- **Buzón de la dirección de Horma.** Dato traído (1-dic): Horma iba a vivir en Vercel, que no recibe
   correo ni tiene un proceso siempre encendido; el correo tiene que llegar como aviso web. Amazon SES en Irlanda, 0,10
   USD por 1.000 correos y aviso inmediato [L]; Migadu, 19 USD al año [T], sin aviso web conocido [?]; Mailgun, copias
   por usuaria solo en planes de pago [T]; Cloudflare, sin lugar de proceso publicado (F9). → **D-180: Amazon SES en Irlanda**, que
@@ -79,10 +79,11 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
   script de la tarea programada (014, T14) despierta también el PC a la hora de la tanda.
 - **Correo saliente en modo prueba:** solo a las direcciones de una lista de pruebas (RT-20). SES empieza en su modo de
   pruebas, que solo envía a direcciones verificadas; pedir el modo normal es de la parte 3.
-- **Preparada para Vercel** (`system.md`, Despliegue): tareas programadas idempotentes, llamables desde el programador
-  del worker o desde Vercel Cron; documentos y capturas en Postgres, no en disco; correo por aviso web; navegador en su
-  propio contenedor, que pide el trabajo a la API. **D-256 (6-dic, spec 018):** con Horma en Vercel, ese contenedor
-  vive en el servidor de ingesta; cambia RF-11.35d («al que llama el worker»).
+- **Preparada para producción** (`system.md`, Despliegue): tareas programadas idempotentes, en el programador del
+  worker y sin repetirse aunque haya varios; documentos y capturas en Postgres, no en disco; correo por aviso web;
+  navegador en su propio contenedor, que pide el trabajo a la API. **D-256 (6-dic, spec 018):** cambia RF-11.35d («al
+  que llama el worker»). **D-264 (7-dic):** Horma va a un servidor de OVH y no a Vercel; ese contenedor va en el
+  mismo servidor, y el aviso web de SES sigue valiendo.
 - **Tabla de respuestas:** la crea la spec 016 (paso 6), compartida con el envío. Esta parte necesita, como mínimo,
   usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación; si la 016 lo cambia, se regenera
   esta parte.

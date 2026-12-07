@@ -1,0 +1,121 @@
+---
+type: clarifications
+title: despliegue — Aclaraciones
+description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262 y D-264 (Horma entera en un servidor de OVH, 7-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Pendiente de firma.
+tags: [clarify, ovh, despliegue, cola, copias]
+status: draft
+sources: [../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
+generated: { at: 2026-12-07 }
+verified: null
+stale_after: null
+---
+
+# despliegue — Aclaraciones
+
+## Decisiones ya tomadas (no se repreguntan)
+Están en `docs/decisiones.md` y en los informes F14, F16 y F17 (`docs/investigacion/`), documentos de trabajo fuera
+del repo. Aquí solo se citan.
+
+| Decisión | Qué dice |
+|---|---|
+| D-221 | Todo vale con usuarias reales y cobrando: nada que haya que deshacer al abrir |
+| D-256 | El navegador del envío, en un contenedor que pide cada envío a la API con su clave, sin contraseña de la base ni clave del modelo; con D-264, en el mismo servidor |
+| D-260 | Dos carriles de construcción; la 018 va en el B, a la vez que el paso 3 |
+| D-261 | Se despliega en la semana 2 (14 a 20-dic), solo con la cuenta de Mar; comprobaciones en producción con datos inventados y copia restaurada en el Postgres local; el entorno de pruebas, en la puerta del paso 9 |
+| D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado; un lote de pruebas al cerrar cada paso; un sobre de gasto por paso |
+| **D-264** | **Horma entera en un servidor de OVH en la UE** (VPS-2: 4 núcleos, 8 GB, 75 GB; 7,21 € al mes + IVA, más 1,10 € de copia automática), con el Docker Compose de producción de hoy. Copia diaria cifrada en otra región y aviso externo gratuito. ~10-11 € al mes con IVA en vez de ~40-55 USD. Riesgo aceptado: una sola máquina y la base a nuestro cargo. El profesor recomendó Vercel; Mar elige OVH por coste (7-dic) |
+
+**Cambiadas por D-264:** D-232 y D-248 (servidor de ingesta aparte), D-233 (Postgres gestionado), D-250 y D-263
+(tareas en funciones de Vercel, crons y empujón), D-251 (CV en Postgres: siguen en disco, dentro de la copia), D-252
+(nombre del paso 11), D-257 (límites de ritmo en Postgres: en espera, con un solo proceso de API valen en memoria) y
+D-258 (base de pruebas en Aiven: se elige en el paso 9). D-256 sigue, en el mismo servidor.
+
+## Alternativas comparadas (7-dic)
+Precios sin IVA salvo que se diga, leídos el 7-dic. Fuentes: páginas de OVH (VPS y opciones), Hetzner (ajustes de
+precio de 2026), Oracle (Always Free), Railway (planes y residencia), Scaleway (bases gestionadas) y F14.
+
+| Opción | Al mes | Por qué no |
+|---|---|---|
+| **A · Todo en OVH (elegida)** | ~8,3 € + IVA (~10 €) | — |
+| B · Vercel Pro + base y lectura en OVH | ~30 USD | La base, abierta a internet y a nuestro cargo, y toda la adaptación a Vercel |
+| C · Vercel Pro + base gestionada + servidor aparte (plan anterior) | ~40-55 USD | Cuatro veces más; tres proveedores y aun así un servidor que cuidar; ~3 días más de construcción |
+| Vercel Hobby | 0 | Prohíbe el uso comercial (D-221) |
+| Oracle Always Free | 0 | En 2026 bajó a 2 núcleos y 12 GB, apaga las máquinas paradas y a menudo no tiene hueco en Europa |
+| Bases gratuitas (Supabase, Neon, Aiven) | 0 | 0,5-1 GB y sin copias (F14) |
+| Railway | 5 USD + uso | No sale más barato y guarda los registros en EE. UU. |
+| Hetzner | 5,49-8,49 € | Dos subidas en 2026 y sus planes baratos, agotados para clientes nuevos |
+| Scaleway (base gestionada DB-DEV-S) | ~11,4 € solo la base | Más que el servidor entero |
+
+## Revisión externa (7-dic, D-263): lo que queda
+De las 12 mejoras aplicadas a la versión para Vercel, siguen las que no dependían de Vercel:
+
+| # | Qué | Dónde |
+|---|---|---|
+| 1 | El gasto de cada llamada al modelo se guarda al terminarla | RF-18.9, T08 |
+| 2 | Comprobaciones en producción con datos inventados antes de mudar los de Mar | RF-18.21, T16 |
+| 3 | Ninguna rama se publica sola; se publica el commit que migró; vuelta atrás; copia antes de migrar | RF-18.12, 18.13, T11 |
+| 4 | Las tareas sin dueña se reclaman; «una por dueña» exacta con dos reclamaciones a la vez | RF-18.2, T02 |
+| 11 | Servidor endurecido; aviso si la cola se para | RF-18.7, 18.17, T07, T14 |
+
+Las demás (crons, cerrojos de 15 min para funciones, plazo y trozos, Scrapy fuera, base con TLS verificado, aviso de
+4 MB, despertador y empujón) solo servían en Vercel y salen con D-264.
+
+## Inventario comprobado en el código
+Sobre `main` del 7-dic (01cff9f). Rutas relativas a `horma/`.
+
+| Qué | En el código | Qué implica |
+|---|---|---|
+| `worker` en bucle sin fin, una tarea cada vez, con las periódicas dentro | `web/queue/worker.py:591-610` | Varios `worker` repetirían las periódicas: cerrojo (RF-18.5) |
+| Al arrancar devuelve a la cola todas las «en curso» | `reencolar_interrumpidas`, `worker.py:595` | Con varios `worker` robaría las tareas vivas: latido (RF-18.3) |
+| Reclamar con `SKIP LOCKED`, sin regla por dueña | `reclamar_tarea()`, migración 0001; `web/queue/cola.py` | Dos tareas de la misma usuaria a la vez podrían pasar su presupuesto (RF-18.2) |
+| `tareas.actualizada_en` ya existe; `tareas.usuaria_id` admite nulo | Migraciones 0020 y 0002 | El latido no pide columnas nuevas; hay tareas sin dueña |
+| Grupo de conexiones por defecto (hasta 15) y una fija del checkpointer por proceso | `web/db.py:17`; `web/checkpointer.py` | 5 `worker` con el grupo de hoy rozarían las 100 de Postgres (RF-18.6) |
+| Tres fallos de gasto (`mejoras-futuras.md`, 2b) | `llm/gateway.py:97`; `worker.py:516-521`; `web/services/presupuesto.py:24` | RF-18.8 a 18.10 |
+| Perfil de producción con Caddy (solo 80 y 443), Postgres sin puerto y `--proxy-headers` | `docker-compose.prod.yml` | Ya probado en la spec 004: es la base de la parte 2 |
+| Contenedores sin `root` | `Dockerfile` (usuario `horma`); Caddy con `1000:1000` | — |
+| El ingestor habla con la API con su clave, sin contraseña de la base | `docker-compose.yml`, servicios `ingestor` e `ingestor-navegador` | La lectura de ofertas no necesita secretos de la base |
+| Una imagen para API, `worker` e `ingestor`; otra para el navegador | `Dockerfile`; `docker/navegador.Dockerfile` | Dos imágenes en la CI |
+| CV en el volumen `horma_archivos` | `web/services/cv.py`; `docker-compose.yml` | Entran en la copia con un `tar` (RF-18.14) |
+| Límites de ritmo en memoria | `web/limites.py` | Con un solo proceso de API, valen |
+| Tarea programada de Windows para la ingesta | `scripts/ingesta-diaria.ps1` | Se apaga en la mudanza (T18) |
+
+## Supuestos de Opus (sin pregunta; corrígelos al firmar)
+Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen valiendo con usuarias y cobrando (D-221).
+- **Centro de datos:** Francia (Gravelines o Roubaix); las copias, en otra región de OVH (Estrasburgo o Fráncfort). Se
+  fija al contratar.
+- **Cinco `worker`:** NFR-07 pide cinco usuarias a la vez. Con ~300 MB cada uno caben de sobra en 8 GB, junto a
+  Postgres, el navegador y Caddy, porque las imágenes se construyen en la CI.
+- **Latido de 60 s y vuelta a la cola a los 5 min:** una llamada al modelo puede tardar hasta 24 min en el peor caso
+  (240 s × 3 × 2), así que sin latido una tarea viva parecería muerta.
+- **Parada ordenada de 10 min:** cubre una candidatura normal. Si una tarda más, el latido la devuelve a la cola.
+- **Periódicas con cerrojo de sesión de Postgres:** sin pooler, la sesión es del `worker` que lo pidió, y Postgres lo
+  suelta si el proceso muere.
+- **Cola parada a los 10 min:** más que los 5 de la versión anterior, para no dar falsas alarmas mientras se publica.
+- **CV en disco:** siguen en el volumen, como hoy, y entran en la copia. Pasarlos a Postgres (D-251) era por Vercel.
+- **Límites de ritmo en memoria:** con un solo proceso de API valen; si un día la API corre en varios, se retoma D-257.
+- **Imágenes en GHCR, públicas:** el repo ya es público y no llevan secretos. Así el servidor no construye y volver
+  atrás no reconstruye.
+- **Publicar al fusionar en `main`:** solo Mar fusiona; el agente nunca. Con usuarias, publicar a mano sería un
+  olvido esperando a pasar.
+- **Clave de publicar restringida:** en `authorized_keys`, solo puede lanzar `publicar.sh`. Si se filtrara desde
+  GitHub, solo serviría para publicar una versión de `main`.
+- **Migraciones en el servidor:** la contraseña del migrador vive en el `.env.produccion`, junto a las demás; la base
+  no sale de la máquina.
+- **Copia antes de migrar:** automática y local, la última; las diarias van fuera.
+- **Cifrado con `age` y la clave pública de Mar:** la privada se guarda en su PC, fuera del repo y del servidor. Si
+  alguien entra en el servidor, no lee las copias antiguas.
+- **14 días de copias:** cubre dos semanas de un fallo sin ver. Lo que una usuaria borra desaparece de las copias en
+  14 días; se escribe en el registro del RGPD (spec 015).
+- **Servicio de aviso:** uno gratuito con comprobaciones web y latidos (candidato: Better Stack). Se confirma en T15
+  que su plan gratuito admite uso comercial; si no, otro equivalente.
+- **Secretos:** las claves de fuera las escribe Mar en su `.env.produccion` y el agente lo copia sin leerlo; las de
+  dentro se generan en el servidor.
+- **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
+- **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
+
+## Sin comprobar (se mide al contratar o en producción con datos inventados)
+- Si el precio de 7,21 € exige permanencia de 12 o 24 meses (la página dice «desde»).
+- En qué centros de datos se puede contratar el VPS-2 y en qué regiones está el almacén de objetos.
+- Que el puerto 587 salga del servidor.
+- Cuánto tarda restaurar la copia automática de OVH y la de la otra región (T17).
+- Que el plan gratuito del servicio de aviso admita uso comercial.

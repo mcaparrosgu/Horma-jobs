@@ -18,8 +18,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Antes de empezar:** paso 2 cerrado (spec 012 fusionada). Va tras el paso 5 (D-095), sin esperar a su puerta de 7
   días, que corre de fondo (D-260). El formato de fecha no cambia (DEP-05).
 - **Carril A (D-260):** su worktree, su `.env`, su base y su puerto; la Horma de Mar (`main`) no se toca. Cruce con la
-  018 (carril B): las dos tocan `flows/grafo.py`; la T06 de la 018 espera a que se fusione R. Si la 018 fusiona una
-  migración antes, la de esta rama se reapunta a ella antes de fusionar.
+  018 (carril B): ya no toca `flows/grafo.py` (D-264); si fusiona una migración antes, la de esta rama se reapunta a
+  ella antes de fusionar.
 - **Ramas:** `calidad-h`, `calidad-r` y `calidad-d`, un PR cada una y en ese orden.
 - **Gasto:** un sobre de 5,2 USD para todo el paso (T13 a T15; [plan](./plan.md), Costes), que Mar aprueba una vez
   (D-262). El agente lleva la cuenta y para si va a pasarlo; subir el tope por ejecución para el `cv` entero
