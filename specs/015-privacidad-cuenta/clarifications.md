@@ -1,9 +1,9 @@
 ---
 type: clarifications
 title: privacidad y cuenta — Aclaraciones
-description: Decisiones que sostienen la spec 015 (paso 4 del PRD, privacidad y cuenta) — F9-D1 a D8, D-039, D-262, D-264 y las tres de Mar del 7-dic (nombre al subir, quitar y enseñar lo delicado, 30 días de gracia) —, el inventario comprobado en el código, los nueve hallazgos de F9 con su requisito y los supuestos de Opus.
+description: Decisiones que sostienen la spec 015 (paso 4 del PRD, privacidad y cuenta) — F9-D1 a D8, D-039, D-262, D-264 y las tres de Mar del 7-dic (nombre al subir, quitar y enseñar lo delicado, 30 días de gracia) —, el inventario comprobado en el código, los nueve hallazgos de F9 con su requisito y los supuestos de Opus. Firmada el 7-dic.
 tags: [clarify, rgpd, privacidad, cuenta, configuracion]
-status: draft
+status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md, ../018-despliegue/spec.md]
 generated: { at: 2026-12-07 }
 verified: null

@@ -321,7 +321,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Spec:** `specs/015-privacidad-cuenta/`, escrita el 7-dic (D-262 y D-265); pendiente de firma.
+- **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
 - **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
   desplegar (018, semana 2). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.

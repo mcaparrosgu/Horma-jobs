@@ -3,7 +3,7 @@ type: plan
 title: privacidad y cuenta — Plan
 description: Piezas, archivos, datos, ramas y costes de la spec 015 (paso 4 del PRD). Cuatro ramas — entrada cerrada, lo que llega al modelo, seguridad y plazos, y cuenta (borrar, descargar, Configuración y textos legales) —, sin proveedores nuevos, 0 € al mes y un sobre de 2,5 USD de modelo.
 tags: [plan, rgpd, privacidad, cuenta, configuracion]
-status: draft
+status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-12-07 }
 verified: null

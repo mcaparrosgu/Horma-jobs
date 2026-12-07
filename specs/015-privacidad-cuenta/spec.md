@@ -1,9 +1,9 @@
 ---
 type: spec
 title: privacidad y cuenta — Spec funcional
-description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9.
+description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic.
 tags: [spec, rgpd, privacidad, cuenta, configuracion]
-status: draft
+status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md]
 generated: { at: 2026-12-07 }
 verified: null

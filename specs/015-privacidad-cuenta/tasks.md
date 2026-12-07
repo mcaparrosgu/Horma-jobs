@@ -3,7 +3,7 @@ type: tasks
 title: privacidad y cuenta — Desglose de tareas
 description: Tareas pequeñas y comprobables de la spec 015 (paso 4 del PRD), en cuatro ramas — entrada cerrada, lo que llega al modelo, seguridad y plazos, y cuenta —, cada tarea con su test, un sobre de 2,5 USD de modelo y un solo lote de pruebas de Mar en el servidor.
 tags: [tareas, rgpd, privacidad, cuenta, configuracion]
-status: draft
+status: active
 sources: [./plan.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -27,7 +27,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   cierran con la suite en verde y su PR.
 
 ### Spec
-- [ ] T01 — 🛑 Aclaraciones, spec, plan y tareas; Mar firma el resumen de una página.
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página).
 
 ### `entrada-cerrada` (RF-15.1) — 0 USD
 - [ ] T02 — Entrada cerrada de fábrica, lista de pruebas por correo verificado y datos de la responsable en ajustes.
