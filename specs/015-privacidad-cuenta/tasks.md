@@ -30,10 +30,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página).
 
 ### `entrada-cerrada` (RF-15.1) — 0 USD
-- [ ] T02 — Entrada cerrada de fábrica, lista de pruebas por correo verificado y datos de la responsable en ajustes.
+- [x] T02 — Entrada cerrada de fábrica, lista de pruebas por correo verificado y datos de la responsable en ajustes.
   - **Test:** con la entrada cerrada, una cuenta que no es administradora ni de prueba ve «Horma aún no está abierta»
     y no se crea en `usuarias`; una administradora y una de prueba entran; con `HORMA_ENTRADA=abierta` y sin datos de
     la responsable, sigue cerrada; con ellos, entra cualquiera.
+  - **Hecho (7-dic; `tests/test_s15_entrada.py`):** `horma/web/auth/entrada.py`; la cuenta ajena recibe un 403 con
+    `static/cerrada.html` (comprobada a 1280 y 390 px, en claro y oscuro). Los tests de la suite abren la entrada en
+    `tests/conftest.py`.
 
 ### `privacidad-modelo` (RF-15.2 a 15.7)
 - [ ] T03 — El nombre sale del perfil y pasa al contacto (migración `s15_nombre`); «Tu CV completo», los PDF y la
