@@ -1,0 +1,58 @@
+"""«Cómo lo leerán» (RF-13.18, RF-13.19): las tres líneas de la candidatura, sin modelo. Código puro.
+
+- Programas de selección: lo que dice el lector del PDF (`leer_pdf`), recalculado sobre el texto final.
+- IA de selección: lo que leyó el `lector-ia` al preparar; si ella edita, «Leído antes de tus cambios».
+- Persona de selección: las mejoras del juez (preguntas en «no») o «Nada que mejorar»; igual si edita.
+Sin las palabras de RF-6.8 (nada de «ATS», «match» ni «trazabilidad»)."""
+
+from horma.agents.juez_candidatura.schemas import TEXTO_PREGUNTA
+from horma.tools.eliminatorios import consta, texto_del_perfil
+from horma.tools.lector_ia import resumen
+
+LEIDO_ANTES = "Leído antes de tus cambios"
+LEEN_BIEN = "Leen bien tu CV"
+NADA_QUE_MEJORAR = "Nada que mejorar"
+
+_COMO_ARREGLARLO = {
+    "texto": "Revisa que el texto del CV esté entero y sin caracteres raros.",
+    "orden": "Deja cada puesto seguido: cargo, empresa, fechas y viñetas.",
+    "contacto": "Revisa tu nombre y tu contacto en Perfil.",
+    "oculto": "Es un fallo de Horma, no tuyo: ya hemos avisado.",
+    "metadatos": "Es un fallo de Horma, no tuyo: ya hemos avisado.",
+    "fuentes": "Es un fallo de Horma, no tuyo: ya hemos avisado.",
+    "peso": "Es un fallo de Horma, no tuyo: ya hemos avisado.",
+}
+
+
+def linea_programas(fallos: list[tuple[str, str, str]] | None) -> dict:
+    """`fallos`: (documento, clave, mensaje) del lector de PDF; None si no se pudo comprobar."""
+    if fallos is None:
+        return {"estado": "sin_comprobar", "texto": "No se ha podido comprobar el PDF ahora.", "fallos": []}
+    if not fallos:
+        return {"estado": "bien", "texto": LEEN_BIEN, "fallos": []}
+    piezas = []
+    for documento, clave, mensaje in fallos:
+        arreglo = _COMO_ARREGLARLO.get(clave)
+        piezas.append({"documento": documento, "clave": clave,
+                       "texto": f"{mensaje} {arreglo}" if arreglo else mensaje})
+    return {"estado": "falla", "texto": "Hay algo que se lee mal", "fallos": piezas}
+
+
+def linea_ia(lectura: list[dict], fuentes: list[str], editada: bool) -> dict | None:
+    """Sin lectura (candidaturas anteriores) no hay línea."""
+    if not lectura:
+        return None
+    perfil = texto_del_perfil(None, " ".join(f for f in fuentes if f))
+    faltan = [{"criterio": c["criterio"], "en_perfil": consta(c["criterio"], perfil)}
+              for c in lectura if not c["muestra"]]
+    return {"texto": resumen(lectura), "faltan": faltan, "leido_antes": editada}
+
+
+def linea_persona(preguntas: list[dict], editada: bool) -> dict | None:
+    """`preguntas`: las del juez (id, respuesta, motivo). Sin ninguna, el juez no llegó a leer: sin línea."""
+    if not preguntas:
+        return None
+    mejoras = [(p.get("motivo") or "").strip() or TEXTO_PREGUNTA.get(p["id"], "")
+               for p in preguntas if p["respuesta"] == "no"]
+    return {"texto": "Sugiere mejoras" if mejoras else NADA_QUE_MEJORAR, "mejoras": [m for m in mejoras if m],
+            "leido_antes": editada}

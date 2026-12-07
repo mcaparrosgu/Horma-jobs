@@ -20,8 +20,10 @@ from horma.schemas.candidatura import (
     transicion,
 )
 from horma.tools.avisos_vigentes import avisos_vigentes
+from horma.tools.como_leeran import linea_ia, linea_persona, linea_programas
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
 from horma.tools.generar_pdf import generar_pdf
+from horma.tools.leer_pdf import leer_pdf
 from horma.tools.medir_ats import errores_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
@@ -189,18 +191,53 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         perfil = perfiles.por_version(s, f["perfil_version"]) if f.get("perfil_version") else None
         oferta = repo_ofertas.completas(s, [f["oferta_id"]]).get(f["oferta_id"])
         parcial = _texto_parcial(repo_ofertas.para_original(s, f["oferta_id"]))
+        contacto, nombre = servicio_contacto.para_pdf(s)
     # RF-13.22: lo eliminatorio sale arriba y no se repite en «No consta en tu CV»; avisa y no frena.
     elim = (eliminatorios(oferta, (perfil or {}).get("datos"), (perfil or {}).get("cv_maestro") or "")
             if oferta else [])
     union = ("oferta_titulo", "oferta_empresa", "cv_base_nombre", "cv_base_desfasado", "cv_pdf",
-             "carta_pdf")
+             "carta_pdf", "lectura_ia", "preguntas_persona", "editada")
+    maestro = (perfil or {}).get("cv_maestro") or ""
     return {**{k: v for k, v in f.items() if k not in union}, "desfasada": bool(f["desfasada"]),
             "eliminatorios": elim, "texto_parcial": parcial,
+            "como_lo_leeran": _como_lo_leeran(f, f["oferta_titulo"], contacto, nombre, maestro),
             "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
             "oferta": {"id": f["oferta_id"], "titulo": f["oferta_titulo"], "empresa": f["oferta_empresa"]},
             "cv_base": ({"id": f["cv_base_id"], "nombre": f["cv_base_nombre"],
                          "desfasado": bool(f["cv_base_desfasado"])} if f["cv_base_id"] else None),
             "eventos": eventos}
+
+
+def _fallos_del_pdf(f: dict, titulo: str | None, contacto, nombre) -> list[tuple[str, str, str]] | None:
+    """Lo que dice el lector de programas del PDF que saldría hoy, del texto actual (RF-13.19). Sin modelo.
+    None si aún no hay texto o no se pudo componer."""
+    if f["preparacion"] not in ("lista", "pendiente_de_ti") or not (f["cv_contenido"] or "").strip():
+        return None
+    titulo = titulo or "oferta"
+    linea = contacto.linea() or None
+    try:
+        fallos = [("cv", x.clave, x.mensaje) for x in leer_pdf(
+            generar_pdf(f["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre),
+            f["cv_contenido"], contacto, nombre, "cv")]
+        if (f["carta_contenido"] or "").strip():
+            fallos += [("carta", x.clave, x.mensaje) for x in leer_pdf(
+                generar_pdf(f["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
+                            contacto=linea, nombre=nombre),
+                f["carta_contenido"], contacto, nombre, "carta") if x.clave != "sin_telefono"]
+        return fallos
+    except Exception as e:  # noqa: BLE001 - la línea es informativa: no tumba la pantalla
+        log.warning("candidatura %s: no se pudo leer el PDF (%s)", f["id"], type(e).__name__)
+        return None
+
+
+def _como_lo_leeran(f: dict, titulo: str | None, contacto, nombre, maestro: str) -> dict | None:
+    """«Cómo lo leerán» (RF-13.18): programas, IA y persona de selección, del texto final."""
+    if f["preparacion"] not in ("lista", "pendiente_de_ti"):
+        return None
+    editada = bool(f["editada"])
+    return {"programas": linea_programas(_fallos_del_pdf(f, titulo, contacto, nombre)),
+            "ia": linea_ia(f["lectura_ia"] or [], [maestro], editada),
+            "persona": linea_persona(f["preguntas_persona"] or [], editada)}
 
 
 # --- edición -----------------------------------------------------------------------------------

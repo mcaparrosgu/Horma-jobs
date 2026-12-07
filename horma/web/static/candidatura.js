@@ -81,6 +81,41 @@ function avisoTextoParcial() {
   return s;
 }
 
+// «Cómo lo leerán» (RF-13.18): tres líneas, una por lector. Las de la IA y la persona dicen «Leído antes de tus
+// cambios» cuando ella editó después (RF-13.19).
+function lineaLector(titulo, texto, estado, extra, leidoAntes) {
+  const f = nodo("div", null, "linea-lector");
+  f.append(nodo("h4", titulo, "etiqueta-mono"));
+  f.append(nodo("p", texto, estado === "falla" ? "titulo-lector alerta" : "titulo-lector"));
+  if (leidoAntes) f.append(nodo("p", TEXTOS.leidoAntes, "suave"));
+  if (extra.length) {
+    const ul = nodo("ul", null, "lista");
+    ul.append(...extra.map((t) => nodo("li", t)));
+    f.append(ul);
+  }
+  return f;
+}
+
+function comoLoLeeran() {
+  const s = nodo("section", null, "panel");
+  const k = c.como_lo_leeran;
+  if (!k) { s.hidden = true; return s; }
+  s.append(nodo("h3", "Cómo lo leerán", "subtitulo"));
+  const filas = nodo("div", null, "lineas-lector");
+  filas.append(lineaLector("Programas de selección", k.programas.texto, k.programas.estado,
+    k.programas.fallos.map((x) => `${x.documento === "carta" ? "Carta: " : ""}${x.texto}`), false));
+  if (k.ia) {
+    filas.append(lineaLector("IA de selección", k.ia.texto, "bien",
+      k.ia.faltan.map((x) => `${x.criterio}: ${x.en_perfil ? TEXTOS.constaEnPerfil : TEXTOS.noConstaEnPerfil}`),
+      k.ia.leido_antes));
+  }
+  if (k.persona) {
+    filas.append(lineaLector("Persona de selección", k.persona.texto, "bien", k.persona.mejoras, k.persona.leido_antes));
+  }
+  s.append(filas);
+  return s;
+}
+
 function revisaEsto() {
   const s = nodo("section", null, "panel");
   const hayAlgo = c.huecos.length > 0 || c.avisos.length > 0;
@@ -147,16 +182,6 @@ function documento(titulo, clave) {
     s.append(acciones);
   }
   return s;
-}
-
-// --- «Detalles»: plegado, con lo que Horma decidió por su cuenta ---------------------------------
-function detalles() {
-  const d = nodo("details", null, "leer");
-  d.append(nodo("summary", "Detalles"));
-  if (c.cobertura_ats !== null && c.cobertura_ats !== undefined) {
-    d.append(nodo("p", `Palabras de la oferta que aparecen en el CV: ${Math.round(Number(c.cobertura_ats) * 100)} %`, "suave"));
-  }
-  return d;
 }
 
 // --- botones según el estado --------------------------------------------------------------------
@@ -314,8 +339,8 @@ function pintar() {
     partes.push(boton("Reintentar", () => accion(`/api/candidaturas/${ID}/reintentar`, {}, "Preparando de nuevo…")));
   } else {
     if (c.desfasada) partes.push(avisoDesfasada());
-    partes.push(avisoTextoParcial(), eliminatorios(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
-      documento("Carta de presentación", "carta_contenido"), detalles());
+    partes.push(avisoTextoParcial(), eliminatorios(), comoLoLeeran(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
+      documento("Carta de presentación", "carta_contenido"));
     if (c.estado === "borrador") partes.push(aprobar());
     else if (c.estado !== "cerrada") partes.push(descargas());
     if (c.estado === "aprobada") partes.push(formularioEnviada());

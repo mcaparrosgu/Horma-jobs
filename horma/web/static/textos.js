@@ -121,6 +121,9 @@ const TEXTOS = {
   anadirAplazada: "Oferta guardada. La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
+  leidoAntes: "Leído antes de tus cambios",   // RF-13.19
+  constaEnPerfil: "consta en tu perfil: escríbelo en el CV",   // RF-13.18
+  noConstaEnPerfil: "no consta en tu perfil",
   leyendoOriginal: "Leyendo la oferta original…",   // RF-13.36
   seguirConExtracto: "Seguir con el extracto",   // RF-13.36b
   avisoExtracto: "Preparada con un extracto de la oferta: pueden faltar requisitos.",   // RF-13.36c

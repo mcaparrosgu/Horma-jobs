@@ -151,6 +151,19 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 
 /* ── Panel, lista editorial y filas ── */
 .panel{ border: var(--bw) solid var(--panel-border); background: transparent; padding: 20px; margin: 0 0 1rem; }
+/* «Cómo lo leerán» (RF-13.18): una fila por lector; la etiqueta a la izquierda desde 901 px */
+.lineas-lector{ display: grid; }
+.linea-lector{ padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.linea-lector:last-child{ border-bottom: 0; padding-bottom: 0; }
+.linea-lector h4{ margin: 0 0 4px; }
+.linea-lector p{ margin: 0; overflow-wrap: anywhere; }
+.linea-lector .titulo-lector{ color: var(--ink); font-weight: 600; }
+.linea-lector .lista{ margin: 6px 0 0; padding-left: 18px; }
+@media (min-width: 901px){
+  .linea-lector{ display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 20px; align-items: baseline; }
+  .linea-lector h4{ grid-column: 1; margin: 0; }
+  .linea-lector > :not(h4){ grid-column: 2; }
+}
 .panel-desplegado, .leer, .columna-cerrada{ background: var(--surface); border: var(--bw) solid var(--line); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }

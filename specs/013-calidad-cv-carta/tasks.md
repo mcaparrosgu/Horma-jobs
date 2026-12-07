@@ -113,11 +113,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     El detalle trae `texto_parcial` (`extracto` o `sin_texto`) y la candidatura lo avisa arriba. Supuesto (D-262): la
     ventana de pegar es la de «+ Añadir oferta», con «Seguir con el extracto»; reintentar tras pegar se hace desde
     la oferta nueva.
-- [ ] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la
+- [x] T17 — «Cómo lo leerán», eliminatorios arriba de la candidatura y línea en el detalle de Ofertas. Primero en la
   guía.
   - **Test:** la API devuelve las tres líneas del texto final; tras editar, la de programas cambia y las otras dicen
     «Leído antes de tus cambios»; «Detalles» ya no enseña el %; con un eliminatorio, «Aprobar y descargar» funciona.
   - **Navegador:** candidatura y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
+  - **Hecho (8-dic, sin navegador aún):** migración 0049 (`lectura_ia`, `preguntas_persona`, `editada` en
+    `candidaturas`, siguiente libre tras la 0048; `despliegue-servidor` y `entrada-cerrada` solo llegan a la 0046);
+    `como_lo_leeran` en el detalle (programas sobre el PDF de hoy, sin modelo); componente en la guía de la 006; los
+    eliminatorios arriba y en Ofertas ya estaban desde R (T08).
 - [ ] T17b — «Ideas para medirlo» en el aviso «Sin cifras» de Perfil. Primero en la guía.
   - **Test:** las preguntas generales salen sin esperar; las del puesto llegan después; nada de ellas aparece en el
     CV de una candidatura.
