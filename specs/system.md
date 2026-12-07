@@ -112,7 +112,7 @@ Estado actual. La historia de cada fase está en su spec.
 - **Correo de la dirección de Horma:** Amazon SES en Irlanda (D-180; spec 011, parte 2, sin construir).
 
 **Agentes** (spec 010 y siguientes)
-- En uso por defecto, 10: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `analizador-estilo` y `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas). `revisor-explicacion` solo corre en el eval `recomendacion`.
+- En uso por defecto, 12: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `analizador-estilo`, `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas), `lector-ia` (modelo pequeño: cómo leería el CV un programa de selección) e `ideas-logros` (spec 013). `revisor-explicacion` solo corre en el eval `recomendacion`.
 - De reserva: `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, con `HORMA_OFERTA_UN_AGENTE=false`.
 - Aparcados (código conservado, sin uso ni evals en la CI): `clasificador-respuesta` y `generador-cv-base`.
 - Previstos en la spec 011, parte 2 (sin construir): `rellenador-formulario` (nuevo, modelo pequeño) y
