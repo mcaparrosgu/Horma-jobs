@@ -33,7 +33,11 @@ services:
         required: false
     environment:
       APP_ENV: produccion
+      DB_CONEXIONES: "3"  # grupo del worker; con 5 worker y la API quedan unas 40 conexiones de las 100
+    deploy:
+      replicas: ${HORMA_WORKERS:-5}
     restart: unless-stopped
+    stop_grace_period: 10m  # termina la tarea en curso antes de parar (RF-18.3)
 
   ingestor:
     restart: unless-stopped

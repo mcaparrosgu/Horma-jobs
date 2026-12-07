@@ -77,43 +77,52 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     gastado = 0.0  # tokens por precio, ya con el factor de cada respuesta
     t0 = time.monotonic()
 
+    cerrada = False
+
     def cerrar(resultado: str) -> None:
+        nonlocal cerrada
+        cerrada = True
         metricas.registrar(metricas.Llamada(
             agente=agente, modelo=nombre_modelo, tokens_entrada=t_in, tokens_salida=t_out,
             coste=round(gastado / 1_000_000, 6),
             latencia_ms=int((time.monotonic() - t0) * 1000), resultado=resultado,
             senales_entrada=senales))
 
-    error_validacion = ""
-    for _ in range(2):  # 1 llamada + 1 reintento con el error de validación (RT-03)
-        peticion = usuario if not error_validacion else (
-            f"{usuario}\n\nTu respuesta anterior no cumplía el esquema: {error_validacion}\n"
-            "Corrígela.")
-        for intento in range(a.llm_reintentos):  # fallos transitorios, con retroceso
+    try:
+        error_validacion = ""
+        for _ in range(2):  # 1 llamada + 1 reintento con el error de validación (RT-03)
+            peticion = usuario if not error_validacion else (
+                f"{usuario}\n\nTu respuesta anterior no cumplía el esquema: {error_validacion}\n"
+                "Corrígela.")
+            for intento in range(a.llm_reintentos):  # fallos transitorios, con retroceso
+                try:
+                    r = proveedor.generar(modelo=nombre_modelo, sistema=prompt, usuario=peticion,
+                                          esquema=esquema, timeout=a.llm_timeout_s)
+                    break
+                except (TimeoutError, ConnectionError):
+                    if intento == a.llm_reintentos - 1:
+                        cerrar("error")
+                        raise
+                    dormir(2 ** intento)
+            t_in += r.tokens_entrada + r.tokens_cache_lectura + r.tokens_cache_escritura
+            t_out += r.tokens_salida
+            entrada = (r.tokens_entrada + r.tokens_cache_lectura * LECTURA_CACHE
+                       + r.tokens_cache_escritura * ESCRITURA_CACHE_1H)
+            gastado += (entrada * p_in + r.tokens_salida * p_out) * r.factor
             try:
-                r = proveedor.generar(modelo=nombre_modelo, sistema=prompt, usuario=peticion,
-                                      esquema=esquema, timeout=a.llm_timeout_s)
-                break
-            except (TimeoutError, ConnectionError):
-                if intento == a.llm_reintentos - 1:
-                    cerrar("error")
-                    raise
-                dormir(2 ** intento)
-        t_in += r.tokens_entrada + r.tokens_cache_lectura + r.tokens_cache_escritura
-        t_out += r.tokens_salida
-        entrada = (r.tokens_entrada + r.tokens_cache_lectura * LECTURA_CACHE
-                   + r.tokens_cache_escritura * ESCRITURA_CACHE_1H)
-        gastado += (entrada * p_in + r.tokens_salida * p_out) * r.factor
-        try:
-            salida = esquema_salida.model_validate(json.loads(r.texto))
-        except (ValidationError, json.JSONDecodeError) as e:
-            error_validacion = str(e)
-            continue
-        if vigilancia.fuga_prompt(_textos(salida), prompt, excluir=FORMULAS_CORTESIA):  # RF-4.5c
-            error_validacion = ("La salida reproduce instrucciones internas; "
-                                "reescríbela con tus palabras, sin copiarlas.")
-            continue
-        cerrar("ok")
-        return salida
-    cerrar("salida_invalida")
-    raise SalidaInvalida(error_validacion)
+                salida = esquema_salida.model_validate(json.loads(r.texto))
+            except (ValidationError, json.JSONDecodeError) as e:
+                error_validacion = str(e)
+                continue
+            if vigilancia.fuga_prompt(_textos(salida), prompt, excluir=FORMULAS_CORTESIA):  # RF-4.5c
+                error_validacion = ("La salida reproduce instrucciones internas; "
+                                    "reescríbela con tus palabras, sin copiarlas.")
+                continue
+            cerrar("ok")
+            return salida
+        cerrar("salida_invalida")
+        raise SalidaInvalida(error_validacion)
+    except BaseException:  # noqa: BLE001 - lo pagado se registra aunque el proveedor falle o se corte el proceso
+        if not cerrada:
+            cerrar("error")
+        raise

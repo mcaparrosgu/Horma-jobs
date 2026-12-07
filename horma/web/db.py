@@ -14,7 +14,9 @@ def motor() -> Engine:
     url = ajustes().database_url
     if not url:
         raise RuntimeError("Falta DATABASE_URL (rol horma_app).")
-    return create_engine(url, pool_pre_ping=True)
+    n = ajustes().db_conexiones
+    # Con un grupo fijo (el `worker`), sin conexiones de más: la suma de todos los `worker` tiene techo.
+    return create_engine(url, pool_pre_ping=True, **({"pool_size": n, "max_overflow": 0} if n else {}))
 
 
 @contextmanager

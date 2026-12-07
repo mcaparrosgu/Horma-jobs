@@ -46,6 +46,10 @@ class Ajustes(BaseSettings):
     tope_coste_puntuar_propias: float = 1.00  # fase 5: las ofertas que la usuaria añade
     tope_coste_estilo: float = 0.50  # fase 5: la guía de estilo (una llamada)
 
+    # Spec 018 (RF-18.5): conexiones del grupo del `worker` (0 = las de siempre). Con varios `worker`
+    # a la vez, la suma debe quedar por debajo de las 100 de Postgres.
+    db_conexiones: int = 0
+
     # Fase 5 · Lector de URL (Apify). Sin token no se lee ninguna URL; límite por usuaria y hora (RF-5.3j)
     apify_token: str = ""
     apify_timeout_s: float = 60.0

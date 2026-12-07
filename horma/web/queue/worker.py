@@ -16,12 +16,15 @@ una tarea que lo supera queda en `error` sin reintento y sin guardar su resultad
 Aparcadas (RF-10.11d): `generar_cv_base`, `regenerar_cv_base` y `extraer_oferta` ya no existen aquí.
 """
 import logging
+import signal
+import threading
 import time
 from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from horma.agents.sinonimos_puestos.agent import SinonimosPuestos
 from horma.agents.sinonimos_puestos.schemas import EntradaSinonimos
@@ -51,6 +54,7 @@ from horma.tools.validar_url import validar_url
 from horma.web import alertas, checkpointer
 from horma.web.db import motor, sesion_de, sesion_sistema
 from horma.web.queue import cola, lotes, programador
+from horma.web.queue.latido import Latido
 from horma.web.repositories import candidaturas as repo_candidaturas
 from horma.web.repositories import descartes as repo_descartes
 from horma.web.repositories import estilo as repo_estilo
@@ -478,6 +482,18 @@ MANEJADORES = {"sinonimos": _Sinonimos(),
                "analizar_estilo": _AnalizarEstilo()}
 
 
+def _restante_del_dia(engine: Engine, tarea: dict) -> float | None:
+    """Lo que queda hoy del presupuesto de la dueña de la tarea (RF-10.9, RF-18.7); None si no tiene dueña
+    (catálogo, fuentes). Como solo corre una tarea por dueña (RF-18.1) y cada llamada ya está sumada,
+    lo que ve es lo gastado por todas las anteriores."""
+    with sesion_sistema(engine) as s:
+        datos = {"u": tarea["usuaria_id"], "t": tarea["tipo"], "e": tarea["entidad_id"]}
+        duena = s.execute(text("select duena_de_tarea(:u, :t, :e)"), datos).scalar_one()
+        if duena is None:
+            return None
+        return max(0.0, round(ajustes().presupuesto_diario_usd - repo_tareas.gasto_hoy(s, duena), 6))
+
+
 def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                  resolver: dominio.Resolvedor | None = dominio.resuelve,
                  descargador: descargar.Descargador = descargar.descargar_http,
@@ -495,10 +511,29 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
     error: Exception | None = None
     estado = None
     restante = float(tarea["tope_coste"]) - float(tarea["coste_acumulado"])
-    with metricas.capturar(tope=restante) as llamadas:
+    del_dia = _restante_del_dia(engine, tarea)
+    sin_presupuesto = del_dia is not None and del_dia < presupuesto.MIN_USD
+    if del_dia is not None:
+        restante = min(restante, del_dia)
+    sin_guardar: list = []  # llamadas cuyo guardado al terminar falló: se reintentan al final
+
+    def guardar_llamada(ll) -> None:
+        """RF-18.7: el gasto de cada llamada queda escrito al terminarla, no al final de la tarea."""
+        try:
+            with sesion() as s:
+                repo_tareas.registrar_llamadas(s, tarea["id"], [ll])
+                repo_tareas.sumar_coste(s, tarea["id"], ll.coste)
+        except Exception as e:  # noqa: BLE001 - no se pierde: se guarda al terminar
+            log.error("no se pudo guardar el gasto de una llamada (%s)", type(e).__name__)
+            sin_guardar.append(ll)
+
+    captura = metricas.capturar(tope=restante, al_cerrar=guardar_llamada)
+    with captura as llamadas, Latido(engine, tarea["id"]):
         try:
             if manejador is None:
                 raise ValueError(f"tipo de tarea desconocido: {tarea['tipo']}")
+            if sin_presupuesto:
+                raise presupuesto.SinPresupuesto(presupuesto.TEXTO)
             with sesion() as s:
                 entrada = manejador.cargar(s, tarea)
             def avanzar(p: int) -> None:
@@ -513,28 +548,62 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
     coste = float(sum(ll.coste for ll in llamadas))
     acumulado = float(tarea["coste_acumulado"]) + coste
 
-    with sesion() as s:
-        repo_tareas.registrar_llamadas(s, tarea["id"], llamadas)
-        motivo = None
-        if isinstance(error, metricas.TopeSuperado) or acumulado > float(tarea["tope_coste"]):
-            motivo = f"tope de coste superado ({acumulado:.6f} > {float(tarea['tope_coste']):.6f})"
-        elif error is None:
-            manejador.guardar(s, tarea, estado)
-            repo_tareas.actualizar(s, tarea["id"], "hecha", coste)
+    with sesion() as s:  # el gasto ya está escrito llamada a llamada; aquí solo lo que no se pudo
+        repo_tareas.registrar_llamadas(s, tarea["id"], sin_guardar)
+        repo_tareas.sumar_coste(s, tarea["id"], float(sum(ll.coste for ll in sin_guardar)))
+    return _cerrar_tarea(sesion, manejador, tarea, estado, error, acumulado)
+
+
+def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: float) -> str:
+    motivo = None
+    if isinstance(error, presupuesto.SinPresupuesto):
+        motivo = presupuesto.TEXTO
+    elif isinstance(error, metricas.TopeSuperado) or acumulado > float(tarea["tope_coste"]):
+        motivo = f"tope de coste superado ({acumulado:.6f} > {float(tarea['tope_coste']):.6f})"
+    elif error is None:
+        try:
+            with sesion() as s:
+                manejador.guardar(s, tarea, estado)
+                repo_tareas.actualizar(s, tarea["id"], "hecha")
             return "hecha"
-        elif isinstance(error, OfertaCerrada):
-            motivo = MOTIVO_CERRADA
-        elif tarea["intentos"] >= tarea["tope_reintentos"] or manejador is None:
-            motivo = f"reintentos agotados ({tarea['intentos']}): {motivo_seguro(error)}"
+        except Exception as e:  # noqa: BLE001 - un fallo al guardar no tumba al worker (RF-18.7)
+            error = e
+            motivo = f"no se pudo guardar el resultado: {motivo_seguro(e)}"
+    elif isinstance(error, OfertaCerrada):
+        motivo = MOTIVO_CERRADA
+    elif tarea["intentos"] >= tarea["tope_reintentos"] or manejador is None:
+        motivo = f"reintentos agotados ({tarea['intentos']}): {motivo_seguro(error)}"
+    with sesion() as s:
         if motivo:
             motivo = motivo[:500]
             if manejador:
                 manejador.marcar_error(s, tarea, motivo)
-            repo_tareas.actualizar(s, tarea["id"], "error", coste, motivo)
+            repo_tareas.actualizar(s, tarea["id"], "error", 0.0, motivo)
             log.warning("tarea %s detenida: %s", tarea["id"], motivo)
             return "error"
-        repo_tareas.actualizar(s, tarea["id"], "pendiente", coste)
+        repo_tareas.actualizar(s, tarea["id"], "pendiente")
         return "pendiente"
+
+
+# Cerrojos de las periódicas (RF-18.4): con varios `worker`, cada una corre en uno solo y una vez por turno.
+CERROJOS = {"alertas": 1800103, "aplazadas": 1800104, "programadas": 1800105, "lotes": 1800106,
+            "vigia": 1800107}
+
+
+@contextmanager
+def periodica(engine: Engine, nombre: str):
+    """Cerrojo de sesión de Postgres en una conexión propia (sin pooler): `True` si esta periódica puede
+    correr aquí; `False` si otro `worker` la tiene. Si el `worker` muere, Postgres lo suelta al cerrar
+    la conexión."""
+    clave = {"k": CERROJOS[nombre]}
+    with engine.connect() as c:
+        libre = c.execute(text("select pg_try_advisory_lock(:k)"), clave).scalar_one()
+        try:
+            yield libre
+        finally:
+            if libre:
+                c.execute(text("select pg_advisory_unlock(:k)"), clave)
+            c.commit()
 
 
 def comprobar_alertas(engine: Engine, ultima: float | None, ahora: float) -> float | None:
@@ -544,7 +613,9 @@ def comprobar_alertas(engine: Engine, ultima: float | None, ahora: float) -> flo
     if ultima is not None and ahora - ultima < a.alerta_intervalo_min * 60:
         return ultima
     try:
-        alertas.comprobar(engine, a)
+        with periodica(engine, "alertas") as libre:
+            if libre:
+                alertas.comprobar(engine, a)
     except Exception as e:  # noqa: BLE001
         log.error("No se pudieron comprobar las alertas (%s)", type(e).__name__)
     return ahora
@@ -555,8 +626,10 @@ def comprobar_aplazadas(engine: Engine, ultima: float | None, ahora: float) -> f
     if ultima is not None and ahora - ultima < ajustes().alerta_intervalo_min * 60:
         return ultima
     try:
-        servicio_ofertas.encolar_propias_aplazadas(engine)
-        servicio_cv.rehacer_aplazados(engine)
+        with periodica(engine, "aplazadas") as libre:
+            if libre:
+                servicio_ofertas.encolar_propias_aplazadas(engine)
+                servicio_cv.rehacer_aplazados(engine)
     except Exception as e:  # noqa: BLE001
         log.error("No se pudieron encolar las tareas aplazadas (%s)", type(e).__name__)
     return ahora
@@ -567,11 +640,13 @@ def comprobar_programadas(engine: Engine, ultima: float | None, ahora: float) ->
     if ultima is not None and ahora - ultima < 300:
         return ultima
     try:
-        if n := programador.comprobar(engine, datetime.now(UTC)):
-            log.info("%s ejecución(es) de ingesta programadas", n)
-        with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
-            repo_vigencia.cerrar_caducadas(s)
-            repo_vigencia.borrar_cerradas(s)
+        with periodica(engine, "programadas") as libre:
+            if libre:
+                if n := programador.comprobar(engine, datetime.now(UTC)):
+                    log.info("%s ejecución(es) de ingesta programadas", n)
+                with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
+                    repo_vigencia.cerrar_caducadas(s)
+                    repo_vigencia.borrar_cerradas(s)
     except Exception as e:  # noqa: BLE001
         log.error("No se pudo programar la ingesta (%s)", type(e).__name__)
     return ahora
@@ -582,8 +657,9 @@ def comprobar_lotes(engine: Engine, ultima: float | None, ahora: float) -> float
     if ultima is not None and ahora - ultima < 300:
         return ultima
     try:
-        if ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
-            lotes.avanzar(engine, cliente)
+        with periodica(engine, "lotes") as libre:
+            if libre and ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
+                lotes.avanzar(engine, cliente)
     except Exception as e:  # noqa: BLE001 - un fallo de la API de lotes no para el worker
         log.error("No se pudo avanzar el análisis por lotes (%s)", type(e).__name__)
     return ahora
@@ -594,34 +670,45 @@ def comprobar_vigia(engine: Engine, ultima: float | None, ahora: float) -> float
     if ultima is not None and ahora - ultima < 3600:
         return ultima
     try:
-        if servicio_vigia.revisar(engine, token_apify=ajustes().apify_token):
-            log.info("Informe del vigía de hoy guardado")
+        with periodica(engine, "vigia") as libre:
+            if libre and servicio_vigia.revisar(engine, token_apify=ajustes().apify_token):
+                log.info("Informe del vigía de hoy guardado")
     except Exception as e:  # noqa: BLE001 - un fallo del vigía no para el worker
         log.error("No se pudo hacer el informe del vigía (%s)", type(e).__name__)
     return ahora
+
+
+def servir(engine: Engine, parar: threading.Event,
+           procesar: Callable[[Engine], str | None] = procesar_una) -> None:
+    """El bucle del `worker`. Con la orden de parar (RF-18.3) termina la tarea en curso, no reclama
+    otra y sale; sin tarea, sale al momento."""
+    ultima: float | None = None
+    ultima_aplazadas: float | None = None
+    ultima_programadas: float | None = None
+    ultima_lotes: float | None = None
+    ultima_vigia: float | None = None
+    while not parar.is_set():
+        ultima_vigia = comprobar_vigia(engine, ultima_vigia, time.monotonic())
+        ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
+        ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())
+        ultima = comprobar_alertas(engine, ultima, time.monotonic())
+        ultima_aplazadas = comprobar_aplazadas(engine, ultima_aplazadas, time.monotonic())
+        if procesar(engine) is None:
+            parar.wait(1.0)
 
 
 def main() -> None:
     configurar_logs()
     engine = motor()
     log.info("worker en marcha")
-    if (n := cola.reencolar_interrumpidas(engine)):
-        log.warning("%s tarea(s) interrumpidas por una parada anterior vuelven a la cola", n)
+    # Las tareas sin latido vuelven solas a la cola (reclamar_tarea, RF-18.2): arrancar no toca las de otro.
     if not alertas.correo_configurado(ajustes()):
         log.warning("SMTP_HOST o ALERTAS_CORREO sin configurar: las alertas solo salen en pantalla y log")
-    ultima: float | None = None
-    ultima_aplazadas: float | None = None
-    ultima_programadas: float | None = None
-    ultima_lotes: float | None = None
-    ultima_vigia: float | None = None
-    while True:
-        ultima_vigia = comprobar_vigia(engine, ultima_vigia, time.monotonic())
-        ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
-        ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())
-        ultima = comprobar_alertas(engine, ultima, time.monotonic())
-        ultima_aplazadas = comprobar_aplazadas(engine, ultima_aplazadas, time.monotonic())
-        if procesar_una(engine) is None:
-            time.sleep(1.0)
+    parar = threading.Event()
+    for senal in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(senal, lambda *_: parar.set())
+    servir(engine, parar)
+    log.info("worker parado")
 
 
 if __name__ == "__main__":
