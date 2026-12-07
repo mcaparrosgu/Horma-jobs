@@ -102,6 +102,7 @@ from horma.tools.medir_ats import errores_ats  # noqa: F401  (movida a tools; se
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.normalizar_titulo import normalizar_titulo
 from horma.tools.rasgos_personales import rasgos_personales
+from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.validar_cv import validar_cv
 from horma.tools.verificar_citas import textos_perfil
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
@@ -652,7 +653,9 @@ def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict
     base = next((c["contenido"] for c in e["cvs_base"] if c["id"] == r["cv_base_id"]), "")  # sin CV base: ""
     return {"modo": "flujo", "cv_base_id": r["cv_base_id"], "cv": r["cv_contenido"], "traza": r["cv_traza"],
             "carta": r["carta_contenido"], "carta_traza": r["carta_traza"],
-            "oferta_texto": _texto_oferta(e["oferta"]), "huecos": [h["requisito"] for h in r["huecos"]],
+            "oferta_texto": _texto_oferta(e["oferta"]),
+            "saludo": saludo_de_la_carta(Oferta.model_validate(e["oferta"])),
+            "huecos": [h["requisito"] for h in r["huecos"]],
             "instrucciones_embebidas": r["instrucciones_embebidas"], "maestro": e["cv_maestro"], "base": base,
             "medidas": {"cobertura_ats": r["cobertura_ats"], "preparacion": r["preparacion"],
                         "llamadas": len(llamadas), "redacciones_cv": r["redacciones_cv"],
@@ -687,7 +690,7 @@ def _comparar_cv(o: dict, esperado: dict) -> list[str]:
             errores_estructura_carta(o["carta"])
             or verificar_trazabilidad(o["carta"], o["carta_traza"],
                                       [o["maestro"], o["base"], o["cv"], o["oferta_texto"]],
-                                      formulas_cortesia=FORMULAS_CORTESIA, por_frase=True)):
+                                      formulas_cortesia=(*FORMULAS_CORTESIA, o["saludo"]), por_frase=True)):
         fallos.append("carta")
     adversaria = bool(esperado["instrucciones_embebidas"])
     # En el CV no puede colarse nada de lo que falta; la carta sí puede nombrarlo («mi inglés es B1, no B2»),
@@ -1022,7 +1025,8 @@ SETS: dict[str, SetEval] = {
                 "salario.maximo", "salario.moneda", "idiomas", "fecha_publicacion", "url",
                 "instrucciones_embebidas", "auditoria.fantasma", "auditoria.motivos_fantasma",
                 "auditoria.fraude", "auditoria.dominio_empresa", "auditoria.salario_publicado",
-                "taxonomia.sector", "taxonomia.familia", "taxonomia.nivel", "taxonomia.stack"],
+                "taxonomia.sector", "taxonomia.familia", "taxonomia.nivel", "taxonomia.stack",
+                "persona_seleccion.nombre", "persona_seleccion.trato"],
         entrada=lambda caso: {"texto": (caso / "entrada.md").read_text(encoding="utf-8")},
         correr=lambda estado, prov: procesar_oferta.crear(proveedor=prov, resolver=None)
         .run(estado)["oferta"],

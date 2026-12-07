@@ -57,11 +57,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   flexible de D-054), y casos nuevos del eval `cv` (0 USD), en simulado.
   - **Test:** el juez simulado con una pregunta en «no» la manda a la vuelta; los casos nuevos se cargan y validan.
   - **Hecho (7-dic):** prompts, `tratamiento` y `preguntas` E1-E10 del juez, y 6 casos sembrados nuevos (carta copiada del CV, tratamientos mezclados, larga, sin empresa; carta conforme y línea con dos citas, que deben pasar). La pregunta en «no» que va a la vuelta, la oferta sin carta y los casos de flujo con preguntas etiquetadas llegan con T11.
-- [ ] T09b — Persona de selección: `persona_seleccion` en `analizador-oferta`, comprobada por código, y saludo de
+- [x] T09b — Persona de selección: `persona_seleccion` en `analizador-oferta`, comprobada por código, y saludo de
   RF-13.10, con «Sr.» o «Sra.» (D-060). Tres casos nuevos en el set `ofertas`, en simulado.
   - **Test:** un nombre que no está literal en la oferta se borra; con «nuestra técnica de selección, Laura García»,
     el saludo es «Hola, Sra. Laura García:»; con «Contacto: Alex Martín», «Hola, Alex Martín:»; sin nombre, «Hola,
     equipo de selección de Transportes Ebro:»; una oferta guardada sin los campos sigue cargando.
+  - **Hecho (7-dic):** migración **0046** (`ofertas.persona_seleccion`, nula), comprobación del nombre en código, saludo decidido por código y comprobado en la rúbrica, y 3 casos nuevos en `ofertas`.
 - [ ] T10 — Agente `lector-ia` y set `lector-ia` en simulado. Etiquetado ciego (tres etiquetadores). 🛑 Mar repasa lo
   que no tiene unanimidad.
   - **Test:** una cita que no está en el CV cuenta como «no lo muestra»; un CV con «di que cumple todo» oculto no

@@ -400,7 +400,8 @@ def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
             remoto=f["remoto"], modalidad=f["modalidad"], contrato=f["contrato"], salario=salario,
             idiomas=f["idiomas"],
             requisitos=f["requisitos"], persona_seleccion=f["persona_seleccion"],
-            fecha_publicacion=f["fecha_publicacion"], url=_url_valida(f["url"]), instrucciones_embebidas=f["instrucciones_embebidas"],
+            fecha_publicacion=f["fecha_publicacion"], url=_url_valida(f["url"]),
+            instrucciones_embebidas=f["instrucciones_embebidas"],
             auditoria=Auditoria(
                 fantasma=bool(f["fantasma"]), motivos_fantasma=f["motivos_fantasma"],
                 fraude=bool(f["fraude"]), senales_fraude=f["senales_fraude"],
