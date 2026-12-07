@@ -477,7 +477,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
       `worker` caído, parada ordenada al publicar y tareas periódicas que no se repiten; `/salud/cola` dice si la cola
       se ha parado.
     - Gasto: cada llamada al modelo queda registrada al terminarla y el presupuesto no se pasa con varias tareas.
-    - Guiones del servidor, probados en local: puesta en marcha endurecida; publicar desde `main`, con vuelta atrás
+    - Guiones del servidor (`deploy/`), probados en local, con imágenes privadas y token de solo lectura (D-269): puesta en marcha endurecida; publicar desde `main`, con vuelta atrás
       sola si la versión no arranca; copia diaria cifrada y su restauración.
   - Parte 2 · Desplegar: el servidor y su copia automática, el almacén de copias en otra región, un servicio de aviso
     gratuito y Sentry; comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
