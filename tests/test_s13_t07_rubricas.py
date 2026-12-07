@@ -137,5 +137,6 @@ def test_medir_ats_da_las_tres_sugerencias_sin_forzar():
     m = medir_ats(cv, oferta, cv)
     texto = " ".join(m["sugerencias"])
     assert "Camarera de sala" in texto and "TPV" in texto
-    ya = "# Ana\nCamarera de sala con TPV (terminal punto de venta)\n## Experiencia\nCamarera de sala · Bar Sol · 2020\n"
+    ya = ("# Ana\nCamarera de sala con TPV (terminal punto de venta)\n"
+          "## Experiencia\nCamarera de sala · Bar Sol · 2020\n")
     assert medir_ats(ya, oferta, ya)["sugerencias"] == []
