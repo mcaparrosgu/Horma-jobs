@@ -157,7 +157,9 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   CV para ver qué ofertas encajan contigo» con un botón a Perfil.
 - **RF-10.6d** «Puntuar ahora» se queda en el detalle de una oferta sin compatibilidad (RF-8.5e), dentro del
   presupuesto del día (RF-10.9), sin límite propio de sueltas. Los avisos de gasto DEBERÁN verse solo CUANDO se
-  haya llegado al presupuesto; entonces «Puntuar ahora» se desactiva con el aviso de RF-10.9c.
+  haya llegado al presupuesto; entonces «Puntuar ahora» se desactiva con el aviso de RF-10.9c. *(Cambiado por la
+  spec 017, RF-17.18: el aviso sale aunque no haya nada por puntuar y «Puntuar ahora» viene desactivado al abrir la
+  oferta; sin construir.)*
 - **RF-10.6e** *(S7)* En «Qué buscas», los términos excluidos DEBERÁN ser lo último, justo antes de «Guardar y
   buscar».
 - **RF-10.6f** *(22-nov)* «Qué buscas» DEBERÁ ir sin «Área»: Puestos sugeridos, Sector y Condiciones en la primera
@@ -202,7 +204,8 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   movimiento (entonces solo avanza con los pasos reales).
 
 ### Gasto (RF-10.9)
-- **RF-10.9** Horma NO DEBERÁ gastar más de **1 USD al día** (día natural, hora de Madrid) por usuaria, en
+- **RF-10.9** *(La spec 017 lo amplía: topes por plan del día, del mes y de lo que Horma puntúa sola, cambiables en
+  Admin, y candidaturas del mes a la vista; sin construir.)* Horma NO DEBERÁ gastar más de **1 USD al día** (día natural, hora de Madrid) por usuaria, en
   todo lo que hace para ella: perfil, puntuar, ofertas propias, candidaturas, estilo y lectura de URL (P11).
   Sustituye a RF-8.5b (0,50 USD solo para puntuar) y al límite de 30 sueltas de RF-8.5e y RF-8.5f.
 - **RF-10.9b** El presupuesto DEBERÁ comprobarse en un solo sitio, al encolar la tarea. Cada tarea lleva como
@@ -212,7 +215,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 - **RF-10.9e** Una oferta que la usuaria añade sin presupuesto DEBERÁ guardarse y procesarse en cuanto vuelva
   a haberlo (al día siguiente), con el aviso «La analizamos mañana: hoy ya hemos trabajado todo lo posible para
   ti.». Sustituye a RF-8.5c (las propias se puntuaban también con el tope alcanzado).
-- **RF-10.9d** La cifra de 1 USD es provisional: la definitiva sale del estudio de costes, con los precios
+- **RF-10.9d** *(Lo sustituye la spec 017, RF-17.3: valores de fábrica en Admin; sin construir.)* La cifra de 1 USD es provisional: la definitiva sale del estudio de costes, con los precios
   oficiales del modelo (RF-10.11c).
 
 ### Ahorro (RF-10.10)
@@ -399,7 +402,8 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - **RF-10.18g** SI no queda presupuesto del día (RF-10.9), los archivos DEBERÁN guardarse y el perfil quedar por
   rehacer, con el aviso «Tus archivos están guardados; rehacemos el perfil cuando haya presupuesto». El perfil
   DEBERÁ rehacerse solo en cuanto vuelva a haberlo. No se pierde nada. Vale también al subir un solo archivo
-  (hoy no se guardaba).
+  (hoy no se guardaba). *(La spec 017, RF-17.22, cambia el aviso: dice la fecha, sin hablar de presupuesto; sin
+  construir.)*
 - **RF-10.18h** Mientras dure el lote, la pantalla DEBERÁ mostrar una sola barra continua, «Leyendo N archivos…
   40 %» (N = los archivos que se están subiendo), sin parpadeo y sin volver a 0 (RF-10.8, RF-10.8c). Con un solo
   archivo, la frase de RF-10.8.
