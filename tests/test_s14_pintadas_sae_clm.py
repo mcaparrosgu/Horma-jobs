@@ -54,6 +54,9 @@ def clm_ficha(i):
       </app-common-detalle-oferta>"""
 
 
+anotadas = []
+
+
 class Sitio:
     """Un navegador inventado: `paginas` de ids; recuerda qué se ha pulsado."""
 
@@ -97,13 +100,9 @@ ID = {"sae": "01-{}", "clm": "{}"}
 
 
 @pytest.fixture
-def pausas(monkeypatch):
-    anotadas = []
-
-    async def sleep(s):
-        anotadas.append(s)
-
-    monkeypatch.setattr(pintadas, "sleep", sleep)
+def pausas():
+    """Las pausas con que se abre el navegador: la espera la lleva la sesión (D-246; test_s14_pausa_navegador)."""
+    anotadas.clear()
     return anotadas
 
 
@@ -111,7 +110,8 @@ def pasada(monkeypatch, caso, sitio, api=None, limite=100, robots=None):
     url, ruta, *_ = CASOS[caso]
 
     @asynccontextmanager
-    async def abrir(excluidos=()):
+    async def abrir(excluidos=(), pausa_s=0):
+        anotadas.append(pausa_s)
         yield sitio
 
     monkeypatch.setattr(navegador, "abrir", abrir)
@@ -135,7 +135,7 @@ def test_pasa_de_pagina_y_abre_cada_ficha_con_su_id(monkeypatch, pausas, caso):
     api, fin = pasada(monkeypatch, caso, s)
     assert [o.id_externo for o in api.publicadas] == [ID[caso].format(i) for i in (1, 2, 3)]
     assert fin["completa"] and fin["motivo"] is None and s.abiertas == [1, 2, 3]
-    assert pausas and set(pausas) == {10}
+    assert pausas == [10]  # la pausa de la fuente llega a la sesión, que la cuenta desde la última petición
 
 
 @pytest.mark.parametrize("caso", CASOS)

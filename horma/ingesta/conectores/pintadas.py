@@ -9,7 +9,6 @@ from datetime import UTC, datetime, timedelta
 
 from parsel import Selector
 from protego import Protego
-from scrapy.utils.asyncio import sleep
 from w3lib.url import add_or_replace_parameter
 
 from horma.ingesta import navegador
@@ -71,7 +70,6 @@ class Pintadas(Fichas):
     async def _leer(self) -> None:
         t = self.trabajo
         reglas = await self.reglas()
-        pausa = t.fuente.pausa_s
         estado = t.estado
         conocidas_filas = {k: list(v) for k, v in (estado.get("filas") or {}).items()}
         descartadas = dict(estado.get("descartadas") or {})
@@ -96,7 +94,7 @@ class Pintadas(Fichas):
             t.al_pagina({"filas": conocidas_filas, "descartadas": descartadas, **resto})
 
         try:
-            async with navegador.abrir(getattr(self, "excluidos", [])) as web:
+            async with navegador.abrir(getattr(self, "excluidos", []), t.fuente.pausa_s) as web:
                 url = self.url_pagina(n) if n > 1 else t.fuente.url
                 pagina = self.mirar(web, await _paso(web.ir(url, self.FILA)), url)
                 while n < PAGINAS:
@@ -122,7 +120,6 @@ class Pintadas(Fichas):
                         if pedidas >= t.limite or self.sin_tiempo():
                             self.parte.cortada = True
                             return
-                        await sleep(pausa)
                         ficha = self.mirar(web, await _paso(web.pulsar(self.VER, i, self.FICHA)), "ficha")
                         pedidas += 1
                         destino = web.url
@@ -142,7 +139,6 @@ class Pintadas(Fichas):
                             log.warning("ficha no leída: %s", destino)
                         if pedidas % GUARDAR_CADA == 0:
                             guardar()
-                        await sleep(pausa)
                         pagina = self.mirar(web, await _paso(web.volver(self.FILA)), url)
                         if self.filas(pagina) != filas:  # se movió el listado: no pulsar a ciegas
                             self.parte.cortada = True
@@ -153,7 +149,6 @@ class Pintadas(Fichas):
                     if self.sin_tiempo():
                         self.parte.cortada = True
                         return
-                    await sleep(pausa)
                     # Con URL propia, cada página se carga de cero: la pestaña de SAE se cuelga tras diez
                     # idas y vueltas.
                     if siguiente := self.url_pagina(n + 1):
