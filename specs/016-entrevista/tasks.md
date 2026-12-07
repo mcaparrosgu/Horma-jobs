@@ -1,0 +1,94 @@
+---
+type: tasks
+title: entrevista por texto — Desglose de tareas
+description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor.
+tags: [tareas, entrevista, dictado, respuestas, estilo]
+status: active
+sources: [./plan.md]
+generated: { at: 2026-12-07 }
+verified: null
+stale_after: null
+---
+
+# entrevista por texto — Tareas
+
+El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
+
+## Forma de trabajo
+- **Cuándo:** carril A, tras el paso 4 (015) en `main` (semanas 2 y 3). Cada rama en el worktree del carril, con su
+  `.env`, su base y su puerto.
+- **Cruces:** `flows/candidatura.py`, `web/queue/worker.py`, `static/perfil.js`, `textos.js` y `estilo.css` (013 y
+  015). La migración se numera al fusionar, tras la última de `main`.
+- **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑.
+- **Gasto:** sobre del paso, 3 USD (D-262): T08 (≤ 1,2 USD), T10 (≤ 1 USD) y T16 (≤ 0,5 USD). El resto, con el
+  proveedor simulado.
+- **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`.
+- **Pruebas manuales (D-262):** un solo lote, en T16, en el servidor. La primera rama cierra con la suite en verde y
+  su PR.
+
+### Spec
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página; D-266 y
+  D-267).
+
+### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
+- [ ] T02 — 🔒 F18 entregado. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la propuesta del informe
+  F18 de Fable (D-267). Si F18 aún no está, seguir con T04 y volver aquí al entregarse; avisar a la coordinadora
+  para T03.
+  - **Test:** 100-150 preguntas con número único, parte y etiquetas válidas; ninguna con palabras del art. 9; al menos
+    una neutra de hueco; las de logros no piden «cifra» ni dan ejemplos.
+- [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca en la tabla de F18 qué quitar o cambiar; Sonnet lo aplica y sube
+  la versión. No bloquea T04 a T08; bloquea T09.
+- [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas`), en el registro de tablas con dueña.
+  - **Test:** RLS en las dos (otra usuaria no lee ni escribe); el test RT-22 de la 015 las encuentra en el registro;
+    «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria.
+- [ ] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
+  «Prefiero no contarlo», «Contar algo más» y hueco dado por visto.
+  - **Test:** una respuesta con una enfermedad y una fecha de nacimiento se guarda sin esas líneas y la respuesta de
+    la ruta las enseña; ninguna tabla las tiene; más de 5.000 caracteres → 422; «Prefiero no contarlo» se guarda sin
+    texto; responder el hueco lo quita de «Por resolver»; `pregunta_normalizada` igual para «¿Dónde?» y «donde».
+- [ ] T06 — Componente «Respuesta con dictado» (primero en la guía) y `static/dictado.js`: dispositivo, descarga del
+  idioma, nube con aviso y consentimiento `dictado_nube`, sin reconocimiento.
+  - **Test:** con `SpeechRecognition` simulado en Playwright: en local, sale el texto de RF-16.21 y no se pide nada;
+    solo nube, sale el aviso de RF-16.22 y, al aceptar, queda el consentimiento con su versión; retirado en
+    Configuración, vuelve a preguntar; sin API, no hay botón y sale la ayuda del teclado; el dictado se para a 5.000
+    caracteres; ninguna petición a Horma lleva audio. Capturas a 1280 y 390 px, claro y oscuro.
+- [ ] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
+  documento «entrevista».
+  - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas
+    guardadas y no las de «Prefiero no contarlo» ni las borradas; una frase que cita una respuesta pasa la
+    trazabilidad y una que no está en ninguna fuente no; sin respuestas, la entrada es idéntica a la de hoy; un
+    borrador anterior a una respuesta nueva deja «Volver a preparar»; el
+    `analizador_estilo` recibe un documento `entrevista`.
+- [ ] T08 — 🛑 Eval `cv` con los cuatro casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
+  USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
+  fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
+
+### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03 y la rama anterior en `main`
+- [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
+  - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
+    por código, sin «por qué» ni «motivo»; un número que no existe, una pregunta repetida o con «edad», y una con una
+    empresa que no está en el CV pasan al literal del catálogo; nunca vuelve una pregunta respondida o declinada; el
+    seguimiento solo pregunta lo nuevo; sin novedades, no se ofrece ni se llama.
+- [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
+  modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
+  - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,
+    repetida, instrucción obedecida).
+- [ ] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
+  si la guía no está editada.
+  - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
+    reanaliza y se ofrece «Actualizar con mi entrevista»; sin editar, se reanaliza una vez.
+- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con «Ideas para medirlo» en las preguntas de
+  experiencias sin cifras.
+  - **Test:** los cuatro estados con datos inventados; el título cuenta las pendientes; «Saltar por ahora» la deja
+    pendiente; se deja a medias y al volver sigue en la misma; «Ideas para medirlo» abre las de esa experiencia; la
+    fila de RF-10.2 dice el texto nuevo; nada dice «match», «ATS» ni «trazabilidad». Capturas a 1280 y 390 px, claro y
+    oscuro, en `tests/capturas.js`.
+- [ ] T13 — Política y proveedores con la entrevista y el dictado (versión nueva); test de NFR-04 con el
+  `entrevistador` y los redactores con respuestas.
+  - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador` ni de los redactores
+    lleva su nombre, contacto ni un dato delicado sembrado en una respuesta.
+- [ ] T14 — `specs/system.md` (agente y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
+  y landing revisada.
+- [ ] T15 — Coste real por entrevista (de `llm_llamadas`) anotado en el PRD, paso 6.
+- [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD; sección en `docs/plan-pruebas-manuales.md`), puerta
+  del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.

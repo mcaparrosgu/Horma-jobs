@@ -74,7 +74,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   | **Ofertas** | Las que encajan, con su compatibilidad (0-100) y su porqué. | Recomendadas, Añadir oferta, nota, puntuación |
   | **Candidatura** | Tu CV y tu carta para una oferta. Nada sale sin tu aprobación. | CV adaptado, carta, preparación |
   | **Cómo escribes** | Tu forma de redactar, que Horma imita. | Guía de estilo |
-  | **Tu entrevista** | Sin construir: la define la spec 016 (RF-10.12). | — |
+  | **Tu entrevista** | Preguntas de recruiter que respondes por escrito o dictando. Horma usa lo que cuentas en tus CV y cartas. *(Spec 016, RF-16.30; sin construir.)* | — |
 
 - **RF-10.2b** «Compatibilidad» DEBERÁ ser la única palabra para el número 0-100; ningún texto de la usuaria
   DEBERÁ decir «nota», «puntuación» ni «match».
@@ -128,7 +128,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 ### Perfil en una pantalla (RF-10.5)
 - **RF-10.5** CUANDO la usuaria no tenga perfil, Perfil DEBERÁ mostrar solo «Sube tu CV» (entradilla y un
   botón de elegir archivo). Al elegir el archivo, DEBERÁ subirse sin otro clic, como CV de perfil.
-- **RF-10.5b** Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov)*:
+- **RF-10.5b** Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov; la spec 016, RF-16.29, añade «Tu entrevista» tras «Por resolver»)*:
   - **Izquierda** (a 1280 px): **Tu perfil**, por secciones plegables con su número («Experiencia (4)») y «Añadir».
   - **Derecha**, en este orden: 1. **Subir archivo** (botón claro, clase CV o Carta; varios CV, uno por sector,
     se juntan en un solo perfil); 2. **Tu CV completo** (RF-10.4); 3. **Por resolver (n)**, abierto CUANDO haya
