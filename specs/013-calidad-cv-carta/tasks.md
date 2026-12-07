@@ -151,3 +151,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     que no funcione: el envío no se menciona.
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
+  - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md`. Espera a los diseños de T18 y al OK de Mar.
