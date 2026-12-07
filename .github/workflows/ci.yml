@@ -39,7 +39,7 @@ jobs:
       - name: Arquitectura (RT-02, RT-13)
         run: uv run lint-imports
       - name: Guiones del servidor (shellcheck)
-        run: shellcheck -x deploy/*.sh
+        run: shellcheck -x -P SCRIPTDIR deploy/*.sh
       - name: Postgres de pruebas
         run: |
           {

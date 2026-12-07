@@ -37,7 +37,7 @@ def test_los_guiones_tienen_sintaxis_valida(guion):
 
 @pytest.mark.skipif(shutil.which("shellcheck") is None, reason="shellcheck solo está en la CI")
 def test_shellcheck_limpio():
-    r = subprocess.run(["shellcheck", "-x", *map(str, GUIONES)], capture_output=True, text=True)
+    r = subprocess.run(["shellcheck", "-x", "-P", "SCRIPTDIR", *map(str, GUIONES)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
 
 
