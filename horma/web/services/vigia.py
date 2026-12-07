@@ -20,6 +20,7 @@ from horma.web.repositories import vigia as repo_vigia
 log = logging.getLogger("horma.vigia")
 PAUSA_S = 5  # entre dos peticiones al mismo servidor
 UMBRAL_CAMPO = 90
+HORAS_SIN_PASADA = 26  # la ingesta es diaria: más es que el PC o Docker estuvieron parados
 # Datos abiertos que hoy no entran y se miran cada día (clarificaciones de la 014).
 MURCIA = "https://sefapps.carm.es/sefApps/rest/ofertas/ofertas"
 
@@ -57,7 +58,12 @@ def _salud(s, fuentes: list[dict], ayer: dict | None) -> dict:
     return {"avisos": de("aviso"), "pausadas": de("pausada"),
             "bloqueos_403": [{"fuente": f["nombre"], "motivo": bloqueos[f["id"]]}
                              for f in fuentes if f["id"] in bloqueos],
-            "campos_bajos": bajos}
+            "campos_bajos": bajos, "sin_pasada": _sin_pasada(s)}
+
+
+def _sin_pasada(s) -> dict:
+    h = repo_vigia.horas_sin_pasada(s)
+    return {"horas": None if h is None else round(h, 1), "aviso": h is not None and h > HORAS_SIN_PASADA}
 
 
 def _robots(s, c, hosts: dict, ayer: dict | None, dormir: Callable[[float], None]) -> tuple[dict, list[str]]:
