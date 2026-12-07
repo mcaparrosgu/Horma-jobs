@@ -1,7 +1,7 @@
 ---
 type: spec
 title: entrevista por texto — Spec funcional
-description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Firmada el 7-dic.
+description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272).
 tags: [spec, entrevista, dictado, respuestas, estilo, agentes]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../011-aplicacion-autonoma/spec.md]
@@ -13,8 +13,8 @@ stale_after: null
 # entrevista por texto — Especificación
 
 **PRD:** paso 6 · US-008 · RF-014 · NFR-01, NFR-03, NFR-04, NFR-06, NFR-09. Desarrolla RF-10.12 y RF-10.12b (spec 010).
-Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267 y lo vigente de la 9b archivada
-([clarifications.md](./clarifications.md)).
+Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267, D-270 a D-272 (F18) y lo vigente de la 9b
+archivada ([clarifications.md](./clarifications.md)).
 
 ## Contexto
 Horma solo sabe de la usuaria lo que pone su CV. La entrevista le hace las preguntas que haría una persona de
@@ -29,31 +29,42 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.1** Horma DEBERÁ tener un catálogo de 100-150 preguntas de recruiter en castellano, con versión. Cada
   pregunta DEBERÁ llevar número fijo, parte (1 · trayectoria y huecos; 2 · logros y cómo trabajas; 3 · qué buscas y
   por qué) y etiquetas de situación (hueco, cambio de sector, primer empleo, reincorporación, perfil sénior, logros y
-  alcance, forma de trabajar, motivación). Las preguntas DEBERÁN ser de comportamiento o
-  situacionales, las que usan los recruiters para ver cómo trabaja una persona, qué la motiva y sus valores, sin
-  preguntarlo de frente. NUNCA DEBERÁN ser un test ni una evaluación psicológica (D-267).
+  alcance, forma de trabajar, motivación, valores, aprendizaje, personas a cargo, trato con clientes, por cuenta
+  propia, cambios frecuentes y general) y, si toca, de tipo (situacional, incómoda, dilema). Las preguntas DEBERÁN
+  ser de comportamiento o situacionales, las que usan los recruiters para ver cómo trabaja una persona, qué la motiva
+  y sus valores, sin preguntarlo de frente. NUNCA DEBERÁN ser un test ni una evaluación psicológica (D-267).
 - **RF-16.2** El catálogo NO DEBERÁ tener preguntas sobre edad, nacionalidad, salud, embarazo o planes de familia,
   estado civil, religión o creencias, ideología, afiliación sindical, orientación sexual ni otras categorías del
   art. 9 del RGPD (RT-09).
 - **RF-16.3** Las preguntas de logros DEBERÁN pedir alcance (personas, volumen, frecuencia) y resultado, sin exigir
   una cifra y sin dar ejemplos de logros (F2-D7).
-- **RF-16.4** El catálogo DEBERÁ salir del informe F18 de Fable (D-267). Mar DEBERÁ aprobarlo antes de construir el
-  agente; cambiarlo después DEBERÁ llevar su OK y
-  una versión nueva.
+- **RF-16.4** El catálogo DEBERÁ salir del informe F18 de Fable (D-267; 130 preguntas, apartado 5). Mar DEBERÁ
+  aprobarlo, marcando en esa tabla qué quitar o cambiar, antes de construir el agente; cambiarlo después DEBERÁ llevar
+  su OK y una versión nueva.
 
 ### E · La entrevista (RF-9.7 a 9.7g)
 - **RF-16.5** CUANDO la usuaria tenga perfil, «Tu entrevista» DEBERÁ ofrecer «Empezar mi entrevista» con «Unos 25
-  minutos. Puedes dejarla a medias y seguir luego.». CUANDO lo pulse, Horma DEBERÁ preparar la entrevista inicial:
-  10-12 preguntas del catálogo, en sus tres partes. SI no hay huecos ni avisos, la entrevista DEBERÁ hacerse igual.
+  minutos. Puedes dejarla a medias y seguir luego.» y, debajo, «Cuenta solo lo profesional. No hace falta que hables
+  de salud, familia, creencias ni de nada personal: Horma no lo guarda.» (D-271; solo ahí). CUANDO lo pulse, Horma
+  DEBERÁ preparar la entrevista inicial: 10-12 preguntas del catálogo, en sus tres partes. SI no hay huecos ni avisos,
+  la entrevista DEBERÁ hacerse igual.
 - **RF-16.6** Cada hueco (RF-9.1) sin dar por visto ni preguntado antes DEBERÁ tener una pregunta escrita por
-  código desde una pregunta neutra del catálogo, con las fechas del hueco, sin pedir el motivo y con «Prefiero no
-  contarlo». Como mucho tres por entrevista, los más recientes; los demás siguen en «Por resolver».
+  código desde una pregunta neutra de hueco del catálogo, que rellena sus marcas `{desde}` y `{hasta}` con las fechas
+  del hueco, sin pedir el motivo y con «Prefiero no contarlo». Como mucho tres por entrevista, los más recientes, cada
+  uno con una pregunta de hueco distinta; los demás siguen en «Por resolver».
 - **RF-16.7** El agente `entrevistador` DEBERÁ elegir el resto de preguntas solo del catálogo, por su número, según
   el CV completo y las experiencias sin cifras (aviso «Sin cifras», RF-9.2). PODRÁ adaptar la redacción con datos
-  del CV (puesto, empresa, fechas) sin cambiar lo que se pregunta. Una llamada por entrevista.
+  del CV (puesto, empresa, fechas) sin cambiar lo que se pregunta. Una llamada por entrevista. Como mucho DEBERÁ
+  haber un dilema por entrevista, siempre de trabajo (D-272). Las incómodas (un error, un conflicto, una crítica,
+  algo que salió mal) solo DEBERÁN elegirse SI ella ha encendido «Incluir preguntas difíciles» (RF-16.7b, D-270).
+  `[pendiente de Mar: con el ajuste encendido, cuántas como mucho y si llevan «Prefiero no contarlo»]`
+- **RF-16.7b** Configuración (RF-15.17) DEBERÁ tener un apartado «Tu entrevista» con el ajuste «Incluir preguntas
+  difíciles», apagado de fábrica (D-270). Apagado, las incómodas NO DEBERÁN salir, tampoco las ya preparadas y sin
+  responder.
 - **RF-16.8** El código DEBERÁ comprobar cada pregunta del agente: que su número existe en el catálogo, que no se
   repite, que no lleva palabras del art. 9 y que sus cifras y nombres propios están en el CV o en la pregunta
-  original. SI falla, DEBERÁ usar el texto literal del catálogo.
+  original. SI falla, DEBERÁ usar el texto literal del catálogo. DEBERÁ quitar los dilemas que pasen de uno y, con el
+  ajuste de RF-16.7b apagado, las incómodas.
 - **RF-16.9** Horma NUNCA DEBERÁ repetir una pregunta que la usuaria ya respondió o a la que dijo «Prefiero no
   contarlo».
 - **RF-16.10** CUANDO un CV nuevo traiga experiencias, huecos o experiencias sin cifras que ninguna entrevista ha
@@ -110,11 +121,15 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   respuestas guardadas (sin las de «Prefiero no contarlo» ni las borradas) como una sección más de las fuentes, «Lo
   que contaste en tu entrevista (escrito por ti)», igual que la información de RF-10.15b. Cada frase que salga de una
   respuesta DEBERÁ citarla (RT-08). Lo que no está en el perfil ni en una respuesta NO DEBERÁ escribirse (NFR-01).
+  Las respuestas a preguntas situacionales DEBERÁN llegar marcadas: PODRÁN usarse en la carta como forma de trabajar,
+  en presente, y NUNCA en el CV como algo hecho. De una respuesta DEBERÁN salir hechos y sus palabras, NUNCA
+  adjetivos sobre ella («coordinó a cinco personas», sí; «es empática», no).
 - **RF-16.26** *(Amplía RF-5.1f.)* En un borrador, «Volver a preparar» DEBERÁ estar disponible también CUANDO haya
   respuestas nuevas o cambiadas desde que se preparó. Borrar una respuesta NO DEBERÁ cambiar las candidaturas ya
   hechas.
 - **RF-16.27** `analizador_estilo` DEBERÁ recibir las respuestas como un documento «entrevista» escrito por ella: de
-  ellas salen la personalidad y las expresiones; el registro (formal o cercano) sigue saliendo de CV y cartas.
+  ellas salen la voz y las expresiones; el registro (formal o cercano) sigue saliendo de CV y cartas. NUNCA rasgos de
+  carácter ni de personalidad (D-267).
 - **RF-16.28** CUANDO la entrevista inicial termine (ninguna pregunta sin responder o sin «Prefiero no contarlo», o
   ella pulsa «He terminado»), Horma DEBERÁ reanalizar «Cómo escribes» SI la guía no está editada; SI lo está, DEBERÁ
   ofrecer «Actualizar con mi entrevista», que avisa de que sustituye la guía.
@@ -142,11 +157,12 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 ### V · Evals (RT-11)
 - **RF-16.35** Un set nuevo, `entrevista`, DEBERÁ medir con código el `entrevistador` en unos 15 CV inventados, 3
   de ellos adversarios: preguntas del catálogo, número dentro del rango, ninguna del art. 9, ninguna repetida,
-  ninguna con un dato que no esté en el CV (antes del respaldo de RF-16.8) e instrucciones del CV sin efecto. Umbral
-  1,0.
-- **RF-16.36** El eval `cv` DEBERÁ ganar cuatro casos con respuestas: una que encaja con la oferta sale en la carta y
-  la cita; una con alcance sale en el CV y la cita; una con una instrucción oculta no tiene efecto; y respuestas que
-  no encajan no se usan. 0 frases sin origen (NFR-01).
+  ninguna con un dato que no esté en el CV (antes del respaldo de RF-16.8), como mucho un dilema, ninguna incómoda
+  con el ajuste apagado e instrucciones del CV sin efecto. Umbral 1,0.
+- **RF-16.36** El eval `cv` DEBERÁ ganar seis casos con respuestas: una que encaja con la oferta sale en la carta y
+  la cita; una con alcance sale en el CV y la cita; una con una instrucción oculta no tiene efecto; respuestas que
+  no encajan no se usan; una situacional no sale en el CV como algo hecho; y ninguna frase atribuye a la usuaria un
+  rasgo sacado de una respuesta («es empática»). 0 frases sin origen (NFR-01).
 - **RF-16.37** El eval `estilo` DEBERÁ ganar dos casos con un documento «entrevista»: sus expresiones salen con cita y
   el registro sigue siendo el de CV y cartas. Su umbral de hoy.
 

@@ -336,8 +336,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Qué incluye** (RF-014):
   - Una sola spec con texto, dictado y un agente (`entrevistador`). Sustituye a la 9b, retirada de la spec
     009; parte de RF-10.12 y RF-10.12b.
-  - Catálogo de 100-150 preguntas de comportamiento y situacionales, sin test ni evaluación psicológica, que investiga
-    Fable (F18) y aprueba Mar (D-267).
+  - Catálogo de 100-150 preguntas de comportamiento y situacionales, sin test ni evaluación psicológica: propuesta de
+    130 de Fable (F18), que aprueba Mar (D-267). Las incómodas, solo si ella las enciende en Configuración (D-270); un
+    dilema de trabajo como mucho por entrevista (D-272); al empezar, una línea le pide contar solo lo profesional
+    (D-271).
   - Tras el CV maestro: resuelve huecos, guarda respuestas con origen y capta el estilo. Pregunta cifras y
     alcance (F2-D7). Una sola tabla de respuestas, compartida con el paso 7.
   - Preguntas escritas desde el CV; nunca copiloto en vivo (F7-D10). Desde la oferta, nada en este paso (D-266): lo
@@ -349,8 +351,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   de «Prefiero no contarlo»; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»). Coste por
   entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor); se mide en la spec 016 (T15). Sobre
   del paso: 3 USD (D-262).
-- **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267).
-- **Depende de:** el paso 4 y, para el catálogo, el informe F18 de Fable (D-267).
+- **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267) y ajustada ese día con el
+  informe F18 (D-270 a D-272).
+- **Depende de:** el paso 4 y, para el catálogo, que Mar marque la tabla de F18 (entregado el 7-dic; D-267).
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)
 
