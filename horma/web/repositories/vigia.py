@@ -42,6 +42,13 @@ def porcentajes(s: Session, fuente_id: int) -> dict[str, int] | None:
     return {c: round(100 * v / n) for c, v in zip(CAMPOS, llenas, strict=True)}
 
 
+def horas_sin_pasada(s: Session) -> float | None:
+    """Horas desde la última pasada completa de cualquier fuente; None si no ha habido ninguna."""
+    h = s.execute(text("select extract(epoch from now() - max(terminada_en)) / 3600 from ejecuciones_ingesta "
+                       "where estado='hecha' and completa")).scalar_one()
+    return None if h is None else float(h)
+
+
 def informe_de(s: Session, fecha) -> dict | None:
     return s.execute(text("select contenido from informes_vigia where fecha=:f order by id desc limit 1"),
                      {"f": fecha}).scalar_one_or_none()
