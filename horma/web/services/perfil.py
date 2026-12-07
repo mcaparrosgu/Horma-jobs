@@ -18,6 +18,8 @@ from horma.tools.huella_perfil import huella_clasificacion
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
 from horma.web.db import sesion_de
 from horma.web.repositories import perfiles
+from horma.web.services import contacto as servicio_contacto
+from horma.web.services import pdf as servicio_pdf
 from horma.web.services import presupuesto
 from horma.web.services.presupuesto import SinPresupuesto
 
@@ -283,10 +285,14 @@ def cv_completo_pdf(engine: Engine, usuaria_id: int) -> bytes:
     """PDF de «Tu CV completo» (RF-10.4): el CV maestro del perfil vigente, sin modelo."""
     with sesion_de(engine, usuaria_id) as s:
         fila = perfiles.vigente(s)
-        nombre = perfiles.perfil_modelo(fila).nombre if fila else None
+        contacto, nombre = servicio_contacto.para_pdf(s)
     if fila is None or not (fila["cv_maestro"] or "").strip():
         raise SinPerfil
-    return generar_pdf(fila["cv_maestro"], f"CV completo · {nombre}" if nombre else "CV completo")
+    pdf = generar_pdf(fila["cv_maestro"], f"CV completo · {nombre}" if nombre else "CV completo",
+                      contacto=contacto.linea() or None, nombre=nombre)
+    # RF-13.20: con un fallo grave lanza PdfIlegible
+    servicio_pdf.exigir_legible(engine, pdf, fila["cv_maestro"], contacto, nombre)
+    return pdf
 
 
 def avisos(engine: Engine, usuaria_id: int) -> dict:

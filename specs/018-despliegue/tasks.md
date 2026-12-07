@@ -65,7 +65,7 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
     ve lo gastado por la primera y el día no pasa de 0,05 más una llamada; dos usuarias a la vez, cada una con su
     tope; sin presupuesto al empezar, no llama al modelo y termina con el texto de RF-10.9c.
 - [ ] T09 — Cierre de la rama: los comentarios del código que aún citan Vercel, con su motivo nuevo (los lotes de ~100
-  ofertas se quedan: `ingesta/pasada.py:32` y `web/main.py:45`; y el del vigía de la 014, si ya está en `main`).
+  ofertas se quedan: `OFERTAS_POR_LOTE` en `ingesta/pasada.py` y `MAX_LOTE_OFERTAS` en `web/main.py`).
   Suite en verde, `specs/index.md` al día y PR (sin lote: va en T13).
 
 ### Parte 1 · `despliegue-servidor` (RF-18.11 a 18.15) — 0 USD

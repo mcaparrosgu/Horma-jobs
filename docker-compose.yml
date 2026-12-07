@@ -31,7 +31,8 @@ services:
       # Fase 2: los CV subidos (solo la API los lee y los escribe; el worker recibe el texto).
       - horma_archivos:/app/data/archivos
     ports:
-      - "127.0.0.1:8000:8000"
+      # Ajuste por entorno (D-260): main usa 8000; cada carril, el suyo.
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:
       postgres:
         condition: service_healthy

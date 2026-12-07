@@ -166,6 +166,61 @@ function filaNombre(nombre) {
   return fila;
 }
 
+// Su contacto (RF-13.24): sale bajo el nombre en sus CV y cartas. Se guarda aparte del perfil y la IA no lo ve.
+const CAMPOS_CONTACTO = [["correo", "Correo", "email", "email"], ["telefono", "Teléfono", "tel", "tel"],
+  ["ciudad", "Ciudad", "text", "address-level2"], ["linkedin", "LinkedIn (opcional)", "url", "url"]];
+
+function filaContacto(contacto) {
+  const caja = nodo("div", null, "contacto");
+  const fila = nodo("div", null, "fila");
+  const texto = nodo("p", null, "dato");
+  texto.append(nodo("strong", "Tu contacto: "));
+  const puesto = CAMPOS_CONTACTO.map(([k]) => contacto[k]).filter(Boolean);
+  texto.append(puesto.length ? puesto.join(" · ") : "aún sin escribir");
+  if (!puesto.length) texto.className = "suave";
+  fila.append(texto);
+  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir contacto", "secundario");
+  abrir.type = "button";
+  abrir.addEventListener("click", () => {
+    abrir.hidden = true;
+    const f = nodo("form", null, "editor");
+    const entradas = {};
+    for (const [clave, rotulo, tipo, auto] of CAMPOS_CONTACTO) {
+      const i = nodo("input");
+      i.type = tipo;
+      i.maxLength = clave === "linkedin" ? 200 : 120;
+      i.autocomplete = auto;
+      i.value = contacto[clave] || "";
+      entradas[clave] = i;
+      f.append(campo(rotulo, i));
+    }
+    const botones = nodo("div", null, "fila");
+    botones.append(nodo("button", "Guardar"));
+    const cancelar = nodo("button", "Cancelar", "secundario");
+    cancelar.type = "button";
+    cancelar.addEventListener("click", () => { f.remove(); abrir.hidden = false; });
+    botones.append(cancelar);
+    f.append(botones);
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      avisar("Guardando…");
+      const cuerpo = Object.fromEntries(Object.entries(entradas).map(([k, i]) => [k, i.value.trim() || null]));
+      const r = await api("/api/perfil/contacto", { metodo: "PUT", cuerpo });
+      if (!r.ok) {
+        avisar(r.motivo, true);
+        return;
+      }
+      avisar("Hecho: contacto guardado.");
+      await cargarPerfil();
+    });
+    fila.after(f);
+    entradas.correo.focus();
+  });
+  fila.append(abrir);
+  caja.append(fila, nodo("p", "Sale bajo tu nombre en tus CV y cartas. La IA no lo ve.", "suave"));
+  return caja;
+}
+
 // Una propuesta (RF-10.15d): información que ella añadió en una oferta y quiso revisar aquí. Puede editarla,
 // colocarla en una sección o descartarla; hasta que la guarda, su perfil no cambia.
 // Cada sección, con el campo donde cae el texto.
@@ -544,6 +599,8 @@ async function cargarPerfil() {
   const cont = $("perfil");
   cont.replaceChildren();
   cont.append(filaNombre(perfil.nombre));
+  const contacto = await api("/api/perfil/contacto");
+  cont.append(filaContacto(contacto.ok ? contacto.datos : {}));
   if (perfil.genero_puestos) {
     const fila = nodo("div", null, "fila");
     fila.append(nodo("p", `Tus puestos se escriben en género ${perfil.genero_puestos}.`, "suave"));

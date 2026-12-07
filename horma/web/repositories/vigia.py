@@ -1,0 +1,58 @@
+"""Consultas del vigía (RF-14.28): lo que ya está en la base y los informes diarios."""
+import json
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+# Campos que la fuente debe traer; `texto_crudo` es la descripción.
+CAMPOS = ("titulo", "empresa", "ubicacion", "url", "publicada_en", "texto_crudo")
+MIN_OFERTAS = 20  # con menos no se juzga un porcentaje
+DIAS = 7
+
+
+def fuentes_vigiladas(s: Session) -> list[dict]:
+    """Activas, o en aviso o pausa: las que hay que mirar hoy."""
+    return [dict(f) for f in s.execute(text(
+        "select id, nombre, web, url, via, parametros, estado, motivo_estado, activa, licencia_abierta "
+        "from fuentes where activa or estado in ('aviso', 'pausada') order by nombre")).mappings()]
+
+
+def condiciones_url(s: Session, dominio: str) -> str | None:
+    return s.execute(text("select condiciones_url from calificaciones_fuente where dominio=:d "
+                          "and estado='hecha' and condiciones_url is not null order by id desc limit 1"),
+                     {"d": dominio}).scalar_one_or_none()
+
+
+def con_403(s: Session, dias: int = 3) -> dict[int, str]:
+    """Fuentes cuya última ejecución falló con un 403 en los últimos días."""
+    return {f: m for f, m in s.execute(text(
+        "select distinct on (fuente_id) fuente_id, motivo_error from ejecuciones_ingesta "
+        "where terminada_en > now() - make_interval(days => :d) order by fuente_id, id desc"),
+        {"d": dias}).all() if m and "403" in m}
+
+
+def porcentajes(s: Session, fuente_id: int) -> dict[str, int] | None:
+    """% de ofertas vistas en los últimos días que traen cada campo; None si son pocas."""
+    cuentas = ", ".join(f"count({c}) filter (where {c} is not null and {c}::text <> '')" for c in CAMPOS)
+    n, *llenas = s.execute(text(
+        f"select count(*), {cuentas} from ofertas where fuente_id=:f and cerrada_en is null "
+        "and vista_ultima > now() - make_interval(days => :d)"), {"f": fuente_id, "d": DIAS}).one()
+    if n < MIN_OFERTAS:
+        return None
+    return {c: round(100 * v / n) for c, v in zip(CAMPOS, llenas, strict=True)}
+
+
+def informe_de(s: Session, fecha) -> dict | None:
+    return s.execute(text("select contenido from informes_vigia where fecha=:f order by id desc limit 1"),
+                     {"f": fecha}).scalar_one_or_none()
+
+
+def ultimo_antes_de(s: Session, fecha) -> dict | None:
+    return s.execute(text("select contenido from informes_vigia where fecha<:f order by fecha desc, id desc "
+                          "limit 1"), {"f": fecha}).scalar_one_or_none()
+
+
+def guardar_informe(s: Session, fecha, contenido: dict) -> int:
+    c = json.dumps(contenido, ensure_ascii=False)
+    return s.execute(text("insert into informes_vigia (fecha, contenido) values (:f, cast(:c as jsonb)) "
+                          "returning id"), {"f": fecha, "c": c}).scalar_one()

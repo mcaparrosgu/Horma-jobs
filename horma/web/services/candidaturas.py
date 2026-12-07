@@ -31,6 +31,8 @@ from horma.web.repositories import candidaturas as repo
 from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles, tareas
+from horma.web.services import contacto as servicio_contacto
+from horma.web.services import pdf as servicio_pdf
 from horma.web.services import presupuesto
 
 log = logging.getLogger("horma.candidaturas")
@@ -189,21 +191,46 @@ def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         c = _cargar(s, candidatura_id)
         _en_borrador(c)
         _preparada(c)
+        oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
+        contacto, nombre = servicio_contacto.para_pdf(s)
+    _exigir_pdf_legible(engine, c, oferta, contacto, nombre)   # RF-13.20: antes de aprobar
+    with sesion_de(engine, usuaria_id) as s:
+        c = _cargar(s, candidatura_id)
         _transicionar(s, usuaria_id, c, "aprobada")
         repo.aprobar(s, candidatura_id)
-        oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
-    _entregar(engine, usuaria_id, c, oferta)
+    _entregar(engine, usuaria_id, c, oferta, contacto, nombre)
     return {"id": candidatura_id, "estado": "aprobada"}
 
 
-def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta) -> None:
+def _titulo_oferta(oferta) -> str:
+    return (oferta.titulo if oferta else None) or "oferta"
+
+
+def _exigir_pdf_legible(engine: Engine, c: dict, oferta, contacto, nombre) -> None:
+    """Compone los dos PDF como los compondrá `entregar` y los lee como un programa de selección. Un fallo
+    grave no aprueba nada: responde con el motivo y avisa a la administradora (RF-13.20, S10)."""
+    titulo = _titulo_oferta(oferta)
+    linea = contacto.linea() or None
+    try:
+        servicio_pdf.exigir_legible(
+            engine, generar_pdf(c["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre),
+            c["cv_contenido"], contacto, nombre, "cv")
+        servicio_pdf.exigir_legible(
+            engine, generar_pdf(c["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
+                                contacto=linea, nombre=nombre),
+            c["carta_contenido"], contacto, nombre, "carta")
+    except servicio_pdf.PdfIlegible as e:
+        raise ErrorCandidatura(409, e.motivo) from e
+
+
+def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre) -> None:
     """Reanuda con el texto de la fila (lo que la usuaria aprobó) y guarda los PDF. Nunca rompe la
     aprobación; en el log solo quedan el paso y el tipo del error, sin texto."""
     cid = c["id"]
     try:
         textos = {"cv_contenido": c["cv_contenido"], "carta_contenido": c["carta_contenido"]}
         estado = {**textos, "oferta": oferta.model_dump(mode="json") if oferta else {},
-                  "en_pausa": "entregar"}
+                  "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre}
         r = checkpointer.flujo_candidatura(engine).reanudar(checkpointer.hilo_de(cid), textos, estado=estado)
         with sesion_de(engine, usuaria_id) as s:
             repo.guardar_pdfs(s, cid, r["cv_pdf"], r["carta_pdf"])
@@ -273,13 +300,15 @@ def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: st
         aprobada = c["estado"] in ("aprobada", "enviada", "entrevista") or (
             c["estado"] == "cerrada" and repo.fue_aprobada(s, candidatura_id))
         guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada else None
+        contacto, nombre = servicio_contacto.para_pdf(s)
     if not aprobada:
         raise ErrorCandidatura(403, "Los PDF se pueden descargar cuando apruebas la candidatura.")
     if guardado is not None:
         return guardado
     texto = c["cv_contenido"] if cual == "cv" else c["carta_contenido"]
     titulo = f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}"
-    return generar_pdf(texto, titulo, "cv" if cual == "cv" else "carta")
+    return generar_pdf(texto, titulo, "cv" if cual == "cv" else "carta", contacto=contacto.linea() or None,
+                       nombre=nombre)
 
 
 def _slug(texto: str | None, maximo: int = 40) -> str:

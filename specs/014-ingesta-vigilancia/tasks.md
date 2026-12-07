@@ -278,9 +278,16 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T44 — 🛑 Lote C de pruebas manuales (Mar).
 
 ### D · Vigía, canales que no son webs y «Buscar por lugar» (rama `ingesta-d`; RF-14.28 a 14.34)
-- [ ] T45 — Vigía, salud por código (RF-14.28): ceros, caídas, campos por debajo del 90 %, 403, cambios de
+- [x] T45 — Vigía, salud por código (RF-14.28): ceros, caídas, campos por debajo del 90 %, 403, cambios de
   `robots.txt` y de condiciones, estado y precio de los conectores de Apify. Murcia, cada día (captcha).
   - **Test:** un `robots.txt` que pasa a vetar a `ClaudeBot` sale en el informe y para la fuente.
+  - Hecho el 7-dic (`tests/test_s14_t45_vigia.py`, 0 USD, sin migración): `horma/ingesta/vigia.py` (red) y
+    `horma/web/services/vigia.py` (informe en `informes_vigia`, uno al día; las huellas se comparan con las del día
+    anterior). Con licencia abierta, un veto de `robots.txt` se anota y no para la fuente (RF-14.16c); sin servidor,
+    no hay cambio ni parada. Campos: los que traen menos del 90 % de las ofertas vistas en 7 días (con 20 o más);
+    «nuevo» si ayer estaba bien. Sin alertas nuevas (el tipo exigiría migración): el informe y el estado de la fuente.
+    El worker lo dispara cada hora y solo actúa una vez al día; en el servidor (018, D-264), igual.
+    **El informe aún no sale en el panel** (RF-14.30): entra con T46.
 - [ ] T46 — Vigía, candidatas (RF-14.29 y 14.30): semillas (Excel de SIGETT que baja Mar, D-158; fichero de Workable;
   listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; Telegram y
   boletines, D-150, en cuanto esté T47); hasta 10
@@ -385,8 +392,12 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     se envía el lote siguiente.
 - [x] Tope a cada gesto del navegador (RF-14.24; fallo del 6-dic, ejecución 202: una pasada de SAE se colgó 2 h y se perdió todo): 240 s por gesto y 30 s al cerrar el navegador; una pestaña colgada corta la pasada y guarda lo leído, y si no leyó ninguna ficha es error.
   - **Test:** una ficha colgada corta la pasada y guarda lo leído; si la primera se cuelga, error.
-- [ ] Pausa del navegador desde la última petición (D-246; RF-14.3): `Sesion` anota la hora de la última respuesta
-  del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
+- [x] Segundo entorno (D-260; 7-dic; `tests/test_carriles_entorno.py`): el puerto de la API es un ajuste (`API_PORT`,
+  8000 por defecto) y `tests/capturas.js` toma el suyo de `CAPTURAS_PUERTO` (8010 por defecto). Cada carril, en su
+  worktree, con su `.env`, su `.venv` y su proyecto de Compose (`COMPOSE_PROJECT_NAME`): README, «Varios entornos a la vez».
+- [x] Pausa del navegador desde la última petición (D-246; RF-14.3; 7-dic; `tests/test_s14_pausa_navegador.py`): `Sesion` anota la hora de la última petición
+  del dominio y cada gesto espera, antes de su primera petición, solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
+  La primera navegación espera también a la lectura del listado por Scrapy (mismo servidor, RF-14.3).
   En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.
   - **Test:** con reloj falso, dos peticiones nunca distan menos que la pausa; una acción sin petición no espera.
 - [x] Caché de prompt de 1 hora en los lotes (D-247; RF-14.18; 6-dic; `tests/test_s14_cache_lotes.py`). La marca va en

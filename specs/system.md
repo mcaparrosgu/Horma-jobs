@@ -93,7 +93,8 @@ Estado actual. La historia de cada fase está en su spec.
 
 **Base**
 - **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En producción, el mismo Postgres en Docker, en el servidor de OVH y sin puerto abierto, con copia diaria cifrada en otra región (D-264; spec 018).
-- **Identidad:** Google OAuth 2.0; sesión en cookie segura; CSRF. Sin email ni contraseña propios.
+- **Identidad:** Google OAuth 2.0; sesión en cookie segura; CSRF. Sin contraseña propia; el correo de su cuenta de Google
+  solo prellena su contacto de Perfil (RF-13.24), que no llega a ningún agente (NFR-04).
 - **Librería del modelo:** SDK `anthropic` envuelto en `horma.llm` (no Claude Agent SDK: los agentes son llamadas de un paso con esquema y el único bucle lo lleva el flujo).
 - **Herramientas:** `uv`, Typer, `import-linter`, `pytest`, `ruff`.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
