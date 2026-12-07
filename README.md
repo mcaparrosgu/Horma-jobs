@@ -74,6 +74,22 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
    Pantallas a 390 y 1280 px, en claro y oscuro: con la app levantada (paso 5), `node tests/capturas.js` (necesita
    Node, Chrome y Playwright en la caché de `npx`; usa el puerto 8010 y datos inventados que borra al acabar).
 
+### Varios entornos a la vez (D-260)
+
+`main` usa los valores por defecto (API en el 8000, Postgres en el 5434). Cada carril de trabajo vive en su
+worktree (`.claude/worktrees/carril-a`, `carril-b`) con su `.env` (copia del de `main`), su `.venv` (`uv sync`) y su
+proyecto de Compose, que le da base y volúmenes propios. Lo que cambia en su `.env`:
+
+| Carril | `COMPOSE_PROJECT_NAME` | `API_PORT` | `POSTGRES_PORT` (y las dos URL de base) | `CAPTURAS_PUERTO` |
+|---|---|---|---|---|
+| main | `horma-jobs` (por defecto) | 8000 | 5434 | 8010 |
+| A · producto | `horma-carril-a` | 8100 | 5435 | 8110 |
+| B · plataforma e ingesta | `horma-carril-b` | 8101 | 5436 | 8111 |
+
+Además, `HORMA_API_URL` y `GOOGLE_REDIRECT_URI` con el puerto del carril, y `HORMA_CLAVE_INGESTA` vacía hasta
+crear una clave en la base del carril. Después: `docker compose up -d --build postgres api` y
+`uv run alembic upgrade head`, como en la puesta en marcha.
+
 ### Administración, fuentes e ingesta
 
 1. Entra en la web y mira tu identificador de Google (`sub`) en `/api/yo`. Ponlo en
