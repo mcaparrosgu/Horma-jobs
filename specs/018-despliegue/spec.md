@@ -69,8 +69,9 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 - **RF-18.13** Una migración solo añade: lo que se quita va en una versión posterior. La versión anterior DEBERÁ
   funcionar con el esquema nuevo. Volver atrás a mano es publicar el identificador anterior, sin reconstruir ni tocar
   la base.
-- **RF-18.14** Cada día DEBERÁ hacerse una copia de la base y de los documentos subidos, cifrada con una clave cuyo
-  secreto no está en el servidor, y guardarse en un almacén de otra región durante 14 días. Cada copia buena DEBERÁ
+- **RF-18.14** Cada día DEBERÁ hacerse una copia de la base y de los documentos subidos, cifrada para dos claves de
+  Mar (cualquiera de las dos la abre) cuyo secreto no está en el servidor, y guardarse en un almacén de otra región
+  durante 14 días. Cada copia buena DEBERÁ
   dar un latido al servicio de aviso (RF-18.20). SI el disco pasa del 80 %, ENTONCES la copia avisa.
 - **RF-18.15** Un comando DEBERÁ restaurar una copia en una base aparte y comprobarla: filas por tabla y huella de
   cada documento. NUNCA DEBERÁ restaurar encima de la base de producción sin el OK de Mar.
@@ -86,7 +87,8 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
   solo los de publicar. Ninguno DEBERÁ pasar por el chat. La clave de ingesta DEBERÁ poder cambiarse sin parar la
   ingesta. La cuenta del proveedor del modelo DEBERÁ tener un límite de gasto mensual.
 - **RF-18.19** DEBERÁ haber dos copias: la automática de OVH (diaria, 7 días, mismo centro de datos) y la de RF-18.14
-  (otra región, 14 días). La restauración DEBERÁ probarse antes de cerrar la parte 2 y antes de la primera usuaria.
+  (otra región, 14 días). La restauración DEBERÁ probarse antes de cerrar la parte 2 y antes de la primera usuaria,
+  cada vez con las dos claves de Mar.
 - **RF-18.20** Un servicio externo gratuito que admita uso comercial DEBERÁ comprobar cada pocos minutos `/salud` y
   `/salud/cola` y esperar el latido de la copia diaria. SI falla alguno, ENTONCES avisa a Mar por correo. Los errores
   DEBERÁN ir a Sentry, en su región de la UE y sin datos personales.
@@ -144,3 +146,4 @@ usuaria (spec 017).
 | El disco se llena (imágenes, base) | Las imágenes se construyen en la CI; aviso al 80 % (RF-18.14) |
 | El puerto 587 no sale del servidor | Se comprueba en T16; si no, las alertas, por la API de SES (paso 7) |
 | Los datos borrados siguen en las copias | 14 días como máximo; escrito en el registro del RGPD (spec 015) |
+| Mar pierde la clave que abre las copias | Dos claves en dos sitios distintos (basta una) y probadas en cada restauración. La copia automática de OVH no la necesita. Con el servidor vivo, se crea otra y solo las copias viejas quedan sin abrir |

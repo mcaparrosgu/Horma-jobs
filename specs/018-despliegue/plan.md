@@ -88,11 +88,11 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
   Vuelta atrás a mano: `publicar.sh <sha anterior>`. El Compose de producción usa `image: …:${HORMA_VERSION}` en vez
   de `build`.
 - **`copia.sh`** (cada día a las 04:00): `pg_dump -Fc` de la base y `tar` del volumen `horma_archivos`; cifrado con
-  `age` y la clave pública de Mar (la privada nunca entra en el servidor); subida con `rclone` al almacén de objetos de
+  `age` para las dos claves públicas de Mar (`-r` dos veces: cualquiera de las dos privadas la abre; ninguna entra en el
+  servidor); subida con `rclone` al almacén de objetos de
   OVH en otra región; borra lo de más de 14 días; latido al servicio de aviso solo si todo sale bien; si el disco pasa
   del 80 %, latido de fallo.
-- **`restaurar.sh <copia> <base destino>`:** descarga, descifra con la clave privada (en el PC de Mar, fuera del
-  repo), restaura en la base que se le diga y compara filas por tabla y huellas de los documentos con el manifiesto de
+- **`restaurar.sh <copia> <base destino>`:** descarga, descifra con cualquiera de las dos claves privadas de Mar, restaura en la base que se le diga y compara filas por tabla y huellas de los documentos con el manifiesto de
   la copia. Se niega con la base de producción salvo con `--encima-de-produccion` y confirmación escrita.
 - **Pruebas en local** (en el worktree, con Docker): un Compose de prueba con MinIO en vez del almacén de OVH y una
   clave `age` de usar y tirar; publicar A, después una B rota y ver que vuelve A.

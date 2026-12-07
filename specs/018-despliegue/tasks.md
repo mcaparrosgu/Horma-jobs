@@ -64,7 +64,9 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
     registrado y el `worker` sigue con la siguiente; dos tareas seguidas de la misma usuaria con 0,05 USD: la segunda
     ve lo gastado por la primera y el día no pasa de 0,05 más una llamada; dos usuarias a la vez, cada una con su
     tope; sin presupuesto al empezar, no llama al modelo y termina con el texto de RF-10.9c.
-- [ ] T09 — Cierre de la rama: suite en verde, `specs/index.md` al día y PR (sin lote: va en T13).
+- [ ] T09 — Cierre de la rama: los comentarios del código que aún citan Vercel, con su motivo nuevo (los lotes de ~100
+  ofertas se quedan: `ingesta/pasada.py:32` y `web/main.py:45`; y el del vigía de la 014, si ya está en `main`).
+  Suite en verde, `specs/index.md` al día y PR (sin lote: va en T13).
 
 ### Parte 1 · `despliegue-servidor` (RF-18.11 a 18.15) — 0 USD
 - [ ] T10 — `deploy/preparar-servidor.sh` y `deploy/README.md`.
@@ -76,7 +78,8 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
     publicar A y después una B cuyo `/salud` no responde deja A en marcha y da el latido de fallo; una migración que
     falla no publica; publicar el SHA anterior vuelve atrás sin migrar.
 - [ ] T12 — Copias: `deploy/copia.sh`, `deploy/restaurar.sh` y su temporizador.
-  - **Test:** en local, con MinIO y una clave `age` de usar y tirar: la copia cifrada no se lee sin la clave; se
+  - **Test:** en local, con MinIO y dos claves `age` de usar y tirar: la copia se abre con cualquiera de las dos y no
+    sin ellas; se
     restaura en una base aparte con las mismas filas y las mismas huellas de los documentos; las de más de 14 días se
     borran; con el disco simulado al 85 %, latido de fallo; contra la base de producción se niega sin
     `--encima-de-produccion`.
@@ -91,14 +94,15 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
 - [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en otra región, servicio de aviso (antes de
   abrirlo, se comprueba que su plan gratuito admite uso comercial) y Sentry (región de la UE). Dominio del paso 7
   (D-180) apuntando al servidor, Google con su dirección de vuelta y límite de gasto mensual en la cuenta del modelo.
-  Mar rellena su `.env.produccion` y el agente lo copia al servidor sin leerlo.
+  Mar rellena su `.env.produccion` y el agente lo copia al servidor sin leerlo. Mar crea sus dos claves de las copias
+  (el agente le da los comandos) y guarda cada privada en un sitio distinto; al servidor solo van las públicas.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
   aviso del servicio externo (los `worker` parados 15 min) y la clave de ingesta cambiada sin parar. Dentro del sobre
   de 1 USD. Una línea aquí por resultado.
 - [ ] T17 — 🛑 Copias probadas con solo datos inventados: una de la otra región, restaurada en una base aparte del
-  Postgres local (nunca en la de la Horma de Mar) y comprobada; y una restauración de la copia automática de OVH en el
+  Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar; y una restauración de la copia automática de OVH en el
   propio servidor. Una línea aquí con lo que tarda cada una.
 - [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.

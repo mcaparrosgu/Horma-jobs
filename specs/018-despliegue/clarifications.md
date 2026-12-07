@@ -102,8 +102,10 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
 - **Migraciones en el servidor:** la contraseña del migrador vive en el `.env.produccion`, junto a las demás; la base
   no sale de la máquina.
 - **Copia antes de migrar:** automática y local, la última; las diarias van fuera.
-- **Cifrado con `age` y la clave pública de Mar:** la privada se guarda en su PC, fuera del repo y del servidor. Si
-  alguien entra en el servidor, no lee las copias antiguas.
+- **Cifrado con `age` para dos claves de Mar:** cualquiera de las dos abre la copia. Las privadas, en dos sitios
+  suyos distintos (p. ej., su PC y su gestor de contraseñas, o una copia en papel), nunca en el repo ni en el
+  servidor: si alguien entra en el servidor, no lee las copias antiguas. Se prueban en cada restauración. Descartado
+  dejar el cifrado al almacén de OVH: quien entrara en la cuenta leería los CV.
 - **14 días de copias:** cubre dos semanas de un fallo sin ver. Lo que una usuaria borra desaparece de las copias en
   14 días; se escribe en el registro del RGPD (spec 015).
 - **Servicio de aviso:** uno gratuito con comprobaciones web y latidos (candidato: Better Stack). Se confirma en T15
