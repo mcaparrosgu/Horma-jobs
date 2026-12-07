@@ -215,6 +215,8 @@ def _exigir_pdf_legible(engine: Engine, c: dict, oferta, contacto, nombre) -> No
         servicio_pdf.exigir_legible(
             engine, generar_pdf(c["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre),
             c["cv_contenido"], contacto, nombre, "cv")
+        if not (c["carta_contenido"] or "").strip():   # la oferta no pide carta (RF-13.12)
+            return
         servicio_pdf.exigir_legible(
             engine, generar_pdf(c["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
                                 contacto=linea, nombre=nombre),

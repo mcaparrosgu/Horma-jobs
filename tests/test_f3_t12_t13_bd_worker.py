@@ -4,6 +4,7 @@ RT-14). La migración 0007 y el tope de coste tienen su propio fichero (T28-T29)
 import json
 
 import pytest
+from cartas_validas import carta_valida
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -21,9 +22,7 @@ CV = {"contenido": "## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TP
       "traza": [{"frase": "Camarera en Bar Sol, 2020-2023", "fragmento": "Camarera en Bar Sol, 2020-2023"},
                 {"frase": "Manejo de TPV", "fragmento": "Manejo de TPV"}], "huecos": []}
 APROBADO = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
-CARTA = {"contenido": "Hola equipo,\nTrabajé en Bar Sol desde 2020.\nUn saludo",
-         "traza": [{"frase": "Trabajé en Bar Sol desde 2020.",
-                    "fragmento": "Camarera en Bar Sol, 2020-2023"}]}
+CARTA = carta_valida()
 FELIZ = [CV, CARTA, APROBADO]
 
 

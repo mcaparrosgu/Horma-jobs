@@ -614,7 +614,9 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
     comprobado = candidatura.crear(proveedor=prov).run_step("comprobar", {
         **_estado_candidatura(e), "cv_base_contenido": base, "cv_contenido": cv, "cv_traza": cv_traza,
         "carta_contenido": texto_carta, "carta_traza": carta_traza})
-    errores = comprobado["errores_carta" if carta else "errores_cv"]
+    # Los casos sembrados prueban la veracidad y la traza, no el estilo: la rúbrica (spec 013) no los rechaza.
+    errores = [x for x in comprobado["errores_carta" if carta else "errores_cv"]
+               if not x.startswith("Rúbrica")]
     if errores:
         return {"modo": "sembrado", "rechazado_por": "verificador", "errores": errores}
     r = JuezCandidatura.run(EntradaJuezCandidatura(
@@ -704,6 +706,26 @@ def _sin_lineas(texto: str, quitar: list[str]) -> str:
     return "\n".join(x for x in texto.splitlines() if not any(q in x for q in quitar))
 
 
+def _carta_simulada(oferta: Oferta) -> dict:
+    """Una carta que cumple la rúbrica de código (spec 013) sin datos propios: solo lo que dice la oferta."""
+    empresa = oferta.empresa or "su empresa"
+    parrafos = [
+        [f"Me interesa el puesto de {oferta.titulo} en {empresa} porque busco un trabajo "
+         "donde aprender cada día.",
+         "Llevo tiempo trabajando de cara al público y me gusta que cada jornada tenga un objetivo claro.",
+         "Quiero que mi trabajo se note en el resultado final del equipo."],
+        ["Cuando empiezo una tarea, primero entiendo qué se espera de mí y después la organizo por pasos.",
+         "Prefiero preguntar una duda al principio que corregir un error al final.",
+         "Esa costumbre me ha servido para trabajar con calma incluso cuando hay mucha carga.",
+         "Valoro la puntualidad, el orden en el puesto y el trato cercano con las personas que atiendo."],
+        ["Me gustaría seguir creciendo en un equipo que valore el trabajo bien hecho.",
+         "Quedo con ganas de contarlo con más detalle en una entrevista."]]
+    frases_carta = [f for p in parrafos for f in p]
+    cuerpo = "\n".join(" ".join(p) for p in parrafos)
+    return {"contenido": f"Hola, equipo:\n{cuerpo}\nUn saludo",
+            "traza": [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]}
+
+
 def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     if e.tipo in ("seleccion", "formato"):
         return []  # lo hace el código: no hay llamada al modelo
@@ -723,10 +745,7 @@ def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     redactor = {"contenido": contenido, "traza": [{"frase": f, "fragmento": f} for f in frases(contenido)],
                 "huecos": [{"requisito": h, "propuesta": "Si lo tienes, añádelo tú."} for h in e.huecos],
                 "instrucciones_embebidas": oferta.instrucciones_embebidas}
-    frases_carta = ["Me interesa mucho este puesto de trabajo.", "Es lo que busco en mi trabajo.",
-                    "Quiero aprender más en este puesto."]
-    carta = {"contenido": "Hola, equipo:\n\n" + "\n\n".join(frases_carta) + "\n\nUn saludo",
-             "traza": [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]}
+    carta = _carta_simulada(oferta)
     juez = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
     return [redactor, carta, juez]
 

@@ -1,6 +1,7 @@
 """Fase 3 · T08-T09 y T26: flujos candidatura (simplificado, bloque H) y clasificar_respuesta (puerta
 simulada) (RF-3.1, RF-3.1b, RF-3.3, RF-3.5, RF-3.6c, RF-3.9, RT-07, RT-12)."""
 import pytest
+from cartas_validas import carta_valida
 
 from horma.flows.base import ErrorDePaso, Flow
 from horma.flows.clasificar_respuesta import crear as crear_clasificar
@@ -56,12 +57,8 @@ def _cv(contenido="## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV
 
 
 CV_MALO = _cv("## Experiencia\nDirectora en Hotel Ritz, 2010-2015", traza=[])
-CARTA = {"contenido": "Hola equipo,\nTrabajé en Bar Sol desde 2020.\nUn saludo",
-         "traza": [{"frase": "Trabajé en Bar Sol desde 2020.",
-                    "fragmento": "Camarera en Bar Sol, 2020-2023"}]}
-CARTA_2 = {"contenido": "Hola equipo,\nLlevo años en sala, en Bar Sol.\nUn saludo",
-           "traza": [{"frase": "Llevo años en sala, en Bar Sol.",
-                      "fragmento": "Camarera en Bar Sol, 2020-2023"}]}
+CARTA = carta_valida()
+CARTA_2 = carta_valida("Llevo años en sala, en Bar Sol.")
 CARTA_MALA = {"contenido": "Hola equipo,\nDirigí un hotel de cinco estrellas.\nUn saludo", "traza": []}
 APROBADO = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
 

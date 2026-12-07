@@ -39,6 +39,7 @@ from horma.llm.proveedor import Proveedor
 from horma.llm.vigilancia import senales_entrada
 from horma.schemas.candidatura import (
     TEXTO_AVISO_OFERTA,
+    TEXTO_SIN_CARTA,
     Aviso,
     EstadoCandidatura,
     Problema,
@@ -53,8 +54,11 @@ from horma.tools.generar_pdf import generar_pdf
 from horma.tools.medir_ats import medir_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
+from horma.tools.rubrica_carta import comprobar_carta
+from horma.tools.rubrica_cv import comprobar_cv
+from horma.tools.tratamiento import pide_carta
 from horma.tools.validar_cv import validar_cv
-from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
+from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
 
 PROPUESTA_HUECO = ("La oferta lo pide y no aparece en tu perfil: si lo tienes, añádelo tú a tu CV "
                    "maestro y vuelve a preparar la candidatura.")
@@ -135,7 +139,8 @@ CLAVES_INTERNAS = frozenset({
     "errores_cv", "errores_carta", "errores_formato", "palabras_sugeridas", "ausentes_sin_origen",
     "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
-    "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria"})
+    "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria",
+    "sugerencias_cv", "sin_carta"})
 
 
 CLAVES_ESTADO = frozenset(EstadoCandidatura.model_fields) | CLAVES_INTERNAS
@@ -164,7 +169,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                            if e.get("cvs_base") else ({"id": None, "contenido": None}, None))
         e.update(avisos=[], problemas_juez=[], errores_cv=[], errores_carta=[], errores_formato=[],
                  palabras_sugeridas=[], ausentes_sin_origen=[], huecos=[], huecos_redactor=[],
-                 instrucciones_embebidas=[], vuelta_hecha=False, rehacer=None, redacciones_cv=0,
+                 instrucciones_embebidas=[], sin_carta=False, sugerencias_cv=[], vuelta_hecha=False,
+                 rehacer=None, redacciones_cv=0,
                  redacciones_carta=0, cobertura_ats=None, preparacion="en_curso",
                  cv_base_id=elegido["id"], cv_base_motivo=motivo, cv_base_contenido=elegido["contenido"])
         return e
@@ -192,6 +198,10 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         validar(e)
         e["redacciones_carta"] += 1
         oferta = Oferta.model_validate(e["oferta"])
+        e["sin_carta"] = not pide_carta(texto_oferta(oferta))
+        if e["sin_carta"]:   # RF-13.12: una llamada menos
+            e.update(carta_contenido="", carta_traza=[])
+            return e
         problemas = [Problema.model_validate(p) for p in e["problemas_juez"] if p["documento"] == "carta"]
         r = RedactorCarta.run(EntradaRedactorCarta(
             cv_maestro=_maestro(e), cv_adaptado=e["cv_contenido"], oferta=oferta,
@@ -213,13 +223,22 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
             *verificar_trazabilidad(e["cv_contenido"], e["cv_traza"], fuentes_cv),
             *[f"Rasgo personal en el CV: {r}" for r in rasgos_personales(e["cv_contenido"])],
             *errores_muletillas("cv", e["cv_contenido"])]
-        e["errores_carta"] = [
+        sugerencias_cv: list[str] = []
+        errores_rubrica_cv, sugerencias_cv = comprobar_cv(e["cv_contenido"], texto_oferta(oferta),
+                                                          oferta.titulo or "", oferta.empresa or "")
+        e["errores_cv"] += [f"Rúbrica del CV: {x}" for x in errores_rubrica_cv]
+        e["sugerencias_cv"] = sugerencias_cv
+        e["errores_carta"] = [] if e.get("sin_carta") else [
             *verificar_trazabilidad(e["carta_contenido"], e["carta_traza"],
                                     [*fuentes_cv, texto_oferta(oferta)],
                                     formulas_cortesia=FORMULAS_CORTESIA, por_frase=True),
             *[f"Rasgo personal en la carta: {r}" for r in rasgos_personales(e["carta_contenido"])],
-            *errores_muletillas("carta", e["carta_contenido"])]
+            *errores_muletillas("carta", e["carta_contenido"]),
+            *[f"Rúbrica de la carta: {x}" for x in comprobar_carta(
+                e["carta_contenido"], texto_oferta(oferta), oferta.titulo or "", oferta.empresa or "",
+                tuple(frases(e["cv_contenido"])))]]
         m = medir_ats(e["cv_contenido"], oferta, fuentes_cv)
+        e["sugerencias_cv"] = [*sugerencias_cv, *m["sugerencias"]]
         e.update(cobertura_ats=m["cobertura"],
                  errores_formato=[*[f"Estructura del CV: {x}"
                                      for x in validar_cv(e["cv_contenido"], e["cv_maestro"])],
@@ -254,7 +273,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         e["huecos"] = combinar_huecos(e["huecos_redactor"], e["ausentes_sin_origen"])
         errores_del_cv = [*e["errores_formato"], *e["errores_cv"]]
         de_la_oferta = aviso_de_oferta(Oferta.model_validate(e["oferta"]))
-        avisos = [*([de_la_oferta] if de_la_oferta else []),
+        sin_carta = (Aviso(documento="oferta", mensaje=TEXTO_SIN_CARTA) if e.get("sin_carta") else None)
+        avisos = [*([de_la_oferta] if de_la_oferta else []), *([sin_carta] if sin_carta else []),
                   *(aviso_de_error("cv", x, e["cv_contenido"]) for x in errores_del_cv),
                   *(aviso_de_error("carta", x, e["carta_contenido"]) for x in e["errores_carta"]),
                   *avisos_vigentes("cv", e["cv_contenido"], e["problemas_juez"]),
@@ -282,8 +302,9 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         titulo = Oferta.model_validate(e["oferta"]).titulo or "oferta"
         contacto, nombre = e.get("contacto"), e.get("nombre_usuaria")
         e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre)
-        e["carta_pdf"] = generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
-                                     contacto=contacto, nombre=nombre)
+        hay_carta = bool(e["carta_contenido"].strip())
+        e["carta_pdf"] = (generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
+                                      contacto=contacto, nombre=nombre) if hay_carta else None)
         return e
 
     pasos = {"elegir_cv_base": elegir, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,
