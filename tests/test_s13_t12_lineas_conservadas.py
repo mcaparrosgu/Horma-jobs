@@ -6,7 +6,8 @@ from horma.evals import correr_set
 from horma.tools.lineas_conservadas import lineas_del_cv, lineas_perdidas
 
 RAIZ = Path(__file__).resolve().parent.parent / "evals"
-CV = "Ana\n\nEXPERIENCIA\nCamarera en Bar Sol, 2021-2024\n- Atendía 12 mesas por turno\n- Cobraba en caja\n\nFORMACIÓN\n- Curso"
+CV = ("Ana\n\nEXPERIENCIA\nCamarera en Bar Sol, 2021-2024\n- Atendía 12 mesas por turno\n- Cobraba en caja\n\n"
+      "FORMACIÓN\n- Curso")
 
 
 def test_solo_cuentan_las_vinetas_de_la_experiencia():
