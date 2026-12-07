@@ -341,8 +341,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo (F7-D10).
   - Dictado con un botón de micrófono: primero en el dispositivo; si no se puede, en la nube y con aviso
     previo (F9-D6).
-- **Puerta de salida:** [pendiente: al aprobar el catálogo de preguntas]; eval del agente en su umbral; las
-  respuestas se usan como fuente con origen. Coste por entrevista: [pendiente: sin medir].
+- **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0 y los casos nuevos de los
+  evals `cv` (0 frases sin origen) y `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las
+  de «Prefiero no contarlo»; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»). Coste por
+  entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor); se mide en la spec 016 (T15). Sobre
+  del paso: 3 USD (D-262).
+- **Spec:** `specs/016-entrevista/`, escrita el 7-dic; pendiente de la firma de Mar (D-262).
 - **Depende de:** el paso 4.
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)
