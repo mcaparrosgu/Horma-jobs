@@ -192,6 +192,13 @@ def _hosts(fila) -> set[str]:
     return {h for u in urls if u and (h := urlsplit(u).hostname)}
 
 
+def hosts_de_extracto(s: Session) -> set[str]:
+    """Los hosts de las fuentes que solo dan extracto: su enlace devolvería el mismo extracto (RF-13.36)."""
+    filas = s.execute(text("select hosts, url, detalle, web from fuentes where extracto")).mappings().all()
+    return {h.casefold().removeprefix("www.") for f in filas
+            for h in (*_hosts(f), urlsplit(f["web"]).hostname or "") if h}
+
+
 def reclamar_ejecucion(s: Session, navegador: bool = False) -> dict | None:
     """La pendiente más antigua cuya fuente no comparte host con una en curso (RF-14.8). Las fuentes con
     navegador son solo del ingestor que lo tiene (RF-14.24)."""

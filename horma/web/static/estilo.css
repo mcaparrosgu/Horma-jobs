@@ -151,6 +151,34 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 
 /* ── Panel, lista editorial y filas ── */
 .panel{ border: var(--bw) solid var(--panel-border); background: transparent; padding: 20px; margin: 0 0 1rem; }
+/* Selector del diseño del PDF (RF-13.26) */
+.selector-diseno{ margin: 0.75rem 0; max-width: 24rem; }
+.selector-diseno select{ width: 100%; }
+/* Editor con formato (RF-13.28): la barra de formato y la hoja editable, con la misma cara que el documento */
+.editor-formato{ margin: 0 0 1rem; }
+.editor-barra{ margin: 0 0 8px; }
+.editor-area{ min-height: 16rem; max-height: 70vh; overflow: auto; outline: 0; }
+.editor-area:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
+.editor-area ul{ margin: 0; padding-left: 20px; }
+.editor-area p{ margin: 0.35rem 0; min-height: 1.5em; }
+.editor-area h1{ font-family: var(--f-head); font-size: 1.5rem; margin: 0 0 0.5rem; }
+.editor-area h2{ font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: var(--ls-label); text-transform: uppercase; margin: 1.25rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: var(--bw) solid var(--ink); }
+.editor-area h3, .editor-area h4{ font-size: 1rem; margin: 0.5rem 0 0.25rem; }
+/* «Cómo lo leerán» (RF-13.18): una fila por lector; la etiqueta a la izquierda desde 901 px */
+.lineas-lector{ display: grid; }
+.linea-lector{ padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.linea-lector:last-child{ border-bottom: 0; padding-bottom: 0; }
+.linea-lector h4{ margin: 0 0 4px; }
+.linea-lector p{ margin: 0; overflow-wrap: anywhere; }
+.linea-lector .titulo-lector{ color: var(--ink); font-weight: 600; }
+.linea-lector .lista{ margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.linea-lector .lista > li{ padding: 2px 0; border: 0; }
+.panel > .lineas-lector > .linea-lector:last-child .lista{ margin-bottom: 0; }
+@media (min-width: 901px){
+  .linea-lector{ display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 20px; align-items: baseline; }
+  .linea-lector h4{ grid-column: 1; margin: 0; }
+  .linea-lector > :not(h4){ grid-column: 2; }
+}
 .panel-desplegado, .leer, .columna-cerrada{ background: var(--surface); border: var(--bw) solid var(--line); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }

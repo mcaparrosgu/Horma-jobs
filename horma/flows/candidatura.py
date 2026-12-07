@@ -53,7 +53,7 @@ from horma.schemas.oferta import Oferta
 from horma.tools import panel
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.elegir_cv_base import elegir_cv_base
-from horma.tools.generar_pdf import generar_pdf
+from horma.tools.generar_pdf import DISENO_POR_DEFECTO, generar_pdf
 from horma.tools.lector_ia import criterios_comprobados
 from horma.tools.medir_ats import medir_ats
 from horma.tools.muletillas_ia import errores_muletillas
@@ -346,10 +346,13 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         llegan aquí, nunca a un agente (RF-13.24, NFR-04)."""
         titulo = Oferta.model_validate(e["oferta"]).titulo or "oferta"
         contacto, nombre = e.get("contacto"), e.get("nombre_usuaria")
-        e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre)
+        diseno = e.get("diseno") or DISENO_POR_DEFECTO   # RF-13.26
+        e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre,
+                                  diseno=diseno)
         hay_carta = bool(e["carta_contenido"].strip())
         e["carta_pdf"] = (generar_pdf(e["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
-                                      contacto=contacto, nombre=nombre) if hay_carta else None)
+                                      contacto=contacto, nombre=nombre, diseno=diseno)
+                       if hay_carta else None)
         return e
 
     pasos = {"elegir_cv_base": elegir, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,

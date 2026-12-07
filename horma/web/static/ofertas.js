@@ -132,7 +132,56 @@ function preguntaGuardarEnPerfil(o) {
   return caja;
 }
 
-// «Preparar candidatura» (RF-3.7b): crea la candidatura y lleva a ella.
+// «Preparar candidatura» (RF-3.7b): crea la candidatura y lleva a ella. Con una oferta «sin texto completo» el servidor
+// lee antes la original (RF-13.36): se espera la lectura y su análisis, y se prepara sobre la copia privada. Si no se
+// puede leer, se pide pegar el texto o la dirección, con «Seguir con el extracto» (RF-13.36b).
+let sinTextoPendiente = null;   // la oferta del catálogo a la que seguir con su extracto
+
+const pausa = (ms) => new Promise((f) => setTimeout(f, ms));
+
+async function esperarCopia(r) {
+  let ofertaId = r.oferta_id ?? null;
+  for (let i = 0; i < 120; i++) {   // unos 6 min como mucho
+    await pausa(SONDEO_MS);
+    if (ofertaId === null) {
+      const l = await api(`/ofertas/url/${r.importacion_id}`);
+      if (!l.ok || l.datos.estado === "error") return null;
+      if (l.datos.estado === "leida") ofertaId = l.datos.oferta_id;
+      continue;
+    }
+    const p = await api("/api/ofertas/propias");
+    const x = p.ok ? p.datos.find((y) => y.id === ofertaId) : null;
+    if (!x || x.estado === "error") return null;
+    if (x.estado === "procesada") return ofertaId;
+  }
+  return null;
+}
+
+function pedirTexto(o, motivo) {
+  sinTextoPendiente = o;
+  abrirAnadir();
+  elegirPestanaAnadir("texto");
+  const aviso = $("aviso-texto");
+  aviso.className = "alerta";
+  aviso.textContent = motivo;
+  const b = $("seguir-extracto");
+  b.textContent = TEXTOS.seguirConExtracto;
+  b.hidden = false;
+}
+
+async function prepararSobre(o, repetir, conExtracto) {
+  const r = await api("/api/candidaturas", {
+    metodo: "POST", cuerpo: { oferta_id: o.id, repetir, ...(conExtracto ? { con_extracto: true } : {}) } });
+  if (!r.ok) return r;
+  if (r.datos.pedir_texto) return { ok: true, pedir: r.datos.pedir_texto };
+  if (r.datos.leer) {
+    const copia = await esperarCopia(r.datos.leer);
+    if (copia === null) return { ok: true, pedir: TEXTOS.anadirUrlFallida };
+    return prepararSobre({ id: copia }, repetir, false);
+  }
+  return r;
+}
+
 function accionesCandidatura(o, contenedor) {
   const b = nodo("button", "Preparar candidatura", "primario-mov");
   b.type = "button";
@@ -140,7 +189,15 @@ function accionesCandidatura(o, contenedor) {
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
     b.disabled = true;
-    const r = await api("/api/candidaturas", { metodo: "POST", cuerpo: { oferta_id: o.id, repetir } });
+    const texto = b.textContent;
+    if (o.sin_texto_completo) b.textContent = TEXTOS.leyendoOriginal;
+    const r = await prepararSobre(o, repetir, false);
+    b.textContent = texto;
+    if (r.ok && r.pedir) {
+      b.disabled = false;
+      pedirTexto(o, r.pedir);
+      return;
+    }
     if (r.ok) {
       location.href = `/candidaturas/${r.datos.id}`;
       return;
@@ -976,7 +1033,17 @@ $("anadir-cerrar").addEventListener("click", () => $("ventana-anadir").close());
 window.addEventListener("hashchange", () => { if (location.hash === "#anadir") abrirAnadir(); });
 // Al cerrarla se quita el «#anadir», para que la misma dirección la vuelva a abrir.
 $("ventana-anadir").addEventListener("close", () => {
+  $("seguir-extracto").hidden = true;
+  sinTextoPendiente = null;
   if (location.hash === "#anadir") history.replaceState(null, "", location.pathname + location.search);
+});
+
+$("seguir-extracto").addEventListener("click", async () => {
+  const o = sinTextoPendiente;
+  if (!o) return;
+  const r = await api("/api/candidaturas", { metodo: "POST", cuerpo: { oferta_id: o.id, con_extracto: true } });
+  if (!r.ok) { $("aviso-texto").textContent = r.motivo; return; }
+  location.href = `/candidaturas/${r.datos.id}`;
 });
 
 $("formulario-texto").addEventListener("submit", async (e) => {

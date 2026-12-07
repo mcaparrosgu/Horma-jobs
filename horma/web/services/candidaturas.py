@@ -5,6 +5,7 @@ import logging
 import re
 import unicodedata
 from datetime import date
+from urllib.parse import urlsplit
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
@@ -19,20 +20,25 @@ from horma.schemas.candidatura import (
     transicion,
 )
 from horma.tools.avisos_vigentes import avisos_vigentes
+from horma.tools.como_leeran import linea_ia, linea_persona, linea_programas
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
-from horma.tools.generar_pdf import generar_pdf
+from horma.tools.generar_pdf import DISENO_POR_DEFECTO, DISENOS, generar_pdf
+from horma.tools.leer_pdf import leer_pdf
 from horma.tools.medir_ats import errores_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.validar_cv import validar_cv
+from horma.tools.validar_url import url_canonica, validar_url
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
 from horma.web import checkpointer
-from horma.web.db import sesion_de
+from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo
+from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles, tareas
 from horma.web.services import contacto as servicio_contacto
+from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import pdf as servicio_pdf
 from horma.web.services import presupuesto
 
@@ -65,6 +71,17 @@ def _borrador_desfasado(s, c: dict) -> bool:
             and c["perfil_version"] < vigente["version"])
 
 
+def _diseno(s, usuaria_id: int, pedido: str | None) -> str:
+    """El diseño del PDF (RF-13.26): el que pide ella (y Horma lo recuerda), si no el último que eligió."""
+    if pedido is not None:
+        if pedido not in DISENOS:
+            raise ErrorCandidatura(422, "Ese diseño no existe.")
+        perfiles.fijar_diseno(s, usuaria_id, pedido)
+        return pedido
+    guardado = perfiles.diseno_pdf(s)
+    return guardado if guardado in DISENOS else DISENO_POR_DEFECTO
+
+
 def _preparada(c: dict) -> None:
     if c["preparacion"] not in ("lista", "pendiente_de_ti"):
         raise ErrorCandidatura(409, "La candidatura aún no está preparada.")
@@ -81,9 +98,55 @@ def _transicionar(s, usuaria_id: int, c: dict, destino: str, **datos) -> None:
                           canal=datos.get("canal"))
 
 
+MOTIVO_CERRADA = "La oferta ya no está abierta: no se ha gastado nada."
+MOTIVO_PEGAR = ("No se ha podido leer la oferta original. Pega el texto o la dirección de la original, "
+                "o sigue con lo que hay.")
+
+
+def _texto_parcial(o: dict | None) -> str | None:
+    """Qué le falta a la oferta de la candidatura (RF-13.36c): «extracto» o «sin_texto» («sin copiar»)."""
+    if not o or not o["sin_texto_completo"]:
+        return None
+    return "sin_texto" if o["sin_copiar"] else "extracto"
+
+
+def _url_legible(engine: Engine, o: dict) -> str | None:
+    """La dirección de la original si Horma puede leerla sola (RF-13.36): https público, portal no vetado
+    (`validar_url`) y que no vuelva a la misma fuente de extracto. Si no, None."""
+    url = (o["url"] or "").strip()
+    if not url or validar_url(url) is not None:
+        return None
+    with sesion_sistema(engine) as s:
+        hosts = repo_ingesta.hosts_de_extracto(s)
+    host = (urlsplit(url).hostname or "").casefold()
+    if any(host == h or host.endswith(f".{h}") for h in hosts):
+        return None
+    return url
+
+
 # --- crear, tablero y detalle ------------------------------------------------------------------
-def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False) -> dict:
+def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str) -> dict:
+    """Pide la lectura de la original por la vía de «Por URL» y guarda una copia privada y entera
+    (RF-13.36). Si ya hay una copia con esa dirección, la usa: si está analizada, prepara sobre ella."""
+    canonica = url_canonica(url)
+    with sesion_de(engine, usuaria_id) as s:
+        previa = next((x for x in repo_ofertas.propias_con_url(s, usuaria_id)
+                       if url_canonica(x["url"]) == canonica), None)
+        lista = bool(previa) and repo.oferta_procesada(s, previa["id"])
+    if previa and lista:
+        return crear(engine, usuaria_id, previa["id"])
+    if previa:
+        return {"leer": {"oferta_id": previa["id"]}}
+    r = servicio_ofertas.pedir_lectura_url(engine, usuaria_id, url)
+    return {"leer": {"importacion_id": r["id"]}}
+
+
+def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False,
+          con_extracto: bool = False) -> dict:
+    """Con una oferta «sin texto completo» (RF-14.16) intenta antes leer la original (RF-13.36): devuelve
+    `leer` (lectura en marcha) o `pedir_texto` (que lo pegue, RF-13.36b); con `con_extracto` sigue sin él."""
     a = ajustes()
+    url = None
     with sesion_de(engine, usuaria_id) as s:
         if not repo.oferta_procesada(s, oferta_id):
             raise ErrorCandidatura(404, "No existe esa oferta")
@@ -97,6 +160,14 @@ def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False
             raise ErrorCandidatura(409, f"Ya preparaste el CV y la carta para esta oferta el "
                                         f"{previa['actualizado_en']:%d/%m/%Y} y se cerró{motivo}. "
                                         "Revisa Candidaturas > Cerradas o confirma para preparar otra.")
+        o = None if con_extracto else repo_ofertas.para_original(s, oferta_id)
+        if o and o["sin_texto_completo"] and not o["propia"]:
+            if o["cerrada"]:   # RF-13.37: sin llamar al modelo
+                raise ErrorCandidatura(409, MOTIVO_CERRADA)
+            url = _url_legible(engine, o) or ""
+    if url is not None:
+        return _leer_original(engine, usuaria_id, oferta_id, url) if url else {"pedir_texto": MOTIVO_PEGAR}
+    with sesion_de(engine, usuaria_id) as s:
         try:
             with s.begin_nested():
                 # RF-10.15b: la información de la corrección de esta oferta viaja con la candidatura nueva.
@@ -130,17 +201,54 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         eventos = repo.eventos(s, candidatura_id)
         perfil = perfiles.por_version(s, f["perfil_version"]) if f.get("perfil_version") else None
         oferta = repo_ofertas.completas(s, [f["oferta_id"]]).get(f["oferta_id"])
+        parcial = _texto_parcial(repo_ofertas.para_original(s, f["oferta_id"]))
+        contacto, nombre = servicio_contacto.para_pdf(s)
     # RF-13.22: lo eliminatorio sale arriba y no se repite en «No consta en tu CV»; avisa y no frena.
     elim = (eliminatorios(oferta, (perfil or {}).get("datos"), (perfil or {}).get("cv_maestro") or "")
             if oferta else [])
     union = ("oferta_titulo", "oferta_empresa", "cv_base_nombre", "cv_base_desfasado", "cv_pdf",
-             "carta_pdf")
+             "carta_pdf", "lectura_ia", "preguntas_persona", "editada")
+    maestro = (perfil or {}).get("cv_maestro") or ""
     return {**{k: v for k, v in f.items() if k not in union}, "desfasada": bool(f["desfasada"]),
-            "eliminatorios": elim, "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
+            "eliminatorios": elim, "texto_parcial": parcial,
+            "como_lo_leeran": _como_lo_leeran(f, f["oferta_titulo"], contacto, nombre, maestro),
+            "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
             "oferta": {"id": f["oferta_id"], "titulo": f["oferta_titulo"], "empresa": f["oferta_empresa"]},
             "cv_base": ({"id": f["cv_base_id"], "nombre": f["cv_base_nombre"],
                          "desfasado": bool(f["cv_base_desfasado"])} if f["cv_base_id"] else None),
             "eventos": eventos}
+
+
+def _fallos_del_pdf(f: dict, titulo: str | None, contacto, nombre) -> list[tuple[str, str, str]] | None:
+    """Lo que dice el lector de programas del PDF que saldría hoy, del texto actual (RF-13.19). Sin modelo.
+    None si aún no hay texto o no se pudo componer."""
+    if f["preparacion"] not in ("lista", "pendiente_de_ti") or not (f["cv_contenido"] or "").strip():
+        return None
+    titulo = titulo or "oferta"
+    linea = contacto.linea() or None
+    try:
+        fallos = [("cv", x.clave, x.mensaje) for x in leer_pdf(
+            generar_pdf(f["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre),
+            f["cv_contenido"], contacto, nombre, "cv")]
+        if (f["carta_contenido"] or "").strip():
+            fallos += [("carta", x.clave, x.mensaje) for x in leer_pdf(
+                generar_pdf(f["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
+                            contacto=linea, nombre=nombre),
+                f["carta_contenido"], contacto, nombre, "carta") if x.clave != "sin_telefono"]
+        return fallos
+    except Exception as e:  # noqa: BLE001 - la línea es informativa: no tumba la pantalla
+        log.warning("candidatura %s: no se pudo leer el PDF (%s)", f["id"], type(e).__name__)
+        return None
+
+
+def _como_lo_leeran(f: dict, titulo: str | None, contacto, nombre, maestro: str) -> dict | None:
+    """«Cómo lo leerán» (RF-13.18): programas, IA y persona de selección, del texto final."""
+    if f["preparacion"] not in ("lista", "pendiente_de_ti"):
+        return None
+    editada = bool(f["editada"])
+    return {"programas": linea_programas(_fallos_del_pdf(f, titulo, contacto, nombre)),
+            "ia": linea_ia(f["lectura_ia"] or [], [maestro], editada),
+            "persona": linea_persona(f["preguntas_persona"] or [], editada)}
 
 
 # --- edición -----------------------------------------------------------------------------------
@@ -189,7 +297,7 @@ def editar(engine: Engine, usuaria_id: int, candidatura_id: int, cv: str | None,
 
 
 # --- aprobar y transiciones --------------------------------------------------------------------
-def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
+def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int, diseno: str | None = None) -> dict:
     """Los avisos no bloquean: pulsar «Aprobar y descargar» cuenta como haberlos revisado (RF-3.8a).
     Primero se guarda la aprobación; después se reanuda el flujo (`entregar`) con el texto de la fila y se
     guardan los PDF. Si la reanudación falla, la aprobación sigue en pie y las descargas generan el PDF al
@@ -200,12 +308,13 @@ def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         _preparada(c)
         oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
         contacto, nombre = servicio_contacto.para_pdf(s)
-    _exigir_pdf_legible(engine, c, oferta, contacto, nombre)   # RF-13.20: antes de aprobar
+        diseno = _diseno(s, usuaria_id, diseno)
+    _exigir_pdf_legible(engine, c, oferta, contacto, nombre, diseno)   # RF-13.20: antes de aprobar
     with sesion_de(engine, usuaria_id) as s:
         c = _cargar(s, candidatura_id)
         _transicionar(s, usuaria_id, c, "aprobada")
         repo.aprobar(s, candidatura_id)
-    _entregar(engine, usuaria_id, c, oferta, contacto, nombre)
+    _entregar(engine, usuaria_id, c, oferta, contacto, nombre, diseno)
     return {"id": candidatura_id, "estado": "aprobada"}
 
 
@@ -213,33 +322,37 @@ def _titulo_oferta(oferta) -> str:
     return (oferta.titulo if oferta else None) or "oferta"
 
 
-def _exigir_pdf_legible(engine: Engine, c: dict, oferta, contacto, nombre) -> None:
+def _exigir_pdf_legible(engine: Engine, c: dict, oferta, contacto, nombre,
+                        diseno: str = DISENO_POR_DEFECTO) -> None:
     """Compone los dos PDF como los compondrá `entregar` y los lee como un programa de selección. Un fallo
     grave no aprueba nada: responde con el motivo y avisa a la administradora (RF-13.20, S10)."""
     titulo = _titulo_oferta(oferta)
     linea = contacto.linea() or None
     try:
         servicio_pdf.exigir_legible(
-            engine, generar_pdf(c["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre),
+            engine, generar_pdf(c["cv_contenido"], f"CV · {titulo}", contacto=linea, nombre=nombre,
+                        diseno=diseno),
             c["cv_contenido"], contacto, nombre, "cv")
         if not (c["carta_contenido"] or "").strip():   # la oferta no pide carta (RF-13.12)
             return
         servicio_pdf.exigir_legible(
             engine, generar_pdf(c["carta_contenido"], f"Carta de presentación · {titulo}", "carta",
-                                contacto=linea, nombre=nombre),
+                                contacto=linea, nombre=nombre, diseno=diseno),
             c["carta_contenido"], contacto, nombre, "carta")
     except servicio_pdf.PdfIlegible as e:
         raise ErrorCandidatura(409, e.motivo) from e
 
 
-def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre) -> None:
+def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre,
+              diseno: str = DISENO_POR_DEFECTO) -> None:
     """Reanuda con el texto de la fila (lo que la usuaria aprobó) y guarda los PDF. Nunca rompe la
     aprobación; en el log solo quedan el paso y el tipo del error, sin texto."""
     cid = c["id"]
     try:
         textos = {"cv_contenido": c["cv_contenido"], "carta_contenido": c["carta_contenido"]}
         estado = {**textos, "oferta": oferta.model_dump(mode="json") if oferta else {},
-                  "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre}
+                  "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre,
+                  "diseno": diseno}
         r = checkpointer.flujo_candidatura(engine).reanudar(checkpointer.hilo_de(cid), textos, estado=estado)
         with sesion_de(engine, usuaria_id) as s:
             repo.guardar_pdfs(s, cid, r["cv_pdf"], r["carta_pdf"])
@@ -300,16 +413,19 @@ def cerrar(engine: Engine, usuaria_id: int, candidatura_id: int, motivo: str) ->
 
 
 # --- descargas ---------------------------------------------------------------------------------
-def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str) -> bytes:
-    """PDF del CV adaptado o de la carta. Solo desde que se aprobó (RF-3.8c)."""
+def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str,
+                  diseno: str | None = None) -> bytes:
+    """PDF del CV adaptado o de la carta. Solo desde que se aprobó (RF-3.8c). Con `diseno` se compone ahora
+    en ese diseño (y Horma lo recuerda); sin él, el guardado al aprobar o, si falta, el último elegido."""
     with sesion_de(engine, usuaria_id) as s:
         c = repo.detalle(s, candidatura_id)
         if c is None:
             raise ErrorCandidatura(404, "No existe esa candidatura")
         aprobada = c["estado"] in ("aprobada", "enviada", "entrevista") or (
             c["estado"] == "cerrada" and repo.fue_aprobada(s, candidatura_id))
-        guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada else None
+        guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada and diseno is None else None
         contacto, nombre = servicio_contacto.para_pdf(s)
+        elegido = _diseno(s, usuaria_id, diseno)
     if not aprobada:
         raise ErrorCandidatura(403, "Los PDF se pueden descargar cuando apruebas la candidatura.")
     if guardado is not None:
@@ -317,7 +433,7 @@ def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: st
     texto = c["cv_contenido"] if cual == "cv" else c["carta_contenido"]
     titulo = f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}"
     return generar_pdf(texto, titulo, "cv" if cual == "cv" else "carta", contacto=contacto.linea() or None,
-                       nombre=nombre)
+                       nombre=nombre, diseno=elegido)
 
 
 def _slug(texto: str | None, maximo: int = 40) -> str:

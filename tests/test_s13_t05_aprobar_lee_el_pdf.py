@@ -49,7 +49,7 @@ def _alertas(motor):
 def test_un_pdf_que_se_lee_mal_no_se_aprueba_y_el_motivo_llega_en_llano(motor_app, bd_limpia, monkeypatch):
     a, cid = _preparada(motor_app)
 
-    def sin_texto(markdown, titulo, tipo="cv", contacto=None, nombre=None):   # PDF sin texto real
+    def sin_texto(markdown, titulo, tipo="cv", contacto=None, nombre=None, **_):
         return generar_real("", titulo, tipo)
 
     monkeypatch.setattr("horma.web.services.candidaturas.generar_pdf", sin_texto)
@@ -67,7 +67,7 @@ def test_un_pdf_que_se_lee_mal_no_se_aprueba_y_el_motivo_llega_en_llano(motor_ap
 def test_el_aviso_es_uno_por_dia_y_conjunto_de_fallos(motor_app, bd_limpia, monkeypatch):
     a, cid = _preparada(motor_app)
     monkeypatch.setattr("horma.web.services.candidaturas.generar_pdf",
-                        lambda m, t, tipo="cv", contacto=None, nombre=None: generar_real("", t, tipo))
+                        lambda m, t, tipo="cv", contacto=None, nombre=None, **_: generar_real("", t, tipo))
     for _ in range(2):
         with pytest.raises(servicio.ErrorCandidatura):
             servicio.aprobar(motor_app, a, cid)
@@ -96,7 +96,7 @@ def test_tu_cv_completo_con_un_pdf_que_se_lee_mal_no_se_descarga(app, motor_app,
     con_perfil(motor_app, uid(motor_migrador))
     assert c.get("/api/perfil/cv.pdf").status_code == 200
     monkeypatch.setattr("horma.web.services.perfil.generar_pdf",
-                        lambda m, t, tipo="cv", contacto=None, nombre=None: generar_real("", t, tipo))
+                        lambda m, t, tipo="cv", contacto=None, nombre=None, **_: generar_real("", t, tipo))
     r = c.get("/api/perfil/cv.pdf")
     assert r.status_code == 409 and "programas de selección" in r.json()["detail"]
     assert [a["tipo"] for a in _alertas(motor_app)] == ["pdf_ilegible"]

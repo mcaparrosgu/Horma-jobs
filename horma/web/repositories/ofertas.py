@@ -218,6 +218,17 @@ def vigencia_para_redactar(s: Session, oferta_id: int) -> dict:
         {"i": oferta_id}).mappings().one())
 
 
+def para_original(s: Session, oferta_id: int) -> dict | None:
+    """Lo que decide si se lee la original al preparar una candidatura (RF-13.36): dirección, marcas de
+    extracto o «sin copiar», si es propia y si ya no está abierta."""
+    f = s.execute(text(
+        "select usuaria_id is not null as propia, url, sin_texto_completo, sin_copiar, "
+        "cerrada_en is not null or (usuaria_id is null and (coalesce(vigente_hasta < now(), false) "
+        "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
+        {"i": oferta_id}).mappings().first()
+    return dict(f) if f else None
+
+
 def para_procesar(s: Session, oferta_id: int) -> dict:
     """Lo que necesita el flujo: texto, fuente, url y si el mismo texto ya entró antes. Solo cuenta
     dentro de la misma dueña (o dentro del catálogo común): la oferta de otra usuaria no la hace repetida."""
