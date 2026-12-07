@@ -24,9 +24,9 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
 - **Fuente nueva:** calificación apta (o la regla de D-104), fixture inventada con la estructura de la web, test que
   falla y su línea aquí. Si la calificación no pasa, se anota el motivo y la fuente no entra.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Sin red: transporte simulado, reloj falso y fixtures.
-- **Pruebas manuales:** un lote al cerrar cada rama (D-114).
+- **Pruebas manuales:** un lote al cerrar cada paso (D-262): el que queda del paso 5 es T44; el 5b tendrá el suyo.
 - **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
-  (D-246), T44, T56 y T50. **Pasan al paso 5b,** tras el paso 3: T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
+  (D-246), T44, T56 y T50. **Pasan al paso 5b,** en el carril B tras desplegar (D-260): T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
   T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
 
 ### Spec
@@ -286,7 +286,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     anterior). Con licencia abierta, un veto de `robots.txt` se anota y no para la fuente (RF-14.16c); sin servidor,
     no hay cambio ni parada. Campos: los que traen menos del 90 % de las ofertas vistas en 7 días (con 20 o más);
     «nuevo» si ayer estaba bien. Sin alertas nuevas (el tipo exigiría migración): el informe y el estado de la fuente.
-    El worker lo dispara cada hora y solo actúa una vez al día; en Vercel (018) lo dispara el cron.
+    El worker lo dispara cada hora y solo actúa una vez al día; en el servidor (018, D-264), igual.
     **El informe aún no sale en el panel** (RF-14.30): entra con T46.
   - 7-dic (fallo; `tests/test_s14_t45_vigia.py`): el informe lleva `sin_pasada`, las horas desde la última pasada
     completa, con aviso a partir de 26. El 7-dic el PC dormido tumbó la pasada de las 10:00 sin dejar rastro

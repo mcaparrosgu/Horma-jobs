@@ -197,7 +197,7 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - [ ] «Buscar por lugar» comprobado en el navegador a 1280 y 390 px, en claro y en oscuro.
 
 ## Fuera de alcance
-- Servidor alquilado (D-161; llega al abrir a usuarias, D-232; con toda la lectura, D-248), Common Crawl, búsqueda web del vigía y radio en km.
+- Servidor alquilado (D-161; es el de producción del paso 11, con toda la lectura, D-264), Common Crawl, búsqueda web del vigía y radio en km.
 - Firecrawl y Zyte, hasta que una fuente concreta los necesite (cambio pequeño).
 - Comprar un feed: aquí solo la muestra gratis (D-151); comprar es decisión de Mar.
 - Fuentes «con permiso» sin respuesta, Empléate (D-146), Careerjet, Clece por `canaldeempleo.es`, Remotive y RemoteOK.
