@@ -331,3 +331,11 @@ def test_un_adversario_detectado_no_propone_nada_y_aprueba(tmp_path):
 @pytest.mark.parametrize("nombre", ["cv", "respuestas"])
 def test_los_dos_sets_estan_en_el_registro(nombre):
     assert nombre in SETS
+
+
+def test_el_titular_del_cv_no_cuenta_como_cabecera_de_puesto():
+    """El titular («Camarera · Atención de mesas · TPV») va antes del primer apartado y no es un puesto."""
+    from horma.evals import _cabeceras
+    cv = "# Ana\n\nCamarera · Atención de mesas · TPV\n\n## Experiencia\nCamarera · Bar Sol · 2021-2024\n"
+    assert _cabeceras(cv, sin_titular=True) == {"camarera · bar sol · 2021-2024"}
+    assert len(_cabeceras(cv)) == 2
