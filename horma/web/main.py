@@ -31,6 +31,7 @@ from horma.web.routers import (
     recomendaciones,
     tareas,
 )
+from horma.web.routers import salud as salud_cola
 from horma.web.services.cv import MAX_LOTE
 from horma.web.services.presupuesto import SinPresupuesto
 
@@ -43,7 +44,7 @@ HSTS = "max-age=31536000; includeSubDomains"
 PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 MAX_CUERPO = 64 * 1024  # RF-1.3: límite de tamaño de cualquier petición
 MAX_CIERRE_INGESTA = 16 * 1024 * 1024  # el cierre de una pasada lleva todas las URL vistas (sitemaps grandes)
-MAX_LOTE_OFERTAS = 4_500_000  # lo que admite una función de Vercel (D-248): lotes de ~100 ofertas
+MAX_LOTE_OFERTAS = 4_500_000  # tope de una petición de ofertas: lotes de ~100 (D-264)
 MARGEN_MULTIPART = 64 * 1024  # cabeceras y campos del formulario que acompañan al archivo
 
 
@@ -112,6 +113,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(ingesta.router)
     app.include_router(costes.router)
     app.include_router(envios.router)
+    app.include_router(salud_cola.router)
     for r in (cv, estilo, contacto, perfil, preferencias, recomendaciones, tareas, candidaturas, paginas):
         app.include_router(r.router)
     app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")

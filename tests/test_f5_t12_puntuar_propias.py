@@ -112,7 +112,9 @@ def test_la_tarea_lleva_su_tope_de_coste_propio(app, motor_app, motor_migrador):
     _pegar(c, h, motor_app)
     _procesar_ofertas(motor_app, 1)
     (t,) = _tareas(motor_migrador, "puntuar_propias")
-    assert float(t.tope_coste) == config.ajustes().tope_coste_puntuar_propias
+    # El tope es lo que queda del día sin pasar del de su tipo; el análisis ya gastado se resta (RF-18.7).
+    tipo = config.ajustes().tope_coste_puntuar_propias
+    assert tipo - 0.01 < float(t.tope_coste) <= tipo
     assert t.usuaria_id == _usuaria(motor_migrador)
 
 
