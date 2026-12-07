@@ -3,7 +3,7 @@ type: tasks
 title: despliegue — Desglose de tareas
 description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, en la semana 2, las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
 tags: [tareas, ovh, despliegue, cola, copias]
-status: draft
+status: active
 sources: [./plan.md]
 generated: { at: 2026-12-07 }
 verified: null
@@ -32,7 +32,7 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
   Parte 2, el recorrido de T19.
 
 ### Spec
-- [ ] T01 — 🛑 Aclaraciones, spec, plan y tareas (firma de Mar, por su resumen de una página).
+- [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página).
 
 ### Parte 1 · `despliegue-tareas` (RF-18.1 a 18.10) — 0 USD
 - [ ] T02 — Migración `s18_cola`: `reclamar_tarea()` con el cerrojo de reclamación, una por dueña y la vuelta a la

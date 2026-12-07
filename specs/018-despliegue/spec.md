@@ -1,9 +1,9 @@
 ---
 type: spec
 title: despliegue — Spec funcional
-description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor de OVH con el Docker Compose de producción de hoy (D-264). Parte 1, preparar en local sin cuenta y a 0 USD, ya, en el carril B (varios worker, gasto, publicar, copias). Parte 2, contratar y desplegar en la semana 2, con copia fuera, aviso externo y vuelta atrás. Rehecha el 7-dic al cambiar Vercel por OVH. Pendiente de firma.
+description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor de OVH con el Docker Compose de producción de hoy (D-264). Parte 1, preparar en local sin cuenta y a 0 USD, ya, en el carril B (varios worker, gasto, publicar, copias). Parte 2, contratar y desplegar en la semana 2, con copia fuera, aviso externo y vuelta atrás. Rehecha el 7-dic al cambiar Vercel por OVH. Firmada el 7-dic.
 tags: [spec, ovh, despliegue, cola, copias, seguridad]
-status: draft
+status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-07 }
 verified: null

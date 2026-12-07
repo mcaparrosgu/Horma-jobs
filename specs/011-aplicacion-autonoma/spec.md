@@ -357,7 +357,7 @@ paso lleva 🔒.
 | 6 | 016 (sin spec) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
 | 5 | 014 (en construcción; programador y «¿sigue abierta?» ya en `main`, PR #56) | Programador genérico (RF-14.8); vigencia antes de enviar (RF-14.20, 14.21); script que despierta el PC (T14) | RF-11.3b, 11.12 (punto 7), 11.21, 11.23, 11.35 |
 | 2 | 012 (cerrado, D-127) | Nivel de cada puesto (RF-12.10) | RF-11.4 |
-| 11 | 018 (escrita, pendiente de firma; RF-18.5) | Tareas periódicas que nunca corren dos veces a la vez, aunque haya varios `worker`; Horma en el servidor de OVH (D-261, D-264) | RF-11.35 |
+| 11 | 018 (firmada el 7-dic; RF-18.5) | Tareas periódicas que nunca corren dos veces a la vez, aunque haya varios `worker`; Horma en el servidor de OVH (D-261, D-264) | RF-11.35 |
 | — | DEP-06 | Dominio, cuenta de AWS y SES en Irlanda (D-180) | RF-11.18 a 11.20 con correo real |
 
 Sin dependencias de otros pasos: el portal de mentira y su guardia (RF-11.16, RT-20), el canal de navegador (bloque F)

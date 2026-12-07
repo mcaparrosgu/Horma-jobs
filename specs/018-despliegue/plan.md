@@ -3,7 +3,7 @@ type: plan
 title: despliegue — Plan
 description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1 ya, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2 en la semana 2, una rama de producción más las cuentas de Mar, por ~10-11 € al mes con IVA.
 tags: [plan, ovh, despliegue, cola, copias]
-status: draft
+status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-12-07 }
 verified: null

@@ -1,9 +1,9 @@
 ---
 type: clarifications
 title: despliegue — Aclaraciones
-description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262 y D-264 (Horma entera en un servidor de OVH, 7-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Pendiente de firma.
+description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262 y D-264 (Horma entera en un servidor de OVH, 7-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
 tags: [clarify, ovh, despliegue, cola, copias]
-status: draft
+status: active
 sources: [../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-07 }
 verified: null
