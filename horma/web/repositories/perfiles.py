@@ -321,6 +321,17 @@ def fijar_longitud(s: Session, usuaria_id: int, longitud: str) -> None:
         {"u": usuaria_id, "l": longitud})
 
 
+def diseno_pdf(s: Session) -> str | None:
+    return s.execute(text("select diseno_pdf from ajustes_perfil")).scalar()
+
+
+def fijar_diseno(s: Session, usuaria_id: int, diseno: str) -> None:
+    s.execute(text(
+        "insert into ajustes_perfil (usuaria_id, diseno_pdf) values (:u, :d) "
+        "on conflict (usuaria_id) do update set diseno_pdf = excluded.diseno_pdf"),
+        {"u": usuaria_id, "d": diseno})
+
+
 # --- CV base -----------------------------------------------------------------------------------
 def _nombre_cv_base(destino: dict, version: int) -> str:
     return f"CV base · {destino['familia']} · {destino['sector']} · v{version}"

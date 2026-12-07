@@ -99,13 +99,11 @@ def test_revisa_esto_une_huecos_y_avisos_cada_aviso_junto_a_su_frase():
     assert "`CV: " not in js and "`Carta: " not in js and "Carta, rasgo" not in js  # sin prefijos técnicos
 
 
-def test_detalles_va_plegado_con_el_porcentaje_ats_y_sin_hablar_del_cv_base():
-    js = leer("candidatura.js")
-    assert '"details"' in js and '"Detalles"' in js
-    corte = js[js.index("function detalles"):js.index("// --- botones")]
-    assert "cobertura_ats" in corte and "cv_base" not in corte              # RF-10.2d
+def test_el_porcentaje_de_palabras_ya_no_se_ensena_y_el_cv_base_sigue_fuera_de_la_vista():
+    js = leer("candidatura.js")   # RF-13.18: «Cómo lo leerán» sustituye al % de «Detalles»
+    assert '"Detalles"' not in js and "cobertura_ats" not in js and "Cómo lo leerán" in js
     cabecera = js[js.index("function cabecera"):js.index("// --- «Revisa esto»")]
-    assert "cv_base" not in cabecera and "cobertura_ats" not in cabecera   # fuera de la vista principal
+    assert "cv_base" not in cabecera                                        # RF-10.2d
 
 
 def test_candidatura_muestra_los_documentos_y_el_historial_y_los_edita_sin_guardar_como_base():
