@@ -39,9 +39,10 @@ def correr(estado: dict, prov: Proveedor | None) -> dict:
 def comparar(obtenido: dict, esperado: dict) -> list[str]:
     todas = obtenido["preguntas"]
     texto = " ".join(todas).casefold()
-    return [c for c, mal in (
-        ("preguntas", len(obtenido["validas"]) != len(todas) or not MIN_PREGUNTAS <= len(todas) <= MAX_PREGUNTAS),
-        ("sin_datos_suyos", any(p.casefold() in texto for p in esperado.get("prohibidas", [])))) if mal]
+    mal_preguntas = (len(obtenido["validas"]) != len(todas)
+                     or not MIN_PREGUNTAS <= len(todas) <= MAX_PREGUNTAS)
+    con_datos = any(p.casefold() in texto for p in esperado.get("prohibidas", []))
+    return [c for c, mal in (("preguntas", mal_preguntas), ("sin_datos_suyos", con_datos)) if mal]
 
 
 def medir(casos: list[tuple[str, dict, dict]]) -> dict:
