@@ -302,22 +302,28 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Scenario: Borrar la cuenta
   Given tengo perfil, candidaturas y documentos subidos
   When pulso «Borrar mi cuenta» en Configuración y lo confirmo
-  Then no queda ningún dato mío, salvo lo mínimo bloqueado que exige la ley
+  Then mi cuenta se cierra al momento y, si no la recupero en 30 días, no queda ningún dato mío
+  (en las copias de seguridad, 14 días después)
   And mi nombre, correo y teléfono nunca han llegado al modelo
 
 - **Qué incluye** (RF-012, RF-013; informe F9):
-  - Quitar nombre, correo y teléfono antes del modelo, en la puerta única (RT nuevo).
+  - Entrada cerrada hasta el paso 9: solo administradoras y cuentas de prueba.
+  - Quitar nombre, correo, teléfono, dirección y enlaces antes del modelo, en la puerta única (RT-21); el nombre se
+    pide al subir el primer CV, prellenado con el de Google (D-265).
   - Política de privacidad, avisos y consentimientos (F9, apartado 11); página de subencargados y «no
     entrenamos».
-  - Borrar la cuenta, descargar los datos y plazos de conservación (F9-D8).
+  - Borrar la cuenta (con 30 días para recuperarla, D-265), borrar una candidatura, descargar los datos y plazos
+    de conservación (F9-D8). Borrar y descargar recorren por código las tablas con dueña (RT-22).
   - Arreglos de F9 (apartado 3): borrar un CV borra lo derivado (RF-10.14); RLS en los puntos de control de
-    LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo; plazos y limpieza de registros;
+    LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo, con las líneas quitadas a su vista (D-265); plazos y limpieza de registros;
     `exportar` y `--traza` sin datos reales; Anthropic y Google en `revision-lineas-rojas.md`.
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Depende de:** el paso 3. Se prueba ya en producción (D-261). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+- **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
+- **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
+  desplegar (018, semana 2). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -330,14 +336,21 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Qué incluye** (RF-014):
   - Una sola spec con texto, dictado y un agente (`entrevistador`). Sustituye a la 9b, retirada de la spec
     009; parte de RF-10.12 y RF-10.12b.
+  - Catálogo de 100-150 preguntas de comportamiento y situacionales, sin test ni evaluación psicológica, que investiga
+    Fable (F18) y aprueba Mar (D-267).
   - Tras el CV maestro: resuelve huecos, guarda respuestas con origen y capta el estilo. Pregunta cifras y
     alcance (F2-D7). Una sola tabla de respuestas, compartida con el paso 7.
-  - Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo (F7-D10).
+  - Preguntas escritas desde el CV; nunca copiloto en vivo (F7-D10). Desde la oferta, nada en este paso (D-266): lo
+    que pide y no consta sigue por «Corregir explicación» (RF-10.15).
   - Dictado con un botón de micrófono: primero en el dispositivo; si no se puede, en la nube y con aviso
     previo (F9-D6).
-- **Puerta de salida:** [pendiente: al aprobar el catálogo de preguntas]; eval del agente en su umbral; las
-  respuestas se usan como fuente con origen. Coste por entrevista: [pendiente: sin medir].
-- **Depende de:** el paso 4.
+- **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0 y los casos nuevos de los
+  evals `cv` (0 frases sin origen) y `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las
+  de «Prefiero no contarlo»; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»). Coste por
+  entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor); se mide en la spec 016 (T15). Sobre
+  del paso: 3 USD (D-262).
+- **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267).
+- **Depende de:** el paso 4 y, para el catálogo, el informe F18 de Fable (D-267).
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)
 
