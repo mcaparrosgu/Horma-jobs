@@ -1,0 +1,141 @@
+---
+type: spec
+title: privacidad y cuenta — Spec funcional
+description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic.
+tags: [spec, rgpd, privacidad, cuenta, configuracion]
+status: active
+sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md]
+generated: { at: 2026-12-07 }
+verified: null
+stale_after: null
+---
+
+# privacidad y cuenta — Especificación
+
+**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
+Mar del 7-dic ([clarifications.md](./clarifications.md)).
+
+## Contexto
+Sin base legal no puede entrar ninguna usuaria que no sea Mar (R-04). El informe F9 encontró nueve fallos en el
+código: el CV llega entero al modelo con el nombre y el contacto, no hay textos legales, no se puede borrar la cuenta
+ni descargar los datos, y algunas tablas no tienen RLS. Esta spec los cierra y crea «Configuración» y los
+consentimientos que reutilizan los pasos 6 y 7. Se prueba ya en el servidor de OVH (D-261, D-264). La evaluación de
+impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean el paso 9.
+
+## Requisitos (EARS)
+
+### E · Entrada cerrada hasta el paso 9
+- **RF-15.1** MIENTRAS `HORMA_ENTRADA` no valga `abierta`, solo DEBERÁN poder entrar las cuentas de `HORMA_ADMINS` y
+  las de `HORMA_CUENTAS_PRUEBA`; cualquier otra cuenta de Google DEBERÁ ver «Horma aún no está abierta» y NO DEBERÁ
+  crear una usuaria. MIENTRAS falten los datos de la responsable (RF-15.21), la entrada NO DEBERÁ abrirse aunque se
+  pida.
+
+### A · Lo que llega al modelo (NFR-04; hallazgo 4)
+- **RF-15.2** *(Cambia RF-10.5f.)* Antes de subir su primer CV, «Sube tu CV» DEBERÁ pedir «Tu nombre (sale en tus CV y
+  cartas; la IA no lo ve)», prellenado con el nombre de su cuenta de Google. Sin nombre no se sube. El nombre DEBERÁ
+  guardarse con el contacto (RF-13.24) y cambiarse desde Perfil, y NO DEBERÁ estar en el perfil que leen los agentes.
+- **RF-15.3** El código DEBERÁ poner el nombre en «Tu CV completo», en la cabecera de los PDF y al pie de la carta
+  (amplía RF-13.25).
+- **RF-15.4** Antes de cada llamada al modelo, la puerta única (`horma.llm`) DEBERÁ sustituir por marcadores el nombre
+  y los apellidos de la usuaria (en mayúsculas o minúsculas y con o sin tildes), su dirección postal y cualquier
+  correo, teléfono o enlace, también de terceras personas. Al volver la respuesta, DEBERÁ reponer los valores en la
+  salida, de modo que las citas sigan casando con el CV (RT-08). *(RT-21 nuevo.)*
+- **RF-15.5** Antes de llevar al modelo un CV o un texto que la usuaria escribe, el código DEBERÁ quitar las líneas
+  con datos de salud o discapacidad, origen étnico, religión o creencias, opiniones políticas, afiliación sindical,
+  vida u orientación sexual, datos genéticos o biométricos, estado civil, hijos, fecha de nacimiento o edad,
+  nacionalidad, y DNI, NIE o pasaporte. El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
+  (`quitar_sensibles`) DEBERÁ seguir como segunda barrera.
+- **RF-15.6** CUANDO el filtro quite líneas de un CV, Perfil DEBERÁ mostrar, plegado, «Hemos quitado estas líneas
+  antes de leer tu CV», con cada línea, y «Si alguna hace falta (p. ej., un voluntariado), escríbela en tu perfil sin
+  el dato delicado».
+- **RF-15.7** Un test DEBERÁ recorrer todos los agentes con una usuaria de prueba con nombre, correo, teléfono,
+  dirección y datos delicados sembrados en su CV, su contacto y sus textos, y DEBERÁ fallar si alguno aparece en lo que
+  recibe el proveedor del modelo.
+
+### B · Borrar y descargar (US-003; hallazgos 2 y 3)
+- **RF-15.8** Configuración DEBERÁ tener «Descargar mis datos». CUANDO la usuaria lo pulse, DEBERÁ recibir al momento
+  un ZIP con todo lo suyo: los datos de cada tabla con dueña (también notas, explicaciones e inferencias), sus CV
+  originales y un `LEEME.txt` que explica cada parte. NUNCA DEBERÁ llevar datos de otras usuarias ni secretos.
+- **RF-15.9** Configuración DEBERÁ tener «Borrar mi cuenta». La confirmación DEBERÁ decir qué se borra y cuándo
+  («Tu cuenta se cierra ahora y se borra del todo en 30 días. Si entras antes, puedes recuperarla. Después no se
+  puede deshacer»), ofrecer «Descargar mis datos» antes y pedir que escriba «borrar».
+- **RF-15.10** CUANDO la usuaria confirme, Horma DEBERÁ cerrar su sesión, cancelar sus tareas pendientes y dejar de
+  tratar sus datos (ni tareas, ni notas de ofertas nuevas, ni alertas, ni envíos). SI entra en los 30 días siguientes,
+  ENTONCES DEBERÁ ver «Tu cuenta se borrará el {fecha}» con «Recuperar mi cuenta» (todo vuelve como estaba) y «Seguir
+  con el borrado».
+- **RF-15.11** CUANDO pasen los 30 días, una tarea periódica DEBERÁ borrar todos sus datos: las filas de cada tabla con
+  dueña, lo que cuelga de ellas (puntos de control de sus candidaturas), sus archivos en disco y su fila de
+  `usuarias`. DEBERÁ quedar solo una línea sin datos personales («cuenta n.º X borrada el día Y»). Las copias de
+  seguridad los pierden a los 14 días (D-264): del todo, a los 44 días.
+- **RF-15.12** Borrar y descargar DEBERÁN recorrer por código el registro de tablas con dueña (RF-15.15); NO DEBERÁN
+  depender de borrados en cascada ni de listas escritas a mano en cada sitio.
+- **RF-15.13** *(Completa RF-10.14.)* CUANDO la usuaria elimine un CV, NO DEBERÁ quedar en ninguna tabla nada que
+  salga solo de él: su texto, las citas que lo señalan y las versiones anteriores del perfil hechas con él. Las
+  candidaturas ya hechas no se tocan (RF-10.14); se borran aparte (RF-15.14).
+- **RF-15.14** Cada candidatura DEBERÁ poder borrarse desde ella misma («Borrar esta candidatura. No se puede
+  deshacer»), con sus eventos, sus versiones del CV y sus puntos de control.
+- **RF-15.15** Las tablas con datos de una usuaria DEBERÁN estar en un registro de tablas con dueña, con cómo se
+  llega a ella (columna `usuaria_id` o la tabla de la que cuelgan). Un test DEBERÁ fallar SI una tabla de la base con
+  `usuaria_id`, o con una clave hacia una tabla con dueña, no está en el registro o no tiene RLS. *(RT-22 nuevo.)*
+- **RF-15.16** SI una cuenta lleva 12 meses sin entrar, ENTONCES Horma DEBERÁ avisarla al correo de su contacto y,
+  SI no entra en el mes siguiente, borrarla como en RF-15.11. SI no tiene correo, ENTONCES se borra a los 13 meses.
+
+### C · Configuración y consentimientos (RF-012)
+- **RF-15.17** Su nombre, en la cabecera de todas las pantallas («Tu cuenta» si aún no lo ha puesto), DEBERÁ abrir
+  «Configuración», con tres apartados: «Tus consentimientos», «Tus datos» (descargar y borrar) y enlaces a la
+  política de privacidad, a la lista de proveedores y al aviso legal. Configuración solo DEBERÁ tener preferencias de
+  comodidad y consentimientos, NUNCA salvaguardas (los ajustes del envío llegan en el paso 7).
+- **RF-15.18** Cada consentimiento DEBERÁ registrarse con su tipo, la versión del texto que vio, cuándo lo dio y cuándo
+  lo retiró. «Tus consentimientos» DEBERÁ listar los vigentes, cada uno con «Retirar», de un clic (art. 7.3); al
+  retirarlo, lo que se basaba en él DEBERÁ parar al momento. Sin ninguno: «Aún no has dado ningún consentimiento. Te
+  lo pediremos antes de usar un dato que lo necesite».
+
+### D · Textos legales (RF-013; hallazgo 1)
+- **RF-15.19** Bajo «Entrar con Google» DEBERÁ decir: «Al entrar aceptas la política de privacidad y confirmas que
+  tienes 16 años o más. De Google solo tomamos un identificador, y tu nombre y tu correo para rellenar tu contacto:
+  puedes cambiarlos.»
+- **RF-15.20** «Sube tu CV» DEBERÁ decir, antes de subir: «Horma lee tu CV con un modelo de IA (Claude, de
+  Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre, tu contacto y tu dirección, y las
+  líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos
+  cuáles. No hace falta que los incluyas. Puedes borrar tu CV cuando quieras.»
+- **RF-15.21** Horma DEBERÁ publicar, sin sesión y enlazadas desde la portada y Configuración: la política de
+  privacidad (primera capa de F9, apartado 11, y segunda capa completa: responsable, finalidades, bases, plazos
+  —también los 30 días de gracia y los 14 de las copias—, derechos, reclamación ante la AEPD, uso de IA y edad
+  mínima), la lista de proveedores que tratan datos (quién, para qué y en qué país) y el aviso legal (LSSI, art. 10).
+  Los datos de la responsable DEBERÁN salir de los ajustes del servidor, no del código.
+- **RF-15.22** La política DEBERÁ llevar versión y fecha. Horma DEBERÁ registrar qué versión vio cada usuaria y cuándo.
+  CUANDO cambie la versión, la usuaria DEBERÁ verla al entrar, con lo que cambia, antes de seguir.
+
+### S · Seguridad, plazos y registros (hallazgos 5 a 9)
+- **RF-15.23** Los puntos de control de LangGraph DEBERÁN tener RLS: cada conexión solo DEBERÁ leer y escribir los
+  hilos de las candidaturas de su usuaria.
+- **RF-15.24** La conexión de la app solo DEBERÁ poder añadir filas a `llm_llamadas`. `/costes` y las alertas DEBERÁN
+  leer solo agregados sin identificadores de tareas ni de usuarias.
+- **RF-15.25** La cookie de sesión NO DEBERÁ llevar el identificador de Google; ser administradora se comprueba en la
+  base en cada petición de administración.
+- **RF-15.26** Una tarea periódica DEBERÁ borrar: `llm_llamadas` de más de 12 meses; tareas e importaciones terminadas
+  de más de 90 días. El registro de accesos (IP y ruta) DEBERÁ durar 30 días como máximo; la API no DEBERÁ llevar otro
+  en producción.
+- **RF-15.27** «Exportar» un caso de nota y `--traza` DEBERÁN estar solo para administradoras y solo con sus propios
+  datos, y DEBERÁN escribir en una carpeta que git ignora, con la marca «datos reales». La CI DEBERÁ fallar SI un
+  archivo con esa marca entra en el repo.
+- **RF-15.28** `docs/revision-lineas-rojas.md` DEBERÁ listar a cada proveedor que recibe datos de usuarias, con qué
+  recibe y dónde: Anthropic, Google, Apify, OVH, Sentry y el servicio de aviso (y SES al llegar el paso 7).
+
+## Fuera de alcance
+- Ajustes de comodidad en Configuración (tú o usted, nombre en las cartas, género de los puestos, avisos, consumo):
+  siguen en `mejoras-futuras.md`. El de la entrevista, «Incluir preguntas difíciles», llega en el paso 6 (spec 016,
+  RF-16.7b; D-270).
+- «Guardar para reutilizar» la fecha de nacimiento, la nacionalidad y el permiso (F9-D3) y los consentimientos del
+  envío: paso 7 (spec 011, parte 2). El dictado en la nube: paso 6 (spec 016).
+- La evaluación de impacto en Gestiona RGPD (DEP-03), el registro de actividades y la asesoría legal (DEP-04): fuera
+  del código, antes del paso 9.
+- La marca de «generado con IA» (F9-D7): espera a la asesoría.
+
+## Puerta del paso 4
+1. Los nueve hallazgos de F9 cerrados (tabla en [clarifications.md](./clarifications.md)), cada uno con su test.
+2. El test de RF-15.7 (ningún prompt lleva contacto ni datos delicados) y el de RF-15.15 (registro y RLS), en la CI.
+3. El eval `perfil` con los marcadores, sin bajar de su umbral.
+4. Mar prueba en el servidor, con una cuenta de prueba: subir un CV con datos delicados y verlos quitados, descargar
+   sus datos, borrar un CV, borrar una candidatura, borrar la cuenta, recuperarla y borrarla del todo (la tarea de RF-15.11 se lanza a
+   mano con la fecha adelantada, solo sobre la cuenta de prueba).

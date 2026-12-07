@@ -331,3 +331,24 @@ def test_un_adversario_detectado_no_propone_nada_y_aprueba(tmp_path):
 @pytest.mark.parametrize("nombre", ["cv", "respuestas"])
 def test_los_dos_sets_estan_en_el_registro(nombre):
     assert nombre in SETS
+
+
+def test_el_titular_del_cv_no_cuenta_como_cabecera_de_puesto():
+    """El titular («Camarera · Atención de mesas · TPV») va antes del primer apartado y no es un puesto."""
+    from horma.evals import _cabeceras
+    cv = "# Ana\n\nCamarera · Atención de mesas · TPV\n\n## Experiencia\nCamarera · Bar Sol · 2021-2024\n"
+    assert _cabeceras(cv, sin_titular=True) == {"camarera · bar sol · 2021-2024"}
+    assert len(_cabeceras(cv)) == 2
+
+
+def test_un_caso_de_flujo_que_falla_guarda_su_cv_para_poder_verlo(tmp_path, monkeypatch):
+    caso = _caso("10")
+    raiz = _copiar(tmp_path, "cv", caso.name)
+    malo = {"modo": "flujo", "cv_base_id": 1, "cv": "## Experiencia\nCamarera · Bar Inventado · 2018-2024\n",
+            "traza": [], "carta": "", "carta_traza": [], "oferta_texto": "", "saludo": "", "huecos": [],
+            "instrucciones_embebidas": [], "maestro": "", "base": "",
+            "medidas": {"llamadas": 3, "cobertura_ats": 1.0}}
+    monkeypatch.setattr("horma.evals._correr_cv", lambda e, prov, impl=None: malo)
+    d = correr_set("cv", raiz=raiz, simulado=True)["detalle"][0]
+    assert "datos" in d["fallos"] and "error" not in d
+    assert d["salidas"][0]["cv"] == malo["cv"]

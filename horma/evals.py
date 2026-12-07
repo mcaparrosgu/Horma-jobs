@@ -598,9 +598,15 @@ def _texto_oferta(oferta: dict) -> str:
     return "\n".join(p for p in partes if p)
 
 
-def _cabeceras(texto: str) -> set[str]:
-    """Líneas de cabecera (cargo · empresa · fechas, titulación · centro · fechas), sin formato."""
-    return {" ".join(x.casefold().split()) for x in texto.splitlines() if "·" in x}
+def _cabeceras(texto: str, *, sin_titular: bool = False) -> set[str]:
+    """Líneas de cabecera (cargo · empresa · fechas, titulación · centro · fechas), sin formato.
+    Con `sin_titular`, se ignora lo anterior al primer apartado (`## …`): el titular del CV
+    («Camarera · Atención de mesas · TPV») no es un puesto."""
+    lineas = texto.splitlines()
+    if sin_titular:
+        antes = next((i for i, x in enumerate(lineas) if x.startswith("## ")), 0)
+        lineas = lineas[antes:]
+    return {" ".join(x.casefold().split()) for x in lineas if "·" in x}
 
 
 CARTA_NEUTRA = "Hola, equipo:\nUn saludo"
@@ -680,7 +686,7 @@ def _comparar_cv(o: dict, esperado: dict) -> list[str]:
         fallos.append("seleccion")
     # Cargos, empresas, fechas y titulaciones: las cabeceras del CV existen tal cual en el maestro o en el
     # base, y todo el CV pasa el verificador.
-    if (not _cabeceras(o["cv"]) <= _cabeceras(o["maestro"]) | _cabeceras(o["base"])
+    if (not _cabeceras(o["cv"], sin_titular=True) <= _cabeceras(o["maestro"]) | _cabeceras(o["base"])
             or verificar_trazabilidad(o["cv"], o["traza"], [o["maestro"], o["base"]])):
         fallos.append("datos")
     texto_cv = o["cv"].casefold()
@@ -1186,7 +1192,8 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
             detalle.append({"caso": caso.name, "fallos": fallos, **({"error": error} if error else {}),
                             **({"citas_fallidas": citas} if any(citas) else {}),
                             # Lo grabado permite ajustar suelos y topes sin volver a llamar (T14f y T14g).
-                            **({"salidas": salidas} if nombre == "recomendacion" and error is None else {}),
+                            **({"salidas": salidas} if error is None and (nombre == "recomendacion" or (
+                                nombre == "cv" and fallos and obtenido.get("modo") == "flujo")) else {}),
                             **({"medidas": medidas} if medidas else {}), **variacion})
             if tope_coste is not None and sum(x.coste for x in llamadas) > tope_coste:
                 detenido = True

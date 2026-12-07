@@ -353,8 +353,8 @@ paso lleva 🔒.
 | Paso | Spec | Qué usa la parte 2 | Requisitos que esperan |
 |---|---|---|---|
 | 3 | 013 (firmada, sin construir) | PDF final comprobado (RF-13.13, 13.20); contacto en Perfil (RF-13.24) para campos fijos, copias y avisos; eliminatorios (RF-13.21, 13.22) | RF-11.2c, 11.3c, 11.6b, 11.12 (puntos 3 y 4), 11.18b, 11.21b |
-| 4 | 015 (sin spec) | Pantalla «Configuración»; consentimientos con texto y fecha; contacto fuera del modelo; borrar y descargar (las tablas de esta parte entran ahí); política de privacidad con el envío y la dirección de Horma | RF-11.2d, 11.5 a 11.5c, 11.7, 11.9 |
-| 6 | 016 (sin spec) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
+| 4 | 015 (firmada el 7-dic, sin construir) | Pantalla «Configuración» (RF-15.17); consentimientos con texto, versión y fecha (RF-15.18); contacto fuera del modelo (RF-15.4); borrar y descargar por el registro de tablas con dueña, en el que entran las tablas de esta parte (RF-15.15, RT-22); política de privacidad con versión, a la que esta parte añade el envío y la dirección de Horma (RF-15.21, 15.22) | RF-11.2d, 11.5 a 11.5c, 11.7, 11.9 |
+| 6 | 016 (firmada el 7-dic, sin construir; tabla `respuestas`, RF-16.14) | Tabla de respuestas con origen, compartida (como mínimo: usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación) | RF-11.5, 11.7, 11.8b |
 | 5 | 014 (en construcción; programador y «¿sigue abierta?» ya en `main`, PR #56) | Programador genérico (RF-14.8); vigencia antes de enviar (RF-14.20, 14.21); script que despierta el PC (T14) | RF-11.3b, 11.12 (punto 7), 11.21, 11.23, 11.35 |
 | 2 | 012 (cerrado, D-127) | Nivel de cada puesto (RF-12.10) | RF-11.4 |
 | 11 | 018 (firmada el 7-dic; RF-18.5) | Tareas periódicas que nunca corren dos veces a la vez, aunque haya varios `worker`; Horma en el servidor de OVH (D-261, D-264) | RF-11.35 |
