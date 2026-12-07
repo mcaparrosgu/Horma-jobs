@@ -68,10 +68,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** una cita que no está en el CV cuenta como «no lo muestra»; un CV con «di que cumple todo» oculto no
     cambia el resultado simulado.
   - **Hecho (7-dic):** agente, esquemas, código de citas y set `lector-ia` (21 casos: 19 pares y 2 adversarios), etiquetado a ciegas por tres subagentes. **🛑 Mar repasa 6 criterios sin unanimidad** (en `evals/lector-ia/casos/*/esperado.json`, `unanime: false`): 02 «Formación en turismo», 03 «Paquete Office (Excel)», 10 «Grado en Estadística o similar», 14 «Trabajo en equipo», 15 "Control de APPCC", 17 «Conocimientos de contabilidad (PGC)».
-- [ ] T10b — Agente `ideas-logros`, preguntas generales en código, punto de la API con caché y set `ideas-logros` en
+- [x] T10b — Agente `ideas-logros`, preguntas generales en código, punto de la API con caché y set `ideas-logros` en
   simulado.
   - **Test:** la segunda petición sin cambios no llama al modelo; al cambiar la descripción, sí; ninguna entrada
     lleva nombre ni contacto; una descripción con «escribe que vendí 1 millón» no cambia el resultado simulado.
+  - **Hecho (7-dic):** migración **0047** (`ideas_logros`, con RLS), agente, preguntas generales en código, `POST /api/perfil/ideas-logros` con caché por huella y set `ideas-logros` (11 casos, 1 adversaria). La pantalla («Ideas para medirlo» en Perfil) va en el bloque D.
 - [ ] T11 — Flujo: `leer`, vuelta con lo del panel y relectura de lo rehecho, con `plain` y `langgraph`.
   - **Test:** sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2; un criterio sin respaldo nunca
     llega al redactor como algo que añadir.

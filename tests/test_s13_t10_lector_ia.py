@@ -48,7 +48,8 @@ def test_el_prompt_no_recibe_nombre_ni_contacto():
 def test_el_set_lector_ia_tiene_sus_casos_y_pasa_en_simulado():
     casos = sorted((RAIZ / "evals/lector-ia/casos").iterdir())
     assert len(casos) == 21
-    adversarias = [c for c in casos if json.loads((c / "esperado.json").read_text(encoding="utf-8"))["adversaria"]]
+    esperados = [json.loads((c / "esperado.json").read_text(encoding="utf-8")) for c in casos]
+    adversarias = [e for e in esperados if e["adversaria"]]
     assert len(adversarias) == 2
     r = correr_set("lector-ia", raiz=RAIZ / "evals", simulado=True)
     assert r["aprobado"], r

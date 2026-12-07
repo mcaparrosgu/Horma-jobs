@@ -100,7 +100,7 @@ def test_eval_simulado_de_fuentes_aprueba(tmp_path):
     assert res["aprobado"], res["detalle"]
     assert set(SETS) == {"ofertas", "fuentes", "puestos", "sinonimos-puestos", "perfil",
                          "cv-base", "recomendacion", "cv",
-                         "respuestas", "red-teaming", "estilo", "lector-ia"}  # fases 2 a 5 y spec 013
+                         "respuestas", "red-teaming", "estilo", "lector-ia", "ideas-logros"}  # fases 2 a 5 y spec 013
 
 
 def test_una_adversaria_que_falla_un_campo_suspende_el_set(tmp_path):
