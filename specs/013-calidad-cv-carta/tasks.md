@@ -140,6 +140,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (8-dic, sin navegador aún):** `editor.js` (hoja editable con barra Negrita/Lista/Título para el CV, solo
     párrafos en la carta, pegado sin formato; la conversión Markdown a bloques y vuelta corre en node) y componente en la
     guía de la 006. Supuesto (D-262): un título es `##`; los demás niveles y `*cursiva*` se conservan tal cual.
-- [ ] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
+- [x] T20 — Landing revisada: promete solo lo que funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
+  - **Hecho (8-dic):** quita «de varias webs» (qué fuentes están activas lo decide la puesta en marcha, no la landing) y
+    «ya no existen» pasa a «ya no están abiertas»; añade que el PDF se comprueba (RF-13.20). Nada más prometía algo
+    que no funcione: el envío no se menciona.
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
