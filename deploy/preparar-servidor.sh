@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Deja un servidor Debian/Ubuntu nuevo listo y endurecido (RF-18.11). Se puede repetir: la segunda vez no cambia nada.
+# Como root:  HORMA_CLAVE_SSH='ssh-ed25519 AAAA… mar' [HORMA_CLAVE_PUBLICAR='ssh-ed25519 AAAA… ci'] ./preparar-servidor.sh
+# HORMA_REPO_URL: de dónde se baja Horma (por defecto, el repositorio público).
+set -euo pipefail
+
+HORMA_REPO_URL="${HORMA_REPO_URL:-https://github.com/mcaparrosgu/Horma-jobs.git}"
+HORMA_DIR="${HORMA_DIR:-/srv/horma}"
+USUARIA="horma"
+
+[ "$(id -u)" -eq 0 ] || { echo "Ejecútalo como root." >&2; exit 1; }
+[ -n "${HORMA_CLAVE_SSH:-}" ] || { echo "Falta HORMA_CLAVE_SSH (tu clave pública de SSH)." >&2; exit 1; }
+
+export DEBIAN_FRONTEND=noninteractive
+APT_HECHO=0
+instalar() {  # instalar <paquete>...: solo lo que falta
+  local falta=() p
+  for p in "$@"; do dpkg -s "$p" >/dev/null 2>&1 || falta+=("$p"); done
+  [ "${#falta[@]}" -eq 0 ] && return 0
+  if [ "$APT_HECHO" -eq 0 ]; then apt-get update -qq; APT_HECHO=1; fi
+  apt-get install -y -qq --no-install-recommends "${falta[@]}"
+}
+
+# Escribe un archivo solo si cambia (así repetir el guion no toca nada).
+escribir() {  # escribir <ruta> <modo>  (contenido por la entrada estándar)
+  local ruta="$1" modo="$2" tmp
+  tmp="$(mktemp)"; cat > "$tmp"
+  if [ ! -f "$ruta" ] || ! cmp -s "$tmp" "$ruta"; then install -D -m "$modo" "$tmp" "$ruta"; fi
+  rm -f "$tmp"
+}
+
+instalar ca-certificates curl gnupg git age rclone unattended-upgrades cron
+command -v ufw >/dev/null 2>&1 || instalar ufw
+
+# Usuaria sin contraseña y con tu clave
+id "$USUARIA" >/dev/null 2>&1 || useradd --create-home --shell /bin/bash "$USUARIA"
+install -d -m 700 -o "$USUARIA" -g "$USUARIA" "/home/$USUARIA/.ssh"
+claves="/home/$USUARIA/.ssh/authorized_keys"
+{
+  printf '%s\n' "$HORMA_CLAVE_SSH"
+  # Clave de publicar: solo puede lanzar publicar.sh con un SHA (RF-18.12)
+  if [ -n "${HORMA_CLAVE_PUBLICAR:-}" ]; then
+    printf 'command="%s/deploy/publicar.sh",restrict %s\n' "$HORMA_DIR" "$HORMA_CLAVE_PUBLICAR"
+  fi
+} | escribir "$claves" 600
+chown "$USUARIA:$USUARIA" "$claves"
+
+# sshd: sin contraseña ni root. El 00- gana a lo que venga después.
+escribir /etc/ssh/sshd_config.d/00-horma.conf 644 <<'CFG'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+CFG
+if command -v sshd >/dev/null 2>&1; then
+  sshd -t
+  if command -v systemctl >/dev/null 2>&1; then systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true; fi
+fi
+
+# Cortafuegos: solo 22, 80 y 443
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+for puerto in 22 80 443; do ufw allow "$puerto/tcp" >/dev/null; done
+ufw --force enable >/dev/null
+
+# Actualizaciones automáticas solo de seguridad (Debian y Ubuntu: es lo que trae por defecto)
+escribir /etc/apt/apt.conf.d/20auto-upgrades 644 <<'CFG'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+CFG
+
+# Docker y su plugin de Compose, del repositorio oficial
+if ! command -v docker >/dev/null 2>&1; then
+  . /etc/os-release
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL "https://download.docker.com/linux/$ID/gpg" -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$ID $VERSION_CODENAME stable" \
+    > /etc/apt/sources.list.d/docker.list
+  apt-get update -qq; APT_HECHO=1
+  instalar docker-ce docker-ce-cli containerd.io docker-compose-plugin
+fi
+getent group docker >/dev/null 2>&1 && usermod -aG docker "$USUARIA"
+
+# Carpeta de Horma: el repositorio público (el Compose y los guiones llegan con cada publicación)
+if [ ! -d "$HORMA_DIR/.git" ]; then
+  install -d -o "$USUARIA" -g "$USUARIA" "$HORMA_DIR"
+  su "$USUARIA" -c "git clone --quiet '$HORMA_REPO_URL' '$HORMA_DIR'"
+fi
+
+# Secretos: el archivo existe con permisos 600; los internos se generan aquí y no se imprimen.
+env_prod="$HORMA_DIR/.env.produccion"
+if [ ! -f "$env_prod" ]; then
+  install -m 600 -o "$USUARIA" -g "$USUARIA" /dev/null "$env_prod"
+  secreto() { head -c 48 /dev/urandom | base64 | tr -d '/+=\n' | head -c 40; }
+  {
+    echo "POSTGRES_USER=horma"
+    echo "POSTGRES_DB=horma"
+    echo "POSTGRES_PASSWORD=$(secreto)"
+    echo "HORMA_APP_PASSWORD=$(secreto)"
+    echo "HORMA_MIGRADOR_PASSWORD=$(secreto)"
+    echo "SESSION_SECRET=$(secreto)"
+  } >> "$env_prod"
+fi
+chmod 600 "$env_prod"; chown "$USUARIA:$USUARIA" "$env_prod"
+# DATABASE_URL_MIGRACIONES se completa con la contraseña generada
+if ! grep -q '^DATABASE_URL_MIGRACIONES=' "$env_prod"; then
+  mig="$(grep '^HORMA_MIGRADOR_PASSWORD=' "$env_prod" | cut -d= -f2-)"
+  echo "DATABASE_URL_MIGRACIONES=postgresql+psycopg://horma_migrador:${mig}@postgres:5432/horma" >> "$env_prod"
+fi
+
+# Copia diaria a las 04:00 (RF-18.14): temporizador de systemd
+escribir /etc/systemd/system/horma-copia.service 644 <<CFG
+[Unit]
+Description=Copia diaria cifrada de Horma
+[Service]
+Type=oneshot
+User=$USUARIA
+ExecStart=$HORMA_DIR/deploy/copia.sh
+CFG
+escribir /etc/systemd/system/horma-copia.timer 644 <<'CFG'
+[Unit]
+Description=Copia diaria de Horma a las 04:00
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+CFG
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload
+  systemctl enable --now horma-copia.timer
+fi
+
+echo "Servidor listo. Siguiente: copia tu .env.produccion completo a $env_prod (sin pasarlo por el chat)."

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Publica en el servidor exactamente la versión <sha> de main (RF-18.12, RF-18.13).
+# Lo lanza la CI por SSH con la clave restringida (el SHA llega en SSH_ORIGINAL_COMMAND) o tú a mano:
+#   deploy/publicar.sh <sha>        publicar o volver atrás (un SHA ya publicado no migra)
+# Todo va dentro de main() para que bash lo lea entero antes de que el checkout reemplace este archivo.
+set -euo pipefail
+
+main() {
+  local sha="${1:-${SSH_ORIGINAL_COMMAND:-}}"
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Uso: publicar.sh <sha de 40 caracteres>" >&2; return 2; }
+
+  HORMA_DIR="${HORMA_DIR:-/srv/horma}"
+  # shellcheck source=lib.sh
+  . "$HORMA_DIR/deploy/lib.sh"
+  cd "$HORMA_DIR"
+
+  # Una publicación a la vez
+  if ! mkdir "$HORMA_DIR/.publicando" 2>/dev/null; then registrar "ya hay una publicación en marcha"; return 3; fi
+  trap 'rmdir "$HORMA_DIR/.publicando" 2>/dev/null || true' EXIT
+
+  local anterior; anterior="$(cat version 2>/dev/null || true)"
+
+  # Solo versiones de main
+  git fetch --quiet origin main
+  git merge-base --is-ancestor "$sha" origin/main || { registrar "$sha no es de main: no se publica"; return 4; }
+  git checkout --quiet --force --detach "$sha"
+
+  export HORMA_VERSION="$sha"
+  dc pull --quiet
+
+  # Un SHA ya publicado antes es una vuelta atrás: la versión anterior funciona con el esquema nuevo (RF-18.13)
+  if grep -qx "$sha" versiones 2>/dev/null; then
+    registrar "vuelta atrás a $sha: sin copia ni migración"
+  else
+    mkdir -p copias-locales
+    dc exec -T postgres pg_dump -Fc -U "$(leer_env POSTGRES_USER)" "$(leer_env POSTGRES_DB)" > copias-locales/previa.dump.tmp
+    mv copias-locales/previa.dump.tmp copias-locales/previa.dump
+    if ! dc run --rm --no-deps -T api alembic upgrade head; then
+      registrar "la migración falla: no se publica; sigue $anterior"
+      [ -z "$anterior" ] || git checkout --quiet --force --detach "$anterior"
+      latido fallo
+      return 5
+    fi
+  fi
+
+  dc up -d --remove-orphans
+
+  local intentos=0
+  until dc exec -T api python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/salud', timeout=3)" >/dev/null 2>&1; do
+    intentos=$((intentos + 1))
+    if [ "$intentos" -ge "${HORMA_SALUD_INTENTOS:-24}" ]; then  # 24 × 5 s = 2 min
+      registrar "/salud no responde con $sha: vuelta a ${anterior:-ninguna}"
+      if [ -n "$anterior" ]; then
+        git checkout --quiet --force --detach "$anterior"
+        HORMA_VERSION="$anterior" dc up -d --remove-orphans
+      fi
+      latido fallo
+      return 6
+    fi
+    sleep "${HORMA_SALUD_ESPERA:-5}"
+  done
+
+  printf '%s\n' "$sha" > version
+  grep -qx "$sha" versiones 2>/dev/null || printf '%s\n' "$sha" >> versiones
+  registrar "publicado $sha"
+}
+
+main "$@"
+exit $?

@@ -38,6 +38,8 @@ jobs:
         run: uv run ruff check .
       - name: Arquitectura (RT-02, RT-13)
         run: uv run lint-imports
+      - name: Guiones del servidor (shellcheck)
+        run: shellcheck deploy/*.sh
       - name: Postgres de pruebas
         run: |
           {

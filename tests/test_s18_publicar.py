@@ -1,0 +1,188 @@
+"""Spec 018 · T10 y T11 (RF-18.11 a 18.13): guiones del servidor, imágenes en la CI y publicar.
+Sin Docker ni red: `docker` y `curl` son simulados con guiones en el PATH; el repositorio de origen es local."""
+# ruff: noqa: E501
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+RAIZ = Path(__file__).resolve().parent.parent
+DEPLOY = RAIZ / "deploy"
+
+
+def _bash() -> str:
+    for c in (r"C:\Program Files\Git\bin\bash.exe", "/usr/bin/bash", "/bin/bash"):
+        if Path(c).exists():
+            return c
+    pytest.skip("No hay bash")
+
+
+BASH = _bash()
+GUIONES = sorted(DEPLOY.glob("*.sh"))
+
+
+def _p(ruta: Path) -> str:
+    return ruta.as_posix()
+
+
+# ---------- T10: los guiones ----------
+@pytest.mark.parametrize("guion", GUIONES, ids=lambda g: g.name)
+def test_los_guiones_tienen_sintaxis_valida(guion):
+    r = subprocess.run([BASH, "-n", _p(guion)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.skipif(shutil.which("shellcheck") is None, reason="shellcheck solo está en la CI")
+def test_shellcheck_limpio():
+    r = subprocess.run(["shellcheck", *map(str, GUIONES)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
+
+
+def test_el_servidor_se_endurece_sin_contrasena_ni_root_y_con_tres_puertos():
+    s = (DEPLOY / "preparar-servidor.sh").read_text(encoding="utf-8")
+    assert "PasswordAuthentication no" in s and "PermitRootLogin no" in s
+    assert "for puerto in 22 80 443; do" in s
+    assert s.count("ufw allow") == 1  # solo el bucle de 22, 80 y 443
+
+
+# ---------- T11: imágenes en la CI ----------
+def test_el_flujo_de_desplegar_solo_corre_en_main_y_tras_la_ci():
+    f = yaml.safe_load((RAIZ / ".github/workflows/desplegar.yml").read_text(encoding="utf-8"))
+    disparo = f.get("on", f.get(True))
+    assert set(disparo) == {"workflow_run"}
+    assert disparo["workflow_run"]["workflows"] == ["CI"] and disparo["workflow_run"]["branches"] == ["main"]
+    assert "success" in f["jobs"]["imagenes"]["if"] and "push" in f["jobs"]["imagenes"]["if"]
+    assert f["jobs"]["publicar"]["needs"] == "imagenes"
+    assert f["jobs"]["publicar"]["environment"] == "produccion"
+
+
+def test_las_imagenes_no_llevan_env_ni_data():
+    ignorado = (RAIZ / ".dockerignore").read_text(encoding="utf-8").split()
+    assert ".env" in ignorado and ".env.*" in ignorado and "data" in ignorado
+    for df in (RAIZ / "Dockerfile", RAIZ / "docker/navegador.Dockerfile"):
+        for linea in df.read_text(encoding="utf-8").splitlines():
+            if linea.startswith("COPY ") and "--from" not in linea:
+                origen = linea.split()[1:-1]
+                assert not [o for o in origen if o.startswith((".env", "data", "docs", "."))], linea
+
+
+def test_el_compose_de_produccion_usa_la_imagen_del_sha_y_no_construye():
+    s = (RAIZ / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    assert s.count("horma:${HORMA_VERSION:?") == 3 and "horma-navegador:${HORMA_VERSION:?" in s
+
+
+# ---------- T11: publicar.sh con docker simulado ----------
+STUB_DOCKER = """#!/usr/bin/env bash
+echo "${HORMA_VERSION:-} | $*" >> "$STUB_LOG"
+case "$*" in
+  *pg_dump*) echo volcado ;;
+  *alembic*) exit "${STUB_MIGRA_RC:-0}" ;;
+  *urlopen*) grep -qxF "$(cat "$STUB_ESTADO" 2>/dev/null)" <<< "${STUB_ROTAS:-}" && exit 1; exit 0 ;;
+  *" up "*) echo "$HORMA_VERSION" > "$STUB_ESTADO" ;;
+esac
+"""
+STUB_CURL = '#!/usr/bin/env bash\necho "curl $*" >> "$STUB_LOG"\n'
+
+
+def _git(cwd, *a):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def servidor(tmp_path):
+    origen = tmp_path / "origen"
+    origen.mkdir()
+    _git(origen, "init", "-q", "-b", "main")
+    shutil.copytree(DEPLOY, origen / "deploy")
+    shas = {}
+    for v in ("A", "B", "C"):  # A y B, de main; C, de otra rama
+        if v == "C":
+            _git(origen, "switch", "-q", "-c", "otra")
+        (origen / "version-codigo").write_text(v)
+        _git(origen, "add", "-A")
+        _git(origen, "commit", "-q", "-m", v)
+        shas[v] = _git(origen, "rev-parse", "HEAD")
+    _git(origen, "switch", "-q", "main")
+    horma = tmp_path / "horma"
+    _git(tmp_path, "clone", "-q", str(origen), str(horma))
+    _git(horma, "fetch", "-q", "origin", "otra")  # C existe en el servidor pero no es de main
+    _git(horma, "checkout", "-q", "--detach", shas["A"])
+    (horma / ".env.produccion").write_text("POSTGRES_USER=horma\nPOSTGRES_DB=horma\nHORMA_LATIDO_URL=http://aviso.test/x\n")
+    for f in ("docker-compose.yml", "docker-compose.prod.yml"):
+        (horma / f).write_text("")
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    for n, c in (("docker", STUB_DOCKER), ("curl", STUB_CURL)):
+        (bin_ / n).write_text(c, newline="\n")
+    log = tmp_path / "log.txt"
+    log.write_text("")
+    env = {**os.environ, "PATH": _p(bin_) + os.pathsep + os.environ["PATH"], "HORMA_DIR": _p(horma),
+           "STUB_LOG": _p(log), "STUB_ESTADO": _p(tmp_path / "estado"), "HORMA_SALUD_ESPERA": "0",
+           "HORMA_SALUD_INTENTOS": "2", "HORMA_CURL": _p(bin_ / "curl")}
+
+    class S:
+        pass
+    s = S()
+    s.shas, s.horma, s.env, s.log = shas, horma, env, log
+
+    def publicar(sha, **extra):
+        return subprocess.run([BASH, _p(horma / "deploy/publicar.sh"), sha], env={**env, **extra},
+                              capture_output=True, text=True)
+    s.publicar = publicar
+    s.version = lambda: (horma / "version").read_text().strip() if (horma / "version").exists() else None
+    s.llamadas = lambda: log.read_text()
+    return s
+
+
+def test_publica_la_version_y_la_anota(servidor):
+    r = servidor.publicar(servidor.shas["A"])
+    assert r.returncode == 0, r.stderr
+    assert servidor.version() == servidor.shas["A"]
+    ll = servidor.llamadas()
+    assert "pg_dump" in ll and "alembic upgrade head" in ll and " up -d" in ll
+    assert (servidor.horma / "copias-locales/previa.dump").exists()
+
+
+def test_una_b_que_no_responde_deja_a_en_marcha_y_da_el_latido_de_fallo(servidor):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    r = servidor.publicar(servidor.shas["B"], STUB_ROTAS=servidor.shas["B"])
+    assert r.returncode != 0
+    assert servidor.version() == servidor.shas["A"]
+    assert (servidor.horma / "version-codigo").read_text() == "A"  # el código del servidor vuelve a A
+    assert (servidor.env["STUB_ESTADO"] and Path(servidor.env["STUB_ESTADO"]).read_text().strip() == servidor.shas["A"])
+    assert "curl" in servidor.llamadas() and "/fail" in servidor.llamadas()
+
+
+def test_una_migracion_que_falla_no_publica(servidor):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    antes = servidor.llamadas().count(" up -d")
+    r = servidor.publicar(servidor.shas["B"], STUB_MIGRA_RC="1")
+    assert r.returncode != 0
+    assert servidor.llamadas().count(" up -d") == antes
+    assert servidor.version() == servidor.shas["A"] and "/fail" in servidor.llamadas()
+
+
+def test_publicar_el_sha_anterior_vuelve_atras_sin_migrar(servidor):
+    for v in "AB":
+        assert servidor.publicar(servidor.shas[v]).returncode == 0
+    migraciones = servidor.llamadas().count("alembic")
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    assert servidor.llamadas().count("alembic") == migraciones
+    assert servidor.version() == servidor.shas["A"]
+
+
+def test_un_sha_que_no_es_de_main_se_niega(servidor):
+    r = servidor.publicar(servidor.shas["C"])
+    assert r.returncode == 4 and servidor.version() is None
+    assert " up -d" not in servidor.llamadas()
+
+
+def test_solo_acepta_un_sha_completo_y_lee_el_de_ssh(servidor):
+    assert servidor.publicar("main; rm -rf /").returncode == 2
+    r = subprocess.run([BASH, _p(servidor.horma / "deploy/publicar.sh")],
+                       env={**servidor.env, "SSH_ORIGINAL_COMMAND": servidor.shas["A"]}, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

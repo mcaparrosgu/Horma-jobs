@@ -1,0 +1,27 @@
+# deploy/ — guiones del servidor (spec 018, RF-18.11 a 18.15)
+
+Horma entera en un servidor de OVH con el Compose de producción (D-264). Los guiones son `bash`, se revisan con
+`shellcheck` en la CI y se prueban en [tests/test_s18_publicar.py](../tests/test_s18_publicar.py) y
+[tests/test_s18_servidor_docker.py](../tests/test_s18_servidor_docker.py).
+
+| Guion | Qué hace | Quién lo lanza |
+|---|---|---|
+| `preparar-servidor.sh` | Deja un Debian/Ubuntu nuevo listo: usuaria `horma` con tu clave SSH, `sshd` sin contraseña ni `root`, `ufw` con 22, 80 y 443, actualizaciones de seguridad, Docker, `/srv/horma` (repositorio público), `.env.produccion` con permisos 600 y los secretos internos generados allí, temporizador de la copia. Se puede repetir. | Tú, una vez, como `root` |
+| `publicar.sh <sha>` | Publica ese SHA de `main`: copia local de la base, migración con el rol migrador, `up -d` y espera a `/salud` (2 min); si no responde, vuelve a la versión anterior y da el latido de fallo. Un SHA ya publicado es una vuelta atrás: sin copia ni migración. | La CI por SSH (clave restringida) o tú a mano |
+| `copia.sh` | Cada día a las 04:00: `pg_dump` + documentos + manifiesto (filas por tabla y `sha256` de cada documento), cifrado con `age` para las claves de `claves-copia.pub` (mínimo dos), subida con `rclone`, borrado de lo de más de 14 días y latido. Disco por encima del 80 %: latido de fallo. | El temporizador `horma-copia.timer` |
+| `restaurar.sh` | Restaura una copia en una base aparte y comprueba filas y huellas. Se niega con la base de producción salvo `--encima-de-produccion` y confirmación escrita. | Tú |
+| `lib.sh` | Funciones comunes (no se ejecuta). | — |
+
+## Orden de la primera vez
+1. En el servidor, como `root`: `HORMA_CLAVE_SSH='ssh-ed25519 …' HORMA_CLAVE_PUBLICAR='ssh-ed25519 …' ./preparar-servidor.sh`
+   (la clave de publicar es la pública de la privada que guardas solo en el entorno `produccion` de GitHub).
+2. Copia tu `.env.produccion` completo a `/srv/horma/.env.produccion` (por `scp`, nunca por el chat) y pon en
+   `/srv/horma/claves-copia.pub` las dos claves públicas de `age`.
+3. Las imágenes de GHCR se hacen públicas una vez (el repositorio lo es y no llevan secretos).
+4. Cada PR fusionado en `main`: `desplegar.yml` construye `horma` y `horma-navegador` con el SHA y lanza `publicar.sh`.
+
+## Variables
+`.env.produccion`: `HORMA_LATIDO_URL` (servicio de aviso; el de fallo es la misma URL con `/fail`),
+`HORMA_ALMACEN` (remoto de `rclone`, p. ej. `almacen:horma-copias`) y las `RCLONE_CONFIG_ALMACEN_*` de su
+almacén, `COMPOSE_PROFILES` (`ingesta,navegador` cuando toque, tras la mudanza).
+Solo para pruebas: `HORMA_DIR`, `HORMA_PG_CMD`, `HORMA_ARCHIVOS_CMD`, `HORMA_CURL`, `HORMA_SALUD_ESPERA`, `HORMA_SALUD_INTENTOS`.
