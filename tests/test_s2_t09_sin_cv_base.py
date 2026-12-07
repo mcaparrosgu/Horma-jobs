@@ -81,7 +81,7 @@ def test_el_respaldo_usa_un_cv_base_si_se_le_pasa(impl):
 
 def test_el_juez_sigue_pudiendo_corregir_sin_cv_base(impl):
     e, _ = _correr(impl, [_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "inflado")),
-                          CARTA, ], _estado())
+                          CARTA, APROBADO], _estado())
     assert e["vuelta_hecha"] is True
 
 

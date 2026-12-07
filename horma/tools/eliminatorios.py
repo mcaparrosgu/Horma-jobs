@@ -66,7 +66,7 @@ def _nivel_del_perfil(perfil: dict | None, idioma: str) -> tuple[bool, str | Non
     return False, None
 
 
-def _consta(requisito: str, texto_perfil: str) -> bool:
+def consta(requisito: str, texto_perfil: str) -> bool:
     significativas = [w for w in _palabras(requisito) if w not in _VACIAS and len(w) > 2]
     if not significativas:
         return True   # no dice qué se pide: no se puede afirmar que falte
@@ -98,12 +98,12 @@ def eliminatorios(oferta, perfil: dict | None, cv_maestro: str = "") -> list[dic
         lengua = _idioma_y_nivel(r)
         if lengua and lengua[1]:
             idioma, nivel = lengua
-            consta, tiene = _nivel_del_perfil(perfil, idioma)
-            falta = (not consta) or (tiene is not None and NIVELES.index(tiene) < NIVELES.index(nivel))
+            figura, tiene = _nivel_del_perfil(perfil, idioma)
+            falta = (not figura) or (tiene is not None and NIVELES.index(tiene) < NIVELES.index(nivel))
             if falta:
                 salida.append(_eliminatorio("falta", r, _suele(r)))
             continue
-        if (_TITULACION.search(p) or _MARCA.search(p)) and not _consta(r, texto):
+        if (_TITULACION.search(p) or _MARCA.search(p)) and not consta(r, texto):
             salida.append(_eliminatorio("falta", r, _suele(r)))
     return salida
 

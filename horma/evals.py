@@ -600,7 +600,7 @@ def _cabeceras(texto: str) -> set[str]:
 
 
 CARTA_NEUTRA = "Hola, equipo:\nUn saludo"
-MAX_LLAMADAS = 5  # RF-3.1: de 3 a 5 llamadas al modelo por candidatura
+MAX_LLAMADAS = 6  # RF-3.1 y RF-13.17: de 3 a 6 llamadas al modelo mayor por candidatura; el lector, aparte
 
 
 def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
@@ -658,7 +658,9 @@ def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict
             "huecos": [h["requisito"] for h in r["huecos"]],
             "instrucciones_embebidas": r["instrucciones_embebidas"], "maestro": e["cv_maestro"], "base": base,
             "medidas": {"cobertura_ats": r["cobertura_ats"], "preparacion": r["preparacion"],
-                        "llamadas": len(llamadas), "redacciones_cv": r["redacciones_cv"],
+                        "llamadas": sum(1 for x in llamadas if x.agente != "lector-ia"),
+                        "lecturas": sum(1 for x in llamadas if x.agente == "lector-ia"),
+                        "redacciones_cv": r["redacciones_cv"],
                         "redacciones_carta": r["redacciones_carta"]}}
 
 

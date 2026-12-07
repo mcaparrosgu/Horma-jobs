@@ -34,7 +34,7 @@ OFERTA = Oferta(titulo="Camarera", empresa="Bar Luna", requisitos=["experiencia 
                 taxonomia=Taxonomia.model_validate(TAX)).model_dump(mode="json")
 MAESTRO = "# Ana Pérez\n\n## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV\n"
 BASE = "## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV"
-PASOS = ["elegir_cv_base", "redactar_cv", "redactar_carta", "comprobar", "juzgar", "componer"]
+PASOS = ["elegir_cv_base", "redactar_cv", "redactar_carta", "comprobar", "leer", "juzgar", "componer"]
 
 
 def _cv_base(id=1, estado="hecho", usuaria_id=7, sector="hosteleria_turismo",
@@ -141,8 +141,8 @@ def test_un_cv_base_de_una_version_anterior_del_perfil_no_deja_aviso():
 # --- T26: la vuelta única ----------------------------------------------------------------------
 def test_problemas_solo_en_la_carta_son_4_llamadas_y_se_rehace_solo_la_carta():
     juez = _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa"))
-    e, prov = _correr([_cv(), CARTA, juez, CARTA_2])
-    assert [_agente(prov, i) for i in range(4)] == ["cv", "carta", "juez", "carta"]
+    e, prov = _correr([_cv(), CARTA, juez, CARTA_2, APROBADO])
+    assert [_agente(prov, i) for i in range(5)] == ["cv", "carta", "juez", "carta", "juez"]
     assert "motivo carta promesa" in prov.llamadas[3]["usuario"]
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (1, 2) and e["vuelta_hecha"] is True
     assert e["carta_contenido"] == CARTA_2["contenido"]
@@ -151,8 +151,9 @@ def test_problemas_solo_en_la_carta_son_4_llamadas_y_se_rehace_solo_la_carta():
 
 def test_problemas_en_el_cv_son_5_llamadas_cv_y_despues_carta():
     juez = _juez(("cv", "Manejo de TPV", "inflado"))
-    e, prov = _correr([_cv(), CARTA, juez, _cv(), CARTA_2])
-    assert [_agente(prov, i) for i in range(5)] == ["cv", "carta", "juez", "cv", "carta"]
+    e, prov = _correr([_cv(), CARTA, juez, _cv(), CARTA_2, juez])
+    assert [_agente(prov, i) for i in range(6)] == ["cv", "carta", "juez", "cv", "carta", "juez"]
+    assert len(prov.lecturas) == 2  # el lector IA relee el CV rehecho
     assert "motivo cv inflado" in prov.llamadas[3]["usuario"]
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (2, 2)
     # La frase del problema sigue literal en el CV rehecho: queda como aviso en llano, junto a su frase.
@@ -162,15 +163,15 @@ def test_problemas_en_el_cv_son_5_llamadas_cv_y_despues_carta():
 
 
 def test_un_error_de_comprobar_en_el_cv_provoca_la_vuelta_aunque_el_juez_apruebe():
-    e, prov = _correr([CV_MALO, CARTA, APROBADO, _cv(), CARTA])
-    assert len(prov.llamadas) == 5
+    e, prov = _correr([CV_MALO, CARTA, APROBADO, _cv(), CARTA, APROBADO])
+    assert len(prov.llamadas) == 6
     assert "Hotel Ritz" in prov.llamadas[3]["usuario"] and "errores_previos" in prov.llamadas[3]["usuario"]
     assert e["preparacion"] == "lista" and e["avisos"] == []
 
 
 def test_un_error_de_comprobar_en_la_carta_llega_al_redactor_como_problema():
-    e, prov = _correr([_cv(), CARTA_MALA, APROBADO, CARTA])
-    assert [_agente(prov, i) for i in range(4)] == ["cv", "carta", "juez", "carta"]
+    e, prov = _correr([_cv(), CARTA_MALA, APROBADO, CARTA, APROBADO])
+    assert [_agente(prov, i) for i in range(5)] == ["cv", "carta", "juez", "carta", "juez"]
     assert "Dirigí un hotel" in prov.llamadas[3]["usuario"] and "sin_origen" in prov.llamadas[3]["usuario"]
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (1, 2) and e["preparacion"] == "lista"
 
@@ -182,8 +183,8 @@ def test_solo_palabras_ats_con_origen_y_juez_aprobado_usan_la_vuelta():
                       "Atención al cliente en sala",
                       traza=_cv()["traza"] + [{"frase": "Atención al cliente en sala",
                                               "fragmento": "Atención al cliente en sala"}])
-    e, prov = _correr([_cv(), CARTA, APROBADO, con_palabra, CARTA_2], estado=estado)
-    assert len(prov.llamadas) == 5 and e["vuelta_hecha"] is True
+    e, prov = _correr([_cv(), CARTA, APROBADO, con_palabra, CARTA_2, APROBADO], estado=estado)
+    assert len(prov.llamadas) == 6 and e["vuelta_hecha"] is True
     assert "Atención al cliente" in prov.llamadas[3]["usuario"]
     assert "palabras_sugeridas" in prov.llamadas[3]["usuario"]
     assert e["cobertura_ats"] == pytest.approx(1.0) and e["preparacion"] == "lista"
@@ -205,11 +206,11 @@ def test_los_huecos_del_redactor_se_conservan_sin_duplicar():
     assert e["huecos"][0]["propuesta"] == "Si lo tienes, añádelo tú."
 
 
-def test_nunca_hay_segundo_juicio_ni_mas_de_5_llamadas():
+def test_nunca_hay_segunda_vuelta_ni_mas_de_6_llamadas():
     juez = _juez(("cv", "Directora en Hotel Ritz, 2010-2015", "inflado"),
                  ("carta", "Dirigí un hotel de cinco estrellas.", "sin_origen"))
-    e, prov = _correr([CV_MALO, CARTA_MALA, juez, CV_MALO, CARTA_MALA])
-    assert len(prov.llamadas) == 5 and [_agente(prov, i) for i in range(5)].count("juez") == 1
+    e, prov = _correr([CV_MALO, CARTA_MALA, juez, CV_MALO, CARTA_MALA, juez])
+    assert len(prov.llamadas) == 6 and [_agente(prov, i) for i in range(6)].count("juez") == 2
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (2, 2) and e["preparacion"] == "pendiente_de_ti"
 
 
@@ -217,7 +218,7 @@ def test_nunca_hay_segundo_juicio_ni_mas_de_5_llamadas():
 def test_lo_que_queda_pendiente_sale_como_avisos_estructurados_en_llano():
     juez = _juez(("cv", "Directora en Hotel Ritz, 2010-2015", "inflado"),
                  ("carta", "Dirigí un hotel de cinco estrellas.", "promesa"))
-    e, _ = _correr([CV_MALO, CARTA_MALA, juez, CV_MALO, CARTA_MALA])
+    e, _ = _correr([CV_MALO, CARTA_MALA, juez, CV_MALO, CARTA_MALA, juez])
     assert e["preparacion"] == "pendiente_de_ti"
     avisos = e["avisos"]
     assert {a["documento"] for a in avisos} == {"cv", "carta"}
@@ -230,22 +231,22 @@ def test_lo_que_queda_pendiente_sale_como_avisos_estructurados_en_llano():
 
 def test_los_problemas_del_juez_se_filtran_por_su_frase_en_el_texto_final():
     juez = _juez(("cv", "Manejo de TPV", "inflado"), ("carta", "Trabajé en Bar Sol desde 2020.", "promesa"))
-    e, _ = _correr([_cv(), CARTA, juez, _cv(), CARTA_2])
+    e, _ = _correr([_cv(), CARTA, juez, _cv(), CARTA_2, juez])
     assert [m["frase"] for m in e["problemas_juez"]] == ["Manejo de TPV", "Trabajé en Bar Sol desde 2020."]
     assert [(a["documento"], a["frase"]) for a in e["avisos"]] == [("cv", "Manejo de TPV")]
 
 
 def test_el_formato_ats_deja_un_aviso_del_cv_en_llano():
     sin_cabecera = _cv("Camarera en Bar Sol, 2020-2023\nManejo de TPV")
-    e, prov = _correr([sin_cabecera, CARTA, APROBADO, sin_cabecera, CARTA_2])
-    assert len(prov.llamadas) == 5 and e["preparacion"] == "pendiente_de_ti"
+    e, prov = _correr([sin_cabecera, CARTA, APROBADO, sin_cabecera, CARTA_2, APROBADO])
+    assert len(prov.llamadas) == 6 and e["preparacion"] == "pendiente_de_ti"
     formato = [a for a in e["avisos"] if a["mensaje"] == TEXTOS_FORMATO["no tiene encabezados"]]
     assert formato and formato[0]["documento"] == "cv" and "ATS" not in formato[0]["mensaje"]
 
 
 def test_un_juez_que_no_aprueba_deja_pendiente_de_ti_y_el_flujo_no_toca_el_estado():
     juez = _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa"))
-    e, _ = _correr([_cv(), CARTA, juez, CARTA], estado=_estado(estado="borrador"))
+    e, _ = _correr([_cv(), CARTA, juez, CARTA, juez], estado=_estado(estado="borrador"))
     assert e["preparacion"] == "pendiente_de_ti" and e["estado"] == "borrador"
 
 
@@ -342,3 +343,49 @@ def test_un_fallo_del_clasificador_se_atribuye_a_su_paso():
     with pytest.raises(ErrorDePaso) as exc:
         flujo.run({"texto": "x", "estado_actual": "enviada"})
     assert exc.value.paso == "clasificar"
+
+
+# --- Spec 013 · T11: el panel (RF-13.14 a 13.17) -----------------------------------------------
+LECTURA_CV = {"criterios": [{"criterio": "Atención al cliente", "muestra": True,
+                             "cita": "Camarera en Bar Sol, 2020-2023"},
+                            {"criterio": "Manejo de TPV", "muestra": True, "cita": "Manejo de TPV"},
+                            {"criterio": "Inglés", "muestra": False, "cita": ""},
+                            {"criterio": "Experiencia en sala", "muestra": True,
+                             "cita": "Camarera en Bar Sol, 2020-2023"}], "instrucciones_embebidas": []}
+
+
+def _correr_con_lector(respuestas, lector, estado=None):
+    prov = ProveedorSimulado(respuestas, lector=lector)
+    return crear_candidatura(proveedor=prov).run(estado or _estado()), prov
+
+
+def test_sin_vuelta_son_3_llamadas_mayores_y_1_pequena():
+    e, prov = _correr_con_lector([_cv(), CARTA, APROBADO], [LECTURA_CV])
+    assert len(prov.llamadas) == 3 and len(prov.lecturas) == 1
+    assert [c["criterio"] for c in e["lectura_ia"] if not c["muestra"]] == ["Inglés"]
+
+
+def test_con_vuelta_del_cv_son_6_llamadas_mayores_y_2_pequenas():
+    juez = _juez(("cv", "Manejo de TPV", "inflado"))
+    e, prov = _correr_con_lector([_cv(), CARTA, juez, _cv(), CARTA_2, APROBADO], [LECTURA_CV, LECTURA_CV])
+    assert len(prov.llamadas) == 6 and len(prov.lecturas) == 2
+
+
+def test_un_criterio_sin_respaldo_nunca_llega_al_redactor_como_algo_que_anadir():
+    # «Inglés» no está en el perfil: es un hueco, no una orden de escribirlo (RF-13.16).
+    e, prov = _correr_con_lector([_cv(), CARTA, APROBADO], [LECTURA_CV])
+    assert e["panel_cv"] == [] and len(prov.llamadas) == 3 and e["vuelta_hecha"] is False
+
+
+def test_un_criterio_con_respaldo_sin_prueba_en_el_cv_provoca_la_vuelta():
+    lectura = {**LECTURA_CV, "criterios": [{"criterio": "Manejo de TPV", "muestra": False, "cita": ""},
+                                           *LECTURA_CV["criterios"][1:]]}
+    e, prov = _correr_con_lector([_cv(), CARTA, APROBADO, _cv(), CARTA_2, APROBADO], [lectura, LECTURA_CV])
+    assert len(prov.llamadas) == 6 and "escríbelo con las mismas palabras" in prov.llamadas[3]["usuario"]
+
+
+def test_una_pregunta_en_no_con_arreglo_vuelve_al_redactor():
+    juez = {**APROBADO, "preguntas": [{"id": "E6", "respuesta": "no", "motivo": "abre con su nombre"}]}
+    e, prov = _correr_con_lector([_cv(), CARTA, juez, CARTA_2, APROBADO], [LECTURA_CV])
+    assert [_agente(prov, i) for i in range(5)] == ["cv", "carta", "juez", "carta", "juez"]
+    assert "abre con su nombre" in prov.llamadas[3]["usuario"]

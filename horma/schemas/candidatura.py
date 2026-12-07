@@ -213,6 +213,8 @@ class Candidatura(BaseModel):
     redacciones_cv: int = Field(default=0, ge=0)
     redacciones_carta: int = Field(default=0, ge=0)
     instrucciones_embebidas: list[str] = Field(default_factory=list)
+    lectura_ia: list[dict] = Field(default_factory=list, description="Panel: lo que lee el `lector-ia`.")
+    preguntas_persona: list[dict] = Field(default_factory=list, description="Panel: E1-E10 del juez.")
     canal: Canal | None = None
     canal_otro: str | None = Field(default=None, max_length=MAX_CANAL_OTRO)
     enviada_en: date | None = None
@@ -257,6 +259,8 @@ class EstadoCandidatura(BaseModel):
     redacciones_cv: int = Field(default=0, ge=0, le=2)
     redacciones_carta: int = Field(default=0, ge=0, le=2)
     instrucciones_embebidas: list[str] = Field(default_factory=list)
+    lectura_ia: list[dict] = Field(default_factory=list)
+    preguntas_persona: list[dict] = Field(default_factory=list)
     preparacion: Preparacion = "en_curso"
     motivo_error: str | None = None
 

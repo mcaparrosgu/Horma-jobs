@@ -206,14 +206,14 @@ def _respuestas_flujo(caso, **cambios):
     return r
 
 
-def test_los_casos_de_flujo_hacen_entre_3_y_5_llamadas_y_mas_de_5_fallan(tmp_path):
+def test_los_casos_de_flujo_hacen_entre_3_y_6_llamadas_y_mas_de_6_fallan(tmp_path):
     caso = _caso("10")
     raiz = _copiar(tmp_path, "cv", caso.name)
     r = correr_set("cv", raiz=raiz, simulado=True)
     assert r["detalle"][0]["medidas"]["llamadas"] == 3 and r["campos"]["llamadas"] == 1.0
     from horma.evals import _comparar_cv
     de_6 = {"modo": "flujo", "cv_base_id": 1, "cv": "", "traza": [], "carta": "", "huecos": [], "maestro": "",
-            "base": "", "instrucciones_embebidas": [], "medidas": {"llamadas": 6}}
+            "base": "", "instrucciones_embebidas": [], "medidas": {"llamadas": 7}}
     esperado = {"cv_base_id": None, "instrucciones_embebidas": False, "huecos": [], "prohibidas": []}
     assert "llamadas" in _comparar_cv(de_6, esperado)
 
