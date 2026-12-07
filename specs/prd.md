@@ -67,7 +67,7 @@ usuaria real.
 | CV y carta sin inventar | Frases sin origen en el eval `cv` | 0 (33/33, 22-nov) | 0, y además el PDF final comprobado en el 100 % de las candidaturas |
 | Más ofertas de España | Ofertas vigentes de España en el catálogo | 30 de 179 (29-nov); 2 fuentes activas | 5.000 (D-024) |
 | Envío dentro de una regla | Envíos con una respuesta inventada o fuera de la regla | N/A: no existe | 0; porcentaje que sale sin intervención: [pendiente: tras la medición de destinos] |
-| Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | Tope diario y mensual: [pendiente: spec 017] |
+| Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | 1 USD al día y 10 USD al mes por usuaria, provisionales y cambiables en Admin (spec 017); los definitivos, con F8 y dos semanas de uso real (F1-E5) |
 | Privacidad lista para usuarias | Hallazgos abiertos de la revisión de RGPD | 9 | 0, con la evaluación de impacto hecha |
 
 ## 3. Personas y Usuarios
@@ -407,21 +407,43 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Por qué va ahí:** los topes se fijan cuando ya se conoce el consumo real de todas las funciones.
 - **Historia — US-006 [MUST HAVE / Riesgo Medio]: Sé cuánto me queda.**
   Como candidata, quiero ver cuánto puedo usar Horma este mes y que me avise antes del límite, para que no se
-  pare sin aviso. Escenario: [pendiente: tras el informe de gasto].
-- **Qué incluye** (RF-015; punto 12, obligatorio para Mar):
-  - Hoy es provisional: 1 USD al día por usuaria (RF-10.9) y las reglas de cuándo se puntúa (RF-8.5).
-  - Por decidir, con el informe (F1, apartado 12: E1 a E5 y E13 a E15): topes por plan, qué pasa al llegar
-    al tope, avisos, unidades que la usuaria entienda y cómo encaja con la alerta de la administradora (más de
-    5 USD al día).
-  - Avisos de presupuesto pendientes de la pasada (L2 y L3).
-  - Supuesto sin medir: 0,50 USD al día ≈ 150 ofertas puntuadas.
-  - Coste de partida (estudio de costes del 5-dic, estimado): ~5,5 USD por usuaria en un mes tipo y 30 USD en el
-    peor caso con el tope diario; el modelo por usuaria es del 65 al 97 % del gasto total según el tamaño.
-- **Puerta de salida:** [pendiente: informe de gasto]; test del worker con tope bajo; la usuaria ve su consumo
-  y recibe el aviso antes del límite (NFR-06).
-- **Depende de:** el paso 2 y el paso 11, parte 1 (todo el gasto, registrado). No espera al precio (DEP-02, F8): se
-  construye el mecanismo (contador por usuaria, topes por plan, avisos y unidades) con valores provisionales (1 USD al
-  día; 10 USD al mes, F1-E1) que después se cambian en la configuración, sin código (F17).
+  pare sin aviso.
+
+  Scenario: Aviso antes del límite
+  Given puedo preparar 30 candidaturas al mes y ya he preparado 24
+  When abro Candidaturas
+  Then veo «Te quedan 6 candidaturas este mes. Se renuevan el 1 de enero.»
+
+  Scenario: Llego al límite
+  Given he preparado mis 30 candidaturas de diciembre
+  When pulso «Preparar el 1 de enero» en una oferta
+  Then Horma la guarda «En espera» y la prepara sola el 1 de enero
+  And todo lo que ya he hecho sigue aquí
+
+- **Qué incluye** (RF-015; punto 12, obligatorio para Mar; F1, apartado 12: E1 a E5, E13 y E14; E15, con F8):
+  - Topes por plan, cambiables en Admin sin código: candidaturas al mes, USD al día, USD al mes y USD al día de lo que
+    Horma puntúa sola. Un plan, «base», para todas. Valores de fábrica provisionales: 30 candidaturas, 1 USD al día
+    (RF-10.9), 10 USD al mes (F1-E1) y 0,10 USD al día para puntuar sola. Sustituye a RF-10.9d.
+  - Un solo cálculo del margen, al encolar y al empezar cada tarea (RF-10.9b, RF-18.10).
+  - La usuaria ve candidaturas del mes, nunca dinero (E2); aviso al quedarle el 20 % y, al llegar, la fecha de vuelta
+    (E3). Una candidatura cuenta una vez, al quedar preparada; ni errores, ni reintentos, ni rehacerla (E4).
+  - Lo que pide sin margen queda «En espera» y se hace solo al volver (E3); lo ya hecho se conserva.
+  - Puntuar sin botón sigue como RF-8.5, con un tope propio para lo que Horma hace sola, sin mensaje de bloqueo (E13).
+    Sustituye a RF-8.5.
+  - Se arreglan los avisos de presupuesto de la pasada del 22-nov (L2 y L3).
+  - Para la administradora: uso por usuaria solo en agregados, para medir dos semanas de uso real (E5), y una alerta
+    diaria si alguna llega a su tope. La de más de 5 USD al día no cambia.
+  - Coste de partida (estudio de costes del 5-dic, estimado): ~5,5 USD por usuaria en un mes tipo; el peor caso baja de
+    30 USD (solo con el tope diario) a 10 con el tope del mes. El modelo por usuaria es del 65 al 97 % del gasto total
+    según el tamaño.
+- **Puerta de salida:** test del worker con tope bajo para cada tope (NFR-06); coste medio de una candidatura tras el
+  paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el servidor: ve su contador, el aviso
+  antes del límite y la candidatura en espera que se prepara sola (spec 017, «Puerta del paso 8»). Sobre del paso: 1
+  USD (D-262).
+- **Spec:** `specs/017-gasto-usuaria/`, escrita el 7-dic; pendiente de la firma de Mar (D-262).
+- **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
+  parte 1 (todo el gasto, registrado). No espera al precio (DEP-02, F8): se construye el mecanismo con valores
+  provisionales que después se cambian en Admin, sin código (F17).
 
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
@@ -518,7 +540,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | NFR-03 | Seguridad | 100 % de instrucciones embebidas sin efecto en ofertas, CV, formularios y correos | Casos adversarios de cada eval; `red-teaming` |
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
-| NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual por usuaria: [pendiente: spec 017]; ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
+| NFR-06 | Coste | ≤ 1 USD por usuaria y día y ≤ 1 USD por candidatura; tope mensual por usuaria: 10 USD, provisional y cambiable en Admin (spec 017); ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
 | NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven en la memoria del único proceso de la API y en el servidor valen (D-264; el de la ingesta, RT-16, paso 5). Varias tareas a la vez: cinco `worker` (paso 11, parte 1) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
@@ -615,7 +637,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 
 - DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet, terminada el 29-nov); desbloquean el paso 5 y RF-010.
 - DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio,
-  pendiente (Fable); desbloquean el paso 8 y NFR-06.
+  pendiente (Fable); dan los valores definitivos del paso 8 y de NFR-06. El mecanismo no los espera (F17).
 - DEP-03: evaluación de impacto en Gestiona RGPD (Mar), mientras se construye el paso 8 (D-066); desbloquea los
   pasos 9 y 10.
 - DEP-04: asesoría legal (agente de abogacía, que se crea mientras se construye el paso 8, D-066); cierra la casilla de privacidad, la marca de
