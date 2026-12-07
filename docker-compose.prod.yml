@@ -3,12 +3,15 @@
 # Copia `.env.produccion.example` a `.env.produccion` y rellénalo (nunca se versiona).
 # Solo Caddy publica puertos (80 y 443). Postgres y la API quedan en la red interna.
 
+# Las imágenes las construye la CI (desplegar.yml) y llevan el SHA de main; el servidor no construye (RF-18.12).
 services:
   postgres:
     ports: !reset []
     restart: unless-stopped
 
   api:
+    image: ghcr.io/${HORMA_REGISTRO:-mcaparrosgu}/horma:${HORMA_VERSION:?HORMA_VERSION es el SHA publicado (deploy/publicar.sh)}
+    build: !reset null
     env_file: !override
       - path: .env.produccion
         required: false  # si faltan los secretos, la API se niega a arrancar (RF-4.6c)
@@ -28,6 +31,8 @@ services:
       start_period: 20s
 
   worker:
+    image: ghcr.io/${HORMA_REGISTRO:-mcaparrosgu}/horma:${HORMA_VERSION:?HORMA_VERSION es el SHA publicado (deploy/publicar.sh)}
+    build: !reset null
     env_file: !override
       - path: .env.produccion
         required: false
@@ -40,6 +45,13 @@ services:
     stop_grace_period: 10m  # termina la tarea en curso antes de parar (RF-18.3)
 
   ingestor:
+    image: ghcr.io/${HORMA_REGISTRO:-mcaparrosgu}/horma:${HORMA_VERSION:?HORMA_VERSION es el SHA publicado (deploy/publicar.sh)}
+    build: !reset null
+    restart: unless-stopped
+
+  ingestor-navegador:
+    image: ghcr.io/${HORMA_REGISTRO:-mcaparrosgu}/horma-navegador:${HORMA_VERSION:?HORMA_VERSION es el SHA publicado (deploy/publicar.sh)}
+    build: !reset null
     restart: unless-stopped
 
   caddy:

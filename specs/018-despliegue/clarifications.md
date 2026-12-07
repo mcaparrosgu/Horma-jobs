@@ -93,8 +93,9 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
 - **Cola parada a los 10 min:** más que los 5 de la versión anterior, para no dar falsas alarmas mientras se publica.
 - **CV en disco:** siguen en el volumen, como hoy, y entran en la copia. Pasarlos a Postgres (D-251) era por Vercel.
 - **Límites de ritmo en memoria:** con un solo proceso de API valen; si un día la API corre en varios, se retoma D-257.
-- **Imágenes en GHCR, públicas:** el repo ya es público y no llevan secretos. Así el servidor no construye y volver
-  atrás no reconstruye.
+- **Imágenes en GHCR, privadas, con token de solo lectura (D-269):** el servidor no construye y volver atrás no
+  reconstruye; las baja con `docker login` y un token de solo lectura (`read:packages`) que Mar pone en su
+  `.env.produccion` (`GHCR_USUARIA`, `GHCR_TOKEN`). No llevan secretos de todos modos. 0 €.
 - **Publicar al fusionar en `main`:** solo Mar fusiona; el agente nunca. Con usuarias, publicar a mano sería un
   olvido esperando a pasar.
 - **Clave de publicar restringida:** en `authorized_keys`, solo puede lanzar `publicar.sh`. Si se filtrara desde
@@ -121,3 +122,10 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
 - Que el puerto 587 salga del servidor.
 - Cuánto tarda restaurar la copia automática de OVH y la de la otra región (T17).
 - Que el plan gratuito del servicio de aviso admita uso comercial.
+- **`publicar.sh` comprueba «SHA de main»** con `git merge-base --is-ancestor` sobre un clon del repositorio en `/srv/horma`
+  y hace `git checkout` del SHA: así el servidor tiene el Compose y los guiones de esa versión (7-dic, T11).
+- **Latido de fallo:** la misma URL del servicio de aviso con `/fail` (convención de Healthchecks); si el servicio elegido
+  usa otra, se cambia en `lib.sh` (7-dic, T12).
+- **T11 en local con `docker` simulado:** publicar A, una B que no responde y la vuelta atrás se prueban con un `docker`
+  de pega; la prueba con imágenes reales es T16 (7-dic).
+- **Secretos de la CI** (entorno `produccion` de GitHub, parte 2): `SERVIDOR_HOST`, `SERVIDOR_HUELLA` y `CLAVE_PUBLICAR`.

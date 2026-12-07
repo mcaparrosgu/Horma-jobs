@@ -121,6 +121,9 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **«Exportar» y `--traza`:** solo administradoras y solo con sus datos; escriben en `.local/` (ignorada por git) con
   una marca «datos reales»; la CI falla si un archivo con esa marca entra en el repo.
 - **Sentry y el servicio de aviso** (018) entran en la página de subencargados y en `revision-lineas-rojas.md`.
+- **Datos de la responsable (T02, 7-dic):** son cuatro ajustes (`HORMA_RESPONSABLE_NOMBRE`, `_NIF`, `_DOMICILIO`, `_CORREO`);
+  la entrada solo se abre con `HORMA_ENTRADA=abierta` y los cuatro rellenos. La lista de pruebas son correos verificados
+  de Google, sin distinguir mayúsculas. Cerrada, la cuenta ajena ve una página 403 y no se crea usuaria.
 
 ## Sin comprobar
 - Que Google dé el nombre con el alcance `profile` sin pedir verificación de la app (es un alcance no sensible).

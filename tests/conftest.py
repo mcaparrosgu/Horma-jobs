@@ -10,6 +10,9 @@ from horma.config import ajustes
 
 RAIZ = Path(__file__).resolve().parent.parent
 
+# El Compose de producción exige HORMA_VERSION (el SHA publicado, spec 018): los tests usan una cualquiera.
+os.environ.setdefault("HORMA_VERSION", "prueba")
+
 
 def _url_test(url: str) -> str:
     u = make_url(url)
