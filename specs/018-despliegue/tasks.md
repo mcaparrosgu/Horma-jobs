@@ -35,36 +35,41 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página).
 
 ### Parte 1 · `despliegue-tareas` (RF-18.1 a 18.10) — 0 USD
-- [ ] T02 — Migración `s18_cola`: `reclamar_tarea()` con el cerrojo de reclamación, una por dueña y la vuelta a la
+Hecho el 7-dic en el carril B (`tests/test_s18_cola.py`, `tests/test_s18_gasto.py`). Supuestos (D-262): la migración es la
+`0048_s18_cola` (T02, T05 y T07: `reclamar_tarea`, `duena_de_tarea`, `latir_tarea` y `cola_parada`); una tarea sin
+latido que ya agotó sus reintentos pasa a «error» en vez de volver a la cola; las periódicas de la spec 011 (RF-11.35)
+usarán `worker.periodica` cuando existan; el presupuesto del día se mira al empezar cada tarea con dueña y corta
+con el tope restante (RF-18.7).
+- [x] T02 — Migración `s18_cola`: `reclamar_tarea()` con el cerrojo de reclamación, una por dueña y la vuelta a la
   cola de las que llevan 5 min sin latido.
   - **Test:** con una tarea de una usuaria en curso, la siguiente de ella espera y la de otra sale; una
     `procesar_oferta` propia cuenta para su dueña; una `calificar_fuente` sin usuaria sale; dos reclamaciones a la vez
     nunca dan dos de la misma dueña; una en curso sin latido desde hace 6 min vuelve a «pendiente» con el intento
     contado y una de hace 4 min no.
-- [ ] T03 — Latido cada minuto y fuera la vuelta a la cola de todas al arrancar.
+- [x] T03 — Latido cada minuto y fuera la vuelta a la cola de todas al arrancar.
   - **Test:** con una llamada simulada de 8 min (reloj falso), la tarea no vuelve a la cola; al terminar, el hilo se
     para; un `worker` que arranca no toca las tareas en curso de otro con latido.
-- [ ] T04 — Parada ordenada con `SIGTERM`; `stop_grace_period: 10m` en el Compose de producción.
+- [x] T04 — Parada ordenada con `SIGTERM`; `stop_grace_period: 10m` en el Compose de producción.
   - **Test:** con la orden de parar a mitad de una tarea, la termina, no reclama otra y sale; sin tarea, sale al
     momento.
-- [ ] T05 — Periódicas una sola vez, con su cerrojo.
+- [x] T05 — Periódicas una sola vez, con su cerrojo.
   - **Test:** dos `worker` a la vez: `lotes` y `programadas` corren una vez por turno; una periódica que tarda 6 min
     no deja entrar a otra; al cerrarse la conexión del que la tenía, otro la toma; un fallo en `alertas` no impide
     `aplazadas`; los tests del `worker` de hoy, en verde.
-- [ ] T06 — Varios `worker` en el Compose de producción (`HORMA_WORKERS`, 5) y `DB_CONEXIONES`.
+- [x] T06 — Varios `worker` en el Compose de producción (`HORMA_WORKERS`, 5) y `DB_CONEXIONES`.
   - **Test:** la suma de conexiones que declara el Compose de producción queda por debajo de 100; en local sigue un
     `worker`.
-- [ ] T07 — `GET /salud/cola`.
+- [x] T07 — `GET /salud/cola`.
   - **Test:** pendiente de hace 11 min y ninguna en curso → 503; con una en curso con latido → 200; cola vacía → 200;
     la respuesta no lleva ids, tipos ni datos de usuarias; responde sin sesión.
-- [ ] T08 — Gasto: los tres fallos de `mejoras-futuras.md`, 2b, y el gasto de cada llamada al terminarla.
+- [x] T08 — Gasto: los tres fallos de `mejoras-futuras.md`, 2b, y el gasto de cada llamada al terminarla.
   - **Test:** un error del proveedor que no es de tiempo ni de conexión queda en `llm_llamadas` con resultado
     `error`; con el proveedor simulado que responde dos veces y luego corta el proceso (`BaseException`),
     `llm_llamadas` y el coste de la tarea tienen las dos; un fallo en `guardar` deja la tarea en «error», el gasto
     registrado y el `worker` sigue con la siguiente; dos tareas seguidas de la misma usuaria con 0,05 USD: la segunda
     ve lo gastado por la primera y el día no pasa de 0,05 más una llamada; dos usuarias a la vez, cada una con su
     tope; sin presupuesto al empezar, no llama al modelo y termina con el texto de RF-10.9c.
-- [ ] T09 — Cierre de la rama: los comentarios del código que aún citan Vercel, con su motivo nuevo (los lotes de ~100
+- [x] T09 — Cierre de la rama: los comentarios del código que aún citan Vercel, con su motivo nuevo (los lotes de ~100
   ofertas se quedan: `OFERTAS_POR_LOTE` en `ingesta/pasada.py` y `MAX_LOTE_OFERTAS` en `web/main.py`).
   Suite en verde, `specs/index.md` al día y PR (sin lote: va en T13).
 
