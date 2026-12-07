@@ -40,7 +40,7 @@ _FORMALES = frozenset({"administracion_publica", "finanzas_seguros", "servicios_
 
 
 def registro_del_sector(sector: str) -> str:
-    """«usted» en los sectores formales (administración, finanzas, servicios profesionales…); «tu» en el resto."""
+    """«usted» en los sectores formales (administración, finanzas, servicios profesionales…); «tu» si no."""
     return "usted" if sector in _FORMALES else "tu"
 
 
