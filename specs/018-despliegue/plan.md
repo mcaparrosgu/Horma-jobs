@@ -76,7 +76,7 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
   generan en el servidor y no se imprimen.
 - **Imágenes en la CI** (`.github/workflows/desplegar.yml`): al entrar en `main` y con `calidad` en verde, construye
   `horma` (la de la API, que usan también `worker` e `ingestor`) y `horma-navegador` (`docker/navegador.Dockerfile`)
-  y las sube a GHCR etiquetadas con `github.sha`. El repo es público, así que las imágenes también; no llevan secretos (`.dockerignore` lo vigila y un
+  y las sube a GHCR etiquetadas con `github.sha`. Las imágenes son privadas (D-269): el servidor las baja con un token de solo lectura; no llevan secretos (`.dockerignore` lo vigila y un
   test lo comprueba). Después, SSH al servidor con la clave de publicar.
 - **Clave de publicar:** en `authorized_keys`, con `command="/srv/horma/deploy/publicar.sh"` y `restrict`: solo puede
   lanzar ese guion con un SHA. La privada vive solo en el entorno `produccion` de GitHub.
@@ -121,7 +121,7 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 | Servidor OVH VPS-2 | 7,21 € al mes + IVA [L, 7-dic]; se confirma al contratar si ese precio exige permanencia |
 | Copia automática de OVH | 1,10 € al mes + IVA [L, 7-dic] |
 | Almacén de objetos (copias de 14 días) | Céntimos al mes: unos pocos GB [E] |
-| Servicio de aviso, Sentry y GHCR | 0 (planes gratuitos; el repo es público) |
+| Servicio de aviso, Sentry y GHCR | 0 (planes gratuitos; imágenes privadas con token de solo lectura, D-269) |
 | Comprobaciones en producción (T16) | Sobre de 1 USD de modelo [E]: unas candidaturas y una recomendación con datos inventados |
 | **Total desde la semana 2** | **~10-11 € al mes con IVA** (antes, con Vercel, ~40-55 USD) |
 | Entorno de pruebas, en el paso 9 | 0 (otro proyecto en el mismo servidor) o ~4,6 € al mes con IVA (VPS-1); se elige entonces |
