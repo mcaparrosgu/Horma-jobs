@@ -25,17 +25,20 @@ _COMO_ARREGLARLO = {
 
 
 def linea_programas(fallos: list[tuple[str, str, str]] | None) -> dict:
-    """`fallos`: (documento, clave, mensaje) del lector de PDF; None si no se pudo comprobar."""
+    """`fallos`: (documento, clave, mensaje) del lector de PDF; None si no se pudo comprobar. El aviso del
+    teléfono no es un fallo de lectura: va aparte, en `notas`, y no cambia el estado."""
     if fallos is None:
-        return {"estado": "sin_comprobar", "texto": "No se ha podido comprobar el PDF ahora.", "fallos": []}
-    if not fallos:
-        return {"estado": "bien", "texto": LEEN_BIEN, "fallos": []}
+        return {"estado": "sin_comprobar", "texto": "No se ha podido comprobar el PDF ahora.", "fallos": [],
+                "notas": []}
+    notas = [m for _, clave, m in fallos if clave == "sin_telefono"]
+    graves = [(d, c, m) for d, c, m in fallos if c != "sin_telefono"]
     piezas = []
-    for documento, clave, mensaje in fallos:
+    for documento, clave, mensaje in graves:
         arreglo = _COMO_ARREGLARLO.get(clave)
         piezas.append({"documento": documento, "clave": clave,
                        "texto": f"{mensaje} {arreglo}" if arreglo else mensaje})
-    return {"estado": "falla", "texto": "Hay algo que se lee mal", "fallos": piezas}
+    texto = "Hay algo que se lee mal" if piezas else LEEN_BIEN
+    return {"estado": "falla" if piezas else "bien", "texto": texto, "fallos": piezas, "notas": notas}
 
 
 def linea_ia(lectura: list[dict], fuentes: list[str], editada: bool) -> dict | None:

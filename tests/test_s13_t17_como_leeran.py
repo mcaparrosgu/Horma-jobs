@@ -22,6 +22,9 @@ def test_programas_dice_leen_bien_o_que_falla_y_como_arreglarlo():
     f = linea_programas([("cv", "orden", "Las líneas no salen en orden.")])
     assert f["estado"] == "falla" and "Deja cada puesto seguido" in f["fallos"][0]["texto"]
     assert linea_programas(None)["estado"] == "sin_comprobar"
+    nota = "Añade tu teléfono en Perfil."
+    tel = linea_programas([("cv", "sin_telefono", nota)])   # no es un fallo de lectura
+    assert tel["estado"] == "bien" and tel["texto"] == LEEN_BIEN and tel["notas"] == [nota]
 
 
 def test_ia_cuenta_los_criterios_y_dice_si_el_que_falta_consta_en_el_perfil():

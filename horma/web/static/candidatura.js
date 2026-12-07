@@ -103,7 +103,7 @@ function comoLoLeeran() {
   s.append(nodo("h3", "Cómo lo leerán", "subtitulo"));
   const filas = nodo("div", null, "lineas-lector");
   filas.append(lineaLector("Programas de selección", k.programas.texto, k.programas.estado,
-    k.programas.fallos.map((x) => `${x.documento === "carta" ? "Carta: " : ""}${x.texto}`), false));
+    [...k.programas.fallos.map((x) => `${x.documento === "carta" ? "Carta: " : ""}${x.texto}`), ...k.programas.notas], false));
   if (k.ia) {
     filas.append(lineaLector("IA de selección", k.ia.texto, "bien",
       k.ia.faltan.map((x) => `${x.criterio}: ${x.en_perfil ? TEXTOS.constaEnPerfil : TEXTOS.noConstaEnPerfil}`),

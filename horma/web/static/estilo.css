@@ -171,7 +171,9 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 .linea-lector h4{ margin: 0 0 4px; }
 .linea-lector p{ margin: 0; overflow-wrap: anywhere; }
 .linea-lector .titulo-lector{ color: var(--ink); font-weight: 600; }
-.linea-lector .lista{ margin: 6px 0 0; padding-left: 18px; }
+.linea-lector .lista{ margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.linea-lector .lista > li{ padding: 2px 0; border: 0; }
+.panel > .lineas-lector > .linea-lector:last-child .lista{ margin-bottom: 0; }
 @media (min-width: 901px){
   .linea-lector{ display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 20px; align-items: baseline; }
   .linea-lector h4{ grid-column: 1; margin: 0; }
