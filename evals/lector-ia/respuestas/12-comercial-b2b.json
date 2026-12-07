@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Experiencia en ventas B2B",
+        "muestra": true,
+        "cita": "Visitas y cierre de ventas con objetivos mensuales"
+      },
+      {
+        "criterio": "Gestión de cartera de clientes",
+        "muestra": true,
+        "cita": "Gestión de una cartera de 120 clientes de empresa"
+      },
+      {
+        "criterio": "Experiencia con CRM Salesforce",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Inglés nivel B2",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Carnet de conducir",
+        "muestra": false,
+        "cita": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

@@ -61,6 +61,18 @@ function avisoItem(a) {
   return li;
 }
 
+// Eliminatorios (RF-13.22): arriba, antes de «Revisa esto». Avisan y no frenan nada.
+function eliminatorios() {
+  const s = nodo("section", null, "panel");
+  const lista = c.eliminatorios || [];
+  if (!lista.length) { s.hidden = true; return s; }
+  s.append(nodo("h3", "Requisitos que pueden descartarte", "subtitulo"));
+  const ul = nodo("ul", null, "lista");
+  ul.append(...lista.map((e) => nodo("li", e.mensaje, "tarjeta alerta")));
+  s.append(ul);
+  return s;
+}
+
 function revisaEsto() {
   const s = nodo("section", null, "panel");
   const hayAlgo = c.huecos.length > 0 || c.avisos.length > 0;
@@ -294,7 +306,7 @@ function pintar() {
     partes.push(boton("Reintentar", () => accion(`/api/candidaturas/${ID}/reintentar`, {}, "Preparando de nuevo…")));
   } else {
     if (c.desfasada) partes.push(avisoDesfasada());
-    partes.push(revisaEsto(), documento("CV adaptado", "cv_contenido"),
+    partes.push(eliminatorios(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
       documento("Carta de presentación", "carta_contenido"), detalles());
     if (c.estado === "borrador") partes.push(aprobar());
     else if (c.estado !== "cerrada") partes.push(descargas());

@@ -87,7 +87,7 @@ concreto por ~0,001 USD).
 - **Evals de los agentes pequeños:** set `evals/ideas-logros/` (~10 puestos; métricas por código: `preguntas`,
   `sin_datos_suyos`, `adversarias`) y tres casos nuevos en `evals/ofertas/` (RF-13.33b: con persona de selección y su
   tratamiento claro, con persona y sin él, y sin persona).
-- **`system.md`:** `lector-ia` e `ideas-logros` entran en la lista de agentes en uso (de 9 a 11).
+- **`system.md`:** `lector-ia` e `ideas-logros` entran en la lista de agentes en uso (de 10 a 12).
 
 ## D · Lo que ve ella (RF-13.18, 13.19, 13.22, 13.23, 13.26 a 13.28, 13.34 a 13.36c) — rama `calidad-d`
 - **Ofertas sin texto completo (D-170):** el servicio de candidaturas, antes de crear la tarea, mira si la oferta es

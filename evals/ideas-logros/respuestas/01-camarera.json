@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántas mesas llevabas por turno y cuántos turnos hacías a la semana?",
+      "¿Cuántos cubiertos o consumiciones servías en un turno de mayor afluencia?",
+      "¿Cuánto tiempo tardabas de media en tomar comanda y servir una mesa?",
+      "¿Cuánta caja manejabas o qué porcentaje de propinas o ventas adicionales generabas?",
+      "¿Trabajabas sola o coordinabas a otras personas de sala o barra?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

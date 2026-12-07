@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántas visitas a clientes hacías a la semana?",
+      "¿Cuántas ventas cerrabas al mes y de qué importe medio?",
+      "¿Qué porcentaje de tu cartera de clientes llegaste a cubrir?",
+      "¿Cuánto tiempo pasaba desde el primer contacto hasta el cierre de una venta?",
+      "¿Qué objetivo de facturación tenías asignado y cuánto llegaste a cumplir?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

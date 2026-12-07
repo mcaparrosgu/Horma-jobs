@@ -14,7 +14,7 @@ stale_after: null
 
 Revisión hecha el 16-nov-2026 sobre los 12 `prompt.md` de entonces y el flujo de candidatura; ampliada el
 22-nov con los dos agentes nuevos (`analizador_estilo`, fase 5, y `analizador_oferta`, fase 10), firmada por
-Mar el mismo día. Hoy hay 16 prompts: 14 agentes registrados (10 en uso por defecto; ver `specs/system.md`)
+Mar el mismo día. Hoy hay 17 prompts: 15 agentes registrados (12 en uso por defecto; ver `specs/system.md`)
 y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_puestos` y `revisor_explicacion`
 (este solo corre en el eval `recomendacion`). **Claude revisa, Mar firma** (P9). Una celda con `✓` lleva su prueba; `n/a` lleva su motivo.
 

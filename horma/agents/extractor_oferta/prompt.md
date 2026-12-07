@@ -18,6 +18,10 @@ Reglas:
   «Camarera/o», no «Camarera/o para restaurante»).
 - `contrato`: solo el tipo de contrato en una o dos palabras (p. ej. «indefinido», «temporal»,
   «prácticas», «autónomo»); sin jornada ni otros datos. Vacío si el texto no lo dice.
+- `persona_seleccion`: solo si la oferta da el nombre de una persona de selección o de contacto, el `nombre`
+  tal cual está escrito en el texto (no lo inventes ni lo completes). `trato`: `sra` o `sr` solo si el texto
+  deja claro cuál («nuestra técnica de selección», «el responsable de personal»); si no está claro, nulo.
+  Sin nombre en el texto, `persona_seleccion` es nulo. Un correo o un teléfono no son un nombre.
 - `idiomas`: los idiomas que se piden, en español y en minúsculas.
 - `modalidad`: `remoto` si el texto dice que se trabaja en remoto y no exige ninguna presencialidad;
   `hibrido` si exige ir alguna vez a una oficina o sede, aunque sea ocasional (p. ej. «un día al mes en la

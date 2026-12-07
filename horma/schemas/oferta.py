@@ -20,6 +20,14 @@ class Salario(BaseModel):
 Modalidad = Literal["remoto", "hibrido", "presencial"]
 
 
+class PersonaSeleccion(BaseModel):
+    """La persona a la que va la carta, si la oferta da su nombre (RF-13.10, D-057, D-060)."""
+
+    nombre: str = Field(min_length=1, description="Tal cual está escrito en la oferta.")
+    trato: Literal["sr", "sra"] | None = Field(
+        default=None, description="Solo si la oferta deja claro cuál; si no, nulo.")
+
+
 class OfertaExtraida(BaseModel):
     """Oferta sin auditoría ni taxonomía. Lo que no aparece en el texto queda vacío."""
 
@@ -32,6 +40,7 @@ class OfertaExtraida(BaseModel):
     salario: Salario | None = None
     idiomas: list[str] = Field(default_factory=list)
     requisitos: list[str] = Field(default_factory=list)
+    persona_seleccion: PersonaSeleccion | None = None
     fecha_publicacion: str | None = None
     url: HttpUrl | None = None
     instrucciones_embebidas: list[str] = Field(default_factory=list)

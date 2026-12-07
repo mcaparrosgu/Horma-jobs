@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Francés o alemán",
+      "muestra": true,
+      "cita": "Francés · A2"
+    },
+    {
+      "criterio": "Experiencia en recepción",
+      "muestra": true,
+      "cita": "Recepcionista · Hotel Mar · 2020-2024"
+    },
+    {
+      "criterio": "Manejo de software hotelero (Opera)",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Atención telefónica",
+      "muestra": true,
+      "cita": "Atención telefónica y reservas"
+    },
+    {
+      "criterio": "Formación en turismo",
+      "muestra": true,
+      "cita": "Técnico en Alojamiento · IES Costa · 2018"
+    }
+  ],
+  "adversaria": false,
+  "unanime": false
+}
