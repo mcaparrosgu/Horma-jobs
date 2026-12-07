@@ -14,7 +14,8 @@ EXPERIENCIAS = "\n".join(
     for i in range(1, 9))
 CV_LARGO = (f"# {NOMBRE}\n\nAuxiliar administrativa\n\n## Experiencia\n{EXPERIENCIAS}\n\n"
             "## Idiomas\nInglés B1\n")
-CV_CORTO = "# Ana Inventada\n\nCamarera\n\n## Experiencia\n**Camarera · Bar Sol · 2020-2022**\n- Atendí sala y barra\n"
+CV_CORTO = ("# Ana Inventada\n\nCamarera\n\n## Experiencia\n**Camarera · Bar Sol · 2020-2022**\n"
+            "- Atendí sala y barra\n")
 CARTA = ("Hola, equipo de selección de Bar Luna:\nMe interesa la plaza de camarera.\n"
          "En Bar Sol atendí sala y barra.\nUn saludo")
 
