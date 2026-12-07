@@ -1,0 +1,126 @@
+---
+type: plan
+title: privacidad y cuenta — Plan
+description: Piezas, archivos, datos, ramas y costes de la spec 015 (paso 4 del PRD). Cuatro ramas — entrada cerrada, lo que llega al modelo, seguridad y plazos, y cuenta (borrar, descargar, Configuración y textos legales) —, sin proveedores nuevos, 0 € al mes y un sobre de 2,5 USD de modelo.
+tags: [plan, rgpd, privacidad, cuenta, configuracion]
+status: draft
+sources: [./spec.md, ./clarifications.md, ../system.md]
+generated: { at: 2026-12-07 }
+verified: null
+stale_after: null
+---
+
+# privacidad y cuenta — Plan
+
+Rutas relativas a `horma/`, del 7-dic (`8b4b595`). El paso 3 (carril A) y la 018 (carril B) tocan algunos de estos
+archivos: se comprueban antes de tocar. Las tareas, en [tasks.md](./tasks.md).
+
+**Simple primero. Descartado:** un detector de nombres con modelo propio (pregunta 1), un clasificador de datos
+delicados con IA (los mandaría al modelo para quitarlos), cifrar columnas sueltas (la base ya no sale del servidor y
+las copias van cifradas, D-264), un panel de consentimientos genérico (bastan tabla y lista), generar los PDF en la
+descarga (cada uno se baja de su candidatura) y una librería de textos legales (borradores de F9, revisados por la
+asesoría). Lo nuevo: dos módulos pequeños (marcadores y datos delicados), un registro de tablas con dueña, un
+servicio de cuenta, tres tareas periódicas, una pantalla y tres páginas estáticas.
+
+## Arquitectura
+```
+Sube tu CV ─> texto ─> datos_delicados.filtrar() ─> texto guardado (+ líneas quitadas, a la vista en Perfil)
+Tarea del worker ─> contexto con su nombre y contacto ─> horma.llm.completar():
+      entrada JSON ─> marcadores.tapar() ─> proveedor ─> salida ─> marcadores.reponer() ─> validar y citas (RT-08)
+Configuración ─> cuenta.descargar()  ─> recorre REGISTRO ─> ZIP (datos.json + CV + LEEME.txt)
+             └─> cuenta.pedir_baja() ─> cierra sesión, cancela tareas ─> 30 días ─> periódica `bajas` ─> cuenta.borrar()
+Periódicas nuevas (con el cerrojo de la 018): `bajas`, `inactividad`, `plazos`
+```
+
+## Rama `entrada-cerrada` (E; RF-15.1)
+Pequeña y aparte para fusionarla antes de desplegar (018, semana 2): sin ella, cualquier cuenta de Google entraría.
+- `config.py`: `HORMA_ENTRADA` (`cerrada` de fábrica), `HORMA_CUENTAS_PRUEBA` (correos verificados de Google) y los
+  datos de la responsable (`HORMA_RESPONSABLE_NOMBRE`, `_CORREO`, `_DOMICILIO`, `_NIF`).
+- `web/routers/auth.py`: antes de `obtener_o_crear_usuaria`, si la entrada está cerrada y la cuenta no es
+  administradora ni de prueba, a `/cerrado` (página estática, sin crear nada). Abrir exige los datos de la responsable.
+
+## Rama `privacidad-modelo` (A; RF-15.2 a 15.7)
+- **Nombre fuera del perfil:** `schemas/contacto.py` gana `nombre`; `schemas/perfil.py` pierde `nombre` (el prompt de
+  `extractor_perfil` deja de pedirlo). Migración `s15_nombre`: copia `perfiles.datos->>'nombre'` al contacto si está
+  vacío y lo quita de las versiones. `«Tu CV completo»`, los PDF y la carta toman el nombre del contacto
+  (`web/services/pdf.py`, `web/services/candidaturas.py`).
+- **Pedirlo al subir:** `web/auth/identidad.py` pide `openid email profile` y deja `name` para prellenar, como el
+  correo. «Sube tu CV» (`static/perfil.js`) muestra el campo antes del primer CV; `POST /api/cv` lo exige si el
+  contacto no tiene nombre.
+- **Marcadores (`llm/marcadores.py`, nuevo):** `tapar(texto, datos) -> (texto, mapa)` y `reponer(objeto, mapa)`.
+  Expresiones para correo, teléfono (España e internacional), enlaces (`http`, `www.`, `linkedin.com/…`) y dirección
+  (vía y número: «C/», «Calle», «Avda.», «Plaza»… + número); su nombre y apellidos, normalizados (minúsculas, sin
+  tildes) y como palabra entera; el nombre de pila suelto solo junto a un apellido. Marcadores numerados
+  (`[CORREO_1]`), estables dentro de una llamada.
+- **Puerta única (`llm/gateway.py`):** `completar()` tapa el JSON de entrada antes de `proveedor.generar` y repone en
+  la salida antes de validar. Los datos de la usuaria llegan por una variable de contexto (`llm/contexto.py`) que pone
+  el `worker` al tomar la tarea (`web/queue/worker.py`) y cualquier llamada síncrona de la API; sin usuaria (ingesta),
+  solo se tapan los patrones genéricos. Las señales de RF-4.5 se miran sobre el texto ya tapado.
+- **Datos delicados (`tools/datos_delicados.py`, nuevo):** `filtrar(texto) -> (texto, quitadas)`, por líneas, con una
+  lista de palabras y patrones por categoría (p. ej. «discapacidad», «minusvalía», «religión», «afiliad[oa] a»,
+  «sindicato», «estado civil», «casad[oa]», «hijos», «fecha de nacimiento», «nacionalidad», «DNI», NIE y pasaporte por
+  forma). Se aplica en `web/services/cv.py` (`subir`, `subir_lote`) y en los textos libres que van al modelo
+  (correcciones del perfil y de la nota; la lista exacta se saca con `grep` al construir). Migración `s15_nombre`
+  añade `cv_archivos.lineas_quitadas jsonb`.
+- **Perfil:** bloque plegado con las líneas quitadas (`static/perfil.js`, `static/textos.js`).
+- **Test de NFR-04 (`tests/test_nfr04_prompts.py`):** proveedor simulado que guarda cada petición; recorre todos los
+  agentes del `registry` con una usuaria sembrada y falla si aparece su nombre, correo, teléfono, dirección o un dato
+  delicado. RT-21 en `specs/system.md`.
+
+## Rama `privacidad-seguridad` (S; RF-15.23 a 15.28)
+- **Puntos de control:** migración `s15_seguridad`: RLS en `checkpoints`, `checkpoint_blobs` y `checkpoint_writes`,
+  con política `thread_id IN (select 'candidatura-' || id from candidaturas)` (la RLS de `candidaturas` ya limita a la
+  usuaria). `web/checkpointer.py`: una conexión por tarea con `app.usuaria_id` puesto, en vez de una fija por proceso.
+- **`llm_llamadas`:** `REVOKE SELECT` a `horma_app`; funciones `SECURITY DEFINER` para los agregados de
+  `web/repositories/costes.py` y `web/alertas.py`, que devuelven solo cifras.
+- **Cookie:** `web/routers/auth.py` deja de guardar `sub`; `web/auth/sesion.py` (`es_admin`) lee `google_sub` de su
+  fila. `/api/yo` deja de devolver `sub`.
+- **Plazos:** periódica `plazos` en el `worker` (una vez al día, con el cerrojo de la 018): `llm_llamadas` > 12
+  meses; `tareas` e `importaciones` terminadas > 90 días. Caddy: registro de accesos a archivo con `roll_keep_for
+  720h`; la API con `--no-access-log` en `docker-compose.prod.yml` (cruce con `despliegue-servidor`, carril B).
+- **Exportar y `--traza`:** `web/routers/recomendaciones.py` exige administradora y caso propio; el JSON lleva
+  `"_marca": "HORMA-DATOS-REALES"`. `cli.py` escribe `--traza` solo bajo `.local/` (en `.gitignore`).
+  `tests/test_sin_datos_reales.py` recorre `git ls-files` y falla si encuentra la marca.
+- **`docs/revision-lineas-rojas.md`:** tabla de proveedores (Anthropic, Google, Apify, OVH, Sentry, servicio de
+  aviso).
+
+## Rama `privacidad-cuenta` (B, C, D; RF-15.8 a 15.22)
+- **Registro (`web/privacidad/registro.py`, nuevo):** lista de tablas con dueña y su vía (`usuaria_id`, o colgada de
+  otra, como `checkpoints` por el hilo). `tests/test_registro_duenas.py` lee `information_schema` y `pg_class`
+  (RT-22): toda tabla con `usuaria_id` o con clave hacia una con dueña está en el registro y tiene RLS.
+- **Migración `s15_cuenta`:** `usuarias` gana `ultima_entrada`, `baja_pedida_en`, `aviso_inactividad_en`,
+  `politica_version` y `politica_vista_en`; tabla `consentimientos` (usuaria, tipo, versión, dado_en, retirado_en)
+  con RLS; tabla `cuentas_borradas` (número interno y fecha; sin RLS, solo inserción). `DELETE` para `horma_app` en
+  las tablas con dueña que no lo tengan.
+- **Servicio (`web/services/cuenta.py`, nuevo):** `descargar` (ZIP en memoria: `datos.json`, `cv/`, `LEEME.txt`),
+  `pedir_baja`, `recuperar`, `borrar` (recorre el registro de hojas a raíz dentro de una transacción con la sesión
+  de la usuaria; luego sus archivos y su fila; luego la línea en `cuentas_borradas`). Rutas en
+  `web/routers/cuenta.py` (`GET /api/cuenta/descarga`, `POST /api/cuenta/baja`, `POST /api/cuenta/recuperar`).
+- **Cuenta cerrada:** el login con `baja_pedida_en` lleva a `/recuperar`; `presupuesto.encolar` y los recorridos por
+  usuarias de las periódicas (notas de ofertas nuevas, alertas) saltan las cuentas cerradas.
+- **Periódicas:** `bajas` (borra las de más de 30 días) e `inactividad` (avisa a los 12 meses por el canal de correo
+  del paso 7; hasta que exista, solo lo anota; borra al mes del aviso). Con el cerrojo de la 018.
+- **Borrar un CV (RF-15.13):** `web/services/cv.py` (`eliminar`) borra además las citas de `origen` que lo señalan y
+  las versiones anteriores del perfil hechas con él (`web/repositories/perfiles.py`).
+- **Borrar una candidatura (RF-15.14):** `DELETE /api/candidaturas/{id}`, que borra eventos, versiones del CV y el
+  hilo (`checkpointer.borrar_hilo`); botón en `static/candidatura.js`.
+- **Configuración:** `static/configuracion.html` y `.js` (consentimientos, tus datos, enlaces); en la cabecera
+  (`static/comun.js`) su nombre abre Configuración.
+- **Textos legales:** `static/privacidad.html`, `static/proveedores.html` y `static/aviso-legal.html`; los datos de
+  la responsable llegan de `GET /api/legal` (ajustes del servidor). Textos de F9, apartado 11, con los cambios de la
+  spec (nombre y correo de Google, 16 años, 30 + 14 días, OVH). Bajo el botón de Google (`static/index.html`) y en
+  «Sube tu CV», los avisos de RF-15.19 y 15.20. Versión de la política en `config.py`; al entrar con una versión
+  vieja, la ve antes de seguir.
+
+## Costes
+| Qué | Cuánto |
+|---|---|
+| Infraestructura y proveedores | 0 € al mes: nada nuevo; Google `profile` es gratis |
+| Eval `perfil` con marcadores (T07), una pasada con `--tope-coste 2` | ≤ 2 USD |
+| Pruebas de Mar en el servidor (subir CV y rehacer perfil con la cuenta de prueba) | ≤ 0,5 USD |
+| **Sobre del paso** | **2,5 USD**; el agente para si va a pasarlo |
+
+## Orden
+1. `entrada-cerrada`, en cuanto se firme: antes de desplegar (018, semana 2).
+2. `privacidad-modelo` y `privacidad-seguridad`, en paralelo si hay dos carriles libres; si no, en este orden.
+3. `privacidad-cuenta`, la última: usa el registro y cierra con el lote de pruebas de Mar en el servidor.

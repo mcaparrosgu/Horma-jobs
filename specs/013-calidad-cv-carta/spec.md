@@ -142,11 +142,11 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   (RF-12.25), calculada al pedirla, sin modelo. No impide pedir la candidatura.
 
 ### E · Contacto, diseño y carta en PDF (D-039; F2-D6)
-- **RF-13.24** Perfil DEBERÁ tener «Tu nombre y contacto (salen arriba en tus CV y cartas; la IA no los ve)»: nombre
+- **RF-13.24** *(ampliado por la spec 015, RF-15.2: el nombre se pide al subir el primer CV)* Perfil DEBERÁ tener «Tu nombre y contacto (salen arriba en tus CV y cartas; la IA no los ve)»: nombre
   (el de hoy), correo (prellenado con el de su cuenta de Google), teléfono, ciudad y LinkedIn (opcional). El
   contacto se guarda aparte del perfil que leen los agentes, solo lo ve su dueña (RLS) y NUNCA DEBERÁ llegar al
   modelo (NFR-04). *(Amplía RF-10.5f.)*
-- **RF-13.25** Al componer el PDF, el código DEBERÁ poner el contacto en una línea de texto bajo el nombre del CV y
+- **RF-13.25** *(ampliado por la spec 015, RF-15.3)* Al componer el PDF, el código DEBERÁ poner el contacto en una línea de texto bajo el nombre del CV y
   en la cabecera de la carta, y el nombre al pie de la carta. SI falta el teléfono, la candidatura DEBERÁ avisar
   «Añade tu teléfono en Perfil: sin él, la empresa no puede llamarte».
 - **RF-13.26** *(Cambia RF-10.4d.)* Horma DEBERÁ ofrecer tres diseños de CV, todos con una columna, una familia

@@ -145,7 +145,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 - **RF-10.5e** *(la elección de clase, sustituida en S8 por RF-10.14b)* Al subir un documento, las clases DEBERÁN ser dos: «CV» (por defecto) y «Carta». La clase
   «estético» se retira (P10); los ya subidos siguen en «Documentos subidos». Ningún documento subido se
   modifica.
-- **RF-10.5f** *(22-nov)* Perfil DEBERÁ dejar añadir o modificar el **nombre** de la usuaria, que encabeza «Tu CV
+- **RF-10.5f** *(22-nov; cambiado por la spec 015, RF-15.2: el nombre se pide al subir el primer CV y se guarda con el contacto, fuera del perfil que leen los agentes)* Perfil DEBERÁ dejar añadir o modificar el **nombre** de la usuaria, que encabeza «Tu CV
   completo» y su PDF. «Subir archivo» DEBERÁ decir los formatos admitidos (PDF, DOCX, Markdown) y el peso máximo.
 
 ### Ofertas (RF-10.6)
@@ -265,7 +265,7 @@ spec 016; su texto está en el historial de git (commit 85b95a5).
 
 ### Correcciones de la pasada del 22-nov (RF-10.14, S8)
 **Documentos y perfil**
-- **RF-10.14** CUANDO la usuaria elimine un CV, Horma DEBERÁ rehacer el perfil con los CV que queden,
+- **RF-10.14** *(completado por la spec 015, RF-15.13: no queda nada que salga solo de ese CV)* CUANDO la usuaria elimine un CV, Horma DEBERÁ rehacer el perfil con los CV que queden,
   conservando lo que ella escribió o corrigió (origen «usuaria»), y quitar de «Por resolver» y de «Tu CV
   completo» lo que solo salía de ese CV. SI no queda ningún CV, el perfil DEBERÁ borrarse y Perfil vuelve a «Sube
   tu CV» (RF-10.5). La confirmación DEBERÁ decirlo antes: «¿Eliminar este CV? Rehacemos tu perfil sin él. No se
