@@ -7,13 +7,13 @@ no se repite sin fin. Dueña: la usuaria de la tarea o, en `procesar_oferta`, la
 (catálogo, fuentes), sin freno.
 Sin columnas nuevas: `tareas.actualizada_en` ya existe (0020).
 
-Revision ID: 0048
+Revision ID: 0046
 Revises: 0045
 """
 from alembic import op
 
-revision = "0048"
-down_revision = "0045"  # se reapunta a la última de `main` antes de fusionar
+revision = "0046"
+down_revision = "0045"
 branch_labels = None
 depends_on = None
 

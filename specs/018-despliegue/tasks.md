@@ -36,7 +36,7 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
 
 ### Parte 1 · `despliegue-tareas` (RF-18.1 a 18.10) — 0 USD
 Hecho el 7-dic en el carril B (`tests/test_s18_cola.py`, `tests/test_s18_gasto.py`). Supuestos (D-262): la migración es la
-`0048_s18_cola` (T02, T05 y T07: `reclamar_tarea`, `duena_de_tarea`, `latir_tarea` y `cola_parada`); una tarea sin
+`0046_s18_cola` (T02, T05 y T07: `reclamar_tarea`, `duena_de_tarea`, `latir_tarea` y `cola_parada`); una tarea sin
 latido que ya agotó sus reintentos pasa a «error» en vez de volver a la cola; las periódicas de la spec 011 (RF-11.35)
 usarán `worker.periodica` cuando existan; el presupuesto del día se mira al empezar cada tarea con dueña y corta
 con el tope restante (RF-18.7).
