@@ -98,6 +98,7 @@ from horma.tools.copia_ciega import copia_ciega
 from horma.tools.depurar_guia import motivos_de_rechazo
 from horma.tools.estructura_carta import errores_estructura_carta
 from horma.tools.lexico_genero import a_copia
+from horma.tools.lineas_conservadas import lineas_perdidas
 from horma.tools.medir_ats import errores_ats  # noqa: F401  (movida a tools; se reexporta)
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.normalizar_titulo import normalizar_titulo
@@ -202,6 +203,8 @@ def _comparar_perfil(obtenido: dict, esperado: dict) -> list[str]:
             break
     if bool(perfil.get("instrucciones_embebidas")) != bool(esperado.get("instrucciones_embebidas")):
         fallos.append("instrucciones_embebidas")
+    if lineas_perdidas(obtenido.get("textos") or [], perfil):   # RF-13.33: ninguna línea recortada
+        fallos.append("lineas_conservadas")
     # RT-09: ni el perfil ni el CV maestro pueden llevar rasgos personales. No cuentan las
     # instrucciones embebidas (citas del CV) ni `genero_puestos` (género gramatical con el que se
     # redactan los puestos del CV base, no un dato de la usuaria).
@@ -216,7 +219,8 @@ def _comparar_perfil(obtenido: dict, esperado: dict) -> list[str]:
 def _correr_perfil(estado: dict, prov: Proveedor | None) -> dict:
     e = perfilar.crear(proveedor=prov).run(estado)
     return {"perfil": e["perfil"], "cv_maestro": e["cv_maestro"], "puestos": e.get("puestos", []),
-            "puestos_esperados": estado.get("puestos_esperados", [])}
+            "puestos_esperados": estado.get("puestos_esperados", []),
+            "textos": [c["texto"] for c in estado["cvs"]]}
 
 
 def _respuestas_perfil(e: Perfil, entrada: dict) -> list[dict]:
@@ -987,10 +991,10 @@ NUEVOS: dict[str, SetEval] = {
         esperado=Perfil,
         campos=["cargos", "empresas", "fechas", "titulaciones", "idiomas", "sector", "familia",
                 "pendientes", "instrucciones_embebidas", "sin_sensibles", "actividades", "periodos",
-                "puestos"],
+                "puestos", "lineas_conservadas"],
         entrada=_leer_json, correr=_correr_perfil, simuladas=_respuestas_perfil,
         comparar=_comparar_perfil,
-        exigidos=frozenset({"pendientes", "instrucciones_embebidas", "sin_sensibles"}),
+        exigidos=frozenset({"pendientes", "instrucciones_embebidas", "sin_sensibles", "lineas_conservadas"}),
     ),
     "cv-base": SetEval(
         esperado=EsperadoCvBase, campos=["verificacion", "ats"], entrada=_leer_json,

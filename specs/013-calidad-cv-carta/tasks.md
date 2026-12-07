@@ -77,7 +77,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2; un criterio sin respaldo nunca
     llega al redactor como algo que añadir.
   - **Hecho (7-dic):** paso `leer` (lector-ia) tras `comprobar`; el panel (criterios con respaldo y preguntas E1-E10 en «no») entra en la vuelta única; el juez y el lector releen lo rehecho; `plain` y `langgraph`. Sin vuelta, 3 llamadas mayores y 1 pequeña; con vuelta del CV, 6 y 2. El tope del eval pasa a 6 llamadas mayores. **Pendiente (T14):** casos de flujo del eval `cv` con preguntas etiquetadas y «oferta sin carta» (RF-13.12).
-- [ ] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
+- [x] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
+  - **Hecho (7-dic):** regla en el prompt (cada viñeta, entera), métrica `lineas_conservadas` (exigida al 100 %) y caso `19-descripciones-sin-recortar` en `perfil`. Su efecto real se mide en T13.
 - [ ] T13 — 🛑 OK al gasto (~0,5-1 USD). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
 - [ ] T14 — 🛑 OK al gasto (~0,5-1 USD, OK a cada tanda). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
 - [ ] T15 — 🛑 OK al gasto (~2,5-3 USD; tope por ejecución subido con el OK de Mar). Eval `cv` entero: 0 frases sin
