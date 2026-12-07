@@ -18,6 +18,7 @@ from horma.web.limites import Limitador
 from horma.web.routers import (
     auth,
     candidaturas,
+    contacto,
     costes,
     cv,
     envios,
@@ -111,7 +112,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(ingesta.router)
     app.include_router(costes.router)
     app.include_router(envios.router)
-    for r in (cv, estilo, perfil, preferencias, recomendaciones, tareas, candidaturas, paginas):
+    for r in (cv, estilo, contacto, perfil, preferencias, recomendaciones, tareas, candidaturas, paginas):
         app.include_router(r.router)
     app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
 

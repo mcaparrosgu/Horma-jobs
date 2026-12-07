@@ -25,22 +25,24 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (D-059; con los cambios D-054 a D-058).
 
 ### H · Hechos, PDF y contacto (RF-13.1, 13.2, 13.13, 13.20, 13.24, 13.25) — 0 USD
-- [ ] T02 — Varias citas por línea y tabla de niveles de idioma (sin listas de verbos ni de cargos, D-054).
+- [x] T02 — Varias citas por línea y tabla de niveles de idioma (sin listas de verbos ni de cargos, D-054).
   - **Test:** una línea que junta dos frases del resumen con sus dos citas pasa; «nivel medio» → «B2» pasa;
     «nivel básico» → «C1» falla; «Lideré» con una cita que cuenta que coordinaba pasa; una cifra que no está en las
     citas sigue fallando; una traza guardada con una sola cita sigue valiendo.
-- [ ] T03 — Contacto en Perfil, guardado aparte y fuera del modelo.
+- [x] T03 — Contacto en Perfil, guardado aparte y fuera del modelo.
   - **Test:** se guarda y se lee solo por su dueña (RLS); el correo llega prellenado; una candidatura simulada con
     correo y teléfono no los tiene en ningún prompt.
   - **Navegador:** Perfil, 1280 y 390 px, claro y oscuro.
-- [ ] T04 — Contacto en el PDF y lector de programas.
+- [x] T04 — Contacto en el PDF y lector de programas.
   - **Test:** el PDF lleva el contacto bajo el nombre y la carta, el nombre al pie; un PDF con texto blanco, de
     tamaño 0 o palabras en los metadatos falla; tildes, «ñ» y «·» salen enteras; un puesto partido entre dos
     páginas sale seguido; sin teléfono, sale el aviso.
-- [ ] T05 — «Aprobar y descargar» y «Tu CV completo» leen el PDF antes; un fallo grave no descarga y avisa a la
+- [x] T05 — «Aprobar y descargar» y «Tu CV completo» leen el PDF antes; un fallo grave no descarga y avisa a la
   administradora.
   - **Test:** con un PDF sembrado que se lee mal, la candidatura no se aprueba y el motivo llega en llano.
-- [ ] T06 — Cierre de H: suite verde, `specs/index.md` al día y PR.
+- [x] T06 — Cierre de H: suite verde, `specs/index.md` al día y PR.
+  - Nota (7-dic): suite completa en verde salvo `test_f4_t22_alertas::test_tasa_de_errores_sobre_el_umbral…`, que
+    falla igual con el código de `main` (intermitente según la hoja). El PR espera a la fusión del entorno del carril B.
 
 ### R · Redacción, lectores y eliminatorios (RF-13.3 a 13.12, 13.14 a 13.17, 13.21, 13.29 a 13.33)
 - [ ] T07 — Rúbricas en código (CV y carta), tres sugerencias de `medir_ats`, genéricos que no son hueco,

@@ -120,6 +120,7 @@ label input.corto{ width: 7rem; }
 .fila input:not(.corto):not([type="checkbox"]){ flex: 1 1 14rem; }
 .editor{ display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .editor.fila{ display: flex; }
+.contacto{ margin-top: 1.25rem; }
 .rango{ display: block; }
 
 /* Aviso que se queda a la vista (sin ventana emergente): pegado abajo mientras ella edita. */
