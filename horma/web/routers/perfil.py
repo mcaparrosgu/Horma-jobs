@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
 from horma.web.services import perfil as servicio
+from horma.web.services.pdf import PdfIlegible
 
 router = APIRouter()
 
@@ -34,6 +35,8 @@ def cv_completo_pdf(request: Request, usuaria_id: int = Depends(usuaria_actual))
         pdf = servicio.cv_completo_pdf(request.app.state.engine, usuaria_id)
     except servicio.SinPerfil as e:
         raise HTTPException(status_code=404, detail="Aún no tienes un perfil: sube un CV primero.") from e
+    except PdfIlegible as e:
+        raise HTTPException(status_code=409, detail=e.motivo) from e
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="cv-completo.pdf"'})
 

@@ -4,11 +4,11 @@ Código puro. Devuelve la lista de errores en español (vacía si todo va bien);
 al generador para que corrija en el intento siguiente. Qué se comprueba:
 
 1. Cada frase del CV tiene su entrada en la traza (títulos de sección, como «## Experiencia», no).
-2. El fragmento de cada entrada está de verdad en el CV maestro.
+2. Cada cita de cada entrada (hasta tres por línea, RF-13.2) está de verdad en el CV maestro.
 3. Ninguna fecha del CV base falta en el maestro.
 4. Cada frase no añade nada a su fragmento:
-   - todas las cifras y fechas de la frase están en el fragmento;
-   - los nombres propios (palabras con mayúscula dentro de la frase) están en el fragmento;
+   - todas las cifras y fechas de la frase están en las citas (o son el equivalente de un nivel de idioma);
+   - los nombres propios (palabras con mayúscula dentro de la frase) están en las citas;
    - en las líneas de cabecera (puesto · empresa · fechas, titulación · centro…), que son las que
      llevan cargos, empresas y titulaciones, TODAS las palabras están en el fragmento. Una línea de
      cabecera es la que lleva un separador («·», «|», «—», « - ») o tiene 4 palabras o menos.
@@ -45,6 +45,36 @@ def _campo(item, nombre: str) -> str:
     return str(item[nombre] if isinstance(item, Mapping) else getattr(item, nombre))
 
 
+def _citas(item) -> list[str]:
+    """Las citas de una entrada de la traza: `fragmento` y, si las hay, `fragmentos` (hasta tres en total)."""
+    principal = _campo(item, "fragmento")
+    extra = item.get("fragmentos") if isinstance(item, Mapping) else getattr(item, "fragmentos", None)
+    return list(dict.fromkeys([principal, *(extra or [])]))
+
+
+# S1 · Niveles de idioma: tabla cerrada. Un nivel de la línea vale si es el de la cita o su equivalente.
+_NIVELES: dict[str, frozenset[str]] = {
+    "básico": frozenset({"a1", "a2"}), "basico": frozenset({"a1", "a2"}),
+    "medio": frozenset({"b1", "b2"}), "intermedio": frozenset({"b1", "b2"}),
+    "avanzado": frozenset({"c1"}), "alto": frozenset({"c1"}),
+    "bilingüe": frozenset({"c2", "nativo"}), "bilingue": frozenset({"c2", "nativo"}),
+    "nativo": frozenset({"c2", "nativo"}),
+}
+_NIVEL_MCER = re.compile(r"[ABCabc][12]")  # un nivel con código cuenta como cifra aunque la línea sea corta
+_INTERMEDIO_ALTO = re.compile(r"intermedio\s+alto", re.IGNORECASE)
+
+
+def _equivalentes_de_nivel(texto: str) -> set[str]:
+    """Palabras que valen por las de `texto` según la tabla: «medio» da B1 y B2; «B2» da «medio» e
+    «intermedio».
+    «Intermedio alto» es solo B2 (no «alto», que es C1)."""
+    equivalentes = {"b2"} if _INTERMEDIO_ALTO.search(texto) else set()
+    for p in {p.casefold() for p in _palabras(_INTERMEDIO_ALTO.sub(" ", texto))}:
+        equivalentes |= _NIVELES.get(p, frozenset())
+        equivalentes |= {palabra for palabra, codigos in _NIVELES.items() if p in codigos}
+    return equivalentes
+
+
 def frases(contenido: str) -> list[str]:
     """Líneas del CV que necesitan traza: todas menos títulos de sección y separadores."""
     salida = []
@@ -75,7 +105,8 @@ def _terminos_a_comprobar(frase: str, cabeceras: bool = True) -> list[str]:
     """Palabras de la frase que deben estar en su fragmento (en minúsculas)."""
     palabras = _palabras(frase)
     if cabeceras and _es_cabecera(frase):
-        return [p.casefold() for p in palabras if len(p) > _CORTAS or p[0].isdigit()]
+        return [p.casefold() for p in palabras
+                if len(p) > _CORTAS or p[0].isdigit() or _NIVEL_MCER.fullmatch(p)]
     terminos = []
     for i, p in enumerate(palabras):
         es_cifra = any(c.isdigit() for c in p)
@@ -135,7 +166,7 @@ def verificar_trazabilidad(contenido: str, traza: Sequence, fuentes: str | Seque
     nombre = "el CV maestro" if unica else "ninguna de las fuentes"
     errores: list[str] = []
     claves_fuentes = [_clave(f) for f in lista]
-    traza_por_frase = {_clave(_campo(t, "frase")): _campo(t, "fragmento") for t in traza}
+    traza_por_frase = {_clave(_campo(t, "frase")): _citas(t) for t in traza}
     exentas = {_clave(f) for f in formulas_cortesia}
 
     # 3. fechas: ninguna puede faltar en las fuentes
@@ -147,18 +178,20 @@ def verificar_trazabilidad(contenido: str, traza: Sequence, fuentes: str | Seque
     for frase in _unidades(contenido, por_frase):
         if _clave(frase) in exentas:
             continue
-        fragmento = traza_por_frase.get(_clave(frase))
+        citas = traza_por_frase.get(_clave(frase))
         # 1. toda frase tiene traza
-        if fragmento is None:
+        if not citas:
             errores.append(f"Frase sin origen en la traza: «{frase}»")
             continue
-        # 2. el fragmento está en alguna fuente
-        if not any(_clave(fragmento) in c for c in claves_fuentes):
-            errores.append(f"El fragmento no está en {nombre}: «{fragmento}» (frase «{frase}»)")
+        # 2. cada cita está en alguna fuente
+        ausente = next((c for c in citas if not any(_clave(c) in f for f in claves_fuentes)), None)
+        if ausente is not None:
+            errores.append(f"El fragmento no está en {nombre}: «{ausente}» (frase «{frase}»)")
             continue
         # 4. la frase no añade datos a su fragmento. En la carta, una frase puede juntar datos de varias
         # líneas del CV: vale cualquier palabra que esté en alguna fuente (lo inventado sigue sin valer).
-        en_fragmento = {p.casefold() for p in _palabras(fragmento)}
+        union = " ".join(citas)
+        en_fragmento = {p.casefold() for p in _palabras(union)} | _equivalentes_de_nivel(union)
         if por_frase:
             en_fragmento |= {p.casefold() for f in lista for p in _palabras(f)}
         raices = {_raiz(p) for p in en_fragmento}
