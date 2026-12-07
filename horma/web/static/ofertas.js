@@ -478,6 +478,7 @@ function filaOferta(o) {
     // Orden (RF-6.5c): veredicto, condiciones, y lo suyo junto al final.
     if (o.veredicto) comp.append(nodo("p", o.veredicto, "linea-compat veredicto"));
     if (o.faltas?.length) comp.append(nodo("p", o.faltas.join(" · "), "linea-compat"));
+    for (const e of o.eliminatorios || []) comp.append(nodo("p", e.mensaje, "linea-compat"));   // RF-13.23
     if (o.pide_menos) comp.append(nodo("p", TEXTOS.pideMenos, "linea-compat"));
     if (o.nota_usuaria !== null && o.nota_usuaria !== undefined) {   // las dos notas y su motivo, sin abrir nada
       comp.append(nodo("p", TEXTOS.tuNota(o.nota_usuaria, o.nota), "linea-compat"));

@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Experiencia en cocina de restaurante",
+      "muestra": true,
+      "cita": "Cocinero · Restaurante Brasa · 2018-2024"
+    },
+    {
+      "criterio": "Carnet de manipulador de alimentos",
+      "muestra": true,
+      "cita": "Carnet de manipulador de alimentos · 2018"
+    },
+    {
+      "criterio": "Elaboración de menú del día",
+      "muestra": true,
+      "cita": "Elaboración del menú del día para unos 60 comensales"
+    },
+    {
+      "criterio": "Control de APPCC",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Trabajo en equipo",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": false
+}

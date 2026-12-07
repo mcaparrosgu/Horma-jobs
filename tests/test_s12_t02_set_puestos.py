@@ -134,7 +134,8 @@ def test_los_umbrales_son_los_de_rf_12_3():
 def test_el_set_tiene_30_cv_los_18_de_perfil_y_12_dificiles_con_10_parejas():
     casos = casos_de(RAIZ, "puestos")
     assert len(casos) == 30
-    assert {c.name for c in casos_de(RAIZ, "perfil")} <= {c.name for c in casos}
+    de_perfil = {c.name for c in casos_de(RAIZ, "perfil")} - {"19-descripciones-sin-recortar"}  # es de la 013
+    assert de_perfil <= {c.name for c in casos}
     parejas = 0
     for c in casos:
         entrada = SETS["puestos"].entrada(c)

@@ -31,7 +31,7 @@ como `[pendiente]`; no se inventa.
 **Situación actual.** Quien busca empleo adapta el CV y la carta a mano para cada oferta, o usa una
 herramienta de IA que escribe por ella. Horma ya hace (fases 0 a 10, en `main`): perfil desde el CV con el
 origen de cada dato, ofertas con compatibilidad 0-100 explicada, y CV y carta adaptados que la usuaria aprueba
-y descarga. Corre en local, con datos inventados y 10 agentes en uso.
+y descarga. Corre en local, con datos inventados y 12 agentes en uso.
 
 **Dolor medido.**
 - La IA genérica penaliza: el 51 % de 200 personas de RR. HH. en España descartaría un CV sospechoso de IA

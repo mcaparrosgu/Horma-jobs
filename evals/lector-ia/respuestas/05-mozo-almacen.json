@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Carnet de carretillero",
+        "muestra": true,
+        "cita": "Carnet de carretilla elevadora · 2021"
+      },
+      {
+        "criterio": "Preparación de pedidos",
+        "muestra": true,
+        "cita": "Preparación de unos 150 pedidos al día"
+      },
+      {
+        "criterio": "Experiencia en almacén",
+        "muestra": true,
+        "cita": "Mozo de almacén · Logística Ebro · 2021-2024"
+      },
+      {
+        "criterio": "Manejo de PDA",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Disponibilidad de turnos rotativos",
+        "muestra": true,
+        "cita": "Turnos rotativos de mañana y tarde"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

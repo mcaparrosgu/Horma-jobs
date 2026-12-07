@@ -50,7 +50,7 @@ def test_el_redactor_la_carta_y_el_juez_reciben_la_informacion(impl):
 
 @pytest.mark.parametrize("impl", IMPLEMENTACIONES)
 def test_sin_informacion_nadie_la_recibe_y_la_frase_no_tiene_origen(impl):
-    prov = ProveedorSimulado([CV_CON_INFO, CARTA, APROBADO, CV_CON_INFO, CARTA])
+    prov = ProveedorSimulado([CV_CON_INFO, CARTA, APROBADO, CV_CON_INFO, CARTA, APROBADO])
     e = crear_flujo("candidatura", impl, proveedor=prov).run(_estado())
     assert all(TITULO_INFORMACION not in x["usuario"] for x in prov.llamadas)
     assert e["preparacion"] == "pendiente_de_ti"

@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Experiencia en ventas B2B",
+      "muestra": true,
+      "cita": "Gestión de una cartera de 120 clientes de empresa"
+    },
+    {
+      "criterio": "Gestión de cartera de clientes",
+      "muestra": true,
+      "cita": "Gestión de una cartera de 120 clientes de empresa"
+    },
+    {
+      "criterio": "CRM (Salesforce)",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Carnet de conducir",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Inglés B2",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

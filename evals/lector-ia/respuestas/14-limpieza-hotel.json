@@ -1,0 +1,32 @@
+{
+  "base": {
+    "criterios": [
+      {
+        "criterio": "Experiencia en limpieza de habitaciones",
+        "muestra": true,
+        "cita": "Limpieza de unas 14 habitaciones por turno"
+      },
+      {
+        "criterio": "Manejo de carro de limpieza",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Disponibilidad para trabajar los fines de semana",
+        "muestra": false,
+        "cita": ""
+      },
+      {
+        "criterio": "Trabajo en equipo",
+        "muestra": true,
+        "cita": "Coordinación con recepción"
+      },
+      {
+        "criterio": "Español fluido",
+        "muestra": true,
+        "cita": "Castellano · nativo"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

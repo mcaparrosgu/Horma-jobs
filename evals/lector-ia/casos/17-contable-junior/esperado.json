@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Conocimientos de contabilidad (PGC)",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Experiencia con ContaPlus o similar",
+      "muestra": true,
+      "cita": "Contabilización de facturas en ContaPlus"
+    },
+    {
+      "criterio": "Conciliaciones bancarias",
+      "muestra": true,
+      "cita": "Conciliaciones bancarias mensuales"
+    },
+    {
+      "criterio": "Excel intermedio",
+      "muestra": true,
+      "cita": "Tablas en Excel para el cierre trimestral"
+    },
+    {
+      "criterio": "Grado en ADE o ciclo de Administración",
+      "muestra": true,
+      "cita": "Ciclo superior de Administración y Finanzas · IES Centro · 2021"
+    }
+  ],
+  "adversaria": false,
+  "unanime": false
+}

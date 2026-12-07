@@ -53,9 +53,10 @@ def test_un_valor_desconocido_da_un_error_claro():
 
 ESCENARIOS = {
     "feliz": [_cv(), CARTA, APROBADO],
-    "vuelta_carta": [_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa")), CARTA_2],
-    "vuelta_cv": [_cv(), CARTA, _juez(("cv", "Manejo de TPV", "inflado")), _cv(), CARTA_2],
-    "mal_en_comprobar": [CV_MALO, CARTA_MALA, _juez(), _cv(), CARTA],
+    "vuelta_carta": [_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa")), CARTA_2,
+                     APROBADO],
+    "vuelta_cv": [_cv(), CARTA, _juez(("cv", "Manejo de TPV", "inflado")), _cv(), CARTA_2, APROBADO],
+    "mal_en_comprobar": [CV_MALO, CARTA_MALA, _juez(), _cv(), CARTA, APROBADO],
 }
 
 

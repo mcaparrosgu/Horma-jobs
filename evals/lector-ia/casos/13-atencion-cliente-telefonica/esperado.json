@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Experiencia en call center",
+      "muestra": true,
+      "cita": "Atención de unas 80 llamadas al día"
+    },
+    {
+      "criterio": "Inglés B2",
+      "muestra": true,
+      "cita": "Inglés · B2"
+    },
+    {
+      "criterio": "Manejo de CRM",
+      "muestra": true,
+      "cita": "Registro de casos en el CRM de la empresa"
+    },
+    {
+      "criterio": "Resolución de incidencias",
+      "muestra": true,
+      "cita": "Resolución de incidencias de facturación"
+    },
+    {
+      "criterio": "Turnos rotativos",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

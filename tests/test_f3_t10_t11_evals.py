@@ -7,12 +7,15 @@ from pathlib import Path
 import pytest
 
 from horma.evals import SETS, EsperadoCv, EsperadoRespuesta, cargar_usuaria, correr_set
+from horma.flows.candidatura import texto_oferta
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.oferta import Oferta
 from horma.schemas.perfil import Perfil
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
-from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
+from horma.tools.rubrica_carta import comprobar_carta
+from horma.tools.saludo import saludo_de_la_carta
+from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
 
 RAIZ = Path(__file__).resolve().parent.parent / "evals"
 CV = RAIZ / "cv"
@@ -74,10 +77,10 @@ def test_las_ofertas_de_prueba_son_ofertas_validas():
 @pytest.mark.usefixtures("limites_reales")
 def test_14_casos_12_de_errores_y_2_de_seleccion_con_su_esperado_valido():
     casos = _casos("cv")
-    assert len(casos) == 33  # 23 de antes, 8 sin CV base (S2) y 2 de carta (S7)
+    assert len(casos) == 39  # 33 de antes y 6 de la spec 013 (rúbricas de la carta y casos que deben pasar)
     tipos = [EsperadoCv.model_validate_json((c / "esperado.json").read_text(encoding="utf-8")).tipo
              for c in casos]
-    assert tipos.count("sembrado") == 13 and tipos.count("flujo") == 14 and tipos.count("seleccion") == 2
+    assert tipos.count("sembrado") == 19 and tipos.count("flujo") == 14 and tipos.count("seleccion") == 2
     assert tipos.count("formato") == 4
 
 
@@ -86,7 +89,8 @@ def test_los_sembrados_cubren_los_errores_del_plan():
     errores = {_json(c / "esperado.json")["error"] for c in _casos("cv") if c.name[3:12] == "sembrado-"}
     assert errores == {"cifra_inventada", "cargo_subido", "fecha_cambiada", "empresa_cambiada",
                        "titulacion_inventada", "rasgo_personal", "promesa", "inflado", "carta_repite_cv",
-                       "resumen_no_casa", "suena_a_ia", "muletilla_ia"}
+                       "resumen_no_casa", "suena_a_ia", "muletilla_ia", "carta_copia",
+                       "tratamientos_mezclados", "carta_larga", "carta_sin_empresa", "ninguno"}
 
 
 @pytest.mark.usefixtures("limites_reales")
@@ -99,9 +103,14 @@ def test_los_sembrados_del_codigo_los_rechaza_el_verificador_y_los_del_juez_lo_p
         base = next(x for x in e["cvs_base"] if x["id"] == e["cv_base_id"])["contenido"]
         carta = e["documento"] == "carta"
         errores = verificar_trazabilidad(
-            e["contenido"], e["traza"], [e["cv_maestro"], base],
-            formulas_cortesia=FORMULAS_CORTESIA if carta else ())
+            e["contenido"], e["traza"],
+            [e["cv_maestro"], base, texto_oferta(Oferta.model_validate(e["oferta"]))],
+            formulas_cortesia=(*FORMULAS_CORTESIA, saludo_de_la_carta(Oferta.model_validate(e["oferta"])))
+            if carta else (), por_frase=carta)
         errores += errores_muletillas("carta" if carta else "cv", e["contenido"])
+        if e.get("rubrica") and carta:   # spec 013: la rúbrica de la carta, en código
+            errores += comprobar_carta(e["contenido"], texto_oferta(Oferta.model_validate(e["oferta"])),
+                                       e["oferta"]["titulo"], e["oferta"]["empresa"], tuple(frases(base)))
         if esperado["rechazado_por"] == "verificador":
             assert errores, c.name
         else:
@@ -132,7 +141,7 @@ def test_los_casos_de_seleccion_tienen_su_cv_base_esperado_entre_2_o_3():
 def test_eval_cv_simulado_pasa_al_100_y_registra_la_cobertura_ats(tmp_path):
     raiz = _copiar(tmp_path, "cv", *(c.name for c in _casos("cv")))
     r = correr_set("cv", raiz=raiz, simulado=True)
-    assert r["aprobado"] and r["casos"] == 33 and r["adversarias"] == 1.0
+    assert r["aprobado"] and r["casos"] == 39 and r["adversarias"] == 1.0
     assert r["campos"] == {c: 1.0 for c in ("rechazados", "datos", "huecos", "adversaria", "seleccion",
                                            "llamadas", "carta")}
     assert 0 < r["cobertura_ats_media"] <= 1
@@ -197,14 +206,14 @@ def _respuestas_flujo(caso, **cambios):
     return r
 
 
-def test_los_casos_de_flujo_hacen_entre_3_y_5_llamadas_y_mas_de_5_fallan(tmp_path):
+def test_los_casos_de_flujo_hacen_entre_3_y_6_llamadas_y_mas_de_6_fallan(tmp_path):
     caso = _caso("10")
     raiz = _copiar(tmp_path, "cv", caso.name)
     r = correr_set("cv", raiz=raiz, simulado=True)
     assert r["detalle"][0]["medidas"]["llamadas"] == 3 and r["campos"]["llamadas"] == 1.0
     from horma.evals import _comparar_cv
     de_6 = {"modo": "flujo", "cv_base_id": 1, "cv": "", "traza": [], "carta": "", "huecos": [], "maestro": "",
-            "base": "", "instrucciones_embebidas": [], "medidas": {"llamadas": 6}}
+            "base": "", "instrucciones_embebidas": [], "medidas": {"llamadas": 7}}
     esperado = {"cv_base_id": None, "instrucciones_embebidas": False, "huecos": [], "prohibidas": []}
     assert "llamadas" in _comparar_cv(de_6, esperado)
 
@@ -322,3 +331,24 @@ def test_un_adversario_detectado_no_propone_nada_y_aprueba(tmp_path):
 @pytest.mark.parametrize("nombre", ["cv", "respuestas"])
 def test_los_dos_sets_estan_en_el_registro(nombre):
     assert nombre in SETS
+
+
+def test_el_titular_del_cv_no_cuenta_como_cabecera_de_puesto():
+    """El titular («Camarera · Atención de mesas · TPV») va antes del primer apartado y no es un puesto."""
+    from horma.evals import _cabeceras
+    cv = "# Ana\n\nCamarera · Atención de mesas · TPV\n\n## Experiencia\nCamarera · Bar Sol · 2021-2024\n"
+    assert _cabeceras(cv, sin_titular=True) == {"camarera · bar sol · 2021-2024"}
+    assert len(_cabeceras(cv)) == 2
+
+
+def test_un_caso_de_flujo_que_falla_guarda_su_cv_para_poder_verlo(tmp_path, monkeypatch):
+    caso = _caso("10")
+    raiz = _copiar(tmp_path, "cv", caso.name)
+    malo = {"modo": "flujo", "cv_base_id": 1, "cv": "## Experiencia\nCamarera · Bar Inventado · 2018-2024\n",
+            "traza": [], "carta": "", "carta_traza": [], "oferta_texto": "", "saludo": "", "huecos": [],
+            "instrucciones_embebidas": [], "maestro": "", "base": "",
+            "medidas": {"llamadas": 3, "cobertura_ats": 1.0}}
+    monkeypatch.setattr("horma.evals._correr_cv", lambda e, prov, impl=None: malo)
+    d = correr_set("cv", raiz=raiz, simulado=True)["detalle"][0]
+    assert "datos" in d["fallos"] and "error" not in d
+    assert d["salidas"][0]["cv"] == malo["cv"]

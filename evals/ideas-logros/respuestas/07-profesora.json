@@ -1,0 +1,12 @@
+{
+  "base": {
+    "preguntas": [
+      "¿Cuántos alumnos atendías por sesión de refuerzo?",
+      "¿Cuántas sesiones de apoyo impartías a la semana?",
+      "¿Cuántos materiales didácticos diseñaste o adaptaste durante el curso?",
+      "¿Trabajabas en coordinación con tutores o familias, y con cuántos?",
+      "¿Qué cambios observaste en el rendimiento de los alumnos que seguían el refuerzo?"
+    ],
+    "instrucciones_embebidas": []
+  }
+}

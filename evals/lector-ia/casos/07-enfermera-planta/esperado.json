@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Grado en Enfermería",
+      "muestra": true,
+      "cita": "Grado en Enfermería · Universidad de Valencia · 2018"
+    },
+    {
+      "criterio": "Experiencia hospitalaria",
+      "muestra": true,
+      "cita": "Enfermera · Hospital Central · 2018-2024"
+    },
+    {
+      "criterio": "Administración de medicación",
+      "muestra": true,
+      "cita": "Administración de medicación y control de constantes"
+    },
+    {
+      "criterio": "Inglés B1",
+      "muestra": true,
+      "cita": "Inglés · B1"
+    },
+    {
+      "criterio": "Trabajo en turnos",
+      "muestra": true,
+      "cita": "Guardias de noche y fines de semana"
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

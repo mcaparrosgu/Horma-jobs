@@ -99,6 +99,16 @@ def _respaldada(clave: str, texto: str) -> bool:
     return False
 
 
+# S17 · requisitos genéricos que no son hueco: casi todo el mundo los tiene y nadie los escribe en un CV
+GENERICOS: tuple[str, ...] = ("manejo de ordenador", "informatica a nivel usuario",
+                              "conocimientos basicos de informatica", "internet y correo electronico")
+
+
+def es_generico(requisito: str) -> bool:
+    plano = _sin_tildes(requisito)
+    return any(g in plano for g in GENERICOS)
+
+
 def _campo(obj, nombre: str, defecto=None):
     return obj.get(nombre, defecto) if isinstance(obj, Mapping) else getattr(obj, nombre, defecto)
 
@@ -111,6 +121,31 @@ def _palabras_clave(oferta) -> list[str]:
     return list(dict.fromkeys(c for c in claves if c and c.strip()))
 
 
+_SIGLA = re.compile(r"\b[A-ZÁÉÍÓÚÑ]{2,6}\b")
+_SIGLAS_CONOCIDAS = frozenset({"CV", "PDF", "UE", "EEUU", "ESO", "FP", "IT", "ATS"})
+
+
+def sugerencias_ats(contenido: str, oferta, fuentes_texto: str) -> list[str]:
+    """Las tres sugerencias de RF-13.6 (F2-D3), para la vuelta y sin forzar: el título del puesto de la
+    oferta en el titular o el resumen, solo si tiene origen; el término exacto de la oferta para lo que ella
+    tiene (lo da `ausentes_con_origen`); y cada sigla con su forma completa."""
+    sugerencias: list[str] = []
+    titulo = _campo(oferta, "titulo") or ""
+    cabecera, en_cabecera = [], True   # el titular (antes de la primera sección) y el resumen
+    for linea in contenido.splitlines():
+        if linea.lstrip().startswith("##"):
+            en_cabecera = _sin_tildes(linea).strip("# ").startswith(("resumen", "perfil"))
+        elif en_cabecera and not linea.lstrip().startswith("#"):
+            cabecera.append(linea)
+    cabecera = "\n".join(cabecera)
+    if titulo and not _esta(titulo, cabecera) and _esta(titulo, fuentes_texto):
+        sugerencias.append(f"Pon «{titulo}» en el titular o en el resumen: lo que cuentas lo respalda.")
+    siglas = [x for x in dict.fromkeys(_SIGLA.findall(contenido)) if x not in _SIGLAS_CONOCIDAS]
+    sugerencias += [f"Escribe «{x}» también con su forma completa, entre paréntesis la primera vez."
+                    for x in siglas if not re.search(rf"\(\s*{x}\s*\)|{x}\s*\(", contenido)]
+    return sugerencias
+
+
 def medir_ats(contenido: str, oferta, fuentes: str | Sequence[str]) -> dict:
     fuentes_texto = fuentes if isinstance(fuentes, str) else "\n".join(fuentes)
     claves = _palabras_clave(oferta)
@@ -118,8 +153,10 @@ def medir_ats(contenido: str, oferta, fuentes: str | Sequence[str]) -> dict:
     ausentes = [c for c in claves if c not in presentes]
     return {
         "errores_formato": errores_ats(contenido),
+        "sugerencias": sugerencias_ats(contenido, oferta, fuentes_texto),
         "cobertura": len(presentes) / len(claves) if claves else 1.0,
         "presentes": presentes,
         "ausentes_con_origen": [c for c in ausentes if _esta(c, fuentes_texto)],
-        "ausentes_sin_origen": [c for c in ausentes if not _respaldada(c, fuentes_texto)],
+        "ausentes_sin_origen": [c for c in ausentes
+                                if not es_generico(c) and not _respaldada(c, fuentes_texto)],
     }

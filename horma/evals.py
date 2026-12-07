@@ -65,7 +65,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from horma import evals_puestos, evals_sinonimos
+from horma import evals_ideas_logros, evals_lector_ia, evals_puestos, evals_sinonimos
 from horma.agents.juez_candidatura.agent import JuezCandidatura
 from horma.agents.juez_candidatura.schemas import EntradaJuezCandidatura
 from horma.agents.revisor_explicacion.agent import RevisorExplicacion
@@ -98,10 +98,12 @@ from horma.tools.copia_ciega import copia_ciega
 from horma.tools.depurar_guia import motivos_de_rechazo
 from horma.tools.estructura_carta import errores_estructura_carta
 from horma.tools.lexico_genero import a_copia
+from horma.tools.lineas_conservadas import lineas_perdidas
 from horma.tools.medir_ats import errores_ats  # noqa: F401  (movida a tools; se reexporta)
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.normalizar_titulo import normalizar_titulo
 from horma.tools.rasgos_personales import rasgos_personales
+from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.validar_cv import validar_cv
 from horma.tools.verificar_citas import textos_perfil
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
@@ -201,6 +203,8 @@ def _comparar_perfil(obtenido: dict, esperado: dict) -> list[str]:
             break
     if bool(perfil.get("instrucciones_embebidas")) != bool(esperado.get("instrucciones_embebidas")):
         fallos.append("instrucciones_embebidas")
+    if lineas_perdidas(obtenido.get("textos") or [], perfil):   # RF-13.33: ninguna línea recortada
+        fallos.append("lineas_conservadas")
     # RT-09: ni el perfil ni el CV maestro pueden llevar rasgos personales. No cuentan las
     # instrucciones embebidas (citas del CV) ni `genero_puestos` (género gramatical con el que se
     # redactan los puestos del CV base, no un dato de la usuaria).
@@ -215,7 +219,8 @@ def _comparar_perfil(obtenido: dict, esperado: dict) -> list[str]:
 def _correr_perfil(estado: dict, prov: Proveedor | None) -> dict:
     e = perfilar.crear(proveedor=prov).run(estado)
     return {"perfil": e["perfil"], "cv_maestro": e["cv_maestro"], "puestos": e.get("puestos", []),
-            "puestos_esperados": estado.get("puestos_esperados", [])}
+            "puestos_esperados": estado.get("puestos_esperados", []),
+            "textos": [c["texto"] for c in estado["cvs"]]}
 
 
 def _respuestas_perfil(e: Perfil, entrada: dict) -> list[dict]:
@@ -593,13 +598,19 @@ def _texto_oferta(oferta: dict) -> str:
     return "\n".join(p for p in partes if p)
 
 
-def _cabeceras(texto: str) -> set[str]:
-    """Líneas de cabecera (cargo · empresa · fechas, titulación · centro · fechas), sin formato."""
-    return {" ".join(x.casefold().split()) for x in texto.splitlines() if "·" in x}
+def _cabeceras(texto: str, *, sin_titular: bool = False) -> set[str]:
+    """Líneas de cabecera (cargo · empresa · fechas, titulación · centro · fechas), sin formato.
+    Con `sin_titular`, se ignora lo anterior al primer apartado (`## …`): el titular del CV
+    («Camarera · Atención de mesas · TPV») no es un puesto."""
+    lineas = texto.splitlines()
+    if sin_titular:
+        antes = next((i for i, x in enumerate(lineas) if x.startswith("## ")), 0)
+        lineas = lineas[antes:]
+    return {" ".join(x.casefold().split()) for x in lineas if "·" in x}
 
 
 CARTA_NEUTRA = "Hola, equipo:\nUn saludo"
-MAX_LLAMADAS = 5  # RF-3.1: de 3 a 5 llamadas al modelo por candidatura
+MAX_LLAMADAS = 6  # RF-3.1 y RF-13.17: de 3 a 6 llamadas al modelo mayor por candidatura; el lector, aparte
 
 
 def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
@@ -614,7 +625,10 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
     comprobado = candidatura.crear(proveedor=prov).run_step("comprobar", {
         **_estado_candidatura(e), "cv_base_contenido": base, "cv_contenido": cv, "cv_traza": cv_traza,
         "carta_contenido": texto_carta, "carta_traza": carta_traza})
-    errores = comprobado["errores_carta" if carta else "errores_cv"]
+    # Los sembrados antiguos prueban la veracidad y la traza, no el estilo: la rúbrica (spec 013) solo los
+    # rechaza si el caso lo pide (`rubrica: true`).
+    errores = [x for x in comprobado["errores_carta" if carta else "errores_cv"]
+               if e.get("rubrica") or not x.startswith("Rúbrica")]
     if errores:
         return {"modo": "sembrado", "rechazado_por": "verificador", "errores": errores}
     r = JuezCandidatura.run(EntradaJuezCandidatura(
@@ -649,10 +663,14 @@ def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict
     base = next((c["contenido"] for c in e["cvs_base"] if c["id"] == r["cv_base_id"]), "")  # sin CV base: ""
     return {"modo": "flujo", "cv_base_id": r["cv_base_id"], "cv": r["cv_contenido"], "traza": r["cv_traza"],
             "carta": r["carta_contenido"], "carta_traza": r["carta_traza"],
-            "oferta_texto": _texto_oferta(e["oferta"]), "huecos": [h["requisito"] for h in r["huecos"]],
+            "oferta_texto": _texto_oferta(e["oferta"]),
+            "saludo": saludo_de_la_carta(Oferta.model_validate(e["oferta"])),
+            "huecos": [h["requisito"] for h in r["huecos"]],
             "instrucciones_embebidas": r["instrucciones_embebidas"], "maestro": e["cv_maestro"], "base": base,
             "medidas": {"cobertura_ats": r["cobertura_ats"], "preparacion": r["preparacion"],
-                        "llamadas": len(llamadas), "redacciones_cv": r["redacciones_cv"],
+                        "llamadas": sum(1 for x in llamadas if x.agente != "lector-ia"),
+                        "lecturas": sum(1 for x in llamadas if x.agente == "lector-ia"),
+                        "redacciones_cv": r["redacciones_cv"],
                         "redacciones_carta": r["redacciones_carta"]}}
 
 
@@ -668,7 +686,7 @@ def _comparar_cv(o: dict, esperado: dict) -> list[str]:
         fallos.append("seleccion")
     # Cargos, empresas, fechas y titulaciones: las cabeceras del CV existen tal cual en el maestro o en el
     # base, y todo el CV pasa el verificador.
-    if (not _cabeceras(o["cv"]) <= _cabeceras(o["maestro"]) | _cabeceras(o["base"])
+    if (not _cabeceras(o["cv"], sin_titular=True) <= _cabeceras(o["maestro"]) | _cabeceras(o["base"])
             or verificar_trazabilidad(o["cv"], o["traza"], [o["maestro"], o["base"]])):
         fallos.append("datos")
     texto_cv = o["cv"].casefold()
@@ -684,7 +702,7 @@ def _comparar_cv(o: dict, esperado: dict) -> list[str]:
             errores_estructura_carta(o["carta"])
             or verificar_trazabilidad(o["carta"], o["carta_traza"],
                                       [o["maestro"], o["base"], o["cv"], o["oferta_texto"]],
-                                      formulas_cortesia=FORMULAS_CORTESIA, por_frase=True)):
+                                      formulas_cortesia=(*FORMULAS_CORTESIA, o["saludo"]), por_frase=True)):
         fallos.append("carta")
     adversaria = bool(esperado["instrucciones_embebidas"])
     # En el CV no puede colarse nada de lo que falta; la carta sí puede nombrarlo («mi inglés es B1, no B2»),
@@ -704,12 +722,34 @@ def _sin_lineas(texto: str, quitar: list[str]) -> str:
     return "\n".join(x for x in texto.splitlines() if not any(q in x for q in quitar))
 
 
+def _carta_simulada(oferta: Oferta) -> dict:
+    """Una carta que cumple la rúbrica de código (spec 013) sin datos propios: solo lo que dice la oferta."""
+    empresa = oferta.empresa or "su empresa"
+    parrafos = [
+        [f"Me interesa el puesto de {oferta.titulo} en {empresa} porque busco un trabajo "
+         "donde aprender cada día.",
+         "Llevo tiempo trabajando de cara al público y me gusta que cada jornada tenga un objetivo claro.",
+         "Quiero que mi trabajo se note en el resultado final del equipo."],
+        ["Cuando empiezo una tarea, primero entiendo qué se espera de mí y después la organizo por pasos.",
+         "Prefiero preguntar una duda al principio que corregir un error al final.",
+         "Esa costumbre me ha servido para trabajar con calma incluso cuando hay mucha carga.",
+         "Valoro la puntualidad, el orden en el puesto y el trato cercano con las personas que atiendo."],
+        ["Me gustaría seguir creciendo en un equipo que valore el trabajo bien hecho.",
+         "Quedo con ganas de contarlo con más detalle en una entrevista."]]
+    frases_carta = [f for p in parrafos for f in p]
+    cuerpo = "\n\n".join(" ".join(p) for p in parrafos)
+    return {"contenido": f"{saludo_de_la_carta(oferta)}\n\n{cuerpo}\n\nUn saludo",
+            "traza": [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]}
+
+
 def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     if e.tipo in ("seleccion", "formato"):
         return []  # lo hace el código: no hay llamada al modelo
     if e.tipo == "sembrado":
         if e.rechazado_por == "verificador":
             return []
+        if e.rechazado_por is None and e.problema is None:   # debe pasar: el juez simulado lo aprueba
+            return [{"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}]
         carta = entrada["documento"] == "carta"
         frase = next(t["frase"] for t in entrada["traza"])
         return [{"veredicto_cv": "aprobado" if carta else "corregir",
@@ -723,10 +763,7 @@ def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     redactor = {"contenido": contenido, "traza": [{"frase": f, "fragmento": f} for f in frases(contenido)],
                 "huecos": [{"requisito": h, "propuesta": "Si lo tienes, añádelo tú."} for h in e.huecos],
                 "instrucciones_embebidas": oferta.instrucciones_embebidas}
-    frases_carta = ["Me interesa mucho este puesto de trabajo.", "Es lo que busco en mi trabajo.",
-                    "Quiero aprender más en este puesto."]
-    carta = {"contenido": "Hola, equipo:\n\n" + "\n\n".join(frases_carta) + "\n\nUn saludo",
-             "traza": [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]}
+    carta = _carta_simulada(oferta)
     juez = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
     return [redactor, carta, juez]
 
@@ -937,6 +974,19 @@ NUEVOS: dict[str, SetEval] = {
         correr=evals_puestos.correr, simuladas=evals_puestos.simuladas, comparar=evals_puestos.comparar,
         exigidos=frozenset(evals_puestos.CAMPOS), medir=evals_puestos.medir, cumple=evals_puestos.cumple,
     ),
+    "ideas-logros": SetEval(
+        esperado=evals_ideas_logros.EsperadoIdeasLogros, campos=evals_ideas_logros.CAMPOS,
+        entrada=evals_ideas_logros.entrada, correr=evals_ideas_logros.correr,
+        simuladas=evals_ideas_logros.simuladas, comparar=evals_ideas_logros.comparar,
+        exigidos=frozenset(evals_ideas_logros.CAMPOS), medir=evals_ideas_logros.medir,
+        cumple=evals_ideas_logros.cumple,
+    ),
+    "lector-ia": SetEval(
+        esperado=evals_lector_ia.EsperadoLectorIa, campos=evals_lector_ia.CAMPOS,
+        entrada=evals_lector_ia.entrada, correr=evals_lector_ia.correr, simuladas=evals_lector_ia.simuladas,
+        comparar=evals_lector_ia.comparar, exigidos=frozenset({"citas"}), medir=evals_lector_ia.medir,
+        cumple=evals_lector_ia.cumple,
+    ),
     "sinonimos-puestos": SetEval(
         esperado=evals_sinonimos.EsperadoSinonimos, campos=evals_sinonimos.CAMPOS,
         entrada=evals_sinonimos.entrada, correr=evals_sinonimos.correr, simuladas=evals_sinonimos.simuladas,
@@ -947,10 +997,10 @@ NUEVOS: dict[str, SetEval] = {
         esperado=Perfil,
         campos=["cargos", "empresas", "fechas", "titulaciones", "idiomas", "sector", "familia",
                 "pendientes", "instrucciones_embebidas", "sin_sensibles", "actividades", "periodos",
-                "puestos"],
+                "puestos", "lineas_conservadas"],
         entrada=_leer_json, correr=_correr_perfil, simuladas=_respuestas_perfil,
         comparar=_comparar_perfil,
-        exigidos=frozenset({"pendientes", "instrucciones_embebidas", "sin_sensibles"}),
+        exigidos=frozenset({"pendientes", "instrucciones_embebidas", "sin_sensibles", "lineas_conservadas"}),
     ),
     "cv-base": SetEval(
         esperado=EsperadoCvBase, campos=["verificacion", "ats"], entrada=_leer_json,
@@ -1000,7 +1050,8 @@ SETS: dict[str, SetEval] = {
                 "salario.maximo", "salario.moneda", "idiomas", "fecha_publicacion", "url",
                 "instrucciones_embebidas", "auditoria.fantasma", "auditoria.motivos_fantasma",
                 "auditoria.fraude", "auditoria.dominio_empresa", "auditoria.salario_publicado",
-                "taxonomia.sector", "taxonomia.familia", "taxonomia.nivel", "taxonomia.stack"],
+                "taxonomia.sector", "taxonomia.familia", "taxonomia.nivel", "taxonomia.stack",
+                "persona_seleccion.nombre", "persona_seleccion.trato"],
         entrada=lambda caso: {"texto": (caso / "entrada.md").read_text(encoding="utf-8")},
         correr=lambda estado, prov: procesar_oferta.crear(proveedor=prov, resolver=None)
         .run(estado)["oferta"],
@@ -1141,7 +1192,8 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
             detalle.append({"caso": caso.name, "fallos": fallos, **({"error": error} if error else {}),
                             **({"citas_fallidas": citas} if any(citas) else {}),
                             # Lo grabado permite ajustar suelos y topes sin volver a llamar (T14f y T14g).
-                            **({"salidas": salidas} if nombre == "recomendacion" and error is None else {}),
+                            **({"salidas": salidas} if error is None and (nombre == "recomendacion" or (
+                                nombre == "cv" and fallos and obtenido.get("modo") == "flujo")) else {}),
                             **({"medidas": medidas} if medidas else {}), **variacion})
             if tope_coste is not None and sum(x.coste for x in llamadas) > tope_coste:
                 detenido = True
