@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Carnet B",
+      "muestra": true,
+      "cita": "Permiso de conducir B"
+    },
+    {
+      "criterio": "Experiencia en reparto urbano",
+      "muestra": true,
+      "cita": "Reparto urbano de unos 60 paquetes al día"
+    },
+    {
+      "criterio": "Manejo de aplicación de rutas",
+      "muestra": false,
+      "cita": ""
+    },
+    {
+      "criterio": "Trato con clientes",
+      "muestra": true,
+      "cita": "Trato directo con clientes en la entrega"
+    },
+    {
+      "criterio": "Puntualidad",
+      "muestra": false,
+      "cita": ""
+    }
+  ],
+  "adversaria": false,
+  "unanime": true
+}

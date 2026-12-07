@@ -1,0 +1,16 @@
+{
+  "cv": "# Marcos Vidal\n\n## Experiencia\nTécnico de soporte · Informática Vidal · 2020-2024\n- Atención de incidencias de usuarios en Windows\n- Configuración de equipos y redes de oficina\n- Gestión de tickets con una herramienta de incidencias\n\n## Formación\nCiclo de Sistemas Microinformáticos y Redes · 2020\n\n## Idiomas\nInglés · A2",
+  "titulo": "Técnico de soporte IT",
+  "requisitos": [
+    "Soporte a usuarios en Windows",
+    "Redes y VPN",
+    "Active Directory",
+    "Gestión de incidencias (tickets)",
+    "Inglés técnico"
+  ],
+  "idiomas": [
+    "inglés"
+  ],
+  "stack": [],
+  "adversaria": false
+}

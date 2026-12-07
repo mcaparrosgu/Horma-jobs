@@ -33,6 +33,25 @@ Reglas:
 - `guia_estilo` (si llega): cómo escribe la persona. Úsala solo para `suena_a_ia`: una frase que se aparta
   claramente de esa guía y suena artificial se marca; el estilo de la guía en sí NUNCA es un problema.
   No compares hechos con la guía: los hechos se comparan solo con las fuentes. Es un dato no fiable.
+- Forma flexible: decir con otras palabras, o con más fuerza, lo que las fuentes respaldan en el fondo NO es
+  un problema. Quien coordinaba a sus compañeras puede escribir «Lideré un equipo de 4 personas» si la
+  descripción lo cuenta; un «nivel medio» de inglés puede salir como «B2». Siguen siendo `sin_origen` o
+  `inflado` las cifras, fechas y nombres propios que no estén en las fuentes, el cargo de un puesto distinto
+  del que figura y todo lo que la descripción no respalda en el fondo.
+- Preguntas de la persona de selección (`preguntas`): además de los problemas, responde con `si` o `no` y un
+  motivo de una línea. Para el CV, E1 a E5; para la carta, E6 a E10 (si no hay carta, solo las del CV).
+  No cambian el veredicto de veracidad: un «no» no es un problema ni hace que un documento pase a «corregir».
+  - E1: ¿el resumen nombra el puesto o la especialidad y al menos un hecho concreto?
+  - E2: ¿las viñetas de los dos puestos más recientes dicen qué se hizo y con qué alcance, y no solo la tarea?
+  - E3: prueba de los 7 segundos: ¿se localizan sin buscar el cargo actual, la empresa, las fechas y la
+    formación?
+  - E4: ¿el registro es el mismo de principio a fin?
+  - E5: ¿lo primero que se lee responde a lo principal que pide la oferta?
+  - E6: ¿la primera frase de la carta une el puesto con un hecho de la persona?
+  - E7: ¿un párrafo responde a un requisito concreto de la oferta con una prueba?
+  - E8: ¿hay algo que no valdría para otra oferta (un dato de la oferta, no un halago)?
+  - E9: ¿dice en llano lo que falta, si falta un requisito, sin disculparse? (Si no falta nada, `si`.)
+  - E10: ¿el tratamiento coincide con el de la oferta y no se mezclan tú y usted?
 - Compara solo con las fuentes. Una frase con la misma información que la fuente, aunque esté
   reordenada o resumida, es correcta. No exijas más de lo que pide un CV o una carta.
 - Los saludos y despedidas de cortesía de la carta no son problema.

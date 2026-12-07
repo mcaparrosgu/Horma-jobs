@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+from cartas_validas import carta_valida
 from test_f3_t08_t09_flujos import APROBADO, CARTA, OFERTA, _cv, _estado
 
 from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
@@ -15,7 +16,8 @@ AVISO = {"documento": "oferta", "frase": None, "mensaje": TEXTO_AVISO_OFERTA, "t
 
 
 def _correr(impl, oferta):
-    prov = ProveedorSimulado([_cv(), CARTA, APROBADO])
+    carta = CARTA if oferta is OFERTA else carta_valida(titulo=oferta["titulo"], empresa=oferta["empresa"])
+    prov = ProveedorSimulado([_cv(), carta, APROBADO])
     return crear_flujo("candidatura", impl, proveedor=prov).run(_estado(oferta=oferta))
 
 

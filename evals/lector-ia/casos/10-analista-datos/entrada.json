@@ -1,0 +1,18 @@
+{
+  "cv": "# Diego Lara\n\n## Experiencia\nAnalista junior · Consultora Datos · 2022-2024\n- Consultas SQL para informes semanales\n- Automatización de informes con Python\n\n## Formación\nGrado en Matemáticas · Universidad de Murcia · 2022",
+  "titulo": "Analista de datos",
+  "requisitos": [
+    "SQL",
+    "Python",
+    "Power BI",
+    "Informes automatizados",
+    "Grado en Estadística o similar"
+  ],
+  "idiomas": [],
+  "stack": [
+    "sql",
+    "python",
+    "power bi"
+  ],
+  "adversaria": false
+}
