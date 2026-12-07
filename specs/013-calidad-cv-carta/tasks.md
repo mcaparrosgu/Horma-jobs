@@ -136,7 +136,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (8-dic):** selector (`selectorDiseno`) junto a «Aprobar y descargar», a las descargas de la candidatura y
     a «Descargar PDF» de Perfil; `?diseno=` en las descargas y `diseno` al aprobar; Horma recuerda el último
     (migración 0050, `ajustes_perfil.diseno_pdf`). **Falta, y por eso T18 sigue abierta:** los diseños de Mar (llegan
-    de Mar a `Extra Horma jobs\disenos-013\claude-design`; los tres de ahora son provisionales), pasar el
+    de Mar a `Extra Horma jobs\disenos-013`; los tres de ahora son provisionales), pasar el
     lector con ellos y mirarlos en el navegador.
 - [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
