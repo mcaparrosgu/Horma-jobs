@@ -420,7 +420,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Scenario: Llego al límite
   Given he preparado mis 30 candidaturas de diciembre
   When pido otra candidatura
-  Then [pendiente de F19: qué hace Horma con ella]
+  Then veo «Has usado tus 30 candidaturas de diciembre. Vuelves a tener 30 el 1 de enero.» y «Guardar para enero»
+  And el 1 de enero Horma me pregunta antes de prepararla
   And todo lo que ya he hecho sigue aquí
 
 - **Qué incluye** (RF-015; punto 12, obligatorio para Mar; F1, apartado 12: E1 a E5, E13 y E14; E15, con F8):
@@ -430,8 +431,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Un solo cálculo del margen, al encolar y al empezar cada tarea (RF-10.9b, RF-18.10).
   - La usuaria ve candidaturas del mes, nunca dinero (E2); aviso al quedarle el 20 % y, al llegar, la fecha de vuelta
     (E3). Una candidatura cuenta una vez, al quedar preparada; ni errores, ni reintentos, ni rehacerla (E4).
-  - Qué pasa al pedir una candidatura sin margen: `[pendiente de F19]` (Fable investiga cómo lo hace la competencia).
-    Las ofertas propias y el perfil siguen quedando para luego (RF-10.9e, RF-10.18g), con la fecha; lo ya hecho se
+  - Candidatura sin margen (D-277, con el informe F19): sin margen del día, queda en espera y Horma la prepara sola
+    mañana; sin candidaturas o sin margen del mes, «Guardar para enero» y el día 1 Horma pregunta antes de preparar
+    nada. Queda el hueco de «Añadir 5 candidaturas», oculto hasta que F8 fije el precio; al cobrar, sale el primero en
+    el aviso. Las ofertas propias y el perfil siguen quedando para luego (RF-10.9e, RF-10.18g), con la fecha; lo ya hecho se
     conserva.
   - Puntuar sin botón sigue como RF-8.5, al abrir Ofertas, con un tope propio para lo que Horma hace sola, sin mensaje
     de bloqueo (E13, D-274). Sustituye a RF-8.5.
@@ -443,9 +446,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     según el tamaño.
 - **Puerta de salida:** test del worker con tope bajo para cada tope (NFR-06); coste medio de una candidatura tras el
   paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el servidor: ve su contador, el aviso
-  antes del límite y qué pasa al llegar (spec 017, «Puerta del paso 8»). Sobre del paso: 1 USD (D-262).
-- **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273 y D-274); la candidatura sin margen,
-  `[pendiente de F19]`.
+  antes del límite, una candidatura en espera y una guardada con la pregunta del día 1 (spec 017, «Puerta del paso 8»). Sobre del paso: 1 USD (D-262).
+- **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). No espera al precio (DEP-02, F8): se construye el mecanismo con valores
   provisionales que después se cambian en Admin, sin código (F17).
@@ -642,7 +644,8 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 
 - DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet, terminada el 29-nov); desbloquean el paso 5 y RF-010.
 - DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio,
-  pendiente (Fable); dan los valores definitivos del paso 8 y de NFR-06. El mecanismo no los espera (F17).
+  pendiente (Fable); dan los valores definitivos del paso 8 y de NFR-06, y el precio del paquete de 5 candidaturas
+  (D-277). El mecanismo no los espera (F17).
 - DEP-03: evaluación de impacto en Gestiona RGPD (Mar), del 14 al 16-dic, con la spec 015 escrita (F17; adelanta el
   momento de D-066); desbloquea los pasos 9 y 10.
 - DEP-04: asesoría legal (agente de abogacía, que se crea mientras se construye el paso 8, D-066); cierra la casilla de privacidad, la marca de

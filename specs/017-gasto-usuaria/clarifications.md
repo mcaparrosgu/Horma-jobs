@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: gasto por usuaria — Aclaraciones
-description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273 y D-274) y los supuestos de Opus. Firmada el 7-dic; qué pasa al pedir una candidatura sin margen, pendiente de F19.
+description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19) y los supuestos de Opus. Firmada el 7-dic.
 tags: [clarify, gasto, topes, planes, avisos]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
@@ -23,7 +23,7 @@ del repo) y en specs firmadas. Aquí solo se citan.
 | F1, apartado 12 (E1 a E5, E13 a E15) | Propuestas de Fable que Mar firma con el resumen de esta spec (F17, apartado 5). Se aplican tal cual salvo lo que dicen sus decisiones, la pregunta abierta y los supuestos de abajo |
 | F1-E1 | El tope mensual es el límite real; el diario, solo red contra el abuso. Provisional: 10 USD al mes |
 | F1-E2 | Se enseñan candidaturas del mes, nunca dinero. Perfil, puntuar, estilo y leer una URL no descuentan ni se anuncian como límite |
-| F1-E3 | Contador a la vista, aviso al 80 % y fecha al llegar; lo que pide con el cupo agotado se guarda y se hace solo al volver (en la candidatura, pendiente de F19) |
+| F1-E3 | Contador a la vista, aviso al 80 % y fecha al llegar; lo que pide con el cupo agotado se guarda y se hace solo al volver (la candidatura, según D-277: sola al día siguiente si falta el día; si falta el mes, guardada y con pregunta el día 1) |
 | F1-E4 | Solo cuenta lo que termina bien; los reintentos internos nunca cuentan |
 | F1-E5 | Medir dos semanas de uso real antes de fijar el cupo definitivo: gasto del primer día, días en el tope diario, perfiles rehechos y ofertas puntuadas al día |
 | F1-E13 | Lo que Horma hace sola (puntuar el catálogo) no puede gastar la parte del día que queda para lo que pide ella |
@@ -49,8 +49,8 @@ Sobre `main` del 7-dic (`cf3eafe`). Rutas relativas a `horma/`.
 | Gasto del día por usuaria | Función `gasto_hoy_usuaria` (migración 0022): tareas del día de Madrid y análisis de sus ofertas propias | El del mes se hace con la misma forma |
 | Ajustes con valor de fábrica que cambia la administradora | Tabla `ajustes_sistema` (migración 0035) y `PUT /api/ingesta/ajustes/{clave}` (D-169) | Mismo patrón para los planes, en Admin › Costes |
 | Puntuar sin botón | `web/services/recomendaciones.py:46` (`recomendar`, motivo `abrir` con 60 min entre dos; guardar «Qué buscas» sin esperar); `flows/recomendar.py` (tandas de 30, 5 como mucho) | Se distingue lo que hace sola (al abrir) de lo que pide ella |
-| Aplazadas | `web/queue/worker.py:624` (`comprobar_aplazadas`, cada 5 min, con `periodica` de la 018): ofertas propias y perfil | Si F19 elige la espera, las candidaturas se preparan desde aquí |
-| Estados de preparación | `candidaturas.preparacion`: `en_curso`, `lista`, `pendiente_de_ti`, `error` (migración 0006); `repositories/candidaturas.py:140` (`guardar_preparacion`) | Se añade la marca de «ya contada» (y `en_espera`, si F19 la elige) |
+| Aplazadas | `web/queue/worker.py:624` (`comprobar_aplazadas`, cada 5 min, con `periodica` de la 018): ofertas propias y perfil | Las candidaturas en espera del día se preparan desde aquí (D-277); las guardadas para el mes siguiente, nunca solas |
+| Estados de preparación | `candidaturas.preparacion`: `en_curso`, `lista`, `pendiente_de_ti`, `error` (migración 0006); `repositories/candidaturas.py:140` (`guardar_preparacion`) | Se añaden la marca de «ya contada» y el estado `en_espera`, con motivo «mañana» o «guardada» (D-277) |
 | Alertas | `web/alertas.py`: gasto del día de `llm_llamadas` por encima de 5 USD y tasa de errores | Se añade la de usuarias en su tope, sin identificadores |
 | `/costes` | `web/services/costes.py`: por día, agente y modelo, tareas en error y alertas; nada por usuaria | Dos bloques nuevos, solo agregados |
 | Textos con dinero | `static/textos.js:65` («cuando haya presupuesto»), `:109` y `:112` («límite de gasto») | Cambian: sin dinero y con fecha |
@@ -63,11 +63,16 @@ Sobre `main` del 7-dic (`cf3eafe`). Rutas relativas a `horma/`.
 | D-273 | Firma y valores de fábrica (P1). Firma: «Firmo (Recomendado)» | **A** («A: 2 USD al día (Recomendado)»): 30 candidaturas al mes, 10 USD al mes, **2 USD al día** y 0,10 USD al día para puntuar sola. Con ~0,18 USD por candidatura, 1 USD al día cortaba a partir de unas 5 en un día; el peor caso del mes sigue en 10 USD. Cambia NFR-06 y RES-06 del PRD y RF-17.3 | B · lo mismo con 1 USD al día (el del PRD hasta ahora); C · prudente: 20 candidaturas, 6 USD al mes, 1 USD al día y 0,05 para puntuar sola |
 | D-274 | Puntuar sola, sustituye a RF-8.5 (P2) | **A** («A: al abrir, con tope (Recomendado)»): como hoy, al abrir Ofertas y una vez por hora como mucho, con un tope propio de 0,10 USD al día (~70 ofertas, las más parecidas primero); el resto, «Sin puntuar» con «Puntuar ahora», sin mensaje de bloqueo | B · una tanda al día a hora fija, nada al abrir; C · sin tope propio (~6,3 USD al mes por usuaria solo en puntuar, F14) |
 
-**Abierta: P3, qué pasa al pedir una candidatura sin margen — `[pendiente de F19]`.** Respuesta de Mar: «pide a fable
-que investigue como lo hace la competencia? quiero la opción más profesional y experta». La coordinadora lanza el
-encargo F19 a Fable. Opciones de partida: **A** · se guarda «En espera» y Horma la prepara sola en cuanto hay margen
-(mañana o el 1 del mes), con la fecha en el aviso (F1-E3; propuesta de Opus) · **B** · el botón se desactiva con la
-fecha de vuelta. Depende de ella: RF-17.16, 17.17, 17.20 y 17.21, la tarea T06 y lo que el plan dice de la espera.
+## Decisión de Mar del 7-dic, con el informe F19 (por la coordinadora, ~20:33)
+P3, qué pasa al pedir una candidatura sin margen. Primera respuesta de Mar: «pide a fable que investigue como lo hace
+la competencia? quiero la opción más profesional y experta». Con el informe F19 (`docs/investigacion/f19-sin-margen.md`,
+fuera del repo), a la opción C: «posibilidad de añadir por x cantidad 5 candidaturas mas, como pasa con claude code?».
+Comprar necesita el cobro (precio de F8, proveedor de pago y consentimiento expreso de la ley de consumo), y eligió:
+«C ahora + paquete de 5 con el cobro (Recomendado)».
+
+| # | Pregunta | Elegida | Alternativas descartadas |
+|---|---|---|---|
+| D-277 | Candidatura sin margen (P3; F19) | **C** con el paquete de 5 al cobrar: sin margen del día, «Preparar mañana»: queda en espera y Horma la prepara sola mañana. Sin candidaturas o sin margen del mes, «Guardar para enero»: queda guardada y el día 1 Horma pregunta antes de preparar nada. La 017 deja el hueco de «Añadir 5 candidaturas», oculto hasta que F8 fije el precio; al cobrar, sale el primero en el aviso. Textos de pantalla, de F19 (apartado 2). 0 USD ahora | A · en espera y sola también de un mes a otro, con un máximo de 5 (gasta el mes nuevo en decisiones viejas y sin que ella esté delante); B · botón apagado con la fecha y «Guardar oferta» al lado (callejón sin salida: ella tiene que volver) |
 
 ## Supuestos de Opus (sin pregunta; corrígelos al firmar)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
@@ -95,7 +100,14 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   texto, sin barra: no hace falta un componente nuevo.
 - **Nada de dinero ante la usuaria:** ni «presupuesto», ni «gasto», ni USD; la API de la usuaria no devuelve importes.
 - **Estilo, lectura de URL, «Puntuar ahora» y entrevista no se dejan para luego:** el botón se desactiva con la fecha.
-  Las ofertas propias y el perfil quedan para luego, como hoy; la candidatura, según F19.
+  Las ofertas propias y el perfil quedan para luego, como hoy; la candidatura, según D-277.
+- **La espera del día va por orden de llegada** y la prepara el mismo `comprobar_aplazadas` de las ofertas propias.
+  Si llega su turno ya en otro mes, pasa a guardada: el mes nuevo no se gasta sin que ella lo diga (F19, conclusión 2).
+- **Una en espera o guardada no cuenta** hasta quedar preparada, en el mes en que se prepara; quitarla no gasta nada.
+- **El hueco de «Añadir 5 candidaturas» es un campo `paquete` de `/api/uso`,** hoy siempre nulo: sin precio (F8) no
+  hay botón ni texto. La compra, el pago y el consentimiento expreso llegan con el cobro, sin tocar la pantalla.
+- **Sin margen, nada se guarda sin que ella pulse:** la petición responde con el motivo y la fecha, y la pantalla
+  ofrece «Preparar mañana» o «Guardar para enero». «Quitar» borra la candidatura en espera (nunca contó).
 - **Avisos solo en pantalla.** Por correo, con los ajustes de Configuración de `mejoras-futuras.md`.
 - **La administradora ve agregados, nunca filas por usuaria** (RF-15.24): medias, p90, máximos y recuentos, leídos por
   funciones de la base. Sirven para E5.

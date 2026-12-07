@@ -29,13 +29,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ### Spec
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página; D-273 y
-  D-274). P3, qué pasa al pedir una candidatura sin margen, `[pendiente de F19]`: se ajustan RF-17.16, 17.17, 17.20, 17.21, el
-  plan y T06 al entregarse.
+  D-274). P3, la candidatura sin margen, decidida con el informe F19 (D-277).
 
 ### `gasto-topes` (RF-17.1 a 17.13, 17.20 a 17.23, 17.26 a 17.28) 🔒 paso 4 (015) en `main`
 - [ ] T02 — Migración `s17_gasto`: `planes` con `base` y sus valores de fábrica, `usuarias.plan`, `consumo`,
-  `candidaturas.contada_en` (y `en_espera`, si F19 la elige), `tareas.sola`, y las funciones `gasto_mes_usuaria`, `gasto_sola_hoy` y
-  `uso_por_usuaria`. `consumo`, en el registro de tablas con dueña.
+  `candidaturas.contada_en`, `en_espera` con `espera` y `espera_desde`, `tareas.sola`, y las funciones
+  `gasto_mes_usuaria`, `gasto_sola_hoy` y `uso_por_usuaria`. `consumo`, en el registro de tablas con dueña.
   - **Test:** una usuaria nueva queda en `base`; `consumo` con RLS (otra usuaria no lo lee) y en el registro (el test
     RT-22 de la 015 lo encuentra; «Borrar mi cuenta» lo vacía); `gasto_mes_usuaria` suma del día 1 de Madrid en
     adelante, también el análisis de sus ofertas propias; `uso_por_usuaria` no devuelve identificadores.
@@ -47,26 +46,36 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T04 — Contador de candidaturas (RF-17.9 y 17.10).
   - **Test:** cuenta una al quedar `lista` y otra al quedar `pendiente_de_ti`; ninguna con error, reintentos ni
     «Volver a preparar»; borrar una contada no devuelve nada; dos peticiones seguidas con una sola libre: la segunda
-    no se prepara (lo que se hace con ella, T06).
+    no se prepara y no cuenta (queda en espera, T06).
 - [ ] T05 — Puntuar sola (RF-17.11 a 17.13): `sola` en lo que se puntúa al abrir Ofertas.
   - **Test:** al abrir, se para al llegar a 0,10 USD y deja el resto sin puntuar, de más a menos parecida; con ese tope
     agotado, guardar «Qué buscas» y «Puntuar ahora» siguen puntuando del día; las descartadas nunca se puntúan; sin
     ofertas pendientes no se llama al modelo.
-- [ ] T06 — 🔒 F19 decidido. Sin margen (RF-17.20 a 17.23): la candidatura, según F19; ofertas propias y perfil con la
-  fecha; estilo, URL, «Puntuar ahora» y entrevista, sin encolar. Si F19 aún no está, seguir con T07 y volver aquí.
-  - **Test:** el de la opción que salga de F19; ofertas propias y perfil quedan para mañana o el día 1 con su fecha;
-    estilo, URL y entrevista sin margen no se encolan.
+- [ ] T06 — Sin margen (RF-17.20 a 17.23, D-277): la candidatura «mañana» o «guardada», `preparar_en_espera` en
+  `comprobar_aplazadas` y las rutas de preparar, preparar las guardadas y quitar; ofertas propias y perfil con la
+  fecha; estilo, URL, «Puntuar ahora» y entrevista, sin encolar.
+  - **Test:** sin margen del día, pedirla sin pulsar nada da 409 con fecha y no crea nada; con «Preparar mañana» queda
+    `en_espera` «mañana», no llama al modelo y se prepara sola al volver el margen (al día siguiente o al subir el
+    tope), por orden de llegada; una «mañana» que
+    llega a su turno en otro mes pasa a «guardada»; sin cupo, «Guardar para enero» la deja «guardada» y el día 1 no se
+    prepara sola; «Preparar las N» prepara hasta donde llega el margen; una con la oferta cerrada no se prepara y se
+    cierra con el texto de RF-17.21b; «Quitar» la borra sin contar; otra usuaria no ve ni toca las suyas; ofertas
+    propias y perfil quedan para mañana o el día 1 con su fecha; estilo, URL y entrevista sin margen no se encolan.
 - [ ] T07 — Alerta `tope_usuarias` (RF-17.26). Cierre: suite en verde, `specs/index.md` al día y PR.
   - **Test:** con una usuaria en su tope del día sale una alerta al día, sin identificadores; sin ninguna, no sale; la
     de más de 5 USD al día sigue igual.
 
 ### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.25, 17.27) 🔒 la rama anterior en `main`
-- [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, «Preparar candidatura» sin
-  margen según F19, línea de RF-17.13 en Ofertas, L2 y L3, y textos sin dinero.
-  - **Test:** con 24 de 30, sale «Te quedan 6…»; con 30, «Has usado tus 30…» y el botón como diga F19; sin margen del
+- [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, «Preparar mañana» y «Guardar
+  para enero» con sus textos (F19, apartado 2), la pregunta del día 1, el hueco de «Añadir 5 candidaturas» (oculto),
+  línea de RF-17.13 en Ofertas, L2 y L3, y textos sin dinero.
+  - **Test:** con 24 de 30, sale «Te quedan 6…»; con 30, «Has usado tus 30…» y «Guardar para enero»; con `paquete`
+    nulo no sale «Añadir 5 candidaturas» ni su texto; con guardadas de diciembre, el 1 de enero sale «Guardaste 4
+    ofertas en diciembre; 3 siguen abiertas…» con «Preparar las 3»; sin margen del
     día, el aviso sale al cargar Ofertas aunque no haya nada por puntuar (L2) y «Puntuar ahora» viene desactivado
     (L3); `/api/uso` no lleva importes; `test_textos_usuaria` falla con «presupuesto», «gasto» o «USD». Capturas a 1280
-    y 390 px, claro y oscuro, en `tests/capturas.js`, con datos inventados en los cinco estados.
+    y 390 px, claro y oscuro, en `tests/capturas.js`, con datos inventados en los cinco avisos, en espera,
+    guardada y la pregunta del día 1.
 - [ ] T09 — Admin › Costes: «Topes por usuaria» (editar, volver al de fábrica, aviso de RF-17.25) y «Uso por usuaria».
   - **Test:** solo una administradora cambia un valor y con CSRF; un valor negativo da 422; «Volver al de fábrica»
     deja el de la columna `fabrica`; el aviso sale con un coste medio sembrado que no cabe; la respuesta de `/api/costes`

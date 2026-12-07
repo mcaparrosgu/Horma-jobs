@@ -1,7 +1,7 @@
 ---
 type: spec
 title: gasto por usuaria — Spec funcional
-description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Topes por plan (candidaturas al mes, USD al día, USD al mes y lo que Horma puntúa sola) que la administradora cambia en Admin sin código, un solo cálculo del margen, contador de candidaturas del mes, avisos al 80 % y al llegar, puntuar sola al abrir Ofertas con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores provisionales hasta F8. Firmada el 7-dic (D-273 y D-274); qué pasa al pedir una candidatura sin margen, pendiente de F19.
+description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Topes por plan (candidaturas al mes, USD al día, USD al mes y lo que Horma puntúa sola) que la administradora cambia en Admin sin código, un solo cálculo del margen, contador de candidaturas del mes, avisos al 80 % y al llegar, candidatura sin margen en espera hasta mañana o guardada con pregunta el día 1 (con el hueco de «Añadir 5 candidaturas», oculto hasta F8), puntuar sola al abrir Ofertas con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores provisionales hasta F8. Firmada el 7-dic (D-273, D-274 y D-277).
 tags: [spec, gasto, topes, planes, avisos]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
@@ -14,7 +14,7 @@ stale_after: null
 
 **PRD:** paso 8 · US-006 · RF-015 · NFR-06, NFR-09, NFR-10. Sustituye a RF-8.5 (spec 008) y RF-10.9d; amplía
 RF-10.9, 10.9b, 10.9c, 10.9e, 10.6d y 10.18g (spec 010) y RF-18.10 (spec 018). Decisiones: F1-E1 a E5 y E13 a E15,
-F14, F17 (apartado 5), D-221, D-231, D-262, D-273 y D-274; la candidatura sin margen, `[pendiente de F19]` ([clarifications.md](./clarifications.md)).
+F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-274 y D-277 ([clarifications.md](./clarifications.md)).
 
 ## Contexto
 Hoy Horma gasta como mucho 1 USD al día por usuaria en todo lo que hace para ella (RF-10.9), sin tope mensual: el peor
@@ -71,24 +71,35 @@ pide. Los valores son provisionales y se cambian en Admin sin código: los defin
 - **RF-17.15** CUANDO le queden el 20 % o menos, el contador y el detalle de la oferta, junto a «Preparar
   candidatura», DEBERÁN decir: «Te quedan 6 candidaturas este mes. Se renuevan el 1 de enero.».
 - **RF-17.16** CUANDO no le queden, DEBERÁN decir: «Has usado tus 30 candidaturas de diciembre. Vuelves a tener 30
-  el 1 de enero. Todo lo que has hecho sigue aquí.». Lo que hace «Preparar candidatura» entonces: `[pendiente de F19]`.
+  el 1 de enero. Todo lo que has hecho sigue aquí.», y «Preparar candidatura» DEBERÁ pasar a «Guardar para enero»
+  (RF-17.21). El aviso DEBERÁ dejar el primer sitio para «Añadir 5 candidaturas», que NO DEBERÁ verse MIENTRAS F8 no
+  fije su precio y Horma no cobre; entonces DEBERÁ salir el primero, antes de «Guardar para enero» (D-277).
 - **RF-17.17** *(Amplía RF-10.9c.)* SI no queda margen del día, Horma DEBERÁ decir: «Hoy ya hemos trabajado todo lo
-  posible para ti. Mañana seguimos.». SI no queda margen del mes, DEBERÁ decir: «Este mes ya hemos trabajado todo lo
-  posible para ti. Seguimos el 1 de enero. Todo lo que has hecho sigue aquí.». Lo que hace «Preparar candidatura» sin
-  margen: `[pendiente de F19]`.
+  posible para ti. Mañana seguimos.» y, junto a «Preparar candidatura», que pasa a «Preparar mañana»: «Hoy ya hemos
+  trabajado todo lo posible para ti. Si la pides ahora, la preparamos mañana.» (RF-17.20). SI no queda margen del mes,
+  DEBERÁ decir: «Este mes ya hemos trabajado todo lo posible para ti. Seguimos el 1 de enero. Todo lo que has hecho
+  sigue aquí.», y la candidatura DEBERÁ tratarse como sin candidaturas: «Guardar para enero» (RF-17.21).
 - **RF-17.18** *(Corrige L2 y L3; cambia RF-10.6d.)* Esos mensajes DEBERÁN verse en Ofertas, Candidaturas y Perfil en
   cuanto valgan, aunque no haya ofertas por puntuar. «Puntuar ahora» DEBERÁ estar desactivado, con su mensaje, desde
   que se abre la oferta.
 - **RF-17.19** Ninguna pantalla de la usuaria DEBERÁ decir «presupuesto», «gasto», «USD» ni un importe, y su API NO
   DEBERÁ devolver importes.
 
-### E · Sin margen (F1-E3; amplía RF-10.9e y RF-10.18g)
-- **RF-17.20** `[pendiente de F19]` Qué hace Horma CUANDO la usuaria pide una candidatura sin margen (del día, del mes o sin
-  candidaturas). Mar pidió «la opción más profesional y experta», tras investigar cómo lo hace la competencia (encargo
-  F19 a Fable). Opciones de partida: guardarla «En espera» y prepararla sola al volver el margen, con la fecha (F1-E3),
-  o desactivar el botón con la fecha de vuelta.
-- **RF-17.21** `[pendiente de F19]` Lo que sigue de RF-17.20: orden de preparación, oferta ya cerrada (RF-011), quitarla de la
-  espera y en qué mes cuenta.
+### E · Sin margen (F1-E3, F19, D-277; amplía RF-10.9e y RF-10.18g)
+- **RF-17.20** *(Sin margen del día.)* CUANDO pulse «Preparar mañana», la candidatura DEBERÁ quedar «En espera» con
+  «En espera. La preparamos mañana.» y «Quitar de la espera». Horma DEBERÁ prepararla sola en cuanto vuelva a haber
+  margen (al día siguiente, o antes si la administradora sube el tope), por orden de llegada. SI al llegar su turno
+  ha empezado un mes nuevo, NO DEBERÁ prepararla sola: pasa a guardada (RF-17.21), para no gastar el mes nuevo sin
+  que ella lo diga.
+- **RF-17.21** *(Sin candidaturas o sin margen del mes.)* CUANDO pulse «Guardar para enero», la oferta DEBERÁ quedar
+  guardada, con «Guardada para enero. El día 1 te preguntamos antes de prepararla: no usamos ninguna candidatura sin
+  que tú lo digas.» y «Quitar». Horma NUNCA DEBERÁ preparar sola una guardada. CUANDO empiece el mes, arriba en
+  Candidaturas DEBERÁ decir: «Guardaste 4 ofertas en diciembre; 3 siguen abiertas. ¿Las preparamos? Usarán 3 de tus
+  30 candidaturas de enero.», con «Preparar las 3» y, en cada una, «Preparar» y «Quitar». Las guardadas no caducan
+  solas.
+- **RF-17.21b** SI cuando le toca a una en espera o guardada la oferta ya no está abierta (RF-011), Horma NO DEBERÁ
+  prepararla, DEBERÁ sacarla de la pregunta del día 1 y decir: «Esta oferta ya no está abierta: no hemos preparado la
+  candidatura.». Quitar una en espera o guardada no gasta nada.
 - **RF-17.22** Sus ofertas propias y el perfil DEBERÁN seguir como RF-10.9e y RF-10.18g, con la fecha en el aviso:
   «Tus archivos están guardados; rehacemos tu perfil mañana.» (o «el 1 de enero») y «La analizamos mañana: hoy ya
   hemos trabajado todo lo posible para ti.» (o «el 1 de enero: este mes…»).
@@ -114,12 +125,15 @@ pide. Los valores son provisionales y se cambian en Admin sin código: los defin
 
 ### T · Tests (NFR-06)
 - **RF-17.28** El test del worker con tope bajo DEBERÁ cubrir cada tope: con cada uno a un valor pequeño, ninguna tarea
-  lo pasa en más de una llamada; la candidatura que pasa del cupo no se prepara (qué se hace con ella: RF-17.20); lo
-  que hace sola se para en su tope y «Puntuar ahora» sigue; cambiar un valor en Admin vale en la tarea siguiente.
+  lo pasa en más de una llamada; sin margen del día, la candidatura queda en espera y se prepara sola al volver el margen;
+  sin candidaturas del mes, queda guardada y el día 1 no se prepara nada sin su confirmación; «Añadir 5 candidaturas»
+  no sale sin precio; lo que hace sola se para en su tope y «Puntuar ahora» sigue; cambiar un valor en Admin vale en la
+  tarea siguiente.
 
 ## Fuera de alcance
-- Precio, planes de pago, plan gratuito, paquetes de candidaturas extra, cobro y asignar un plan a una usuaria (F8,
-  F1-E15, F7-D9).
+- Precio, planes de pago, plan gratuito, cobro y asignar un plan a una usuaria (F8, F1-E15, F7-D9). Comprar el
+  paquete de 5 candidaturas: aquí solo queda su hueco, oculto; su precio es parte de F8 y comprarlo pide el cobro y un
+  sí expreso cada vez (art. 60 bis de la ley de consumo, a confirmar con la asesoría; F19, apartado 3).
 - Los valores definitivos: con F8 y dos semanas de uso real (F1-E5), tras el paso 9.
 - Avisos por correo y el consumo en Configuración (`mejoras-futuras.md`, Configuración).
 - Ahorros del modelo (`matcher` en el modelo pequeño, F1-E6; caché; lotes): no cambian el mecanismo, solo lo que cabe
@@ -130,7 +144,8 @@ pide. Los valores son provisionales y se cambian en Admin sin código: los defin
 1. Tests de RF-17.28 y suite en verde.
 2. Coste medio de una candidatura tras el paso 3, medido en `llm_llamadas` y anotado en el PRD; valores de fábrica
    revisados con él (si hay que cambiarlos, con el OK de Mar).
-3. Lote de pruebas de Mar en el servidor, con los topes bajados en Admin: contador y aviso de «te quedan», lo que pasa
-   al pedir una candidatura sin margen (RF-17.20), Ofertas sin bloqueo al acabarse lo que hace sola, tope del día y
+3. Lote de pruebas de Mar en el servidor, con los topes bajados en Admin: contador y aviso de «te quedan», una
+   candidatura en espera que sale sola al subir el tope, una guardada y «Quitar» (la pregunta del día 1 solo se ve al
+   cambiar de mes: va en las capturas de T08), Ofertas sin bloqueo al acabarse lo que hace sola, tope del día y
    valores devueltos a fábrica. A 1280 y 390 px, en claro y en oscuro.
 4. Landing revisada: solo promete lo que funciona.
