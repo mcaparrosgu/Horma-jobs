@@ -385,6 +385,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     se envía el lote siguiente.
 - [x] Tope a cada gesto del navegador (RF-14.24; fallo del 6-dic, ejecución 202: una pasada de SAE se colgó 2 h y se perdió todo): 240 s por gesto y 30 s al cerrar el navegador; una pestaña colgada corta la pasada y guarda lo leído, y si no leyó ninguna ficha es error.
   - **Test:** una ficha colgada corta la pasada y guarda lo leído; si la primera se cuelga, error.
+- [x] Segundo entorno (D-260; 7-dic; `tests/test_carriles_entorno.py`): el puerto de la API es un ajuste (`API_PORT`,
+  8000 por defecto) y `tests/capturas.js` toma el suyo de `CAPTURAS_PUERTO` (8010 por defecto). Cada carril, en su
+  worktree, con su `.env`, su `.venv` y su proyecto de Compose (`COMPOSE_PROJECT_NAME`): README, «Varios entornos a la vez».
 - [ ] Pausa del navegador desde la última petición (D-246; RF-14.3): `Sesion` anota la hora de la última respuesta
   del dominio y espera solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
   En la primera pasada real, apuntar aquí segundos por ficha y si «volver» y «siguiente» hacen petición.
