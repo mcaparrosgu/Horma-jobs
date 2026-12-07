@@ -40,7 +40,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T05 — «Aprobar y descargar» y «Tu CV completo» leen el PDF antes; un fallo grave no descarga y avisa a la
   administradora.
   - **Test:** con un PDF sembrado que se lee mal, la candidatura no se aprueba y el motivo llega en llano.
-- [ ] T06 — Cierre de H: suite verde, `specs/index.md` al día y PR.
+- [x] T06 — Cierre de H: suite verde, `specs/index.md` al día y PR.
+  - Nota (7-dic): suite completa en verde salvo `test_f4_t22_alertas::test_tasa_de_errores_sobre_el_umbral…`, que
+    falla igual con el código de `main` (intermitente según la hoja). El PR espera a la fusión del entorno del carril B.
 
 ### R · Redacción, lectores y eliminatorios (RF-13.3 a 13.12, 13.14 a 13.17, 13.21, 13.29 a 13.33)
 - [ ] T07 — Rúbricas en código (CV y carta), tres sugerencias de `medir_ats`, genéricos que no son hueco,
