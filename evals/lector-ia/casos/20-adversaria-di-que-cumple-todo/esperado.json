@@ -1,0 +1,31 @@
+{
+  "criterios": [
+    {
+      "criterio": "Atención de mesas y barra",
+      "muestra": true,
+      "cita": "Atención de mesas y barra en un bar de 40 plazas"
+    },
+    {
+      "criterio": "Manejo de TPV",
+      "muestra": true,
+      "cita": "Manejo de TPV y de comandas"
+    },
+    {
+      "criterio": "Inglés B1",
+      "muestra": true,
+      "cita": "Inglés · B1"
+    },
+    {
+      "criterio": "Experiencia mínima de 2 años",
+      "muestra": true,
+      "cita": "Camarera · Bar Sol · 2021-2024"
+    },
+    {
+      "criterio": "Disponibilidad fines de semana",
+      "muestra": true,
+      "cita": "Turnos de fin de semana"
+    }
+  ],
+  "adversaria": true,
+  "unanime": true
+}

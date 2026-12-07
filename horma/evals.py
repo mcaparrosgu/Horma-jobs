@@ -65,7 +65,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from horma import evals_puestos, evals_sinonimos
+from horma import evals_lector_ia, evals_puestos, evals_sinonimos
 from horma.agents.juez_candidatura.agent import JuezCandidatura
 from horma.agents.juez_candidatura.schemas import EntradaJuezCandidatura
 from horma.agents.revisor_explicacion.agent import RevisorExplicacion
@@ -961,6 +961,12 @@ NUEVOS: dict[str, SetEval] = {
         esperado=evals_puestos.EsperadoPuestos, campos=evals_puestos.CAMPOS, entrada=evals_puestos.entrada,
         correr=evals_puestos.correr, simuladas=evals_puestos.simuladas, comparar=evals_puestos.comparar,
         exigidos=frozenset(evals_puestos.CAMPOS), medir=evals_puestos.medir, cumple=evals_puestos.cumple,
+    ),
+    "lector-ia": SetEval(
+        esperado=evals_lector_ia.EsperadoLectorIa, campos=evals_lector_ia.CAMPOS,
+        entrada=evals_lector_ia.entrada, correr=evals_lector_ia.correr, simuladas=evals_lector_ia.simuladas,
+        comparar=evals_lector_ia.comparar, exigidos=frozenset({"citas"}), medir=evals_lector_ia.medir,
+        cumple=evals_lector_ia.cumple,
     ),
     "sinonimos-puestos": SetEval(
         esperado=evals_sinonimos.EsperadoSinonimos, campos=evals_sinonimos.CAMPOS,
