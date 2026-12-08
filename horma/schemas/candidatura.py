@@ -81,6 +81,7 @@ class Aviso(BaseModel):
 
 
 TEXTO_SIN_CARTA = "Esta oferta no pide carta."
+TEXTO_SIN_CARTA_PEDIDA = "Has pedido preparar esta candidatura sin carta."
 TEXTO_AVISO_OFERTA = "Esta oferta contiene texto que intenta dar órdenes a la IA; no se ha obedecido."
 
 

@@ -169,15 +169,16 @@ function pedirTexto(o, motivo) {
   b.hidden = false;
 }
 
-async function prepararSobre(o, repetir, conExtracto) {
+async function prepararSobre(o, repetir, conExtracto, sinCarta = false) {
   const r = await api("/api/candidaturas", {
-    metodo: "POST", cuerpo: { oferta_id: o.id, repetir, ...(conExtracto ? { con_extracto: true } : {}) } });
+    metodo: "POST", cuerpo: { oferta_id: o.id, repetir, ...(conExtracto ? { con_extracto: true } : {}),
+      ...(sinCarta ? { sin_carta: true } : {}) } });
   if (!r.ok) return r;
   if (r.datos.pedir_texto) return { ok: true, pedir: r.datos.pedir_texto };
   if (r.datos.leer) {
     const copia = await esperarCopia(r.datos.leer);
     if (copia === null) return { ok: true, pedir: TEXTOS.anadirUrlFallida };
-    return prepararSobre({ id: copia }, repetir, false);
+    return prepararSobre({ id: copia }, repetir, false, sinCarta);
   }
   return r;
 }
@@ -186,12 +187,18 @@ function accionesCandidatura(o, contenedor) {
   const b = nodo("button", "Preparar candidatura", "primario-mov");
   b.type = "button";
   let repetir = false;
+  const sinCarta = nodo("input");   // T23: solo el CV, sin llamada ni PDF de la carta
+  sinCarta.type = "checkbox";
+  sinCarta.setAttribute("aria-label", TEXTOS.sinCarta);
+  const etiqueta = nodo("label", null, "suave");
+  etiqueta.append(sinCarta, ` ${TEXTOS.sinCarta}`);
+  contenedor.append(etiqueta);
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
     b.disabled = true;
     const texto = b.textContent;
     if (o.sin_texto_completo) b.textContent = TEXTOS.leyendoOriginal;
-    const r = await prepararSobre(o, repetir, false);
+    const r = await prepararSobre(o, repetir, false, sinCarta.checked);
     b.textContent = texto;
     if (r.ok && r.pedir) {
       b.disabled = false;

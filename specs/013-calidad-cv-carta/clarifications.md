@@ -222,6 +222,10 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
   `candidaturas` (migración 0049); la fila de programas se recalcula al pedir el detalle, sin modelo. El último diseño
   de PDF se guarda en `ajustes_perfil` (migración 0050). Un título del editor es `##`.
 
+## Supuestos de T23 (8-dic-2026, D-262)
+
+- «Sin carta» es una casilla junto a «Preparar candidatura» y vale para esa candidatura (columna `sin_carta`, migración 0053). No hay ajuste general ni botón para quitar la carta de una ya preparada: una sola salida simple, sin cambio en lo demás.
+
 ## Supuestos de T15 (8-dic-2026, D-262)
 
 - El verificador de trazabilidad parte por frases el apartado «Resumen» del CV (cada frase lleva su traza) y toma «manejo/manejé» como el mismo dato; no se afloja la regla de que toda frase tenga origen. Una sola salida razonable; sin cambio en lo que ve ella.
