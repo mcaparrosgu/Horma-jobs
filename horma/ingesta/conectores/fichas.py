@@ -117,7 +117,8 @@ class Fichas(Conector):
                          "descartadas": {k: v for k, v in descartadas.items() if k in claves or not entero},
                          "no_leidas": {k: v for k, v in no_leidas.items() if k in claves or not entero}})
 
-        pedidas = 0
+        pedidas = con_datos = 0
+        sin_datos: list[str] = []
         for e in entradas:
             if descartadas.get(e.clave) == e.marca:
                 continue
@@ -141,7 +142,9 @@ class Fichas(Conector):
                 log.warning("ficha no leída %s: HTTP %s", e.clave, r.status)
                 if r.status == 200:  # llega sin datos: si no, cada pasada pide las mismas
                     no_leidas[e.clave] = hoy.isoformat()
+                    sin_datos.append(e.clave)
                 continue
+            con_datos += 1
             if datos.get("retirada"):  # la página sigue, pero dice que la oferta está cerrada
                 self.parte.retiradas.append(e.clave)
                 self.parte.vistos.pop(e.clave, None)
@@ -153,6 +156,11 @@ class Fichas(Conector):
             marcas[e.clave] = e.marca
             if pedidas % GUARDAR_CADA == 0:
                 guardar()
+        if sin_datos and not con_datos:  # la web cambió de formato: no es completa y se reintenta mañana
+            for clave in sin_datos:
+                no_leidas.pop(clave, None)
+            guardar()
+            raise self.parte.parar(f"Ninguna ficha dio datos ({len(sin_datos)}): la web cambió de formato")
         guardar()
         self.parte.completa = entero
 
@@ -194,6 +202,25 @@ class Talentclue(Fichas):
         urls = dict.fromkeys(re.findall(r'href="(https://careers\.talentclue\.com/es/node/\d+/\d+/modal)"',
                                         pagina))
         return [Entrada(u) for u in urls], True
+
+    def ficha(self, pagina: str) -> dict | None:
+        """Con JSON-LD, el de siempre; el 8-dic la web lo dejó vacío y los datos están en el HTML (T50)."""
+        if datos := super().ficha(pagina):
+            return datos
+        arbol = Selector(text=pagina)
+        resumen = {}
+        for fila in arbol.css(".job-summary__text"):
+            if (clave := texto_de(fila.css("strong"))).endswith(":"):
+                resumen.setdefault(clave[:-1].strip(), texto_de(fila).removeprefix(clave).strip())
+        bloques = [b for b in arbol.css(".job-description .job-description__content").getall()
+                   if texto_de(Selector(text=b))]
+        if not (titulo := resumen.get("Posición") or texto_de(arbol.css("h1"))) or not bloques:
+            return None
+        lugar = re.match(r"(.*?)\s*\(([^)]*)\)\s*$", resumen.get("Ubicación", ""))
+        return {"titulo": titulo, "descripcion": chr(10).join(bloques),
+                "empresa": texto_de(arbol.css("h2.job-description__title")[:1]) or None,
+                "ubicacion": lugar[1] if lugar else resumen.get("Ubicación"),
+                "pais": lugar[2] if lugar else None}
 
 
 class Ananda(Fichas):

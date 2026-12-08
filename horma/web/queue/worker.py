@@ -70,7 +70,7 @@ from horma.web.services import cv as servicio_cv
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
-from horma.web.services import presupuesto, recalcular_notas
+from horma.web.services import presupuesto, recalcular_notas, vigia_candidatas
 from horma.web.services import sinonimos as servicio_sinonimos
 from horma.web.services import vigia as servicio_vigia
 
@@ -674,7 +674,9 @@ def comprobar_vigia(engine: Engine, ultima: float | None, ahora: float) -> float
         return ultima
     try:
         with periodica(engine, "vigia") as libre:
-            if libre and servicio_vigia.revisar(engine, token_apify=ajustes().apify_token):
+            candidatas = vigia_candidatas.cargar() if ajustes().vigia_candidatas else None
+            if libre and servicio_vigia.revisar(engine, token_apify=ajustes().apify_token,
+                                                candidatas=candidatas):
                 log.info("Informe del vigía de hoy guardado")
     except Exception as e:  # noqa: BLE001 - un fallo del vigía no para el worker
         log.error("No se pudo hacer el informe del vigía (%s)", type(e).__name__)

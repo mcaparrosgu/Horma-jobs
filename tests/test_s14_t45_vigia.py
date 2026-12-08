@@ -270,3 +270,47 @@ def test_sin_ninguna_pasada_todavia_no_se_avisa(motor_app):
     activar(motor_app)
     servicio.revisar(motor_app, Web().cliente(), dormir=lambda s: None, hoy="2026-12-01")
     assert informe(motor_app)["fuentes"]["sin_pasada"] == {"horas": None, "aviso": False}
+
+
+# --- aviso por fuente (5b, D-280): cada fuente activa con más de 26 h sin pasada completa -------------------
+def _ejecucion(motor, nombre, horas, *, completa, estado="hecha", motivo=None):
+    with sesion_sistema(motor) as s:
+        fid = s.execute(text("select id from fuentes where nombre=:n"), {"n": nombre}).scalar_one()
+        s.execute(text("insert into ejecuciones_ingesta (fuente_id, estado, completa, motivo_error, terminada_en) "
+                       "values (:f, :e, :c, :m, now() - make_interval(hours => :h))"),
+                  {"f": fid, "e": estado, "c": completa, "m": motivo, "h": horas})
+
+
+def _avisadas(motor, hoy="2026-12-01"):
+    servicio.revisar(motor, Web().cliente(), dormir=lambda s: None, hoy=hoy)
+    return {f["fuente"] for f in informe(motor)["fuentes"]["sin_pasada_fuentes"] if f["aviso"]}
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_avisa_de_la_fuente_sin_pasada_completa_aunque_otra_la_tenga_reciente(motor_app):
+    activar(motor_app)
+    _ejecucion(motor_app, "arbeitnow", 40, completa=True)
+    _ejecucion(motor_app, "arbeitnow", 2, completa=False, estado="error", motivo="Se cortó sin terminar")
+    with sesion_sistema(motor_app) as s:
+        s.execute(text("update fuentes set activa=true where nombre='jobicy'"))
+    _ejecucion(motor_app, "jobicy", 1, completa=True)
+    assert _avisadas(motor_app) == {"arbeitnow"}
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_un_corte_de_la_propia_fuente_no_cuenta_pero_un_fallo_nuestro_si(motor_app):
+    activar(motor_app)
+    _ejecucion(motor_app, "arbeitnow", 40, completa=True)
+    _ejecucion(motor_app, "arbeitnow", 2, completa=False, estado="error", motivo="429 Retry-After: 50400")
+    assert _avisadas(motor_app) == set()
+    _ejecucion(motor_app, "arbeitnow", 1, completa=False, estado="error", motivo="Se cortó sin terminar")
+    assert _avisadas(motor_app, "2026-12-02") == {"arbeitnow"}
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_una_fuente_sin_ninguna_pasada_o_inactiva_no_avisa(motor_app):
+    activar(motor_app)
+    with sesion_sistema(motor_app) as s:
+        s.execute(text("update fuentes set activa=false where nombre='arbeitnow'"))
+    _ejecucion(motor_app, "arbeitnow", 100, completa=True)
+    assert _avisadas(motor_app) == set()
