@@ -38,7 +38,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   art. 9 del RGPD (RT-09).
 - **RF-16.3** Las preguntas de logros DEBERÁN pedir alcance (personas, volumen, frecuencia) y resultado, sin exigir
   una cifra y sin dar ejemplos de logros (F2-D7).
-- **RF-16.4** El catálogo DEBERÁ salir del informe F18 de Fable (D-267; 130 preguntas, apartado 5). Mar DEBERÁ
+- **RF-16.4** El catálogo DEBERÁ salir del informe F18 de Fable (D-267, apartado 5; recortado a 100 preguntas, D-282). Mar DEBERÁ
   aprobarlo, marcando en esa tabla qué quitar o cambiar, antes de construir el agente; cambiarlo después DEBERÁ llevar
   su OK y una versión nueva.
 

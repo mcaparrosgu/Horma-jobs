@@ -31,14 +31,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   D-267).
 
 ### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
-- [ ] T02 — 🔒 T03 (Mar ha marcado la tabla de F18). Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la
-  tabla del apartado 5 del informe F18 de Fable (130 preguntas; D-267), con lo que Mar haya quitado o cambiado.
-  Mientras no la marque, seguir con T04 y volver aquí después.
-  - **Test:** 100-150 preguntas con número único, parte y etiquetas de RF-16.1; ninguna con palabras del art. 9 ni con
+- [ ] T02 — 🔒 el paso 4 (015) en `main`. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la tabla del
+  apartado 5 del informe F18 de Fable, recortada a 100 preguntas (D-282; antes 130, D-267), con lo que Mar quitó o
+  reescribió.
+  - **Test:** 100 preguntas (D-282) con número único, parte y etiquetas de RF-16.1; ninguna con palabras del art. 9 ni con
     «personal», «tu vida» o «cómo te sentiste»; al menos una de hueco, con `{desde}` y `{hasta}` y sin «por qué» ni
     «motivo»; las incómodas y los dilemas, con su etiqueta de tipo; las de logros no piden «cifra» ni dan ejemplos.
-- [ ] T03 — 🛑 Mar aprueba el catálogo (~1 h): marca en la tabla de F18 (apartado 5) qué quitar o cambiar; con eso,
-  T02. Un cambio posterior lo aplica Sonnet y sube la versión. No bloquea T04 a T08; bloquea T09.
+- [x] T03 — 🛑 Mar aprueba el catálogo: marcó la tabla de F18 (apartado 5) el 8-dic y lo recortó a 100 (D-282). Un
+  cambio posterior lo aplica Sonnet y sube la versión.
 - [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas` y `ajustes_perfil.entrevista_dificiles`), en el
   registro de tablas con dueña.
   - **Test:** RLS en las dos (otra usuaria no lee ni escribe); el test RT-22 de la 015 las encuentra en el registro;
@@ -66,7 +66,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
 
-### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 T03 y la rama anterior en `main`
+### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 la rama anterior en `main`
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
     por código con las fechas en `{desde}` y `{hasta}`, sin «por qué» ni «motivo» y sin repetir texto; un número que
