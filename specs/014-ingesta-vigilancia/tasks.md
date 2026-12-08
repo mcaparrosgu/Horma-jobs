@@ -398,6 +398,10 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [x] 5b, sin gasto (8-dic; `tests/test_s14_t14_script.py`, `tests/test_s14_indices_catalogo.py`): `scripts/ingesta-diaria.ps1` espera también a las
   fuentes que vencen en 30 minutos y no escribe «Pasada terminada.» si alguna fuente que corrió no acabó completa (la nombra; D-279);
   migración de índices de `tareas`, `llm_llamadas` y `ofertas` (numerada al fusionar, tras la 0051 de `privacidad-modelo`).
+- [x] McDonald's sin datos (8-dic, T50; `tests/test_s14_t26_conectores.py`): la web dejó vacío el JSON-LD de las fichas y las ~100 salían «no leídas»;
+  `Talentclue.ficha` lee ahora el HTML (posición, ubicación, descripción y requisitos). Una pasada donde ninguna ficha da datos acaba en error
+  («Ninguna ficha dio datos») y no cuenta como completa ni deja las fichas en `no_leidas`. La ejecución 395 de ese día se relanzó a mano
+  (fila `pendiente` sin límite, como el programador) y cerró sin completa; el arreglo llega con el siguiente `--build` de `main`.
 - [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
   McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
   y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.
