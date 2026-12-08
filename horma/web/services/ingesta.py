@@ -14,6 +14,7 @@ from horma.web.repositories import lotes as repo_lotes
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import tareas
 from horma.web.repositories import vigencia as repo_vigencia
+from horma.web.repositories import vigia as repo_vigia
 
 TIPO_CALIFICAR = "calificar_fuente"
 PASADAS_PARA_PAUSAR = 3
@@ -115,7 +116,7 @@ def resumen(engine: Engine) -> dict:
                 "gasto_hoy_usd": round(repo_lotes.gasto_de_hoy(s), 4),
                 "ajustes": repo.ajustes_sistema(s), "exclusiones": repo.excluidos(s),
                 "errores": repo_ofertas.errores_recientes(s),
-                "ejecuciones_con_error": repo.ejecuciones_con_error(s)}
+                "ejecuciones_con_error": repo.ejecuciones_con_error(s), "vigia": repo_vigia.ultimo_informe(s)}
 
 
 def _exigir_apta(s, f: dict) -> None:

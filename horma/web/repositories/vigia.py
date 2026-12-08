@@ -49,9 +49,48 @@ def horas_sin_pasada(s: Session) -> float | None:
     return None if h is None else float(h)
 
 
+# Un corte de la propia fuente (D-280): 429 con Retry-After, servidor caído o veto de `robots.txt`.
+# Un cuelgue o un fallo nuestro («Se cortó sin terminar») nunca cuenta.
+CORTE_DE_LA_FUENTE = r"429|Retry-After|robots|50[0-9]|caíd|caid|unavailable"
+
+
+def horas_sin_pasada_por_fuente(s: Session) -> list[dict]:
+    """Por fuente activa con alguna pasada completa: horas desde la última, cada_horas y si su última
+    ejecución terminó con un corte de la propia fuente."""
+    return [dict(f) for f in s.execute(text(
+        "select f.nombre as fuente, f.cada_horas, "
+        "extract(epoch from now() - max(e.terminada_en) "
+        "filter (where e.estado='hecha' and e.completa)) / 3600 "
+        "as horas, "
+        "coalesce((select u.motivo_error ~* :corte from ejecuciones_ingesta u where u.fuente_id = f.id "
+        "and u.estado in ('hecha', 'error') order by u.id desc limit 1), false) as corte "
+        "from fuentes f join ejecuciones_ingesta e on e.fuente_id = f.id where f.activa "
+        "group by f.id having bool_or(e.estado='hecha' and e.completa) order by f.id"),
+        {"corte": CORTE_DE_LA_FUENTE}).mappings().all()]
+
+
+def dominios_conocidos(s: Session) -> set[str]:
+    """Dominios que ya tienen alguna calificación (hecha, pendiente o en error)."""
+    return {d for (d,) in s.execute(text("select distinct dominio from calificaciones_fuente"))}
+
+
+def gasto_calificaciones_del_dia(s: Session, dia) -> float:
+    """Lo gastado el día `dia` en calificar fuentes (T46): las tareas `calificar_fuente` creadas ese día."""
+    return float(s.execute(text(
+        "select coalesce(sum(coste_acumulado), 0) from tareas where tipo = 'calificar_fuente' "
+        "and (creada_en at time zone 'Europe/Madrid')::date = :d"), {"d": dia}).scalar_one())
+
+
 def informe_de(s: Session, fecha) -> dict | None:
     return s.execute(text("select contenido from informes_vigia where fecha=:f order by id desc limit 1"),
                      {"f": fecha}).scalar_one_or_none()
+
+
+def ultimo_informe(s: Session) -> dict | None:
+    """El informe más reciente, para el panel de ingesta (RF-14.30)."""
+    f = s.execute(text("select fecha, contenido from informes_vigia order by fecha desc, id desc limit 1")
+                  ).first()
+    return None if f is None else {"fecha": f[0].isoformat(), "contenido": f[1]}
 
 
 def ultimo_antes_de(s: Session, fecha) -> dict | None:

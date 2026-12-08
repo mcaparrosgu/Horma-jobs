@@ -381,6 +381,38 @@ function pintarExclusiones(dominios) {
   $("exclusiones").replaceChildren(...(filas.length ? filas : [nodo("li", "Ninguno.", "suave")]));
 }
 
+// Informe diario del vigía (RF-14.30): lo que pide mirar, en frases; no activa nada.
+function lineasVigia(c) {
+  const f = c.fuentes || {};
+  const nombres = (lista) => lista.map((x) => x.fuente || x.host).join(", ");
+  const lineas = [];
+  const sin = (f.sin_pasada_fuentes || []).map((x) => `${x.fuente} (${Math.round(x.horas)} h)`);
+  if (sin.length) lineas.push(`Sin pasada completa en más de un día: ${sin.join(", ")}.`);
+  if ((f.sin_pasada || {}).aviso) lineas.push(`Ninguna fuente ha cerrado una pasada completa en ${Math.round(f.sin_pasada.horas)} h.`);
+  if ((f.avisos || []).length) lineas.push(`Fuentes en aviso: ${nombres(f.avisos)}.`);
+  if ((f.pausadas || []).length) lineas.push(`Fuentes en pausa: ${nombres(f.pausadas)}.`);
+  if ((f.bloqueos_403 || []).length) lineas.push(`Con bloqueo 403: ${nombres(f.bloqueos_403)}.`);
+  const bajos = (f.campos_bajos || []).map((x) => `${x.fuente}: ${x.campo} ${x.pct} %${x.nuevo ? " (nuevo)" : ""}`);
+  if (bajos.length) lineas.push(`Campos por debajo del 90 %: ${bajos.join("; ")}.`);
+  const r = c.robots || {};
+  if ((r.cambios || []).length) lineas.push(`Cambió el robots.txt de: ${nombres(r.cambios)}.`);
+  if ((r.paradas || []).length) lineas.push(`Paradas por su robots.txt: ${r.paradas.join(", ")}.`);
+  if (((c.condiciones || {}).cambios || []).length) lineas.push(`Cambiaron las condiciones de: ${nombres(c.condiciones.cambios)}.`);
+  for (const a of c.apify || []) {
+    if (a.difiere) lineas.push(`Apify, ${a.fuente}: el precio por oferta ya no es el configurado.`);
+  }
+  if (c.candidatas) {
+    const k = c.candidatas;
+    lineas.push(`Candidatas: ${k.nuevas} nuevas, ${k.calificadas} calificadas hoy, ${k.pendientes} pendientes${k.tope_alcanzado ? " (tope del día alcanzado)" : ""}.`);
+  }
+  return lineas.length ? lineas : ["Sin novedades."];
+}
+
+function pintarVigia(v) {
+  $("vigia-fecha").textContent = v ? `Informe del ${new Date(`${v.fecha}T12:00:00`).toLocaleDateString("es-ES")}.` : "";
+  $("vigia").replaceChildren(...(v ? lineasVigia(v.contenido) : ["Todavía no hay informe."]).map((t) => nodo("li", t)));
+}
+
 async function cargar() {
   const r = await llamar("GET", "/api/ingesta/resumen");
   const estados = Object.entries(r.ofertas_por_estado);
@@ -390,6 +422,7 @@ async function cargar() {
   fuentesCargadas = r.fuentes;
   pintarFuentes();
   $("gasto-hoy").textContent = `Gasto de la ingesta hoy: ${r.gasto_hoy_usd.toFixed(2)} USD`;
+  pintarVigia(r.vigia);
   pintarAjustes(r.ajustes);
   pintarExclusiones(r.exclusiones);
   const errores = [
