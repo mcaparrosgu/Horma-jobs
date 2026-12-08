@@ -19,14 +19,14 @@ def test_sin_aprobar_termina_en_pausa_y_no_hay_pdf(tmp_path, impl):
     r = _consola(tmp_path, "--traza", str(tmp_path / ".local" / "t"))
     assert r.exit_code == 0, r.output
     assert "En pausa: falta la aprobación" in r.output
-    assert not list((tmp_path / "t").glob("*.pdf"))
+    assert not list((tmp_path / ".local" / "t").glob("*.pdf"))
 
 
 def test_con_aprobar_sigue_con_entregar_y_guarda_los_dos_pdf(tmp_path, impl):
     r = _consola(tmp_path, "--aprobar", "--traza", str(tmp_path / ".local" / "t"))
     assert r.exit_code == 0, r.output
     assert "En pausa" not in r.output and "entregar" in r.output
-    carpeta = tmp_path / "t"
+    carpeta = tmp_path / ".local" / "t"
     assert (carpeta / "cv.pdf").read_bytes().startswith(b"%PDF")
     assert (carpeta / "carta.pdf").read_bytes().startswith(b"%PDF")
     assert sorted(p.name for p in carpeta.glob("*.json"))[-1].endswith("entregar.json")
