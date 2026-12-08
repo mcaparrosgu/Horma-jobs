@@ -402,6 +402,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   `Talentclue.ficha` lee ahora el HTML (posición, ubicación, descripción y requisitos). Una pasada donde ninguna ficha da datos acaba en error
   («Ninguna ficha dio datos») y no cuenta como completa ni deja las fichas en `no_leidas`. La ejecución 395 de ese día se relanzó a mano
   (fila `pendiente` sin límite, como el programador) y cerró sin completa; el arreglo llega con el siguiente `--build` de `main`.
+  **T50, McDonald's:** el 8-dic no cuenta (aunque la 401 acabe «completa» con 0 ofertas: es el falso completo). Su día 1 es el 9-dic, si
+  `main` se reconstruye antes de su pasada (~01:58); T50 cerraría el 15-dic, el último día del plazo, sin colchón.
 - [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
   McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
   y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.
