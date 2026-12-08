@@ -34,6 +34,7 @@ node_modules/
 
 # Ejecuciones de evals (se generan; CI las sube como artefacto)
 evals/resultados/*.json
+evals/resultados/*.jsonl
 
 # Archivos de CV subidos (volumen de la API; datos personales)
 data/
