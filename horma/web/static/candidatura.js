@@ -366,7 +366,13 @@ function pintar() {
 async function cargar() {
   clearTimeout(temporizador);
   const r = await api(`/api/candidaturas/${ID}`);
-  if (!r.ok) return avisar(r.motivo, true);
+  if (!r.ok) {
+    if (c && c.preparacion === "en_curso") {   // un fallo suelto del sondeo (red, pestaña en segundo plano) no corta el seguimiento
+      temporizador = setTimeout(cargar, 3000);
+      return;
+    }
+    return avisar(r.motivo, true);
+  }
   c = r.datos;
   if (c.preparacion === "en_curso") {   // la barra retoma su punto aunque se haya vuelto a la pantalla (RF-8.7b)
     const t = await api("/api/tareas/activas?tipo=candidatura");
@@ -376,6 +382,11 @@ async function cargar() {
   pintar();
   if (c.preparacion === "en_curso") temporizador = setTimeout(cargar, 3000);
 }
+
+// al volver a la pestaña mientras se prepara, se consulta al momento (en segundo plano el navegador frena los temporizadores)
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && c && c.preparacion === "en_curso") cargar();
+});
 
 (async () => {
   if (!(await arrancar("/candidaturas"))) return;
