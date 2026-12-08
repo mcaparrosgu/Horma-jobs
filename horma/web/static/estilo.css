@@ -493,7 +493,7 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .detalle .porque-cuerpo{ flex: 0 0 auto; }
   input[type="file"]::file-selector-button{ padding: 0 12px; margin-right: 8px; font-size: 14px; }
   .detalle .acciones button, .detalle .acciones .boton{ min-height: 48px; width: 100%; }
-  .detalle .acciones .primario-mov{ order: -1; }
+  .detalle .acciones :is(.primario-mov, .casilla-carta){ order: -1; }   /* la casilla, justo antes del botón */
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
 }
 
