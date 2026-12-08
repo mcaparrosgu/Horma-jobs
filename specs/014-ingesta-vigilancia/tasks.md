@@ -214,6 +214,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
   con el informe cuáles se activan. *(D-228)* El informe cuenta, por empresa, las ofertas de las fuentes a permiso
   (Adecco, Imán, Michael Page, Eurofirms, Grupo Crit, Santander y la segunda tanda).
+  - 8-dic, 0 USD (informe en `Extra Horma jobs/muestras-extracto`): **Jobgether**, su API para agentes topa en 250 ofertas por consulta, sin
+    descripción, remotas y de mundo (85 con España; 3 ya estaban): no se activa como fuente grande. **SpainJobs.io**, 403 con desafío de
+    Cloudflare: no se lee (sin eludir captchas). Adzuna y Jooble, sin muestra: faltan sus claves (cuentas de Mar). Decide Mar.
 - [x] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
   - **Test:** con una página guardada, se usa el JSON de la página y no se abre el navegador; un captcha para la fuente.
   - **Hecha (código y test, 1-dic; imagen, 5-dic; `tests/test_s14_t37_navegador.py`):** la imagen pesa 2,54 GB y
