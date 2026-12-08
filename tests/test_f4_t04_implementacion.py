@@ -86,7 +86,7 @@ def _consola(tmp_path, *extra, impl="plain", monkeypatch=None):
 def test_flujo_correr_paso_a_paso_con_traza_funciona_con_langgraph(tmp_path, monkeypatch):
     monkeypatch.setenv("HORMA_FLOW_IMPL", "langgraph")
     config.ajustes.cache_clear()
-    r = _consola(tmp_path, "--paso-a-paso", "--traza", str(tmp_path / "t"))
+    r = _consola(tmp_path, "--paso-a-paso", "--traza", str(tmp_path / ".local" / "t"))
     assert r.exit_code == 0, r.output
     assert "componer" in r.output and "En pausa" in r.output
     assert sorted(p.name for p in (tmp_path / "t").iterdir())[-1].endswith("componer.json")

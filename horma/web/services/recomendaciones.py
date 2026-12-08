@@ -3,6 +3,7 @@ import json
 
 from sqlalchemy import Engine
 
+from horma import marca
 from horma.config import ajustes
 from horma.schemas.match import sin_frase_de_franja, veredicto
 from horma.schemas.perfil import CAMPO_PROPUESTA, PreguntaPendiente
@@ -197,7 +198,8 @@ def exportar(engine: Engine, usuaria_id: int, oferta_id: int) -> dict:
         prefs = perfiles.preferencias(s)
     perfil = perfiles.perfil_modelo(fila).model_copy(update={"instrucciones_embebidas": []})
     c = m["correccion"]
-    return {"entrada": {"perfil": perfil.model_dump(mode="json"),
+    return {marca.CLAVE: marca.MARCA,
+            "entrada": {"perfil": perfil.model_dump(mode="json"),
                         "preferencias": prefs.model_dump(mode="json"),
                         "oferta": oferta.model_dump(mode="json") if oferta else None},
             "esperado": {"nota": c["nota"] if c.get("nota") is not None else m["nota"],
