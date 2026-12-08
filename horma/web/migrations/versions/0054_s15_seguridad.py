@@ -1,15 +1,13 @@
 """Spec 015 (RF-15.23 y RF-15.24): RLS en los puntos de control de LangGraph y `llm_llamadas` solo de
 inserción para la app, con los agregados por funciones que devuelven solo cifras.
 
-Número provisional: va después de 0051 (`privacidad-modelo`), que se fusiona antes.
-
-Revision ID: 0052
-Revises: 0051
+Revision ID: 0054
+Revises: 0053
 """
 from alembic import op
 
-revision = "0052"
-down_revision = "0051"
+revision = "0054"
+down_revision = "0053"
 branch_labels = None
 depends_on = None
 
@@ -65,7 +63,8 @@ def upgrade() -> None:
         """)
     op.execute("REVOKE SELECT ON llm_llamadas FROM horma_app")
     for firma, cuerpo in FUNCIONES.items():
-        op.execute(f"CREATE FUNCTION {firma} {cuerpo} LANGUAGE sql STABLE SECURITY DEFINER "
+        volatilidad = "VOLATILE" if firma.startswith("borrar_") else "STABLE"   # borrar escribe
+        op.execute(f"CREATE FUNCTION {firma} {cuerpo} LANGUAGE sql {volatilidad} SECURITY DEFINER "
                    "SET search_path = public")
         op.execute(f"REVOKE ALL ON FUNCTION {firma} FROM PUBLIC")
         op.execute(f"GRANT EXECUTE ON FUNCTION {firma} TO horma_app")
