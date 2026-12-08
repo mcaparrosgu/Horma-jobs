@@ -85,6 +85,22 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
 DIAS_DE_GRACIA = 30
 
 
+def consentimientos(engine: Engine, usuaria_id: int) -> list[dict]:
+    """Los vigentes (RF-15.18): tipo, versión del texto que vio y cuándo lo dio."""
+    with sesion_de(engine, usuaria_id) as s:
+        filas = s.execute(text("select id, tipo, version, dado_en from consentimientos "
+                               "where retirado_en is null order by dado_en")).mappings().all()
+    return [{"id": f["id"], "tipo": f["tipo"], "version": f["version"], "dado_en": f["dado_en"].isoformat()}
+            for f in filas]
+
+
+def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: int) -> bool:
+    """Un clic, sin pedir motivo (art. 7.3): queda con fecha de retirada y lo que se basaba en él para."""
+    with sesion_de(engine, usuaria_id) as s:
+        return s.execute(text("update consentimientos set retirado_en = now() where id = :i "
+                              "and retirado_en is null"), {"i": consentimiento_id}).rowcount == 1
+
+
 def pedir_baja(engine: Engine, usuaria_id: int) -> None:
     """La cuenta se cierra ya: sus tareas pendientes se cancelan y no se encolan nuevas (RF-15.10)."""
     with sesion_de(engine, usuaria_id) as s:

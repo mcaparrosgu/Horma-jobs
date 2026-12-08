@@ -11,7 +11,7 @@ from horma.web.services import perfil as servicio_perfil
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
-PAGINAS = {"/perfil": "perfil.html", "/ofertas": "ofertas.html",
+PAGINAS = {"/perfil": "perfil.html", "/ofertas": "ofertas.html", "/configuracion": "configuracion.html",
            "/candidaturas": "candidaturas.html",
            "/candidaturas/{candidatura_id}": "candidatura.html"}
 

@@ -16,6 +16,19 @@ class Baja(BaseModel):
     confirmacion: str = ""
 
 
+@router.get("/api/cuenta/consentimientos")
+def consentimientos(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return servicio.consentimientos(request.app.state.engine, usuaria_id)
+
+
+@router.post("/api/cuenta/consentimientos/{consentimiento_id}/retirar", status_code=204,
+             dependencies=[Depends(exigir_csrf)])
+def retirar(consentimiento_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    if not servicio.retirar_consentimiento(request.app.state.engine, usuaria_id, consentimiento_id):
+        raise HTTPException(status_code=404, detail="No existe ese consentimiento.")
+    return Response(status_code=204)
+
+
 @router.get("/api/cuenta/baja")
 def estado(request: Request, usuaria_id: int = Depends(usuaria_con_baja)):
     """Para la pantalla de recuperar: la fecha del borrado y el CSRF (con la baja no hay `/api/yo`)."""
