@@ -191,9 +191,8 @@ function accionesCandidatura(o, contenedor) {
   let repetir = false;
   const sinCarta = nodo("input");   // T23: solo el CV, sin llamada ni PDF de la carta
   sinCarta.type = "checkbox";
-  sinCarta.setAttribute("aria-label", TEXTOS.sinCarta);
-  const etiqueta = nodo("label", null, "suave");
-  etiqueta.append(sinCarta, ` ${TEXTOS.sinCarta}`);
+  const etiqueta = nodo("label", null, "casilla casilla-carta");   // el componente de casilla de la guía
+  etiqueta.append(sinCarta, nodo("span", TEXTOS.sinCarta));
   contenedor.append(etiqueta);
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
