@@ -129,6 +129,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **Sin canal de correo, el aviso de inactividad (T19) solo se anota:** la cuenta se borra a los 13 meses (RF-15.16, «sin correo»).
 - **Borrar el último CV borra también las versiones del perfil hechas con él (T17):** el test del paso 8 que las conservaba se ajustó a RF-15.13.
 - **T21:** la política vigente es la `2026-12-08` (`web/legal.py`); quien entra por primera vez ya la ha visto; la página de proveedores solo lista a los que hoy reciben datos (Stripe y SES se añaden al contratarlos); el país de Google y Apify no consta, no se afirma.
+- **Respuestas de Mar (8-dic, 18:31):** (1) inactividad sin correo: se acepta el supuesto de T19 (solo se anota; borrado a los 13 meses). (2) País de Google y Apify en la página de proveedores: antes del paso 9; se mira en la revisión de proveedores y en la consulta legal previa al paso 9.
 
 ## Sin comprobar
 - Que Google dé el nombre con el alcance `profile` sin pedir verificación de la app (es un alcance no sensible).
