@@ -385,6 +385,7 @@ class _Candidatura:
                 "cvs_base": (repo_candidaturas.cv_base_para_flujo(s)
                              if ajustes().horma_cv_base_respaldo else []),
                 "longitud_cv": repo_perfiles.longitud_cv(s),
+                "sin_carta_pedida": bool(c.get("sin_carta")),
                 "informacion_usuaria": c["informacion"],   # RF-10.15b: la que tenía al crearse
                 "guia_estilo": guia["guia"] if guia else None}
 

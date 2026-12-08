@@ -135,6 +135,7 @@ function preguntaGuardarEnPerfil(o) {
 // «Preparar candidatura» (RF-3.7b): crea la candidatura y lleva a ella. Con una oferta «sin texto completo» el servidor
 // lee antes la original (RF-13.36): se espera la lectura y su análisis, y se prepara sobre la copia privada. Si no se
 // puede leer, se pide pegar el texto o la dirección, con «Seguir con el extracto» (RF-13.36b).
+let sinCartaPendiente = false;   // la casilla «Sin carta» que tenía marcada al pedirle el texto
 let sinTextoPendiente = null;   // la oferta del catálogo a la que seguir con su extracto
 
 const pausa = (ms) => new Promise((f) => setTimeout(f, ms));
@@ -157,8 +158,9 @@ async function esperarCopia(r) {
   return null;
 }
 
-function pedirTexto(o, motivo) {
+function pedirTexto(o, motivo, sinCarta = false) {
   sinTextoPendiente = o;
+  sinCartaPendiente = sinCarta;
   abrirAnadir();
   elegirPestanaAnadir("texto");
   const aviso = $("aviso-texto");
@@ -169,15 +171,16 @@ function pedirTexto(o, motivo) {
   b.hidden = false;
 }
 
-async function prepararSobre(o, repetir, conExtracto) {
+async function prepararSobre(o, repetir, conExtracto, sinCarta = false) {
   const r = await api("/api/candidaturas", {
-    metodo: "POST", cuerpo: { oferta_id: o.id, repetir, ...(conExtracto ? { con_extracto: true } : {}) } });
+    metodo: "POST", cuerpo: { oferta_id: o.id, repetir, ...(conExtracto ? { con_extracto: true } : {}),
+      ...(sinCarta ? { sin_carta: true } : {}) } });
   if (!r.ok) return r;
   if (r.datos.pedir_texto) return { ok: true, pedir: r.datos.pedir_texto };
   if (r.datos.leer) {
     const copia = await esperarCopia(r.datos.leer);
     if (copia === null) return { ok: true, pedir: TEXTOS.anadirUrlFallida };
-    return prepararSobre({ id: copia }, repetir, false);
+    return prepararSobre({ id: copia }, repetir, false, sinCarta);
   }
   return r;
 }
@@ -186,16 +189,22 @@ function accionesCandidatura(o, contenedor) {
   const b = nodo("button", "Preparar candidatura", "primario-mov");
   b.type = "button";
   let repetir = false;
+  const sinCarta = nodo("input");   // T23: solo el CV, sin llamada ni PDF de la carta
+  sinCarta.type = "checkbox";
+  sinCarta.setAttribute("aria-label", TEXTOS.sinCarta);
+  const etiqueta = nodo("label", null, "suave");
+  etiqueta.append(sinCarta, ` ${TEXTOS.sinCarta}`);
+  contenedor.append(etiqueta);
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
     b.disabled = true;
     const texto = b.textContent;
     if (o.sin_texto_completo) b.textContent = TEXTOS.leyendoOriginal;
-    const r = await prepararSobre(o, repetir, false);
+    const r = await prepararSobre(o, repetir, false, sinCarta.checked);
     b.textContent = texto;
     if (r.ok && r.pedir) {
       b.disabled = false;
-      pedirTexto(o, r.pedir);
+      pedirTexto(o, r.pedir, sinCarta.checked);
       return;
     }
     if (r.ok) {
@@ -1041,7 +1050,7 @@ $("ventana-anadir").addEventListener("close", () => {
 $("seguir-extracto").addEventListener("click", async () => {
   const o = sinTextoPendiente;
   if (!o) return;
-  const r = await api("/api/candidaturas", { metodo: "POST", cuerpo: { oferta_id: o.id, con_extracto: true } });
+  const r = await api("/api/candidaturas", { metodo: "POST", cuerpo: { oferta_id: o.id, con_extracto: true, ...(sinCartaPendiente ? { sin_carta: true } : {}) } });
   if (!r.ok) { $("aviso-texto").textContent = r.motivo; return; }
   location.href = `/candidaturas/${r.datos.id}`;
 });

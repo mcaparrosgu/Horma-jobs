@@ -42,6 +42,7 @@ from horma.llm.vigilancia import senales_entrada
 from horma.schemas.candidatura import (
     TEXTO_AVISO_OFERTA,
     TEXTO_SIN_CARTA,
+    TEXTO_SIN_CARTA_PEDIDA,
     Aviso,
     EstadoCandidatura,
     Problema,
@@ -149,7 +150,7 @@ CLAVES_INTERNAS = frozenset({
     "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
     "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria",
-    "sugerencias_cv", "sin_carta", "panel_cv", "panel_carta"})
+    "sugerencias_cv", "sin_carta", "sin_carta_pedida", "panel_cv", "panel_carta"})
 
 
 CLAVES_ESTADO = frozenset(EstadoCandidatura.model_fields) | CLAVES_INTERNAS
@@ -207,7 +208,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         validar(e)
         e["redacciones_carta"] += 1
         oferta = Oferta.model_validate(e["oferta"])
-        e["sin_carta"] = not pide_carta(texto_oferta(oferta))
+        e["sin_carta"] = bool(e.get("sin_carta_pedida")) or not pide_carta(texto_oferta(oferta))
         if e["sin_carta"]:   # RF-13.12: una llamada menos
             e.update(carta_contenido="", carta_traza=[])
             return e
@@ -315,7 +316,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         e["huecos"] = combinar_huecos(e["huecos_redactor"], e["ausentes_sin_origen"])
         errores_del_cv = [*e["errores_formato"], *e["errores_cv"]]
         de_la_oferta = aviso_de_oferta(Oferta.model_validate(e["oferta"]))
-        sin_carta = (Aviso(documento="oferta", mensaje=TEXTO_SIN_CARTA) if e.get("sin_carta") else None)
+        motivo = TEXTO_SIN_CARTA_PEDIDA if e.get("sin_carta_pedida") else TEXTO_SIN_CARTA
+        sin_carta = Aviso(documento="oferta", mensaje=motivo) if e.get("sin_carta") else None
         avisos = [*([de_la_oferta] if de_la_oferta else []), *([sin_carta] if sin_carta else []),
                   *(aviso_de_error("cv", x, e["cv_contenido"]) for x in errores_del_cv),
                   *(aviso_de_error("carta", x, e["carta_contenido"]) for x in e["errores_carta"]),
