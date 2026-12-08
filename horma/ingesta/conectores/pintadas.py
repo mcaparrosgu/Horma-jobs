@@ -40,6 +40,7 @@ async def _paso(gesto):
 
 class Pintadas(Fichas):
     FILA = VER = SIGUIENTE = FICHA = ""
+    FICHAS_POR_PASADA: int | None = None  # tope propio: la pasada se corta y el programador la retoma
     ID: re.Pattern
 
     def filas(self, pagina: str) -> list[str]:
@@ -117,7 +118,7 @@ class Pintadas(Fichas):
                             if ident in t.conocidas:
                                 t.al_leer(None)
                                 continue
-                        if pedidas >= t.limite or self.sin_tiempo():
+                        if pedidas >= min(t.limite, self.FICHAS_POR_PASADA or t.limite) or self.sin_tiempo():
                             self.parte.cortada = True
                             return
                         ficha = self.mirar(web, await _paso(web.pulsar(self.VER, i, self.FICHA)), "ficha")
@@ -156,6 +157,8 @@ class Pintadas(Fichas):
                         pagina = self.mirar(web, await _paso(web.ir(url, self.FILA)), url)
                     else:
                         pagina = self.mirar(web, await _paso(web.pulsar(self.SIGUIENTE, 0, self.FILA)), url)
+                    if self.filas(pagina) == filas:  # ¿sin repintar aún? una espera más
+                        pagina = self.mirar(web, await _paso(web.releer(self.FILA)), url)
                     if self.filas(pagina) == filas:
                         raise self.parte.parar(f"{url} → la página {n + 1} no avanza")
                     n += 1
@@ -183,6 +186,7 @@ def _despues(texto: str, etiqueta: str) -> str:
 
 class Sae(Pintadas):
     name = "sae"
+    FICHAS_POR_PASADA = 12  # la pestaña se cuelga hacia las 20 fichas (10-14 min); con 12 va sobrada
     FILA = "app-card-offer"
     VER = "app-card-offer #moreInfo"
     SIGUIENTE = "nav.custom-pagination button[aria-label='Siguiente']"
