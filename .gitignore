@@ -53,3 +53,7 @@ docs/*
 # Registro local de la tarea programada
 ingesta-diaria.log
 *.log
+
+# Construir tras un antivirus que intercepta el TLS (D-216): certificado local y override propio
+.ca-local/
+docker-compose.override.yml
