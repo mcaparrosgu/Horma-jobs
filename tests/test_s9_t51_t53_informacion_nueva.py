@@ -8,6 +8,7 @@ from test_f2_t15_t19_api import _perfil_hecho, _puntuar
 from test_f3_t08_t09_flujos import APROBADO, CARTA, MAESTRO, OFERTA
 from test_f3_t14_t17_api import _candidatura, _fila, _oferta, app, archivos, entrar
 
+from horma import config
 from horma.flows.candidatura import TITULO_INFORMACION, maestro_con_informacion
 from horma.flows.perfilar import conservar_usuaria
 from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
@@ -143,7 +144,8 @@ def _perfil_api(c):
 
 
 @pytest.mark.bd
-def test_la_correccion_guarda_la_informacion_y_sin_ella_sigue_valiendo(app, motor_app):
+def test_la_correccion_guarda_la_informacion_y_sin_ella_sigue_valiendo(app, motor_app, monkeypatch):
+    monkeypatch.setattr(config.ajustes(), "horma_admins", "google-A")  # exportar es solo de administradoras
     c, h, u, oferta = _con_nota(app, motor_app)
     r = _corregir(c, h, oferta)
     assert r.status_code == 200 and r.json()["informacion"] is None

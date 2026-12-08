@@ -62,18 +62,29 @@ def _juguete(checkpointer_):
                          pausas={"entregar"}, checkpointer=checkpointer_)
 
 
-def test_horma_app_lee_y_escribe_checkpoints_y_un_hilo_se_recupera_desde_otra_conexion(bd_migrada):
-    url = bd_migrada[0]
-    pg1, pg2 = checkpointer.crear(url), checkpointer.crear(url)
-    try:
-        assert _juguete(pg1).run({}, hilo="candidatura-t05")["en_pausa"] == "entregar"
-        r = _juguete(pg2).reanudar("candidatura-t05", {"cv_contenido": "editado"})
+def test_horma_app_lee_y_escribe_checkpoints_y_un_hilo_se_recupera_desde_otra_conexion(motor_app, bd_limpia):
+    u, _, cid = _usuarias_y_candidatura(motor_app)
+    hilo = checkpointer.hilo_de(cid)
+    with checkpointer.del_saver(motor_app, u) as pg1, checkpointer.del_saver(motor_app, u) as pg2:
+        assert _juguete(pg1).run({}, hilo=hilo)["en_pausa"] == "entregar"
+        r = _juguete(pg2).reanudar(hilo, {"cv_contenido": "editado"})
         assert r["cv_pdf"] == b"%PDF" and r["cv_contenido"] == "editado" and r["en_pausa"] is None
-        pg2.delete_thread("candidatura-t05")
-        assert pg1.get_tuple({"configurable": {"thread_id": "candidatura-t05"}}) is None
-    finally:
-        pg1.conn.close()
-        pg2.conn.close()
+        pg2.delete_thread(hilo)
+        assert pg1.get_tuple({"configurable": {"thread_id": hilo}}) is None
+
+
+def _usuarias_y_candidatura(motor_app):
+    """Dos usuarias y una candidatura de la primera: (a, b, id de la candidatura)."""
+    with sesion_sin_usuaria(motor_app) as s:
+        a = s.execute(text("select obtener_o_crear_usuaria('google-A')")).scalar_one()
+        b = s.execute(text("select obtener_o_crear_usuaria('google-B')")).scalar_one()
+    with sesion_sistema(motor_app) as s:
+        oferta = s.execute(text("insert into ofertas (texto_crudo, estado) values ('t', 'procesada') "
+                                "returning id")).scalar_one()
+    with sesion_de(motor_app, a) as s:
+        cid = s.execute(text("insert into candidaturas (usuaria_id, oferta_id) values (:u, :o) returning id"),
+                        {"u": a, "o": oferta}).scalar_one()
+    return a, b, cid
 
 
 def test_la_rls_de_candidaturas_no_cambia(motor_app, bd_limpia):
@@ -106,20 +117,18 @@ def test_alertas_solo_la_ve_el_modo_sistema(motor_app, bd_limpia):
             s.execute(text("insert into alertas (tipo, valor, umbral) values ('gasto_dia', 5, 3)"))
 
 
-def test_senales_entrada_guarda_solo_tipos(motor_app, bd_limpia):
-    with sesion_sistema(motor_app) as s:
+def test_senales_entrada_guarda_solo_tipos(motor_app, motor_migrador, bd_limpia):
+    with sesion_sistema(motor_app) as s:   # la app solo inserta (RF-15.24)
         s.execute(text("insert into llm_llamadas (agente, modelo, tokens_entrada, tokens_salida, coste, "
                        "latencia_ms, resultado, senales_entrada) values ('x', 'm', 1, 1, 0, 1, 'ok', "
                        "cast(:s as text[]))"), {"s": "{orden_a_ia}"})
-        assert s.execute(text("select senales_entrada from llm_llamadas")).scalar_one() == ["orden_a_ia"]
+    with motor_migrador.connect() as c:
+        assert c.execute(text("select senales_entrada from llm_llamadas")).scalar_one() == ["orden_a_ia"]
 
 
-def test_el_checkpointer_usa_conexion_autocommit(bd_migrada):
-    pg = checkpointer.crear(bd_migrada[0])
-    try:
+def test_el_checkpointer_usa_conexion_autocommit(motor_app):
+    with checkpointer.del_saver(motor_app, 1) as pg:
         assert pg.conn.autocommit is True
-    finally:
-        pg.conn.close()
 
 
 def test_fuera_de_la_migracion_no_hay_otra_forma_de_crear_las_tablas(bd_migrada):

@@ -17,6 +17,9 @@ venv/
 .neon*
 *.sqlite3
 
+# Archivos con datos reales de usuarias (exportaciones y trazas; RF-15.27)
+.local/
+
 # Trazas de flujos (pueden contener salidas del modelo; los fixtures sí se versionan)
 trazas/
 

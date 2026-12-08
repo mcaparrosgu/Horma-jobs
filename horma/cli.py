@@ -7,6 +7,7 @@ from pathlib import Path
 
 import typer
 
+from horma import marca
 from horma.agents.registry import AGENTES, APARCADOS
 from horma.config import ajustes
 from horma.flows.base import ErrorDePaso
@@ -189,7 +190,8 @@ def flujo_correr(
     ofertas: Path | None = typer.Option(None, help='`candidatura`: catálogo en JSON ({"ofertas": '
                                                    "[...]}) para no usar la API."),
     paso_a_paso: bool = typer.Option(False, "--paso-a-paso", help="Pausa tras cada paso."),
-    traza: Path | None = typer.Option(None, help="Carpeta donde guardar cada paso como JSON."),
+    traza: Path | None = typer.Option(None, help="Carpeta donde guardar cada paso como JSON; debe estar "
+                                                 "dentro de `.local/` (git la ignora; RF-15.27)."),
     aprobar: bool = typer.Option(False, "--aprobar", help="Flujos con pausa (`candidatura`): sigue con "
                                                           "`entregar` y, con --traza, guarda los dos PDF."),
     salida: Path | None = typer.Option(None, help="Archivo donde guardar el resultado."),
@@ -230,6 +232,9 @@ def flujo_correr(
         raise typer.Exit(2)
     orden = f.pasos()
     if traza:
+        if ".local" not in traza.resolve().parts:
+            typer.echo("--traza debe apuntar a una carpeta dentro de `.local/` (git la ignora).", err=True)
+            raise typer.Exit(2)
         traza.mkdir(parents=True, exist_ok=True)
     from horma.llm.metricas import capturar
 
@@ -263,7 +268,8 @@ def _correr_pasos(f, orden, estado, paso_a_paso, traza, aprobar=False):
                 typer.echo(f"  {k}: {_resumen(v)}")
         if traza:
             (traza / f"{n:02d}-{paso}.json").write_text(json.dumps(
-                {"paso": paso, "entrada": antes, "salida": estado}, ensure_ascii=False,
+                {marca.CLAVE: marca.MARCA, "paso": paso, "entrada": antes, "salida": estado},
+                ensure_ascii=False,
                 indent=2, default=_serializar), encoding="utf-8")
         paso = f.siguiente(paso, estado)
         if paso_a_paso and paso is not None:

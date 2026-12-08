@@ -32,7 +32,7 @@ def test_flujo_correr_paso_a_paso_con_traza(tmp_path):
     entrada.write_text(TEXTO, encoding="utf-8")
     respuestas = tmp_path / "r.json"
     respuestas.write_text(json.dumps(RESPUESTAS), encoding="utf-8")
-    traza = tmp_path / "traza"
+    traza = tmp_path / ".local" / "traza"
     salida = tmp_path / "oferta.json"
     r = CliRunner().invoke(app, ["flujo", "correr", "procesar_oferta", "--entrada", str(entrada),
                                  "--paso-a-paso", "--traza", str(traza), "--simulado",
@@ -43,7 +43,7 @@ def test_flujo_correr_paso_a_paso_con_traza(tmp_path):
     archivos = sorted(p.name for p in traza.iterdir())
     assert archivos[0] == "01-extraer.json" and archivos[-1] == "06-componer.json"
     paso = json.loads((traza / "03-auditar.json").read_text(encoding="utf-8"))
-    assert set(paso) == {"paso", "entrada", "salida"}
+    assert set(paso) - {"_marca"} == {"paso", "entrada", "salida"}
     oferta = Oferta.model_validate_json(salida.read_text(encoding="utf-8"))
     assert oferta.empresa == "Bar Sol" and oferta.auditoria.fantasma is False
 
