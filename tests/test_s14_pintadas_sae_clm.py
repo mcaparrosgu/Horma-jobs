@@ -90,6 +90,9 @@ class Sitio:
     async def volver(self, espera):
         return self._lista()
 
+    async def releer(self, espera):
+        return self._lista()
+
 
 CASOS = {
     "sae": (SAE, "sae.test/lista", sae_lista, sae_ficha, "https://sae.test/detalle-oferta?ofertaId=01-{}&origin=x"),
@@ -183,6 +186,37 @@ def test_sae_cortada_retoma_por_la_pagina_donde_iba(monkeypatch, pausas):
     assert "currentPage=2" in s.idas[0] and s.abiertas == [4, 5]
     assert fin["completa"] and set(fin["vistos"]) == {f"01-{i}" for i in range(1, 6)}
     assert "pagina" not in api.estado
+
+
+def test_sae_corta_tras_unas_pocas_fichas_y_la_siguiente_pasada_retoma(monkeypatch, pausas):
+    """T50: la pestaña del SAE se cuelga hacia las 20 fichas; se corta antes y el programador la retoma."""
+    monkeypatch.setattr(pintadas.Sae, "FICHAS_POR_PASADA", 3)
+    paginas = [[1, 2], [3, 4], [5, 6]]
+    s = sitio("sae", paginas)
+    api, fin = pasada(monkeypatch, "sae", s)
+    assert s.abiertas == [1, 2, 3] and not fin["completa"] and fin["motivo"] is None
+    s = sitio("sae", paginas)
+    api, fin = pasada(monkeypatch, "sae", s, api)
+    assert s.abiertas == [4, 5, 6] and fin["completa"]
+
+
+def test_clm_espera_y_relee_si_el_listado_tarda_en_cambiar_al_pasar_de_pagina(monkeypatch, pausas):
+    """T50: el 7-dic, «la página 14 no avanza» paró la pasada; era el listado sin repintar."""
+    s = sitio("clm", [[1, 2], [3]])
+    pulsar, esperas = s.pulsar, []
+
+    async def lenta(selector, n, espera):
+        if "navigation-next" in selector and not esperas:
+            return s._lista()  # la web aún no ha repintado: sigue la página anterior
+        return await pulsar(selector, n, espera)
+
+    async def releer(espera):
+        esperas.append(espera)
+        s.n += 1
+        return s._lista()
+    s.pulsar, s.releer = lenta, releer
+    api, fin = pasada(monkeypatch, "clm", s)
+    assert esperas and fin["completa"] and fin["motivo"] is None and s.abiertas == [1, 2, 3]
 
 
 def test_sin_filas_es_un_error(monkeypatch, pausas):
