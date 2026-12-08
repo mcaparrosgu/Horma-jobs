@@ -35,9 +35,10 @@ def _usuaria(motor, sub):
         return c.execute(text("insert into usuarias (google_sub) values (:s) returning id"), {"s": sub}).scalar_one()
 
 
-def _llamadas(motor):
-    with sesion_sistema(motor) as s:
-        return [tuple(f) for f in s.execute(text("select resultado, coste from llm_llamadas order by id")).all()]
+def _llamadas(motor_migrador):
+    """Lo lee el rol propietario: la app no puede leer `llm_llamadas` (RF-15.24)."""
+    with motor_migrador.begin() as c:
+        return [tuple(f) for f in c.execute(text("select resultado, coste from llm_llamadas order by id")).all()]
 
 
 def _tareas(motor):
@@ -45,22 +46,22 @@ def _tareas(motor):
         return [tuple(f) for f in s.execute(text("select estado, coste_acumulado, motivo_error from tareas order by id")).all()]
 
 
-def test_un_error_del_proveedor_que_no_es_de_tiempo_ni_de_conexion_queda_registrado(motor_app, bd_limpia):
+def test_un_error_del_proveedor_que_no_es_de_tiempo_ni_de_conexion_queda_registrado(motor_app, motor_migrador, bd_limpia):
     _oferta(motor_app)
     worker.procesar_una(motor_app, ProveedorSimulado([RuntimeError("500 del proveedor")]), resolver=None)
-    assert [r for r, _ in _llamadas(motor_app)] == ["error"]
+    assert [r for r, _ in _llamadas(motor_migrador)] == ["error"]
 
 
-def test_si_se_corta_el_proceso_el_gasto_ya_hecho_queda_escrito(motor_app, bd_limpia):
+def test_si_se_corta_el_proceso_el_gasto_ya_hecho_queda_escrito(motor_app, motor_migrador, bd_limpia):
     _oferta(motor_app)
     with pytest.raises(KeyboardInterrupt):
         worker.procesar_una(motor_app, ProveedorSimulado([BUENA, AUDITOR, KeyboardInterrupt()]), resolver=None)
-    buenas = [c for r, c in _llamadas(motor_app) if r == "ok"]
+    buenas = [c for r, c in _llamadas(motor_migrador) if r == "ok"]
     (_, coste, _), = _tareas(motor_app)
     assert len(buenas) == 2 and buenas[0] > 0 and float(coste) == pytest.approx(sum(float(c) for c in buenas))
 
 
-def test_un_fallo_al_guardar_deja_la_tarea_en_error_con_su_gasto_y_el_worker_sigue(monkeypatch, motor_app, bd_limpia):
+def test_un_fallo_al_guardar_deja_la_tarea_en_error_con_su_gasto_y_el_worker_sigue(monkeypatch, motor_app, motor_migrador, bd_limpia):
     _oferta(motor_app)
     _oferta(motor_app, TEXTO + " (otra)")
     manejador = worker.MANEJADORES["procesar_oferta"]
@@ -78,7 +79,7 @@ def test_un_fallo_al_guardar_deja_la_tarea_en_error_con_su_gasto_y_el_worker_sig
     assert worker.procesar_una(motor_app, p, resolver=None) == "hecha"
     (e1, c1, m1), (e2, _, _) = _tareas(motor_app)
     assert (e1, e2) == ("error", "hecha") and float(c1) > 0 and "guardar" in m1
-    assert len(_llamadas(motor_app)) == 6
+    assert len(_llamadas(motor_migrador)) == 6
 
 
 # --- presupuesto del día --------------------------------------------------------------------------------
@@ -105,7 +106,7 @@ def test_dos_tareas_seguidas_de_la_misma_usuaria_la_segunda_ve_lo_gastado_por_la
     assert worker.procesar_una(motor_app, segundo, resolver=None) == "error"
     assert segundo.llamadas == []  # sin presupuesto al empezar, ni se llama al modelo
     assert _tareas(motor_app)[1][2] == presupuesto.TEXTO
-    gasto = sum(float(c) for _, c in _llamadas(motor_app))
+    gasto = sum(float(c) for _, c in _llamadas(motor_migrador))
     assert 0.05 <= gasto <= 0.05 + 0.02 + 1e-6
 
 

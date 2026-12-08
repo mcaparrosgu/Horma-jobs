@@ -20,7 +20,7 @@ services:
     # Solo se fía de las cabeceras X-Forwarded-* de Caddy (su IP fija en la red interna)
     command: >-
       uvicorn horma.web.main:crear_app --factory --host 0.0.0.0 --port 8000
-      --proxy-headers --forwarded-allow-ips 172.29.77.200
+      --proxy-headers --forwarded-allow-ips 172.29.77.200 --no-access-log
     ports: !reset []
     restart: unless-stopped
     healthcheck:

@@ -77,10 +77,10 @@ def test_flujo_correr_candidatura_con_usuaria_y_oferta_sin_api(tmp_path):
 
 
 def test_flujo_correr_candidatura_guarda_un_json_por_paso_con_traza(tmp_path):
-    r = _flujo_candidatura(tmp_path, "--traza", str(tmp_path / "t"), "--paso-a-paso", "--salida",
+    r = _flujo_candidatura(tmp_path, "--traza", str(tmp_path / ".local" / "t"), "--paso-a-paso", "--salida",
                            str(tmp_path / "s.json"), input="\n" * 20)
     assert r.exit_code == 0, r.output
-    nombres = sorted(p.name for p in (tmp_path / "t").iterdir())
+    nombres = sorted(p.name for p in (tmp_path / ".local" / "t").iterdir())
     assert nombres[0] == "01-elegir_cv_base.json" and nombres[-1].endswith("componer.json")
     assert "entrada:" in r.output
     assert json.loads((tmp_path / "s.json").read_text(encoding="utf-8")) in ("lista", "pendiente_de_ti")
