@@ -11,6 +11,7 @@ from horma.config import ajustes
 from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
+from horma.tools.datos_delicados import filtrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import cv as repo
 from horma.web.repositories import perfiles
@@ -76,6 +77,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
         texto = convertir_cv(contenido, tipo)
     except ArchivoNoValido as e:
         raise ArchivoRechazado(422, str(e)) from e
+    texto, quitadas = filtrar(texto) if texto else (texto, [])   # RF-15.5: lo delicado no se guarda
     if clase is None:
         detectada = clasificar_documento(texto or "")
         if detectada == "duda":
@@ -95,7 +97,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
             escrito = True
             cv_id = repo.crear(s, usuaria_id, nombre=nombre, nombre_original=nombre_original[:200],
                                ruta=ruta, tipo=tipo, clase=clase, tamano=len(contenido), texto=texto,
-                               escrito_por_ella=escrito_por_ella)
+                               escrito_por_ella=escrito_por_ella, lineas_quitadas=quitadas)
             perfil_id = None
             if clase == "fuente":
                 perfil_id, _ = perfiles.nueva_version(s, usuaria_id)
@@ -177,6 +179,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
             for i, (nombre_original, contenido) in enumerate(archivos):
                 try:
                     tipo, texto = _comprobar(nombre_original, contenido)
+                    texto, quitadas = filtrar(texto) if texto else (texto, [])
                 except ArchivoRechazado as e:
                     fallidos.append({"nombre": nombre_original, "motivo": e.motivo})
                     continue
@@ -199,7 +202,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
                 huellas.add(huella)
                 nombres.add(nombre.lower())
                 listos.append({"nombre_original": nombre_original, "contenido": contenido, "tipo": tipo,
-                               "texto": texto, "clase": clase, "nombre": nombre})
+                               "texto": texto, "clase": clase, "nombre": nombre, "quitadas": quitadas})
             if listos:
                 carpeta().mkdir(parents=True, exist_ok=True)
             for x in listos:
@@ -209,7 +212,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
                         cv_id = repo.crear(
                             s, usuaria_id, nombre=x["nombre"], nombre_original=x["nombre_original"][:200],
                             ruta=ruta, tipo=x["tipo"], clase=x["clase"], tamano=len(x["contenido"]),
-                            texto=x["texto"])
+                            texto=x["texto"], lineas_quitadas=x["quitadas"])
                 except IntegrityError:   # dos peticiones a la vez: el índice de nombres manda
                     fallidos.append({"nombre": x["nombre_original"],
                                      "motivo": "ya tienes un documento con ese nombre"})

@@ -686,6 +686,14 @@ function tarjetaCv(c, _i, todos) {
   });
   marca.append(casilla, " Lo escribí yo");
   li.append(marca);
+  if ((c.lineas_quitadas || []).length) {   // RF-15.5: lo que no se envía al modelo, a la vista de ella
+    const quitadas = nodo("details", null, "quitadas");
+    quitadas.append(nodo("summary", `Líneas que no hemos enviado (${c.lineas_quitadas.length})`));
+    const lista = nodo("ul");
+    for (const linea of c.lineas_quitadas) lista.append(nodo("li", linea, "suave"));
+    quitadas.append(lista);
+    li.append(quitadas);
+  }
   const esCv = c.clase === "fuente";
   const cambiar = nodo("button", esCv ? "¿No es un CV? Cámbialo" : "¿No es una carta? Cámbialo", "secundario");
   cambiar.type = "button";

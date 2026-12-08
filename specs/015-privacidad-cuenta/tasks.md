@@ -55,12 +55,18 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     `/api/cv/lote`, campo `tu_nombre`); Google con `openid email profile`; el nombre de Google prellena el contacto
     si está vacío (supuesto, D-262: se guarda al entrar, como el correo). **Sin comprobar a 390 y 1280 px:** el
     carril no puede reconstruir Docker (`--build`) por falta de memoria; se hace con `capturas.js` al cerrar la rama.
-- [ ] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
+- [x] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
   bloque plegado en Perfil.
   - **Test:** un CV de prueba con una línea de cada categoría (salud, discapacidad, religión, sindicato, orientación,
     estado civil, hijos, fecha de nacimiento, nacionalidad, DNI, NIE, pasaporte) las pierde todas y Perfil las
     enseña; en los CV de `evals/perfil` no se quita ninguna línea útil (las que quite se listan para revisarlas);
     «5 años de experiencia» y «Cruz Roja» no se quitan.
+  - **Hecho (8-dic; `tests/test_s15_t05_datos_delicados.py`):** `tools/datos_delicados.py` (`filtrar`); se aplica al
+    texto de `/api/cv` y `/api/cv/lote` y a `comentario` e `informacion` de la corrección de una oferta (las
+    ediciones del perfil ya pasan por `rasgos_personales`); `cv_archivos.lineas_quitadas` en la migración 0051;
+    bloque plegado «Líneas que no hemos enviado» en la tarjeta del CV. En `evals/perfil` quita 4 líneas, todas
+    delicadas (fecha de nacimiento y nacionalidad del 01, estado civil del 02, salud del 06). El archivo original
+    sigue intacto en el volumen que solo monta la API. Pantalla sin comprobar en navegador (ver T04).
 - [ ] T06 — Marcadores (`llm/marcadores.py`) en la puerta única, con la variable de contexto que pone el `worker`.
   - **Test:** con su nombre «Lucía Fernández Gómez», tapa «LUCIA FERNANDEZ», «Fernández» y «lucía fernández gómez» y
     no «Lucía» suelta en otra frase; tapa correos, teléfonos (+34, 6xx, fijos), enlaces y «C/ Mayor 12, 3.º B», y no
