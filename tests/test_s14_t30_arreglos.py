@@ -35,6 +35,16 @@ def test_el_cierre_de_una_pasada_admite_un_sitemap_grande(cliente):
     assert r.status_code != 413, r.text
 
 
+@pytest.mark.usefixtures("bd_limpia")
+def test_guardar_el_estado_de_una_fuente_admite_mas_de_64_kb(cliente):
+    """SAE: su estado llegó a 63 KB y el 7-dic dio 413 al guardarlo, con la pasada en error (T50)."""
+    clave = crear_clave(cliente, "ingesta")
+    ciclo = [f"01-2026-{i:06d}" for i in range(8_000)]
+    r = cliente.put("/api/ingesta/fuentes/inexistente/estado", json={"estado_incremental": {"ciclo": ciclo}},
+                    headers=bearer(clave))
+    assert r.status_code != 413, r.text
+
+
 def _ecyl(**campos):
     ruta = "analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/ofertas-de-empleo/exports/json"
     datos = [{"identificador": "1", "titulo": "Camarero", "fecha_publicacion": datetime.now(UTC).date().isoformat(),

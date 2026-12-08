@@ -278,6 +278,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
 - [ ] T44 — 🛑 Lote C de pruebas manuales (Mar).
+  *(8-dic: lote escrito en `docs/plan-pruebas-manuales.md`, C.1 a C.7; solo lectura, sin gasto. Pendiente de que Mar lo pase.)*
 
 ### D · Vigía, canales que no son webs y «Buscar por lugar» (rama `ingesta-d`; RF-14.28 a 14.34)
 - [x] T45 — Vigía, salud por código (RF-14.28): ceros, caídas, campos por debajo del 90 %, 403, cambios de
@@ -385,6 +386,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   calificación apta con su motivo, sin modelo (`POST /api/fuentes/calificaciones/manual`, solo con su sesión). Sirve
   para el «sí» por escrito de las fuentes con permiso (D-203) y para las webs sin condiciones (Mapfre). En Docker desde el
   5-dic.
+- [x] El estado de una fuente admite más de 64 KB (8-dic; `tests/test_s14_t30_arreglos.py`): el del SAE llegó a 63 KB y
+  el 7-dic `PUT /api/ingesta/fuentes/sae/estado` dio 413 y dejó la pasada en error. La ruta, solo con la clave de
+  ingesta, comparte el tope del cierre de pasada (T50).
 - [x] Un lote que tarda más de 24 horas no se pierde (RF-14.18; 6-dic; `tests/test_s14_lotes_robustos.py`): hoy `avanzar` devuelve a la cola las ofertas de un
   lote viejo antes de intentar recogerlo, y si el lote había terminado se paga y se vuelve a mandar. Primero se
   recoge; solo vuelve a la cola lo que no tiene respuesta.
