@@ -32,11 +32,12 @@ def cerrada_previa(s: Session, oferta_id: int) -> dict | None:
     return dict(f) if f else None
 
 
-def crear(s: Session, usuaria_id: int, oferta_id: int, informacion: str | None = None) -> int:
+def crear(s: Session, usuaria_id: int, oferta_id: int, informacion: str | None = None,
+          sin_carta: bool = False) -> int:
     """`informacion`: lo que ella añadió al corregir la explicación de esa oferta (RF-10.15b). Queda fija."""
-    return s.execute(text("insert into candidaturas (usuaria_id, oferta_id, informacion) "
-                          "values (:u, :o, :i) returning id"),
-                     {"u": usuaria_id, "o": oferta_id, "i": informacion}).scalar_one()
+    return s.execute(text("insert into candidaturas (usuaria_id, oferta_id, informacion, sin_carta) "
+                          "values (:u, :o, :i, :c) returning id"),
+                     {"u": usuaria_id, "o": oferta_id, "i": informacion, "c": sin_carta}).scalar_one()
 
 
 def tablero(s: Session) -> list[dict]:
