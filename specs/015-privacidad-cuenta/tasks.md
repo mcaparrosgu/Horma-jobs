@@ -83,6 +83,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con el proveedor simulado que guarda cada petición, ningún agente recibe el nombre, el correo, el
     teléfono, la dirección ni un dato delicado de la usuaria sembrada; el eval `perfil` no baja de su umbral (si baja,
     para y se lo trae a Mar con los casos).
+  - **A medias (8-dic):** hecho el test (`tests/test_nfr04_prompts.py`: los 15 agentes del registro y de punta a punta
+    subida → worker; pasa) y el eval `perfil` pone el nombre del caso en el contexto (`evals.py`; simulado: 19 de 19).
+    **Falta el 🛑:** `horma eval correr perfil --flujo langgraph --tope-coste 2` (≤ 2 USD), con el OK de Mar y
+    memoria libre. T07 sigue sin marcar hasta entonces; después, suite en verde, `specs/index.md` al día y PR.
 
 ### `privacidad-seguridad` (RF-15.23 a 15.28) — 0 USD
 - [ ] T08 — RLS en los puntos de control (migración `s15_seguridad`) y conexión del checkpointer por tarea con la
