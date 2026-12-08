@@ -97,6 +97,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T09 — `llm_llamadas` solo de inserción para la app; agregados por funciones de la base.
   - **Test:** `horma_app` no puede hacer `select` en `llm_llamadas`; `/costes` y las alertas dan las mismas cifras que
     antes con los mismos datos; las funciones no devuelven ids.
+  - **Estado (8-dic):** código y tests escritos (`tests/test_s15_seguridad.py`), sin ejecutar: falta Postgres. Migración 0052 provisional (tras la 0051 de `privacidad-modelo`).
 - [ ] T10 — Cookie sin `sub`; administradora comprobada en la base.
   - **Test:** la cookie decodificada no lleva `sub`; `/api/yo` no lo devuelve; quitar a alguien de `HORMA_ADMINS` le
     cierra el panel en la siguiente petición.

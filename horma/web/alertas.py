@@ -53,15 +53,11 @@ def enviar_correo(asunto: str, cuerpo: str, a: Ajustes) -> None:
 
 
 def _gasto_del_dia(s, dia) -> float:
-    return float(s.execute(text(
-        "select coalesce(sum(coste), 0) from llm_llamadas "
-        "where (creada_en at time zone 'Europe/Madrid')::date = :d"), {"d": dia}).scalar_one())
+    return float(s.execute(text("select gasto_del_dia(:d)"), {"d": dia}).scalar_one())
 
 
 def _errores_ultima_hora(s, ahora: datetime) -> tuple[int, float]:
-    n, tasa = s.execute(text(
-        "select count(*), coalesce(avg((resultado <> 'ok')::int), 0) from llm_llamadas "
-        "where creada_en >= :a - interval '1 hour' and creada_en <= :a"), {"a": ahora}).one()
+    n, tasa = s.execute(text("select llamadas, tasa_errores from errores_de_la_hora(:a)"), {"a": ahora}).one()
     return n, float(tasa)
 
 

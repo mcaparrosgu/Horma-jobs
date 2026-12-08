@@ -397,8 +397,8 @@ class _Candidatura:
                 repo_vigencia.cerrar(s, estado["_oferta_id"], "su página ya no la ofrece")
             raise OfertaCerrada
         estado = {k: v for k, v in estado.items() if k not in ("_oferta_id", "_url")}
-        flujo = con_avance(checkpointer.flujo_candidatura(d.engine, proveedor=d.proveedor), d)
-        return flujo.run(estado, hilo=checkpointer.hilo_de(d.entidad_id))
+        with checkpointer.flujo_candidatura(d.engine, d.usuaria_id, proveedor=d.proveedor) as base:
+            return con_avance(base, d).run(estado, hilo=checkpointer.hilo_de(d.entidad_id))
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_candidaturas.guardar_preparacion(s, tarea["entidad_id"], estado["perfil_version"], estado)
