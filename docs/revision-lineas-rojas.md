@@ -104,7 +104,7 @@ lista de subencargados sin ver impiden darlo por «confirmado» al pie de la let
 
 Qué recibe cada uno **según nuestro código y specs**. Lo que dice cada proveedor de sí mismo (región, plazos,
 subencargados, DPA) se anota al leer su documentación, como se hizo con Apify; hasta entonces figura «por leer».
-**Pendiente de firma de Mar.**
+**Firmada por Mar el 8-dic-2026 (~17:14), «A · Firmar el mapa; leer antes de usuarias»:** firma lo que recibe cada proveedor, que sale del código. Lo «por leer» es condición antes de la primera usuaria real (paso 9).
 
 | Proveedor | Qué recibe | Dónde / cómo | Por leer |
 |---|---|---|---|
@@ -114,6 +114,7 @@ subencargados, DPA) se anota al leer su documentación, como se hizo con Apify; 
 | **OVH** (servidor y almacén de copias) | Toda la base de datos y los CV subidos; las copias, cifradas, en otra región | Servidor en la UE (D-264, spec 018) | DPA y regiones exactas al contratar |
 | **Sentry** (errores) | Trazas de error sin datos personales (RF-18) | Región UE | Plan gratuito: confirmar que respeta la región |
 | **Servicio de aviso** | Solo latidos y estado de la copia y de la cola, sin datos de usuarias | Externo, plan gratuito (spec 018) | Elegirlo y leer su política |
+| **Stripe** (cobro) | Lo que haga falta para cobrar; se define al llegar el cobro | Al llegar el cobro (F8, D-286 a D-288) | Se añade al contratarlo |
 | **SES** (al llegar el paso 7) | Correo de la usuaria y el texto de los avisos | AWS, región de Irlanda | Se añade al contratarlo |
 
 ## Firma
@@ -122,5 +123,6 @@ La revisión es mía; la responsabilidad de darla por buena es de Mar.
 
 - [x] Revisada y firmada por Mar (fecha: 17-nov-2026).
 - [x] Filas de `analizador_estilo` y `analizador_oferta` firmadas por Mar (fecha: 22-nov-2026).
+- [x] Tabla de proveedores (spec 015, RF-15.28): lo que recibe cada uno, firmado por Mar (fecha: 8-dic-2026). **Condición:** la columna «Por leer» se cierra antes del paso 9.
 
 **Alcance de la firma:** vale para las líneas rojas **vigentes** de `specs/constitution.md` a 22-nov-2026 (envío solo con aprobación; nunca inferir ni guardar edad, nacionalidad ni art. 9). No fija esas reglas: si cambian, se revisa de nuevo y se firma otra vez. Los hallazgos 3 y 4 siguen abiertos.
