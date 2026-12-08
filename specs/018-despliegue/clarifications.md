@@ -129,3 +129,5 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
 - **T11 en local con `docker` simulado:** publicar A, una B que no responde y la vuelta atrás se prueban con un `docker`
   de pega; la prueba con imágenes reales es T16 (7-dic).
 - **Secretos de la CI** (entorno `produccion` de GitHub, parte 2): `SERVIDOR_HOST`, `SERVIDOR_HUELLA` y `CLAVE_PUBLICAR`.
+- **Sin servidor, sin fallo** (8-dic): mientras no exista `SERVIDOR_HOST`, el paso SSH de `desplegar.yml` se salta (aviso en el log) y el flujo
+  acaba en verde; desde el 7-dic fallaba en cada fusión a `main`. Las imágenes se siguen publicando. Al crear el secreto, el paso vuelve solo.
