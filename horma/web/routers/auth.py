@@ -39,7 +39,6 @@ async def callback(request: Request):
     contacto.prellenar_nombre(request.app.state.engine, usuaria_id, nombre)
     request.session.clear()  # sesión nueva: evita fijación de sesión
     request.session["usuaria_id"] = usuaria_id
-    request.session["sub"] = sub  # para comprobar HORMA_ADMINS (RF-1.10)
     request.session["csrf"] = secrets.token_urlsafe(32)
     return RedirectResponse("/", status_code=302)
 
@@ -47,7 +46,7 @@ async def callback(request: Request):
 @router.get("/api/yo")
 def yo(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"],
-            "admin": es_admin(request), "sub": request.session.get("sub")}
+            "admin": es_admin(request)}
 
 
 @router.post("/auth/logout", status_code=204, dependencies=[Depends(exigir_csrf)])

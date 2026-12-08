@@ -40,6 +40,14 @@ FUNCIONES = {
         RETURNS TABLE (llamadas bigint, tasa_errores numeric) AS $$
         SELECT count(*), coalesce(avg((resultado <> 'ok')::int), 0) FROM llm_llamadas
         WHERE creada_en >= p_hasta - interval '1 hour' AND creada_en <= p_hasta $$""",
+    "borrar_vencidos(p_ahora timestamptz)": """
+        RETURNS TABLE (llamadas bigint, tareas bigint, importaciones bigint) AS $$
+        WITH l AS (DELETE FROM llm_llamadas WHERE creada_en < p_ahora - interval '12 months' RETURNING 1),
+             t AS (DELETE FROM tareas WHERE estado IN ('hecha', 'error')
+                   AND creada_en < p_ahora - interval '90 days' RETURNING 1),
+             i AS (DELETE FROM importaciones WHERE estado IN ('leida', 'error')
+                   AND creada_en < p_ahora - interval '90 days' RETURNING 1)
+        SELECT (SELECT count(*) FROM l), (SELECT count(*) FROM t), (SELECT count(*) FROM i) $$""",
     "gasto_del_analizador_hoy()": f"""
         RETURNS numeric AS $$
         SELECT coalesce(sum(coste), 0) FROM llm_llamadas WHERE tarea_id IS NULL

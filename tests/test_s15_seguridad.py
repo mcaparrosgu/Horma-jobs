@@ -74,3 +74,78 @@ def test_los_agregados_dan_las_cifras_y_ningun_identificador(motor_app, bd_limpi
     assert float(gasto) == pytest.approx(3.0)
     for fila in (dia, agente, modelo):
         assert not {"id", "tarea_id", "usuaria_id"} & set(fila)
+
+
+# --- T10 (RF-15.25): la cookie no lleva el identificador de Google ---------------------------------------
+def _cliente_admin(motor_app, monkeypatch, admins):
+    from fastapi.testclient import TestClient
+    from test_f1_t10_t15_api_ingesta import IdentidadFalsa
+
+    from horma import config
+    from horma.web.main import crear_app
+
+    monkeypatch.setenv("HORMA_ADMINS", admins)
+    config.ajustes.cache_clear()
+    return TestClient(crear_app(engine=motor_app, identidad=IdentidadFalsa()), follow_redirects=False)
+
+
+def test_la_cookie_no_lleva_sub_y_quitar_a_una_admin_le_cierra_el_panel(motor_app, bd_limpia, monkeypatch):
+    import base64
+    import json
+
+    from horma import config
+
+    try:
+        with _cliente_admin(motor_app, monkeypatch, "google-admin") as c:
+            assert c.get("/auth/google/callback?code=google-admin").status_code == 302
+            sesion = json.loads(base64.b64decode(c.cookies["session"].split(".")[0] + "=="))
+            assert "sub" not in sesion and "google-admin" not in c.cookies["session"]
+            yo = c.get("/api/yo").json()
+            assert yo["admin"] is True and "sub" not in yo
+            assert c.get("/api/costes").status_code == 200
+            monkeypatch.setenv("HORMA_ADMINS", "otra-admin")   # la quitan de la lista
+            config.ajustes.cache_clear()
+            assert c.get("/api/costes").status_code == 403    # en la siguiente petición, sin volver a entrar
+            assert c.get("/api/yo").json()["admin"] is False
+    finally:
+        config.ajustes.cache_clear()
+
+
+# --- T11 (RF-15.26): plazos y registros de accesos ------------------------------------------------------
+def _sembrar_plazos(motor_migrador):
+    with motor_migrador.begin() as c:
+        u = c.execute(text("insert into usuarias (google_sub) values ('p') returning id")).scalar_one()
+        for meses in (13, 11):
+            c.execute(text("insert into llm_llamadas (agente, modelo, tokens_entrada, tokens_salida, coste, "
+                           "latencia_ms, resultado, creada_en) values ('x', 'm', 1, 1, 0, 1, 'ok', "
+                           "now() - make_interval(months => :m))"), {"m": meses})
+        for estado, dias in (("hecha", 91), ("hecha", 89), ("error", 91), ("pendiente", 91), ("en_curso", 91)):
+            c.execute(text("insert into tareas (usuaria_id, tipo, entidad_id, estado, tope_coste, creada_en) "
+                           "values (:u, 't', 1, :e, 1, now() - make_interval(days => :d))"),
+                      {"u": u, "e": estado, "d": dias})
+        for estado, dias in (("leida", 91), ("leida", 89), ("pendiente", 91)):
+            c.execute(text("insert into importaciones (usuaria_id, url, estado, creada_en) "
+                           "values (:u, 'u', :e, now() - make_interval(days => :d))"),
+                      {"u": u, "e": estado, "d": dias})
+
+
+def test_plazos_borran_lo_vencido_y_nunca_lo_pendiente(motor_app, motor_migrador, bd_limpia):
+    from horma.web.queue import worker
+
+    _sembrar_plazos(motor_migrador)
+    assert worker.comprobar_plazos(motor_app, None, 0.0) == 0.0
+    with motor_migrador.begin() as c:
+        assert c.execute(text("select count(*) from llm_llamadas")).scalar_one() == 1   # la de 11 meses
+        tareas = c.execute(text("select estado from tareas")).scalars()
+        assert sorted(tareas) == ["en_curso", "hecha", "pendiente"]
+        assert sorted(c.execute(text("select estado from importaciones")).scalars()) == ["leida", "pendiente"]
+    assert worker.comprobar_plazos(motor_app, 0.0, 100.0) == 0.0   # no vuelve a correr hasta pasado un día
+
+
+def test_el_compose_de_produccion_y_caddy_no_guardan_mas_de_lo_debido():
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parent.parent
+    assert "--no-access-log" in (raiz / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    caddy = (raiz / "Caddyfile").read_text(encoding="utf-8")
+    assert "roll_keep_for 720h" in caddy and "output file" in caddy

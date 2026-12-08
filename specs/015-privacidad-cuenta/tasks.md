@@ -105,6 +105,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con reloj falso, borra llamadas de 13 meses y no las de 11; tareas e importaciones terminadas de 91 días
     sí, de 89 no, y nunca las pendientes; el Compose de producción lleva `--no-access-log` y el `Caddyfile`,
     `roll_keep_for 720h`.
+  - **Estado (8-dic):** código y tests escritos (T10 y T11 en `tests/test_s15_seguridad.py`), sin ejecutar: falta Postgres. La función `borrar_vencidos` va en la migración 0052.
 - [ ] T12 — «Exportar» y `--traza` solo para administradoras, con sus datos, en `.local/` y con la marca; test de la CI
   contra la marca.
   - **Test:** una usuaria no administradora recibe 403 al exportar; una administradora no puede exportar el caso de
