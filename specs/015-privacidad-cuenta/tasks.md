@@ -115,9 +115,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests en verde en local (solo los archivos tocados; la suite entera, en la CI); firmada por Mar el 8-dic (alcance: lo que recibe cada proveedor; «Por leer» antes del paso 9, D-171).
 
 ### `privacidad-cuenta` (RF-15.8 a 15.22) — 0 USD
-- [ ] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.
+- [x] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.
   - **Test:** el registro cubre las 16 tablas de hoy y `checkpoints`; una tabla de prueba con `usuaria_id` sin
     registrar, o sin RLS, hace fallar el test.
+  - **Hecho (8-dic):** `web/privacidad/registro.py` (18 tablas con dueña y los 3 puntos de control, hojas primero) y `tests/test_registro_duenas.py`; migración `0055_s15_cuenta` (columnas de `usuarias`, `consentimientos`, `cuentas_borradas` y `DELETE` para la app); una sola migración para toda la rama.
 - [ ] T15 — «Descargar mis datos».
   - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
     originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
