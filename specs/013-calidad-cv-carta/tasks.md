@@ -156,7 +156,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (8-dic):** quita «de varias webs» (qué fuentes están activas lo decide la puesta en marcha, no la landing) y
     «ya no existen» pasa a «ya no están abiertas»; añade que el PDF se comprueba (RF-13.20). Nada más prometía algo
     que no funcione: el envío no se menciona.
-- [ ] T22 — **Fallo (8-dic, Mar):** si ella cambia de pestaña, de ventana o de página de Horma mientras se preparan el CV y la carta, el trabajo se estropea. T08c solo arregló la barra al subir un CV. Test que falla primero.
+- [x] T22 — **Fallo (8-dic, Mar):** si ella cambia de pestaña, de ventana o de página de Horma mientras se preparan el CV y la carta, el trabajo se estropea. T08c solo arregló la barra al subir un CV. Test que falla primero.
+  - **Hecho (8-dic):** causa probable, sin reproducir en navegador (la preparación corre en el `worker`, no depende de la pestaña): un fallo suelto del sondeo de `candidatura.js` (red o pestaña en segundo plano) cortaba el seguimiento y la pantalla se quedaba en «Preparando» para siempre. Ahora el sondeo sigue tras un fallo suelto y, al volver a la pestaña, consulta al momento. Test: `tests/test_s13_t22_sondeo_candidatura.py` (0 USD). Si Mar vuelve a verlo, hace falta saber qué vio (pantalla y momento).
 - [ ] T23 — Carta opcional (Mar, 8-dic): si la oferta no pide carta, o ella no la quiere, se prepara solo el CV (hoy siempre salen los dos y se descargan dos PDF). Si hace falta migración o pantalla nueva, se avisa a la coordinadora.
 - [ ] T24 — Tiempo de preparación (Mar, 8-dic): tarda más de un minuto. Medir dónde se va y aplicar lo que no baje la calidad (CV y carta en paralelo; sin carta cuando no hace falta). Cambiar de modelo, solo con el OK de Mar.
 - [ ] T25 — Tras el paso 4: buscador en Ofertas y otro en Candidaturas, cambio pequeño y sin migración (Mar, 8-dic). Si pide más, se avisa.
