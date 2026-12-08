@@ -76,6 +76,6 @@ with sesion_de(motor, u) as s:
             " carta_contenido, cv_traza, carta_traza) values (:u, :o, :v, 'lista', :c, :k, '[]', '[]')"
             " returning id"), {"u": u, "o": oferta, "v": version, "c": CV, "k": CARTA}).scalar_one()
 
-sesion = {"usuaria_id": u, "sub": "prueba-capturas", "csrf": "prueba"}
+sesion = {"usuaria_id": u, "csrf": "prueba"}
 datos = base64.b64encode(json.dumps(sesion).encode())
 print(u, TimestampSigner(os.environ["SESSION_SECRET"]).sign(datos).decode(), candidatura, fichero)

@@ -2,8 +2,10 @@
 import hmac
 
 from fastapi import Depends, HTTPException, Request
+from sqlalchemy import text
 
 from horma.config import ajustes
+from horma.web.db import sesion_de
 
 
 def usuaria_actual(request: Request) -> int:
@@ -21,7 +23,14 @@ def exigir_csrf(request: Request, _usuaria: int = Depends(usuaria_actual)) -> No
 
 
 def es_admin(request: Request) -> bool:
-    sub = request.session.get("sub")
+    """Se comprueba en la base en cada petición (RF-15.25): la cookie no lleva el identificador de Google, y
+    quitar a alguien de `HORMA_ADMINS` le cierra el panel en la siguiente petición."""
+    usuaria_id = request.session.get("usuaria_id")
+    if not usuaria_id or not ajustes().admins():
+        return False
+    with sesion_de(request.app.state.engine, usuaria_id) as s:
+        sub = s.execute(text("select google_sub from usuarias where id = :u"),
+                        {"u": usuaria_id}).scalar_one_or_none()
     return bool(sub) and sub in ajustes().admins()
 
 
