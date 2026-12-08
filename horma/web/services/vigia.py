@@ -58,12 +58,21 @@ def _salud(s, fuentes: list[dict], ayer: dict | None) -> dict:
     return {"avisos": de("aviso"), "pausadas": de("pausada"),
             "bloqueos_403": [{"fuente": f["nombre"], "motivo": bloqueos[f["id"]]}
                              for f in fuentes if f["id"] in bloqueos],
-            "campos_bajos": bajos, "sin_pasada": _sin_pasada(s)}
+            "campos_bajos": bajos, "sin_pasada": _sin_pasada(s),
+            "sin_pasada_fuentes": _sin_pasada_fuentes(s)}
 
 
 def _sin_pasada(s) -> dict:
     h = repo_vigia.horas_sin_pasada(s)
     return {"horas": None if h is None else round(h, 1), "aviso": h is not None and h > HORAS_SIN_PASADA}
+
+
+def _sin_pasada_fuentes(s) -> list[dict]:
+    """Fuentes activas con más de 26 h (o su cadencia + 2 h) sin pasada completa; un corte de la propia fuente
+    no cuenta (D-280)."""
+    return [{"fuente": f["fuente"], "horas": round(float(f["horas"]), 1), "aviso": True}
+            for f in repo_vigia.horas_sin_pasada_por_fuente(s)
+            if not f["corte"] and float(f["horas"]) > max(HORAS_SIN_PASADA, (f["cada_horas"] or 0) + 2)]
 
 
 def _robots(s, c, hosts: dict, ayer: dict | None, dormir: Callable[[float], None]) -> tuple[dict, list[str]]:

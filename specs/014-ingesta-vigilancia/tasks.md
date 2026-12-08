@@ -291,7 +291,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     «nuevo» si ayer estaba bien. Sin alertas nuevas (el tipo exigiría migración): el informe y el estado de la fuente.
     El worker lo dispara cada hora y solo actúa una vez al día; en el servidor (018, D-264), igual.
     **El informe aún no sale en el panel** (RF-14.30): entra con T46.
-  - 8-dic: no avisa si una fuente lleva >26 h sin completa; se mide por fuente en el 5b (hoy `sin_pasada` mira la última completa de cualquier fuente).
+  - 8-dic (5b; `tests/test_s14_t45_vigia.py`, sin gasto): el informe lleva también `sin_pasada_fuentes`: cada fuente activa con más de 26 h
+    (o su cadencia + 2 h) sin pasada completa. Un corte de la propia fuente (429 con `Retry-After`, 5xx, `robots.txt`) no cuenta;
+    un cuelgue o un fallo nuestro, sí (D-280). `sin_pasada` global se mantiene.
   - 7-dic (fallo; `tests/test_s14_t45_vigia.py`): el informe lleva `sin_pasada`, las horas desde la última pasada
     completa, con aviso a partir de 26. El 7-dic el PC dormido tumbó la pasada de las 10:00 sin dejar rastro
     (Windows no lanzó la tarea al despertar). Supuesto: sin ninguna pasada todavía, no se avisa.
@@ -390,6 +392,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [x] El estado de una fuente admite más de 64 KB (8-dic; `tests/test_s14_t30_arreglos.py`): el del SAE llegó a 63 KB y
   el 7-dic `PUT /api/ingesta/fuentes/sae/estado` dio 413 y dejó la pasada en error. La ruta, solo con la clave de
   ingesta, comparte el tope del cierre de pasada (T50).
+- [x] 5b, sin gasto (8-dic; `tests/test_s14_t14_script.py`, `tests/test_s14_indices_catalogo.py`): `scripts/ingesta-diaria.ps1` espera también a las
+  fuentes que vencen en 30 minutos y no escribe «Pasada terminada.» si alguna fuente que corrió no acabó completa (la nombra; D-279);
+  migración de índices de `tareas`, `llm_llamadas` y `ofertas` (numerada al fusionar, tras la 0051 de `privacidad-modelo`).
 - [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
   McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
   y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.

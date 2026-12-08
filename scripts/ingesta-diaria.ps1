@@ -50,8 +50,16 @@ try {
     # ninguna, dos veces seguidas.
     # También a los lotes: dormido, el worker no los recoge ni manda el siguiente. Con el tope del día gastado no
     # queda ninguno en camino.
+    # Y a las fuentes que vencen en la próxima media hora (con alguna pasada completa ya, es decir, aptas) o que
+    # se cortaron por tiempo y el programador aún no ha relanzado (5b, D-279): sin esto, el «Pasada terminada.»
+    # llegaba con fuentes a punto de empezar.
+    $ultima = "(select u.creada_en from ejecuciones_ingesta u where u.fuente_id = f.id order by u.id desc limit 1)"
+    $vencen = "(select count(*) from fuentes f where f.activa and exists (select 1 from ejecuciones_ingesta c " +
+        "where c.fuente_id = f.id and c.completa) and $ultima + make_interval(mins => coalesce(f.cada_horas, 24) * 60 - 60) " +
+        "<= now() + interval '30 minutes')"
     $consulta = "select (select count(*) from ejecuciones_ingesta where estado in ('pendiente', 'en_curso')) + " +
-        "(select count(*) from ofertas where analisis = 'en_lote')"
+        "(select count(*) from ofertas where analisis = 'en_lote') + $vencen"
+    $inicio = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + '+00'
     $fin = (Get-Date).AddHours($HorasMaximas)
     Start-Sleep -Seconds 420
     $vacias = 0
@@ -60,7 +68,17 @@ try {
         if ($LASTEXITCODE -eq 0 -and "$n".Trim() -eq '0') { $vacias++ } else { $vacias = 0 }
         Start-Sleep -Seconds 360
     }
-    Write-Registro ($(if ($vacias -ge 2) { 'Pasada terminada.' } else { "Sin terminar tras $HorasMaximas h." }))
+    # Por fuente (D-279): «Pasada terminada.» solo si cada fuente que corrió acabó su última ejecución completa.
+    $abiertas = ''
+    if ($vacias -ge 2) {
+        $sinCerrar = "select string_agg(f.nombre, ', ' order by f.nombre) from fuentes f join lateral (select completa " +
+            "from ejecuciones_ingesta e where e.fuente_id = f.id and e.creada_en >= '$inicio' order by e.id desc limit 1) u " +
+            "on true where not u.completa"
+        $abiertas = "$(docker compose exec -T postgres sh -c "psql -U `"`$POSTGRES_USER`" -d `"`$POSTGRES_DB`" -Atc `"$sinCerrar`"")".Trim()
+    }
+    Write-Registro ($(if ($vacias -lt 2) { "Sin terminar tras $HorasMaximas h." }
+                      elseif ($abiertas) { "Pasada terminada, con fuentes sin cerrar completas: $abiertas." }
+                      else { 'Pasada terminada.' }))
 }
 catch {
     Write-Registro "Error: $($_.Exception.Message)"

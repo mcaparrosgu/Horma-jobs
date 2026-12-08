@@ -49,6 +49,26 @@ def horas_sin_pasada(s: Session) -> float | None:
     return None if h is None else float(h)
 
 
+# Un corte de la propia fuente (D-280): 429 con Retry-After, servidor caído o veto de `robots.txt`.
+# Un cuelgue o un fallo nuestro («Se cortó sin terminar») nunca cuenta.
+CORTE_DE_LA_FUENTE = r"429|Retry-After|robots|50[0-9]|caíd|caid|unavailable"
+
+
+def horas_sin_pasada_por_fuente(s: Session) -> list[dict]:
+    """Por fuente activa con alguna pasada completa: horas desde la última, cada_horas y si su última
+    ejecución terminó con un corte de la propia fuente."""
+    return [dict(f) for f in s.execute(text(
+        "select f.nombre as fuente, f.cada_horas, "
+        "extract(epoch from now() - max(e.terminada_en) "
+        "filter (where e.estado='hecha' and e.completa)) / 3600 "
+        "as horas, "
+        "coalesce((select u.motivo_error ~* :corte from ejecuciones_ingesta u where u.fuente_id = f.id "
+        "and u.estado in ('hecha', 'error') order by u.id desc limit 1), false) as corte "
+        "from fuentes f join ejecuciones_ingesta e on e.fuente_id = f.id where f.activa "
+        "group by f.id having bool_or(e.estado='hecha' and e.completa) order by f.id"),
+        {"corte": CORTE_DE_LA_FUENTE}).mappings().all()]
+
+
 def informe_de(s: Session, fecha) -> dict | None:
     return s.execute(text("select contenido from informes_vigia where fecha=:f order by id desc limit 1"),
                      {"f": fecha}).scalar_one_or_none()
