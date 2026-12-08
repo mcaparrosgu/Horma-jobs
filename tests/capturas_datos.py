@@ -11,7 +11,7 @@ from sqlalchemy import create_engine, text
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.buscar_ofertas import buscar_ofertas
-from horma.web.db import sesion_de, sesion_sin_usuaria
+from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
 from horma.web.services.cv import carpeta
 
@@ -60,6 +60,10 @@ with sesion_de(motor, u) as s:
              "dato": "Grado Superior en Dirección de Servicios de Restauración", "tipo_dato": "titulacion"}]))
     # Solo ofertas que pasan «Qué buscas»; con otras, la pantalla saldría vacía.
     ofertas = matches.ids_candidatas(s, buscar_ofertas(perfiles.preferencias(s)))[:6]
+    if not ofertas:   # base nueva, ofertas que no casan con «Qué buscas»: sin candidatura no hay pantalla
+        with sesion_sistema(motor) as sis:
+            ofertas = list(sis.execute(text("select id from ofertas where estado = 'procesada' "
+                                            "order by id limit 6")).scalars())
     matches.guardar(s, u, version, [
         {"oferta_id": o, "nota": 88 - 9 * i, "condiciones": "medio",
          "explicacion": "Tu experiencia en sala encaja con lo que piden. Falta acreditar el inglés.",

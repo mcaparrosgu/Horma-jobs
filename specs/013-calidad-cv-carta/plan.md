@@ -97,10 +97,12 @@ concreto por ~0,001 USD).
   preparó con extracto y `candidatura.js` lo avisa. Mismo gasto y mismas reglas que «Por URL».
 - **«Cómo lo leerán» y eliminatorios:** `candidatura.js`, `textos.js` y `estilo.css`, con un componente de la guía
   (primero en la guía). La línea de eliminatorios en el detalle de Ofertas (`ofertas.js`). «Detalles» deja el %.
-- **Diseños:** `generar_pdf` gana `diseno` con tres temas (tipografía, color de acento y espaciado). Dos familias OFL
-  más en `horma/assets/fuentes/` (por ejemplo, Source Serif 4 e IBM Plex Sans), con su licencia. La elección va en la
-  petición de aprobar y en la de «Tu CV completo», y se guarda junto al contacto, no en las preferencias. Tras
-  aprobar, los PDF quedan fijos, como hoy.
+- **Diseños (D-281):** `generar_pdf` gana `diseno` con seis temas numerados y `acento` de una paleta cerrada por
+  diseño. Las muestras de Mar (`Extra Horma jobs\disenos-013`) son la referencia. Fuentes OFL en
+  `horma/assets/fuentes/`: Familjen Grotesk (ya está) sustituye a Bahnschrift en el 4 y el 5, y Carlito, a Calibri en
+  el 6. La elección (diseño y color, `«n»` o `«n:color»`) va en la petición de aprobar y en la de «Tu CV completo», y
+  se guarda en `ajustes_perfil.diseno_pdf`, sin migración nueva. Los ids antiguos se leen como sus números (`clasico`
+  → 1, `acento` → 2, `compacto` → 3). Tras aprobar, los PDF quedan fijos, como hoy.
 - **«Ideas para medirlo»:** en el aviso «Sin cifras» de `perfil.js`, un botón por experiencia que abre las preguntas
   generales al momento y las del puesto al llegar, con el texto «Solo cuenta lo que escribas en tu experiencia».
   Componente de la guía (primero en la guía).
