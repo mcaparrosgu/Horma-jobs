@@ -44,7 +44,7 @@ Sobre `main` del 7-dic (`008cba0`). Rutas relativas a `horma/`.
 
 | Qué | En el código | Qué implica |
 |---|---|---|
-| **El catálogo no existe en el código.** F18 (Fable, entregado el 7-dic) propone 130 preguntas en su apartado 5 | `docs/investigacion/f18-preguntas-entrevista.md` (fuera del repo) | Mar marca la tabla (T03, ~1 h) y Sonnet la pasa a fichero (T02) |
+| **El catálogo no existe en el código.** F18 (Fable, entregado el 7-dic) propone 130 preguntas en su apartado 5; Mar las recortó a 100 el 8-dic (D-282) | `docs/investigacion/f18-preguntas-entrevista.md` (fuera del repo) | Sonnet la pasa a fichero con el recorte de D-282 (T02) |
 | Huecos por código, ≥ 6 meses, clave `hueco:AAAA-MM:AAAA-MM` | `tools/detectar_huecos.py` | Las preguntas de huecos las escribe el código desde aquí |
 | Avisos con `clave` y `huella`; «Sin cifras» con clave `sin_cifras:{puesto}\|{empresa}` | `tools/avisos_perfil.py` | El agente sabe qué experiencias no tienen alcance ni resultado |
 | «Dar por visto» guardado por usuaria | Tabla `avisos_vistos`; `web/services/perfil.py` (`dar_por_visto`) | Responder la pregunta de un hueco lo da por visto, sin código nuevo |
