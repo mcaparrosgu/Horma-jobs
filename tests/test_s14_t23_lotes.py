@@ -69,13 +69,14 @@ def test_solo_se_manda_lo_que_cabe_en_el_tope(motor_app, catalogo):
     assert tarea.avanzar(motor_app, api)["enviadas"] == 2
 
 
-def test_al_volver_el_lote_se_guardan_y_se_registra_cada_llamada_a_mitad_de_precio(motor_app, catalogo):
+def test_al_volver_el_lote_se_guardan_y_se_registra_cada_llamada_a_mitad_de_precio(
+        motor_app, motor_migrador, catalogo):
     api = Lotes()
     tarea.avanzar(motor_app, api)
     assert tarea.avanzar(motor_app, api, proveedor=ProveedorSimulado([]))["analizadas"] == 3
     assert _estados(motor_app) == [("procesada", "hecho")] * 3
-    with sesion_sistema(motor_app) as s:
-        filas = s.execute(text("select agente, coste::float, tarea_id from llm_llamadas")).all()
+    with motor_migrador.begin() as c:   # la app no lee `llm_llamadas` (RF-15.24)
+        filas = c.execute(text("select agente, coste::float, tarea_id from llm_llamadas")).all()
     entero = (1000 * lotes.precios("pequeno")[0] + 400 * lotes.precios("pequeno")[1]) / 1_000_000
     assert len(filas) == 3
     assert all(a == "analizador-oferta" and t is None and c == pytest.approx(entero / 2, abs=1e-6)

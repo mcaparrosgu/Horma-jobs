@@ -1,0 +1,71 @@
+"""Spec 015 (RF-15.23 y RF-15.24): RLS en los puntos de control de LangGraph y `llm_llamadas` solo de
+inserción para la app, con los agregados por funciones que devuelven solo cifras.
+
+Número provisional: va después de 0051 (`privacidad-modelo`), que se fusiona antes.
+
+Revision ID: 0052
+Revises: 0051
+"""
+from alembic import op
+
+revision = "0052"
+down_revision = "0051"
+branch_labels = None
+depends_on = None
+
+HILOS = "checkpoints, checkpoint_blobs, checkpoint_writes"
+CIFRAS = ("count(*) AS llamadas, coalesce(sum(coste), 0) AS coste, "
+          "coalesce(sum(tokens_entrada), 0) AS tokens_entrada, "
+          "coalesce(sum(tokens_salida), 0) AS tokens_salida, "
+          "coalesce(round(avg(latencia_ms)), 0) AS latencia_media_ms, "
+          "coalesce(avg((resultado <> 'ok')::int), 0) AS tasa_errores")
+COLUMNAS = ("llamadas bigint, coste numeric, tokens_entrada bigint, tokens_salida bigint, "
+            "latencia_media_ms numeric, tasa_errores numeric")
+DIA = "(creada_en AT TIME ZONE 'Europe/Madrid')::date"
+VENTANA = "creada_en >= now() - make_interval(days => p_dias)"
+FUNCIONES = {
+    "costes_por_dia(p_dias integer)": f"""
+        RETURNS TABLE (dia date, {COLUMNAS}) AS $$
+        SELECT {DIA}, {CIFRAS} FROM llm_llamadas WHERE {VENTANA} GROUP BY 1 ORDER BY 1 DESC $$""",
+    "costes_por_agente(p_dias integer)": f"""
+        RETURNS TABLE (agente text, {COLUMNAS}) AS $$
+        SELECT agente, {CIFRAS} FROM llm_llamadas WHERE {VENTANA} GROUP BY 1 ORDER BY coste DESC $$""",
+    "costes_por_modelo(p_dias integer)": f"""
+        RETURNS TABLE (modelo text, {COLUMNAS}) AS $$
+        SELECT modelo, {CIFRAS} FROM llm_llamadas WHERE {VENTANA} GROUP BY 1 ORDER BY coste DESC $$""",
+    "gasto_del_dia(p_dia date)": f"""
+        RETURNS numeric AS $$
+        SELECT coalesce(sum(coste), 0) FROM llm_llamadas WHERE {DIA} = p_dia $$""",
+    "errores_de_la_hora(p_hasta timestamptz)": """
+        RETURNS TABLE (llamadas bigint, tasa_errores numeric) AS $$
+        SELECT count(*), coalesce(avg((resultado <> 'ok')::int), 0) FROM llm_llamadas
+        WHERE creada_en >= p_hasta - interval '1 hour' AND creada_en <= p_hasta $$""",
+    "gasto_del_analizador_hoy()": f"""
+        RETURNS numeric AS $$
+        SELECT coalesce(sum(coste), 0) FROM llm_llamadas WHERE tarea_id IS NULL
+        AND agente = 'analizador-oferta' AND {DIA} = (now() AT TIME ZONE 'Europe/Madrid')::date $$""",
+}
+
+
+def upgrade() -> None:
+    for t in HILOS.split(", "):
+        op.execute(f"""
+        ALTER TABLE {t} ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY por_hilo ON {t} FOR ALL
+            USING (thread_id IN (SELECT 'candidatura-' || id FROM candidaturas))
+            WITH CHECK (thread_id IN (SELECT 'candidatura-' || id FROM candidaturas));
+        """)
+    op.execute("REVOKE SELECT ON llm_llamadas FROM horma_app")
+    for firma, cuerpo in FUNCIONES.items():
+        op.execute(f"CREATE FUNCTION {firma} {cuerpo} LANGUAGE sql STABLE SECURITY DEFINER "
+                   "SET search_path = public")
+        op.execute(f"REVOKE ALL ON FUNCTION {firma} FROM PUBLIC")
+        op.execute(f"GRANT EXECUTE ON FUNCTION {firma} TO horma_app")
+
+
+def downgrade() -> None:
+    for firma in FUNCIONES:
+        op.execute(f"DROP FUNCTION IF EXISTS {firma}")
+    op.execute("GRANT SELECT ON llm_llamadas TO horma_app")
+    for t in HILOS.split(", "):
+        op.execute(f"DROP POLICY por_hilo ON {t}; ALTER TABLE {t} DISABLE ROW LEVEL SECURITY")
