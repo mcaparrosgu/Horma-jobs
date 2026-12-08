@@ -39,30 +39,55 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     `tests/conftest.py`.
 
 ### `privacidad-modelo` (RF-15.2 a 15.7)
-- [ ] T03 — El nombre sale del perfil y pasa al contacto (migración `s15_nombre`); «Tu CV completo», los PDF y la
+- [x] T03 — El nombre sale del perfil y pasa al contacto (migración `s15_nombre`); «Tu CV completo», los PDF y la
   carta lo toman de ahí.
   - **Test:** tras migrar, ningún `perfiles.datos` tiene `nombre` y el contacto lo tiene; el PDF del CV y la carta
     llevan el nombre del contacto; el esquema que ve `extractor_perfil` ya no pide nombre.
-- [ ] T04 — Nombre al subir: alcance `profile` en Google, prellenado y campo obligatorio antes del primer CV; aviso
+  - **Hecho (8-dic; `tests/test_s15_t03_nombre.py`):** migración `0051_s15_nombre` (provisional: se numera al
+    fusionar); `Contacto.nombre`; `Perfil` sin `nombre` (descarta el heredado al validar, supuesto D-262); el CV
+    maestro guardado va sin encabezado de nombre y `GET /api/perfil` lo antepone para «Tu CV completo»; el nombre
+    se edita junto al contacto en Perfil. `copia_ciega` ya no borra el nombre: lo tapa la puerta única (T06).
+- [x] T04 — Nombre al subir: alcance `profile` en Google, prellenado y campo obligatorio antes del primer CV; aviso
   de RF-15.20 en «Sube tu CV».
   - **Test:** con Google simulado que da `name`, el campo sale prellenado; sin nombre, `POST /api/cv` responde 422 con
     el texto; con nombre, se guarda en el contacto; a 390 px, el campo y el aviso caben.
-- [ ] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
+  - **Hecho (8-dic; `tests/test_s15_t04_nombre_al_subir.py`):** `exigir_nombre` en `web/services/cv.py` (`/api/cv` y
+    `/api/cv/lote`, campo `tu_nombre`); Google con `openid email profile`; el nombre de Google prellena el contacto
+    si está vacío (supuesto, D-262: se guarda al entrar, como el correo). **Sin comprobar a 390 y 1280 px:** el
+    carril no puede reconstruir Docker (`--build`) por falta de memoria; se hace con `capturas.js` al cerrar la rama.
+- [x] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
   bloque plegado en Perfil.
   - **Test:** un CV de prueba con una línea de cada categoría (salud, discapacidad, religión, sindicato, orientación,
     estado civil, hijos, fecha de nacimiento, nacionalidad, DNI, NIE, pasaporte) las pierde todas y Perfil las
     enseña; en los CV de `evals/perfil` no se quita ninguna línea útil (las que quite se listan para revisarlas);
     «5 años de experiencia» y «Cruz Roja» no se quitan.
-- [ ] T06 — Marcadores (`llm/marcadores.py`) en la puerta única, con la variable de contexto que pone el `worker`.
+  - **Hecho (8-dic; `tests/test_s15_t05_datos_delicados.py`):** `tools/datos_delicados.py` (`filtrar`); se aplica al
+    texto de `/api/cv` y `/api/cv/lote` y a `comentario` e `informacion` de la corrección de una oferta (las
+    ediciones del perfil ya pasan por `rasgos_personales`); `cv_archivos.lineas_quitadas` en la migración 0051;
+    bloque plegado «Líneas que no hemos enviado» en la tarjeta del CV. En `evals/perfil` quita 4 líneas, todas
+    delicadas (fecha de nacimiento y nacionalidad del 01, estado civil del 02, salud del 06). El archivo original
+    sigue intacto en el volumen que solo monta la API. Pantalla sin comprobar en navegador (ver T04).
+- [x] T06 — Marcadores (`llm/marcadores.py`) en la puerta única, con la variable de contexto que pone el `worker`.
   - **Test:** con su nombre «Lucía Fernández Gómez», tapa «LUCIA FERNANDEZ», «Fernández» y «lucía fernández gómez» y
     no «Lucía» suelta en otra frase; tapa correos, teléfonos (+34, 6xx, fijos), enlaces y «C/ Mayor 12, 3.º B», y no
     «Madrid»; la salida repuesta valida y sus citas casan con el CV; sin usuaria en contexto (ingesta), solo tapa los
     patrones; RT-03 y RF-4.5 siguen en verde.
-- [ ] T07 — Test de NFR-04 sobre todos los agentes (RT-21 en `specs/system.md`) y 🛑 eval `perfil` con marcadores
+  - **Hecho (8-dic; `tests/test_s15_t06_marcadores.py`):** `llm/marcadores.py` (`tapar`, `reponer`, `Tapador`) y
+    `llm/contexto.py` (variable de contexto); `completar()` tapa la entrada y repone la salida antes de validar; el
+    `worker` pone el nombre de la usuaria al ejecutar cada tarea y `ideas_logros` también (única llamada síncrona
+    de la API). Supuestos (D-262): un nombre de una sola palabra se tapa entero; las partículas («de», «del», «san»…)
+    y las palabras de menos de 3 letras no cuentan como nombre; sin nada que tapar la petición queda idéntica.
+    Las llamadas por lotes de ofertas (`llm/lotes.py`) no pasan por aquí: no llevan datos de ninguna usuaria.
+- [x] T07 — Test de NFR-04 sobre todos los agentes (RT-21 en `specs/system.md`) y 🛑 eval `perfil` con marcadores
   (≤ 2 USD, `--tope-coste 2`). Cierre: suite en verde, `specs/index.md` al día y PR.
   - **Test:** con el proveedor simulado que guarda cada petición, ningún agente recibe el nombre, el correo, el
     teléfono, la dirección ni un dato delicado de la usuaria sembrada; el eval `perfil` no baja de su umbral (si baja,
     para y se lo trae a Mar con los casos).
+  - **A medias (8-dic):** hecho el test (`tests/test_nfr04_prompts.py`: los 15 agentes del registro y de punta a punta
+    subida → worker; pasa) y el eval `perfil` pone el nombre del caso en el contexto (`evals.py`; simulado: 19 de 19).
+    **Falta el 🛑:** `horma eval correr perfil --flujo langgraph --tope-coste 2` (≤ 2 USD), con el OK de Mar y
+    memoria libre. T07 sigue sin marcar hasta entonces; después, suite en verde, `specs/index.md` al día y PR.
+  - **Eval hecho (8-dic, OK de Mar 12:04):** `perfil` con `--flujo langgraph`: 19 de 19 casos, aprobado, 0,3993 USD (de 2,5 del sobre). `fechas` 0,95; el resto al 100 %. Resultado: `evals/resultados/2026-12-08T130723-perfil.json`. Cerrada el 8-dic: tests de la 015 y de los evals en verde en local (158); la suite entera, en la CI del PR.
 
 ### `privacidad-seguridad` (RF-15.23 a 15.28) — 0 USD
 - [ ] T08 — RLS en los puntos de control (migración `s15_seguridad`) y conexión del checkpointer por tarea con la

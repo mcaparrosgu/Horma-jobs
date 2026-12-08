@@ -9,7 +9,7 @@ from sqlalchemy import text
 from tests.conftest import RAIZ
 
 pytestmark = pytest.mark.bd
-MIGRACION = importlib.import_module("horma.web.migrations.versions.0051_s14_indices_catalogo")
+MIGRACION = importlib.import_module("horma.web.migrations.versions.0052_s14_indices_catalogo")
 
 
 def _existentes(c) -> set[str]:
@@ -19,7 +19,7 @@ def _existentes(c) -> set[str]:
 def test_los_indices_suben_y_bajan(bd_migrada, motor_migrador, bd_limpia):
     cfg = Config(str(RAIZ / "alembic.ini"))
     cfg.set_main_option("sqlalchemy.url", bd_migrada[1])
-    command.downgrade(cfg, "0050")
+    command.downgrade(cfg, "0051")
     with motor_migrador.connect() as c:
         assert not set(MIGRACION.INDICES) & _existentes(c)
     command.upgrade(cfg, "head")

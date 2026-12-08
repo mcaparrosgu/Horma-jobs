@@ -38,6 +38,6 @@ def test_candidatura_sin_preparando_sobre_la_barra_y_con_frase_clara():
     assert "no te bloquean" not in js and "Puedes aprobar aunque queden avisos" in js
 
 
-def test_perfil_deja_anadir_o_modificar_el_nombre():
-    js = leer("perfil.js")
-    assert "function filaNombre" in js and 'campo: "nombre"' in js
+def test_perfil_deja_anadir_o_modificar_el_nombre_junto_al_contacto():
+    js = leer("perfil.js")   # desde la spec 015 el nombre es del contacto, no del perfil
+    assert "function filaNombre" not in js and '["nombre", "Tu nombre"' in js

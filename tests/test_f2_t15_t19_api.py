@@ -290,13 +290,12 @@ def test_corregir_una_experiencia_encola_clasificar_perfil(app, motor_app):
     assert [t.tipo for t in _tareas(motor_app)] == ["clasificar_perfil"]
 
 
-def test_responder_preguntas_con_campo_compuesto_y_nombre(app, motor_app):
+def test_responder_preguntas_con_campo_compuesto(app, motor_app):
     c, h, _ = entrar(app)
     u = _usuaria_id(motor_app, "google-A")
     pend = [{"campo": "experiencias.Bar Sol.fechas", "motivo": "falta", "pregunta": "¿Cuándo?"},
             {"campo": "idiomas.en.nivel", "motivo": "ambiguo", "pregunta": "¿Nivel?",
-             "opciones": ["B1", "medio"]},
-            {"campo": "nombre", "motivo": "contradiccion", "pregunta": "¿Cuál es tu nombre?"}]
+             "opciones": ["B1", "medio"]}]
     ingles = {"idioma": "en", "nivel": "medio",
               "origen": {"fuente": "cv", "cv_id": 1, "fragmento": "inglés medio"}}
     _perfil_hecho(motor_app, u, preguntas_pendientes=pend, idiomas=[ingles])
@@ -306,14 +305,12 @@ def test_responder_preguntas_con_campo_compuesto_y_nombre(app, motor_app):
     r = c.post("/api/perfil/respuestas", headers=h,
                json={"indice": 0, "dato": {"nivel": "B1", "idioma": "en"}})
     assert r.status_code == 201, r.text
-    r = c.post("/api/perfil/respuestas", headers=h, json={"indice": 0, "dato": {"valor": "Lucía Ferrer"}})
-    assert r.status_code == 201, r.text
     p = c.get("/api/perfil").json()["perfil"]
     assert len(p["experiencias"]) == 1 and p["experiencias"][0]["puesto"] == "Camarera"
     assert (p["experiencias"][0]["inicio"], p["experiencias"][0]["fin"]) == ("2018", "2021")
     assert p["experiencias"][0]["origen"]["fuente"] == "usuaria"
     assert len(p["idiomas"]) == 1 and p["idiomas"][0]["nivel"] == "B1"
-    assert p["nombre"] == "Lucía Ferrer" and p["preguntas_pendientes"] == []
+    assert p["preguntas_pendientes"] == []
 
 
 def test_corregir_un_dato_y_quitarlo(app, motor_app):

@@ -11,7 +11,6 @@ const CAMPOS = {
   otros: [["valor", "Dato"]],
   titular: [["valor", "Titular"]],
   resumen: [["valor", "Resumen"]],
-  nombre: [["valor", "Tu nombre (sale arriba en tus CV y cartas)"]],
 };
 // Si la pregunta es sobre un detalle («experiencias.Hotel Marina.fechas»), solo se piden esos campos.
 const DETALLES = { fechas: ["inicio", "fin"], nivel: ["nivel"] };
@@ -119,7 +118,7 @@ function formularioDato(campoNombre, inicial, alEnviar, alCancelar, textoBoton, 
   return f;
 }
 
-const NOMBRES_SECCION = { ...Object.fromEntries(SECCIONES), genero_puestos: "Género de los puestos", nombre: "Nombre" };
+const NOMBRES_SECCION = { ...Object.fromEntries(SECCIONES), genero_puestos: "Género de los puestos" };
 
 // El aviso de dato personal quitado se queda a la vista, pegado al borde inferior, hasta que ella lo cierra.
 function mostrarAvisoDato() {
@@ -147,39 +146,20 @@ async function cambiarPerfil(ruta, metodo, cuerpo) {
   await cargarPerfil();
 }
 
-// Su nombre: sale como título de «Tu CV completo» y de sus PDF. Sin nombre, «Añadir»; con él, «Modificar».
-function filaNombre(nombre) {
-  const fila = nodo("div", null, "fila");
-  const texto = nodo("p", null, nombre ? "dato" : "suave");
-  texto.append(nodo("strong", `${CAMPOS.nombre[0][1]}: `), nombre || "aún sin escribir");
-  fila.append(texto);
-  const abrir = nodo("button", nombre ? "Modificar" : "Añadir nombre", "secundario");
-  abrir.type = "button";
-  abrir.addEventListener("click", () => {
-    abrir.hidden = true;
-    const f = formularioDato("nombre", { valor: nombre || "" },
-      (dato) => cambiarPerfil("/api/perfil/datos", "PATCH", { campo: "nombre", dato }),
-      () => { f.remove(); abrir.hidden = false; }, "Guardar", { solo: ["valor"] });
-    fila.after(f);
-  });
-  fila.append(abrir);
-  return fila;
-}
-
-// Su contacto (RF-13.24): sale bajo el nombre en sus CV y cartas. Se guarda aparte del perfil y la IA no lo ve.
-const CAMPOS_CONTACTO = [["correo", "Correo", "email", "email"], ["telefono", "Teléfono", "tel", "tel"],
+// Su nombre y su contacto (RF-13.24, RF-15.3): salen arriba en sus CV y cartas. Se guarda aparte del perfil y la IA no lo ve.
+const CAMPOS_CONTACTO = [["nombre", "Tu nombre", "text", "name"], ["correo", "Correo", "email", "email"], ["telefono", "Teléfono", "tel", "tel"],
   ["ciudad", "Ciudad", "text", "address-level2"], ["linkedin", "LinkedIn (opcional)", "url", "url"]];
 
 function filaContacto(contacto) {
   const caja = nodo("div", null, "contacto");
   const fila = nodo("div", null, "fila");
   const texto = nodo("p", null, "dato");
-  texto.append(nodo("strong", "Tu contacto: "));
+  texto.append(nodo("strong", "Tu nombre y contacto: "));
   const puesto = CAMPOS_CONTACTO.map(([k]) => contacto[k]).filter(Boolean);
   texto.append(puesto.length ? puesto.join(" · ") : "aún sin escribir");
   if (!puesto.length) texto.className = "suave";
   fila.append(texto);
-  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir contacto", "secundario");
+  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir nombre y contacto", "secundario");
   abrir.type = "button";
   abrir.addEventListener("click", () => {
     abrir.hidden = true;
@@ -214,10 +194,10 @@ function filaContacto(contacto) {
       await cargarPerfil();
     });
     fila.after(f);
-    entradas.correo.focus();
+    entradas.nombre.focus();
   });
   fila.append(abrir);
-  caja.append(fila, nodo("p", "Sale bajo tu nombre en tus CV y cartas. La IA no lo ve.", "suave"));
+  caja.append(fila, nodo("p", "Salen arriba en tus CV y cartas. La IA no los ve.", "suave"));
   return caja;
 }
 
@@ -629,7 +609,11 @@ async function cargarPerfil() {
   $("datos").hidden = true;
   $("pantalla").hidden = !perfil;   // sin perfil, solo «Sube tu CV» (RF-10.5)
   $("sube-cv").hidden = !!perfil;
-  if (!perfil) return;
+  if (!perfil) {   // su nombre, el de Google si no ha escrito otro, ya puesto en el campo
+    const contacto = await api("/api/perfil/contacto");
+    if (contacto.ok && contacto.datos.nombre && !$("tu-nombre").value) $("tu-nombre").value = contacto.datos.nombre;
+    return;
+  }
 
   perfilActual = perfil;
   await cargarAvisos(perfil.preguntas_pendientes || []);
@@ -638,7 +622,6 @@ async function cargarPerfil() {
   $("datos").hidden = false;
   const cont = $("perfil");
   cont.replaceChildren();
-  cont.append(filaNombre(perfil.nombre));
   const contacto = await api("/api/perfil/contacto");
   cont.append(filaContacto(contacto.ok ? contacto.datos : {}));
   if (perfil.genero_puestos) {
@@ -703,6 +686,14 @@ function tarjetaCv(c, _i, todos) {
   });
   marca.append(casilla, " Lo escribí yo");
   li.append(marca);
+  if ((c.lineas_quitadas || []).length) {   // RF-15.5: lo que no se envía al modelo, a la vista de ella
+    const quitadas = nodo("details", null, "quitadas");
+    quitadas.append(nodo("summary", `Líneas que no hemos enviado (${c.lineas_quitadas.length})`));
+    const lista = nodo("ul");
+    for (const linea of c.lineas_quitadas) lista.append(nodo("li", linea, "suave"));
+    quitadas.append(lista);
+    li.append(quitadas);
+  }
   const esCv = c.clase === "fuente";
   const cambiar = nodo("button", esCv ? "¿No es un CV? Cámbialo" : "¿No es una carta? Cámbialo", "secundario");
   cambiar.type = "button";
@@ -858,6 +849,8 @@ async function enviarLote(archivos, { clases = null, cerrar = false } = {}) {
   for (const a of archivos) datos.append("archivos", a);
   for (const c of clases || []) datos.append("clases", c);
   if (cerrar) datos.append("cerrar", "true");
+  const tuNombre = $("tu-nombre").value.trim();   // solo está a la vista antes del primer CV (RF-15.2)
+  if (tuNombre && !$("sube-cv").hidden) datos.append("tu_nombre", tuNombre);
   avisar("");
   sessionStorage.removeItem(CLAVE_REHACIENDO);   // subir un CV es leer, no rehacer
   $("pregunta-clase").hidden = true;
@@ -950,6 +943,11 @@ async function subirDocumento(entrada, nombreVisible) {
   }
   if (nombreVisible) nombreVisible.textContent = archivos.length > 1 ? `${archivos.length} archivos` : archivos[0] ? archivos[0].name : "Ningún archivo seleccionado";
   if (!archivos.length) return;
+  if (!$("sube-cv").hidden && !$("tu-nombre").value.trim()) {   // sin nombre no se sube (RF-15.2)
+    reponer();
+    $("tu-nombre").focus();
+    return avisar("Escribe tu nombre antes de subir tu CV: sale en tus CV y cartas.", true);
+  }
   entrada.disabled = true;
   resumenLote = nuevoResumen();
   try {

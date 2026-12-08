@@ -404,7 +404,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   ingesta, comparte el tope del cierre de pasada (T50).
 - [x] 5b, sin gasto (8-dic; `tests/test_s14_t14_script.py`, `tests/test_s14_indices_catalogo.py`): `scripts/ingesta-diaria.ps1` espera también a las
   fuentes que vencen en 30 minutos y no escribe «Pasada terminada.» si alguna fuente que corrió no acabó completa (la nombra; D-279);
-  migración de índices de `tareas`, `llm_llamadas` y `ofertas` (numerada al fusionar, tras la 0051 de `privacidad-modelo`).
+  migración de índices de `tareas`, `llm_llamadas` y `ofertas` (migración 0052, tras la 0051 de `privacidad-modelo`).
 - [x] McDonald's sin datos (8-dic, T50; `tests/test_s14_t26_conectores.py`): la web dejó vacío el JSON-LD de las fichas y las ~100 salían «no leídas»;
   `Talentclue.ficha` lee ahora el HTML (posición, ubicación, descripción y requisitos). Una pasada donde ninguna ficha da datos acaba en error
   («Ninguna ficha dio datos») y no cuenta como completa ni deja las fichas en `no_leidas`. La ejecución 395 de ese día se relanzó a mano

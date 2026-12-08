@@ -1,12 +1,12 @@
 """Spec 014 (5b): índices de `tareas`, `llm_llamadas` y `ofertas` para el catálogo grande (cientos de miles).
 
-Revision ID: 0051
-Revises: 0050
+Revision ID: 0052
+Revises: 0051
 """
 from alembic import op
 
-revision = "0051"
-down_revision = "0050"
+revision = "0052"
+down_revision = "0051"
 branch_labels = None
 depends_on = None
 
