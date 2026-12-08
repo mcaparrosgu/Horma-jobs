@@ -119,9 +119,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** el registro cubre las 16 tablas de hoy y `checkpoints`; una tabla de prueba con `usuaria_id` sin
     registrar, o sin RLS, hace fallar el test.
   - **Hecho (8-dic):** `web/privacidad/registro.py` (18 tablas con dueña y los 3 puntos de control, hojas primero) y `tests/test_registro_duenas.py`; migración `0055_s15_cuenta` (columnas de `usuarias`, `consentimientos`, `cuentas_borradas` y `DELETE` para la app); una sola migración para toda la rama.
-- [ ] T15 — «Descargar mis datos».
+- [x] T15 — «Descargar mis datos».
   - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
     originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
+  - **Hecho (8-dic):** `GET /api/cuenta/descarga` (`web/services/cuenta.py`, `web/routers/cuenta.py`): `datos/<tabla>.json` por cada tabla del registro, `cv/`, los PDF en `candidaturas/<n>/`, `cuenta.json` y `LEEME.txt`; sin `ruta` ni `clave_id` ni el identificador de Google. Test: `tests/test_s15_cuenta_descarga.py`. El botón va en Configuración (T20).
 - [ ] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
   - **Test:** al pedirla, la sesión se cierra, sus tareas pendientes se cancelan y no se encolan nuevas; al entrar a los
     10 días ve la fecha y «Recuperar» deja todo igual; a los 31 días (reloj falso) no queda ninguna fila suya en
