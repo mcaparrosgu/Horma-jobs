@@ -222,6 +222,10 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
   `candidaturas` (migración 0049); la fila de programas se recalcula al pedir el detalle, sin modelo. El último diseño
   de PDF se guarda en `ajustes_perfil` (migración 0050). Un título del editor es `##`.
 
+## Supuestos de T15 (8-dic-2026, D-262)
+
+- El verificador de trazabilidad parte por frases el apartado «Resumen» del CV (cada frase lleva su traza) y toma «manejo/manejé» como el mismo dato; no se afloja la regla de que toda frase tenga origen. Una sola salida razonable; sin cambio en lo que ve ella.
+
 ## Fuera de alcance
 - Marca de «generado con IA» en el PDF (F9-D7): espera a la asesoría legal (DEP-04).
 - Quitar el nombre antes del modelo: paso 4, spec 015 (F7-D7). El contacto nuevo nunca llega al modelo (D-039).
