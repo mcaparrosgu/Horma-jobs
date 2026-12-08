@@ -305,6 +305,13 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
   - **Test:** con 25 candidatas, califica 10; al llegar al tope, para; ninguna fuente se activa sola.
+  - 8-dic, código y tests sin gasto (`tests/test_s14_t46_candidatas.py`, sin migración): `config/candidatas.json` (solo URLs ya citadas en las
+    decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
+    calificación, pide hasta 10 al día y para cuando las tareas `calificar_fuente` del día suman el tope (`tope_vigia_usd`, 0,30 USD); el informe
+    lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Aún sin lanzar con modelo** (OK de la coordinadora/Mar). **Pendiente:** la
+    pantalla del informe en el panel (con capturas a 1280 y 390 px) y las semillas con lista propia: SIGETT (hace falta un lector de .xls,
+    dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
+    *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
 - [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot por IMAP (D-150), solo con ofertas
   de fuentes aptas y sin quién publica. 🛑 Mar crea la contraseña de aplicación de `hormabot@gmail.com` y la pone en
   `.env`.

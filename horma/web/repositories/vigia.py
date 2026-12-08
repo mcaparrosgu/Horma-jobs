@@ -69,6 +69,18 @@ def horas_sin_pasada_por_fuente(s: Session) -> list[dict]:
         {"corte": CORTE_DE_LA_FUENTE}).mappings().all()]
 
 
+def dominios_conocidos(s: Session) -> set[str]:
+    """Dominios que ya tienen alguna calificación (hecha, pendiente o en error)."""
+    return {d for (d,) in s.execute(text("select distinct dominio from calificaciones_fuente"))}
+
+
+def gasto_calificaciones_del_dia(s: Session, dia) -> float:
+    """Lo gastado el día `dia` en calificar fuentes (T46): las tareas `calificar_fuente` creadas ese día."""
+    return float(s.execute(text(
+        "select coalesce(sum(coste_acumulado), 0) from tareas where tipo = 'calificar_fuente' "
+        "and (creada_en at time zone 'Europe/Madrid')::date = :d"), {"d": dia}).scalar_one())
+
+
 def informe_de(s: Session, fecha) -> dict | None:
     return s.execute(text("select contenido from informes_vigia where fecha=:f order by id desc limit 1"),
                      {"f": fecha}).scalar_one_or_none()

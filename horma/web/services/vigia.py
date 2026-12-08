@@ -16,6 +16,7 @@ from horma.tools import dominio
 from horma.web.db import sesion_sistema
 from horma.web.repositories import ingesta as repo
 from horma.web.repositories import vigia as repo_vigia
+from horma.web.services import vigia_candidatas
 
 log = logging.getLogger("horma.vigia")
 PAUSA_S = 5  # entre dos peticiones al mismo servidor
@@ -132,7 +133,8 @@ def _apify(c, fuentes: list[dict], token: str) -> list[dict]:
 
 
 def revisar(engine: Engine, c: httpx.Client | None = None, *, token_apify: str = "",
-            dormir: Callable[[float], None] = time.sleep, hoy: str | date | None = None) -> int | None:
+            dormir: Callable[[float], None] = time.sleep, hoy: str | date | None = None,
+            candidatas: list[dict] | None = None) -> int | None:
     """El informe de hoy; None si ya existe uno (una vez al día, sin volver a pedir nada)."""
     dia = date.fromisoformat(hoy) if isinstance(hoy, str) else (hoy or _hoy())
     c = c or red.cliente()
@@ -147,6 +149,8 @@ def revisar(engine: Engine, c: httpx.Client | None = None, *, token_apify: str =
         contenido["condiciones"] = _condiciones(s, c, hosts, ayer, dormir)
         contenido["apify"] = _apify(c, fuentes, token_apify)
         contenido["murcia"] = {"responde_json": red.responde_json(c, MURCIA)}
+        if candidatas is not None:  # T46: hasta 10 calificaciones al día, con tope; nunca activa nada
+            contenido["candidatas"] = vigia_candidatas.calificar_hoy(s, candidatas, dia)
         for nombre in paradas:
             log.warning("Vigía: %s parada, su robots.txt veta a Horma o a agentes de IA", nombre)
         return repo_vigia.guardar_informe(s, dia, contenido)
