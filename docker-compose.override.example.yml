@@ -1,0 +1,21 @@
+# Solo para el PC donde un antivirus intercepta el TLS (UnknownIssuer al construir; D-216).
+# Copia este archivo a `docker-compose.override.yml` (ignorado por git; Compose lo carga solo) y deja el
+# certificado raíz del antivirus, en PEM, en `.ca-local/ca.crt` (también ignorado). El certificado solo se usa
+# al construir y no queda en ninguna imagen. La CI y OVH no tienen este archivo y construyen igual que siempre.
+secrets:
+  ca_local:
+    file: ./.ca-local/ca.crt
+
+services:
+  api:
+    build:
+      secrets: [ca_local]
+  worker:
+    build:
+      secrets: [ca_local]
+  ingestor:
+    build:
+      secrets: [ca_local]
+  ingestor-navegador:
+    build:
+      secrets: [ca_local]

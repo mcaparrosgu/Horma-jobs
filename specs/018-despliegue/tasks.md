@@ -123,3 +123,5 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T20 — 🔒 Puerta del paso 9 (D-261). 🛑 Mar elige el entorno de pruebas: otro proyecto de Compose en el mismo
   servidor, con su base y su subdominio (0 €), o un VPS-1 aparte (~4,6 € al mes con IVA). Solo datos inventados. Y,
   antes de la primera usuaria, otra restauración de prueba (RF-18.19).
+
+- [x] T21 — Construir las imágenes tras un antivirus que intercepta el TLS (8-dic, D-216; `docker/con-ca-local.sh`, `docker-compose.override.example.yml`): el certificado raíz del antivirus entra como secreto de BuildKit `ca_local`, solo en los `uv sync`, `apt` y `playwright install`, y no queda en la imagen. Sin el secreto (CI, OVH) todo se construye igual que antes.

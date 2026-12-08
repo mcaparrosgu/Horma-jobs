@@ -70,6 +70,7 @@ Las specs son markdown con frontmatter YAML (Open Knowledge Format).
 3. `docker compose up -d postgres` (Postgres local en el puerto 5434; Neon queda fuera de la fase 0).
 4. `uv run alembic upgrade head` (migraciones con el rol `horma_migrador`).
 5. `docker compose up -d --build` levanta también la API (http://localhost:8000) y el worker.
+   Si un antivirus intercepta el TLS y el build da `UnknownIssuer`: copia `docker-compose.override.example.yml` a `docker-compose.override.yml` y deja el certificado raíz del antivirus (PEM) en `.ca-local/ca.crt`; ambos están ignorados por git y el certificado no queda en la imagen.
 6. `uv run pytest` (los tests de base de datos necesitan el paso 3), `uv run ruff check .` y `uv run lint-imports`.
    Pantallas a 390 y 1280 px, en claro y oscuro: con la app levantada (paso 5), `node tests/capturas.js` (necesita
    Node, Chrome y Playwright en la caché de `npx`; usa el puerto 8010 y datos inventados que borra al acabar).
