@@ -111,8 +111,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** una usuaria no administradora recibe 403 al exportar; una administradora no puede exportar el caso de
     otra; el archivo lleva la marca; un archivo con la marca en `git ls-files` hace fallar el test.
   - **Hecho (8-dic):** `--traza` exige una carpeta dentro de `.local/`; `exportar` y la traza llevan la marca (`horma/marca.py`). Tests ajustados donde leían `llm_llamadas` con la app o usaban otra carpeta de traza.
-- [ ] T13 — Proveedores en `docs/revision-lineas-rojas.md`. Cierre: suite en verde, `specs/index.md` al día y PR.
-  - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests en verde en local (solo los archivos tocados; la suite entera, en la CI); la tabla espera la firma de Mar (🛑). Falta ese cierre.
+- [x] T13 — Proveedores en `docs/revision-lineas-rojas.md`. Cierre: suite en verde, `specs/index.md` al día y PR.
+  - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests en verde en local (solo los archivos tocados; la suite entera, en la CI); firmada por Mar el 8-dic (alcance: lo que recibe cada proveedor; «Por leer» antes del paso 9, D-171).
 
 ### `privacidad-cuenta` (RF-15.8 a 15.22) — 0 USD
 - [ ] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.
