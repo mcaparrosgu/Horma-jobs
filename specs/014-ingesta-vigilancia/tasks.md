@@ -308,7 +308,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - 8-dic, código y tests sin gasto (`tests/test_s14_t46_candidatas.py`, sin migración): `config/candidatas.json` (solo URLs ya citadas en las
     decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
     calificación, pide hasta 10 al día y para cuando las tareas `calificar_fuente` del día suman el tope (`tope_vigia_usd`, 0,30 USD); el informe
-    lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Aún sin lanzar con modelo** (OK de la coordinadora/Mar). **Pendiente:** la
+    lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Apagado de fábrica** (`VIGIA_CANDIDATAS=false`): no pide nada con modelo hasta el OK de Mar. **Pendiente:** la
     pantalla del informe en el panel (con capturas a 1280 y 390 px) y las semillas con lista propia: SIGETT (hace falta un lector de .xls,
     dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
     *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.

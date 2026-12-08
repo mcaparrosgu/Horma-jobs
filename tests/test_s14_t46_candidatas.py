@@ -72,3 +72,17 @@ def test_las_semillas_del_repo_son_urls_validas():
     semillas = cargar()
     assert semillas and all(c["url"].startswith("https://") and c["semilla"] for c in semillas)
     json.dumps(semillas)
+
+
+@pytest.mark.parametrize(("activa", "esperado"), [(False, None), (True, "lista")])
+def test_el_worker_solo_pasa_candidatas_si_el_ajuste_esta_encendido(monkeypatch, activa, esperado):
+    import contextlib
+
+    from horma.web.queue import worker
+    pedidas = []
+    monkeypatch.setattr(worker.servicio_vigia, "revisar", lambda engine, **kw: pedidas.append(kw["candidatas"]))
+    monkeypatch.setattr(worker, "periodica", lambda *_: contextlib.nullcontext(True))
+    monkeypatch.setattr(worker, "ajustes", lambda: type("A", (), {"apify_token": "", "vigia_candidatas": activa})())
+    monkeypatch.setattr(worker.vigia_candidatas, "cargar", lambda: "lista")
+    worker.comprobar_vigia(None, None, 1000.0)
+    assert pedidas == [esperado]

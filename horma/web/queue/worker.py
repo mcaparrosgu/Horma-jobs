@@ -671,8 +671,9 @@ def comprobar_vigia(engine: Engine, ultima: float | None, ahora: float) -> float
         return ultima
     try:
         with periodica(engine, "vigia") as libre:
+            candidatas = vigia_candidatas.cargar() if ajustes().vigia_candidatas else None
             if libre and servicio_vigia.revisar(engine, token_apify=ajustes().apify_token,
-                                                         candidatas=vigia_candidatas.cargar()):
+                                                candidatas=candidatas):
                 log.info("Informe del vigía de hoy guardado")
     except Exception as e:  # noqa: BLE001 - un fallo del vigía no para el worker
         log.error("No se pudo hacer el informe del vigía (%s)", type(e).__name__)
