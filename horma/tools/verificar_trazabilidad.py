@@ -95,7 +95,7 @@ def _raiz(palabra: str) -> str:
     """Quita la marca de género/número final, para que camarero/camarera cuenten como la misma palabra
     (el CV base escribe todos los puestos en el género de la candidata)."""
     p = palabra.casefold()
-    for fin in ("os", "as", "o", "a", "e"):
+    for fin in ("os", "as", "o", "a", "e", "é", "í", "ó"):   # «manejo» y «manejé»: el mismo dato
         if p.endswith(fin) and len(p) > len(fin) + 3:
             return p[: -len(fin)]
     return p
@@ -148,11 +148,18 @@ _FIN_DE_FRASE = re.compile(r"(?<=[.!?])\s+")
 
 
 def _unidades(contenido: str, por_frase: bool) -> list[str]:
-    """Lo que necesita traza: las líneas del documento o, en la carta, cada frase de cada párrafo."""
-    lineas = frases(contenido)
-    if not por_frase:
-        return lineas
-    return [f for linea in lineas for f in _FIN_DE_FRASE.split(linea) if f.strip()]
+    """Lo que necesita traza: las líneas (las del resumen, por frases) o, en la carta, cada frase."""
+    if por_frase:
+        return [f for linea in frases(contenido) for f in _FIN_DE_FRASE.split(linea) if f.strip()]
+    # En el CV, el resumen puede ir en una línea con varias frases: cada frase lleva su traza.
+    unidades, en_resumen = [], False
+    for linea in contenido.splitlines():
+        if _TITULO.match(linea):
+            en_resumen = _clave(_TITULO.sub("", linea)) == "resumen"
+            continue
+        for f in frases(linea):
+            unidades.extend([x for x in _FIN_DE_FRASE.split(f) if x.strip()] if en_resumen else [f])
+    return unidades
 
 
 def verificar_trazabilidad(contenido: str, traza: Sequence, fuentes: str | Sequence[str],
