@@ -39,10 +39,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     `tests/conftest.py`.
 
 ### `privacidad-modelo` (RF-15.2 a 15.7)
-- [ ] T03 — El nombre sale del perfil y pasa al contacto (migración `s15_nombre`); «Tu CV completo», los PDF y la
+- [x] T03 — El nombre sale del perfil y pasa al contacto (migración `s15_nombre`); «Tu CV completo», los PDF y la
   carta lo toman de ahí.
   - **Test:** tras migrar, ningún `perfiles.datos` tiene `nombre` y el contacto lo tiene; el PDF del CV y la carta
     llevan el nombre del contacto; el esquema que ve `extractor_perfil` ya no pide nombre.
+  - **Hecho (8-dic; `tests/test_s15_t03_nombre.py`):** migración `0051_s15_nombre` (provisional: se numera al
+    fusionar); `Contacto.nombre`; `Perfil` sin `nombre` (descarta el heredado al validar, supuesto D-262); el CV
+    maestro guardado va sin encabezado de nombre y `GET /api/perfil` lo antepone para «Tu CV completo»; el nombre
+    se edita junto al contacto en Perfil. `copia_ciega` ya no borra el nombre: lo tapa la puerta única (T06).
 - [ ] T04 — Nombre al subir: alcance `profile` en Google, prellenado y campo obligatorio antes del primer CV; aviso
   de RF-15.20 en «Sube tu CV».
   - **Test:** con Google simulado que da `name`, el campo sale prellenado; sin nombre, `POST /api/cv` responde 422 con

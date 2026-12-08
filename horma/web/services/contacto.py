@@ -35,7 +35,5 @@ def prellenar_correo(engine: Engine, usuaria_id: int, correo: str | None) -> Non
 def para_pdf(s) -> tuple[Contacto, str | None]:
     """Contacto y nombre de la usuaria para componer sus PDF (RF-13.25). Solo los usa el código que
     compone el PDF: ningún agente los recibe."""
-    from horma.web.repositories import perfiles
-
-    fila = perfiles.vigente(s)
-    return repo.ver(s), (perfiles.perfil_modelo(fila).nombre if fila else None)
+    contacto = repo.ver(s)
+    return contacto, contacto.nombre

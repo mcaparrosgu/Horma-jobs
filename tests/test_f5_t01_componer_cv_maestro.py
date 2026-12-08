@@ -10,7 +10,6 @@ def _o(texto: str) -> dict:
 
 def _perfil(**cambios) -> Perfil:
     datos = {
-        "nombre": "Ana Ferrer",
         "titular": {"valor": "Camarera con 7 años de sala", "origen": _o("titular")},
         "resumen": {"valor": "Siete años en hostelería y comercio.", "origen": _o("resumen")},
         "experiencias": [
@@ -44,7 +43,7 @@ def test_cada_dato_aparece_en_su_seccion():
         elif actual:
             secciones[actual].append(linea)
     assert list(secciones) == ["Resumen", "Experiencia", "Formación", "Idiomas", "Habilidades"]
-    assert texto.startswith("# Ana Ferrer")
+    assert not texto.startswith("# ")   # el nombre no va en el maestro (spec 015)
     assert "Camarera con 7 años de sala" in texto
     assert "Siete años en hostelería y comercio." in "\n".join(secciones["Resumen"])
     exp = "\n".join(secciones["Experiencia"])

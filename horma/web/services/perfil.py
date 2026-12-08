@@ -17,6 +17,7 @@ from horma.tools.generar_pdf import DISENO_POR_DEFECTO, DISENOS, generar_pdf
 from horma.tools.huella_perfil import huella_clasificacion
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
 from horma.web.db import sesion_de
+from horma.web.repositories import contacto as repo_contacto
 from horma.web.repositories import perfiles
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import pdf as servicio_pdf
@@ -202,9 +203,6 @@ def responder(engine: Engine, usuaria_id: int, indice: int, dato: dict | None,
                 raise DatoNoValido("Elige «femenino» o «masculino».")
             p["genero_puestos"] = nuevo["valor"]
             cambiado.update(campo="genero_puestos", valor=nuevo["valor"])
-        elif seccion == "nombre" and nuevo.get("valor"):
-            p["nombre"] = str(nuevo["valor"]).strip()
-            cambiado.update(campo="nombre", valor=p["nombre"])
         else:
             raise DatoNoValido(f"La pregunta sobre «{campo}» no admite un dato: respóndela sin dato.")
         return aviso
@@ -239,11 +237,6 @@ def corregir(engine: Engine, usuaria_id: int, campo: str, indice: int | None,
         elif campo in UNICOS:
             p[campo] = None if limpio is None else _con_origen(limpio)
             return aviso
-        elif campo == "nombre":   # su nombre, tal como sale en el encabezado de «Tu CV completo»
-            valor = str((dato or {}).get("valor") or "").strip()
-            if not valor:
-                raise DatoNoValido("Escribe tu nombre.")
-            p["nombre"] = valor
         elif campo == "genero_puestos":
             valor = (dato or {}).get("valor")
             if valor not in ("femenino", "masculino"):
@@ -276,8 +269,12 @@ def ver(engine: Engine, usuaria_id: int) -> dict:
         estado = _estado_ultima(s, usuaria_id, fila, ultima)
         if fila is None:
             return {"perfil": None, "origenes": [], **estado}
+        nombre = repo_contacto.ver(s).nombre   # «Tu CV completo» lo enseña con su nombre; el modelo no
+        maestro = fila["cv_maestro"]
+        if nombre and maestro:
+            maestro = f"# {nombre}\n\n{maestro}"
         return {"perfil": perfiles.perfil_modelo(fila).model_dump(mode="json"),
-                "cv_maestro": fila["cv_maestro"], "creado_en": fila["creado_en"],
+                "cv_maestro": maestro, "creado_en": fila["creado_en"],
                 "origenes": perfiles.origenes(s, fila["id"]), **estado}
 
 
