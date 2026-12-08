@@ -482,8 +482,13 @@ def correr_eval(
                                           "(plain o langgraph); por defecto, HORMA_FLOW_IMPL."),
     grabadas: bool = typer.Option(False, help="`puestos`: repite las respuestas guardadas, sin gasto."),
     veces: int = typer.Option(1, min=1, help="Pasadas por caso, en `puestos` y `recomendacion`."),
+    seguir: Path | None = typer.Option(None, help="Sigue una ejecución cortada: el `.jsonl` de casos que "
+                                                  "dejó en evals/resultados/. Sus casos no se repiten ni "
+                                                  "se pagan otra vez, y su coste cuenta para el tope."),
 ) -> None:
-    """Corre un set de evals y deja la ejecución en evals/resultados/."""
+    """Corre un set de evals y deja la ejecución en evals/resultados/. Cada caso se guarda al terminar."""
+    from datetime import datetime
+
     from horma.evals import SETS, correr_set
 
     if flujo_impl is not None and flujo_impl not in IMPLEMENTACIONES:
@@ -499,8 +504,13 @@ def correr_eval(
     if veces > 1 and conjunto not in ("puestos", "recomendacion"):
         typer.echo("--veces solo vale para `puestos` y `recomendacion`.", err=True)
         raise typer.Exit(2)
+    registro = seguir
+    if registro is None and not (simulado or grabadas):
+        registro = raiz / "resultados" / f"{datetime.now():%Y-%m-%dT%H%M%S}-{conjunto}-casos.jsonl"
+    if registro is not None:
+        typer.echo(f"Casos guardados en {registro} (para seguir: --seguir).", err=True)
     res = correr_set(conjunto, raiz=raiz, solo=solo, simulado=simulado, veces=veces,
-                     tope_coste=tope_coste, flujo=flujo_impl, grabadas=grabadas)
+                     tope_coste=tope_coste, flujo=flujo_impl, grabadas=grabadas, registro=registro)
     _mostrar_eval(res, f"coste {res['coste']:.4f} USD (tope {tope_coste:g})")
 
 
