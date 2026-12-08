@@ -86,3 +86,12 @@ def test_el_worker_solo_pasa_candidatas_si_el_ajuste_esta_encendido(monkeypatch,
     monkeypatch.setattr(worker.vigia_candidatas, "cargar", lambda: "lista")
     worker.comprobar_vigia(None, None, 1000.0)
     assert pedidas == [esperado]
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_el_resumen_del_panel_lleva_el_ultimo_informe_del_vigia(motor_app):
+    from horma.web.services import ingesta as servicio_ingesta
+    assert servicio_ingesta.resumen(motor_app)["vigia"] is None
+    _revisar(motor_app, _candidatas(3))
+    v = servicio_ingesta.resumen(motor_app)["vigia"]
+    assert v["fecha"] == "2026-12-01" and v["contenido"]["candidatas"]["calificadas"] == 3

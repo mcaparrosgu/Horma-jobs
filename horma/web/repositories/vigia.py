@@ -86,6 +86,13 @@ def informe_de(s: Session, fecha) -> dict | None:
                      {"f": fecha}).scalar_one_or_none()
 
 
+def ultimo_informe(s: Session) -> dict | None:
+    """El informe más reciente, para el panel de ingesta (RF-14.30)."""
+    f = s.execute(text("select fecha, contenido from informes_vigia order by fecha desc, id desc limit 1")
+                  ).first()
+    return None if f is None else {"fecha": f[0].isoformat(), "contenido": f[1]}
+
+
 def ultimo_antes_de(s: Session, fecha) -> dict | None:
     return s.execute(text("select contenido from informes_vigia where fecha<:f order by fecha desc, id desc "
                           "limit 1"), {"f": fecha}).scalar_one_or_none()
