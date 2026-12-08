@@ -176,6 +176,24 @@ def test_mcdonalds():
     assert _titulos(api) == ["Equipo"] and fin["completa"]
 
 
+def test_mcdonalds_no_repite_cada_pasada_las_fichas_sin_datos_hasta_pasados_7_dias():
+    """8-dic (T50): sus fichas llegaron sin JSON-LD y cada pasada volvía a pedir las mismas."""
+    ok, vacia = "careers.talentclue.com/es/node/1/2/modal", "careers.talentclue.com/es/node/3/2/modal"
+    rutas = {"careers.talentclue.com/es/company/3277d5dd7c62b36c4e13b1f9b8a7f3e4/jsoffers/modal":
+             f'<a href="https://{ok}">x</a><a href="https://{vacia}">y</a>', ok: _posting("Equipo"),
+             vacia: "<html><script type='application/ld+json'></script></html>"}
+    api, fin, web = _pasada("mcdonalds", rutas)
+    assert fin["completa"] and web.pedidas().count("/es/node/3/2/modal") == 1
+    clave = "es/node/3/2/modal"
+    assert api.estado["no_leidas"].keys() == {clave}
+    web.peticiones.clear()
+    _, fin, web = _pasada("mcdonalds", rutas, api=api)
+    assert "/es/node/3/2/modal" not in web.pedidas() and fin["completa"]
+    api.estado["no_leidas"][clave] = "2000-01-01"  # hace más de 7 días: se reintenta
+    _, _, web = _pasada("mcdonalds", rutas, api=api)
+    assert "/es/node/3/2/modal" in web.pedidas()
+
+
 @pytest.mark.parametrize("nombre", ["iman", "grupo-crit"])
 def test_bizneo(nombre):
     base = httpx.URL(SEMILLA[nombre].url).host

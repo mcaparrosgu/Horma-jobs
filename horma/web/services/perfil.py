@@ -13,7 +13,7 @@ from horma.schemas.perfil import CAMPO_PROPUESTA, Perfil, PeriodoCubierto
 from horma.tools.avisos_perfil import agrupar_avisos, aviso_de_hueco, avisos_perfil
 from horma.tools.componer_cv_maestro import componer_cv_maestro
 from horma.tools.detectar_huecos import detectar_huecos
-from horma.tools.generar_pdf import DISENO_POR_DEFECTO, DISENOS, generar_pdf
+from horma.tools.generar_pdf import DISENO_POR_DEFECTO, elegir, generar_pdf, paletas
 from horma.tools.huella_perfil import huella_clasificacion
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
 from horma.web.db import sesion_de
@@ -283,20 +283,21 @@ class DisenoDesconocido(ValueError):
 
 
 def disenos(engine: Engine, usuaria_id: int) -> dict:
-    """Los diseños de PDF y el último que eligió (RF-13.26)."""
+    """Los seis diseños de PDF con los colores de su paleta y lo último que eligió, «n:color» (RF-13.26 y
+    RF-13.26b)."""
     with sesion_de(engine, usuaria_id) as s:
         actual = perfiles.diseno_pdf(s)
-    return {"disenos": [{"clave": k, "titulo": d["titulo"], "describe": d["describe"]}
-                        for k, d in DISENOS.items()],
-            "actual": actual if actual in DISENOS else DISENO_POR_DEFECTO}
+    return {"disenos": [{"clave": n, **p} for n, p in paletas().items()],
+            "actual": elegir(actual) or elegir(DISENO_POR_DEFECTO)}
 
 
 def elegir_diseno(engine: Engine, usuaria_id: int, diseno: str) -> str:
-    if diseno not in DISENOS:
+    canonico = elegir(diseno)
+    if canonico is None:
         raise DisenoDesconocido(diseno)
     with sesion_de(engine, usuaria_id) as s:
-        perfiles.fijar_diseno(s, usuaria_id, diseno)
-    return diseno
+        perfiles.fijar_diseno(s, usuaria_id, canonico)
+    return canonico
 
 
 def cv_completo_pdf(engine: Engine, usuaria_id: int, diseno: str | None = None) -> bytes:
@@ -307,11 +308,11 @@ def cv_completo_pdf(engine: Engine, usuaria_id: int, diseno: str | None = None) 
         guardado = perfiles.diseno_pdf(s)
     if fila is None or not (fila["cv_maestro"] or "").strip():
         raise SinPerfil
-    if diseno is not None and diseno not in DISENOS:
+    if diseno is not None and elegir(diseno) is None:
         raise DisenoDesconocido(diseno)
     pdf = generar_pdf(fila["cv_maestro"], f"CV completo · {nombre}" if nombre else "CV completo",
                       contacto=contacto.linea() or None, nombre=nombre,
-                      diseno=diseno or (guardado if guardado in DISENOS else DISENO_POR_DEFECTO))
+                      diseno=elegir(diseno) or elegir(guardado) or DISENO_POR_DEFECTO)
     # RF-13.20: con un fallo grave lanza PdfIlegible
     servicio_pdf.exigir_legible(engine, pdf, fila["cv_maestro"], contacto, nombre)
     return pdf

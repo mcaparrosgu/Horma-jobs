@@ -84,9 +84,12 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
         ruta = request.url.path
         cierre = (request.method == "POST" and ruta.startswith("/api/ingesta/ejecuciones/")
                   and ruta.endswith("/fin"))  # solo con la clave de ingesta (la exige la ruta)
+        estado_fuente = (request.method == "PUT" and ruta.startswith("/api/ingesta/fuentes/")
+                         and ruta.endswith("/estado"))  # solo con la clave de ingesta; el SAE pasó de 64 KB
         lote_ofertas = request.method == "POST" and ruta == "/ofertas/lote"  # solo con la clave de ingesta
         maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida else (
-            MAX_CIERRE_INGESTA if cierre else MAX_LOTE_OFERTAS if lote_ofertas else MAX_CUERPO)
+            MAX_CIERRE_INGESTA if cierre or estado_fuente else
+            MAX_LOTE_OFERTAS if lote_ofertas else MAX_CUERPO)
         if not longitud.isdigit() or int(longitud) > maximo:
             r = JSONResponse({"detail": "Petición demasiado grande"}, status_code=413)
         else:

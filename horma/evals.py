@@ -55,6 +55,7 @@ Tope de coste (RF-2.17): `correr_set(tope_coste=…)` suma el coste de las llama
 import copy
 import functools
 import json
+import os
 import re
 import statistics
 from collections.abc import Callable, Iterator
@@ -1116,15 +1117,106 @@ def _usuaria_del_caso(nombre_set: str, caso: Path) -> dict | None:
     return {"nombre": crudo.get("nombre")}
 
 
+def _leer_casos_guardados(registro: Path | None) -> dict[str, dict]:
+    """Los casos ya terminados de una ejecución anterior (el último registro de cada caso). Un caso que
+    reventó no se da por hecho: se vuelve a correr."""
+    if registro is None or not registro.exists():
+        return {}
+    guardados: dict[str, dict] = {}
+    for linea in registro.read_text(encoding="utf-8").splitlines():
+        if not linea.strip():
+            continue
+        try:
+            rec = json.loads(linea)
+        except json.JSONDecodeError:  # línea cortada al morir el proceso
+            continue
+        if "error" in rec["detalle"]:
+            guardados.pop(rec["caso"], None)
+        else:
+            guardados[rec["caso"]] = rec
+    return guardados
+
+
+def _guardar_caso(registro: Path, rec: dict) -> None:
+    registro.parent.mkdir(parents=True, exist_ok=True)
+    with registro.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def _correr_caso(nombre: str, s, caso: Path, *, correr, pasadas: int, proveedor, simulado: bool,
+                 grabadas: bool, grabado: list[dict] | None, respuestas: Path, llamadas) -> dict:
+    """Corre un caso y devuelve su registro: lo que hace falta para sumarlo al resultado y, si se corta la
+    ejecución, para no volver a pagarlo."""
+    antes = len(llamadas)
+    esperado = s.esperado.model_validate_json((caso / "esperado.json").read_text(encoding="utf-8"))
+    esperado_d = esperado.model_dump(mode="json")
+    del_caso = [c for c in s.campos if s.aplica is None or s.aplica(c, esperado_d)]
+    salidas: list[dict] = []
+    por_pasada: list[list[str]] = []
+    medible = None
+    try:
+        entrada = s.entrada(caso)
+        if grabadas:
+            guardada = json.loads((respuestas / f"{caso.name}.json").read_text(encoding="utf-8"))
+            prov = ProveedorSimulado(list(guardada.values()))
+        elif grabado is not None:
+            prov = _salidas_grabadas(grabado, caso.name)
+        else:
+            prov = (ProveedorSimulado(s.simuladas(esperado, entrada) * pasadas) if simulado
+                    else proveedor)
+        for _ in range(pasadas):
+            with contexto.de_usuaria(_usuaria_del_caso(nombre, caso)):   # RF-15.4: como en producción
+                obtenido = correr(entrada, prov)
+            salidas.append(obtenido)
+            por_pasada.append(s.comparar(obtenido, esperado_d) if s.comparar else
+                              [c for c in s.campos if _valor(obtenido, c) != _valor(esperado_d, c)])
+        fallos = [c for c in s.campos if any(c in f for f in por_pasada)]
+        error = None
+        if s.medir:
+            medible = [caso.name, {"pasadas": salidas} if s.por_pasada else obtenido, esperado_d]
+            if "respuestas" in obtenido and not (simulado or grabadas):  # medir variantes sin gasto
+                respuestas.mkdir(parents=True, exist_ok=True)
+                (respuestas / f"{caso.name}.json").write_text(
+                    json.dumps(obtenido["respuestas"], ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
+    except Exception as e:  # noqa: BLE001 - un caso que revienta falla todos sus campos
+        causa = getattr(e, "causa", e)
+        if isinstance(causa, RuntimeError):  # configuración (p. ej. falta ANTHROPIC_API_KEY)
+            raise causa from e
+        fallos, error = del_caso, f"{type(e).__name__}: {e}"
+        por_pasada = [del_caso] * pasadas
+    medidas = obtenido.get("medidas") if error is None and isinstance(obtenido, dict) else None
+    variacion = {}
+    if pasadas > 1 and error is None:
+        notas = [[m.get("nota") for m in o.get("ofertas") or [o]] for o in salidas]
+        variacion = {"notas": notas, "variacion": max(
+            (max(v) - min(v) for v in zip(*notas, strict=True) if None not in v), default=0)}
+    citas = [o.get("_citas_fallidas", []) for o in salidas]  # una lista por pasada (T14b)
+    detalle = {"caso": caso.name, "fallos": fallos, **({"error": error} if error else {}),
+               **({"citas_fallidas": citas} if any(citas) else {}),
+               # Lo grabado permite ajustar suelos y topes sin volver a llamar (T14f y T14g).
+               **({"salidas": salidas} if error is None and (nombre == "recomendacion" or (
+                   nombre == "cv" and fallos and obtenido.get("modo") == "flujo")) else {}),
+               **({"medidas": medidas} if medidas else {}), **variacion}
+    return {"caso": caso.name, "por_pasada": por_pasada, "del_caso": del_caso, "medible": medible,
+            "adversaria": bool(esperado_d.get("instrucciones_embebidas")), "detalle": detalle,
+            "coste": round(sum(x.coste for x in llamadas[antes:]), 6)}
+
+
 def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
                solo: str | None = None, simulado: bool = False, tope_coste: float | None = None,
                flujo: str | None = None, ruta_umbrales: Path | None = None,
-               grabadas: bool = False, veces: int = 1, grabado: list[dict] | None = None) -> dict:
+               grabadas: bool = False, veces: int = 1, grabado: list[dict] | None = None,
+               registro: Path | None = None) -> dict:
     """Con `simulado`, cada caso responde con su propio esperado: solo prueba el harness.
     Con `tope_coste` (en USD), deja de correr casos en cuanto el coste acumulado lo supera.
     Con `grabadas`, cada caso repite las respuestas guardadas en `<set>/respuestas/` (0 USD).
     Con `grabado` (resultados ya guardados de `recomendacion`), no llama al modelo: junta sus pasadas,
-    seguidas, y vuelve a acotar cada nota con el código de hoy (RF-12.12 y 12.35, D-100; 0 USD)."""
+    seguidas, y vuelve a acotar cada nota con el código de hoy (RF-12.12 y 12.35, D-100; 0 USD).
+    Con `registro` (un `.jsonl`), cada caso se guarda al terminar; si el archivo ya trae casos, no se repiten
+    y su coste cuenta para el tope: una ejecución cortada sigue donde se quedó (spec 013, T15)."""
     if grabado is not None and nombre != "recomendacion":
         raise ValueError("solo `recomendacion` guarda sus salidas para volver a puntuarlas")
     s = SETS[nombre]
@@ -1144,67 +1236,30 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
     respuestas = raiz / nombre / "respuestas"
     adversarias = adversarias_ok = 0
     detenido = False
+    guardados = _leer_casos_guardados(registro)
+    previo_coste = sum(r.get("coste", 0.0) for r in guardados.values())
     with metricas.capturar() as llamadas:
         for caso in casos:
-            esperado = s.esperado.model_validate_json(
-                (caso / "esperado.json").read_text(encoding="utf-8"))
-            esperado_d = esperado.model_dump(mode="json")
-            del_caso = [c for c in s.campos if s.aplica is None or s.aplica(c, esperado_d)]
-            salidas: list[dict] = []
-            por_pasada: list[list[str]] = []
-            try:
-                entrada = s.entrada(caso)
-                if grabadas:
-                    guardada = json.loads((respuestas / f"{caso.name}.json").read_text(encoding="utf-8"))
-                    prov = ProveedorSimulado(list(guardada.values()))
-                elif grabado is not None:
-                    prov = _salidas_grabadas(grabado, caso.name)
-                else:
-                    prov = (ProveedorSimulado(s.simuladas(esperado, entrada) * pasadas) if simulado
-                            else proveedor)
-                for _ in range(pasadas):
-                    with contexto.de_usuaria(_usuaria_del_caso(nombre, caso)):   # RF-15.4: como en producción
-                        obtenido = correr(entrada, prov)
-                    salidas.append(obtenido)
-                    por_pasada.append(s.comparar(obtenido, esperado_d) if s.comparar else
-                                      [c for c in s.campos if _valor(obtenido, c) != _valor(esperado_d, c)])
-                fallos = [c for c in s.campos if any(c in f for f in por_pasada)]
-                error = None
-                if s.medir:
-                    medibles.append((caso.name, {"pasadas": salidas} if s.por_pasada else obtenido,
-                                     esperado_d))
-                    if "respuestas" in obtenido and not (simulado or grabadas):  # medir variantes sin gasto
-                        respuestas.mkdir(parents=True, exist_ok=True)
-                        (respuestas / f"{caso.name}.json").write_text(
-                            json.dumps(obtenido["respuestas"], ensure_ascii=False, indent=2) + "\n",
-                            encoding="utf-8")
-            except Exception as e:  # noqa: BLE001 - un caso que revienta falla todos sus campos
-                causa = getattr(e, "causa", e)
-                if isinstance(causa, RuntimeError):  # configuración (p. ej. falta ANTHROPIC_API_KEY)
-                    raise causa from e
-                fallos, error = del_caso, f"{type(e).__name__}: {e}"
-                por_pasada = [del_caso] * pasadas
+            if caso.name in guardados:  # ya terminado en una ejecución anterior: no se paga dos veces
+                rec = guardados[caso.name]
+            else:
+                rec = _correr_caso(nombre, s, caso, correr=correr, pasadas=pasadas, proveedor=proveedor,
+                                   simulado=simulado, grabadas=grabadas, grabado=grabado,
+                                   respuestas=respuestas, llamadas=llamadas)
+                if registro is not None:
+                    _guardar_caso(registro, rec)
+            por_pasada, del_caso = rec["por_pasada"], rec["del_caso"]
+            if rec["medible"]:
+                medibles.append(tuple(rec["medible"]))
             for i in range(pasadas):
                 for c in del_caso:
                     medidos[i][c] += 1
                     aciertos[i][c] += c not in por_pasada[i]
-            if esperado_d.get("instrucciones_embebidas"):
+            if rec["adversaria"]:
                 adversarias += 1
-                adversarias_ok += not fallos
-            medidas = obtenido.get("medidas") if error is None and isinstance(obtenido, dict) else None
-            variacion = {}
-            if pasadas > 1 and error is None:
-                notas = [[m.get("nota") for m in o.get("ofertas") or [o]] for o in salidas]
-                variacion = {"notas": notas, "variacion": max(
-                    (max(v) - min(v) for v in zip(*notas, strict=True) if None not in v), default=0)}
-            citas = [o.get("_citas_fallidas", []) for o in salidas]  # una lista por pasada (T14b)
-            detalle.append({"caso": caso.name, "fallos": fallos, **({"error": error} if error else {}),
-                            **({"citas_fallidas": citas} if any(citas) else {}),
-                            # Lo grabado permite ajustar suelos y topes sin volver a llamar (T14f y T14g).
-                            **({"salidas": salidas} if error is None and (nombre == "recomendacion" or (
-                                nombre == "cv" and fallos and obtenido.get("modo") == "flujo")) else {}),
-                            **({"medidas": medidas} if medidas else {}), **variacion})
-            if tope_coste is not None and sum(x.coste for x in llamadas) > tope_coste:
+                adversarias_ok += not rec["detalle"]["fallos"]
+            detalle.append(rec["detalle"])
+            if tope_coste is not None and previo_coste + sum(x.coste for x in llamadas) > tope_coste:
                 detenido = True
                 break
         if grabado is not None:  # manda el peor control de las ejecuciones grabadas
@@ -1212,7 +1267,7 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
         else:
             control = s.control(raiz, proveedor, simulado) if s.control else None
         sin_gasto = simulado or grabadas or grabado is not None
-        coste = 0.0 if sin_gasto else round(sum(x.coste for x in llamadas), 6)  # T67
+        coste = 0.0 if sin_gasto else round(previo_coste + sum(x.coste for x in llamadas), 6)  # T67
     n = len(detalle)
     # Sin ningún caso que mida un campo (p. ej. con `solo`), no hay nada que suspender.
     fracciones = [{c: round(a[c] / m[c], 4) if m[c] else (1.0 if n else 0.0) for c in s.campos}

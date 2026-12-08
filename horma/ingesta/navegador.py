@@ -123,6 +123,10 @@ class Sesion:
         await self.pagina.locator(selector).nth(n).click()
         return await self._pintada(espera)
 
+    async def releer(self, espera: str) -> str:
+        """Espera un poco más y vuelve a leer la página: la web tarda a veces en repintarse tras un clic."""
+        return await self._pintada(espera)
+
     async def volver(self, espera: str) -> str:
         self._nuevo_gesto()
         await self.pagina.go_back()

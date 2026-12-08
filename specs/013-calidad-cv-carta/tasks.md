@@ -95,6 +95,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   *Causa (7-dic):* los 8 son flujos con vuelta; el eval contaba el titular del CV («Camarera · Atención de mesas · TPV») como cabecera de puesto. Arreglo: `_cabeceras(sin_titular=True)` en `datos`, con test. Repetidos los 8 (2,57 USD): `datos` falla en 5 (12, 24, 25, 28, 30) y el 12, suelto, pasa: queda variabilidad del redactor (cabecera o frase sin origen); falta ver el CV de un fallo. Gasto ~7,5 de 7,7 USD: parada hasta el OK de Mar.
   *Sobre ampliado a 10,7 USD (OK de Mar, 7-dic ~18:52; «+3 USD con tope duro»).* Segunda repetición (1,48 USD): 12, 24, 25 y 28 pasan; el 30 falló por «formada» sin origen (prompt de `redactor-cv` ajustado). Tercera (1,39 USD, casos 30 a 39): `datos` 0,90; falla solo el 32 (el resumen une datos de dos líneas con un solo fragmento: «TPV» no está en él; prompt ajustado, sin repetir por falta de sobre); 30 y 38 pasan; cobertura ATS media 0,83. Gasto total del paso ~10,4 de 10,7 USD. **T15 queda sin aprobar**: antes de la puerta del paso 3 hace falta **una pasada única de los 39 casos con el mismo código** (coste estimado ~4,5-5 USD; 39 casos, 11 de flujo a ~0,3 USD cada uno más el resto, y sobre nuevo que aprobará Mar). Los casos 32 y 38 son los que han variado.
   *Sobre para la pasada única (OK de Mar, 7-dic 23:05):* «Sí, 5 USD con tope duro (Recomendado)». Es para una sola pasada de los 39 casos con el mismo código, que se lanza el 8-dic. Si falla algún caso, se para y se trae la causa sin gastar más.
+  *8-dic: la pasada única se cortó por falta de memoria tras gastar ~2,46 USD (Sonnet, según la consola de Anthropic), sin dejar resultado. Quedaban 2,54 USD del sobre de 5 y la pasada entera cuesta ~4,7.* **Sobre nuevo (OK de Mar, 8-dic 12:42):** «5 USD nuevos y guardar cada caso (Recomendado)», con tope duro de 5 USD; se lanza con el PC libre (tras la pasada y el eval `perfil`) y con el «adelante» de la coordinadora. **Hecho (8-dic):** el eval guarda cada caso al terminarlo (`evals/resultados/<fecha>-<set>-casos.jsonl`) y `horma eval correr cv --seguir <archivo>` sigue una ejecución cortada sin repetir ni pagar los casos hechos; su coste cuenta para el tope. Tests: `tests/test_s13_t15_casos_guardados.py` (0 USD).
 - [x] T16 — Cierre de R: suite verde, `system.md` (12 agentes en uso), `specs/index.md` al día y PR.
   - **Hecho (7-dic):** `main` dentro (4a87370; migraciones 0047 y 0048 tras la 0046), suite con base: 2601 pasan, 7 omitidas. Gasto de evals reales de R: ~10,4 de 10,7 USD.
 
@@ -130,15 +131,19 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** el servicio y el agente venían de R (T10b); ahora `GET
     /api/perfil/ideas-logros/generales` (sin modelo), el botón en el aviso «Sin cifras» (suelto y agrupado) y el
     componente en la guía de la 006.
-- [ ] T18 — Tres diseños de CV y papelería de la carta; elección junto a «Aprobar y descargar» y «Descargar PDF».
-  - **Test:** el lector de programas pasa al 100 % con los tres diseños y con CV difíciles (dos páginas, nombres
-    largos, tildes); Horma recuerda el último diseño.
-  - **Navegador:** los PDF abiertos a mano en los tres diseños; selector a 1280 y 390 px, claro y oscuro.
+- [ ] T18 — Seis diseños de CV y papelería de la carta, con color de acento de una paleta cerrada (D-281, RF-13.26 y
+  RF-13.26b); elección junto a «Aprobar y descargar» y «Descargar PDF».
+  - **Test:** el lector de programas pasa al 100 % con los seis diseños, en todos sus colores y con CV difíciles (dos
+    páginas, nombres largos, tildes, «fi»); contraste ≥ 4,5:1 en cada color; Horma recuerda el último diseño y color;
+    los ids antiguos se leen como sus números.
+  - **Navegador:** los PDF abiertos a mano en los seis diseños; selector a 1280 y 390 px, claro y oscuro.
   - **Hecho (8-dic):** selector (`selectorDiseno`) junto a «Aprobar y descargar», a las descargas de la candidatura y
     a «Descargar PDF» de Perfil; `?diseno=` en las descargas y `diseno` al aprobar; Horma recuerda el último
-    (migración 0050, `ajustes_perfil.diseno_pdf`). **Falta, y por eso T18 sigue abierta:** los diseños de Mar (llegan
-    de Mar a `Extra Horma jobs\disenos-013`; los tres de ahora son provisionales), pasar el
-    lector con ellos y mirarlos en el navegador.
+    (migración 0050, `ajustes_perfil.diseno_pdf`). **Diseños de Mar llegados (8-dic 12:46, D-281):** seis, con paleta
+    cerrada de acentos; el trabajo es llevarlos a `generar_pdf`, el selector con color, pasar el lector y mirarlos en
+    el navegador. Supuestos (D-262): Familjen Grotesk en lugar de Bahnschrift y Carlito en lugar de Calibri; diseño y
+    color en la misma columna, sin migración.
+  - **Hecho (8-dic, tarde):** `generar_pdf` con los seis diseños y 14 colores de paleta cerrada (`elegir`, `paletas`); Carlito (OFL) en `horma/assets/fuentes`; selector con color (`selectorDiseno`) y `?diseno=n:color`; los ids antiguos se leen como su número. Tests de PDF y de contraste en verde (0 USD); **sin ejecutar** los de base de datos del selector. **Falta:** capturas a 1280 y 390 px (tarea pesada, con «adelante»), abrir los PDF a mano y la prueba de Mar (lote D). No cambia el texto del CV ni de la carta, así que no afecta al eval `cv` ni a T15. **Capturas (8-dic):** Perfil y candidatura (selector con color junto a «Aprobar y descargar») a 1280 y 390 px, claro y oscuro, sin cortes; `capturas_datos.py` ya crea una candidatura aunque ninguna oferta case con «Qué buscas». `ofertas-corregir` sigue fallando con la base nueva de un carril (Ofertas sale con 0 ofertas porque ninguna casa con los puestos marcados); no es de T18 y queda sin arreglar.
 - [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.
@@ -152,4 +157,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     que no funcione: el envío no se menciona.
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
-  - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md`. Espera a los diseños de T18 y al OK de Mar.
+  - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md` (D.8 y D.9 con los seis diseños y su color, D-281). Espera a T18 y al OK de Mar.
