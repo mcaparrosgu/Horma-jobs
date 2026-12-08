@@ -132,6 +132,7 @@ const TEXTOS = {
   noConstaEnPerfil: "no consta en tu perfil",
   leyendoOriginal: "Leyendo la oferta original…",   // RF-13.36
   seguirConExtracto: "Seguir con el extracto",   // RF-13.36b
+  sinCarta: "Sin carta, solo el CV",   // T23 (013)
   avisoExtracto: "Preparada con un extracto de la oferta: pueden faltar requisitos.",   // RF-13.36c
   avisoSinTexto: "Preparada sin el texto completo de la oferta: pueden faltar requisitos.",   // RF-13.36c
   anadirUrlFallida: "Estamos teniendo problemas para leer esa dirección. Mejor copia y pega aquí el texto de la oferta.",
