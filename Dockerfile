@@ -4,7 +4,7 @@ ENV PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 WORKDIR /app
 # Certificado raíz local solo al construir en el PC de Mar (secreto `ca_local`, ver docker/con-ca-local.sh); sin él, igual.
-COPY docker/con-ca-local.sh /usr/local/bin/con-ca-local
+COPY --chmod=755 docker/con-ca-local.sh /usr/local/bin/con-ca-local
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=secret,id=ca_local,required=false con-ca-local uv sync --frozen --no-dev --no-install-project
 COPY horma ./horma
