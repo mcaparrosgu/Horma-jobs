@@ -125,4 +125,5 @@ def test_los_disenos_y_los_colores_se_ven_distintos():
 def test_el_oscuro_pinta_el_fondo_en_cada_pagina():
     pdf = generar_pdf(CV_LARGO, "CV", diseno="4")
     paginas = PdfReader(io.BytesIO(pdf)).pages
-    assert len(paginas) >= 2 and all(b"0.0863 0.0863 0.0863 rg" in p.get_contents().get_data() for p in paginas)
+    fondo = b"0.0863 0.0863 0.0863 rg"
+    assert len(paginas) >= 2 and all(fondo in p.get_contents().get_data() for p in paginas)
