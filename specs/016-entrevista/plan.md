@@ -55,8 +55,8 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 
 ## Rama `entrevista-respuestas` (Q, R, D, U; RF-16.1 a 16.4, 16.13 a 16.28, 16.32 y 16.36, 16.37)
 - **Catálogo (`assets/catalogo_entrevista.json`):** `version` y `preguntas` (número, parte, texto, etiquetas de
-  situación y de tipo, RF-16.1). Sonnet pasa a fichero la tabla del apartado 5 del informe F18 de Fable (130
-  preguntas; D-267: comportamiento y situacionales, sin evaluación psicológica) con lo que Mar marque en ella
+  situación y de tipo, RF-16.1). Sonnet pasa a fichero la tabla del apartado 5 del informe F18 de Fable (100
+  preguntas tras el recorte de D-282; D-267: comportamiento y situacionales, sin evaluación psicológica) con lo que Mar marque en ella
   (`docs/investigacion/f18-preguntas-entrevista.md`). `tests/test_s16_catalogo.py`: 100-150 preguntas, números únicos,
   partes y etiquetas de RF-16.1, ninguna con palabras del art. 9 (la lista de `tools/datos_delicados.py` de la 015
   más «edad», «hijos», «embarazo», «casad», «religi»…) ni con «personal», «tu vida» o «cómo te sentiste» (F18,
@@ -138,9 +138,8 @@ Si los casos nuevos del eval `cv` fallan y hay que tocar los prompts de los reda
 
 ## Orden y cruces
 1. Tras el paso 4 (015) en `main`: usa su filtro, su registro, sus consentimientos, Configuración y la política.
-2. `entrevista-respuestas` primero; T02 (catálogo) entra cuando Mar marque la tabla de F18 (T03; informe entregado
-   el 7-dic) y no frena T04 a T08.
-3. `entrevista-agente`, tras la aprobación del catálogo (T03) y con la primera rama fusionada.
+2. `entrevista-respuestas` primero; el catálogo (T02, 100 preguntas, ya aprobado: D-282) entra con el paso 4 en `main`.
+3. `entrevista-agente`, con la primera rama fusionada.
 4. Cruces: `flows/candidatura.py` (013, bloque R; 018, T06), `web/queue/worker.py` (018 y 015), `static/perfil.js`,
    `textos.js` y `estilo.css` (013, bloque D; 015), `static/configuracion.html` y `.js` (015). La segunda en fusionar
    trae `main`; la migración se numera al fusionar.
