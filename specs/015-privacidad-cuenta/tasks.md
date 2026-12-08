@@ -137,9 +137,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** borra la candidatura, sus eventos, sus versiones del CV y su hilo; otra suya no cambia; sin sesión o con
     la de otra, 404.
   - **Hecho (8-dic):** `DELETE /api/candidaturas/{id}` (borra sus eventos por cascada, sus tareas y el hilo); botón «Borrar esta candidatura» con confirmación al pie de la candidatura. Tests: `tests/test_s15_borrar_candidatura.py`.
-- [ ] T19 — Periódica `inactividad`.
+- [x] T19 — Periódica `inactividad`.
   - **Test:** con reloj falso, a los 12 meses sin entrar anota el aviso (o lo envía si ya hay canal de correo); si entra,
     se anula; al mes del aviso se borra como en T16; sin correo, se borra a los 13 meses.
+  - **Hecho (8-dic):** periódica `inactividad` (diaria, con cerrojo) que anota `aviso_inactividad_en` a los 12 meses; entrar lo anula; `bajas` borra al mes. **Supuesto:** no hay canal de correo, así que no se envía nada y la cuenta se borra a los 13 meses (RF-15.16, «sin correo»). Tests: `tests/test_s15_cuenta_baja.py`.
 - [ ] T20 — Configuración: nombre en la cabecera, consentimientos y tus datos.
   - **Test:** el nombre abre Configuración en todas las pantallas; con un consentimiento de prueba, «Retirar» lo deja
     con fecha de retirada y la función que lo usa lo ve retirado al momento; sin ninguno, sale el texto de RF-15.18; a

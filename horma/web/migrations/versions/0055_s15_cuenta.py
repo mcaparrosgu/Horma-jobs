@@ -23,7 +23,7 @@ DUENAS = ("candidatura_eventos, cv_base_versiones, descartes, matches, importaci
 # nombre → tipos de sus argumentos (para REVOKE y GRANT)
 TIPOS = {"registrar_entrada": "integer", "pedir_baja_cuenta": "integer", "recuperar_cuenta": "integer",
          "cuentas_para_borrar": "timestamptz", "borrar_usuaria": "integer",
-         "cuenta_cerrada": "integer"}
+         "cuenta_cerrada": "integer", "avisar_inactivas": "timestamptz"}
 
 FUNCIONES = (
     # Entrar: anota la entrada, anula el aviso de inactividad y dice si la cuenta está en baja.
@@ -35,6 +35,11 @@ FUNCIONES = (
      "UPDATE tareas SET estado = 'error', motivo_error = 'cuenta cerrada' "
      "WHERE usuaria_id = p_id AND estado = 'pendiente'; "
      "UPDATE usuarias SET baja_pedida_en = coalesce(baja_pedida_en, now()) WHERE id = p_id"),
+    # A los 12 meses sin entrar: anota el aviso (sin canal de correo, no se envía nada; al mes se borra).
+    ("avisar_inactivas(p_ahora timestamptz)", "integer",
+     "WITH a AS (UPDATE usuarias SET aviso_inactividad_en = p_ahora WHERE aviso_inactividad_en IS NULL "
+     "AND baja_pedida_en IS NULL AND ultima_entrada < p_ahora - interval '12 months' RETURNING 1) "
+     "SELECT count(*)::integer FROM a"),
     ("cuenta_cerrada(p_id integer)", "boolean",
      "SELECT coalesce((SELECT baja_pedida_en IS NOT NULL FROM usuarias WHERE id = p_id), false)"),
     ("recuperar_cuenta(p_id integer)", "void",

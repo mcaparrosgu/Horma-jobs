@@ -592,7 +592,7 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
 
 # Cerrojos de las periódicas (RF-18.4): con varios `worker`, cada una corre en uno solo y una vez por turno.
 CERROJOS = {"alertas": 1800103, "aplazadas": 1800104, "programadas": 1800105, "lotes": 1800106,
-            "vigia": 1800107, "plazos": 1800108, "bajas": 1800109}
+            "vigia": 1800107, "plazos": 1800108, "bajas": 1800109, "inactividad": 1800110}
 
 
 @contextmanager
@@ -718,6 +718,22 @@ def comprobar_bajas(engine: Engine, ultima: float | None, ahora: float,
     return ahora
 
 
+def comprobar_inactividad(engine: Engine, ultima: float | None, ahora: float,
+                          reloj: Callable[[], datetime] = lambda: datetime.now(UTC)) -> float | None:
+    """Una vez al día, anota el aviso a las cuentas con 12 meses sin entrar (RF-15.16)."""
+    if ultima is not None and ahora - ultima < 86400:
+        return ultima
+    try:
+        with periodica(engine, "inactividad") as libre:
+            if libre:
+                n = servicio_cuenta.avisar_inactivas(engine, reloj())
+                if n:
+                    log.info("Inactividad: %s cuentas avisadas", n)
+    except Exception as e:  # noqa: BLE001 - un fallo no para el worker; se reintenta mañana
+        log.error("No se pudo comprobar la inactividad (%s)", type(e).__name__)
+    return ahora
+
+
 def servir(engine: Engine, parar: threading.Event,
            procesar: Callable[[Engine], str | None] = procesar_una) -> None:
     """El bucle del `worker`. Con la orden de parar (RF-18.3) termina la tarea en curso, no reclama
@@ -729,9 +745,11 @@ def servir(engine: Engine, parar: threading.Event,
     ultima_vigia: float | None = None
     ultima_plazos: float | None = None
     ultima_bajas: float | None = None
+    ultima_inact: float | None = None
     while not parar.is_set():
         ultima_plazos = comprobar_plazos(engine, ultima_plazos, time.monotonic())
         ultima_bajas = comprobar_bajas(engine, ultima_bajas, time.monotonic())
+        ultima_inact = comprobar_inactividad(engine, ultima_inact, time.monotonic())
         ultima_vigia = comprobar_vigia(engine, ultima_vigia, time.monotonic())
         ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
         ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())

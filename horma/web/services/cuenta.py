@@ -125,6 +125,13 @@ def borrar(engine: Engine, usuaria_id: int) -> None:
         s.execute(text("select borrar_usuaria(:u)"), {"u": usuaria_id})
 
 
+def avisar_inactivas(engine: Engine, ahora: datetime) -> int:
+    """RF-15.16: a los 12 meses sin entrar anota el aviso; no hay canal de correo, así que no se envía nada
+    y la cuenta se borra al mes (13 meses en total)."""
+    with sesion_sistema(engine) as s:
+        return s.execute(text("select avisar_inactivas(:a)"), {"a": ahora}).scalar_one()
+
+
 def borrar_vencidas(engine: Engine, ahora: datetime) -> int:
     """Periódica `bajas`: borra las cuentas con más de 30 días de baja (y, en T19, las inactivas)."""
     with sesion_sistema(engine) as s:
