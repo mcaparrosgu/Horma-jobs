@@ -214,6 +214,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
   con el informe cuáles se activan. *(D-228)* El informe cuenta, por empresa, las ofertas de las fuentes a permiso
   (Adecco, Imán, Michael Page, Eurofirms, Grupo Crit, Santander y la segunda tanda).
+  - 8-dic, 0 USD (informe en `Extra Horma jobs/muestras-extracto`): **Jobgether**, su API para agentes topa en 250 ofertas por consulta, sin
+    descripción, remotas y de mundo (85 con España; 3 ya estaban): no se activa como fuente grande. **SpainJobs.io**, 403 con desafío de
+    Cloudflare: no se lee (sin eludir captchas). Adzuna y Jooble, sin muestra: faltan sus claves (cuentas de Mar). Decide Mar.
 - [x] T37 — Imagen `ingestor-navegador` y `navegador.py` (RF-14.24). Una línea aquí: por qué Scrapy no basta en esas webs.
   - **Test:** con una página guardada, se usa el JSON de la página y no se abre el navegador; un captcha para la fuente.
   - **Hecha (código y test, 1-dic; imagen, 5-dic; `tests/test_s14_t37_navegador.py`):** la imagen pesa 2,54 GB y
@@ -291,6 +294,9 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     «nuevo» si ayer estaba bien. Sin alertas nuevas (el tipo exigiría migración): el informe y el estado de la fuente.
     El worker lo dispara cada hora y solo actúa una vez al día; en el servidor (018, D-264), igual.
     **El informe aún no sale en el panel** (RF-14.30): entra con T46.
+  - 8-dic (5b; `tests/test_s14_t45_vigia.py`, sin gasto): el informe lleva también `sin_pasada_fuentes`: cada fuente activa con más de 26 h
+    (o su cadencia + 2 h) sin pasada completa. Un corte de la propia fuente (429 con `Retry-After`, 5xx, `robots.txt`) no cuenta;
+    un cuelgue o un fallo nuestro, sí (D-280). `sin_pasada` global se mantiene.
   - 7-dic (fallo; `tests/test_s14_t45_vigia.py`): el informe lleva `sin_pasada`, las horas desde la última pasada
     completa, con aviso a partir de 26. El 7-dic el PC dormido tumbó la pasada de las 10:00 sin dejar rastro
     (Windows no lanzó la tarea al despertar). Supuesto: sin ninguna pasada todavía, no se avisa.
@@ -299,6 +305,13 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
   - **Test:** con 25 candidatas, califica 10; al llegar al tope, para; ninguna fuente se activa sola.
+  - 8-dic, código y tests sin gasto (`tests/test_s14_t46_candidatas.py`, sin migración): `config/candidatas.json` (solo URLs ya citadas en las
+    decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
+    calificación, pide hasta 10 al día y para cuando las tareas `calificar_fuente` del día suman el tope (`tope_vigia_usd`, 0,30 USD); el informe
+    lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Apagado de fábrica** (`VIGIA_CANDIDATAS=false`): no pide nada con modelo hasta el OK de Mar. **Pantalla:** el informe sale en `/ingesta` («Informe del vigía»; `resumen` lleva `vigia`; escrita el 8-dic, sin build ni capturas a 1280 y 390 px todavía:
+    pendiente del «adelante»). **Pendiente:** las semillas con lista propia: SIGETT (hace falta un lector de .xls,
+    dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
+    *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
 - [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot por IMAP (D-150), solo con ofertas
   de fuentes aptas y sin quién publica. 🛑 Mar crea la contraseña de aplicación de `hormabot@gmail.com` y la pone en
   `.env`.
@@ -389,6 +402,15 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [x] El estado de una fuente admite más de 64 KB (8-dic; `tests/test_s14_t30_arreglos.py`): el del SAE llegó a 63 KB y
   el 7-dic `PUT /api/ingesta/fuentes/sae/estado` dio 413 y dejó la pasada en error. La ruta, solo con la clave de
   ingesta, comparte el tope del cierre de pasada (T50).
+- [x] 5b, sin gasto (8-dic; `tests/test_s14_t14_script.py`, `tests/test_s14_indices_catalogo.py`): `scripts/ingesta-diaria.ps1` espera también a las
+  fuentes que vencen en 30 minutos y no escribe «Pasada terminada.» si alguna fuente que corrió no acabó completa (la nombra; D-279);
+  migración de índices de `tareas`, `llm_llamadas` y `ofertas` (migración 0052, tras la 0051 de `privacidad-modelo`).
+- [x] McDonald's sin datos (8-dic, T50; `tests/test_s14_t26_conectores.py`): la web dejó vacío el JSON-LD de las fichas y las ~100 salían «no leídas»;
+  `Talentclue.ficha` lee ahora el HTML (posición, ubicación, descripción y requisitos). Una pasada donde ninguna ficha da datos acaba en error
+  («Ninguna ficha dio datos») y no cuenta como completa ni deja las fichas en `no_leidas`. La ejecución 395 de ese día se relanzó a mano
+  (fila `pendiente` sin límite, como el programador) y cerró sin completa; el arreglo llega con el siguiente `--build` de `main`.
+  **T50, McDonald's:** el 8-dic no cuenta (aunque la 401 acabe «completa» con 0 ofertas: es el falso completo). Su día 1 es el 9-dic, si
+  `main` se reconstruye antes de su pasada (~01:58); T50 cerraría el 15-dic, el último día del plazo, sin colchón.
 - [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
   McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
   y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.

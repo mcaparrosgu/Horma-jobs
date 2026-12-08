@@ -92,8 +92,9 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     restaura en una base aparte con las mismas filas y las mismas huellas de los documentos; las de más de 14 días se
     borran; con el disco simulado al 85 %, latido de fallo; contra la base de producción se niega sin
     `--encima-de-produccion`.
-- [ ] T13 — Puerta de la parte 1: suite en verde y 🛑 el único lote de Mar de la parte 1: su recorrido completo en
+- [x] T13 — Puerta de la parte 1: suite en verde y 🛑 el único lote de Mar de la parte 1: su recorrido completo en
   local, sin cambios a la vista. `specs/index.md`, PRD y `system.md` al día; PR.
+  *(8-dic, 13:45: Mar pasó el lote: «T13 hecho y todo correcto». Parte 1 cerrada. 8-dic: «Desplegar» falla sin `SERVIDOR_HOST`; el paso SSH se salta hasta la parte 2.)*
 
 ### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — semana 2
 - [ ] T14 — 🛑 Gasto (~10 € al mes con IVA): Mar contrata en OVH el VPS-2 en la UE y su copia automática. Antes de

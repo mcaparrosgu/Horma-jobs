@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Spec 014 · T26 a T29 (RF-14.23): un conector por plataforma, con webs inventadas con la forma de cada
 una."""
 import json
@@ -192,6 +193,43 @@ def test_mcdonalds_no_repite_cada_pasada_las_fichas_sin_datos_hasta_pasados_7_di
     api.estado["no_leidas"][clave] = "2000-01-01"  # hace más de 7 días: se reintenta
     _, _, web = _pasada("mcdonalds", rutas, api=api)
     assert "/es/node/3/2/modal" in web.pedidas()
+
+
+FICHA_MCD_SIN_JSONLD = (
+    "<html><script type='application/ld+json'></script><h1>Forma parte de McDonald's Collblanc</h1>"
+    '<ul class="job-summary__list">'
+    '<li class="job-summary__row"><span class="job-summary__text"><strong>Posición:</strong> Personal de Equipo</span></li>'
+    '<li class="job-summary__row"><span class="job-summary__text"><strong>Ubicación:</strong> l&#039;Hospitalet de Llobregat (España)</span></li>'
+    '</ul><div class="job-description"><div class="intro description-block"><h2 class="job-description__title">McDonald&#039;s Collblanc</h2>'
+    '<div class="job-description__content"></div></div>'
+    '<div class="description description-block"><h2 class="job-description__title">Descripción de la oferta</h2>'
+    '<div class="job-description__content"><p>Vive la experiencia de trabajar en McDonald&#039;s con un equipo joven.</p></div></div>'
+    '<div class="description-block"><h2 class="job-description__title">Requisitos</h2>'
+    '<div class="job-description__content"><ul><li>Tener al menos 18 años.</li></ul></div></div></div></html>')
+
+
+def test_mcdonalds_lee_la_ficha_aunque_su_json_ld_llegue_vacio():
+    """8-dic (T50): la web dejó vacío el JSON-LD y las 100 fichas salían «no leídas»: los datos están en el HTML."""
+    ficha = "careers.talentclue.com/es/node/1/2/modal"
+    rutas = {"careers.talentclue.com/es/company/3277d5dd7c62b36c4e13b1f9b8a7f3e4/jsoffers/modal":
+             f'<a href="https://{ficha}">x</a>', ficha: FICHA_MCD_SIN_JSONLD}
+    api, fin, _ = _pasada("mcdonalds", rutas)
+    assert _titulos(api) == ["Personal de Equipo"] and fin["completa"]
+    texto = api.publicadas[0].texto
+    assert "Hospitalet" in texto and "18 años" in texto and "equipo joven" in texto
+    assert not api.estado.get("no_leidas")
+
+
+def test_una_pasada_donde_ninguna_ficha_da_datos_no_es_completa_ni_deja_las_fichas_en_no_leidas():
+    """8-dic (T50): si la web cambia de formato, 100 fichas «no leídas» no son una pasada completa (ni para T50 ni
+    para el vigía), y arreglado el conector no hay que esperar 7 días a reintentarlas."""
+    listado = "careers.talentclue.com/es/company/3277d5dd7c62b36c4e13b1f9b8a7f3e4/jsoffers/modal"
+    fichas = [f"careers.talentclue.com/es/node/{i}/2/modal" for i in (1, 2, 3)]
+    rutas = {listado: "".join(f'<a href="https://{f}">x</a>' for f in fichas),
+             **{f: "<html><p>nada</p></html>" for f in fichas}}
+    api, fin, _ = _pasada("mcdonalds", rutas)
+    assert not fin["completa"] and "ninguna ficha" in fin["motivo"].lower()
+    assert not api.estado.get("no_leidas")
 
 
 @pytest.mark.parametrize("nombre", ["iman", "grupo-crit"])

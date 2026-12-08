@@ -1,0 +1,9 @@
+{
+  "nota": "Semillas del vigía (T46, RF-14.29): webs que aún no tienen calificación. Solo URLs ya vistas en las decisiones. Las listas de SIGETT (D-158), SERMAS y Sacyl (D-159) entran cuando haya una página concreta que calificar.",
+  "candidatas": [
+    {"url": "https://canaldeempleo.es/", "nombre": "Canal de Empleo", "semilla": "D-155"},
+    {"url": "https://vitaldent.epreselec.com/Ofertas/Ofertas.aspx", "nombre": "Vitaldent (epreselec)", "semilla": "D-155"},
+    {"url": "https://emeisiberia.epreselec.com/Ofertas/Ofertas.aspx", "nombre": "Emeis (epreselec)", "semilla": "D-155"},
+    {"url": "https://oficinavirtualempleo.comunidad.madrid/Area1/OfertasCandidaturas/ofertaempleo/", "nombre": "Oficina virtual de empleo de Madrid", "semilla": "D-159"}
+  ]
+}

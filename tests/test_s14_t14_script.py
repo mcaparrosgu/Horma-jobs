@@ -34,3 +34,11 @@ def test_el_numero_de_pasadas_a_la_vez_se_ajusta_en_env():
     compose = (SCRIPT.parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
     ingestor = compose.split("\n  ingestor:")[1].split("\n  ingestor-navegador:")[0]
     assert "HORMA_INGESTA_MAX_PASADAS: ${HORMA_INGESTA_MAX_PASADAS:-4}" in ingestor
+
+
+def test_espera_a_las_que_vencen_pronto_y_no_da_por_terminada_una_pasada_incompleta():
+    """5b (D-279): sin «Pasada terminada.» falso: cuenta las fuentes por vencer y nombra las sin cerrar."""
+    s = SCRIPT.read_text(encoding="utf-8")
+    for trozo in ("interval '30 minutes'", "string_agg(f.nombre", "not u.completa",
+                  "con fuentes sin cerrar completas"):
+        assert trozo in s, trozo
