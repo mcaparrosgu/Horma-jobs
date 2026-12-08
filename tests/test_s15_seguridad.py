@@ -98,8 +98,9 @@ def test_la_cookie_no_lleva_sub_y_quitar_a_una_admin_le_cierra_el_panel(motor_ap
     try:
         with _cliente_admin(motor_app, monkeypatch, "google-admin") as c:
             assert c.get("/auth/google/callback?code=google-admin").status_code == 302
-            sesion = json.loads(base64.b64decode(c.cookies["session"].split(".")[0] + "=="))
-            assert "sub" not in sesion and "google-admin" not in c.cookies["session"]
+            galleta = c.cookies["horma_sesion"]
+            sesion = json.loads(base64.urlsafe_b64decode(galleta.split(".")[0] + "=="))
+            assert "sub" not in sesion and "google-admin" not in galleta
             yo = c.get("/api/yo").json()
             assert yo["admin"] is True and "sub" not in yo
             assert c.get("/api/costes").status_code == 200
@@ -153,10 +154,14 @@ def test_el_compose_de_produccion_y_caddy_no_guardan_mas_de_lo_debido():
 
 
 # --- T12 (RF-15.27): exportar solo para administradoras, traza solo en `.local/` ----------------------
-def test_exportar_solo_administradoras_y_solo_el_caso_propio(motor_app, bd_limpia, monkeypatch):
+def test_exportar_solo_administradoras_y_solo_el_caso_propio(motor_app, motor_migrador, bd_limpia,
+                                                            monkeypatch):
+    import test_f2_t15_t19_api as api
     from test_f2_t15_t19_api import _oferta, _perfil_hecho, _puntuar, _usuaria_id
 
     from horma import config, marca
+
+    api._ADMIN["e"] = motor_migrador   # la conexión del propietario que usan esos ayudantes
 
     try:
         with _cliente_admin(motor_app, monkeypatch, "google-A,google-B") as ca:
