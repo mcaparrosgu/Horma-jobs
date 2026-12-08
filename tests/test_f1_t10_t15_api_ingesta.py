@@ -312,7 +312,7 @@ def test_leer_fuente_sustituye_solo_sus_variables():
 def test_dashboard_solo_para_admin_y_yo_dice_si_es_admin(cliente):
     entrar(cliente)
     yo = cliente.get("/api/yo").json()
-    assert yo["admin"] is True and yo["sub"] == ADMIN
+    assert yo["admin"] is True and "sub" not in yo
     r = cliente.get("/ingesta")
     assert r.status_code == 200 and '<script src="/static/ingesta.js"' in r.text
 

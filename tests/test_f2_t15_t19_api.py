@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from horma import config
+from horma import config, marca
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.perfil import Perfil
 from horma.tools.normalizar_titulo import normalizar_titulo
@@ -508,7 +508,9 @@ def test_una_nota_de_una_version_anterior_sale_desfasada(app, motor_app):
     assert r["desfasado"] is True and r["nota"] == 70  # se sigue viendo, pero avisa
 
 
-def test_corregir_una_explicacion_la_guarda_y_se_exporta_sin_entrar_al_repo(app, motor_app, tmp_path):
+def test_corregir_una_explicacion_la_guarda_y_se_exporta_sin_entrar_al_repo(
+        app, motor_app, tmp_path, monkeypatch):
+    monkeypatch.setattr(config.ajustes(), "horma_admins", "google-A")  # exportar es solo de administradoras
     c, h, _ = entrar(app)
     u = _usuaria_id(motor_app, "google-A")
     _perfil_hecho(motor_app, u)
@@ -520,6 +522,7 @@ def test_corregir_una_explicacion_la_guarda_y_se_exporta_sin_entrar_al_repo(app,
     r = c.post(f"/api/matches/{a}/correccion", headers=h, json={"nota": 50, "comentario": "Pide inglés."})
     assert r.status_code == 200
     caso = c.get(f"/api/matches/{a}/exportar").json()
+    assert caso["_marca"] == marca.MARCA
     assert caso["esperado"] == {"nota": 50, "condiciones": "medio", "motivo": "Pide inglés."}
     assert caso["modelo"]["nota"] == 90 and caso["entrada"]["oferta"]["titulo"] == "Camarera"
     assert caso["entrada"]["perfil"]["experiencias"][0]["puesto"] == "Camarera"

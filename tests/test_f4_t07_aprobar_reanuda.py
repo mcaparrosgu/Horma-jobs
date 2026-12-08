@@ -48,9 +48,9 @@ def _texto(pdf: bytes) -> str:
     return "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
 
 
-def _hay_hilo(motor, cid) -> bool:
-    return checkpointer.obtener(motor).get_tuple(
-        {"configurable": {"thread_id": checkpointer.hilo_de(cid)}}) is not None
+def _hay_hilo(motor, usuaria_id, cid) -> bool:
+    with checkpointer.del_saver(motor, usuaria_id) as saver:
+        return saver.get_tuple({"configurable": {"thread_id": checkpointer.hilo_de(cid)}}) is not None
 
 
 def test_tras_editar_y_aprobar_el_pdf_tiene_el_texto_editado_y_no_cambia(
@@ -62,7 +62,7 @@ def test_tras_editar_y_aprobar_el_pdf_tiene_el_texto_editado_y_no_cambia(
     assert f["estado"] == "aprobada" and f["entregada_en"] is not None
     assert "caja" in _texto(f["cv_pdf"]) and "Un saludo" in _texto(f["carta_pdf"])
     if impl == "langgraph":
-        assert not _hay_hilo(motor_app, cid)
+        assert not _hay_hilo(motor_app, a, cid)
     antes = servicio.documento_pdf(motor_app, a, cid, "cv")
     assert antes == bytes(f["cv_pdf"])
     monkeypatch.setattr("horma.web.services.candidaturas.generar_pdf", lambda *_, **__: b"%PDF-otro")
@@ -97,7 +97,7 @@ def test_otra_usuaria_no_aprueba_ni_reanuda(motor_app, bd_limpia, impl):
     f = _fila(motor_app, a, cid)
     assert f["estado"] == "borrador" and f["cv_pdf"] is None
     if impl == "langgraph":
-        assert _hay_hilo(motor_app, cid)
+        assert _hay_hilo(motor_app, a, cid)
 
 
 def test_el_texto_de_la_oferta_no_reanuda_nada(motor_app, bd_limpia, impl):
@@ -114,9 +114,9 @@ def test_cerrar_en_borrador_borra_el_hilo(motor_app, bd_limpia, monkeypatch):
     config.ajustes.cache_clear()
     try:
         a, _, cid = _preparada(motor_app)
-        assert _hay_hilo(motor_app, cid)
+        assert _hay_hilo(motor_app, a, cid)
         servicio.cerrar(motor_app, a, cid, "descartada")
-        assert not _hay_hilo(motor_app, cid)
+        assert not _hay_hilo(motor_app, a, cid)
     finally:
         config.ajustes.cache_clear()
 

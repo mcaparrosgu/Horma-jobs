@@ -1,14 +1,7 @@
-"""Agregados de coste y errores de `llm_llamadas` para `/costes` (RF-4.7). Solo cifras: nunca ids de
-usuaria ni de tarea, ni texto."""
+"""Agregados de coste y errores de `llm_llamadas` para `/costes` (RF-4.7), por funciones de la base: la app no
+la lee (RF-15.24). Solo cifras: nunca ids de usuaria ni de tarea, ni texto."""
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
-DIA = "(creada_en at time zone 'Europe/Madrid')::date"
-CIFRAS = ("count(*) as llamadas, coalesce(sum(coste), 0) as coste, "
-          "coalesce(sum(tokens_entrada), 0) as tokens_entrada, "
-          "coalesce(sum(tokens_salida), 0) as tokens_salida, "
-          "coalesce(round(avg(latencia_ms)), 0) as latencia_media_ms, "
-          "coalesce(avg((resultado <> 'ok')::int), 0) as tasa_errores")
 
 
 def _filas(s: Session, sql: str, **parametros) -> list[dict]:
@@ -20,21 +13,15 @@ def _filas(s: Session, sql: str, **parametros) -> list[dict]:
 
 
 def por_dia(s: Session, dias: int = 30) -> list[dict]:
-    return _filas(s, f"select {DIA} as dia, {CIFRAS} from llm_llamadas "
-                     f"where creada_en >= now() - make_interval(days => :d) group by 1 order by 1 desc",
-                  d=dias)
+    return _filas(s, "select * from costes_por_dia(:d)", d=dias)
 
 
 def por_agente(s: Session, dias: int = 30) -> list[dict]:
-    return _filas(s, f"select agente, {CIFRAS} from llm_llamadas "
-                     "where creada_en >= now() - make_interval(days => :d) group by 1 order by coste desc",
-                  d=dias)
+    return _filas(s, "select * from costes_por_agente(:d)", d=dias)
 
 
 def por_modelo(s: Session, dias: int = 30) -> list[dict]:
-    return _filas(s, f"select modelo, {CIFRAS} from llm_llamadas "
-                     "where creada_en >= now() - make_interval(days => :d) group by 1 order by coste desc",
-                  d=dias)
+    return _filas(s, "select * from costes_por_modelo(:d)", d=dias)
 
 
 def tareas_en_error(s: Session) -> list[dict]:

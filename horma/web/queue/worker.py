@@ -397,8 +397,8 @@ class _Candidatura:
                 repo_vigencia.cerrar(s, estado["_oferta_id"], "su página ya no la ofrece")
             raise OfertaCerrada
         estado = {k: v for k, v in estado.items() if k not in ("_oferta_id", "_url")}
-        flujo = con_avance(checkpointer.flujo_candidatura(d.engine, proveedor=d.proveedor), d)
-        return flujo.run(estado, hilo=checkpointer.hilo_de(d.entidad_id))
+        with checkpointer.flujo_candidatura(d.engine, d.usuaria_id, proveedor=d.proveedor) as base:
+            return con_avance(base, d).run(estado, hilo=checkpointer.hilo_de(d.entidad_id))
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_candidaturas.guardar_preparacion(s, tarea["entidad_id"], estado["perfil_version"], estado)
@@ -591,7 +591,7 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
 
 # Cerrojos de las periódicas (RF-18.4): con varios `worker`, cada una corre en uno solo y una vez por turno.
 CERROJOS = {"alertas": 1800103, "aplazadas": 1800104, "programadas": 1800105, "lotes": 1800106,
-            "vigia": 1800107}
+            "vigia": 1800107, "plazos": 1800108}
 
 
 @contextmanager
@@ -684,6 +684,23 @@ def comprobar_vigia(engine: Engine, ultima: float | None, ahora: float) -> float
     return ahora
 
 
+def comprobar_plazos(engine: Engine, ultima: float | None, ahora: float,
+                     reloj: Callable[[], datetime] = lambda: datetime.now(UTC)) -> float | None:
+    """Una vez al día, borra lo que pasó su plazo: llamadas al modelo de más de 12 meses; tareas e
+    importaciones terminadas de más de 90 días (RF-15.26). Solo cuenta lo borrado, nunca el contenido."""
+    if ultima is not None and ahora - ultima < 86400:
+        return ultima
+    try:
+        with periodica(engine, "plazos") as libre:
+            if libre:
+                with sesion_sistema(engine) as s:
+                    n = s.execute(text("select * from borrar_vencidos(:a)"), {"a": reloj()}).one()
+                log.info("Plazos: %s llamadas, %s tareas, %s importaciones borradas", *n)
+    except Exception as e:  # noqa: BLE001 - un fallo de los plazos no para el worker
+        log.error("No se pudieron aplicar los plazos (%s)", type(e).__name__)
+    return ahora
+
+
 def servir(engine: Engine, parar: threading.Event,
            procesar: Callable[[Engine], str | None] = procesar_una) -> None:
     """El bucle del `worker`. Con la orden de parar (RF-18.3) termina la tarea en curso, no reclama
@@ -693,7 +710,9 @@ def servir(engine: Engine, parar: threading.Event,
     ultima_programadas: float | None = None
     ultima_lotes: float | None = None
     ultima_vigia: float | None = None
+    ultima_plazos: float | None = None
     while not parar.is_set():
+        ultima_plazos = comprobar_plazos(engine, ultima_plazos, time.monotonic())
         ultima_vigia = comprobar_vigia(engine, ultima_vigia, time.monotonic())
         ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
         ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())

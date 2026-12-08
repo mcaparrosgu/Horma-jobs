@@ -357,7 +357,8 @@ def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre
         estado = {**textos, "oferta": oferta.model_dump(mode="json") if oferta else {},
                   "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre,
                   "diseno": diseno}
-        r = checkpointer.flujo_candidatura(engine).reanudar(checkpointer.hilo_de(cid), textos, estado=estado)
+        with checkpointer.flujo_candidatura(engine, usuaria_id) as flujo:
+            r = flujo.reanudar(checkpointer.hilo_de(cid), textos, estado=estado)
         with sesion_de(engine, usuaria_id) as s:
             repo.guardar_pdfs(s, cid, r["cv_pdf"], r["carta_pdf"])
     except Exception as e:  # noqa: BLE001 - la aprobación ya está guardada
@@ -366,7 +367,7 @@ def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre
         log.warning("candidatura %s: falló la entrega en el paso %s (%s); los PDF se generan al descargar",
                     cid, paso, type(causa).__name__)
     finally:
-        checkpointer.borrar_hilo(engine, cid)
+        checkpointer.borrar_hilo(engine, usuaria_id, cid)
 
 
 def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
@@ -384,7 +385,7 @@ def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         repo.reiniciar_preparacion(s, candidatura_id)
         tarea = presupuesto.encolar(s, usuaria_id, "candidatura", candidatura_id, a.tope_coste_candidatura,
                                a.tope_reintentos_tarea)
-    checkpointer.borrar_hilo(engine, candidatura_id)  # empieza de cero, sin la vuelta anterior
+    checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)  # empieza de cero, sin la vuelta anterior
     return {"id": candidatura_id, "tarea_id": tarea}
 
 
@@ -412,7 +413,7 @@ def cerrar(engine: Engine, usuaria_id: int, candidatura_id: int, motivo: str) ->
         c = _cargar(s, candidatura_id)
         _transicionar(s, usuaria_id, c, "cerrada", motivo=motivo)
         repo.cambiar_estado(s, candidatura_id, "cerrada", motivo)
-    checkpointer.borrar_hilo(engine, candidatura_id)
+    checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)
     return {"id": candidatura_id, "estado": "cerrada", "motivo_cierre": motivo}
 
 
