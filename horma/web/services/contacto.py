@@ -47,6 +47,12 @@ def prellenar_nombre(engine: Engine, usuaria_id: int, nombre: str | None) -> Non
                 return
 
 
+def para_el_modelo(s) -> dict:
+    """Lo que la puerta única tapa en cada llamada de esta usuaria (RF-15.4): su nombre. Correo, teléfono y
+    enlaces se tapan por su forma."""
+    return {"nombre": repo.ver(s).nombre}
+
+
 def para_pdf(s) -> tuple[Contacto, str | None]:
     """Contacto y nombre de la usuaria para componer sus PDF (RF-13.25). Solo los usa el código que
     compone el PDF: ningún agente los recibe."""

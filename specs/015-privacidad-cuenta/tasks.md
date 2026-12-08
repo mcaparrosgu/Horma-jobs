@@ -67,11 +67,17 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     bloque plegado «Líneas que no hemos enviado» en la tarjeta del CV. En `evals/perfil` quita 4 líneas, todas
     delicadas (fecha de nacimiento y nacionalidad del 01, estado civil del 02, salud del 06). El archivo original
     sigue intacto en el volumen que solo monta la API. Pantalla sin comprobar en navegador (ver T04).
-- [ ] T06 — Marcadores (`llm/marcadores.py`) en la puerta única, con la variable de contexto que pone el `worker`.
+- [x] T06 — Marcadores (`llm/marcadores.py`) en la puerta única, con la variable de contexto que pone el `worker`.
   - **Test:** con su nombre «Lucía Fernández Gómez», tapa «LUCIA FERNANDEZ», «Fernández» y «lucía fernández gómez» y
     no «Lucía» suelta en otra frase; tapa correos, teléfonos (+34, 6xx, fijos), enlaces y «C/ Mayor 12, 3.º B», y no
     «Madrid»; la salida repuesta valida y sus citas casan con el CV; sin usuaria en contexto (ingesta), solo tapa los
     patrones; RT-03 y RF-4.5 siguen en verde.
+  - **Hecho (8-dic; `tests/test_s15_t06_marcadores.py`):** `llm/marcadores.py` (`tapar`, `reponer`, `Tapador`) y
+    `llm/contexto.py` (variable de contexto); `completar()` tapa la entrada y repone la salida antes de validar; el
+    `worker` pone el nombre de la usuaria al ejecutar cada tarea y `ideas_logros` también (única llamada síncrona
+    de la API). Supuestos (D-262): un nombre de una sola palabra se tapa entero; las partículas («de», «del», «san»…)
+    y las palabras de menos de 3 letras no cuentan como nombre; sin nada que tapar la petición queda idéntica.
+    Las llamadas por lotes de ofertas (`llm/lotes.py`) no pasan por aquí: no llevan datos de ninguna usuaria.
 - [ ] T07 — Test de NFR-04 sobre todos los agentes (RT-21 en `specs/system.md`) y 🛑 eval `perfil` con marcadores
   (≤ 2 USD, `--tope-coste 2`). Cierre: suite en verde, `specs/index.md` al día y PR.
   - **Test:** con el proveedor simulado que guarda cada petición, ningún agente recibe el nombre, el correo, el
