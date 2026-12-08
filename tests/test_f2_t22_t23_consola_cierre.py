@@ -60,7 +60,7 @@ def test_flujo_correr_perfilar_con_un_cv_en_markdown_guarda_la_traza(tmp_path):
     cv = tmp_path / "cv.md"
     cv.write_text(CV, encoding="utf-8")
     resp = _json(tmp_path / "r.json", [_extraccion(), TAX])
-    traza = tmp_path / "traza"
+    traza = tmp_path / ".local" / "traza"
     r = CliRunner().invoke(cli, ["flujo", "correr", "perfilar", "--usuaria", "ana", "--entrada",
                                  str(cv), "--simulado", "--respuestas", str(resp),
                                  "--traza", str(traza), "--salida", str(tmp_path / "perfil.json")])

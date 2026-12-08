@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from horma.tools.datos_delicados import filtrar
-from horma.web.auth.sesion import exigir_csrf, usuaria_actual
+from horma.web.auth.sesion import exigir_admin, exigir_csrf, usuaria_actual
 from horma.web.routers.ingesta import solo_ingesta
 from horma.web.services import recomendaciones as servicio
 
@@ -159,7 +159,9 @@ def proponer_al_perfil(oferta_id: int, request: Request, usuaria_id: int = Depen
 
 @router.get("/api/matches/{oferta_id}/exportar")
 def exportar(oferta_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    """El caso corregido, con el formato de `evals/recomendacion/casos/` (entrada y esperado)."""
+    """El caso corregido, con el formato de `evals/recomendacion/casos/` (entrada y esperado). Solo para
+    administradoras y solo con sus propios datos (RF-15.27); lleva la marca de datos reales."""
+    exigir_admin(request, usuaria_id)
     try:
         return servicio.exportar(request.app.state.engine, usuaria_id, oferta_id)
     except servicio.SinNota as e:

@@ -100,6 +100,22 @@ lista de subencargados sin ver impiden darlo por «confirmado» al pie de la let
 
 **Prueba real (18-nov-2026):** una ejecución de `apify/rag-web-browser` (modo síncrono, token en cabecera) con `job-boards.greenhouse.io/anthropic`: HTTP 201, 8,7 s, un resultado con `markdown` (~9.000 caracteres) y `metadata`. Entrada usada: `query` = la URL, `maxResults` = 1. Coste: céntimos.
 
+### Proveedores que reciben datos de usuarias (spec 015, RF-15.28) — 8-dic-2026
+
+Qué recibe cada uno **según nuestro código y specs**. Lo que dice cada proveedor de sí mismo (región, plazos,
+subencargados, DPA) se anota al leer su documentación, como se hizo con Apify; hasta entonces figura «por leer».
+**Pendiente de firma de Mar.**
+
+| Proveedor | Qué recibe | Dónde / cómo | Por leer |
+|---|---|---|---|
+| **Anthropic** (modelo) | Texto del CV, perfil y oferta que cada agente necesita, con el contacto y los datos delicados ya quitados por código (RF-15.7, T05 y T06) | API de Anthropic, solo por `horma.llm.completar` (RT-02) | Región, retención y DPA |
+| **Google** (inicio de sesión) | Identificador de Google, y correo verificado si lo da | OAuth; el `sub` no va en la cookie (RF-15.25) | Sin gestión de datos más allá del inicio de sesión |
+| **Apify** (lector de URL y fuentes) | Solo URL y texto público de ofertas; ningún dato de usuarias | Ver «Encargados del tratamiento» | Subencargados (sin pedir, decisión del 18-nov) |
+| **OVH** (servidor y almacén de copias) | Toda la base de datos y los CV subidos; las copias, cifradas, en otra región | Servidor en la UE (D-264, spec 018) | DPA y regiones exactas al contratar |
+| **Sentry** (errores) | Trazas de error sin datos personales (RF-18) | Región UE | Plan gratuito: confirmar que respeta la región |
+| **Servicio de aviso** | Solo latidos y estado de la copia y de la cola, sin datos de usuarias | Externo, plan gratuito (spec 018) | Elegirlo y leer su política |
+| **SES** (al llegar el paso 7) | Correo de la usuaria y el texto de los avisos | AWS, región de Irlanda | Se añade al contratarlo |
+
 ## Firma
 
 La revisión es mía; la responsabilidad de darla por buena es de Mar.
