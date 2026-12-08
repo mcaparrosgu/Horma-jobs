@@ -90,29 +90,29 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Eval hecho (8-dic, OK de Mar 12:04):** `perfil` con `--flujo langgraph`: 19 de 19 casos, aprobado, 0,3993 USD (de 2,5 del sobre). `fechas` 0,95; el resto al 100 %. Resultado: `evals/resultados/2026-12-08T130723-perfil.json`. Cerrada el 8-dic: tests de la 015 y de los evals en verde en local (158); la suite entera, en la CI del PR.
 
 ### `privacidad-seguridad` (RF-15.23 a 15.28) — 0 USD
-- [ ] T08 — RLS en los puntos de control (migración `s15_seguridad`) y conexión del checkpointer por tarea con la
+- [x] T08 — RLS en los puntos de control (migración `s15_seguridad`) y conexión del checkpointer por tarea con la
   usuaria puesta.
   - **Test:** con la sesión de una usuaria, no se lee ni se escribe el hilo de una candidatura de otra; el flujo
     `candidatura` con LangGraph se pausa y se reanuda igual; el `worker` no deja conexiones abiertas tras la tarea.
-- [ ] T09 — `llm_llamadas` solo de inserción para la app; agregados por funciones de la base.
+- [x] T09 — `llm_llamadas` solo de inserción para la app; agregados por funciones de la base.
   - **Test:** `horma_app` no puede hacer `select` en `llm_llamadas`; `/costes` y las alertas dan las mismas cifras que
     antes con los mismos datos; las funciones no devuelven ids.
-  - **Estado (8-dic):** código y tests escritos (`tests/test_s15_seguridad.py`), sin ejecutar: falta Postgres. Migración 0052 provisional (tras la 0051 de `privacidad-modelo`).
-- [ ] T10 — Cookie sin `sub`; administradora comprobada en la base.
+  - **Hecho (8-dic):** migración `0054_s15_seguridad` (RLS en los tres puntos de control; `llm_llamadas` sin `select` para la app y agregados por funciones; `borrar_vencidos` es `VOLATILE` porque escribe). Tests: `tests/test_s15_seguridad.py`, con Postgres en local.
+- [x] T10 — Cookie sin `sub`; administradora comprobada en la base.
   - **Test:** la cookie decodificada no lleva `sub`; `/api/yo` no lo devuelve; quitar a alguien de `HORMA_ADMINS` le
     cierra el panel en la siguiente petición.
-- [ ] T11 — Periódica `plazos`; registro de accesos de Caddy a 30 días; la API sin registro de accesos en producción.
+- [x] T11 — Periódica `plazos`; registro de accesos de Caddy a 30 días; la API sin registro de accesos en producción.
   - **Test:** con reloj falso, borra llamadas de 13 meses y no las de 11; tareas e importaciones terminadas de 91 días
     sí, de 89 no, y nunca las pendientes; el Compose de producción lleva `--no-access-log` y el `Caddyfile`,
     `roll_keep_for 720h`.
-  - **Estado (8-dic):** código y tests escritos (T10 y T11 en `tests/test_s15_seguridad.py`), sin ejecutar: falta Postgres. La función `borrar_vencidos` va en la migración 0052.
-- [ ] T12 — «Exportar» y `--traza` solo para administradoras, con sus datos, en `.local/` y con la marca; test de la CI
+  - **Hecho (8-dic):** cookie `horma_sesion` sin `sub` y administradora comprobada en la base; periódica `plazos`; Compose y Caddy. Tests en `tests/test_s15_seguridad.py`.
+- [x] T12 — «Exportar» y `--traza` solo para administradoras, con sus datos, en `.local/` y con la marca; test de la CI
   contra la marca.
   - **Test:** una usuaria no administradora recibe 403 al exportar; una administradora no puede exportar el caso de
     otra; el archivo lleva la marca; un archivo con la marca en `git ls-files` hace fallar el test.
-  - **Estado (8-dic):** código y tests escritos, sin ejecutar: falta Postgres. `--traza` pasa a exigir una carpeta dentro de `.local/`; `exportar` y la traza llevan la marca (`horma/marca.py`).
+  - **Hecho (8-dic):** `--traza` exige una carpeta dentro de `.local/`; `exportar` y la traza llevan la marca (`horma/marca.py`). Tests ajustados donde leían `llm_llamadas` con la app o usaban otra carpeta de traza.
 - [ ] T13 — Proveedores en `docs/revision-lineas-rojas.md`. Cierre: suite en verde, `specs/index.md` al día y PR.
-  - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests sin ejecutar; la tabla espera la firma de Mar. Falta el cierre: suite, `specs/index.md` y PR.
+  - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests en verde en local (solo los archivos tocados; la suite entera, en la CI); la tabla espera la firma de Mar (🛑). Falta ese cierre.
 
 ### `privacidad-cuenta` (RF-15.8 a 15.22) — 0 USD
 - [ ] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.

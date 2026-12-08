@@ -89,7 +89,7 @@ def test_flujo_correr_paso_a_paso_con_traza_funciona_con_langgraph(tmp_path, mon
     r = _consola(tmp_path, "--paso-a-paso", "--traza", str(tmp_path / ".local" / "t"))
     assert r.exit_code == 0, r.output
     assert "componer" in r.output and "En pausa" in r.output
-    assert sorted(p.name for p in (tmp_path / "t").iterdir())[-1].endswith("componer.json")
+    assert sorted(p.name for p in (tmp_path / ".local" / "t").iterdir())[-1].endswith("componer.json")
 
 
 @pytest.mark.usefixtures("limites_reales")
