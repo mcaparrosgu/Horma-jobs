@@ -8,11 +8,13 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 
 from horma.config import ajustes
+from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import cv as repo
 from horma.web.repositories import perfiles
+from horma.web.services import contacto as servicio_contacto
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import presupuesto
 
@@ -32,6 +34,20 @@ class NombreRepetido(Exception):
     """Ya hay un CV con ese nombre en la cuenta."""
 
 
+def exigir_nombre(engine: Engine, usuaria_id: int, tu_nombre: str | None = None) -> None:
+    """Sin nombre no se sube ningún CV (RF-15.2). El que escribe ahora se guarda en su contacto."""
+    escrito = " ".join((tu_nombre or "").split())
+    contacto = servicio_contacto.ver(engine, usuaria_id)
+    if escrito and escrito != contacto.nombre:
+        try:
+            servicio_contacto.guardar(engine, usuaria_id,
+                                      Contacto.model_validate({**contacto.model_dump(), "nombre": escrito}))
+        except ValueError as e:   # más de 120 caracteres
+            raise ArchivoRechazado(422, "Tu nombre es demasiado largo.") from e
+    elif not contacto.nombre:
+        raise ArchivoRechazado(422, "Escribe tu nombre antes de subir tu CV: sale en tus CV y cartas.")
+
+
 def carpeta() -> Path:
     return Path(ajustes().ruta_archivos)
 
@@ -44,10 +60,12 @@ def _tipo(nombre_original: str) -> str:
 
 
 def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original: str,
-          nombre: str | None, clase: str | None = None, escrito_por_ella: bool = False) -> dict:
+          nombre: str | None, clase: str | None = None, escrito_por_ella: bool = False,
+          tu_nombre: str | None = None) -> dict:
     """Sin `clase`, Horma detecta con reglas si es un CV o una carta (RF-10.14b). Si duda, no guarda nada y
     devuelve `{"duda": True}`: la pantalla pregunta y vuelve a subir con la clase elegida."""
     a = ajustes()
+    exigir_nombre(engine, usuaria_id, tu_nombre)
     if clase is not None and clase not in CLASES:
         raise ArchivoRechazado(422, "La clase debe ser «fuente» o «carta».")
     tipo = _tipo(nombre_original)
@@ -129,7 +147,7 @@ def _ya_subido(s, contenido: bytes) -> bool:
 
 
 def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, bytes]],
-               clases: list[str] | None = None, cerrar: bool = False) -> dict:
+               clases: list[str] | None = None, cerrar: bool = False, tu_nombre: str | None = None) -> dict:
     """Hasta `MAX_LOTE` documentos de una vez (RF-10.18). Guarda los válidos y devuelve
     `{subidos, repetidos, fallidos, dudosos, perfil}`; `perfil` es `en_marcha`, `aplazado` (sin presupuesto),
     `pendiente_de_respuesta` (hay dudosos) o `None` (nada que rehacer). El perfil se rehace una sola vez, al
@@ -139,6 +157,8 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
         raise LoteDemasiado(TEXTO_MAX_LOTE)
     if not archivos and not cerrar:
         raise ArchivoRechazado(422, "Elige al menos un archivo.")
+    if archivos:
+        exigir_nombre(engine, usuaria_id, tu_nombre)
     elegidas = [(c or None) for c in (clases or [])]
     if any(c is not None and c not in CLASES for c in elegidas):
         raise ArchivoRechazado(422, "La clase debe ser «fuente» o «carta».")

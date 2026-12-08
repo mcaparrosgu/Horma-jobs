@@ -32,6 +32,21 @@ def prellenar_correo(engine: Engine, usuaria_id: int, correo: str | None) -> Non
                 return
 
 
+def prellenar_nombre(engine: Engine, usuaria_id: int, nombre: str | None) -> None:
+    """Al entrar con Google: el nombre de su cuenta, solo si aún no ha escrito otro (RF-15.2)."""
+    nombre = " ".join((nombre or "").split())
+    if not nombre:
+        return
+    with sesion_de(engine, usuaria_id) as s:
+        actual = repo.ver(s)
+        if actual.nombre is None:
+            try:
+                nuevo = Contacto.model_validate({**actual.model_dump(), "nombre": nombre})
+                repo.guardar(s, usuaria_id, nuevo)
+            except ValueError:
+                return
+
+
 def para_pdf(s) -> tuple[Contacto, str | None]:
     """Contacto y nombre de la usuaria para componer sus PDF (RF-13.25). Solo los usa el código que
     compone el PDF: ningún agente los recibe."""

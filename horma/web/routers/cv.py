@@ -31,12 +31,12 @@ def _nombre(valor: str) -> str:
 def subir(request: Request, response: Response, archivo: Annotated[UploadFile, File()],
           nombre: str | None = Form(default=None),
           clase: str | None = Form(default=None), escrito_por_ella: bool = Form(default=False),
-          usuaria_id: int = Depends(usuaria_actual)):
+          tu_nombre: str | None = Form(default=None), usuaria_id: int = Depends(usuaria_actual)):
     contenido = archivo.file.read(ajustes().max_cv_bytes + 1)
     try:
         hecho = servicio.subir(request.app.state.engine, usuaria_id, contenido=contenido,
                                nombre_original=archivo.filename or "cv", nombre=nombre, clase=clase,
-                               escrito_por_ella=escrito_por_ella)
+                               escrito_por_ella=escrito_por_ella, tu_nombre=tu_nombre)
         if hecho.get("duda"):   # no se guarda nada: la pantalla pregunta y vuelve a subir (RF-10.14b)
             response.status_code = 200
         return hecho
@@ -49,7 +49,7 @@ def subir(request: Request, response: Response, archivo: Annotated[UploadFile, F
 @router.post("/api/cv/lote", status_code=201, dependencies=[Depends(exigir_csrf), Depends(limite_subida_cv)])
 def subir_lote(request: Request, response: Response, archivos: Annotated[list[UploadFile], File()] = (),
                clases: Annotated[list[str], Form()] = (), cerrar: bool = Form(default=False),
-               usuaria_id: int = Depends(usuaria_actual)):
+               tu_nombre: str | None = Form(default=None), usuaria_id: int = Depends(usuaria_actual)):
     """Hasta 5 documentos a la vez (RF-10.18): guarda los válidos y dice qué pasó con cada uno. `clases`: la
     respuesta a la única pregunta por los dudosos; `cerrar`: ella la cierra sin responder."""
     maximo = ajustes().max_cv_bytes + 1
@@ -57,7 +57,7 @@ def subir_lote(request: Request, response: Response, archivos: Annotated[list[Up
         hecho = servicio.subir_lote(
             request.app.state.engine, usuaria_id,
             archivos=[(a.filename or "cv", a.file.read(maximo)) for a in archivos],
-            clases=list(clases), cerrar=cerrar)
+            clases=list(clases), cerrar=cerrar, tu_nombre=tu_nombre)
     except servicio.LoteDemasiado as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     except servicio.ArchivoRechazado as e:

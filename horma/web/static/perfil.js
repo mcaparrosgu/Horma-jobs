@@ -609,7 +609,11 @@ async function cargarPerfil() {
   $("datos").hidden = true;
   $("pantalla").hidden = !perfil;   // sin perfil, solo «Sube tu CV» (RF-10.5)
   $("sube-cv").hidden = !!perfil;
-  if (!perfil) return;
+  if (!perfil) {   // su nombre, el de Google si no ha escrito otro, ya puesto en el campo
+    const contacto = await api("/api/perfil/contacto");
+    if (contacto.ok && contacto.datos.nombre && !$("tu-nombre").value) $("tu-nombre").value = contacto.datos.nombre;
+    return;
+  }
 
   perfilActual = perfil;
   await cargarAvisos(perfil.preguntas_pendientes || []);
@@ -837,6 +841,8 @@ async function enviarLote(archivos, { clases = null, cerrar = false } = {}) {
   for (const a of archivos) datos.append("archivos", a);
   for (const c of clases || []) datos.append("clases", c);
   if (cerrar) datos.append("cerrar", "true");
+  const tuNombre = $("tu-nombre").value.trim();   // solo está a la vista antes del primer CV (RF-15.2)
+  if (tuNombre && !$("sube-cv").hidden) datos.append("tu_nombre", tuNombre);
   avisar("");
   sessionStorage.removeItem(CLAVE_REHACIENDO);   // subir un CV es leer, no rehacer
   $("pregunta-clase").hidden = true;
@@ -929,6 +935,11 @@ async function subirDocumento(entrada, nombreVisible) {
   }
   if (nombreVisible) nombreVisible.textContent = archivos.length > 1 ? `${archivos.length} archivos` : archivos[0] ? archivos[0].name : "Ningún archivo seleccionado";
   if (!archivos.length) return;
+  if (!$("sube-cv").hidden && !$("tu-nombre").value.trim()) {   // sin nombre no se sube (RF-15.2)
+    reponer();
+    $("tu-nombre").focus();
+    return avisar("Escribe tu nombre antes de subir tu CV: sale en tus CV y cartas.", true);
+  }
   entrada.disabled = true;
   resumenLote = nuevoResumen();
   try {

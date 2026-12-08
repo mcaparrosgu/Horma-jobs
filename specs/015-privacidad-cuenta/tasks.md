@@ -47,10 +47,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     fusionar); `Contacto.nombre`; `Perfil` sin `nombre` (descarta el heredado al validar, supuesto D-262); el CV
     maestro guardado va sin encabezado de nombre y `GET /api/perfil` lo antepone para «Tu CV completo»; el nombre
     se edita junto al contacto en Perfil. `copia_ciega` ya no borra el nombre: lo tapa la puerta única (T06).
-- [ ] T04 — Nombre al subir: alcance `profile` en Google, prellenado y campo obligatorio antes del primer CV; aviso
+- [x] T04 — Nombre al subir: alcance `profile` en Google, prellenado y campo obligatorio antes del primer CV; aviso
   de RF-15.20 en «Sube tu CV».
   - **Test:** con Google simulado que da `name`, el campo sale prellenado; sin nombre, `POST /api/cv` responde 422 con
     el texto; con nombre, se guarda en el contacto; a 390 px, el campo y el aviso caben.
+  - **Hecho (8-dic; `tests/test_s15_t04_nombre_al_subir.py`):** `exigir_nombre` en `web/services/cv.py` (`/api/cv` y
+    `/api/cv/lote`, campo `tu_nombre`); Google con `openid email profile`; el nombre de Google prellena el contacto
+    si está vacío (supuesto, D-262: se guarda al entrar, como el correo). **Sin comprobar a 390 y 1280 px:** el
+    carril no puede reconstruir Docker (`--build`) por falta de memoria; se hace con `capturas.js` al cerrar la rama.
 - [ ] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
   bloque plegado en Perfil.
   - **Test:** un CV de prueba con una línea de cada categoría (salud, discapacidad, religión, sindicato, orientación,
