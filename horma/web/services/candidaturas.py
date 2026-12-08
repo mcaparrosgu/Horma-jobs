@@ -22,7 +22,7 @@ from horma.schemas.candidatura import (
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.como_leeran import linea_ia, linea_persona, linea_programas
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
-from horma.tools.generar_pdf import DISENO_POR_DEFECTO, DISENOS, generar_pdf
+from horma.tools.generar_pdf import DISENO_POR_DEFECTO, elegir, generar_pdf
 from horma.tools.leer_pdf import leer_pdf
 from horma.tools.medir_ats import errores_ats
 from horma.tools.muletillas_ia import errores_muletillas
@@ -72,14 +72,15 @@ def _borrador_desfasado(s, c: dict) -> bool:
 
 
 def _diseno(s, usuaria_id: int, pedido: str | None) -> str:
-    """El diseño del PDF (RF-13.26): el que pide ella (y Horma lo recuerda), si no el último que eligió."""
+    """El diseño y el color del PDF (RF-13.26, RF-13.26b): lo que pide ella (y Horma lo recuerda), si no
+    lo último que eligió. Siempre en su forma canónica, «n:color»."""
     if pedido is not None:
-        if pedido not in DISENOS:
-            raise ErrorCandidatura(422, "Ese diseño no existe.")
-        perfiles.fijar_diseno(s, usuaria_id, pedido)
-        return pedido
-    guardado = perfiles.diseno_pdf(s)
-    return guardado if guardado in DISENOS else DISENO_POR_DEFECTO
+        canonico = elegir(pedido)
+        if canonico is None:
+            raise ErrorCandidatura(422, "Ese diseño o ese color no existe.")
+        perfiles.fijar_diseno(s, usuaria_id, canonico)
+        return canonico
+    return elegir(perfiles.diseno_pdf(s)) or DISENO_POR_DEFECTO
 
 
 def _preparada(c: dict) -> None:

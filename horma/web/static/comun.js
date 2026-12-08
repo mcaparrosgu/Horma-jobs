@@ -22,32 +22,45 @@ function campo(etiqueta, control) {
   return l;
 }
 
-// Selector del diseño del PDF (RF-13.26): lo ofrece el servidor y recuerda el último. `alCambiar(clave)` se llama
-// al cargar y cada vez que ella elige otro; `valor()` da el elegido.
+// Selector del diseño del PDF y de su color de acento (RF-13.26 y RF-13.26b): lo ofrece el servidor y recuerda lo
+// último. `alCambiar(clave)` se llama al cargar y cada vez que ella cambia algo; la clave es «n:color»
+// (p. ej. «2:granate»). `valor()` la da.
 function selectorDiseno(alCambiar) {
   const caja = nodo("div", null, "selector-diseno");
   const sel = nodo("select");
+  const selColor = nodo("select");
+  const muestra = nodo("span", null, "muestra-color");
+  muestra.setAttribute("aria-hidden", "true");
   const describe = nodo("p", null, "suave");
-  const l = campo("Diseño del PDF", sel);
-  caja.append(l, describe);
+  const fila = nodo("div", null, "selector-diseno-fila");
+  fila.append(campo("Diseño del PDF", sel), campo("Color de acento", selColor), muestra);
+  caja.append(fila, describe);
   const estado = { clave: null, valor: () => estado.clave, caja };
   let lista = [];
+  const actual = () => lista.find((d) => d.clave === sel.value) || { colores: [] };
+  const llenarColores = (color) => {
+    selColor.replaceChildren();
+    for (const c of actual().colores) { const o = nodo("option", c.nombre); o.value = c.id; selColor.append(o); }
+    selColor.value = color || actual().color;
+  };
   const ver = () => {
-    estado.clave = sel.value;
-    describe.textContent = (lista.find((d) => d.clave === sel.value) || {}).describe || "";
+    estado.clave = `${sel.value}:${selColor.value}`;
+    describe.textContent = actual().describe || "";
+    muestra.style.background = (actual().colores.find((c) => c.id === selColor.value) || {}).hex || "";
     alCambiar?.(estado.clave);
   };
   api("/api/perfil/disenos").then((r) => {
     if (!r.ok) { caja.hidden = true; return; }
     lista = r.datos.disenos;
-    for (const d of lista) { const o = nodo("option", d.titulo); o.value = d.clave; sel.append(o); }
-    sel.value = r.datos.actual;
+    for (const d of lista) { const o = nodo("option", `${d.clave} · ${d.titulo}`); o.value = d.clave; sel.append(o); }
+    const [numero, color] = r.datos.actual.split(":");
+    sel.value = numero;
+    llenarColores(color);
     ver();
   });
-  sel.addEventListener("change", () => {
-    ver();
-    api("/api/perfil/diseno", { metodo: "PUT", cuerpo: { diseno: sel.value } });
-  });
+  const guardar = () => { ver(); api("/api/perfil/diseno", { metodo: "PUT", cuerpo: { diseno: estado.clave } }); };
+  sel.addEventListener("change", () => { llenarColores(); guardar(); });   // cada diseño, con su paleta
+  selColor.addEventListener("change", guardar);
   return estado;
 }
 
