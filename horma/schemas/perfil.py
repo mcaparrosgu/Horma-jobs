@@ -127,8 +127,15 @@ class PreguntaPendiente(BaseModel):
 class Perfil(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    @model_validator(mode="before")
+    @classmethod
+    def _sin_nombre_heredado(cls, v):
+        """El nombre vive en el contacto (spec 015, RF-15.3): las viejas que lo lleven lo pierden."""
+        if isinstance(v, dict) and "nombre" in v:
+            v = {k: x for k, x in v.items() if k != "nombre"}
+        return v
+
     version: int = Field(default=1, ge=1)
-    nombre: str | None = None
     genero_puestos: Literal["femenino", "masculino"] | None = Field(
         default=None,
         description="Género gramatical con el que se escriben los puestos en sus CV (camarera/camarero). "

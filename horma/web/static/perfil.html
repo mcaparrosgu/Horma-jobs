@@ -28,6 +28,9 @@
       <h2 id="t-cv" class="etiqueta-mono">Sube tu CV</h2>
       <p class="entradilla">Elige tu CV (PDF, DOCX o Markdown), o hasta 5 archivos a la vez, y Horma construye tu perfil al momento.</p>
       <form id="subir" class="fila panel">
+        <label>Tu nombre (sale en tus CV y cartas; la IA no lo ve)
+          <input id="tu-nombre" type="text" maxlength="120" autocomplete="name" required>
+        </label>
         <label class="archivo">Archivo
           <span class="selector-archivo">
             <span class="boton" aria-hidden="true">Elegir archivos</span>
@@ -36,6 +39,7 @@
           <input id="archivo" class="solo-lector" type="file" multiple accept=".pdf,.docx,.md,.markdown">
         </label>
       </form>
+      <p class="suave">Horma lee tu CV con un modelo de IA (Claude, de Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre, tu contacto y tu dirección, y las líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos cuáles. No hace falta que los incluyas. Puedes borrar tu CV cuando quieras.</p>
     </section>
 
     <div id="pantalla" class="pantalla-perfil" hidden>

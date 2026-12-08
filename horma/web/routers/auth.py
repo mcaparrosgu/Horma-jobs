@@ -35,6 +35,8 @@ async def callback(request: Request):
     with sesion_sin_usuaria(request.app.state.engine) as s:
         usuaria_id = s.execute(text("select obtener_o_crear_usuaria(:s)"), {"s": sub}).scalar_one()
     contacto.prellenar_correo(request.app.state.engine, usuaria_id, correo)
+    nombre = getattr(request.state, "nombre_google", None)
+    contacto.prellenar_nombre(request.app.state.engine, usuaria_id, nombre)
     request.session.clear()  # sesión nueva: evita fijación de sesión
     request.session["usuaria_id"] = usuaria_id
     request.session["sub"] = sub  # para comprobar HORMA_ADMINS (RF-1.10)

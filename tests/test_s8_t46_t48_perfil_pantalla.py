@@ -23,7 +23,7 @@ def test_ninguna_pagina_pinta_la_version():
 def test_formacion_lleva_cursos_y_certificados_debajo_y_el_nombre_se_rotula():
     js = leer("perfil.js")
     assert '"Cursos y certificados"' in js and "formacion.append(bloque)" in js
-    assert "Tu nombre (sale arriba en tus CV y cartas)" in js
+    assert '["nombre", "Tu nombre"' in js
     assert "¿Fue un empleo u otra cosa?" in leer("textos.js") and "preguntarTipoDeHueco" in js
 
 

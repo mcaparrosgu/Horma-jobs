@@ -9,6 +9,7 @@ _TELEFONO = re.compile(r"^\+?[\d\s().-]{6,20}$")
 
 
 class Contacto(BaseModel):
+    nombre: str | None = Field(default=None, max_length=120)
     correo: str | None = Field(default=None, max_length=120)
     telefono: str | None = Field(default=None, max_length=30)
     ciudad: str | None = Field(default=None, max_length=80)

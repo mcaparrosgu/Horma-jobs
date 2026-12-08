@@ -161,9 +161,6 @@ def _limpiar_datos(datos: dict) -> tuple[bool, list[dict]]:
         if dato and (rasgos_personales(dato.get("valor") or "") or rasgos_personales(_fragmento(dato))):
             datos[campo] = None
             quitado = True
-    if datos.get("nombre") and rasgos_personales(datos["nombre"]):
-        datos["nombre"] = None
-        quitado = True
     return quitado, periodos
 
 
@@ -226,12 +223,11 @@ def conservar_usuaria(perfil: dict, de_usuaria: dict | None) -> None:
     for campo in _UNICOS:
         if de_usuaria.get(campo):
             perfil[campo] = de_usuaria[campo]
-    for campo in ("nombre", "genero_puestos"):
-        if de_usuaria.get(campo):   # el nombre que ella editó manda sobre el del CV (RF-10.5f, RF-10.14)
-            perfil[campo] = de_usuaria[campo]
-        if campo == "genero_puestos" and perfil.get(campo):
-            perfil["preguntas_pendientes"] = [p for p in perfil["preguntas_pendientes"]
-                                              if p["campo"] != "genero_puestos"]
+    if de_usuaria.get("genero_puestos"):   # el género que ella eligió manda sobre el del CV (RF-10.14)
+        perfil["genero_puestos"] = de_usuaria["genero_puestos"]
+    if perfil.get("genero_puestos"):
+        perfil["preguntas_pendientes"] = [p for p in perfil["preguntas_pendientes"]
+                                          if p["campo"] != "genero_puestos"]
 
 
 def _perfil_vacio(perfil: dict, pendientes: list[dict]) -> list[dict]:

@@ -1,8 +1,10 @@
 """SQL de los CV subidos (RF-2.1, RF-2.1b, RF-2.10). La sesión (RLS) ya limita todo a su dueña."""
+import json
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-COLUMNAS = "id, nombre, nombre_original, tipo, clase, tamano, creado_en, escrito_por_ella"
+COLUMNAS = "id, nombre, nombre_original, tipo, clase, tamano, creado_en, escrito_por_ella, lineas_quitadas"
 
 
 def listar(s: Session) -> list[dict]:
@@ -29,12 +31,15 @@ def nombre_en_uso(s: Session, nombre: str, *, excepto_cv: int | None = None,
 
 
 def crear(s: Session, usuaria_id: int, *, nombre: str, nombre_original: str, ruta: str, tipo: str,
-          clase: str, tamano: int, texto: str | None, escrito_por_ella: bool = False) -> int:
+          clase: str, tamano: int, texto: str | None, escrito_por_ella: bool = False,
+          lineas_quitadas: list[str] | None = None) -> int:
     return s.execute(text(
         "insert into cv_archivos (usuaria_id, nombre, nombre_original, ruta, tipo, clase, tamano, texto, "
-        "escrito_por_ella) values (:u, :n, :o, :r, :t, :c, :z, :x, :e) returning id"),
+        "escrito_por_ella, lineas_quitadas) values (:u, :n, :o, :r, :t, :c, :z, :x, :e, cast(:q as jsonb)) "
+        "returning id"),
         {"u": usuaria_id, "n": nombre, "o": nombre_original, "r": ruta, "t": tipo, "c": clase,
-         "z": tamano, "x": texto, "e": escrito_por_ella}).scalar_one()
+         "z": tamano, "x": texto, "e": escrito_por_ella,
+         "q": json.dumps(lineas_quitadas or [], ensure_ascii=False)}).scalar_one()
 
 
 def rutas_de_igual_tamano(s: Session, tamano: int) -> list[str]:

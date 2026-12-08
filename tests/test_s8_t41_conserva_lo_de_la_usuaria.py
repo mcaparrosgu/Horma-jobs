@@ -45,15 +45,9 @@ def test_lo_suyo_manda_sobre_lo_que_dice_el_cv_de_lo_mismo():
     assert [x.descripcion for x in p.experiencias] == ["Corregida por mí"]
 
 
-def test_el_nombre_que_edito_ella_manda_sobre_el_del_cv():   # T61 (N4, P11)
-    p = _correr({"nombre": "Irene Navarro", "genero_puestos": "femenino"},
-                {"nombre": "Irene Navarro Soler", "experiencias": []})
-    assert p.nombre == "Irene Navarro" and p.genero_puestos == "femenino"
-
-
-def test_sin_nombre_suyo_se_usa_el_del_cv():
-    perfil = _correr({"habilidades": []}, {"nombre": "Irene Navarro Soler", "experiencias": []})
-    assert perfil.nombre == "Irene Navarro Soler"
+def test_el_genero_que_fijo_ella_se_conserva():   # T61 (N4, P11); el nombre ya vive en el contacto (015)
+    p = _correr({"genero_puestos": "femenino"}, {"experiencias": []})
+    assert p.genero_puestos == "femenino"
 
 
 def test_sin_nada_suyo_el_flujo_es_el_de_siempre():
@@ -65,7 +59,7 @@ def test_lo_de_la_usuaria_sale_del_perfil_vigente(motor_app, motor_migrador, bd_
     with motor_migrador.begin() as c:
         u = c.execute(text("insert into usuarias (google_sub) values ('s8') returning id")).scalar_one()
     perfil = Perfil.model_validate({
-        "nombre": "Irene", "experiencias": [
+        "experiencias": [
             {"puesto": "Camarera", "origen": {"fuente": "usuaria", "fragmento": "Camarera"}},
             {"puesto": "Jefa de sala", "origen": {"fuente": "cv", "cv_id": 1, "fragmento": "Jefa de sala"}}],
         "habilidades": [{"nombre": "TPV", "origen": {"fuente": "usuaria", "fragmento": "TPV"}}]})
@@ -74,4 +68,4 @@ def test_lo_de_la_usuaria_sale_del_perfil_vigente(motor_app, motor_migrador, bd_
         perfiles.guardar_perfil(s, u, pid, perfil, "# Irene")
         suyo = perfiles.lo_de_la_usuaria(s, u)
     assert [x["puesto"] for x in suyo["experiencias"]] == ["Camarera"]
-    assert [x["nombre"] for x in suyo["habilidades"]] == ["TPV"] and suyo["nombre"] == "Irene"
+    assert [x["nombre"] for x in suyo["habilidades"]] == ["TPV"]

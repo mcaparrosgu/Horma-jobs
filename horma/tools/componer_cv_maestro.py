@@ -49,8 +49,6 @@ def _seccion(titulo: str, lineas: list[str]) -> list[str]:
 
 def componer_cv_maestro(perfil: Perfil) -> str:
     salida: list[str] = []
-    if perfil.nombre:
-        salida += [f"# {perfil.nombre.strip()}", ""]
     if perfil.titular:
         salida += [perfil.titular.valor.strip(), ""]
     salida += _seccion("Resumen", [perfil.resumen.valor.strip()] if perfil.resumen else [])
