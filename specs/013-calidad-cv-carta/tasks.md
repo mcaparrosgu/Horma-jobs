@@ -85,7 +85,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T12 — `extractor-perfil` sin recortes: regla, métrica `lineas_conservadas` y caso del 22-nov.
   - **Hecho (7-dic):** regla en el prompt (cada viñeta, entera), métrica `lineas_conservadas` (exigida al 100 %) y caso `19-descripciones-sin-recortar` en `perfil`. Su efecto real se mide en T13.
 - [x] T13 — Gasto, dentro del sobre (0,44 USD, aprobados el 7-dic: `T151625-lector-ia`, `T151650-ideas-logros`, `T151838-ofertas`, `T152245-perfil`). Sets `lector-ia`, `ideas-logros` y `ofertas`, y eval `perfil`, reales.
-- [ ] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). *7-dic:* casos 34 a 37 y 39 pasan; el 38 (carta conforme) lo rechazó el juez 2 de 3 veces (0,09 USD). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen.
+- [x] T14 — Gasto, dentro del sobre (~0,5-1 USD, por tandas). *7-dic:* casos 34 a 37 y 39 pasan; el 38 (carta conforme) lo rechazó el juez 2 de 3 veces (0,09 USD). Eval `cv`: casos nuevos y los que fallan, hasta que lleguen. **Cerrada (8-dic, sin gasto):** el 38 pasó en la tercera repetición y en la pasada única de T15 (39 de 39 casos con `fallos` vacío) y los casos 34 a 37 y 39 también; el juez lo rechazó 2 de 3 veces solo el 7-dic. Sigue siendo el caso más sensible al juez: si vuelve a fallar, mirar el prompt del juez, no el caso.
 - [x] T15 — Gasto, dentro del sobre (~2,5-3 USD; tope por ejecución subido para esa ejecución). Eval `cv` entero: 0 frases sin
   origen, sembrados y adversarias al 100 % y panel en sus umbrales (RF-13.32).
   *Primera pasada (7-dic, sin aprobar):* 30 de 39 casos, 3,60 USD (paró en el tope). `datos` 0,73 y `adversarias` 0,5,
