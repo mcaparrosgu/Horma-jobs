@@ -133,9 +133,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** tras eliminar un CV, no hay citas de `origen` que lo señalen ni versiones anteriores del perfil hechas
     con él; lo que ella escribió (origen «usuaria») sigue; las candidaturas no cambian.
   - **Hecho (8-dic):** `perfiles.purgar_de_cvs_borrados` (versiones con `cv_id` de un CV ya borrado y sus citas): al guardar una versión rehecha sin huérfanos purga las anteriores; sin ningún CV, purga todas. Tests: `tests/test_s15_borrar_cv_derivados.py`; `test_s8_t42` ajustado (la versión del último CV ya no se conserva).
-- [ ] T18 — «Borrar esta candidatura».
+- [x] T18 — «Borrar esta candidatura».
   - **Test:** borra la candidatura, sus eventos, sus versiones del CV y su hilo; otra suya no cambia; sin sesión o con
     la de otra, 404.
+  - **Hecho (8-dic):** `DELETE /api/candidaturas/{id}` (borra sus eventos por cascada, sus tareas y el hilo); botón «Borrar esta candidatura» con confirmación al pie de la candidatura. Tests: `tests/test_s15_borrar_candidatura.py`.
 - [ ] T19 — Periódica `inactividad`.
   - **Test:** con reloj falso, a los 12 meses sin entrar anota el aviso (o lo envía si ya hay canal de correo); si entra,
     se anula; al mes del aviso se borra como en T16; sin correo, se borra a los 13 meses.
