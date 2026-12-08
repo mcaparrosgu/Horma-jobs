@@ -607,7 +607,13 @@ def _cabeceras(texto: str, *, sin_titular: bool = False) -> set[str]:
     if sin_titular:
         antes = next((i for i, x in enumerate(lineas) if x.startswith("## ")), 0)
         lineas = lineas[antes:]
-    return {" ".join(x.casefold().split()) for x in lineas if "·" in x}
+    salida, en_resumen = set(), False
+    for x in lineas:   # el resumen es prosa: una frase con «·» copiada del maestro no es una cabecera
+        if x.startswith("#"):
+            en_resumen = x.lstrip("# ").strip().casefold() == "resumen"
+        elif "·" in x and not en_resumen:
+            salida.add(" ".join(x.casefold().split()))
+    return salida
 
 
 CARTA_NEUTRA = "Hola, equipo:\nUn saludo"
