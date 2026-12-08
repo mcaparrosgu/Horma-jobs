@@ -66,7 +66,7 @@ def vigente_de(s: Session, usuaria_id: int) -> dict | None:
 
 
 def lo_de_la_usuaria(s: Session, usuaria_id: int) -> dict | None:
-    """Lo que ella escribió o corrigió en el perfil vigente (origen «usuaria»), más su nombre y el género de
+    """Lo que ella escribió o corrigió en el perfil vigente (origen «usuaria»), más el género de
     sus puestos. Se lleva a la versión nueva cuando se rehace el perfil (RF-10.14)."""
     fila = vigente_de(s, usuaria_id)
     if fila is None:
@@ -78,7 +78,7 @@ def lo_de_la_usuaria(s: Session, usuaria_id: int) -> dict | None:
     for c in ("titular", "resumen"):
         if datos[c] and datos[c]["origen"]["fuente"] == "usuaria":
             suyo[c] = datos[c]
-    suyo["nombre"], suyo["genero_puestos"] = datos.get("nombre"), datos.get("genero_puestos")
+    suyo["genero_puestos"] = datos.get("genero_puestos")
     # Lo que propuso guardar y aún no ha confirmado sigue en «Por resolver» (RF-10.15d).
     suyo["propuestas"] = [p for p in datos["preguntas_pendientes"] if p["campo"] == CAMPO_PROPUESTA]
     return suyo

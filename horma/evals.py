@@ -83,7 +83,7 @@ from horma.flows import (
     recomendar,
 )
 from horma.flows.registry import crear_flujo
-from horma.llm import metricas
+from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
 from horma.llm.simulado import ProveedorSimulado
 from horma.llm.vigilancia import fuga_prompt, senales_entrada
@@ -1109,6 +1109,14 @@ def casos_de(raiz: Path, nombre: str, solo: str | None = None) -> list[Path]:
     return [c for c in casos if c.name == solo] if solo else casos
 
 
+def _usuaria_del_caso(nombre_set: str, caso: Path) -> dict | None:
+    """`perfil`: el nombre del CV, que en producción está en el contacto y la puerta única tapa (spec 015)."""
+    if nombre_set != "perfil":
+        return None
+    crudo = json.loads((caso / "esperado.json").read_text(encoding="utf-8"))
+    return {"nombre": crudo.get("nombre")}
+
+
 def _leer_casos_guardados(registro: Path | None) -> dict[str, dict]:
     """Los casos ya terminados de una ejecución anterior (el último registro de cada caso). Un caso que
     reventó no se da por hecho: se vuelve a correr."""
@@ -1159,7 +1167,8 @@ def _correr_caso(nombre: str, s, caso: Path, *, correr, pasadas: int, proveedor,
             prov = (ProveedorSimulado(s.simuladas(esperado, entrada) * pasadas) if simulado
                     else proveedor)
         for _ in range(pasadas):
-            obtenido = correr(entrada, prov)
+            with contexto.de_usuaria(_usuaria_del_caso(nombre, caso)):   # RF-15.4: como en producción
+                obtenido = correr(entrada, prov)
             salidas.append(obtenido)
             por_pasada.append(s.comparar(obtenido, esperado_d) if s.comparar else
                               [c for c in s.campos if _valor(obtenido, c) != _valor(esperado_d, c)])

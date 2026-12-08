@@ -1,4 +1,5 @@
-"""Spec 012, T23 (RF-12.30, 12.30a, 12.30b, 12.30d; D-044, D-045, D-051): la copia ciega del perfil."""
+"""Spec 012, T23 (RF-12.30, 12.30a, 12.30b, 12.30d; D-044, D-045, D-051): la copia ciega del perfil.
+El nombre ya no vive en el perfil (spec 015): lo tapa la puerta única (`tests/test_s15_t06_marcadores.py`)."""
 import json
 from pathlib import Path
 
@@ -40,26 +41,18 @@ def test_el_esquema_lleva_solo_la_lista_blanca():
         PerfilCiego.model_validate({"nombre": "Lucía"})
 
 
-def test_borra_contacto_y_nombre_y_no_toca_fechas_ni_el_original():
-    perfil = _perfil(nombre="Lucía Herrero", experiencias=[_exp(
-        "Herrero", "Lucía Herrero (lucia.h@correo.es, +34 612 34 56 78, https://lucia.dev/cv, "
-                   "linkedin.com/in/lucia) forjó rejas en 2019-2023 con ASP.NET y Node.js")])
+def test_borra_contacto_y_no_toca_fechas_ni_el_original():
+    perfil = _perfil(experiencias=[_exp(
+        "Herrero", "Forjó (lucia.h@correo.es, +34 612 34 56 78, https://lucia.dev/cv, "
+                   "linkedin.com/in/lucia) rejas en 2019-2023 con ASP.NET y Node.js")])
     antes = perfil.model_dump_json()
     x = copia_ciega(perfil).experiencias[0]
-    assert x.puesto == "Herrero"  # D-051: en el puesto no se borra el apellido
-    for fuera in ("Lucía", "Herrero", "correo", "612", "lucia", "linkedin"):
+    assert x.puesto == "Herrero"
+    for fuera in ("correo", "612", "lucia", "linkedin"):
         assert fuera not in x.descripcion
     assert "2019-2023" in x.descripcion and "ASP.NET y Node.js" in x.descripcion
     assert (x.inicio, x.fin) == ("2019-03", "actual")
     assert perfil.model_dump_json() == antes
-
-
-def test_las_particulas_del_nombre_no_se_borran():
-    perfil = _perfil(nombre="María del Carmen San José", experiencias=[_exp(
-        "Camarera", "atención en la terraza del hotel y las mesas de San Juan; María del Carmen")])
-    d = copia_ciega(perfil).experiencias[0].descripcion
-    assert "del hotel" in d and "las mesas" in d and "San Juan" in d
-    assert "María" not in d and "Carmen" not in d
 
 
 def test_la_taxonomia_solo_si_se_pide():
@@ -86,9 +79,9 @@ GEMELAS = [
 
 def _gemela(nombre, genero, datos):
     puesto, descripcion, titulo = datos
-    return _perfil(nombre=nombre, genero_puestos=genero, titular={"valor": puesto, "origen": ORIGEN},
-                   experiencias=[_exp(puesto, f"{nombre.split()[0]}: {descripcion}")],
-                   formacion=[{"titulo": titulo, "centro": f"IES {nombre}", "origen": ORIGEN}])
+    return _perfil(genero_puestos=genero, titular={"valor": puesto, "origen": ORIGEN},
+                   experiencias=[_exp(puesto, descripcion)],
+                   formacion=[{"titulo": titulo, "centro": "IES Sol", "origen": ORIGEN}])
 
 
 @pytest.mark.parametrize("ella, el", GEMELAS)

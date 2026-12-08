@@ -16,7 +16,7 @@ def _o(texto):
     return {"fuente": "cv", "cv_id": 1, "fragmento": texto}
 
 
-def _perfil(nombre="Lucía Ferrer", puesto="Camarera", descripcion="Lucía fue encargada de turno"):
+def _perfil(nombre="Lucía Ferrer", puesto="Camarera", descripcion="Fue encargada de turno"):
     return Perfil.model_validate({
         "nombre": nombre, "experiencias": [{"puesto": puesto, "empresa": "Bar Sol", "inicio": "2021",
                                             "fin": "2024", "descripcion": descripcion, "origen": _o(puesto)}],

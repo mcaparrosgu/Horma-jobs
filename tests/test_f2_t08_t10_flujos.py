@@ -365,12 +365,10 @@ def test_si_quitar_sensibles_ya_avisó_sigue_habiendo_un_solo_aviso():
 def test_un_elemento_de_lista_de_la_usuaria_con_rasgo_en_su_dato_principal_se_descarta():
     de_usuaria = {"habilidades": [{"nombre": "Soltera y sin hijos", "origen": USUARIA},
                                   {"nombre": "Catas de vino", "origen": USUARIA}],
-                  "resumen": {"valor": "Mujer de 34 años, casada", "origen": USUARIA},
-                  "nombre": "Ana, de nacionalidad colombiana"}
+                  "resumen": {"valor": "Mujer de 34 años, casada", "origen": USUARIA}}
     p, _ = _con_lo_suyo(de_usuaria)
     assert [h.nombre for h in p.habilidades] == ["Catas de vino"]
     assert p.resumen is None or "casada" not in p.resumen.valor
-    assert p.nombre is None or "colombiana" not in p.nombre
     assert len(_avisos_p(p)) == 1
 
 

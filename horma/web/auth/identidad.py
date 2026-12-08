@@ -40,7 +40,7 @@ class IdentidadGoogle:
         self._oauth.register(
             "google", client_id=a.google_client_id, client_secret=a.google_client_secret,
             server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
-            client_kwargs={"scope": "openid email"},  # el correo solo prellena su contacto (RF-13.24)
+            client_kwargs={"scope": "openid email profile"},  # correo y nombre solo prellenan su contacto
         )
 
     async def redirigir(self, request, redirect_uri: str):
@@ -51,4 +51,6 @@ class IdentidadGoogle:
         info = token["userinfo"]
         if info.get("email") and info.get("email_verified", True):
             request.state.correo_google = info["email"]   # solo para prellenar su contacto, no se guarda aquí
+        if info.get("name"):
+            request.state.nombre_google = info["name"]   # ídem: solo prellena su nombre (RF-15.2)
         return info["sub"]

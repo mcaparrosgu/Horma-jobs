@@ -210,3 +210,19 @@ def _sin_red_en_la_ingesta(request, monkeypatch):
         return conectar(s, destino)
 
     monkeypatch.setattr(socket.socket, "connect", solo_local)
+
+
+@pytest.fixture
+def nombre_exigido():
+    """Marca de los tests de la spec 015 (T04) que comprueban que sin nombre no se sube ningún CV."""
+
+
+@pytest.fixture(autouse=True)
+def _sin_exigir_nombre_salvo_que_se_pida(request, monkeypatch):
+    """Subir un CV exige su nombre (RF-15.2); los tests antiguos suben sin él. Los que lo comprueban piden
+    `nombre_exigido`."""
+    if "nombre_exigido" in request.fixturenames:
+        return
+    from horma.web.services import cv as servicio
+
+    monkeypatch.setattr(servicio, "exigir_nombre", lambda engine, usuaria_id, tu_nombre=None: None)

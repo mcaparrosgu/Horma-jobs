@@ -5,11 +5,13 @@ from sqlalchemy import Engine
 
 from horma.agents.ideas_logros.agent import IdeasLogros
 from horma.agents.ideas_logros.schemas import EntradaIdeasLogros
+from horma.llm import contexto
 from horma.llm.proveedor import Proveedor
 from horma.tools.ideas_logros import GENERALES, huella, solo_preguntas
 from horma.web.db import sesion_de
 from horma.web.repositories import ideas_logros as repo
 from horma.web.repositories import perfiles
+from horma.web.services import contacto as servicio_contacto
 from horma.web.services import presupuesto
 from horma.web.services.presupuesto import SinPresupuesto
 
@@ -27,8 +29,10 @@ def ideas(engine: Engine, usuaria_id: int, cargo: str, descripcion: str,
             raise SinPresupuesto("Hoy ya has usado todo el gasto del día.")
         vigente = perfiles.vigente(s)
         sector = vigente["sector"] if vigente and vigente["sector"] else "otros"
-    r = IdeasLogros.run(EntradaIdeasLogros(cargo=cargo, sector=sector, descripcion=descripcion),
-                        proveedor=proveedor)
+        de_la_usuaria = servicio_contacto.para_el_modelo(s)
+    with contexto.de_usuaria(de_la_usuaria):   # RF-15.4
+        r = IdeasLogros.run(EntradaIdeasLogros(cargo=cargo, sector=sector, descripcion=descripcion),
+                            proveedor=proveedor)
     preguntas = solo_preguntas(r.preguntas)
     with sesion_de(engine, usuaria_id) as s:
         repo.guardar(s, usuaria_id, clave, preguntas)

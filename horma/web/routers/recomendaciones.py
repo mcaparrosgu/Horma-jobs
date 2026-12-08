@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from horma.tools.datos_delicados import filtrar
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
 from horma.web.routers.ingesta import solo_ingesta
 from horma.web.services import recomendaciones as servicio
@@ -22,7 +23,12 @@ class Correccion(BaseModel):
     @field_validator("informacion")
     @classmethod
     def _sin_espacios(cls, v: str | None) -> str | None:
-        return (v or "").strip() or None
+        return filtrar((v or "").strip())[0].strip() or None   # RF-15.5: lo delicado no llega al modelo
+
+    @field_validator("comentario")
+    @classmethod
+    def _sin_delicados(cls, v: str) -> str:
+        return filtrar(v)[0]
 
     @model_validator(mode="after")
     def _algo_que_decir(self):

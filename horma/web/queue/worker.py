@@ -37,7 +37,7 @@ from horma.flows import (
     procesar_oferta,
     recomendar,
 )
-from horma.llm import metricas
+from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
 from horma.logs import configurar_logs, motivo_seguro
 from horma.schemas.estilo import GuiaEstilo
@@ -65,6 +65,7 @@ from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
+from horma.web.services import contacto as servicio_contacto
 from horma.web.services import cv as servicio_cv
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
@@ -536,13 +537,15 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                 raise presupuesto.SinPresupuesto(presupuesto.TEXTO)
             with sesion() as s:
                 entrada = manejador.cargar(s, tarea)
+                de_la_usuaria = servicio_contacto.para_el_modelo(s) if usuaria else None
             def avanzar(p: int) -> None:
                 with sesion() as s2:
                     repo_tareas.avanzar(s2, tarea["id"], p)
 
             deps = Dependencias(proveedor, resolver, descargador, engine, tarea["entidad_id"], lector,
                                 usuaria, tarea["id"], avanzar)
-            estado = manejador.ejecutar(entrada, deps)
+            with contexto.de_usuaria(de_la_usuaria):   # RF-15.4: la puerta única tapa su nombre
+                estado = manejador.ejecutar(entrada, deps)
         except Exception as e:  # noqa: BLE001 - cualquier fallo cuenta como intento fallido
             error = e
     coste = float(sum(ll.coste for ll in llamadas))

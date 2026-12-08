@@ -9,14 +9,14 @@ from horma.web.services import contacto as servicio
 
 pytestmark = pytest.mark.bd
 
-DATOS = {"correo": "ana.inventada@example.test", "telefono": "+34 600 111 222", "ciudad": "Zaragoza",
-         "linkedin": "https://www.linkedin.com/in/ana-inventada"}
+DATOS = {"nombre": "Ana Inventada", "correo": "ana.inventada@example.test", "telefono": "+34 600 111 222",
+         "ciudad": "Zaragoza", "linkedin": "https://www.linkedin.com/in/ana-inventada"}
 
 
 def test_sin_contacto_todo_viene_vacio(app):  # noqa: F811
     c, _, _ = entrar(app)
-    assert c.get("/api/perfil/contacto").json() == {"correo": None, "telefono": None, "ciudad": None,
-                                                    "linkedin": None}
+    assert c.get("/api/perfil/contacto").json() == {"nombre": None, "correo": None, "telefono": None,
+                                                    "ciudad": None, "linkedin": None}
 
 
 def test_se_guarda_y_se_lee(app):  # noqa: F811
@@ -29,7 +29,8 @@ def test_los_espacios_y_los_vacios_se_limpian(app):  # noqa: F811
     c, h, _ = entrar(app)
     sucio = {"correo": "  ", "telefono": " 600  111 222 ", "ciudad": ""}
     r = c.put("/api/perfil/contacto", json=sucio, headers=h)
-    assert r.json() == {"correo": None, "telefono": "600 111 222", "ciudad": None, "linkedin": None}
+    assert r.json() == {"nombre": None, "correo": None, "telefono": "600 111 222", "ciudad": None,
+                        "linkedin": None}
 
 
 @pytest.mark.parametrize("campo,valor", [("correo", "sin-arroba"), ("telefono", "llámame"),
@@ -99,5 +100,5 @@ def test_ninguna_entrada_de_agente_tiene_campo_de_contacto():
 def test_la_pantalla_de_perfil_enseña_el_contacto_y_dice_que_la_ia_no_lo_ve():
     from pathlib import Path
     js = Path("horma/web/static/perfil.js").read_text(encoding="utf-8")
-    assert "/api/perfil/contacto" in js and "Tu contacto" in js and "La IA no lo ve" in js
+    assert "/api/perfil/contacto" in js and "Tu nombre y contacto" in js and "La IA no los ve" in js
     assert "Teléfono" in js and "LinkedIn (opcional)" in js

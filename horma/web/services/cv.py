@@ -8,11 +8,14 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 
 from horma.config import ajustes
+from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
+from horma.tools.datos_delicados import filtrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import cv as repo
 from horma.web.repositories import perfiles
+from horma.web.services import contacto as servicio_contacto
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import presupuesto
 
@@ -32,6 +35,20 @@ class NombreRepetido(Exception):
     """Ya hay un CV con ese nombre en la cuenta."""
 
 
+def exigir_nombre(engine: Engine, usuaria_id: int, tu_nombre: str | None = None) -> None:
+    """Sin nombre no se sube ningún CV (RF-15.2). El que escribe ahora se guarda en su contacto."""
+    escrito = " ".join((tu_nombre or "").split())
+    contacto = servicio_contacto.ver(engine, usuaria_id)
+    if escrito and escrito != contacto.nombre:
+        try:
+            servicio_contacto.guardar(engine, usuaria_id,
+                                      Contacto.model_validate({**contacto.model_dump(), "nombre": escrito}))
+        except ValueError as e:   # más de 120 caracteres
+            raise ArchivoRechazado(422, "Tu nombre es demasiado largo.") from e
+    elif not contacto.nombre:
+        raise ArchivoRechazado(422, "Escribe tu nombre antes de subir tu CV: sale en tus CV y cartas.")
+
+
 def carpeta() -> Path:
     return Path(ajustes().ruta_archivos)
 
@@ -44,10 +61,12 @@ def _tipo(nombre_original: str) -> str:
 
 
 def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original: str,
-          nombre: str | None, clase: str | None = None, escrito_por_ella: bool = False) -> dict:
+          nombre: str | None, clase: str | None = None, escrito_por_ella: bool = False,
+          tu_nombre: str | None = None) -> dict:
     """Sin `clase`, Horma detecta con reglas si es un CV o una carta (RF-10.14b). Si duda, no guarda nada y
     devuelve `{"duda": True}`: la pantalla pregunta y vuelve a subir con la clase elegida."""
     a = ajustes()
+    exigir_nombre(engine, usuaria_id, tu_nombre)
     if clase is not None and clase not in CLASES:
         raise ArchivoRechazado(422, "La clase debe ser «fuente» o «carta».")
     tipo = _tipo(nombre_original)
@@ -58,6 +77,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
         texto = convertir_cv(contenido, tipo)
     except ArchivoNoValido as e:
         raise ArchivoRechazado(422, str(e)) from e
+    texto, quitadas = filtrar(texto) if texto else (texto, [])   # RF-15.5: lo delicado no se guarda
     if clase is None:
         detectada = clasificar_documento(texto or "")
         if detectada == "duda":
@@ -77,7 +97,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
             escrito = True
             cv_id = repo.crear(s, usuaria_id, nombre=nombre, nombre_original=nombre_original[:200],
                                ruta=ruta, tipo=tipo, clase=clase, tamano=len(contenido), texto=texto,
-                               escrito_por_ella=escrito_por_ella)
+                               escrito_por_ella=escrito_por_ella, lineas_quitadas=quitadas)
             perfil_id = None
             if clase == "fuente":
                 perfil_id, _ = perfiles.nueva_version(s, usuaria_id)
@@ -129,7 +149,7 @@ def _ya_subido(s, contenido: bytes) -> bool:
 
 
 def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, bytes]],
-               clases: list[str] | None = None, cerrar: bool = False) -> dict:
+               clases: list[str] | None = None, cerrar: bool = False, tu_nombre: str | None = None) -> dict:
     """Hasta `MAX_LOTE` documentos de una vez (RF-10.18). Guarda los válidos y devuelve
     `{subidos, repetidos, fallidos, dudosos, perfil}`; `perfil` es `en_marcha`, `aplazado` (sin presupuesto),
     `pendiente_de_respuesta` (hay dudosos) o `None` (nada que rehacer). El perfil se rehace una sola vez, al
@@ -139,6 +159,8 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
         raise LoteDemasiado(TEXTO_MAX_LOTE)
     if not archivos and not cerrar:
         raise ArchivoRechazado(422, "Elige al menos un archivo.")
+    if archivos:
+        exigir_nombre(engine, usuaria_id, tu_nombre)
     elegidas = [(c or None) for c in (clases or [])]
     if any(c is not None and c not in CLASES for c in elegidas):
         raise ArchivoRechazado(422, "La clase debe ser «fuente» o «carta».")
@@ -157,6 +179,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
             for i, (nombre_original, contenido) in enumerate(archivos):
                 try:
                     tipo, texto = _comprobar(nombre_original, contenido)
+                    texto, quitadas = filtrar(texto) if texto else (texto, [])
                 except ArchivoRechazado as e:
                     fallidos.append({"nombre": nombre_original, "motivo": e.motivo})
                     continue
@@ -179,7 +202,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
                 huellas.add(huella)
                 nombres.add(nombre.lower())
                 listos.append({"nombre_original": nombre_original, "contenido": contenido, "tipo": tipo,
-                               "texto": texto, "clase": clase, "nombre": nombre})
+                               "texto": texto, "clase": clase, "nombre": nombre, "quitadas": quitadas})
             if listos:
                 carpeta().mkdir(parents=True, exist_ok=True)
             for x in listos:
@@ -189,7 +212,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
                         cv_id = repo.crear(
                             s, usuaria_id, nombre=x["nombre"], nombre_original=x["nombre_original"][:200],
                             ruta=ruta, tipo=x["tipo"], clase=x["clase"], tamano=len(x["contenido"]),
-                            texto=x["texto"])
+                            texto=x["texto"], lineas_quitadas=x["quitadas"])
                 except IntegrityError:   # dos peticiones a la vez: el índice de nombres manda
                     fallidos.append({"nombre": x["nombre_original"],
                                      "motivo": "ya tienes un documento con ese nombre"})
