@@ -291,6 +291,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     «nuevo» si ayer estaba bien. Sin alertas nuevas (el tipo exigiría migración): el informe y el estado de la fuente.
     El worker lo dispara cada hora y solo actúa una vez al día; en el servidor (018, D-264), igual.
     **El informe aún no sale en el panel** (RF-14.30): entra con T46.
+  - 8-dic: no avisa si una fuente lleva >26 h sin completa; se mide por fuente en el 5b (hoy `sin_pasada` mira la última completa de cualquier fuente).
   - 7-dic (fallo; `tests/test_s14_t45_vigia.py`): el informe lleva `sin_pasada`, las horas desde la última pasada
     completa, con aviso a partir de 26. El 7-dic el PC dormido tumbó la pasada de las 10:00 sin dejar rastro
     (Windows no lanzó la tarea al despertar). Supuesto: sin ninguna pasada todavía, no se avisa.
