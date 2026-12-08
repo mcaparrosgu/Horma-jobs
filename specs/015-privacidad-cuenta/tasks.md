@@ -110,7 +110,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   contra la marca.
   - **Test:** una usuaria no administradora recibe 403 al exportar; una administradora no puede exportar el caso de
     otra; el archivo lleva la marca; un archivo con la marca en `git ls-files` hace fallar el test.
+  - **Estado (8-dic):** código y tests escritos, sin ejecutar: falta Postgres. `--traza` pasa a exigir una carpeta dentro de `.local/`; `exportar` y la traza llevan la marca (`horma/marca.py`).
 - [ ] T13 — Proveedores en `docs/revision-lineas-rojas.md`. Cierre: suite en verde, `specs/index.md` al día y PR.
+  - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests sin ejecutar; la tabla espera la firma de Mar. Falta el cierre: suite, `specs/index.md` y PR.
 
 ### `privacidad-cuenta` (RF-15.8 a 15.22) — 0 USD
 - [ ] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.

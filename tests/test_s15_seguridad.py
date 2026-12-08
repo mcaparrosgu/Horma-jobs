@@ -150,3 +150,51 @@ def test_el_compose_de_produccion_y_caddy_no_guardan_mas_de_lo_debido():
     assert "--no-access-log" in (raiz / "docker-compose.prod.yml").read_text(encoding="utf-8")
     caddy = (raiz / "Caddyfile").read_text(encoding="utf-8")
     assert "roll_keep_for 720h" in caddy and "output file" in caddy
+
+
+# --- T12 (RF-15.27): exportar solo para administradoras, traza solo en `.local/` ----------------------
+def test_exportar_solo_administradoras_y_solo_el_caso_propio(motor_app, bd_limpia, monkeypatch):
+    from test_f2_t15_t19_api import _oferta, _perfil_hecho, _puntuar, _usuaria_id
+
+    from horma import config, marca
+
+    try:
+        with _cliente_admin(motor_app, monkeypatch, "google-A,google-B") as ca:
+            assert ca.get("/auth/google/callback?code=google-A").status_code == 302
+            h = {"X-CSRF-Token": ca.get("/api/yo").json()["csrf"]}
+            u = _usuaria_id(motor_app, "google-A")
+            _perfil_hecho(motor_app, u)
+            oferta = _oferta(motor_app, titulo="Camarera")
+            _puntuar(motor_app, u, 1, (oferta, 90))
+            assert ca.post(f"/api/matches/{oferta}/correccion", headers=h,
+                           json={"nota": 50, "comentario": "Pide inglés."}).status_code == 200
+            assert ca.get(f"/api/matches/{oferta}/exportar").json()[marca.CLAVE] == marca.MARCA
+            with _cliente_admin(motor_app, monkeypatch, "google-A,google-B") as cb:   # otra administradora
+                assert cb.get("/auth/google/callback?code=google-B").status_code == 302
+                assert cb.get(f"/api/matches/{oferta}/exportar").status_code == 404
+            monkeypatch.setenv("HORMA_ADMINS", "otra")  # ya no es administradora
+            config.ajustes.cache_clear()
+            assert ca.get(f"/api/matches/{oferta}/exportar").status_code == 403
+    finally:
+        config.ajustes.cache_clear()
+
+
+def test_la_traza_solo_se_escribe_dentro_de_local_y_lleva_la_marca(tmp_path):
+    import json
+
+    from typer.testing import CliRunner
+
+    from horma import marca
+    from horma.cli import app
+
+    entrada = tmp_path / "oferta.md"
+    entrada.write_text("Camarera en Madrid", encoding="utf-8")
+    base = ["flujo", "correr", "procesar_oferta", "--entrada", str(entrada), "--simulado",
+            "--respuestas", str(tmp_path / "r.json")]
+    (tmp_path / "r.json").write_text("[]", encoding="utf-8")
+    fuera = CliRunner().invoke(app, [*base, "--traza", str(tmp_path / "trazas")])
+    assert fuera.exit_code == 2 and ".local" in fuera.output and not (tmp_path / "trazas").exists()
+    dentro = tmp_path / ".local" / "trazas"
+    CliRunner().invoke(app, [*base, "--traza", str(dentro)])   # puede fallar el flujo; la carpeta ya existe
+    for archivo in dentro.glob("*.json"):
+        assert json.loads(archivo.read_text(encoding="utf-8"))[marca.CLAVE] == marca.MARCA

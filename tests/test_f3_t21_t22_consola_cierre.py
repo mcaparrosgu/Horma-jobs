@@ -77,7 +77,7 @@ def test_flujo_correr_candidatura_con_usuaria_y_oferta_sin_api(tmp_path):
 
 
 def test_flujo_correr_candidatura_guarda_un_json_por_paso_con_traza(tmp_path):
-    r = _flujo_candidatura(tmp_path, "--traza", str(tmp_path / "t"), "--paso-a-paso", "--salida",
+    r = _flujo_candidatura(tmp_path, "--traza", str(tmp_path / ".local" / "t"), "--paso-a-paso", "--salida",
                            str(tmp_path / "s.json"), input="\n" * 20)
     assert r.exit_code == 0, r.output
     nombres = sorted(p.name for p in (tmp_path / "t").iterdir())

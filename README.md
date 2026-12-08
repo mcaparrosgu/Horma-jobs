@@ -152,13 +152,13 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 - `uv run horma agente listar` · `uv run horma agente correr <agente> --entrada x [--salida y]`
   (con `--simulado --respuesta r.json` no llama al modelo).
 - `uv run horma flujo listar` · `uv run horma flujo correr procesar_oferta --entrada oferta.md
-  --paso-a-paso --traza trazas/` enseña la entrada y la salida de cada paso y guarda la traza.
+  --paso-a-paso --traza .local/trazas/` enseña la entrada y la salida de cada paso y guarda la traza.
 - `uv run horma ingestar <fuente> [--limite N] [--en-seco]`: `--en-seco` lee la fuente de
   `config/endpoints.json` y enseña las ofertas normalizadas sin entregarlas.
 - `uv run horma fuente calificar <url>`: pide la calificación a la API y espera el veredicto.
 - `uv run horma envios medir`: cuenta, sin enviar nada, a qué portal lleva cada oferta del catálogo y cuántas
   exigen cuenta (por `GET /api/admin/envios/medicion`; también en Admin, pestaña «Envíos»).
-- `uv run horma flujo correr perfilar --usuaria ana --entrada cv.pdf [--paso-a-paso --traza trazas/]`
+- `uv run horma flujo correr perfilar --usuaria ana --entrada cv.pdf [--paso-a-paso --traza .local/trazas/]`
   (también `.docx` y `.md`): construye el perfil en local y no guarda nada; `--usuaria` solo
   nombra el CV en la traza.
 - `uv run horma recomendar ana --rango 40-100 [--ofertas catalogo.json]`: puntúa el catálogo con el
@@ -167,7 +167,7 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 - `uv run horma agente correr extractor-perfil|clasificador-postulante|matcher
   --entrada x.json`: cada agente nuevo por separado.
 - `uv run horma flujo correr candidatura --usuaria ana --oferta <id> [--aprobar] [--ofertas catalogo.json]
-  [--paso-a-paso --traza trazas/]`: prepara CV y carta en local con la usuaria de prueba
+  [--paso-a-paso --traza .local/trazas/]`: prepara CV y carta en local con la usuaria de prueba
   `evals/cv/usuarias/ana` y una oferta del catálogo (sin `--ofertas`, de `GET /api/catalogo`); no guarda nada.
   Se para en la pausa; con `--aprobar` sigue con `entregar` y, con `--traza`, guarda `cv.pdf` y `carta.pdf`.
 - `uv run horma agente correr redactor-cv|redactor-carta|juez-candidatura
