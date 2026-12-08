@@ -129,9 +129,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     ninguna tabla del registro, ni sus archivos, ni su fila, y sí la línea de `cuentas_borradas`; los datos de otra
     usuaria siguen intactos.
   - **Hecho (8-dic):** `POST /api/cuenta/baja` (pide escribir «borrar»; cierra la sesión y cancela lo pendiente), `GET /api/cuenta/baja`, `POST /api/cuenta/recuperar` y la pantalla `/recuperar`; con la baja, la API da 403 y las páginas llevan a `/recuperar`; `presupuesto.encolar` no encola (`CuentaCerrada`). `cuenta.borrar` recorre el registro; la periódica `comprobar_bajas` (diaria, con cerrojo). Funciones de la base en la migración 0055. Tests: `tests/test_s15_cuenta_baja.py`. El botón «Borrar mi cuenta» va en Configuración (T20); las notas de ofertas nuevas y las alertas ya no la alcanzan porque dependen de `encolar`.
-- [ ] T17 — Borrar un CV borra lo derivado.
+- [x] T17 — Borrar un CV borra lo derivado.
   - **Test:** tras eliminar un CV, no hay citas de `origen` que lo señalen ni versiones anteriores del perfil hechas
     con él; lo que ella escribió (origen «usuaria») sigue; las candidaturas no cambian.
+  - **Hecho (8-dic):** `perfiles.purgar_de_cvs_borrados` (versiones con `cv_id` de un CV ya borrado y sus citas): al guardar una versión rehecha sin huérfanos purga las anteriores; sin ningún CV, purga todas. Tests: `tests/test_s15_borrar_cv_derivados.py`; `test_s8_t42` ajustado (la versión del último CV ya no se conserva).
 - [ ] T18 — «Borrar esta candidatura».
   - **Test:** borra la candidatura, sus eventos, sus versiones del CV y su hilo; otra suya no cambia; sin sesión o con
     la de otra, 404.
