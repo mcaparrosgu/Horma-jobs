@@ -20,6 +20,36 @@ DUENAS = ("candidatura_eventos, cv_base_versiones, descartes, matches, importaci
           "candidaturas, cv_base, perfiles, ofertas")
 
 
+# nombre → tipos de sus argumentos (para REVOKE y GRANT)
+TIPOS = {"registrar_entrada": "integer", "pedir_baja_cuenta": "integer", "recuperar_cuenta": "integer",
+         "cuentas_para_borrar": "timestamptz", "borrar_usuaria": "integer",
+         "cuenta_cerrada": "integer"}
+
+FUNCIONES = (
+    # Entrar: anota la entrada, anula el aviso de inactividad y dice si la cuenta está en baja.
+    ("registrar_entrada(p_id integer)", "timestamptz",
+     "UPDATE usuarias SET ultima_entrada = now(), aviso_inactividad_en = NULL WHERE id = p_id "
+     "RETURNING baja_pedida_en"),
+    # Pedir la baja: la cuenta se cierra y sus tareas pendientes se cancelan (RF-15.10).
+    ("pedir_baja_cuenta(p_id integer)", "void",
+     "UPDATE tareas SET estado = 'error', motivo_error = 'cuenta cerrada' "
+     "WHERE usuaria_id = p_id AND estado = 'pendiente'; "
+     "UPDATE usuarias SET baja_pedida_en = coalesce(baja_pedida_en, now()) WHERE id = p_id"),
+    ("cuenta_cerrada(p_id integer)", "boolean",
+     "SELECT coalesce((SELECT baja_pedida_en IS NOT NULL FROM usuarias WHERE id = p_id), false)"),
+    ("recuperar_cuenta(p_id integer)", "void",
+     "UPDATE usuarias SET baja_pedida_en = NULL, aviso_inactividad_en = NULL, ultima_entrada = now() "
+     "WHERE id = p_id"),
+    # Las que ya pasaron su plazo: 30 días de baja, o un mes tras el aviso de inactividad (RF-15.11, 15.16).
+    ("cuentas_para_borrar(p_ahora timestamptz)", "SETOF integer",
+     "SELECT id FROM usuarias WHERE baja_pedida_en < p_ahora - interval '30 days' "
+     "OR aviso_inactividad_en < p_ahora - interval '1 month'"),
+    # La fila de la usuaria y la línea sin datos personales (RF-15.11).
+    ("borrar_usuaria(p_id integer)", "void",
+     "DELETE FROM usuarias WHERE id = p_id; INSERT INTO cuentas_borradas (usuaria_numero) VALUES (p_id)"),
+)
+
+
 def upgrade() -> None:
     op.execute("""
     ALTER TABLE usuarias
@@ -51,9 +81,18 @@ def upgrade() -> None:
     GRANT INSERT ON cuentas_borradas TO horma_app;
     """)
     op.execute(f"GRANT DELETE ON {DUENAS} TO horma_app")
+    # Funciones que ven más allá de una usuaria (como `obtener_o_crear_usuaria`): solo cifras y ids propios.
+    for firma, retorno, cuerpo in FUNCIONES:
+        op.execute(f"CREATE FUNCTION {firma} RETURNS {retorno} LANGUAGE sql VOLATILE SECURITY DEFINER "
+                   f"SET search_path = public AS $$ {cuerpo} $$")
+        nombre = firma.split("(")[0]
+        op.execute(f"REVOKE ALL ON FUNCTION {nombre}({TIPOS[nombre]}) FROM PUBLIC")
+        op.execute(f"GRANT EXECUTE ON FUNCTION {nombre}({TIPOS[nombre]}) TO horma_app")
 
 
 def downgrade() -> None:
+    for nombre, tipos in TIPOS.items():
+        op.execute(f"DROP FUNCTION IF EXISTS {nombre}({tipos})")
     op.execute("""
     DROP TABLE IF EXISTS cuentas_borradas, consentimientos;
     ALTER TABLE usuarias DROP COLUMN IF EXISTS politica_vista_en, DROP COLUMN IF EXISTS politica_version,

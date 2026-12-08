@@ -1,13 +1,42 @@
 """Cuenta de la usuaria (spec 015): descargar sus datos. Con sesión."""
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
+from pydantic import BaseModel
 
-from horma.web.auth.sesion import usuaria_actual
+from horma.web.auth.sesion import exigir_csrf, exigir_csrf_con_baja, usuaria_actual, usuaria_con_baja
 from horma.web.services import cuenta as servicio
 
 router = APIRouter()
+PALABRA = "borrar"
+
+
+class Baja(BaseModel):
+    confirmacion: str = ""
+
+
+@router.get("/api/cuenta/baja")
+def estado(request: Request, usuaria_id: int = Depends(usuaria_con_baja)):
+    """Para la pantalla de recuperar: la fecha del borrado y el CSRF (con la baja no hay `/api/yo`)."""
+    return {**servicio.estado_de_baja(request.app.state.engine, usuaria_id),
+            "csrf": request.session.get("csrf", ""), "cerrada": bool(request.session.get("cuenta_cerrada"))}
+
+
+@router.post("/api/cuenta/baja", status_code=204, dependencies=[Depends(exigir_csrf)])
+def pedir(datos: Baja, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    if datos.confirmacion.strip().casefold() != PALABRA:
+        raise HTTPException(status_code=422, detail=f"Escribe «{PALABRA}» para confirmar.")
+    servicio.pedir_baja(request.app.state.engine, usuaria_id)
+    request.session.clear()   # RF-15.10: la sesión se cierra
+    return Response(status_code=204)
+
+
+@router.post("/api/cuenta/recuperar", status_code=204, dependencies=[Depends(exigir_csrf_con_baja)])
+def recuperar(request: Request, usuaria_id: int = Depends(usuaria_con_baja)) -> Response:
+    servicio.recuperar(request.app.state.engine, usuaria_id)
+    request.session.pop("cuenta_cerrada", None)
+    return Response(status_code=204)
 
 
 @router.get("/api/cuenta/descarga")

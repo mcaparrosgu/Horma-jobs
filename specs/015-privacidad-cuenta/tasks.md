@@ -123,11 +123,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
     originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
   - **Hecho (8-dic):** `GET /api/cuenta/descarga` (`web/services/cuenta.py`, `web/routers/cuenta.py`): `datos/<tabla>.json` por cada tabla del registro, `cv/`, los PDF en `candidaturas/<n>/`, `cuenta.json` y `LEEME.txt`; sin `ruta` ni `clave_id` ni el identificador de Google. Test: `tests/test_s15_cuenta_descarga.py`. El botón va en Configuración (T20).
-- [ ] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
+- [x] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
   - **Test:** al pedirla, la sesión se cierra, sus tareas pendientes se cancelan y no se encolan nuevas; al entrar a los
     10 días ve la fecha y «Recuperar» deja todo igual; a los 31 días (reloj falso) no queda ninguna fila suya en
     ninguna tabla del registro, ni sus archivos, ni su fila, y sí la línea de `cuentas_borradas`; los datos de otra
     usuaria siguen intactos.
+  - **Hecho (8-dic):** `POST /api/cuenta/baja` (pide escribir «borrar»; cierra la sesión y cancela lo pendiente), `GET /api/cuenta/baja`, `POST /api/cuenta/recuperar` y la pantalla `/recuperar`; con la baja, la API da 403 y las páginas llevan a `/recuperar`; `presupuesto.encolar` no encola (`CuentaCerrada`). `cuenta.borrar` recorre el registro; la periódica `comprobar_bajas` (diaria, con cerrojo). Funciones de la base en la migración 0055. Tests: `tests/test_s15_cuenta_baja.py`. El botón «Borrar mi cuenta» va en Configuración (T20); las notas de ofertas nuevas y las alertas ya no la alcanzan porque dependen de `encolar`.
 - [ ] T17 — Borrar un CV borra lo derivado.
   - **Test:** tras eliminar un CV, no hay citas de `origen` que lo señalen ni versiones anteriores del perfil hechas
     con él; lo que ella escribió (origen «usuaria») sigue; las candidaturas no cambian.

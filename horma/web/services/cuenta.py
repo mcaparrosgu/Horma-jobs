@@ -5,13 +5,13 @@ import base64
 import io
 import json
 import zipfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import Engine, text
 
-from horma.web.db import sesion_de
+from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
 from horma.web.services.cv import carpeta
 
@@ -79,3 +79,56 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                                              indent=1))
         z.writestr("LEEME.txt", LEEME.format(fecha=ahora.strftime("%d/%m/%Y")))
     return salida.getvalue()
+
+
+# --- Baja, recuperación y borrado (RF-15.9 a 15.12) -------------------------------------------------------
+DIAS_DE_GRACIA = 30
+
+
+def pedir_baja(engine: Engine, usuaria_id: int) -> None:
+    """La cuenta se cierra ya: sus tareas pendientes se cancelan y no se encolan nuevas (RF-15.10)."""
+    with sesion_de(engine, usuaria_id) as s:
+        s.execute(text("select pedir_baja_cuenta(:u)"), {"u": usuaria_id})
+
+
+def recuperar(engine: Engine, usuaria_id: int) -> None:
+    with sesion_de(engine, usuaria_id) as s:
+        s.execute(text("select recuperar_cuenta(:u)"), {"u": usuaria_id})
+
+
+def estado_de_baja(engine: Engine, usuaria_id: int) -> dict:
+    """Cuándo pidió la baja y cuándo se borrará (a los 30 días), o `None` si la cuenta sigue abierta."""
+    with sesion_de(engine, usuaria_id) as s:
+        pedida = s.execute(text("select baja_pedida_en from usuarias where id = :u"),
+                           {"u": usuaria_id}).scalar_one_or_none()
+    borrado = pedida + timedelta(days=DIAS_DE_GRACIA) if pedida else None
+    return {"baja_pedida_en": pedida.isoformat() if pedida else None,
+            "se_borra_el": borrado.date().isoformat() if borrado else None}
+
+
+def borrar(engine: Engine, usuaria_id: int) -> None:
+    """Borra todo lo suyo: recorre el registro de hojas a raíz en una transacción con su sesión (RLS);
+    después, sus archivos y su fila, y deja solo la línea de `cuentas_borradas` (RF-15.11)."""
+    with sesion_de(engine, usuaria_id) as s:
+        rutas = [r for r in s.execute(text("select ruta from cv_archivos where usuaria_id = :u"),
+                                      {"u": usuaria_id}).scalars()]
+        for t in TABLAS:
+            if t.via == "hilo":
+                s.execute(text(f"delete from {t.nombre} where thread_id in "
+                               "(select 'candidatura-' || id from candidaturas where usuaria_id = :u)"),
+                          {"u": usuaria_id})
+            else:
+                s.execute(text(f"delete from {t.nombre} where usuaria_id = :u"), {"u": usuaria_id})
+    for ruta in rutas:
+        (Path(carpeta()) / ruta).unlink(missing_ok=True)
+    with sesion_sistema(engine) as s:
+        s.execute(text("select borrar_usuaria(:u)"), {"u": usuaria_id})
+
+
+def borrar_vencidas(engine: Engine, ahora: datetime) -> int:
+    """Periódica `bajas`: borra las cuentas con más de 30 días de baja (y, en T19, las inactivas)."""
+    with sesion_sistema(engine) as s:
+        ids = list(s.execute(text("select * from cuentas_para_borrar(:a)"), {"a": ahora}).scalars())
+    for usuaria_id in ids:
+        borrar(engine, usuaria_id)
+    return len(ids)

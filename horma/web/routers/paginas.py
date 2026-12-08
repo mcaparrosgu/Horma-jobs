@@ -20,8 +20,19 @@ def _pagina(archivo: str):
     def servir(request: Request):
         if not request.session.get("usuaria_id"):
             return RedirectResponse("/", status_code=302)
+        if request.session.get("cuenta_cerrada"):   # RF-15.10
+            return RedirectResponse("/recuperar", status_code=302)
         return FileResponse(ESTATICOS / archivo)
     return servir
+
+
+def _recuperar(request: Request):
+    if not request.session.get("cuenta_cerrada"):
+        return RedirectResponse("/", status_code=302)
+    return FileResponse(ESTATICOS / "recuperar.html")
+
+
+router.add_api_route("/recuperar", _recuperar, methods=["GET"], include_in_schema=False)
 
 
 for _ruta, _archivo in PAGINAS.items():
@@ -33,6 +44,8 @@ def _entrada(request: Request):
     usuaria_id = request.session.get("usuaria_id")
     if not usuaria_id:
         return FileResponse(ESTATICOS / "index.html")
+    if request.session.get("cuenta_cerrada"):
+        return RedirectResponse("/recuperar", status_code=302)
     hay_perfil = servicio_perfil.hay_perfil(request.app.state.engine, usuaria_id)
     return RedirectResponse("/ofertas" if hay_perfil else "/perfil", status_code=302)
 
