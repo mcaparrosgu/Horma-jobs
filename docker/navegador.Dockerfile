@@ -5,15 +5,17 @@ FROM python:3.13-slim
 ENV PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 WORKDIR /app
+# Certificado raíz local solo al construir en el PC de Mar (secreto `ca_local`, ver docker/con-ca-local.sh); sin él, igual.
+COPY docker/con-ca-local.sh /usr/local/bin/con-ca-local
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project --extra navegador
+RUN --mount=type=secret,id=ca_local,required=false con-ca-local uv sync --frozen --no-dev --no-install-project --extra navegador
 # El instalador de Playwright necesita libatomic1, que la base «slim» no trae.
-RUN apt-get update && apt-get install -y --no-install-recommends libatomic1
-RUN .venv/bin/playwright install --with-deps chromium
+RUN --mount=type=secret,id=ca_local,required=false con-ca-local sh -c 'apt-get update && apt-get install -y --no-install-recommends libatomic1'
+RUN --mount=type=secret,id=ca_local,required=false con-ca-local .venv/bin/playwright install --with-deps chromium
 COPY horma ./horma
 COPY config ./config
 COPY alembic.ini ./
-RUN uv sync --frozen --no-dev --extra navegador
+RUN --mount=type=secret,id=ca_local,required=false con-ca-local uv sync --frozen --no-dev --extra navegador
 ENV PATH="/app/.venv/bin:$PATH"
 
 RUN useradd --system --create-home horma
