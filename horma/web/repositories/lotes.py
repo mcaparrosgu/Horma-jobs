@@ -63,9 +63,7 @@ def devolver_lote(s: Session, lote_id: str) -> int:
 def gasto_de_hoy(s: Session) -> float:
     """El del analizador de catálogo (llamadas sin tarea) y el de Apify, en el día natural de Madrid."""
     return float(s.execute(text(
-        "select coalesce((select sum(coste) from llm_llamadas where tarea_id is null "
-        "and agente = 'analizador-oferta' and (creada_en at time zone 'Europe/Madrid')::date = "
-        "(now() at time zone 'Europe/Madrid')::date), 0) + "
+        "select gasto_del_analizador_hoy() + "
         "coalesce((select sum(coste_usd) from ejecuciones_ingesta where "
         "(creada_en at time zone 'Europe/Madrid')::date = (now() at time zone 'Europe/Madrid')::date), 0)"
     )).scalar_one())

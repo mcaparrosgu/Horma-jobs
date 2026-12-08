@@ -54,7 +54,8 @@ def test_tras_preparar_queda_en_borrador_y_su_hilo_existe_en_pausa(motor_app, bd
     f = _fila(motor_app, a, cid)
     assert f["estado"] == "borrador" and f["preparacion"] == "lista" and f["cv_contenido"]
     assert f["cv_pdf"] is None and f["entregada_en"] is None  # `entregar` aún no se ha ejecutado
-    estado = checkpointer.obtener(motor_app).get_tuple(_cfg(cid))
+    with checkpointer.del_saver(motor_app, a) as saver:
+        estado = saver.get_tuple(_cfg(cid))
     assert estado is not None and estado.checkpoint["channel_values"]["cv_contenido"] == f["cv_contenido"]
 
 

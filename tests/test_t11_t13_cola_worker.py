@@ -46,7 +46,7 @@ def test_reclamar_entrega_cada_tarea_una_vez_y_none_si_vacia(motor_app, bd_limpi
     assert cola.reclamar(motor_app) is None
 
 
-def test_el_worker_procesa_la_oferta_con_origen_y_metricas(motor_app, bd_limpia):
+def test_el_worker_procesa_la_oferta_con_origen_y_metricas(motor_app, motor_migrador, bd_limpia):
     oid = _oferta(motor_app)
     assert _procesar(motor_app, [BUENA, AUDITOR, TAX]) == "hecha"
     with sesion_sistema(motor_app) as s:
@@ -56,7 +56,8 @@ def test_el_worker_procesa_la_oferta_con_origen_y_metricas(motor_app, bd_limpia)
         origenes = s.execute(text("select campo, fragmento from origen where entidad_id=:i"),
                              {"i": oid}).all()
         t = s.execute(text("select estado, coste_acumulado from tareas")).one()
-        n = s.execute(text("select count(*) from llm_llamadas")).scalar_one()
+    with motor_migrador.begin() as c:   # la app no lee `llm_llamadas` (RF-15.24)
+        n = c.execute(text("select count(*) from llm_llamadas")).scalar_one()
     assert o.estado == "procesada" and o.titulo == "Camarera" and float(o.salario_minimo) == 16000
     assert o.remoto is False and o.idiomas == ["inglés"] and o.sector == "hosteleria_turismo"
     assert o.fantasma is False and o.recomendable is True
