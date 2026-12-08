@@ -6,11 +6,13 @@ from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import text
 
 from horma.config import ajustes
+from horma.web import legal
 from horma.web.auth.entrada import puede_entrar
 from horma.web.auth.sesion import es_admin, exigir_csrf_con_baja, usuaria_actual
 from horma.web.db import sesion_sin_usuaria
 from horma.web.limites import limite_login
 from horma.web.services import contacto
+from horma.web.services import cuenta as servicio_cuenta
 
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
 router = APIRouter()
@@ -35,7 +37,8 @@ async def callback(request: Request):
     with sesion_sin_usuaria(request.app.state.engine) as s:
         usuaria_id = s.execute(text("select obtener_o_crear_usuaria(:s)"), {"s": sub}).scalar_one()
     with sesion_sin_usuaria(request.app.state.engine) as s:   # RF-15.16: anota la entrada; dice si hay baja
-        en_baja = s.execute(text("select registrar_entrada(:u)"), {"u": usuaria_id}).scalar_one()
+        en_baja = s.execute(text("select registrar_entrada(:u, :v)"),
+                            {"u": usuaria_id, "v": legal.POLITICA["version"]}).scalar_one()
     contacto.prellenar_correo(request.app.state.engine, usuaria_id, correo)
     nombre = getattr(request.state, "nombre_google", None)
     contacto.prellenar_nombre(request.app.state.engine, usuaria_id, nombre)
@@ -50,8 +53,9 @@ async def callback(request: Request):
 
 @router.get("/api/yo")
 def yo(request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"],
-            "admin": es_admin(request)}
+    vista = servicio_cuenta.politica_vista(request.app.state.engine, usuaria_id)
+    return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"], "admin": es_admin(request),
+            "politica_pendiente": vista != legal.POLITICA["version"]}   # RF-15.22: la ve antes de seguir
 
 
 @router.post("/auth/logout", status_code=204, dependencies=[Depends(exigir_csrf_con_baja)])

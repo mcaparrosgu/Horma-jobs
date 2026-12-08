@@ -11,7 +11,8 @@ from horma.web.services import perfil as servicio_perfil
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
-PAGINAS = {"/perfil": "perfil.html", "/ofertas": "ofertas.html", "/configuracion": "configuracion.html",
+PAGINAS = {"/politica-nueva": "politica-nueva.html", "/perfil": "perfil.html",
+           "/ofertas": "ofertas.html", "/configuracion": "configuracion.html",
            "/candidaturas": "candidaturas.html",
            "/candidaturas/{candidatura_id}": "candidatura.html"}
 
@@ -31,6 +32,14 @@ def _recuperar(request: Request):
         return RedirectResponse("/", status_code=302)
     return FileResponse(ESTATICOS / "recuperar.html")
 
+
+def _publica(archivo: str):
+    return lambda: FileResponse(ESTATICOS / archivo)
+
+
+for _ruta, _archivo in {"/privacidad": "privacidad.html", "/proveedores": "proveedores.html",
+                        "/aviso-legal": "aviso-legal.html"}.items():   # RF-15.21: sin sesión
+    router.add_api_route(_ruta, _publica(_archivo), methods=["GET"], include_in_schema=False)
 
 router.add_api_route("/recuperar", _recuperar, methods=["GET"], include_in_schema=False)
 

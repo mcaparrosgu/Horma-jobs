@@ -125,6 +125,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   la entrada solo se abre con `HORMA_ENTRADA=abierta` y los cuatro rellenos. La lista de pruebas son correos verificados
   de Google, sin distinguir mayúsculas. Cerrada, la cuenta ajena ve una página 403 y no se crea usuaria.
 
+## Supuestos de la construcción (8-dic)
+- **Sin canal de correo, el aviso de inactividad (T19) solo se anota:** la cuenta se borra a los 13 meses (RF-15.16, «sin correo»).
+- **Borrar el último CV borra también las versiones del perfil hechas con él (T17):** el test del paso 8 que las conservaba se ajustó a RF-15.13.
+- **T21:** la política vigente es la `2026-12-08` (`web/legal.py`); quien entra por primera vez ya la ha visto; la página de proveedores solo lista a los que hoy reciben datos (Stripe y SES se añaden al contratarlos); el país de Google y Apify no consta, no se afirma.
+
 ## Sin comprobar
 - Que Google dé el nombre con el alcance `profile` sin pedir verificación de la app (es un alcance no sensible).
 - Cuántas líneas útiles quita de más el filtro del art. 9 en los CV de prueba (se mide en T05).

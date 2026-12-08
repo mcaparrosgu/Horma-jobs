@@ -599,3 +599,10 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 @media (max-width: 600px){
   .acciones-datos > *{ flex: 1 1 100%; justify-content: center; text-align: center; }
 }
+
+/* ── Textos legales (RF-15.21) ── */
+.texto-legal h2{ margin-top: 1.5rem; }
+.tabla-legal{ overflow-x: auto; }
+.tabla-legal table{ border-collapse: collapse; width: 100%; }
+.tabla-legal th, .tabla-legal td{ text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: var(--bw) solid var(--line); }
+.pie-legal{ margin-top: 2rem; }

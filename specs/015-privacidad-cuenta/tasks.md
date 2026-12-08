@@ -146,9 +146,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     con fecha de retirada y la función que lo usa lo ve retirado al momento; sin ninguno, sale el texto de RF-15.18; a
     390 px, todo cabe.
   - **Hecho (8-dic):** `/configuracion` (consentimientos con «Retirar», «Descargar mis datos», «Borrar mi cuenta» con la palabra «borrar», enlaces a `/privacidad`, `/proveedores` y `/aviso-legal`, que crea T21); `GET /api/cuenta/consentimientos` y `POST …/{id}/retirar`; la persona de la cabecera es un enlace («Tu cuenta» si no hay nombre; en móvil, solo el círculo). Tests: `tests/test_s15_configuracion.py`. **Pendiente:** capturas a 390 y 1280 px (necesitan reconstruir la imagen; las hago con el «adelante» de la coordinadora, junto a las de T21).
-- [ ] T21 — Política, proveedores, aviso legal, texto bajo Google y versión de la política.
+- [x] T21 — Política, proveedores, aviso legal, texto bajo Google y versión de la política.
   - **Test:** las tres páginas responden sin sesión y llevan los datos de la responsable de los ajustes; con una versión
     nueva, la usuaria la ve al entrar antes de seguir y queda registrada; el texto bajo el botón de Google es el de
     RF-15.19.
+  - **Hecho (8-dic):** `/privacidad`, `/proveedores`, `/aviso-legal` (sin sesión; datos de la responsable de `GET /api/legal`, de los ajustes), texto de RF-15.19 bajo Google, versión en `web/legal.py`; `/api/yo` da `politica_pendiente` y `/politica-nueva` la muestra antes de seguir; `POST /api/cuenta/politica/vista` la registra. Tests: `tests/test_s15_textos_legales.py`. **Pendiente:** capturas a 390 y 1280 px de T20 y T21 (con el «adelante» de la coordinadora). Textos: borradores de F9, a revisar por la asesoría (DEP-04) antes del paso 9.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.

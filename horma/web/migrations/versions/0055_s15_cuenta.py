@@ -21,15 +21,21 @@ DUENAS = ("candidatura_eventos, cv_base_versiones, descartes, matches, importaci
 
 
 # nombre → tipos de sus argumentos (para REVOKE y GRANT)
-TIPOS = {"registrar_entrada": "integer", "pedir_baja_cuenta": "integer", "recuperar_cuenta": "integer",
+TIPOS = {"registrar_entrada": "integer, text", "politica_vista": "integer",
+         "ver_politica": "integer, text", "pedir_baja_cuenta": "integer", "recuperar_cuenta": "integer",
          "cuentas_para_borrar": "timestamptz", "borrar_usuaria": "integer",
          "cuenta_cerrada": "integer", "avisar_inactivas": "timestamptz"}
 
 FUNCIONES = (
     # Entrar: anota la entrada, anula el aviso de inactividad y dice si la cuenta está en baja.
-    ("registrar_entrada(p_id integer)", "timestamptz",
-     "UPDATE usuarias SET ultima_entrada = now(), aviso_inactividad_en = NULL WHERE id = p_id "
-     "RETURNING baja_pedida_en"),
+    # La primera vez que entra, la política que ve en el botón de Google es la vigente (RF-15.22).
+    ("registrar_entrada(p_id integer, p_version text)", "timestamptz",
+     "UPDATE usuarias SET ultima_entrada = now(), aviso_inactividad_en = NULL, "
+     "politica_version = coalesce(politica_version, p_version), "
+     "politica_vista_en = coalesce(politica_vista_en, now()) WHERE id = p_id RETURNING baja_pedida_en"),
+    ("politica_vista(p_id integer)", "text", "SELECT politica_version FROM usuarias WHERE id = p_id"),
+    ("ver_politica(p_id integer, p_version text)", "void",
+     "UPDATE usuarias SET politica_version = p_version, politica_vista_en = now() WHERE id = p_id"),
     # Pedir la baja: la cuenta se cierra y sus tareas pendientes se cancelan (RF-15.10).
     ("pedir_baja_cuenta(p_id integer)", "void",
      "UPDATE tareas SET estado = 'error', motivo_error = 'cuenta cerrada' "

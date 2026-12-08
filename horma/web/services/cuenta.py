@@ -101,6 +101,17 @@ def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: i
                               "and retirado_en is null"), {"i": consentimiento_id}).rowcount == 1
 
 
+def politica_vista(engine: Engine, usuaria_id: int) -> str | None:
+    """La versión de la política que vio por última vez (RF-15.22)."""
+    with sesion_de(engine, usuaria_id) as s:
+        return s.execute(text("select politica_vista(:u)"), {"u": usuaria_id}).scalar_one()
+
+
+def ver_politica(engine: Engine, usuaria_id: int, version: str) -> None:
+    with sesion_de(engine, usuaria_id) as s:
+        s.execute(text("select ver_politica(:u, :v)"), {"u": usuaria_id, "v": version})
+
+
 def pedir_baja(engine: Engine, usuaria_id: int) -> None:
     """La cuenta se cierra ya: sus tareas pendientes se cancelan y no se encolan nuevas (RF-15.10)."""
     with sesion_de(engine, usuaria_id) as s:

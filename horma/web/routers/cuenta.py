@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from horma.web import legal
 from horma.web.auth.sesion import exigir_csrf, exigir_csrf_con_baja, usuaria_actual, usuaria_con_baja
 from horma.web.services import cuenta as servicio
 
@@ -26,6 +27,18 @@ def consentimientos(request: Request, usuaria_id: int = Depends(usuaria_actual))
 def retirar(consentimiento_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
     if not servicio.retirar_consentimiento(request.app.state.engine, usuaria_id, consentimiento_id):
         raise HTTPException(status_code=404, detail="No existe ese consentimiento.")
+    return Response(status_code=204)
+
+
+@router.get("/api/legal")
+def textos_legales():
+    """Sin sesión: la responsable (de los ajustes del servidor) y la versión de la política (RF-15.21)."""
+    return legal.datos()
+
+
+@router.post("/api/cuenta/politica/vista", status_code=204, dependencies=[Depends(exigir_csrf)])
+def politica_vista(request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    servicio.ver_politica(request.app.state.engine, usuaria_id, legal.POLITICA["version"])
     return Response(status_code=204)
 
 

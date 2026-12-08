@@ -134,6 +134,10 @@ async function arrancar(activa) {
   }
   const yo = await r.json();
   csrf = yo.csrf;
+  if (yo.politica_pendiente) {   // RF-15.22: la política nueva, antes de seguir
+    location.href = "/politica-nueva";
+    return null;
+  }
   const marca = document.querySelector(".cabecera .marca");   // RF-10.1d: la marca lleva a Ofertas
   if (marca) marca.href = "/ofertas";
   const nav = $("pestanas");
