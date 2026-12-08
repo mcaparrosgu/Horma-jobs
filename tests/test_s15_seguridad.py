@@ -119,7 +119,8 @@ def _sembrar_plazos(motor_migrador):
             c.execute(text("insert into llm_llamadas (agente, modelo, tokens_entrada, tokens_salida, coste, "
                            "latencia_ms, resultado, creada_en) values ('x', 'm', 1, 1, 0, 1, 'ok', "
                            "now() - make_interval(months => :m))"), {"m": meses})
-        for estado, dias in (("hecha", 91), ("hecha", 89), ("error", 91), ("pendiente", 91), ("en_curso", 91)):
+        for estado, dias in (("hecha", 91), ("hecha", 89), ("error", 91), ("pendiente", 91),
+                             ("en_curso", 91)):
             c.execute(text("insert into tareas (usuaria_id, tipo, entidad_id, estado, tope_coste, creada_en) "
                            "values (:u, 't', 1, :e, 1, now() - make_interval(days => :d))"),
                       {"u": u, "e": estado, "d": dias})
