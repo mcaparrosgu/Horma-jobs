@@ -117,12 +117,13 @@ def test_alertas_solo_la_ve_el_modo_sistema(motor_app, bd_limpia):
             s.execute(text("insert into alertas (tipo, valor, umbral) values ('gasto_dia', 5, 3)"))
 
 
-def test_senales_entrada_guarda_solo_tipos(motor_app, bd_limpia):
-    with sesion_sistema(motor_app) as s:
+def test_senales_entrada_guarda_solo_tipos(motor_app, motor_migrador, bd_limpia):
+    with sesion_sistema(motor_app) as s:   # la app solo inserta (RF-15.24)
         s.execute(text("insert into llm_llamadas (agente, modelo, tokens_entrada, tokens_salida, coste, "
                        "latencia_ms, resultado, senales_entrada) values ('x', 'm', 1, 1, 0, 1, 'ok', "
                        "cast(:s as text[]))"), {"s": "{orden_a_ia}"})
-        assert s.execute(text("select senales_entrada from llm_llamadas")).scalar_one() == ["orden_a_ia"]
+    with motor_migrador.connect() as c:
+        assert c.execute(text("select senales_entrada from llm_llamadas")).scalar_one() == ["orden_a_ia"]
 
 
 def test_el_checkpointer_usa_conexion_autocommit(motor_app):
