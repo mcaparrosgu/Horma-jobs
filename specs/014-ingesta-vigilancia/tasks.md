@@ -389,6 +389,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [x] El estado de una fuente admite más de 64 KB (8-dic; `tests/test_s14_t30_arreglos.py`): el del SAE llegó a 63 KB y
   el 7-dic `PUT /api/ingesta/fuentes/sae/estado` dio 413 y dejó la pasada en error. La ruta, solo con la clave de
   ingesta, comparte el tope del cierre de pasada (T50).
+- [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
+  McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
+  y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.
 - [x] Un lote que tarda más de 24 horas no se pierde (RF-14.18; 6-dic; `tests/test_s14_lotes_robustos.py`): hoy `avanzar` devuelve a la cola las ofertas de un
   lote viejo antes de intentar recogerlo, y si el lote había terminado se paga y se vuelve a mandar. Primero se
   recoge; solo vuelve a la cola lo que no tiene respuesta.

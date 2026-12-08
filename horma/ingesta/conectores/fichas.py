@@ -7,6 +7,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
 from urllib.parse import urljoin, urlsplit
 
 from parsel import Selector
@@ -20,6 +21,7 @@ MAPEO = {"id": "id", "titulo": "titulo", "empresa": "empresa", "ubicacion": "ubi
          "fecha": "fecha", "url": "url", "caduca": "caduca", "descripcion": "descripcion", "remoto": "remoto"}
 PAGINAS = 200
 GUARDAR_CADA = 25
+DIAS_SIN_REINTENTO = 7  # una ficha que llegó sin datos no se vuelve a pedir hasta pasados estos días
 # Motivos del filtro que no cambian mientras la ficha no cambie.
 NO_REPETIR = ("fuera_espana", "antigua", "cerrada")
 
@@ -104,17 +106,23 @@ class Fichas(Conector):
         entradas, entero = await self.listar()
         marcas = dict(t.estado.get("marcas") or {})
         descartadas = dict(t.estado.get("descartadas") or {})
+        no_leidas = dict(t.estado.get("no_leidas") or {})  # ficha sin datos: se reintenta pasados 7 días
+        hoy = datetime.now(UTC).date()
         for e in entradas:
             self.visto(e.clave)
 
         def guardar() -> None:
             claves = {e.clave for e in entradas}
             t.al_pagina({"marcas": {k: v for k, v in marcas.items() if k in claves or not entero},
-                         "descartadas": {k: v for k, v in descartadas.items() if k in claves or not entero}})
+                         "descartadas": {k: v for k, v in descartadas.items() if k in claves or not entero},
+                         "no_leidas": {k: v for k, v in no_leidas.items() if k in claves or not entero}})
 
         pedidas = 0
         for e in entradas:
             if descartadas.get(e.clave) == e.marca:
+                continue
+            desde = no_leidas.get(e.clave)
+            if desde and (hoy - date.fromisoformat(desde)).days < DIAS_SIN_REINTENTO:
                 continue
             if e.clave in t.conocidas and marcas.get(e.clave, "") == e.marca:
                 t.al_leer(None)
@@ -131,6 +139,8 @@ class Fichas(Conector):
                 continue
             if r.status != 200 or not (datos := self.ficha(r.text)):
                 log.warning("ficha no leída %s: HTTP %s", e.clave, r.status)
+                if r.status == 200:  # llega sin datos: si no, cada pasada pide las mismas
+                    no_leidas[e.clave] = hoy.isoformat()
                 continue
             if datos.get("retirada"):  # la página sigue, pero dice que la oferta está cerrada
                 self.parte.retiradas.append(e.clave)
