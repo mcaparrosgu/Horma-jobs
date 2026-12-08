@@ -39,7 +39,8 @@ def test_un_lote_de_mas_de_24_horas_sin_respuestas_vuelve_a_la_cola(motor_app, m
     assert len(api.enviados) == 2  # y se vuelven a mandar
 
 
-def test_una_oferta_que_falla_al_guardarse_no_bloquea_su_lote(motor_app, catalogo, monkeypatch):
+def test_una_oferta_que_falla_al_guardarse_no_bloquea_su_lote(motor_app, motor_migrador, catalogo,
+                                                              monkeypatch):
     api = Lotes()
     tarea.avanzar(motor_app, api)
     servicio.recibir(motor_app, "Cajero\nTienda en Madrid.", fuente="arbeitnow", id_externo="nueva")
@@ -55,7 +56,8 @@ def test_una_oferta_que_falla_al_guardarse_no_bloquea_su_lote(motor_app, catalog
     assert (cuenta["analizadas"], cuenta["enviadas"]) == (2, 1)  # el lote siguiente sale en la misma vuelta
     with sesion_sistema(motor_app) as s:
         filas = s.execute(text("select id, estado, analisis, motivo_error from ofertas order by id")).all()
-        llamadas = s.execute(text("select count(*) from llm_llamadas")).scalar_one()
+    with motor_migrador.connect() as c:   # la app ya no lee `llm_llamadas` (RF-15.24)
+        llamadas = c.execute(text("select count(*) from llm_llamadas")).scalar_one()
     assert [(f.estado, f.analisis) for f in filas[:3]] == [("procesada", "hecho"), ("error", "hecho"),
                                                           ("procesada", "hecho")]
     assert filas[1].motivo_error == "RuntimeError"
