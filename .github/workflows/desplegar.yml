@@ -49,12 +49,18 @@ jobs:
     environment: produccion
     env:
       SHA: ${{ github.event.workflow_run.head_sha }}
+      SERVIDOR_HOST: ${{ secrets.SERVIDOR_HOST }}
     steps:
+      # Sin servidor todavía (parte 2 sin hacer) no hay a dónde publicar: el paso se salta y el flujo termina en verde.
       # Secretos del entorno `produccion` (parte 2): SERVIDOR_HOST, SERVIDOR_HUELLA (known_hosts), CLAVE_PUBLICAR (privada).
       - name: "Publicar por SSH (clave restringida: solo lanza publicar.sh con el SHA)"
+        if: env.SERVIDOR_HOST != ''
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.SERVIDOR_HUELLA }}" > ~/.ssh/known_hosts
           printf '%s\n' "${{ secrets.CLAVE_PUBLICAR }}" > ~/.ssh/publicar
           chmod 600 ~/.ssh/publicar
           ssh -i ~/.ssh/publicar -o StrictHostKeyChecking=yes "horma@${{ secrets.SERVIDOR_HOST }}" "$SHA"
+      - name: Sin servidor todavía
+        if: env.SERVIDOR_HOST == ''
+        run: echo "::notice::SERVIDOR_HOST no existe (parte 2 de la 018 sin hacer), imágenes publicadas y nada que desplegar"

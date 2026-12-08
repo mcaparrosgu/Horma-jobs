@@ -59,6 +59,16 @@ def test_el_flujo_de_desplegar_solo_corre_en_main_y_tras_la_ci():
     assert f["jobs"]["publicar"]["environment"] == "produccion"
 
 
+def test_sin_servidor_el_paso_de_publicar_se_salta_y_no_falla():
+    """8-dic: sin SERVIDOR_HOST (parte 2 sin hacer) el flujo fallaba en cada fusión y mandaba un correo."""
+    f = yaml.safe_load((RAIZ / ".github/workflows/desplegar.yml").read_text(encoding="utf-8"))
+    publicar = f["jobs"]["publicar"]
+    assert publicar["env"]["SERVIDOR_HOST"] == "${{ secrets.SERVIDOR_HOST }}"
+    por_nombre = {p["name"]: p for p in publicar["steps"]}
+    ssh = next(p for n, p in por_nombre.items() if n.startswith("Publicar por SSH"))
+    assert ssh["if"] == "env.SERVIDOR_HOST != ''"
+
+
 def test_las_imagenes_no_llevan_env_ni_data():
     ignorado = (RAIZ / ".dockerignore").read_text(encoding="utf-8").split()
     assert ".env" in ignorado and ".env.*" in ignorado and "data" in ignorado
