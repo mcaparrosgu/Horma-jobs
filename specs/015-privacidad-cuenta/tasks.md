@@ -87,6 +87,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     subida → worker; pasa) y el eval `perfil` pone el nombre del caso en el contexto (`evals.py`; simulado: 19 de 19).
     **Falta el 🛑:** `horma eval correr perfil --flujo langgraph --tope-coste 2` (≤ 2 USD), con el OK de Mar y
     memoria libre. T07 sigue sin marcar hasta entonces; después, suite en verde, `specs/index.md` al día y PR.
+  - **Eval hecho (8-dic, OK de Mar 12:04):** `perfil` con `--flujo langgraph`: 19 de 19 casos, aprobado, 0,3993 USD (de 2,5 del sobre). `fechas` 0,95; el resto al 100 %. Resultado: `evals/resultados/2026-12-08T130723-perfil.json`. Falta: suite en verde, `specs/index.md` y PR.
 
 ### `privacidad-seguridad` (RF-15.23 a 15.28) — 0 USD
 - [ ] T08 — RLS en los puntos de control (migración `s15_seguridad`) y conexión del checkpointer por tarea con la
