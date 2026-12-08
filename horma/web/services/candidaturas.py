@@ -126,7 +126,8 @@ def _url_legible(engine: Engine, o: dict) -> str | None:
 
 
 # --- crear, tablero y detalle ------------------------------------------------------------------
-def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str) -> dict:
+def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str,
+                   sin_carta: bool = False) -> dict:
     """Pide la lectura de la original por la vía de «Por URL» y guarda una copia privada y entera
     (RF-13.36). Si ya hay una copia con esa dirección, la usa: si está analizada, prepara sobre ella."""
     canonica = url_canonica(url)
@@ -135,7 +136,7 @@ def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str) ->
                        if url_canonica(x["url"]) == canonica), None)
         lista = bool(previa) and repo.oferta_procesada(s, previa["id"])
     if previa and lista:
-        return crear(engine, usuaria_id, previa["id"])
+        return crear(engine, usuaria_id, previa["id"], sin_carta=sin_carta)
     if previa:
         return {"leer": {"oferta_id": previa["id"]}}
     r = servicio_ofertas.pedir_lectura_url(engine, usuaria_id, url)
@@ -143,7 +144,7 @@ def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str) ->
 
 
 def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False,
-          con_extracto: bool = False) -> dict:
+          con_extracto: bool = False, sin_carta: bool = False) -> dict:
     """Con una oferta «sin texto completo» (RF-14.16) intenta antes leer la original (RF-13.36): devuelve
     `leer` (lectura en marcha) o `pedir_texto` (que lo pegue, RF-13.36b); con `con_extracto` sigue sin él."""
     a = ajustes()
@@ -167,13 +168,15 @@ def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False
                 raise ErrorCandidatura(409, MOTIVO_CERRADA)
             url = _url_legible(engine, o) or ""
     if url is not None:
-        return _leer_original(engine, usuaria_id, oferta_id, url) if url else {"pedir_texto": MOTIVO_PEGAR}
+        if not url:
+            return {"pedir_texto": MOTIVO_PEGAR}
+        return _leer_original(engine, usuaria_id, oferta_id, url, sin_carta)
     with sesion_de(engine, usuaria_id) as s:
         try:
             with s.begin_nested():
                 # RF-10.15b: la información de la corrección de esta oferta viaja con la candidatura nueva.
                 candidatura_id = repo.crear(s, usuaria_id, oferta_id,
-                                            repo_matches.informacion_de(s, oferta_id))
+                                            repo_matches.informacion_de(s, oferta_id), sin_carta)
         except IntegrityError as e:  # dos peticiones a la vez: el índice único parcial manda
             raise ErrorCandidatura(409, "Ya tienes una candidatura abierta para esta oferta.") from e
         tarea = presupuesto.encolar(s, usuaria_id, "candidatura", candidatura_id, a.tope_coste_candidatura,
