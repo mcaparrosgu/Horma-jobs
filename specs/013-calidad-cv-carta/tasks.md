@@ -143,6 +143,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     cerrada de acentos; el trabajo es llevarlos a `generar_pdf`, el selector con color, pasar el lector y mirarlos en
     el navegador. Supuestos (D-262): Familjen Grotesk en lugar de Bahnschrift y Carlito en lugar de Calibri; diseño y
     color en la misma columna, sin migración.
+  - **Hecho (8-dic, tarde):** `generar_pdf` con los seis diseños y 14 colores de paleta cerrada (`elegir`, `paletas`); Carlito (OFL) en `horma/assets/fuentes`; selector con color (`selectorDiseno`) y `?diseno=n:color`; los ids antiguos se leen como su número. Tests de PDF y de contraste en verde (0 USD); **sin ejecutar** los de base de datos del selector. **Falta:** capturas a 1280 y 390 px (tarea pesada, con «adelante»), abrir los PDF a mano y la prueba de Mar (lote D). No cambia el texto del CV ni de la carta, así que no afecta al eval `cv` ni a T15.
 - [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.
@@ -156,4 +157,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     que no funcione: el envío no se menciona.
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
-  - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md`. Espera a los diseños de T18 y al OK de Mar.
+  - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md` (D.8 y D.9 con los seis diseños y su color, D-281). Espera a T18 y al OK de Mar.
