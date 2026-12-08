@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pydantic import BaseModel, ValidationError
 
 from horma.config import ajustes
-from horma.llm import metricas, vigilancia
+from horma.llm import contexto, marcadores, metricas, vigilancia
 from horma.llm.proveedor import ESCRITURA_CACHE_1H, LECTURA_CACHE, Proveedor
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA
 
@@ -68,11 +68,15 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     proveedor = proveedor or _proveedor_por_defecto()
     nombre_modelo, (p_in, p_out) = _modelo_real(modelo)
     esquema = esquema_salida.model_json_schema()
-    usuario = entrada.model_dump_json()
+    tapador = marcadores.Tapador(contexto.actuales())   # RF-15.4: el modelo no recibe nombre ni contacto
+    datos_entrada = tapador.objeto(entrada.model_dump(mode="json"))
+    mapa = tapador.mapa
+    usuario = json.dumps(datos_entrada, ensure_ascii=False, separators=(",", ":")) if mapa \
+        else entrada.model_dump_json()
     # RF-4.5: marca y registra; no bloquea. Se mira el texto real y el JSON: en el JSON un salto de línea
     # es la secuencia «barra n» y una orden al principio de línea no casaría con el límite de palabra.
     senales = tuple(dict.fromkeys(
-        [*vigilancia.senales_entrada(usuario), *vigilancia.senales_entrada(_cadenas(entrada.model_dump()))]))
+        [*vigilancia.senales_entrada(usuario), *vigilancia.senales_entrada(_cadenas(datos_entrada))]))
     t_in = t_out = 0
     gastado = 0.0  # tokens por precio, ya con el factor de cada respuesta
     t0 = time.monotonic()
@@ -110,7 +114,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
                        + r.tokens_cache_escritura * ESCRITURA_CACHE_1H)
             gastado += (entrada * p_in + r.tokens_salida * p_out) * r.factor
             try:
-                salida = esquema_salida.model_validate(json.loads(r.texto))
+                salida = esquema_salida.model_validate(marcadores.reponer(json.loads(r.texto), mapa))
             except (ValidationError, json.JSONDecodeError) as e:
                 error_validacion = str(e)
                 continue
