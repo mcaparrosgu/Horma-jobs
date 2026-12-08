@@ -131,15 +131,18 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (8-dic; en navegador solo se vio la candidatura y el selector de Perfil, a 1280 y 390 px; los flujos con clic, sin ver):** el servicio y el agente venían de R (T10b); ahora `GET
     /api/perfil/ideas-logros/generales` (sin modelo), el botón en el aviso «Sin cifras» (suelto y agrupado) y el
     componente en la guía de la 006.
-- [ ] T18 — Tres diseños de CV y papelería de la carta; elección junto a «Aprobar y descargar» y «Descargar PDF».
-  - **Test:** el lector de programas pasa al 100 % con los tres diseños y con CV difíciles (dos páginas, nombres
-    largos, tildes); Horma recuerda el último diseño.
-  - **Navegador:** los PDF abiertos a mano en los tres diseños; selector a 1280 y 390 px, claro y oscuro.
+- [ ] T18 — Seis diseños de CV y papelería de la carta, con color de acento de una paleta cerrada (D-281, RF-13.26 y
+  RF-13.26b); elección junto a «Aprobar y descargar» y «Descargar PDF».
+  - **Test:** el lector de programas pasa al 100 % con los seis diseños, en todos sus colores y con CV difíciles (dos
+    páginas, nombres largos, tildes, «fi»); contraste ≥ 4,5:1 en cada color; Horma recuerda el último diseño y color;
+    los ids antiguos se leen como sus números.
+  - **Navegador:** los PDF abiertos a mano en los seis diseños; selector a 1280 y 390 px, claro y oscuro.
   - **Hecho (8-dic):** selector (`selectorDiseno`) junto a «Aprobar y descargar», a las descargas de la candidatura y
     a «Descargar PDF» de Perfil; `?diseno=` en las descargas y `diseno` al aprobar; Horma recuerda el último
-    (migración 0050, `ajustes_perfil.diseno_pdf`). **Falta, y por eso T18 sigue abierta:** los diseños de Mar (llegan
-    de Mar a `Extra Horma jobs\disenos-013`; los tres de ahora son provisionales), pasar el
-    lector con ellos y mirarlos en el navegador.
+    (migración 0050, `ajustes_perfil.diseno_pdf`). **Diseños de Mar llegados (8-dic 12:46, D-281):** seis, con paleta
+    cerrada de acentos; el trabajo es llevarlos a `generar_pdf`, el selector con color, pasar el lector y mirarlos en
+    el navegador. Supuestos (D-262): Familjen Grotesk en lugar de Bahnschrift y Carlito en lugar de Calibri; diseño y
+    color en la misma columna, sin migración.
 - [x] T19 — Editor con formato para el CV y la carta. Primero en la guía.
   - **Test:** negrita, lista y título dan el Markdown de siempre y vuelven igual; lo pegado entra sin formato; la
     carta no ofrece negrita.

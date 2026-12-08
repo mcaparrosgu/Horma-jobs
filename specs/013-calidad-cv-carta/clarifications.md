@@ -101,7 +101,7 @@ Están en los informes F2 (`docs/investigacion/f2-cv-carta-ideales.md`, apartado
   requisito que la oferta llame «imprescindible», «obligatorio» o «indispensable». Salen también en el detalle de la
   oferta, junto a las condiciones (RF-12.25), para no gastar en una candidatura que se va a descartar. Avisan y no
   frenan (D-058).
-- **S12 · Diseños:** tres (el actual, «Sobrio», y dos más). Se eligen junto a «Aprobar y descargar» y a «Descargar
+- **S12 · Diseños:** tres (el actual, «Sobrio», y dos más); **seis con color de acento desde el 8-dic (D-281)**. Se eligen junto a «Aprobar y descargar» y a «Descargar
   PDF», y Horma recuerda el último. Tipografías con licencia OFL,
   incluidas en el repo.
 - **S13 · Fecha de la carta:** ciudad y fecha larga («Madrid, 26 de noviembre de 2026»). MM-AAAA (RF-10.14j) vale
