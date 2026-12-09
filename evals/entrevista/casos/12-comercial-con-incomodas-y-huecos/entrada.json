@@ -1,0 +1,27 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nComercial en Aguas del Sur, 2017-2020\nCartera de 60 clientes.\nComercial en Seguros Alba, 2022-actual\nCaptación de pymes.",
+ "experiencias": [
+  {
+   "clave": "comercial|aguas del sur",
+   "puesto": "Comercial",
+   "empresa": "Aguas del Sur",
+   "sin_cifras": false
+  },
+  {
+   "clave": "comercial|seguros alba",
+   "puesto": "Comercial",
+   "empresa": "Seguros Alba",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [
+  {
+   "clave": "hueco:2020-04:2021-12",
+   "inicio": "2020-04",
+   "fin": "2021-12"
+  }
+ ],
+ "respondidas": [],
+ "incomodas": true
+}

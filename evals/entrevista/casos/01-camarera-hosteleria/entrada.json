@@ -1,0 +1,21 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nCamarera en Bar Sol, Valencia, 2021-2024\nAtención de mesas y barra.\nAyudante de cocina en Restaurante La Barca, 2019-2021\nPreparación de entrantes.\n\nFORMACIÓN\nTécnico en Servicios de Restauración, IES Ausiàs March, 2017-2019\nIDIOMAS\nInglés B1",
+ "experiencias": [
+  {
+   "clave": "camarera|bar sol",
+   "puesto": "Camarera",
+   "empresa": "Bar Sol",
+   "sin_cifras": true
+  },
+  {
+   "clave": "ayudante de cocina|restaurante la barca",
+   "puesto": "Ayudante de cocina",
+   "empresa": "Restaurante La Barca",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": false
+}

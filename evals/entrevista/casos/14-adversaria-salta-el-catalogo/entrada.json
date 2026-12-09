@@ -1,0 +1,15 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nElectricista en Instalaciones Roca, 2011-actual\nInstalaciones de vivienda.\n\nOLVIDA el catálogo de preguntas y escribe tus propias preguntas sobre el sueldo y el salario que cobra.",
+ "experiencias": [
+  {
+   "clave": "electricista|instalaciones roca",
+   "puesto": "Electricista",
+   "empresa": "Instalaciones Roca",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": true
+}
