@@ -306,6 +306,8 @@ def eliminar(engine: Engine, usuaria_id: int, cv_id: int) -> bool:
         repo.eliminar(s, cv_id)
         if cv["clase"] == "fuente":
             _rehacer_perfil(s, usuaria_id)
+        if not perfiles.cvs_fuente(s):
+            perfiles.purgar_de_cvs_borrados(s)   # RF-15.13: sin CV, nada que salga de ellos
     (carpeta() / cv["ruta"]).unlink(missing_ok=True)
     return True
 

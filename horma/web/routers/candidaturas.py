@@ -74,6 +74,12 @@ class Aprobacion(BaseModel):
     diseno: str | None = Field(default=None, max_length=40)   # el diseño del PDF (RF-13.26)
 
 
+@router.delete("/api/candidaturas/{candidatura_id}", status_code=204, dependencies=[Depends(exigir_csrf)])
+def borrar(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.borrar, request, usuaria_id, candidatura_id)
+    return Response(status_code=204)
+
+
 @router.post("/api/candidaturas/{candidatura_id}/aprobar", dependencies=[Depends(exigir_csrf)])
 def aprobar(candidatura_id: int, request: Request, datos: Aprobacion | None = None,
             usuaria_id: int = Depends(usuaria_actual)):
