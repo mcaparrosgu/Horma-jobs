@@ -30,3 +30,15 @@ def documentos(s: Session) -> list[dict]:
         "from cv_archivos where clase in ('fuente', 'carta') and texto is not null "
         "order by escrito_por_ella desc, id limit :n"), {"n": MAX_DOCUMENTOS}).mappings().all()
     return [{**f, "texto": f["texto"][:MAX_CARACTERES]} for f in filas]
+
+
+def documentos_con_entrevista(s: Session) -> list[dict]:
+    """Los de `documentos` y, si las hay, sus respuestas de la entrevista como un documento más, escrito por
+    ella: de ahí salen la voz y las expresiones (RF-16.27). Solo sus palabras, no las preguntas."""
+    docs = documentos(s)
+    respuestas = [f[0] for f in s.execute(text(
+        "select respuesta from respuestas where not prefiere_no and respuesta <> '' order by id"))]
+    if respuestas:
+        docs.append({"tipo": "entrevista", "texto": "\n\n".join(respuestas)[:MAX_CARACTERES],
+                     "escrito_por_ella": True})
+    return docs

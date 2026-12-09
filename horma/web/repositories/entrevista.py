@@ -10,6 +10,13 @@ def respuestas(s: Session) -> list[dict]:
     return [dict(f._mapping) for f in s.execute(text(f"select {_CAMPOS} from respuestas order by id"))]
 
 
+def para_fuentes(s: Session) -> list[dict]:
+    """Lo que entra como fuente de CV y carta: las respuestas con texto; sin las de «Prefiero no contarlo»."""
+    return [dict(f._mapping) for f in s.execute(text(
+        "select catalogo, pregunta, respuesta from respuestas where not prefiere_no and respuesta <> '' "
+        "order by id"))]
+
+
 def guardar_respuesta(s: Session, usuaria_id: int, *, origen: str, clave: str | None, catalogo: int | None,
                       pregunta: str, normalizada: str, respuesta: str, prefiere_no: bool) -> dict:
     """Una por clave y usuaria: volver a responder la misma pregunta actualiza la fila."""

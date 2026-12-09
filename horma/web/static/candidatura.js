@@ -307,10 +307,13 @@ function historial() {
 }
 
 // --- borrador de una versión anterior del perfil (RF-5.1f) ---------------------------------------
-function avisoDesfasada() {
+// También cuando hay respuestas nuevas de su entrevista (RF-16.26): mismo botón, otro motivo.
+function avisoDesfasada(respuestasNuevas = false) {
   const d = nodo("div", null, "panel");
-  d.append(nodo("p", "Preparada con una versión anterior de tu perfil", "alerta"));
-  d.append(nodo("p", "Puedes aprobarla igualmente. Si prefieres que use tu perfil actual, vuelve a prepararla.", "suave"));
+  d.append(nodo("p", respuestasNuevas ? "Tienes respuestas nuevas de tu entrevista" : "Preparada con una versión anterior de tu perfil", "alerta"));
+  d.append(nodo("p", respuestasNuevas
+    ? "Puedes aprobarla igualmente. Si prefieres que use tus respuestas nuevas, vuelve a prepararla."
+    : "Puedes aprobarla igualmente. Si prefieres que use tu perfil actual, vuelve a prepararla.", "suave"));
   const fila = nodo("div", null, "fila");
   const volver = boton("Volver a preparar", () => {
     volver.hidden = true;
@@ -366,6 +369,7 @@ function pintar() {
     partes.push(boton("Reintentar", () => accion(`/api/candidaturas/${ID}/reintentar`, {}, "Preparando de nuevo…")));
   } else {
     if (c.desfasada) partes.push(avisoDesfasada());
+    else if (c.respuestas_nuevas) partes.push(avisoDesfasada(true));
     partes.push(avisoTextoParcial(), eliminatorios(), comoLoLeeran(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
       documento("Carta de presentación", "carta_contenido"));
     if (c.estado === "borrador") partes.push(aprobar());
