@@ -101,6 +101,15 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 - **Cuentas, en este orden (cada una con 🛑):** servidor de OVH (VPS-2 con su copia automática); almacén de objetos
   de OVH en otra región; servicio de aviso; Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
   Google con su dirección de vuelta y límite de gasto en la cuenta del modelo.
+- **Tailscale (D-299):** cuenta de Tailscale de Mar (plan gratuito, comprobado antes de abrirla que admite uso
+  comercial). `deploy/cerrar-22.sh` (se puede repetir): instala Tailscale en el servidor, lo une a la red de Mar con una
+  clave de un solo uso (la teclea Mar, no pasa por el chat), comprueba que se entra por SSH por la red privada con la
+  clave de siempre y, solo entonces, cambia `ufw` a 80 y 443 abiertos y 22 solo por la interfaz `tailscale0`. Caddy
+  sirve `/admin` solo a las direcciones de Tailscale y devuelve 404 por el dominio público; Mar entra por el
+  nombre del servidor en su red. `desplegar.yml` usa la acción oficial de Tailscale con una credencial OAuth efímera
+  (etiqueta `tag:ci`, solo con permiso para el 22 del servidor) antes del paso SSH; secretos nuevos del entorno
+  `produccion`: `TS_OAUTH_CLIENT_ID` y `TS_OAUTH_SECRET`. Respaldo: la consola de OVH (acceso por navegador) para volver
+  a abrir el 22 si Tailscale falla. Primera vez: el 22 sigue abierto hasta que T16 prueba el acceso por Tailscale.
 - **Secretos:** Mar rellena `.env.produccion` en su PC (ignorado por git, nunca por el chat) con las claves de fuera
   (modelo, Google, correo, almacén, Sentry). El agente lo copia al servidor con `scp` sin leerlo; los internos se
   generan allí (`preparar-servidor.sh`).
@@ -121,7 +130,7 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 | Servidor OVH VPS-2 | 7,21 € al mes + IVA [L, 7-dic]; se confirma al contratar si ese precio exige permanencia |
 | Copia automática de OVH | 1,10 € al mes + IVA [L, 7-dic] |
 | Almacén de objetos (copias de 14 días) | Céntimos al mes: unos pocos GB [E] |
-| Servicio de aviso, Sentry y GHCR | 0 (planes gratuitos; imágenes privadas con token de solo lectura, D-269) |
+| Servicio de aviso, Sentry, Tailscale y GHCR | 0 (planes gratuitos; imágenes privadas con token de solo lectura, D-269) |
 | Comprobaciones en producción (T16) | Sobre de 1 USD de modelo [E]: unas candidaturas y una recomendación con datos inventados |
 | **Total desde la semana 2** | **~10-11 € al mes con IVA** (antes, con Vercel, ~40-55 USD) |
 | Entorno de pruebas, en el paso 9 | 0 (otro proyecto en el mismo servidor) o ~4,6 € al mes con IVA (VPS-1); se elige entonces |
