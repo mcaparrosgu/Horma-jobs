@@ -11,6 +11,7 @@ from sqlalchemy import create_engine, text
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.buscar_ofertas import buscar_ofertas
+from horma.web import legal
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
 from horma.web.services.cv import carpeta
@@ -34,6 +35,8 @@ fichero = carpeta() / f"capturas-{u}.pdf"
 fichero.write_bytes(bytes(pdf.output()))
 
 with sesion_de(motor, u) as s:
+    # Con la política sin ver, todas las pantallas llevarían a /politica-nueva (RF-15.22).
+    s.execute(text("select ver_politica(cast(:u as integer), cast(:v as text))"), {"u": u, "v": legal.POLITICA["version"]})
     cv_id = cv.crear(s, u, nombre="Currículum de hostelería y atención al público 2026",
                      nombre_original="curriculum-ana-prueba-hosteleria-2026.pdf", ruta=fichero.name,
                      tipo="pdf", clase="fuente", tamano=fichero.stat().st_size, texto=CV,
