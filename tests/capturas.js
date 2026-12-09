@@ -12,6 +12,7 @@ const PUERTO = process.env.CAPTURAS_PUERTO || '8010';
 const BASE = `http://localhost:${PUERTO}`;
 const COPIA = `horma-capturas-${PUERTO}`;
 const salida = process.argv[2] || path.join(os.tmpdir(), 'horma-capturas');
+const solo = (process.argv[3] || '').split(',').filter(Boolean);   // p. ej. «ofertas,configuracion»
 
 function playwright() {
   try { return require('playwright'); } catch {}
@@ -27,6 +28,9 @@ function playwright() {
 const docker = (args, input) => execFileSync('docker', args, { input, encoding: 'utf8' }).trim();
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
 
+// «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
+const abrirConCandidatura = async (p) => { await p.selectOption('#estado', 'candidatura'); await pulsar('button.chevron')(p); };
+
 const pantallas = (candidatura) => [
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
@@ -38,13 +42,10 @@ const pantallas = (candidatura) => [
   ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#que-buscas > summary') }],
   ['ofertas-anadir', '/ofertas', { accion: pulsar('#abrir-anadir'), ventana: true }],
+  ['ofertas-envio-boton', '/ofertas', { accion: abrirConCandidatura }],
+  ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
   ['candidaturas', '/candidaturas'],
   ['candidatura', `/candidaturas/${candidatura}`],
-  ['configuracion', '/configuracion'],
-  ['privacidad', '/privacidad', { anonima: true }],
-  ['proveedores', '/proveedores', { anonima: true }],
-  ['aviso-legal', '/aviso-legal', { anonima: true }],
-  ['recuperar', '/recuperar', { anonima: true }],
   ['configuracion', '/configuracion'],
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
@@ -77,10 +78,12 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia } = {}] of pantallas(candidatura)) {
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia } = {}] of pantallas(candidatura).filter(([n]) => !solo.length || solo.some((x) => n.startsWith(x)))) {
           const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
-          await ctx.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));
+          // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).
+          await ctx.route('**/*', (r) => (r.request().method() === 'GET' || r.request().url().endsWith('/api/envio/direccion')
+            ? r.continue() : r.abort()));
           if (!anonima) await ctx.addCookies([{ name: 'horma_sesion', value: cookie, url: BASE }]);
           // «Pide menos de lo que tienes», las condiciones que faltan y «Mi valoración» (RF-12.25, 12.26 y 12.36) se
           // fuerzan en la respuesta: el catálogo no se toca.

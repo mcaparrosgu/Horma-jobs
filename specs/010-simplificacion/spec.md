@@ -1,7 +1,7 @@
 ---
 type: spec
 title: simplificacion — Spec funcional
-description: Requisitos de la simplificación de Horma en notación EARS — recorrido de 4 pantallas y 4 clics, ocho conceptos, tres pestañas, candidatura sin CV base, «Tu CV completo» en PDF, bandeja «Por resolver», un agente por oferta, caché de la compatibilidad, presupuesto diario único, orden interno y las correcciones tras la prueba (S7: avance en su pantalla, avisos agrupados, carta, PDF del CV, simetría y el repaso del 22-nov; S8: correcciones de la pasada del 22-nov; S10: subir varios documentos a la vez) — y la lista de requisitos anteriores que sustituye.
+description: Requisitos de la simplificación de Horma en notación EARS — recorrido de 4 pantallas y 4 clics, diez conceptos, tres pestañas, candidatura sin CV base, «Tu CV completo» en PDF, bandeja «Por resolver», un agente por oferta, caché de la compatibilidad, presupuesto diario único, orden interno y las correcciones tras la prueba (S7: avance en su pantalla, avisos agrupados, carta, PDF del CV, simetría y el repaso del 22-nov; S8: correcciones de la pasada del 22-nov; S10: subir varios documentos a la vez) — y la lista de requisitos anteriores que sustituye.
 tags: [spec, simplificacion, ux, frontend, costes, arquitectura, agentes]
 status: active
 sources: [./clarifications.md, ../system.md, ../constitution.md, ../002-perfil-recomendacion/spec.md, ../003-candidatura/spec.md, ../005-correcciones-profesor/spec.md, ../006-rediseno-2c/spec.md, ../007-ajustes-pantalla/spec.md, ../008-portada-ofertas/spec.md, ../009-cv-maestro-entrevista/spec.md]
@@ -63,7 +63,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   `/ofertas` con la ventana «Añadir oferta» abierta; `/cv-base` → `/perfil`.
 
 ### Palabras (RF-10.2)
-- **RF-10.2** La usuaria DEBERÁ ver solo estos ocho conceptos (P4):
+- **RF-10.2** La usuaria DEBERÁ ver solo estos diez conceptos (P4):
 
   | Nombre | Qué es, en una línea | Sustituye a |
   |---|---|---|
@@ -75,6 +75,8 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   | **Candidatura** | Tu CV y tu carta para una oferta. Nada sale sin tu aprobación. | CV adaptado, carta, preparación |
   | **Cómo escribes** | Tu forma de redactar, que Horma imita. | Guía de estilo |
   | **Tu entrevista** | Preguntas de recruiter que respondes por escrito o dictando. Horma usa lo que cuentas en tus CV y cartas. *(Spec 016, RF-16.30.)* | — |
+| **Horma envía por ti** | Horma envía las candidaturas que eliges o que cumplen tu regla. *(Spec 011, parte 2.)* | Autoaplicar, envío automático |
+| **Pendientes de ti** | Lo que para un envío hasta que respondas. *(Spec 011, parte 2.)* | — |
 
 - **RF-10.2b** «Compatibilidad» DEBERÁ ser la única palabra para el número 0-100; ningún texto de la usuaria
   DEBERÁ decir «nota», «puntuación» ni «match».
