@@ -13,7 +13,7 @@ PROMPTS = {n: (Path(__import__(a.__module__, fromlist=["x"]).__file__).parent / 
 
 
 def test_estan_los_16_agentes_activos_y_los_2_aparcados():
-    assert len(AGENTES) == 16 and len(APARCADOS) == 2 and len(PROMPTS) == 18  # S12 +1, S13 +2, S16 +1
+    assert len(AGENTES) == 17 and len(APARCADOS) == 2 and len(PROMPTS) == 19  # S12 +1, S13 +2, S16 +2
 
 
 @pytest.mark.parametrize("nombre", sorted(PROMPTS))

@@ -89,3 +89,10 @@ def fijar_dificiles(s: Session, usuaria_id: int, valor: bool) -> None:
         "insert into ajustes_perfil (usuaria_id, entrevista_dificiles) values (:u, :v) "
         "on conflict (usuaria_id) do update set entrevista_dificiles = excluded.entrevista_dificiles"),
         {"u": usuaria_id, "v": valor})
+
+
+def para_sugerencia(s: Session) -> list[dict]:
+    """Respuestas guardadas, de la más antigua a la más reciente; el filtro de qué se ve lo pone el código
+    (`tools.sugerencia_respuesta.para_el_agente`)."""
+    return [dict(f._mapping) for f in s.execute(text(
+        "select pregunta, respuesta, prefiere_no, origen from respuestas order by id"))]
