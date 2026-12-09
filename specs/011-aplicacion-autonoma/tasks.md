@@ -241,13 +241,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 bloque G (buzón, `procesar_correo` y `direcciones_horma`) desde T50
 Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
 común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
-- [ ] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
+- [x] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
   - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
     lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
     enlace; ningún enlace del correo, saludo ni nombre de persona sale del lector; el extracto no pasa de 500
     caracteres ni lleva correos ni teléfonos.
   - **Medida (RF-11.36g):** los 10 correos reales del 4-dic (`Extra Horma jobs\alertas-d194`), 80 % o más por portal.
     Una línea aquí con los recuentos, sin datos de las ofertas.
+    *(9-dic: Indeed, 100 de 100 (100 %); InfoJobs, 34 de 38 (89 %). Los dos entran. En `horma/tools/alertas/`.)*
 - [ ] T49 — Lector de LinkedIn y su prueba (RF-11.36g).
   - **Test:** como en T48, con el id de `jobs/view/<id>` y el enlace limpio.
   - **Medida:** los 15 correos del 8-dic. Con el 80 % o más, LinkedIn entra en la lista; si no, queda fuera y se
