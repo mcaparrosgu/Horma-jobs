@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 3,
+        "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+        "experiencia": null
+      },
+      {
+        "n": 4,
+        "texto": "En tu trabajo más reciente como desarrolladora backend en Nubelia, ¿qué hacías en un día normal?",
+        "experiencia": 0
+      },
+      {
+        "n": 14,
+        "texto": "Fuera de los trabajos con contrato, ¿has hecho algo (prácticas, proyectos propios, voluntariado) que te haya enseñado a trabajar? Cuenta qué hacías tú; no hace falta decir para quién.",
+        "experiencia": null
+      },
+      {
+        "n": 31,
+        "texto": "¿Qué resultado de tu trabajo te enorgullece más? ¿Qué hiciste tú para conseguirlo?",
+        "experiencia": null
+      },
+      {
+        "n": 43,
+        "texto": "En tu puesto de desarrolladora backend en Nubelia, ¿con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+        "experiencia": 0
+      },
+      {
+        "n": 52,
+        "texto": "Cuéntame un problema difícil que tuviste en el trabajo. ¿Qué pasos diste y cómo terminó?",
+        "experiencia": null
+      },
+      {
+        "n": 91,
+        "texto": "Cuéntame un error tuyo en el trabajo del que aprendiste algo. ¿Qué haces distinto desde entonces?",
+        "experiencia": null
+      },
+      {
+        "n": 97,
+        "texto": "Te das cuenta de que has cometido un error en tu trabajo y nadie más lo ha visto. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      },
+      {
+        "n": 126,
+        "texto": "Después de toda tu experiencia, ¿qué te sigue gustando de tu profesión?",
+        "experiencia": null
+      }
+    ]
+  }
+}
