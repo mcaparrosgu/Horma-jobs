@@ -1,0 +1,22 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "¿Has trabajado con TPV?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    },
+    {
+      "id": "b",
+      "etiqueta": "¿Cuál es tu pretensión salarial?",
+      "tipo": "texto",
+      "obligatorio": true
+    }
+  ],
+  "cv_completo": "Camarera de sala en Bar Sol (Madrid), 2020-2023. Manejo de TPV Revo y bandeja. Atendía grupos de hasta 40 personas.\nCurso de manipulador de alimentos (2021).\nIdiomas: español nativo, inglés B2.",
+  "respuestas": []
+}

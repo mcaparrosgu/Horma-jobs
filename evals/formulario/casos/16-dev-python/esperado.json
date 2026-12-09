@@ -1,0 +1,14 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": {
+      "valores": [
+        "3",
+        "three"
+      ],
+      "cita": "Backend developer at Acme Tools, 2021-2024",
+      "fuente": "perfil"
+    },
+    "b": null
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": {
+      "valores": [
+        "Yes"
+      ],
+      "cita": "ran deployments with Docker",
+      "fuente": "perfil"
+    },
+    "b": null
+  }
+}

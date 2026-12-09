@@ -1,0 +1,14 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": {
+      "valores": [
+        "BSc",
+        "Computer Science"
+      ],
+      "cita": "BSc in Computer Science (2020)",
+      "fuente": "perfil"
+    },
+    "b": null
+  }
+}
