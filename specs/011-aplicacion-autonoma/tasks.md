@@ -193,6 +193,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Nota (9-dic):** en local, los tests del bloque; la suite entera la pasa la CI del PR.
 
 ### D · Estado, puerta, registro y portal de mentira (rama `envio-d`; RF-11.11 a 11.16b, RF-11.35 y 11.35b) 🔒 pasos 3 (PDF comprobado) y 5 (vigencia antes de enviar)
+*(9-dic, relevo. Bloque C: T19 a T24 hechas, en el PR #130 (rama `envio-c`, migración 0059; el eval `formulario`, en
+umbral). El D va en la rama `envio-d`, con la migración **0060**; su 🔒 (PDF comprobado y `tools/sigue_abierta.py`)
+está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendientes. Nadie llama todavía a
+`responder_formulario`, al agente ni a `envios.pausar`: los une `flows/aplicar.py` (T25 y T28).)*
+
 - [ ] T25 — Tabla `envios` y su máquina de estados (D-004).
   - **Test:** las transiciones del plan; ninguna vuelve atrás desde `enviando`; dos lanzamientos del mismo paso no
     lo repiten.
