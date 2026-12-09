@@ -25,7 +25,7 @@ NORMALES = [p["n"] for p in pe.candidatas(set(), False) if not {"dilema", "incó
 
 
 def _salida(numeros):
-    return {"preguntas": [{"n": n, "texto": next(p["texto"] for p in pe.candidatas(set(), False)
+    return {"preguntas": [{"n": n, "texto": next(p["texto"] for p in pe.candidatas(set(), True)
                                                  if p["n"] == n), "experiencia": None} for n in numeros],
             "instrucciones_embebidas": []}
 
