@@ -6,6 +6,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from horma.config import ajustes
+from horma.tools import preguntas_entrevista as pe
 from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
 from horma.tools.catalogo_entrevista import cargar
 from horma.tools.datos_delicados import filtrar
@@ -36,8 +37,44 @@ class EntrevistaAbierta(Exception):
 
 
 def estado(engine: Engine, usuaria_id: int) -> dict:
+    """Lo que pinta «Tu entrevista» (RF-16.29): el estado, las preguntas de la entrevista con lo que ya tienen
+    contestado y, si procede, el seguimiento. Con «Incluir preguntas difíciles» apagado, las incómodas sin
+    responder no salen, tampoco las ya preparadas (RF-16.7b)."""
     with sesion_de(engine, usuaria_id) as s:
-        return {"entrevista": repo.ultima_entrevista(s), "respuestas": repo.respuestas(s)}
+        ultima = repo.ultima_entrevista(s)
+        respuestas = repo.respuestas(s)
+        dificiles = repo.dificiles(s)
+        preparando = tareas.sin_terminar(s, TAREA, usuaria_id)
+        hechas = repo.claves_respondidas(s)
+        preguntas = [{**p, "respondida": clave_de(p) in hechas}
+                     for p in ((ultima or {}).get("preguntas") or {}).get("preguntas", [])
+                     if dificiles or "incómoda" not in p.get("tipos", []) or clave_de(p) in hechas]
+        abierta = ultima is not None and ultima["terminada_en"] is None
+        seguimiento = None
+        if ultima is not None and not abierta and not preparando:
+            seguimiento = _tamano_del_seguimiento(s)
+    sin_responder = sum(1 for p in preguntas if not p["respondida"])
+    nombre = ("preparando" if preparando else "sin_empezar" if ultima is None
+              else "en_curso" if abierta else "hecha")
+    return {"estado": nombre, "entrevista": ultima, "preguntas": preguntas, "sin_responder": sin_responder,
+            "respuestas": respuestas, "dificiles": dificiles, "seguimiento": seguimiento}
+
+
+def _tamano_del_seguimiento(s: Session) -> int | None:
+    """Cuántas preguntas más se ofrecen (RF-16.10), o None si nada es nuevo: sin modelo, solo código."""
+    datos = datos_para_preparar(s)
+    if datos is None:
+        return None
+    nuevo = pe.novedades(datos["huecos"], datos["experiencias"], datos["ya_preguntado"])
+    huecos = min(len(nuevo["huecos"]), pe.MAX_HUECOS)
+    if not nuevo["experiencias"]:
+        return huecos or None
+    return pe.SEGUIMIENTO[1]
+
+
+def fijar_dificiles(engine: Engine, usuaria_id: int, valor: bool) -> None:
+    with sesion_de(engine, usuaria_id) as s:
+        repo.fijar_dificiles(s, usuaria_id, valor)
 
 
 def _limpiar(texto: str) -> tuple[str, list[str]]:

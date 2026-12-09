@@ -37,6 +37,17 @@ def ver(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return servicio.estado(request.app.state.engine, usuaria_id)
 
 
+class Ajustes(BaseModel):
+    dificiles: bool
+
+
+@router.put("/api/entrevista/ajustes", status_code=204, dependencies=[Depends(exigir_csrf)])
+def ajustes(datos: Ajustes, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    """«Incluir preguntas difíciles» (RF-16.7b, D-270): apagado de fábrica."""
+    servicio.fijar_dificiles(request.app.state.engine, usuaria_id, datos.dificiles)
+    return Response(status_code=204)
+
+
 @router.post("/api/entrevista", status_code=202, dependencies=[Depends(exigir_csrf)])
 def preparar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     """«Empezar mi entrevista» o «Responder N preguntas más»: encola la preparación (RF-16.5, RF-16.10)."""
