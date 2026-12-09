@@ -20,9 +20,9 @@ def _coincide_en_node(consulta, campos):
         pytest.skip("node no está instalado")
     js = leer("comun.js")
     fn = re.search(r"function coincideBusqueda\(.*?\n\}\n", js, re.S).group(0)
-    salida = subprocess.run(
-        [node, "-e", fn + f"console.log(JSON.stringify(coincideBusqueda({json.dumps(consulta)}, {json.dumps(campos)})))"],
-        capture_output=True, text=True, check=True).stdout
+    llamada = f"coincideBusqueda({json.dumps(consulta)}, {json.dumps(campos)})"
+    salida = subprocess.run([node, "-e", fn + f"console.log(JSON.stringify({llamada}))"],
+                            capture_output=True, text=True, check=True).stdout
     return json.loads(salida)
 
 
