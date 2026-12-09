@@ -472,7 +472,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017, «Puerta del paso 8»). Sobre del
   paso: 1 USD (D-262).
 - **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277) y ajustada el 9-dic
-  con F8 (D-286 a D-288).
+  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
 

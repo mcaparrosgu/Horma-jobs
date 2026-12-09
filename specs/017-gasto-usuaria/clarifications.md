@@ -127,6 +127,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **Sin agente nuevo y sin eval:** todo es código; los tests usan el proveedor simulado.
 
 ### Del 9-dic, con F8 (D-286 a D-288)
+**Aceptados por Mar el 9-dic a las 10:25 (D-296),** por la coordinadora, a «un "sí" o un cambio a los siete
+supuestos»: «si». Los siete que cambian lo que ve: el pase solo por código hasta cobrar, el pase de 30 días para las
+cuentas que ya existen, dónde se canjea el código, lo que sigue en el gratuito, la candidatura de ejemplo, el correo de
+tres días antes con el cobro y los textos que F8 no traía. Los demás son técnicos, sin efecto a la vista.
+
 - **El plan no se guarda: sale de los pases.** Una usuaria está en el plan pase si tiene uno en vigor (tabla `pases`) y
   en el gratuito si no. Descartado `usuarias.plan`: serían dos fuentes para lo mismo y habría que cambiarla al acabar
   cada pase.

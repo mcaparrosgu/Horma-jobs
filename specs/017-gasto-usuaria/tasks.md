@@ -31,7 +31,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### Spec
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página; D-273 y
   D-274). P3, la candidatura sin margen, decidida con el informe F19 (D-277). *Ajustadas el 9-dic con F8 (D-286 a
-  D-288): planes gratuito y pase, paquete, códigos y candidatura de ejemplo; resumen para leer.*
+  D-288): planes gratuito y pase, paquete, códigos y candidatura de ejemplo; supuestos aceptados por Mar el 9-dic, 10:25
+  (D-296).*
 
 ### `gasto-topes` (RF-17.1 a 17.13, 17.20 a 17.24c, 17.26 a 17.28) 🔒 paso 4 (015) en `main`
 - [ ] T02 — Migración `s17_gasto`: `planes` con `gratuito` y `pase` y sus valores de fábrica, las cuatro claves de
