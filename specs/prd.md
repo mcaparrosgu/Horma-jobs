@@ -87,7 +87,7 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7 y 8); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
 
 | Paso | Qué | Spec | Historia | Carril |
@@ -103,6 +103,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
+| 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
 | 9 | Salida a usuarias | sin spec propia | — | B, lo técnico; después, las personas |
 | 10 | Envío real | 011 (parte 3) | US-001 | — |
 
@@ -463,9 +464,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (3,2 €) y el peor caso, el tope de 8 USD (7,4 €): 4,6 € y 0,5 € de margen. Cada alta gratuita, ~0,13 USD (0,12 €).
     Precio, cupo y topes se revisan con el coste medido (spec 017, T11), dos semanas de uso real (E5) y las cinco
     personas del paso 9.
-  - El cobro (Stripe directo, pago único, solo España; D-286) y lo que pide la ley de consumo al pagar (precio con IVA,
-    botón «Pagar 9,99 €», confirmación y desistimiento): [pendiente: en qué paso entra; decide Mar]. Antes de cobrar,
-    al abogado (DEP-04).
+  - El cobro (Stripe directo, pago único, solo España; D-286) y lo que pide la ley de consumo al pagar: paso 8b, spec
+    019 (D-297). Hasta que se encienda, el pase llega por código y los botones de compra no se ven.
 - **Puerta de salida:** test del worker con tope bajo para cada tope y para el saldo del paquete (NFR-06); coste medio
   de una candidatura tras el paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el
   servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una candidatura en espera y una
@@ -475,6 +475,36 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
+
+### Paso 8b · Cobro y condiciones de uso (spec 019)
+
+- **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal, que llega hacia mediados de enero. Se
+  construye tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
+  como el canal del portal del paso 10 (D-297, F17). Las condiciones de uso hacen falta desde la primera usuaria del
+  paso 9, aunque aún no se cobre.
+- **Historia:** ninguna nueva; completa US-006 (el paquete y el pase, comprados).
+- **Qué incluye** (RF-018 y RF-019; F8, apartados 7 y 8):
+  - Pago único con Stripe Checkout, con tarjeta y Bizum, solo en España (D-286). Activa el pase o suma el paquete al
+    confirmarlo Stripe; nunca un cargo automático ni una renovación (ley de consumo, art. 60 bis).
+  - Los botones de compra que la spec 017 deja ocultos, con el precio con IVA a la vista: «Pase de 30 días · 9,99 €» y
+    «5 candidaturas · 3,99 €» (D-286, D-288). Los precios, cambiables en Admin.
+  - Antes de pagar, «Pase de 30 días: 20 candidaturas. 9,99 €, IVA incluido. Un solo pago: no se renueva. Puedes
+    desistir en 14 días.», la casilla «Quiero empezar ya», sin marcar, y el botón «Pagar 9,99 €». Después, un correo
+    con lo comprado, el precio y cómo desistir; y tres días antes de acabar el pase, otro: «Tu pase acaba el 7 de
+    enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
+  - «Desistir de esta compra», en Configuración (Directiva (UE) 2023/2673).
+  - Condiciones de uso, publicadas sin sesión y enlazadas desde la portada y Configuración, con el aviso de D-284 en
+    condicional: «Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar
+    una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.». Se publican desde el paso 9; la parte del pago, al
+    encender el cobro.
+- **Puerta de salida:** construido, con los tests en modo de prueba de Stripe en verde y las condiciones publicadas.
+  Encender el cobro (modo real) es aparte: con el «sí» del abogado (DEP-04), el alta de Mar y su cuenta de Stripe
+  verificada (DEP-10), y lo decide Mar. ⚠️ Un cobro real no se deshace solo: se devuelve.
+- **Coste:** 0 € mientras esté apagado. Encendido, 1,5 % + 0,25 € por pago (0,40 € en un pase) y lo que cuesta estar
+  dada de alta (~110-160 € al mes con gestoría, F8, apartado 6) [E]. ~3-4 días de construcción.
+- **Spec:** `specs/019-cobro/`, [pendiente: la escribe Opus en la semana 2 o 3; D-297].
+- **Depende de:** el paso 8 (planes, paquete y el hueco de los botones de compra), el paso 7 (correo saliente) y DEP-10
+  (cuenta de Stripe en modo de prueba). Para encender: DEP-04 y DEP-10.
 
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
@@ -502,7 +532,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     B (D-260): el paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su mínimo (NFR-03, D-294); prueba con
   cinco personas hecha; evaluación de impacto hecha.
-- **Depende de:** los pasos 2 a 8, el paso 11 (Horma desplegada), DEP-03, DEP-04 y DEP-08.
+- **Depende de:** los pasos 2 a 8, las condiciones de uso del paso 8b (D-284, D-297), el paso 11 (Horma desplegada),
+  DEP-03, DEP-04 y DEP-08. No espera a cobrar: las cinco personas entran con códigos de pase (D-287).
 
 ### Paso 10 · Envío real (spec 011, parte 3)
 
@@ -566,6 +597,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-015 | enseñar a la usuaria su consumo en unidades que entienda y avisarla antes del límite | 017 | 8 |
 | RF-016 | mostrar el aviso de dato personal retirado, calificar como «no apta» una fuente que responde 403 y unificar los controles de Ofertas y Perfil (botones de archivo, resaltado, barras y rango de compatibilidad) | 011 | 1 |
 | RF-017 | buscar ofertas por lugar: municipio, comarca, provincia, comunidad autónoma, país o remoto, varios a la vez | 014 | 5 |
+| RF-018 | cobrar el pase y el paquete con un pago único, con el precio con IVA a la vista, confirmación y desistimiento, y solo en modo real con el «sí» legal | 019 | 8b |
+| RF-019 | publicar las condiciones de uso, con el aviso de que Horma redacta con IA (D-284) | 019 | 8b |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
 
@@ -650,8 +683,6 @@ No son exclusiones de principio: no entran ahora.
 - Servidor MCP, extensión de navegador y aplicación nativa.
 - Fuera de España y otros idiomas.
 - Embeddings y taxonomías externas.
-- El cobro (Stripe directo, pago único; D-286). Los planes, el precio y el paquete ya están decididos (F8, D-286 a
-  D-288) y la spec 017 los construye sin cobrar: [pendiente: en qué paso entra el cobro; decide Mar].
 - Compra de ofertas a proveedores, salvo el hueco que quede tras la muestra (7.1; D-137, D-141 y D-151).
 
 Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
@@ -686,7 +717,9 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
 - DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264); desbloquean el paso 11, parte 2.
+- DEP-10: cuenta de Stripe de Mar: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con el alta
+  de autónoma, para encenderlo (D-297).
 
-**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-017, NFR-01 a NFR-10, RES-01 a RES-09 y las
+**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-019, NFR-01 a NFR-10, RES-01 a RES-09 y las
 historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
 las que cambiaron están en `docs/decisiones.md` (documento de trabajo).
