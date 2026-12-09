@@ -1,0 +1,21 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nDesarrolladora backend en Nubelia, 2020-actual\nAPIs en Python y PostgreSQL; despliegues semanales.\nDesarrolladora junior en Estudio Ámbar, 2018-2020\nWebs a medida.\n\nFORMACIÓN\nGrado en Ingeniería Informática, 2014-2018",
+ "experiencias": [
+  {
+   "clave": "desarrolladora backend|nubelia",
+   "puesto": "Desarrolladora backend",
+   "empresa": "Nubelia",
+   "sin_cifras": true
+  },
+  {
+   "clave": "desarrolladora junior|estudio ámbar",
+   "puesto": "Desarrolladora junior",
+   "empresa": "Estudio Ámbar",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": true
+}

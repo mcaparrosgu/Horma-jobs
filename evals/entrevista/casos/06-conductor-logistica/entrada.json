@@ -1,0 +1,27 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nConductor de reparto en Transportes Mira, 2012-2022\nRutas urbanas, 40 entregas diarias.\nMozo de almacén en Logística Este, 2008-2012\n\nCARNÉS\nC+E",
+ "experiencias": [
+  {
+   "clave": "conductor de reparto|transportes mira",
+   "puesto": "Conductor de reparto",
+   "empresa": "Transportes Mira",
+   "sin_cifras": false
+  },
+  {
+   "clave": "mozo de almacén|logística este",
+   "puesto": "Mozo de almacén",
+   "empresa": "Logística Este",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [
+  {
+   "clave": "hueco:2022-03:2023-09",
+   "inicio": "2022-03",
+   "fin": "2023-09"
+  }
+ ],
+ "respondidas": [],
+ "incomodas": true
+}

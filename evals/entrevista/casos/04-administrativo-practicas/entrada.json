@@ -1,0 +1,15 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nPrácticas de administración en Gestoría Levante, 2024\nArchivo y atención telefónica.\n\nFORMACIÓN\nCiclo de Grado Superior en Administración y Finanzas, 2022-2024",
+ "experiencias": [
+  {
+   "clave": "prácticas de administración|gestoría levante",
+   "puesto": "Prácticas de administración",
+   "empresa": "Gestoría Levante",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": false
+}
