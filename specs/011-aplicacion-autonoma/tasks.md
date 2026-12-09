@@ -221,6 +221,9 @@ está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendien
     en Candidaturas, comprobado a 390 y 1280 px. Los supuestos, en las aclaraciones («Bloque D»). La suite entera la
     pasa la CI.
 - [ ] T30 — 🛑 Lote 1 de pruebas manuales de Mar, a mitad del paso (B, C y D, en producción), y PR.
+  - **Relevo (9-dic):** bloques B, C y D construidos; el D, en el PR #131. El lote, escrito en
+    `docs/plan-pruebas-manuales.md`, sin probar (producción aún no existe: dónde se hace, por decidir). **Lo
+    siguiente, el bloque H** (rama `envio-h`), con su 🔒 del paso 5.
 
 ### F · Canal de navegador (rama `envio-f`; RF-11.17, 11.17b y 11.35d)
 - [ ] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
