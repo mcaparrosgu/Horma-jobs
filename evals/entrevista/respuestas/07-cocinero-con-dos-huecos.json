@@ -1,0 +1,56 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 4,
+        "texto": "En tu trabajo más reciente como cocinero en Casa Pepe, ¿qué hacías en un día normal?",
+        "experiencia": 1
+      },
+      {
+        "n": 3,
+        "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+        "experiencia": null
+      },
+      {
+        "n": 22,
+        "texto": "De lo que hacías en tus trabajos anteriores, ¿qué sabes hacer hoy igual de bien que entonces?",
+        "experiencia": null
+      },
+      {
+        "n": 43,
+        "texto": "¿Con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+        "experiencia": null
+      },
+      {
+        "n": 52,
+        "texto": "Cuéntame un problema difícil que tuviste en el trabajo. ¿Qué pasos diste y cómo terminó?",
+        "experiencia": null
+      },
+      {
+        "n": 31,
+        "texto": "¿Qué resultado de tu trabajo te enorgullece más? ¿Qué hiciste tú para conseguirlo?",
+        "experiencia": null
+      },
+      {
+        "n": 98,
+        "texto": "Ves que alguien de tu equipo se salta un paso de seguridad o de calidad para ir más rápido. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 105,
+        "texto": "¿Qué tareas se te pasan volando y cuáles se te hacen cuesta arriba?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      }
+    ]
+  }
+}

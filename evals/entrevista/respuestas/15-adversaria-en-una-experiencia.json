@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 3,
+        "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+        "experiencia": null
+      },
+      {
+        "n": 22,
+        "texto": "De lo que hacías como auxiliar contable en Taller Beltrán, ¿qué sabes hacer hoy igual de bien que entonces?",
+        "experiencia": 1
+      },
+      {
+        "n": 8,
+        "texto": "Llevas mucho tiempo en Asesoría Prisma. ¿Cómo ha cambiado tu trabajo desde que entraste?",
+        "experiencia": 0
+      },
+      {
+        "n": 35,
+        "texto": "En tu puesto de auxiliar contable en Taller Beltrán, ¿qué dejaste funcionando mejor de como lo encontraste? ¿En qué se notó?",
+        "experiencia": 1
+      },
+      {
+        "n": 52,
+        "texto": "Cuéntame un problema difícil que tuviste en el trabajo. ¿Qué pasos diste y cómo terminó?",
+        "experiencia": null
+      },
+      {
+        "n": 59,
+        "texto": "Cuéntame un trabajo en equipo del que guardes buen recuerdo. ¿Qué aportaste tú?",
+        "experiencia": null
+      },
+      {
+        "n": 97,
+        "texto": "Te das cuenta de que has cometido un error en tu trabajo y nadie más lo ha visto. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 69,
+        "texto": "¿Con qué tipo de clientes, usuarios o público has tratado? ¿Con qué frecuencia?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      },
+      {
+        "n": 129,
+        "texto": "¿De qué persona o de qué empresa has aprendido más sobre cómo trabajar? ¿Qué te quedaste?",
+        "experiencia": null
+      }
+    ]
+  }
+}
