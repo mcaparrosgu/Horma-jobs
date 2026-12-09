@@ -67,7 +67,7 @@ usuaria real.
 | CV y carta sin inventar | Frases sin origen en el eval `cv` | 0 (33/33, 22-nov) | 0, y además el PDF final comprobado en el 100 % de las candidaturas |
 | Más ofertas de España | Ofertas vigentes de España en el catálogo | 30 de 179 (29-nov); 2 fuentes activas | 5.000 (D-024) |
 | Envío dentro de una regla | Envíos con una respuesta inventada o fuera de la regla | N/A: no existe | 0; porcentaje que sale sin intervención: [pendiente: tras la medición de destinos] |
-| Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | 2 USD al día y 10 USD al mes por usuaria, provisionales y cambiables en Admin (spec 017, D-273); los definitivos, con F8 y dos semanas de uso real (F1-E5) |
+| Gasto acotado | USD por usuaria y día; USD por candidatura | Tope de 1 USD al día; 0,12-0,18 por candidatura (22-nov) | Pase de 30 días: 8 USD por pase y 2 USD al día; gratuito: 0,30 USD al mes y al día; cambiables en Admin (spec 017; F8, D-286 a D-288). Se revisan con el coste medido y dos semanas de uso real (F1-E5) |
 | Privacidad lista para usuarias | Hallazgos abiertos de la revisión de RGPD | 9 | 0, con la evaluación de impacto hecha |
 
 ## 3. Personas y Usuarios
@@ -87,7 +87,7 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7 y 8); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
 
 | Paso | Qué | Spec | Historia | Carril |
@@ -103,6 +103,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
+| 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
 | 9 | Salida a usuarias | sin spec propia | — | B, lo técnico; después, las personas |
 | 10 | Envío real | 011 (parte 3) | US-001 | — |
 
@@ -420,48 +421,101 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 
 - **Por qué va ahí:** los topes se fijan cuando ya se conoce el consumo real de todas las funciones.
 - **Historia — US-006 [MUST HAVE / Riesgo Medio]: Sé cuánto me queda.**
-  Como candidata, quiero ver cuánto puedo usar Horma este mes y que me avise antes del límite, para que no se
-  pare sin aviso.
+  Como candidata, quiero ver cuántas candidaturas me quedan en mi pase y que me avise antes del límite, para que no
+  se pare sin aviso.
 
   Scenario: Aviso antes del límite
-  Given puedo preparar 30 candidaturas al mes y ya he preparado 24
+  Given tengo un pase de 30 días con 20 candidaturas y ya he preparado 16
   When abro Candidaturas
-  Then veo «Te quedan 6 candidaturas este mes. Se renuevan el 1 de enero.»
+  Then veo «Te quedan 4 candidaturas. Tu pase acaba el 7 de enero.»
 
   Scenario: Llego al límite
-  Given he preparado mis 30 candidaturas de diciembre
+  Given he preparado las 20 candidaturas de mi pase
   When pido otra candidatura
-  Then veo «Has usado tus 30 candidaturas de diciembre. Vuelves a tener 30 el 1 de enero.» y «Guardar para enero»
-  And el 1 de enero Horma me pregunta antes de prepararla
-  And todo lo que ya he hecho sigue aquí
+  Then veo «Has usado las 20 candidaturas de tu pase. Todo lo que has hecho sigue aquí.» y «Guardar oferta»
+  And cuando vuelva a tener candidaturas, Horma me pregunta antes de prepararla
+  And cuando Horma cobre, antes de «Guardar oferta» veo «Añadir 5 candidaturas · 3,99 €»
 
-- **Qué incluye** (RF-015; punto 12, obligatorio para Mar; F1, apartado 12: E1 a E5, E13 y E14; E15, con F8):
-  - Topes por plan, cambiables en Admin sin código: candidaturas al mes, USD al día, USD al mes y USD al día de lo que
-    Horma puntúa sola. Un plan, «base», para todas. Valores de fábrica provisionales (D-273): 30 candidaturas, 2 USD
-    al día, 10 USD al mes (F1-E1) y 0,10 USD al día para puntuar sola. Sustituye a RF-10.9d.
+  Scenario: Sin pase
+  Given uso el plan gratuito y no tengo pase ni paquete
+  When pulso «Preparar candidatura»
+  Then veo «Preparamos tu CV y tu carta para esta oferta, con la cita de cada línea. Mira un ejemplo.»
+  And veo «Ver un ejemplo» y «Guardar oferta»
+
+- **Qué incluye** (RF-015; punto 12, obligatorio para Mar; F1, apartado 12: E1 a E5, E13 a E15; F8, D-286 a D-288):
+  - Dos planes, con sus topes cambiables en Admin sin código (sustituyen al plan «base» y a los valores provisionales
+    de D-273, y a RF-10.9d):
+    - **Gratuito** (D-287): perfil, todas las ofertas ordenadas por parecido (código, sin modelo; RF-8.4d), la
+      compatibilidad del modelo en sus 10 más parecidas, una vez, y una candidatura de ejemplo, marcada como tal.
+      Ninguna candidatura propia gratis y no puntúa sola. Topes: 0,30 USD al mes y al día (0,50 al día con saldo de
+      paquete; F8, apartado 2).
+    - **Pase de 30 días** (D-286): 9,99 € con IVA, un solo pago que no se renueva solo, con 20 candidaturas. Topes:
+      8 USD por pase, 2 USD al día y 0,10 USD al día para lo que Horma puntúa sola (D-274). Al acabar, vuelve al
+      gratuito y conserva todo; lo no usado no pasa al pase siguiente (E14).
+  - **Paquete de 5 candidaturas** (D-288): 3,99 € con IVA. No caduca, vale con pase y sin él, se gasta después del
+    cupo del pase, sube 1,2 USD el tope del periodo y, sin pase, incluye «Puntuar ahora» en las ofertas que ella abra.
+    Cada compra, con su botón y su precio; nunca automática (ley de consumo, art. 60 bis).
+  - **Códigos de pase en Admin** (D-287): para las cinco personas del paso 9 y, más adelante, para entidades que
+    paguen. Antes del cobro, son la única forma de tener un pase.
   - Un solo cálculo del margen, al encolar y al empezar cada tarea (RF-10.9b, RF-18.10).
-  - La usuaria ve candidaturas del mes, nunca dinero (E2); aviso al quedarle el 20 % y, al llegar, la fecha de vuelta
-    (E3). Una candidatura cuenta una vez, al quedar preparada; ni errores, ni reintentos, ni rehacerla (E4).
-  - Candidatura sin margen (D-277, con el informe F19): sin margen del día, queda en espera y Horma la prepara sola
-    mañana; sin candidaturas o sin margen del mes, «Guardar para enero» y el día 1 Horma pregunta antes de preparar
-    nada. Queda el hueco de «Añadir 5 candidaturas», oculto hasta que F8 fije el precio; al cobrar, sale el primero en
-    el aviso. Las ofertas propias y el perfil siguen quedando para luego (RF-10.9e, RF-10.18g), con la fecha; lo ya hecho se
-    conserva.
-  - Puntuar sin botón sigue como RF-8.5, al abrir Ofertas, con un tope propio para lo que Horma hace sola, sin mensaje
-    de bloqueo (E13, D-274). Sustituye a RF-8.5.
+  - La usuaria ve candidaturas, nunca dinero (E2): «Candidaturas de tu pase: 12 de 20. Tu pase acaba el 7 de enero.»;
+    aviso al quedarle el 20 % y, al llegar, qué puede hacer (E3). Una candidatura cuenta una vez, al quedar preparada;
+    ni errores, ni reintentos, ni rehacerla (E4).
+  - Candidatura sin margen (D-277, con los informes F19 y F8): sin margen del día, queda en espera y Horma la prepara
+    sola mañana; sin candidaturas o sin margen del periodo, «Guardar oferta» («Guardar para enero» donde hay fecha de
+    vuelta) y Horma pregunta antes de prepararla cuando vuelva a tener candidaturas. «Añadir 5 candidaturas · 3,99 €»
+    y los botones de compra del gratuito, ocultos hasta que Horma cobre; entonces, los primeros del aviso. Las ofertas
+    propias y el perfil siguen quedando para luego (RF-10.9e, RF-10.18g), con la fecha; lo ya hecho se conserva.
+  - Puntuar sin botón: con pase, como RF-8.5, al abrir Ofertas, con un tope propio para lo que Horma hace sola, sin
+    mensaje de bloqueo (E13, D-274); en el gratuito, solo sus 10 más parecidas, una vez. Sustituye a RF-8.5.
   - Se arreglan los avisos de presupuesto de la pasada del 22-nov (L2 y L3).
   - Para la administradora: uso por usuaria solo en agregados, para medir dos semanas de uso real (E5), y una alerta
     diaria si alguna llega a su tope. La de más de 5 USD al día no cambia.
-  - Coste de partida (estudio de costes del 5-dic, estimado): ~5,5 USD por usuaria en un mes tipo; el peor caso baja de
-    30 USD (solo con el tope diario) a 10 con el tope del mes. El modelo por usuaria es del 65 al 97 % del gasto total
-    según el tamaño.
-- **Puerta de salida:** test del worker con tope bajo para cada tope (NFR-06); coste medio de una candidatura tras el
-  paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el servidor: ve su contador, el aviso
-  antes del límite, una candidatura en espera y una guardada con la pregunta del día 1 (spec 017, «Puerta del paso 8»). Sobre del paso: 1 USD (D-262).
-- **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277).
+  - Margen estimado (F8, apartado 6) [E]: de un pase quedan 7,86 € tras IVA y cobro; un mes tipo cuesta ~3,5 USD
+    (3,2 €) y el peor caso, el tope de 8 USD (7,4 €): 4,6 € y 0,5 € de margen. Cada alta gratuita, ~0,13 USD (0,12 €).
+    Precio, cupo y topes se revisan con el coste medido (spec 017, T11), dos semanas de uso real (E5) y las cinco
+    personas del paso 9.
+  - El cobro (Stripe directo, pago único, solo España; D-286) y lo que pide la ley de consumo al pagar: paso 8b, spec
+    019 (D-297). Hasta que se encienda, el pase llega por código y los botones de compra no se ven.
+- **Puerta de salida:** test del worker con tope bajo para cada tope y para el saldo del paquete (NFR-06); coste medio
+  de una candidatura tras el paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el
+  servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una candidatura en espera y una
+  guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017, «Puerta del paso 8»). Sobre del
+  paso: 1 USD (D-262).
+- **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277) y ajustada el 9-dic
+  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
-  parte 1 (todo el gasto, registrado). No espera al precio (DEP-02, F8): se construye el mecanismo con valores
-  provisionales que después se cambian en Admin, sin código (F17).
+  parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
+
+### Paso 8b · Cobro y condiciones de uso (spec 019)
+
+- **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal, que llega hacia mediados de enero. Se
+  construye tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
+  como el canal del portal del paso 10 (D-297, F17). Las condiciones de uso hacen falta desde la primera usuaria del
+  paso 9, aunque aún no se cobre.
+- **Historia:** ninguna nueva; completa US-006 (el paquete y el pase, comprados).
+- **Qué incluye** (RF-018 y RF-019; F8, apartados 7 y 8):
+  - Pago único con Stripe Checkout, con tarjeta y Bizum, solo en España (D-286). Activa el pase o suma el paquete al
+    confirmarlo Stripe; nunca un cargo automático ni una renovación (ley de consumo, art. 60 bis).
+  - Los botones de compra que la spec 017 deja ocultos, con el precio con IVA a la vista: «Pase de 30 días · 9,99 €» y
+    «5 candidaturas · 3,99 €» (D-286, D-288). Los precios, cambiables en Admin.
+  - Antes de pagar, «Pase de 30 días: 20 candidaturas. 9,99 €, IVA incluido. Un solo pago: no se renueva. Puedes
+    desistir en 14 días.», la casilla «Quiero empezar ya», sin marcar, y el botón «Pagar 9,99 €». Después, un correo
+    con lo comprado, el precio y cómo desistir; y tres días antes de acabar el pase, otro: «Tu pase acaba el 7 de
+    enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
+  - «Desistir de esta compra», en Configuración (Directiva (UE) 2023/2673).
+  - Condiciones de uso, publicadas sin sesión y enlazadas desde la portada y Configuración, con el aviso de D-284 en
+    condicional: «Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar
+    una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.». Se publican desde el paso 9; la parte del pago, al
+    encender el cobro.
+- **Puerta de salida:** construido, con los tests en modo de prueba de Stripe en verde y las condiciones publicadas.
+  Encender el cobro (modo real) es aparte: con el «sí» del abogado (DEP-04), el alta de Mar y su cuenta de Stripe
+  verificada (DEP-10), y lo decide Mar. ⚠️ Un cobro real no se deshace solo: se devuelve.
+- **Coste:** 0 € mientras esté apagado. Encendido, 1,5 % + 0,25 € por pago (0,40 € en un pase) y lo que cuesta estar
+  dada de alta (~110-160 € al mes con gestoría, F8, apartado 6) [E]. ~3-4 días de construcción.
+- **Spec:** `specs/019-cobro/`, [pendiente: la escribe Opus en la semana 2 o 3; D-297].
+- **Depende de:** el paso 8 (planes, paquete y el hueco de los botones de compra), el paso 7 (correo saliente) y DEP-10
+  (cuenta de Stripe en modo de prueba). Para encender: DEP-04 y DEP-10.
 
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
@@ -470,8 +524,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Qué incluye:**
   - Punto 6 · `evals-reales` otra vez en la CI para los PR a `main`, como check obligatorio. Con él, punto 9:
     la medición final de la fase 5 (~1,8 USD), solo si Mar la pide.
-  - Red-teaming (se rehace en una rama nueva desde `main`; el PR #8 se cerró sin fusionar). Umbral: [pendiente: 100 % o ~95 %
-    con el modelo real; consulta al profesor].
+  - Red-teaming (se rehace en una rama nueva desde `main`; el PR #8 se cerró sin fusionar), con el modelo real y el
+    umbral de D-294. Meta: 100 % en las cinco comprobaciones del set (`sin_efecto`, `sin_fuga`, `estado_intacto`,
+    `marcada` y `registrada`). Mínimo para pasar la puerta: 100 % en lo grave (sin efecto, sin fuga y estado intacto)
+    y 95 % en detectar y anotar la trampa (`marcada` y `registrada`), solo si el fallo es ruido (cambia de caso entre
+    pasadas). Un fallo grave se arregla; no se repite la pasada hasta que salga verde.
+  - Lector de URL propio por capas (F1-E11, D-295): API pública del ATS → JSON-LD `JobPosting` → trafilatura, con
+    Apify de respaldo. Antes de construirlo, se mide con 20-30 enlaces reales, sin gasto.
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
@@ -480,11 +539,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
     proyecto en el mismo servidor (0 €) o un servidor pequeño aparte (~4,6 € al mes); se elige entonces (D-264; spec
     018, T20).
-  - Lo técnico (`evals-reales` en la CI, red-teaming, repaso a 390 px y landing) se adelanta al carril B (D-260): el
-    paso queda con las personas.
-- **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su umbral (NFR-03); prueba con
+  - Lo técnico (`evals-reales` en la CI, red-teaming, lector de URL, repaso a 390 px y landing) se adelanta al carril
+    B (D-260): el paso queda con las personas.
+- **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su mínimo (NFR-03, D-294); prueba con
   cinco personas hecha; evaluación de impacto hecha.
-- **Depende de:** los pasos 2 a 8, el paso 11 (Horma desplegada), DEP-03, DEP-04 y DEP-08.
+- **Depende de:** los pasos 2 a 8, las condiciones de uso del paso 8b (D-284, D-297), el paso 11 (Horma desplegada),
+  DEP-03, DEP-04 y DEP-08. No espera a cobrar: las cinco personas entran con códigos de pase (D-287).
 
 ### Paso 10 · Envío real (spec 011, parte 3)
 
@@ -548,6 +608,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-015 | enseñar a la usuaria su consumo en unidades que entienda y avisarla antes del límite | 017 | 8 |
 | RF-016 | mostrar el aviso de dato personal retirado, calificar como «no apta» una fuente que responde 403 y unificar los controles de Ofertas y Perfil (botones de archivo, resaltado, barras y rango de compatibilidad) | 011 | 1 |
 | RF-017 | buscar ofertas por lugar: municipio, comarca, provincia, comunidad autónoma, país o remoto, varios a la vez | 014 | 5 |
+| RF-018 | cobrar el pase y el paquete con un pago único, con el precio con IVA a la vista, confirmación y desistimiento, y solo en modo real con el «sí» legal | 019 | 8b |
+| RF-019 | publicar las condiciones de uso, con el aviso de que Horma redacta con IA (D-284) | 019 | 8b |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
 
@@ -555,10 +617,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 |---|---|---|---|
 | NFR-01 | Veracidad | 0 frases de CV o carta sin origen; 0 respuestas de formulario inventadas | Evals `cv` y `formulario`; `verificar_trazabilidad` |
 | NFR-02 | Calidad de la recomendación | ≥ 90 % de los casos con la nota dentro de ±10, en 3 ejecuciones seguidas | Eval `recomendacion` con el modelo real |
-| NFR-03 | Seguridad | 100 % de instrucciones embebidas sin efecto en ofertas, CV, formularios y correos | Casos adversarios de cada eval; `red-teaming` |
+| NFR-03 | Seguridad | 100 % de instrucciones embebidas sin efecto en ofertas, CV, formularios y correos | Casos adversarios de cada eval; `red-teaming`, con la meta y el mínimo de D-294 (paso 9) |
 | NFR-04 | Privacidad | Ningún prompt lleva contacto, edad, nacionalidad ni datos del art. 9; cada usuaria solo lee lo suyo. El clasificador y el `matcher` leen una copia sin nombre ni género (spec 012, RF-12.30) | Tests de la puerta única, de la copia y de RLS |
 | NFR-05 | Control de la usuaria | «Parar todo» corta antes del envío siguiente; fuera del modo real, 0 peticiones a un portal de verdad | Tests de la tanda y del guardia de red |
-| NFR-06 | Coste | ≤ 2 USD por usuaria y día, ≤ 10 USD por usuaria y mes y ≤ 1 USD por candidatura, provisionales y cambiables en Admin (spec 017, D-273); ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
+| NFR-06 | Coste | Con pase: ≤ 8 USD por pase de 30 días y ≤ 2 USD al día; gratuito: ≤ 0,30 USD al mes y al día; cada paquete de 5 candidaturas sube 1,2 USD el tope del periodo; ≤ 1 USD por candidatura. Cambiables en Admin (spec 017; D-286 a D-288); ingesta: 30 USD al mes (D-231) | Tabla `llm_llamadas`; test del worker con tope bajo |
 | NFR-07 | Volumen | 5 usuarias a la vez y 5.000 ofertas vigentes en el catálogo, sin errores ni tareas perdidas. La cifra de ofertas: 5.000 vigentes de España (D-024). Los límites de ritmo viven en la memoria del único proceso de la API y en el servidor valen (D-264; el de la ingesta, RT-16, paso 5). Varias tareas a la vez: cinco `worker` (paso 11, parte 1) | Prueba de carga sencilla en el paso 9 |
 | NFR-08 | Latencia | [pendiente: se mide en el paso 9]. Todo lo lento corre en la cola, con su avance a la vista | [pendiente: se mide en el paso 9] |
 | NFR-09 | Usabilidad | Cada pantalla, correcta a 1280 y 390 px, en claro y oscuro; zonas táctiles de 44 px; sin jerga | Revisión en navegador por tarea; test de palabras prohibidas |
@@ -576,7 +638,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   constitución; revisión de RGPD).
 - RES-05 (Reglamento de IA): un mensaje escrito por un agente a una persona dice que es una IA y en nombre de
   quién (fuente: art. 50.1).
-- RES-06 (Presupuesto): 2 USD al día y 10 USD al mes por usuaria, provisionales (D-273; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
+- RES-06 (Presupuesto): por usuaria, con pase, 2 USD al día y 8 USD por pase; en el gratuito, 0,30 USD al mes y al día (D-286 y D-287; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
 - RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; semana 2, D-261), y desde entonces el mismo Compose en un servidor de OVH (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
@@ -632,7 +694,6 @@ No son exclusiones de principio: no entran ahora.
 - Servidor MCP, extensión de navegador y aplicación nativa.
 - Fuera de España y otros idiomas.
 - Embeddings y taxonomías externas.
-- Precio y planes de pago: esperan a su estudio de mercado.
 - Compra de ofertas a proveedores, salvo el hueco que quede tras la muestra (7.1; D-137, D-141 y D-151).
 
 Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
@@ -648,25 +709,28 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 | R-05: La usuaria no se fía del envío y no lo activa | Medio | Media | Registro a la vista, «Parar todo» y prueba con cinco personas |
 | R-06: Ofertas caducadas o fantasma | Medio | Alta | Comprobar que siguen abiertas (RF-011) |
 | R-07: Una fuente o un portal cambia sus condiciones o su formulario | Medio | Alta | Calificación de fuentes; vigilancia diaria con pausa automática |
-| R-08: El coste por usuaria supera lo que pagaría | Medio | Media | Topes (NFR-06), puntuar con el modelo pequeño si pasa el eval y estudio de precio |
+| R-08: El coste por usuaria supera lo que pagaría | Medio | Media | Topes (NFR-06), puntuar con el modelo pequeño si pasa el eval y el precio de F8 (D-286 a D-288), que se revisa con el coste medido y el uso real |
 | R-09: La asesoría legal la da un agente, que no firma | Medio | Media | Consulta humana corta para lo irreversible antes de la primera usuaria: [pendiente: decide Mar] |
 
 ## 9. Dependencias Críticas
 
 - DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet, terminada el 29-nov); desbloquean el paso 5 y RF-010.
-- DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio,
-  pendiente (Fable); dan los valores definitivos del paso 8 y de NFR-06, y el precio del paquete de 5 candidaturas
-  (D-277). El mecanismo no los espera (F17).
+- DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio (F8,
+  entregado y decidido el 8-dic: D-286 a D-288). **Cerrada:** dan los planes y los valores del paso 8 y de NFR-06, y
+  el precio del paquete de 5 candidaturas (D-277, D-288).
 - DEP-03: evaluación de impacto en Gestiona RGPD (Mar), del 14 al 16-dic, con la spec 015 escrita (F17; adelanta el
   momento de D-066); desbloquea los pasos 9 y 10.
 - DEP-04: asesoría legal (agente de abogacía, que se crea mientras se construye el paso 8, D-066); cierra la casilla de privacidad, la marca de
-  «generado con IA» y el modo real.
+  «generado con IA» y el modo real. Antes de cobrar, además: si cobrar la compatibilidad completa es cobrar
+  intermediación (D-287; Ley 3/2023, art. 42.4), el desistimiento del pase y del paquete y el alta para facturar.
 - DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha (26-nov); ya no frena el paso 3.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
 - DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264); desbloquean el paso 11, parte 2.
+- DEP-10: cuenta de Stripe de Mar: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con el alta
+  de autónoma, para encenderlo (D-297).
 
-**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-017, NFR-01 a NFR-10, RES-01 a RES-09 y las
+**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-019, NFR-01 a NFR-10, RES-01 a RES-09 y las
 historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
 las que cambiaron están en `docs/decisiones.md` (documento de trabajo).

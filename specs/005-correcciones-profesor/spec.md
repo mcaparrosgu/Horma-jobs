@@ -222,7 +222,8 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
 
 ## Fuera de alcance
 - Integrar las condiciones en la nota de compatibilidad: queda fuera (mejoras futuras, documento de trabajo).
-- Lector de URL propio en capas o con Playwright: queda fuera (mejoras futuras, documento de trabajo).
+- Lector de URL propio en capas o con Playwright: queda fuera (mejoras futuras, documento de trabajo). *(Entra por
+  capas con lo técnico del paso 9 del PRD: D-295.)*
 - Leer los portales vetados desde el servidor, también «por usuaria» (P15). El botón del navegador
   «Enviar a Horma» queda fuera (mejoras futuras, documento de trabajo).
 - Jooble, Careerjet, EURES, SEPE, Tecnoempleo, Manfred y Welcome to the Jungle.
