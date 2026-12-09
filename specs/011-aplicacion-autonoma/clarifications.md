@@ -68,13 +68,28 @@ momento o la mitad por lotes (medido: 0,00069) [E]. Eso son unos 1,2 USD o 0,6 U
 llegar, por lotes o leer cada alerta con Apify. Comprobado que el cruce casa: el `id` de las muestras de Apify de
 Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen las alertas.
 
+**Preguntas a Mar al revisar el bloque (9-dic, ~18:35).**
+- **Copia de las alertas.** Con reenvío, cada alerta le llegaba dos veces (la original y la copia de RF-11.18b). →
+  **D-308:** las alertas reconocidas no se copian; todo lo demás sí, también el código de Gmail para confirmar el
+  reenvío. Cambia RF-11.18b y RF-11.36.
+- **Método.** Mar pidió algo «más profesional y menos rudimentario» que el reenvío a secas. Opciones: reenvío guiado;
+  «Conectar mi correo» con Gmail u Outlook (entra en su buzón y Google pide una evaluación de seguridad anual de
+  pago); sin alertas, solo el catálogo. → **D-309:** reenvío guiado, con pasos por portal y capturas y un aviso
+  cuando llega la primera alerta de cada portal (RF-11.36j). «Conectar mi correo», aparcado hasta que haya usuarias.
+
 **Supuestos** (una sola salida razonable; los que cambian lo que ve Mar, marcados con ◆):
 - Reconocer una alerta: `From` de `indeed.com`, `infojobs.net` o `linkedin.com` (o un subdominio) con DMARC «pass»
   en SES, es decir, DKIM o SPF alineados con ese dominio. Los tres lo publican y pasan; InfoJobs firma también con
   un tercero (`sendgrid.info`), así que no basta un DKIM cualquiera.
-- ◆ Cómo llegan: Indeed deja poner la dirección de Horma en la alerta; LinkedIn e InfoJobs escriben al correo de la
-  cuenta, así que se reenvían desde su correo (Gmail confirma el destino con un código que le llega por la copia).
-  Con reenvío, la alerta le llega dos veces: la original y la copia de RF-11.18b, que RF-11.36 mantiene.
+- ◆ Cómo llegan (D-309): Indeed deja poner la dirección de Horma en la alerta; LinkedIn e InfoJobs escriben al correo
+  de la cuenta, así que se reenvían con un filtro de Gmail o una regla de Outlook. Gmail confirma el destino con un
+  código, que le llega por la copia.
+- ◆ Una alerta reconocida de la que no sale ninguna oferta sí se copia, para que no se pierda si el portal cambia su
+  correo (D-308 y RF-11.36h).
+- ◆ Reenvío guiado (D-309): en Configuración, «Trae tus alertas», una pestaña por portal con sus pasos y capturas y
+  su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»). El aviso «Ya llega tu alerta de <portal>»
+  sale una vez, en pantalla, al abrir Horma; no por correo. Las capturas las saca Mar de sus cuentas (T54a) y se
+  tapa todo dato personal antes de subirlas; si un portal cambia su pantalla, la captura se rehace.
 - ◆ Dónde se ven: en Ofertas, con «De tu alerta de <portal>» y «Mostrar: De mis alertas (N)»; no en «Añadidas por
   mí» (RF-11.31). Sin enlace, el detalle dice «Sin enlace: búscala en <portal> por su título».
 - ◆ Filtros: los de «Qué buscas», como las del catálogo; «Incluir las ofertas que añado» no les afecta. Su puesto no
@@ -132,4 +147,4 @@ Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen l
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
 tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de
-Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail»; extensión de navegador; marca de «generado con IA» (F9-D7).
+Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail» (aparcados para cuando haya usuarias, D-309); extensión de navegador; marca de «generado con IA» (F9-D7).
