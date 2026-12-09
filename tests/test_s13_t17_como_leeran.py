@@ -105,3 +105,14 @@ def test_las_mejoras_sin_motivo_se_dicen_como_algo_que_hacer_y_sin_jerga():
     assert not any(p in t.casefold() for t in MEJORA_PREGUNTA.values() for p in jerga)
     r = linea_persona([{"id": "E2", "respuesta": "no", "motivo": ""}], editada=False)
     assert r["mejoras"] == [MEJORA_PREGUNTA["E2"]]
+
+
+@pytest.mark.bd
+def test_la_vista_previa_da_el_pdf_en_el_diseno_pedido_sin_aprobar_ni_recordarlo(app, motor_app):
+    c, h, u, cb, oferta, cid = _escenario(app, motor_app)
+    r = c.get(f"/api/candidaturas/{cid}/vista-previa/cv.pdf?diseno=4:limon")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert r.headers["content-disposition"] == "inline" and r.content.startswith(b"%PDF")
+    assert c.get(f"/api/candidaturas/{cid}").json()["estado"] == "borrador"
+    assert c.get(f"/api/candidaturas/{cid}/vista-previa/cv.pdf?diseno=4:cobalto").status_code == 422
+    assert c.get(f"/api/candidaturas/{cid}/cv.pdf").status_code == 403   # sigue sin descarga hasta aprobar
