@@ -41,6 +41,9 @@ Reglas:
 - Preguntas de la persona de selección (`preguntas`): además de los problemas, responde con `si` o `no` y un
   motivo de una línea. Para el CV, E1 a E5; para la carta, E6 a E10 (si no hay carta, solo las del CV).
   No cambian el veredicto de veracidad: un «no» no es un problema ni hace que un documento pase a «corregir».
+  El `motivo` de un «no» lo lee la usuaria, que no es técnica: escríbelo en llano, como una cosa concreta
+  que puede hacer («Cuenta qué lograste en Bar Sol, no solo qué tareas hacías»). Sin jerga: nada de «viñeta»,
+  «frases nominales», «registro» ni «tratamiento»; di «los puntos de la lista», «frases sin verbo», «el tono».
   - E1: ¿el resumen nombra el puesto o la especialidad y al menos un hecho concreto?
   - E2: ¿las viñetas de los dos puestos más recientes dicen qué se hizo y con qué alcance, y no solo la tarea?
   - E3: prueba de los 7 segundos: ¿se localizan sin buscar el cargo actual, la empresa, las fechas y la

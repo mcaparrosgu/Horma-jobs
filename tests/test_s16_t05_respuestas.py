@@ -108,3 +108,18 @@ def test_sin_sesion_o_sin_csrf_se_rechaza(app):
     assert _guardar(c, {}).status_code in (401, 403)
     c.cookies.clear()
     assert c.get("/api/entrevista").status_code in (401, 403)
+
+
+def test_una_respuesta_de_ideas_para_medir_logros_es_de_origen_formulario_y_no_se_duplica(app, motor_app):
+    """D-301: «Añadir al CV» guarda por puesto y pregunta; volver a pulsar actualiza, no duplica."""
+    from horma.web.repositories import entrevista as repo
+    c, h, u = entrar(app, "ana")
+    datos = {"origen": "formulario", "clave": "logro:abc", "pregunta": "Camarera en Bar Sol: ¿Cuántas mesas?",
+             "respuesta": "Llevaba ocho mesas por turno."}
+    assert c.post(URL, json=datos, headers=h).status_code == 201
+    assert c.post(URL, json={**datos, "respuesta": "Llevaba nueve mesas por turno."},
+                  headers=h).status_code == 201
+    with sesion_de(motor_app, u) as s:
+        fuentes = repo.para_fuentes(s)
+    assert [f["respuesta"] for f in fuentes] == ["Llevaba nueve mesas por turno."]
+    assert c.post(URL, json={**datos, "origen": "otro"}, headers=h).status_code == 422

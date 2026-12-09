@@ -66,6 +66,7 @@ def test_la_api_da_las_tres_lineas_y_tras_editar_dos_dicen_leido_antes(app, moto
     despues = c.get(f"/api/candidaturas/{cid}").json()["como_lo_leeran"]
     assert despues["ia"]["leido_antes"] and despues["persona"]["leido_antes"]
     assert despues["programas"]["estado"] in ("bien", "falla")
+    assert despues["programas"]["con_cambios"] and not linea["programas"]["con_cambios"]
 
 
 @pytest.mark.bd
@@ -95,3 +96,23 @@ def test_la_preparacion_guarda_lo_que_leyeron_la_ia_y_la_persona_y_reinicia_lo_e
         repo.guardar_preparacion(s, cid, 1, {**r, "lectura_ia": LECTURA, "preguntas_persona": PREGUNTAS})
         g = repo.fila(s, cid)
     assert g["lectura_ia"] == LECTURA and g["preguntas_persona"] == PREGUNTAS and g["editada"] is False
+
+
+def test_las_mejoras_sin_motivo_se_dicen_como_algo_que_hacer_y_sin_jerga():
+    from horma.agents.juez_candidatura.schemas import MEJORA_PREGUNTA, TEXTO_PREGUNTA
+    assert set(MEJORA_PREGUNTA) == set(TEXTO_PREGUNTA)
+    jerga = ("viñeta", "nominal", "registro")
+    assert not any(p in t.casefold() for t in MEJORA_PREGUNTA.values() for p in jerga)
+    r = linea_persona([{"id": "E2", "respuesta": "no", "motivo": ""}], editada=False)
+    assert r["mejoras"] == [MEJORA_PREGUNTA["E2"]]
+
+
+@pytest.mark.bd
+def test_la_vista_previa_da_el_pdf_en_el_diseno_pedido_sin_aprobar_ni_recordarlo(app, motor_app):
+    c, h, u, cb, oferta, cid = _escenario(app, motor_app)
+    r = c.get(f"/api/candidaturas/{cid}/vista-previa/cv.pdf?diseno=4:limon")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert r.headers["content-disposition"] == "inline" and r.content.startswith(b"%PDF")
+    assert c.get(f"/api/candidaturas/{cid}").json()["estado"] == "borrador"
+    assert c.get(f"/api/candidaturas/{cid}/vista-previa/cv.pdf?diseno=4:cobalto").status_code == 422
+    assert c.get(f"/api/candidaturas/{cid}/cv.pdf").status_code == 403   # sigue sin descarga hasta aprobar

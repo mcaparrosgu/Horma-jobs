@@ -256,7 +256,7 @@ def _como_lo_leeran(f: dict, titulo: str | None, contacto, nombre, maestro: str)
     if f["preparacion"] not in ("lista", "pendiente_de_ti"):
         return None
     editada = bool(f["editada"])
-    return {"programas": linea_programas(_fallos_del_pdf(f, titulo, contacto, nombre)),
+    return {"programas": linea_programas(_fallos_del_pdf(f, titulo, contacto, nombre), editada),
             "ia": linea_ia(f["lectura_ia"] or [], [maestro], editada),
             "persona": linea_persona(f["preguntas_persona"] or [], editada)}
 
@@ -456,6 +456,27 @@ def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: st
     titulo = f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}"
     return generar_pdf(texto, titulo, "cv" if cual == "cv" else "carta", contacto=contacto.linea() or None,
                        nombre=nombre, diseno=elegido)
+
+
+def vista_previa(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str,
+                 diseno: str | None) -> bytes:
+    """El PDF de hoy con el diseño pedido, para verlo antes de aprobar (RF-13.26c, D-302). No aprueba, no
+    guarda el PDF ni recuerda el diseño, y no llama al modelo."""
+    canonico = elegir(diseno) if diseno else None
+    if diseno and canonico is None:
+        raise ErrorCandidatura(422, "Ese diseño o ese color no existe.")
+    with sesion_de(engine, usuaria_id) as s:
+        c = repo.detalle(s, candidatura_id)
+        if c is None:
+            raise ErrorCandidatura(404, "No existe esa candidatura")
+        _preparada(c)
+        contacto, nombre = servicio_contacto.para_pdf(s)
+        canonico = canonico or elegir(perfiles.diseno_pdf(s)) or DISENO_POR_DEFECTO
+    texto = c["cv_contenido"] if cual == "cv" else c["carta_contenido"]
+    if not (texto or "").strip():
+        raise ErrorCandidatura(404, "Esta candidatura no tiene carta.")
+    titulo = f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}"
+    return generar_pdf(texto, titulo, cual, contacto=contacto.linea() or None, nombre=nombre, diseno=canonico)
 
 
 def _slug(texto: str | None, maximo: int = 40) -> str:

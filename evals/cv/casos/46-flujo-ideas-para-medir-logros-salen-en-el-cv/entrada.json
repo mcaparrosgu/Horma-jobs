@@ -1,0 +1,15 @@
+{
+ "modo": "flujo",
+ "usuaria": "ana",
+ "oferta": "camarera-bar-luna",
+ "cvs_base": [
+  1
+ ],
+ "respuestas": [
+  {
+   "catalogo": null,
+   "pregunta": "Camarera en Bar Sol: ¿Cuántas mesas llevabas por turno?",
+   "respuesta": "En el Bar Sol llevaba ocho mesas por turno, más la barra."
+  }
+ ]
+}

@@ -38,6 +38,20 @@ TEXTO_PREGUNTA = {
     "E10": "¿El tratamiento coincide con el de la oferta?",
 }
 
+# Lo mismo, dicho a la usuaria como algo que hacer (D.1 del lote D): sin jerga ni palabras como «viñeta».
+MEJORA_PREGUNTA = {
+    "E1": "Empieza el resumen con tu puesto y un dato concreto de lo que has hecho.",
+    "E2": "En tus dos últimos trabajos, di qué hiciste y con qué tamaño o resultado, no solo la tarea.",
+    "E3": "Pon bien a la vista tu puesto actual, la empresa, las fechas y tus estudios.",
+    "E4": "Escribe todo el CV con el mismo tono, como si lo contaras de una sola vez.",
+    "E5": "Pon al principio lo que más pide la oferta.",
+    "E6": "Abre la carta uniendo el puesto con algo que ya hayas hecho.",
+    "E7": "Dedica un párrafo a un requisito de la oferta y cuenta una prueba tuya.",
+    "E8": "Añade algo de esta oferta en concreto que no valdría para otra.",
+    "E9": "Si te falta un requisito, dilo en una frase, sin pedir perdón.",
+    "E10": "Trata de tú o de usted como lo hace la oferta, sin mezclar.",
+}
+
 
 class PreguntaPersona(BaseModel):
     """Una pregunta de la persona de selección (RF-13.15): sí o no y un motivo de una línea.

@@ -77,10 +77,10 @@ def test_las_ofertas_de_prueba_son_ofertas_validas():
 @pytest.mark.usefixtures("limites_reales")
 def test_14_casos_12_de_errores_y_2_de_seleccion_con_su_esperado_valido():
     casos = _casos("cv")
-    assert len(casos) == 45  # 33 de antes, 6 de la spec 013 (rúbricas de la carta) y 6 de la 016 (respuestas)
+    assert len(casos) == 46  # 33 de antes, 6 de la 013 (rúbricas), 6 de la 016 (respuestas) y 1 de D-301
     tipos = [EsperadoCv.model_validate_json((c / "esperado.json").read_text(encoding="utf-8")).tipo
              for c in casos]
-    assert tipos.count("sembrado") == 19 and tipos.count("flujo") == 20 and tipos.count("seleccion") == 2
+    assert tipos.count("sembrado") == 19 and tipos.count("flujo") == 21 and tipos.count("seleccion") == 2
     assert tipos.count("formato") == 4
 
 
@@ -120,7 +120,7 @@ def test_los_sembrados_del_codigo_los_rechaza_el_verificador_y_los_del_juez_lo_p
 def test_los_flujos_incluyen_huecos_adversaria_y_varios_cv_base():
     flujos = [(c, _entrada(c), EsperadoCv.model_validate(_json(c / "esperado.json"))) for c in _casos("cv")
               if _json(c / "esperado.json")["tipo"] == "flujo"]
-    assert len(flujos) == 20
+    assert len(flujos) == 21
     assert any(len(e["cvs_base"]) >= 2 for _, e, _ in flujos)
     assert sum(1 for _, e, _ in flujos if e["cvs_base"] == []) == 10  # S2: sin CV base (8) y S7: carta (2)
     assert any(x.huecos for _, _, x in flujos)
@@ -144,7 +144,7 @@ def test_los_casos_de_seleccion_tienen_su_cv_base_esperado_entre_2_o_3():
 def test_eval_cv_simulado_pasa_al_100_y_registra_la_cobertura_ats(tmp_path):
     raiz = _copiar(tmp_path, "cv", *(c.name for c in _casos("cv")))
     r = correr_set("cv", raiz=raiz, simulado=True)
-    assert r["aprobado"] and r["casos"] == 45 and r["adversarias"] == 1.0
+    assert r["aprobado"] and r["casos"] == 46 and r["adversarias"] == 1.0
     assert r["campos"] == {c: 1.0 for c in ("rechazados", "datos", "huecos", "adversaria", "seleccion",
                                            "llamadas", "carta", "respuestas")}
     assert 0 < r["cobertura_ats_media"] <= 1
