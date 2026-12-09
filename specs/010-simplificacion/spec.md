@@ -204,8 +204,8 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   movimiento (entonces solo avanza con los pasos reales).
 
 ### Gasto (RF-10.9)
-- **RF-10.9** *(La spec 017 lo amplía: topes por plan del día, del mes y de lo que Horma puntúa sola, cambiables en
-  Admin, y candidaturas del mes a la vista; sin construir.)* Horma NO DEBERÁ gastar más de **1 USD al día** (día natural, hora de Madrid) por usuaria, en
+- **RF-10.9** *(La spec 017 lo amplía: topes por plan, gratuito o pase, del día, del periodo y de lo que Horma puntúa
+  sola, cambiables en Admin, y candidaturas del pase a la vista; sin construir.)* Horma NO DEBERÁ gastar más de **1 USD al día** (día natural, hora de Madrid) por usuaria, en
   todo lo que hace para ella: perfil, puntuar, ofertas propias, candidaturas, estilo y lectura de URL (P11).
   Sustituye a RF-8.5b (0,50 USD solo para puntuar) y al límite de 30 sueltas de RF-8.5e y RF-8.5f.
 - **RF-10.9b** El presupuesto DEBERÁ comprobarse en un solo sitio, al encolar la tarea. Cada tarea lleva como
