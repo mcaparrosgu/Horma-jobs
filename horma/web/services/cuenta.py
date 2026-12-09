@@ -13,6 +13,7 @@ from sqlalchemy import Engine, text
 
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
+from horma.web.repositories import envios as repo_envios
 from horma.web.services.cv import carpeta
 
 # Columnas internas que no salen en la descarga: rutas del servidor y claves de ingesta.
@@ -94,21 +95,27 @@ def consentimientos(engine: Engine, usuaria_id: int) -> list[dict]:
             for f in filas]
 
 
-def dar_consentimiento(engine: Engine, usuaria_id: int, tipo: str, version: str) -> None:
+def dar_consentimiento(engine: Engine, usuaria_id: int, tipo: str, version: str,
+                       texto: str | None = None) -> None:
     """Lo da en un clic (RF-15.18); si ya lo tenía vigente con esa versión, no duplica la fila."""
     with sesion_de(engine, usuaria_id) as s:
         ya = s.execute(text("select 1 from consentimientos where tipo = :t and version = :v "
                             "and retirado_en is null"), {"t": tipo, "v": version}).first()
         if not ya:
-            s.execute(text("insert into consentimientos (usuaria_id, tipo, version) values (:u, :t, :v)"),
-                      {"u": usuaria_id, "t": tipo, "v": version})
+            s.execute(text("insert into consentimientos (usuaria_id, tipo, version, texto) "
+                           "values (:u, :t, :v, :x)"),
+                      {"u": usuaria_id, "t": tipo, "v": version, "x": texto})
 
 
 def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: int) -> bool:
     """Un clic, sin pedir motivo (art. 7.3): queda con fecha de retirada y lo que se basaba en él para."""
     with sesion_de(engine, usuaria_id) as s:
-        return s.execute(text("update consentimientos set retirado_en = now() where id = :i "
-                              "and retirado_en is null"), {"i": consentimiento_id}).rowcount == 1
+        tipo = s.execute(text("update consentimientos set retirado_en = now() where id = :i "
+                              "and retirado_en is null returning tipo"),
+                         {"i": consentimiento_id}).scalar_one_or_none()
+        if tipo:
+            repo_envios.apagar(s, tipo)
+        return tipo is not None
 
 
 def politica_vista(engine: Engine, usuaria_id: int) -> str | None:
