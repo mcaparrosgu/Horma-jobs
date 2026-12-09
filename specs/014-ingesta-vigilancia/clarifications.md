@@ -104,3 +104,5 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
     pestaña nueva: se lee entero en varios tramos.
   - Castilla-La Mancha: si al pasar de página el listado no cambia, espera y relee una vez antes de dar «no avanza».
   - El estado de una fuente admite más de 64 KB (tope del cierre de pasada).
+  - Jobicy (D-304, 9-dic): su API no pagina y sirve como mucho 50 ofertas; llegar al tope cuenta como pasada completa
+    (`tope_api: entero` en su mapeo; migración 0057). Las demás fuentes con tope siguen sin ser completas al llegar a él.
