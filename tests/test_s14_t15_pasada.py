@@ -98,3 +98,17 @@ def test_un_feed_que_solo_da_las_ultimas_no_es_completo(parametros):
     web = Web({"a.es/api": httpx.Response(200, content=json.dumps({"data": [_oferta(1), _oferta(2)]}))})
     _, fin = _pasada(web, fuente=fuente)
     assert not fin["completa"]
+
+
+def test_si_el_tope_de_la_api_es_todo_lo_que_da_la_pasada_es_completa():
+    """D-304 (Jobicy): su API no pagina y 50 es lo máximo que da: llegar al tope es haberlo leído."""
+    mapeo = {k: v for k, v in MAPEO.items() if k not in ("desplazamiento", "total")}
+    fuente = {**FUENTE, "parametros": {"count": 2}, "mapeo": {**mapeo, "tope_api": "entero"}}
+    web = Web({"a.es/api": httpx.Response(200, content=json.dumps({"data": [_oferta(1), _oferta(2)]}))})
+    _, fin = _pasada(web, fuente=fuente)
+    assert fin["completa"] and sorted(fin["vistos"]) == ["1", "2"]
+
+
+def test_la_semilla_de_jobicy_marca_su_tope_como_entero():
+    from horma.tools.semilla import fuentes_semilla
+    assert next(f for f in fuentes_semilla() if f.nombre == "jobicy").mapeo["tope_api"] == "entero"
