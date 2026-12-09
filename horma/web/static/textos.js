@@ -179,6 +179,38 @@ const TEXTOS = {
   },
   // «Horma envía por ti» (spec 011, parte 2). Los textos que ella acepta vienen del servidor.
   envio: {
+    registro: {
+      titulo: "Envíos",
+      prueba: "Prueba: no sale a ninguna empresa",
+      estados: {
+        en_tanda: "A punto de salir",
+        enviando: "Enviándose",
+        enviada: "Enviada",
+        sin_confirmar: "Sin confirmar",
+        fallida: "No se pudo enviar",
+        enviala_tu: "Envíala tú",
+      },
+      ver: "Ver el registro",
+      origenes: {
+        contacto: "de tu contacto",
+        direccion: "tu dirección de Horma",
+        documento: "tu documento",
+        regla: "regla de Horma",
+        permiso: "lo que escribiste en Configuración",
+        datos: "dato cifrado",
+        guardada: "respuesta guardada",
+        perfil: "de tu perfil",
+        tuya: "tu respuesta",
+      },
+      blanco: "En blanco",
+      cifrado: "No se guarda a la vista",
+      documentos: { cv: "CV (PDF)", carta: "Carta (PDF)", captura: "Captura" },
+      politica: "Política de la empresa",
+      canal: "Canal: portal de mentira",
+      enviadaEl: (f) => `Enviada el ${f}`,
+      coste: (c) => `Coste: ${c.toFixed(3)} USD`,
+      enlace: "Abrir la oferta",
+    },
     pendientes: {
       titulo: "Pendientes de ti",
       tuRespuesta: "Tu respuesta",
