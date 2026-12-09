@@ -69,9 +69,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     borrador anterior a una respuesta nueva deja «Volver a preparar»; una respuesta situacional llega con su marca; el
     `analizador_estilo` recibe un documento `entrevista`.
   - **Hecho (9-dic; `tests/test_s16_t07_fuente.py`):** `flows/candidatura.maestro_con_informacion` añade la sección «Lo que contaste en tu entrevista (escrito por ti)» (con la marca de las situacionales, por `tools/catalogo_entrevista`); el worker carga `respuestas_entrevista`; `candidaturas.preparada_en` (migración 0056) y `respuestas_nuevas` en el detalle dan «Volver a preparar» (aviso propio en `candidatura.js`); el estilo recibe el documento `entrevista` (`documentos_con_entrevista`; la condición de «hay documentos» no cambia). Prompts de los redactores intactos. **Sin comprobar a 390 y 1280 px** el aviso nuevo.
-- [ ] T08 — 🛑 Eval `cv` con los seis casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
+- [x] T08 — 🛑 Eval `cv` con los seis casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
+  *Hecho el 9-dic con el modelo real, caso a caso: los seis de `cv` aprueban y los dos de `estilo`, también, sin tocar
+  ningún prompt. Gasto real: 1,62 USD (más que los 1,2 de la tarea: cada caso de `cv` cuesta ~0,26, no ~0,07; Mar
+  aprobó el exceso a las 12:15). Dos arreglos de medida, no de prompts: los casos de `cv` miran palabras clave y no
+  la traza, y en el de `estilo` 10 el CV de partida estaba en nominal y la carta en primera persona, y se unificó.*
 
 ### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35 y 16.38) 🔒 la rama anterior en `main`
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
