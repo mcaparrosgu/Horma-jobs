@@ -159,3 +159,17 @@ Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen l
 Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
 tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de
 Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail» (aparcados para cuando haya usuarias, D-309); extensión de navegador; marca de «generado con IA» (F9-D7).
+
+## Bloque C (9-dic): supuestos (D-262)
+
+- **Nombre y apellidos por separado:** con dos palabras se parten; con más no se sabe dónde acaba el nombre y se
+  pregunta.
+- **Dato del art. 9 obligatorio y sin «Prefiero no contestar»:** Horma no lo contesta; queda en «Pendientes de ti».
+- **Casilla dudosa:** es un consentimiento y para el envío. Solo se marca sola el acuse de privacidad obligatorio.
+- **Respuestas del agente:** valen si traen una cita literal de su CV o de una respuesta guardada; lo comprueba el
+  código. Sin cita, es «sin respuesta».
+- **«Pendientes de ti»:** las pausas se guardan en la fila de `envios` (migración 0059). Además de «Envíala igual» y
+  «Descártala», está «La envío yo». Quien produce las pausas (el flujo del envío) llega en el bloque D.
+- **Datos de RF-11.9:** en «Descargar mis datos» van descifrados, porque son suyos. Sin `HORMA_CLAVE_DATOS` no se
+  guardan.
+- **Adaptador del portal (RF-11.6):** llega con el portal de mentira, en el bloque D; aquí está el `Formulario` común.

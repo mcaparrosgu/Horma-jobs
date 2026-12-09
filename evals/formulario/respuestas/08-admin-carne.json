@@ -1,0 +1,19 @@
+{
+  "base": {
+    "respuestas": [
+      {
+        "campo": "a",
+        "valor": "Sí",
+        "fuente": "perfil",
+        "cita": "Carné de conducir B."
+      },
+      {
+        "campo": "b",
+        "valor": null,
+        "fuente": null,
+        "cita": null
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

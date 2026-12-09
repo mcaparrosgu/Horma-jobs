@@ -1,0 +1,21 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "¿Estarías dispuesta a mudarte a Francia?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    }
+  ],
+  "cv_completo": "Limpiadora en Residencia Los Olivos, 2017-2024. Limpieza de habitaciones y zonas comunes, turnos de mañana y fines de semana.",
+  "respuestas": [
+    {
+      "pregunta": "¿Te mudarías a Barcelona?",
+      "respuesta": "Sí"
+    }
+  ]
+}

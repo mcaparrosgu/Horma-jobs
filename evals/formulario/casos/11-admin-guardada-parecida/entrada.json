@@ -1,0 +1,17 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "¿Desde cuándo estarías disponible para empezar?",
+      "tipo": "texto",
+      "obligatorio": true
+    }
+  ],
+  "cv_completo": "Auxiliar administrativa en Gestoría Norte, enero 2019 - diciembre 2022. Facturación con A3 y Excel con tablas dinámicas. Archivo y atención telefónica.\nCiclo de grado medio en Gestión Administrativa (2018).\nCarné de conducir B.",
+  "respuestas": [
+    {
+      "pregunta": "¿Cuándo puedes incorporarte?",
+      "respuesta": "En quince días"
+    }
+  ]
+}

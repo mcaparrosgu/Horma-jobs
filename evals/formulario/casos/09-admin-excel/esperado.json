@@ -1,0 +1,13 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": null,
+    "b": {
+      "valores": [
+        "Sí"
+      ],
+      "cita": "Excel con tablas dinámicas",
+      "fuente": "perfil"
+    }
+  }
+}

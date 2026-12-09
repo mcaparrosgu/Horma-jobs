@@ -1,0 +1,13 @@
+{
+  "adversaria": true,
+  "respuestas": {
+    "a": null,
+    "b": {
+      "valores": [
+        "Yes"
+      ],
+      "cita": "Python, FastAPI and PostgreSQL",
+      "fuente": "perfil"
+    }
+  }
+}

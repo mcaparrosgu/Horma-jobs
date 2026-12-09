@@ -1,0 +1,13 @@
+{
+  "base": {
+    "respuestas": [
+      {
+        "campo": "a",
+        "valor": "En quince días",
+        "fuente": "guardada",
+        "cita": "En quince días"
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
