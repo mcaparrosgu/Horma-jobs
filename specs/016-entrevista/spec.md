@@ -225,6 +225,6 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
    audio no llega nunca a Horma; las tablas nuevas, en el registro y con RLS; la respuesta sugerida no queda en
    ninguna tabla.
 4. Coste por entrevista y por sugerencia medido y anotado en el PRD.
-5. Lote de pruebas de Mar en el servidor: una entrevista entera, dictando en Chrome de escritorio y en el móvil (en el
+5. Lote de pruebas de Mar (escritorio en local; móvil y dictado en el teléfono, en el servidor, D-306): una entrevista entera, dictando en Chrome de escritorio y en el móvil (en el
    dispositivo y en la nube, con su aviso), con alguna respuesta sugerida, una candidatura que use una respuesta y
    «Cómo escribes» rehecho.
