@@ -1,4 +1,6 @@
 """SQL de la entrevista (spec 016): respuestas y entrevistas de una usuaria (RLS)."""
+import json
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -48,3 +50,49 @@ def ultima_entrevista(s: Session) -> dict | None:
     fila = s.execute(text("select id, tipo, catalogo_version, preguntas, creada_en, terminada_en "
                           "from entrevistas order by id desc limit 1")).first()
     return dict(fila._mapping) if fila else None
+
+
+def respondidas(s: Session) -> list[int]:
+    """Números del catálogo ya respondidos o declinados (RF-16.9)."""
+    return [r[0] for r in s.execute(text(
+        "select distinct catalogo from respuestas where catalogo is not null "
+        "and (prefiere_no or respuesta <> '')"))]
+
+
+def claves_respondidas(s: Session) -> set[str]:
+    """Claves de las preguntas con respuesta o con «Prefiero no contarlo»."""
+    return {r[0] for r in s.execute(text(
+        "select clave from respuestas where clave is not null and (prefiere_no or respuesta <> '')"))}
+
+
+def dificiles(s: Session) -> bool:
+    """«Incluir preguntas difíciles» (RF-16.7b); apagado de fábrica."""
+    return bool(s.execute(text("select entrevista_dificiles from ajustes_perfil")).scalar())
+
+
+def crear_entrevista(s: Session, usuaria_id: int, tipo: str, catalogo_version: int, preguntas: dict) -> int:
+    return s.execute(text(
+        "insert into entrevistas (usuaria_id, tipo, catalogo_version, preguntas) "
+        "values (:u, :t, :v, cast(:p as jsonb)) returning id"),
+        {"u": usuaria_id, "t": tipo, "v": catalogo_version,
+         "p": json.dumps(preguntas, ensure_ascii=False)}).scalar_one()
+
+
+def terminar_entrevista(s: Session, entrevista_id: int) -> bool:
+    """Marca la entrevista como terminada; False si ya lo estaba."""
+    return s.execute(text("update entrevistas set terminada_en = now() "
+                          "where id = :i and terminada_en is null"), {"i": entrevista_id}).rowcount > 0
+
+
+def fijar_dificiles(s: Session, usuaria_id: int, valor: bool) -> None:
+    s.execute(text(
+        "insert into ajustes_perfil (usuaria_id, entrevista_dificiles) values (:u, :v) "
+        "on conflict (usuaria_id) do update set entrevista_dificiles = excluded.entrevista_dificiles"),
+        {"u": usuaria_id, "v": valor})
+
+
+def para_sugerencia(s: Session) -> list[dict]:
+    """Respuestas guardadas, de la más antigua a la más reciente; el filtro de qué se ve lo pone el código
+    (`tools.sugerencia_respuesta.para_el_agente`)."""
+    return [dict(f._mapping) for f in s.execute(text(
+        "select pregunta, respuesta, prefiere_no, origen from respuestas order by id"))]

@@ -74,7 +74,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   | **Ofertas** | Las que encajan, con su compatibilidad (0-100) y su porqué. | Recomendadas, Añadir oferta, nota, puntuación |
   | **Candidatura** | Tu CV y tu carta para una oferta. Nada sale sin tu aprobación. | CV adaptado, carta, preparación |
   | **Cómo escribes** | Tu forma de redactar, que Horma imita. | Guía de estilo |
-  | **Tu entrevista** | Preguntas de recruiter que respondes por escrito o dictando. Horma usa lo que cuentas en tus CV y cartas. *(Spec 016, RF-16.30; sin construir.)* | — |
+  | **Tu entrevista** | Preguntas de recruiter que respondes por escrito o dictando. Horma usa lo que cuentas en tus CV y cartas. *(Spec 016, RF-16.30.)* | — |
 
 - **RF-10.2b** «Compatibilidad» DEBERÁ ser la única palabra para el número 0-100; ningún texto de la usuaria
   DEBERÁ decir «nota», «puntuación» ni «match».

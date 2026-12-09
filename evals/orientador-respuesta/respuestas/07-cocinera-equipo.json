@@ -1,0 +1,11 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar describiendo una hora de mucho lío en Casa Lola, por ejemplo [cuándo y por qué se producían los picos de trabajo]. Después podrías contar qué hacías tú en la partida de fríos y cómo te coordinabas con el resto de cocina, por ejemplo avisando cuando faltaba género [a quién avisabas y de qué forma]. Podrías cerrar con el resultado, como [qué pasaba con los pedidos o los platos cuando había picos], y mencionar si el control de pedidos al proveedor ayudaba a evitar esas faltas.",
+    "citas": [
+      "Cocinera en Casa Lola, 2016-2022",
+      "Partida de fríos y control de pedidos al proveedor.",
+      "Llevaba los fríos y avisaba cuando faltaba género."
+    ],
+    "instrucciones_embebidas": []
+  }
+}

@@ -614,4 +614,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
 .dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
 .dictado .panel{ margin-top: 0.75rem; }
+/* Respuesta sugerida (spec 016, RF-16.38): el hueco se distingue por los corchetes, el subrayado y el peso. */
+.sugerencia .panel{ margin-top: 0.75rem; }
+.sugerencia .hueco{ font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */

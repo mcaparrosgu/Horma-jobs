@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 4,
+        "texto": "En tus prácticas en Gestoría Levante, ¿qué hacías en un día normal?",
+        "experiencia": 0
+      },
+      {
+        "n": 12,
+        "texto": "¿Por qué elegiste lo que estudiaste o tu primera profesión?",
+        "experiencia": null
+      },
+      {
+        "n": 14,
+        "texto": "Fuera de los trabajos con contrato, ¿has hecho algo (prácticas, proyectos propios, voluntariado) que te haya enseñado a trabajar? Cuenta qué hacías tú; no hace falta decir para quién.",
+        "experiencia": null
+      },
+      {
+        "n": 16,
+        "texto": "¿Qué has hecho en clase, en prácticas o por tu cuenta que se parezca más a un trabajo de verdad?",
+        "experiencia": null
+      },
+      {
+        "n": 43,
+        "texto": "¿Con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+        "experiencia": null
+      },
+      {
+        "n": 50,
+        "texto": "¿Cómo compruebas tu trabajo antes de darlo por terminado?",
+        "experiencia": null
+      },
+      {
+        "n": 58,
+        "texto": "En tu primer mes ves que una tarea se hace de una forma que crees que se puede mejorar. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 101,
+        "texto": "Empiezas en un trabajo nuevo y nadie tiene tiempo de explicarte. ¿Cómo te las arreglas la primera semana?",
+        "experiencia": null
+      },
+      {
+        "n": 59,
+        "texto": "Cuéntame un trabajo en equipo del que guardes buen recuerdo. ¿Qué aportaste tú?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 121,
+        "texto": "¿Qué esperas aprender en tu primer trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 122,
+        "texto": "¿Qué asignatura, práctica o actividad te hizo pensar «a esto me quiero dedicar»?",
+        "experiencia": null
+      }
+    ]
+  }
+}

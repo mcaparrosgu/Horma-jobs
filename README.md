@@ -37,7 +37,7 @@ Desarrollo guiado por specs: los artefactos se escriben antes que el código.
 6. **Rediseño visual 2c «Editorial»** (`006-rediseno-2c`)
 7. **Ajustes de pantalla** (`007-ajustes-pantalla`)
 8. **Portada y ofertas** (`008-portada-ofertas`)
-9. **CV maestro y entrevista** (`009-cv-maestro-entrevista`; la entrevista, en la spec 016)
+9. **CV maestro y entrevista** (`009-cv-maestro-entrevista`; la entrevista, en la spec 016: «Tu entrevista» en Perfil, con respuestas por escrito o dictadas que Horma usa en tus CV y cartas)
 10. **Simplificación** (`010-simplificacion`; sustituye requisitos de las specs 002, 003, 005, 008 y 009)
 
 Cada fase se cierra con sus evals en verde. Estado de cada una: [`specs/index.md`](./specs/index.md).

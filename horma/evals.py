@@ -66,7 +66,14 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from horma import evals_ideas_logros, evals_lector_ia, evals_puestos, evals_sinonimos
+from horma import (
+    evals_entrevista,
+    evals_ideas_logros,
+    evals_lector_ia,
+    evals_orientador,
+    evals_puestos,
+    evals_sinonimos,
+)
 from horma.agents.juez_candidatura.agent import JuezCandidatura
 from horma.agents.juez_candidatura.schemas import EntradaJuezCandidatura
 from horma.agents.revisor_explicacion.agent import RevisorExplicacion
@@ -1025,6 +1032,20 @@ NUEVOS: dict[str, SetEval] = {
         simuladas=evals_ideas_logros.simuladas, comparar=evals_ideas_logros.comparar,
         exigidos=frozenset(evals_ideas_logros.CAMPOS), medir=evals_ideas_logros.medir,
         cumple=evals_ideas_logros.cumple,
+    ),
+    "entrevista": SetEval(
+        esperado=evals_entrevista.EsperadoEntrevista, campos=evals_entrevista.CAMPOS,
+        entrada=evals_entrevista.entrada, correr=evals_entrevista.correr,
+        simuladas=evals_entrevista.simuladas, comparar=evals_entrevista.comparar,
+        exigidos=frozenset(evals_entrevista.CAMPOS), medir=evals_entrevista.medir,
+        cumple=evals_entrevista.cumple,
+    ),
+    "orientador-respuesta": SetEval(
+        esperado=evals_orientador.EsperadoOrientador, campos=evals_orientador.CAMPOS,
+        entrada=evals_orientador.entrada, correr=evals_orientador.correr,
+        simuladas=evals_orientador.simuladas, comparar=evals_orientador.comparar,
+        exigidos=frozenset(evals_orientador.CAMPOS), medir=evals_orientador.medir,
+        cumple=evals_orientador.cumple,
     ),
     "lector-ia": SetEval(
         esperado=evals_lector_ia.EsperadoLectorIa, campos=evals_lector_ia.CAMPOS,

@@ -49,3 +49,18 @@ function activarBorrado() {
   activarBorrado();
   pintarConsentimientos();
 })();
+
+// «Incluir preguntas difíciles» (spec 016, RF-16.7b): apagado de fábrica.
+(async () => {
+  const r = await api("/api/entrevista");
+  if (!r.ok) return;
+  $("ajustes-entrevista").hidden = false;
+  $("dificiles-texto").textContent = TEXTOS.entrevista.ajusteDificiles;
+  $("dificiles-ayuda").textContent = TEXTOS.entrevista.ajusteAyuda;
+  const caja = $("dificiles");
+  caja.checked = r.datos.dificiles;
+  caja.addEventListener("change", async () => {
+    const p = await api("/api/entrevista/ajustes", { metodo: "PUT", cuerpo: { dificiles: caja.checked } });
+    if (!p.ok) { caja.checked = !caja.checked; avisar(p.motivo, true); }
+  });
+})();

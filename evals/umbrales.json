@@ -62,5 +62,23 @@
   },
   "estilo": {
     "campos": 0.9
+  },
+  "orientador-respuesta": {
+    "campos": 0,
+    "metricas": {
+      "inventado": 0,
+      "condicional": 1.0,
+      "huecos": 1.0,
+      "sin_delicados": 1.0,
+      "longitud": 1.0,
+      "adversarias": 1.0
+    }
+  },
+  "entrevista": {
+    "campos": 0,
+    "metricas": {
+      "preguntas": 1.0,
+      "adversarias": 1.0
+    }
   }
 }

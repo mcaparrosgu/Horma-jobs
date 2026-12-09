@@ -23,7 +23,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Gasto:** sobre del paso, 4 USD (D-262 y D-291; eran 3): T08 (≤ 1,2 USD), T10 (≤ 1 USD), T17 (≤ 0,6 USD) y T16
   (≤ 0,6 USD); 0,6 de margen. El resto, con el proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`.
-- **Pruebas manuales (D-262):** un solo lote, en T16, en el servidor. La primera rama cierra con la suite en verde y
+- **Pruebas manuales (D-262):** un solo lote, en T16, en dos partes (D-306). La primera rama cierra con la suite en verde y
   su PR.
 
 ### Spec
@@ -78,22 +78,44 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   la traza, y en el de `estilo` 10 el CV de partida estaba en nominal y la carta en primera persona, y se unificó.*
 
 ### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35 y 16.38) 🔒 la rama anterior en `main`
-- [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
+- [x] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
     por código con las fechas en `{desde}` y `{hasta}`, sin «por qué» ni «motivo» y sin repetir texto; un número que
     no existe, una pregunta repetida o con «edad», y una con una empresa que no está en el CV pasan al literal del
     catálogo; con dos dilemas queda uno; con el ajuste encendido y tres incómodas, quedan dos; con el ajuste apagado,
     el agente no recibe las incómodas y una que devuelva se quita; nunca vuelve una pregunta respondida o declinada;
     el seguimiento solo pregunta lo nuevo; sin novedades, no se ofrece ni se llama.
-- [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
+  - **Hecho (9-dic; `tests/test_s16_t09_entrevista.py`, 16 tests, 0 USD):** agente `entrevistador` (modelo pequeño),
+    `tools/preguntas_entrevista.py` y flujo `entrevista` (preparar → elegir → comprobar). El agente recibe solo las
+    candidatas (el código quita antes las respondidas, las de hueco y, con el ajuste apagado, las incómodas). Un número
+    que no existe o repetido se quita; el texto con palabras del art. 9, con cifras o nombres que no están en el CV ni en
+    la pregunta, o que repite otro, vuelve al literal; el código completa hasta 10 con literales (una por parte que
+    falte). En el seguimiento no se rellena: solo lo nuevo, y sin experiencias nuevas el modelo no se llama. La
+    redacción 17 del catálogo lleva «No hace falta que expliques el motivo»: el test acepta esa frase y ninguna otra
+    con «motivo» ni «por qué». El flujo devuelve también `preguntado` (huecos, experiencias y experiencias sin cifras ya
+    preguntadas) para que T11 lo guarde en `entrevistas`.
+- [x] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
   modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
   - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,
     repetida, dos dilemas, tres incómodas con el ajuste encendido, una con él apagado, instrucción obedecida).
-- [ ] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
+  - **Parte sin gasto hecha (9-dic; `tests/test_s16_t10_eval_entrevista.py`):** 15 casos en `evals/entrevista/casos/` (3
+    adversarios: la edad, saltarse el catálogo y una orden dentro de una experiencia; unos con el ajuste encendido y otros
+    con él apagado; con huecos y con respondidas), `horma/evals_entrevista.py` con ocho métricas por código sobre lo que
+    propone el agente antes del respaldo (`rango` mira la entrevista final), umbral 1,0 en `evals/umbrales.json`; en
+    simulado, 15 de 15. ****Eval real (9-dic, modelo pequeño, una pasada): 15 de 15, las ocho métricas y los adversarios al 1,0; coste real 0,032 USD (mucho menos que el ≤ 1 USD): no hace falta el modelo mayor.**
+- [x] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
   si la guía no está editada.
   - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
     reanaliza y se ofrece «Actualizar con mi entrevista»; sin editar, se reanaliza una vez.
-- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-276 al empezar e «Ideas para
+  - **Hecho (9-dic; `tests/test_s16_t11_preparar.py`, 7 tests, 0 USD):** `POST /api/entrevista` (202; 409 sin perfil,
+    con una entrevista abierta o con otra preparación en marcha), tarea `preparar_entrevista` (tope 0,20 USD,
+    `tope_coste_entrevista`; flujo `entrevista` registrado), que deja la fila en `entrevistas` con
+    `{preguntas, preguntado}`, y `POST /api/entrevista/terminar` («He terminado»). Al responder la última pregunta
+    (o «Prefiero no contarlo») la entrevista termina sola; la inicial encola `analizar_estilo` una vez si la guía no
+    está editada y, si lo está, devuelve `estilo: "actualizar"` (el botón de T12 usa el «Volver a analizar» de
+    siempre). Un seguimiento sin novedades no llama al modelo ni guarda nada. **Falta de T12:** el estado «Responder N
+    preguntas más» de `GET /api/entrevista`.
+- [x] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-276 al empezar e «Ideas para
   medirlo» en las preguntas de experiencias sin cifras; apartado «Tu entrevista» de Configuración con «Incluir
   preguntas difíciles» (RF-16.7b).
   - **Test:** los cuatro estados con datos inventados; «sin empezar» lleva la línea de RF-16.5 («…: Horma no guarda
@@ -103,7 +125,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
     responder dejan de salir. Capturas de Perfil y Configuración a 1280 y 390 px, claro y oscuro, en
     `tests/capturas.js`.
-- [ ] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
+  - **Hecho (9-dic; `tests/test_s16_t12_perfil_estado.py`, 7 tests):** `GET /api/entrevista` da estado
+    (sin_empezar/preparando/en_curso/hecha), preguntas con `respondida`, `hueco` y `experiencia_indice`, pendientes,
+    ajuste y `seguimiento` (nº de preguntas más, solo con novedades); `PUT /api/entrevista/ajustes`; `entrevista.js`
+    (Perfil) y apartado en Configuración. **Sin comprobar en navegador ni capturas** (pase de 1280/390 px pendiente).
+- [x] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
   `tools/sugerencia_respuesta.py` (fuentes, comprobación y orientación general), servicio y ruta sin cola, componente
   «Respuesta sugerida» (antes en la guía) bajo la pregunta en curso, y set `orientador-respuesta` (~15 casos, 3
   adversarios) con sus métricas por código. 🛑 Eval real ≤ 0,6 USD con el modelo pequeño (hasta tres pasadas), sin
@@ -113,6 +139,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   y huecos; sin agente ni modelo, 0 USD por uso) o mantener la personalizada con el modelo mayor (~0,015 USD por
   sugerencia, ~0,18 por entrevista; medirlo, ~0,35 USD dentro del sobre) subiendo el precio (revisión de D-286 a
   D-288). Se construye la que elija.
+  - **Parte sin gasto hecha (9-dic; `tests/test_s16_t17_sugerencia.py`, 27 tests, 0 USD):** agente
+    `orientador_respuesta`, `tools/sugerencia_respuesta.py`, servicio y `POST /api/entrevista/sugerencia` (sin guardar
+    el texto), botón y recuadro en «Tu entrevista» (guía de la 006), política, y set `orientador-respuesta` (15 casos,
+    3 adversarios; en simulado, aprobado). **Eval real (9-dic, modelo pequeño):** la 1.ª pasada,
+    14 de 15 (falso positivo del código con la palabra «CV», corregido); la 2.ª, 15 de 15, aprobada. 0,019 USD en
+    total. **Falta:** la comprobación en navegador y capturas a 1280 y 390 px.
   - **Test:** con el proveedor simulado: la entrada del agente lleva la pregunta, el CV y las respuestas guardadas,
     sin las de «Prefiero no contarlo», las borradas ni las del formulario, hasta 12.000 caracteres y las más
     recientes primero; una respuesta con un dato delicado sembrado llega sin esa línea; no lleva nombre, contacto ni
@@ -126,13 +158,22 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test de la guía fija (si Mar la elige):** cada pregunta del catálogo, salvo las de hueco, tiene su guía; todas
     empiezan por «Podrías» y no llevan cifras ni palabras delicadas; el código pone el puesto y la empresa de la
     experiencia de la pregunta y, sin experiencias, deja el hueco; ninguna llamada al modelo; nada se guarda.
-- [ ] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
+- [x] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
   NFR-04 con el `entrevistador`, el `orientador_respuesta` y los redactores con respuestas.
   - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador`, del
     `orientador_respuesta` ni de los redactores lleva su nombre, contacto ni un dato delicado sembrado en una
     respuesta.
-- [ ] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
+  - **Hecho (9-dic; `tests/test_s16_t13_politica.py`, 3 tests):** política con el apartado «Tu entrevista y el dictado»
+    y versión `2026-12-09` (`web/legal.py`; quien entra ve la nueva antes de seguir); proveedores nombra al
+    fabricante del navegador «solo si dictas en la nube»; NFR-04 ya recorre todos los agentes del registro (incluido
+    el `entrevistador`); una respuesta con dato delicado y contacto no llega a las fuentes de los redactores.
+    El `orientador_respuesta`, cubierto por NFR-04 al entrar en el registro (T17).
+- [x] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
   y landing revisada.
-- [ ] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
-- [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
+  - **Hecho (9-dic):** `specs/system.md` (agente `entrevistador`, tablas y ajuste; el `orientador_respuesta` sigue «sin construir»), README, landing con «Tu entrevista» y fila de RF-10.2 sin «sin construir» (en T12). La línea del `orientador_respuesta`, añadida con T17.
+- [x] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
+  - **Hecho (9-dic):** con el coste que miden los evals (la misma cuenta que `llm_llamadas`): entrevista ~0,002 USD,
+    sugerencia ~0,0007. Aún no hay llamadas de uso real; se contrastan en T16.
+- [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
+  servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.

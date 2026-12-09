@@ -11,6 +11,7 @@ Fase 8 (RF-8.7): cada tarea sube su `progreso` (nunca baja) y `recomendar` guard
 - `candidatura` (fase 3; id de la candidatura): CV y carta para una oferta.
 - `leer_url` (fase 5; id de la importación): lee la página con el proveedor y crea la oferta propia.
 - `analizar_estilo` (fase 5; id de la usuaria): guía de estilo con sus CV y cartas.
+- `preparar_entrevista` (spec 016; id de la usuaria): las preguntas de su entrevista.
 El tope de coste vale para cualquier tarea: se corta en la puerta única (`metricas.capturar(tope=…)`) y
 una tarea que lo supera queda en `error` sin reintento y sin guardar su resultado.
 Aparcadas (RF-10.11d): `generar_cv_base`, `regenerar_cv_base` y `extraer_oferta` ya no existen aquí.
@@ -33,6 +34,7 @@ from horma.flows import (
     analizar_estilo,
     calificar_fuente,
     clasificar_perfil,
+    entrevista,
     perfilar,
     procesar_oferta,
     recomendar,
@@ -69,6 +71,7 @@ from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
+from horma.web.services import entrevista as servicio_entrevista
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
@@ -458,6 +461,26 @@ class _AnalizarEstilo:
         """Sin fila propia: el motivo queda en la tarea."""
 
 
+class _PrepararEntrevista:
+    """Prepara las preguntas de la entrevista (entidad = id de la usuaria; spec 016). Una llamada al modelo
+    pequeño como mucho; un seguimiento sin novedades no llama y no guarda nada (RF-16.10)."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        estado = servicio_entrevista.datos_para_preparar(s)
+        if estado is None:
+            raise ValueError("la usuaria no tiene perfil para preparar su entrevista")
+        return estado
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        return con_avance(entrevista.crear(proveedor=d.proveedor), d).run(estado)
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        servicio_entrevista.guardar_entrevista(s, tarea["usuaria_id"], estado)
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Sin fila propia: el motivo queda en la tarea y ella puede volver a pulsar «Empezar»."""
+
+
 class _Sinonimos:
     """Las otras formas de los puestos marcados que aún no las tienen (entidad = id de la usuaria)."""
 
@@ -484,7 +507,7 @@ MANEJADORES = {"sinonimos": _Sinonimos(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
                "puntuar_una": _PuntuarUna(),
                "candidatura": _Candidatura(), "leer_url": _LeerUrl(),
-               "analizar_estilo": _AnalizarEstilo()}
+               "analizar_estilo": _AnalizarEstilo(), "preparar_entrevista": _PrepararEntrevista()}
 
 
 def _restante_del_dia(engine: Engine, tarea: dict) -> float | None:

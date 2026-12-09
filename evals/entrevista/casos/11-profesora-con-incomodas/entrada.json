@@ -1,0 +1,15 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nProfesora de primaria en Colegio San Marcos, 2014-actual\nTutoría de 24 alumnos; programación anual.\n\nFORMACIÓN\nGrado en Magisterio, 2010-2014",
+ "experiencias": [
+  {
+   "clave": "profesora de primaria|colegio san marcos",
+   "puesto": "Profesora de primaria",
+   "empresa": "Colegio San Marcos",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": true
+}

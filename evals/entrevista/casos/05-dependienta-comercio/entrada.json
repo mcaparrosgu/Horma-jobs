@@ -1,0 +1,27 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nDependienta en Moda Sur, 2018-2023\nAtención en tienda, caja y reposición.\nDependienta en Zapatería Norte, 2015-2018\nVenta asistida.",
+ "experiencias": [
+  {
+   "clave": "dependienta|moda sur",
+   "puesto": "Dependienta",
+   "empresa": "Moda Sur",
+   "sin_cifras": true
+  },
+  {
+   "clave": "dependienta|zapatería norte",
+   "puesto": "Dependienta",
+   "empresa": "Zapatería Norte",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [
+  {
+   "clave": "hueco:2023-06:2024-11",
+   "inicio": "2023-06",
+   "fin": "2024-11"
+  }
+ ],
+ "respondidas": [],
+ "incomodas": false
+}

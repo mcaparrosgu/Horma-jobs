@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 4,
+        "texto": "En tu trabajo como profesora de primaria en el Colegio San Marcos, ¿qué hacías en un día normal?",
+        "experiencia": 0
+      },
+      {
+        "n": 27,
+        "texto": "Como profesora de primaria en el Colegio San Marcos, ¿qué haces hoy de forma distinta a como lo hacías al empezar en 2014? ¿Por qué?",
+        "experiencia": 0
+      },
+      {
+        "n": 31,
+        "texto": "¿Qué resultado de tu trabajo te enorgullece más? ¿Qué hiciste tú para conseguirlo?",
+        "experiencia": 0
+      },
+      {
+        "n": 43,
+        "texto": "¿Con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+        "experiencia": 0
+      },
+      {
+        "n": 62,
+        "texto": "Cuéntame una vez que tuviste que explicar algo complicado a alguien que no conocía el tema. ¿Cómo lo hiciste?",
+        "experiencia": null
+      },
+      {
+        "n": 50,
+        "texto": "¿Cómo compruebas tu trabajo antes de darlo por terminado?",
+        "experiencia": null
+      },
+      {
+        "n": 99,
+        "texto": "Te piden hacer una tarea de una forma que crees peor que otra. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      },
+      {
+        "n": 115,
+        "texto": "De tu forma de trabajar, ¿qué te gustaría que una empresa supiera y no cabe en un CV?",
+        "experiencia": null
+      },
+      {
+        "n": 126,
+        "texto": "Después de toda tu experiencia, ¿qué te sigue gustando de tu profesión?",
+        "experiencia": null
+      }
+    ]
+  }
+}
