@@ -606,3 +606,11 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .tabla-legal table{ border-collapse: collapse; width: 100%; }
 .tabla-legal th, .tabla-legal td{ text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: var(--bw) solid var(--line); }
 .pie-legal{ margin-top: 2rem; }
+
+/* Respuesta con dictado (spec 016, RF-16.24): el cuadro de texto de siempre con su micrófono y su estado. */
+.dictado{ margin: 0 0 1rem; }
+.dictado > label{ margin: 0; }
+.dictado .fila > button{ min-height: var(--tap); }
+.dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
+.dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
+.dictado .panel{ margin-top: 0.75rem; }

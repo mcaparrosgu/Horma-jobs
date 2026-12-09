@@ -22,6 +22,20 @@ def consentimientos(request: Request, usuaria_id: int = Depends(usuaria_actual))
     return servicio.consentimientos(request.app.state.engine, usuaria_id)
 
 
+class Consentimiento(BaseModel):
+    tipo: str
+
+
+@router.post("/api/cuenta/consentimientos", status_code=204, dependencies=[Depends(exigir_csrf)])
+def dar(datos: Consentimiento, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    """Solo los tipos que Horma conoce; la versión es la del texto que ella vio (RF-16.22)."""
+    version = legal.CONSENTIMIENTOS.get(datos.tipo)
+    if version is None:
+        raise HTTPException(status_code=422, detail="Ese consentimiento no existe.")
+    servicio.dar_consentimiento(request.app.state.engine, usuaria_id, datos.tipo, version)
+    return Response(status_code=204)
+
+
 @router.post("/api/cuenta/consentimientos/{consentimiento_id}/retirar", status_code=204,
              dependencies=[Depends(exigir_csrf)])
 def retirar(consentimiento_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
