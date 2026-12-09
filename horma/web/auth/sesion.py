@@ -8,18 +8,34 @@ from horma.config import ajustes
 from horma.web.db import sesion_de
 
 
-def usuaria_actual(request: Request) -> int:
+def usuaria_con_baja(request: Request) -> int:
+    """La usuaria de la sesión, aunque su cuenta esté cerrada: solo para ver su baja y recuperarla."""
     usuaria_id = request.session.get("usuaria_id")
     if not usuaria_id:
         raise HTTPException(status_code=401, detail="Sin sesión")
     return usuaria_id
 
 
-def exigir_csrf(request: Request, _usuaria: int = Depends(usuaria_actual)) -> None:
+def usuaria_actual(request: Request) -> int:
+    usuaria_id = usuaria_con_baja(request)
+    if request.session.get("cuenta_cerrada"):   # RF-15.10: con la baja pedida, solo puede recuperarla
+        raise HTTPException(status_code=403, detail="Cuenta cerrada")
+    return usuaria_id
+
+
+def _csrf_valido(request: Request) -> None:
     esperado = request.session.get("csrf", "")
     recibido = request.headers.get("x-csrf-token", "")
     if not esperado or not hmac.compare_digest(esperado, recibido):
         raise HTTPException(status_code=403, detail="CSRF no válido")
+
+
+def exigir_csrf(request: Request, _usuaria: int = Depends(usuaria_actual)) -> None:
+    _csrf_valido(request)
+
+
+def exigir_csrf_con_baja(request: Request, _usuaria: int = Depends(usuaria_con_baja)) -> None:
+    _csrf_valido(request)
 
 
 def es_admin(request: Request) -> bool:

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración · Horma</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/tema.js"></script>
+</head>
+<body>
+  <header id="cabecera" class="cabecera">
+    <a class="marca" href="/">Horma</a>
+    <nav id="pestanas" class="pestanas" aria-label="Principal"></nav>
+    <div id="derecha" class="derecha"></div>
+  </header>
+  <main class="ancho">
+    <h1 class="titulo-pantalla">Configuración</h1>
+    <p id="aviso" role="status"></p>
+
+    <section class="panel" aria-labelledby="t-consent">
+      <h2 id="t-consent" class="etiqueta-mono">Tus consentimientos</h2>
+      <div id="consentimientos"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-datos">
+      <h2 id="t-datos" class="etiqueta-mono">Tus datos</h2>
+      <p class="suave">Descarga todo lo que Horma guarda de ti, o borra tu cuenta.</p>
+      <div class="acciones-datos">
+        <a class="boton secundario" href="/api/cuenta/descarga" download>Descargar mis datos</a>
+        <button type="button" id="borrar" class="secundario">Borrar mi cuenta</button>
+      </div>
+      <div id="confirmar" hidden>
+        <p>Tu cuenta se cierra ahora y se borra del todo a los 30 días. Hasta entonces puedes recuperarla entrando
+          de nuevo. Escribe <strong>borrar</strong> para confirmar.</p>
+        <div class="fila">
+          <input id="palabra" type="text" autocomplete="off" aria-label="Escribe borrar para confirmar">
+          <button type="button" id="confirmar-borrar">Borrar mi cuenta</button>
+          <button type="button" id="cancelar" class="secundario">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="t-enlaces">
+      <h2 id="t-enlaces" class="etiqueta-mono">Información legal</h2>
+      <ul class="lista-enlaces">
+        <li><a href="/privacidad">Política de privacidad</a></li>
+        <li><a href="/proveedores">Proveedores que tratan tus datos</a></li>
+        <li><a href="/aviso-legal">Aviso legal</a></li>
+      </ul>
+    </section>
+  </main>
+  <script src="/static/textos.js"></script>
+  <script src="/static/comun.js"></script>
+  <script src="/static/configuracion.js"></script>
+  <script src="/static/pwa.js"></script>
+</body>
+</html>

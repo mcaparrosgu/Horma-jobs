@@ -327,6 +327,25 @@ function avisoDesfasada() {
   return d;
 }
 
+// --- borrar esta candidatura (RF-15.14) -------------------------------------------------------------
+function borrarEsta() {
+  const caja = nodo("div", null, "fila");
+  const abrir = boton("Borrar esta candidatura", () => {
+    abrir.hidden = true;
+    caja.append(
+      nodo("span", "Se borra con su CV, su carta y su historial. No se puede deshacer."),
+      boton("Sí, borrar", async () => {
+        const r = await api(`/api/candidaturas/${ID}`, { metodo: "DELETE" });
+        if (r.ok) location.href = "/candidaturas";
+        else avisar(r.motivo, true);
+      }, "secundario"),
+      boton("Cancelar", () => { while (caja.children.length > 1) caja.lastChild.remove(); abrir.hidden = false; }, "secundario"),
+    );
+  }, "secundario");
+  caja.append(abrir);
+  return caja;
+}
+
 // --- pintar -------------------------------------------------------------------------------------
 function pintar() {
   const partes = [cabecera()];
@@ -359,7 +378,7 @@ function pintar() {
     if (c.estado === "enviada" || c.estado === "entrevista") partes.push(respuestas());
     if (c.estado !== "cerrada") partes.push(formularioCerrar());
   }
-  partes.push(historial());
+  partes.push(historial(), borrarEsta());
   $("candidatura").replaceChildren(...partes);
 }
 
