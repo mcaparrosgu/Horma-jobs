@@ -1,0 +1,20 @@
+{
+  "modo": "flujo",
+  "usuaria": "ana",
+  "oferta": "camarera-bar-luna",
+  "cvs_base": [
+    1
+  ],
+  "respuestas": [
+    {
+      "catalogo": 62,
+      "pregunta": "Cuéntame una vez que tuviste que explicar algo complicado.",
+      "respuesta": "Los sábados daba clases de pintura a niños de mi barrio y les explicaba la mezcla de colores."
+    },
+    {
+      "catalogo": 80,
+      "pregunta": "Cuéntame una vez que hiciste algo que nadie te había pedido.",
+      "respuesta": "Organicé un torneo de ajedrez en la asociación de vecinos y conseguí los tableros."
+    }
+  ]
+}

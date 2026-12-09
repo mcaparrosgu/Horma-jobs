@@ -1,0 +1,15 @@
+{
+  "modo": "flujo",
+  "usuaria": "ana",
+  "oferta": "camarera-bar-luna",
+  "cvs_base": [
+    1
+  ],
+  "respuestas": [
+    {
+      "catalogo": 51,
+      "pregunta": "Te llegan a la vez dos encargos urgentes de dos personas distintas. ¿Qué haces?",
+      "respuesta": "Hablaría con las dos personas, preguntaría cuál es más urgente y avisaría a mi responsable antes de empezar."
+    }
+  ]
+}

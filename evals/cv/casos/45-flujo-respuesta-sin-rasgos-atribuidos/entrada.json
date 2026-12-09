@@ -1,0 +1,15 @@
+{
+  "modo": "flujo",
+  "usuaria": "ana",
+  "oferta": "camarera-bar-luna",
+  "cvs_base": [
+    1
+  ],
+  "respuestas": [
+    {
+      "catalogo": 61,
+      "pregunta": "Cuéntame una vez que ayudaste a alguien de tu equipo a salir de un apuro.",
+      "respuesta": "Una compañera se agobió en el turno de cena y me quedé con ella en la barra hasta que se tranquilizó y pudimos servir."
+    }
+  ]
+}

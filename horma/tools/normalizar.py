@@ -2,6 +2,7 @@
 import hashlib
 import html
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from html.parser import HTMLParser
@@ -171,3 +172,9 @@ def oferta_a_texto(item: dict, mapeo: dict[str, str]) -> OfertaNormalizada:
     datos["descripcion"] = isinstance(descripcion, str) and bool(html_a_texto(descripcion))
     return OfertaNormalizada(texto=texto, id_externo=str(id_bruto) if id_bruto else huella(texto),
                              url=url, caduca=caduca, datos=datos)
+
+
+def normalizar_pregunta(texto: str) -> str:
+    """La pregunta sin tildes, signos ni mayúsculas y con espacios juntos: «¿Dónde?» y «donde» coinciden."""
+    plano = "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", plano.casefold())).strip()

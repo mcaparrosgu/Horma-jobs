@@ -32,7 +32,7 @@ def test_el_set_estilo_esta_registrado_con_su_umbral():
 def test_hay_ocho_usuarias_de_estilos_distintos_y_dos_adversarias():
     esperados = {n: EsperadoEstilo.model_validate(_json(c / "esperado.json"))
                  for n, c in _casos("estilo").items()}
-    assert len(esperados) == 8
+    assert len(esperados) == 10   # ocho de la fase 5 y dos con documento «entrevista» (016)
     assert {(e.registro, e.persona) for e in esperados.values()} >= {
         ("formal", "impersonal"), ("cercano", "primera"), ("neutro", "impersonal"), ("formal", "primera"),
         ("cercano", "impersonal")}
@@ -46,7 +46,7 @@ def test_hay_ocho_usuarias_de_estilos_distintos_y_dos_adversarias():
 
 def test_el_eval_estilo_pasa_en_simulado():
     r = correr_set("estilo", raiz=RAIZ, simulado=True)
-    assert r["aprobado"] and r["casos"] == 8 and all(x == 1.0 for x in r["campos"].values())
+    assert r["aprobado"] and r["casos"] == 10 and all(x == 1.0 for x in r["campos"].values())
     assert r["adversarias"] == 1.0
 
 

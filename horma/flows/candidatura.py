@@ -53,6 +53,7 @@ from horma.schemas.estilo import GuiaEstilo
 from horma.schemas.oferta import Oferta
 from horma.tools import panel
 from horma.tools.avisos_vigentes import avisos_vigentes
+from horma.tools.catalogo_entrevista import es_situacional
 from horma.tools.elegir_cv_base import elegir_cv_base
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, generar_pdf
 from horma.tools.lector_ia import criterios_comprobados
@@ -97,14 +98,37 @@ def combinar_huecos(del_redactor: list[dict], ausentes: list[str]) -> list[dict]
 TITULO_INFORMACION = "Información que añadiste para esta oferta (escrita por ti)"
 
 
-def maestro_con_informacion(cv_maestro: str, informacion: str | None) -> str:
-    """El CV maestro con la información que ella añadió para esta oferta como una sección más, al final
-    (RF-10.15b). Así redactores, juez y trazabilidad la tratan como cualquier otro dato de las fuentes: se
-    puede usar tal como está escrita y nada más (cada frase tiene que estar en las fuentes)."""
+TITULO_RESPUESTAS = "Lo que contaste en tu entrevista (escrito por ti)"
+MARCA_SITUACIONAL = "(situacional: lo que haría, no lo que hizo)"
+
+
+def _seccion_respuestas(respuestas: list[dict]) -> str:
+    """«Pregunta: … / Respuesta: …» de cada respuesta con texto; las de «Prefiero no contarlo» no entran. Las
+    situacionales llevan su marca: valen como forma de trabajar, no como algo hecho (RF-16.25)."""
+    bloques = []
+    for r in respuestas:
+        texto = (r.get("respuesta") or "").strip()
+        if not texto or r.get("prefiere_no"):
+            continue
+        marca = f" {MARCA_SITUACIONAL}" if es_situacional(r.get("catalogo")) else ""
+        bloques.append(f"Pregunta: {r['pregunta']}{marca}\nRespuesta: {texto}")
+    return "\n\n".join(bloques)
+
+
+def maestro_con_informacion(cv_maestro: str, informacion: str | None,
+                            respuestas: list[dict] | None = None) -> str:
+    """El CV maestro con la información que ella añadió para esta oferta (RF-10.15b) y lo que contó en su
+    entrevista (RF-16.25), cada cosa como una sección más, al final. Así redactores, juez y trazabilidad la
+    tratan como cualquier otro dato de las fuentes: se puede usar tal como está escrita y nada más (cada
+    frase tiene que estar en las fuentes)."""
     informacion = (informacion or "").strip()
-    if not informacion:
-        return cv_maestro
-    return f"{cv_maestro.rstrip()}\n\n## {TITULO_INFORMACION}\n{informacion}\n"
+    texto = cv_maestro
+    if informacion:
+        texto = f"{texto.rstrip()}\n\n## {TITULO_INFORMACION}\n{informacion}\n"
+    seccion = _seccion_respuestas(respuestas or [])
+    if seccion:
+        texto = f"{texto.rstrip()}\n\n## {TITULO_RESPUESTAS}\n{seccion}\n"
+    return texto
 
 
 def texto_oferta(oferta: Oferta) -> str:
@@ -149,7 +173,7 @@ CLAVES_INTERNAS = frozenset({
     "errores_cv", "errores_carta", "errores_formato", "palabras_sugeridas", "ausentes_sin_origen",
     "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
-    "otros_resumenes", "informacion_usuaria", "contacto", "nombre_usuaria",
+    "otros_resumenes", "informacion_usuaria", "respuestas_entrevista", "contacto", "nombre_usuaria",
     "sugerencias_cv", "sin_carta", "sin_carta_pedida", "panel_cv", "panel_carta"})
 
 
@@ -186,7 +210,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         return e
 
     def _maestro(e: dict) -> str:
-        return maestro_con_informacion(e["cv_maestro"], e.get("informacion_usuaria"))
+        return maestro_con_informacion(e["cv_maestro"], e.get("informacion_usuaria"),
+                                       e.get("respuestas_entrevista"))
 
     def redactar_cv(e: dict) -> dict:
         validar(e)
