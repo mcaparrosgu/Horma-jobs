@@ -5,12 +5,13 @@ import base64
 import io
 import json
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import Engine, text
 
+from horma.web.cifrado import descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
 from horma.web.repositories import envios as repo_envios
@@ -37,7 +38,7 @@ Generado el {fecha}.
 def _valor(v):
     if isinstance(v, (bytes, bytearray, memoryview)):
         return base64.b64encode(bytes(v)).decode()
-    if isinstance(v, (datetime, date)):
+    if isinstance(v, (datetime, date, time)):
         return v.isoformat()
     if isinstance(v, Decimal):
         return float(v)
@@ -66,6 +67,8 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                     for col, nombre in PDFS.items():
                         if f.get(col):
                             z.writestr(f"candidaturas/{f['id']}/{nombre}", bytes(f[col]))
+                if t.nombre == "datos_envio":  # son suyos: se le dan legibles
+                    f = {**f, "valor": descifrar(f["valor"])}
                 limpias.append({k: _valor(v) for k, v in f.items()
                                 if k not in INTERNAS.get(t.nombre, ()) and k not in PDFS})
             z.writestr(f"datos/{t.nombre}.json", json.dumps(limpias, ensure_ascii=False, indent=1))
