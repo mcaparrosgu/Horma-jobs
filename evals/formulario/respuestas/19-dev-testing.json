@@ -1,0 +1,19 @@
+{
+  "base": {
+    "respuestas": [
+      {
+        "campo": "a",
+        "valor": "I have experience with automated testing. At Acme Tools I wrote integration tests with pytest.",
+        "fuente": "perfil",
+        "cita": "Wrote integration tests with pytest and ran deployments with Docker."
+      },
+      {
+        "campo": "b",
+        "valor": null,
+        "fuente": null,
+        "cita": null
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
