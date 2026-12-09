@@ -156,11 +156,16 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   PDF», y Horma recuerda el último (S12). Las fuentes DEBERÁN tener licencia OFL.
 - **RF-13.26b** *(Nuevo, D-281.)* Junto al diseño, la usuaria DEBERÁ poder elegir el **color de acento** de una paleta
   cerrada, con contraste de 4,5:1 o más (WCAG AA); no hay selector libre, para que nadie genere un PDF ilegible.
-  Fondo claro (diseños 1, 2, 3, 5 y 6): cobalto #2E43B0, granate #9B2335, verde bosque #2F6B3A, berenjena #5B2A86,
-  terracota #B04A22, petróleo #1F5F7A, grafito #3A3F45 y verde azulado #0E6E66. Fondo negro (diseño 4): crema #EFE8DA,
-  salvia #B9D3B0, cielo #A9C8E8, melocotón #F2B99A, lavanda #C9B8EA y mostaza #E6C770. En el 5 el acento es también la
-  banda con texto blanco: los 8 colores claros lo aguantan (5,5:1 el más bajo). El color se guarda con el diseño y
-  Horma recuerda el último; un color que no sea de la paleta del diseño cae al de fábrica.
+  Fondo claro (diseños 1, 2, 3, 5 y 6; D-302 amplió la paleta): cobalto #2E43B0, granate #9B2335, petróleo #1F5F7A,
+  grafito #3A3F45, verde azulado #0E6E66, fucsia #B3125F, violeta eléctrico #5A33D6, esmeralda #08794F, mandarina
+  #AC4108 y rojo tomate #C4262E. Fondo negro (diseño 4): crema #EFE8DA, salvia #B9D3B0, cielo #A9C8E8, melocotón
+  #F2B99A, lavanda #C9B8EA, mostaza #E6C770, limón #E4F25C, rosa chicle #FF86C8, turquesa neón #5CF0DC, naranja
+  #FF9F43, azul eléctrico #74A7FF y verde lima #9BF06B. En el 5 el acento es también la banda con texto blanco: los
+  10 colores claros lo aguantan (5,3:1 el más bajo), y sobre el crema del 5 el más bajo da 4,5:1 (esmeralda). El color
+  se guarda con el diseño y Horma recuerda el último; un color que no sea de la paleta del diseño cae al de fábrica.
+- **RF-13.26c** *(Nuevo, D-302.)* Antes de «Aprobar y descargar», la usuaria DEBERÁ poder pulsar «Ver cómo quedaría» y
+  ver el CV y la carta en PDF con el diseño y el color elegidos, sin aprobar nada, sin guardar un PDF y sin llamar al
+  modelo. El cuadrado de color del selector DEBERÁ tener la altura de los desplegables.
 - **RF-13.27** La carta en PDF DEBERÁ usar la papelería del diseño elegido: la misma cabecera con nombre y contacto,
   tipografía y color; ciudad y fecha (S13); el destinatario si consta; 3-4 párrafos con aire, y el nombre al pie.
 
