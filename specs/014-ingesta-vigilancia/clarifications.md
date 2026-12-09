@@ -97,8 +97,9 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
   porque RF-14.21 pide URL de fuera.
 - **Puerta T50, arreglos del 8-dic (supuestos técnicos, D-262; «pasada completa» según D-279):**
   - Una ficha que llega con HTTP 200 pero sin datos (McDonald's: JSON-LD vacío) se anota en `no_leidas` y no se vuelve a
-    pedir hasta pasados 7 días; antes, cada pasada repetía las mismas y nunca cerraba completa. Leerla del HTML
-    queda aparcado al 5b.
+    pedir hasta pasados 7 días; antes, cada pasada repetía las mismas y nunca cerraba completa. Después (8-dic),
+    `Talentclue.ficha` pasó a leer el HTML (posición, ubicación, descripción y requisitos); `no_leidas` queda para
+    las fichas que siguen sin datos.
   - El SAE corta la pasada a las 12 fichas (se cuelga hacia las 20) y el programador la retoma por su página con una
     pestaña nueva: se lee entero en varios tramos.
   - Castilla-La Mancha: si al pasar de página el listado no cambia, espera y relee una vez antes de dar «no avanza».
