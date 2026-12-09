@@ -48,11 +48,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria;
     `entrevista_dificiles`, `false` de fábrica.
   - **Hecho (9-dic; `tests/test_s16_t04_migracion.py`):** migración 0056 (`entrevistas`, `respuestas` con origen `entrevista`, `contado` o `formulario`, y `ajustes_perfil.entrevista_dificiles`); en el registro de la 015, hojas primero.
-- [ ] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
+- [x] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
   «Prefiero no contarlo», «Contar algo más» y hueco dado por visto.
   - **Test:** una respuesta con una enfermedad y una fecha de nacimiento se guarda sin esas líneas y la respuesta de
     la ruta las enseña; ninguna tabla las tiene; más de 5.000 caracteres → 422; «Prefiero no contarlo» se guarda sin
     texto; responder el hueco lo quita de «Por resolver»; `pregunta_normalizada` igual para «¿Dónde?» y «donde».
+  - **Hecho (9-dic; `tests/test_s16_t05_respuestas.py`):** `GET /api/entrevista`, `POST /api/entrevista/respuestas` (clave repetida: actualiza; `hueco` opcional con su clave y huella), `PUT` y `DELETE …/{id}`; `web/{repositories,services,routers}/entrevista.py` y `tools/normalizar.normalizar_pregunta`. Las rutas de preparar y terminar llegan con T11. **Pendiente (RF-16.16):** registrar las instrucciones embebidas en una respuesta; hoy solo se guarda como texto y los redactores la tratan como dato no fiable (T07).
 - [ ] T06 — Componente «Respuesta con dictado» (primero en la guía) y `static/dictado.js`: dispositivo, descarga del
   idioma, nube con aviso y consentimiento `dictado_nube`, sin reconocimiento.
   - **Test:** con `SpeechRecognition` simulado en Playwright: en local, sale el texto de RF-16.21 y no se pide nada;
