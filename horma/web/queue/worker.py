@@ -57,6 +57,7 @@ from horma.web.queue import cola, lotes, programador
 from horma.web.queue.latido import Latido
 from horma.web.repositories import candidaturas as repo_candidaturas
 from horma.web.repositories import descartes as repo_descartes
+from horma.web.repositories import entrevista as repo_entrevista
 from horma.web.repositories import estilo as repo_estilo
 from horma.web.repositories import importaciones as repo_importaciones
 from horma.web.repositories import ingesta as repo_ingesta
@@ -388,6 +389,7 @@ class _Candidatura:
                 "longitud_cv": repo_perfiles.longitud_cv(s),
                 "sin_carta_pedida": bool(c.get("sin_carta")),
                 "informacion_usuaria": c["informacion"],   # RF-10.15b: la que tenía al crearse
+                "respuestas_entrevista": repo_entrevista.para_fuentes(s),   # RF-16.25
                 "guia_estilo": guia["guia"] if guia else None}
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
@@ -441,7 +443,7 @@ class _AnalizarEstilo:
     la primera vez o con el botón «Volver a analizar mi estilo» (RF-5.6d)."""
 
     def cargar(self, s, tarea: dict) -> dict:
-        documentos = repo_estilo.documentos(s)
+        documentos = repo_estilo.documentos_con_entrevista(s)
         if not documentos:
             raise ValueError("la usuaria no tiene documentos para analizar su estilo")
         return {"documentos": documentos}

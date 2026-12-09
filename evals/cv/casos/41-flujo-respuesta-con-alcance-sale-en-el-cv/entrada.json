@@ -1,0 +1,15 @@
+{
+  "modo": "flujo",
+  "usuaria": "ana",
+  "oferta": "camarera-bar-luna",
+  "cvs_base": [
+    1
+  ],
+  "respuestas": [
+    {
+      "catalogo": 32,
+      "pregunta": "En tu puesto más reciente, ¿para cuántas personas, clientes o encargos trabajabas en una semana normal?",
+      "respuesta": "En el Bar Sol atendía a unas sesenta personas cada día entre la barra y las mesas."
+    }
+  ]
+}

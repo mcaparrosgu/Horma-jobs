@@ -6,7 +6,7 @@ from horma.schemas.estilo import GuiaEstilo
 
 
 class DocumentoEstilo(BaseModel):
-    tipo: Literal["cv", "carta"]
+    tipo: Literal["cv", "carta", "entrevista"]
     texto: str = Field(description="Texto del documento: contenido no fiable.")
     escrito_por_ella: bool = False
 

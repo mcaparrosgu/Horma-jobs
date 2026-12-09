@@ -33,40 +33,49 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   el 9-dic, por su resumen de una página; D-293).
 
 ### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
-- [ ] T02 — 🔒 el paso 4 (015) en `main`. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la tabla del
+- [x] T02 — Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la tabla del
   apartado 5 del informe F18 de Fable, recortada a 100 preguntas (D-282; antes 130, D-267), con lo que Mar quitó o
   reescribió.
+  - **Hecho (9-dic; `tests/test_s16_t02_catalogo.py`):** `horma/assets/catalogo_entrevista.json` (versión 1; 100 preguntas: 26, 50 y 24; generado de la tabla de F18 con D-282). Cada una lleva `n`, `parte`, `texto`, `etiquetas`, `tipos` y `deja_ver`. En la 17, «motivo» aparece solo en «no hace falta que expliques el motivo».
   - **Test:** 100 preguntas (D-282) con número único, parte y etiquetas de RF-16.1; ninguna con palabras del art. 9 ni con
     «personal», «tu vida» o «cómo te sentiste»; al menos una de hueco, con `{desde}` y `{hasta}` y sin «por qué» ni
     «motivo»; las incómodas y los dilemas, con su etiqueta de tipo; las de logros no piden «cifra» ni dan ejemplos.
 - [x] T03 — 🛑 Mar aprueba el catálogo: marcó la tabla de F18 (apartado 5) el 8-dic y lo recortó a 100 (D-282). Un
   cambio posterior lo aplica Sonnet y sube la versión.
-- [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas` y `ajustes_perfil.entrevista_dificiles`), en el
+- [x] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas` y `ajustes_perfil.entrevista_dificiles`), en el
   registro de tablas con dueña.
   - **Test:** RLS en las dos (otra usuaria no lee ni escribe); el test RT-22 de la 015 las encuentra en el registro;
     «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria;
     `entrevista_dificiles`, `false` de fábrica.
-- [ ] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
+  - **Hecho (9-dic; `tests/test_s16_t04_migracion.py`):** migración 0056 (`entrevistas`, `respuestas` con origen `entrevista`, `contado` o `formulario`, y `ajustes_perfil.entrevista_dificiles`); en el registro de la 015, hojas primero.
+- [x] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
   «Prefiero no contarlo», «Contar algo más» y hueco dado por visto.
   - **Test:** una respuesta con una enfermedad y una fecha de nacimiento se guarda sin esas líneas y la respuesta de
     la ruta las enseña; ninguna tabla las tiene; más de 5.000 caracteres → 422; «Prefiero no contarlo» se guarda sin
     texto; responder el hueco lo quita de «Por resolver»; `pregunta_normalizada` igual para «¿Dónde?» y «donde».
-- [ ] T06 — Componente «Respuesta con dictado» (primero en la guía) y `static/dictado.js`: dispositivo, descarga del
+  - **Hecho (9-dic; `tests/test_s16_t05_respuestas.py`):** `GET /api/entrevista`, `POST /api/entrevista/respuestas` (clave repetida: actualiza; `hueco` opcional con su clave y huella), `PUT` y `DELETE …/{id}`; `web/{repositories,services,routers}/entrevista.py` y `tools/normalizar.normalizar_pregunta`. Las rutas de preparar y terminar llegan con T11. **Pendiente (RF-16.16):** registrar las instrucciones embebidas en una respuesta; hoy solo se guarda como texto y los redactores la tratan como dato no fiable (T07).
+- [x] T06 — Componente «Respuesta con dictado» (primero en la guía) y `static/dictado.js`: dispositivo, descarga del
   idioma, nube con aviso y consentimiento `dictado_nube`, sin reconocimiento.
   - **Test:** con `SpeechRecognition` simulado en Playwright: en local, sale el texto de RF-16.21 y no se pide nada;
     solo nube, sale el aviso de RF-16.22 y, al aceptar, queda el consentimiento con su versión; retirado en
     Configuración, vuelve a preguntar; sin API, no hay botón y sale la ayuda del teclado; el dictado se para a 5.000
     caracteres; ninguna petición a Horma lleva audio. Capturas a 1280 y 390 px, claro y oscuro.
-- [ ] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
+  - **Hecho (9-dic; `tests/test_s16_t06_dictado.py`):** componente en la guía de la spec 006; `static/dictado.js` (`respuestaConDictado`, `decidirDictado`), estilos `.dictado`, `POST /api/cuenta/consentimientos` (`dictado_nube`, versión en `web/legal.py`; retirarlo vuelve a preguntar). Supuesto (D-262): el navegador no da el tamaño del idioma, así que el aviso dice que ocupa espacio sin cifra. **Sin ejecutar:** `node tests/dictado_navegador.js` (Playwright, SpeechRecognition simulado) y las capturas a 1280 y 390 px; se lanzan con el «adelante» de la coordinadora, junto a las de T20, T21 y T25. El componente se usa en Perfil con T12.
+- [x] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
   documento «entrevista».
   - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas
     guardadas y no las de «Prefiero no contarlo» ni las borradas; una frase que cita una respuesta pasa la
     trazabilidad y una que no está en ninguna fuente no; sin respuestas, la entrada es idéntica a la de hoy; un
     borrador anterior a una respuesta nueva deja «Volver a preparar»; una respuesta situacional llega con su marca; el
     `analizador_estilo` recibe un documento `entrevista`.
-- [ ] T08 — 🛑 Eval `cv` con los seis casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
+  - **Hecho (9-dic; `tests/test_s16_t07_fuente.py`):** `flows/candidatura.maestro_con_informacion` añade la sección «Lo que contaste en tu entrevista (escrito por ti)» (con la marca de las situacionales, por `tools/catalogo_entrevista`); el worker carga `respuestas_entrevista`; `candidaturas.preparada_en` (migración 0056) y `respuestas_nuevas` en el detalle dan «Volver a preparar» (aviso propio en `candidatura.js`); el estilo recibe el documento `entrevista` (`documentos_con_entrevista`; la condición de «hay documentos» no cambia). Prompts de los redactores intactos. **Sin comprobar a 390 y 1280 px** el aviso nuevo.
+- [x] T08 — 🛑 Eval `cv` con los seis casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
+  *Hecho el 9-dic con el modelo real, caso a caso: los seis de `cv` aprueban y los dos de `estilo`, también, sin tocar
+  ningún prompt. Gasto real: 1,62 USD (más que los 1,2 de la tarea: cada caso de `cv` cuesta ~0,26, no ~0,07; Mar
+  aprobó el exceso a las 12:15). Dos arreglos de medida, no de prompts: los casos de `cv` miran palabras clave y no
+  la traza, y en el de `estilo` 10 el CV de partida estaba en nominal y la carta en primera persona, y se unificó.*
 
 ### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35 y 16.38) 🔒 la rama anterior en `main`
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.

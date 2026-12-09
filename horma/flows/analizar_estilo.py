@@ -1,6 +1,7 @@
 """Flujo analizar_estilo (RF-5.6b-d): analizar → depurar. Sin bucle y sin acceso a la base de datos.
 
-Estado de entrada: {"documentos": [{"tipo": "cv"|"carta", "texto": str, "escrito_por_ella": bool}, ...]}.
+Estado de entrada: {"documentos": [{"tipo": "cv"|"carta"|"entrevista", "texto": str,
+"escrito_por_ella": bool}, ...]}.
 Estado de salida: además, "guia" (GuiaEstilo) y "instrucciones_embebidas" (solo las que están en los
 documentos). Lo que el modelo propone, el código lo comprueba: las citas sin origen se quitan y una guía que
 describe a la persona o trae rasgos personales se rechaza (RT-08, RT-09)."""
