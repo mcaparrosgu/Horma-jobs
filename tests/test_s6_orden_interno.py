@@ -23,7 +23,7 @@ def test_los_routers_no_importan_repositorios_ni_la_cola():
 
 def test_los_encadenados_estan_en_una_sola_tabla():
     """T25: qué tarea lanza a cuál."""
-    assert set(worker.ENCADENADOS) == {"procesar_oferta", "perfilar", "clasificar_perfil"}
+    assert set(worker.ENCADENADOS) == {"procesar_oferta", "perfilar", "clasificar_perfil", "candidatura"}
     assert [f.__name__ for f in worker.ENCADENADOS["perfilar"]] == [
         "_puntuar_si_hay_propias", "_estilo_la_primera_vez", "_sinonimos"]
     assert [f.__name__ for f in worker.ENCADENADOS["procesar_oferta"]] == ["_propia_procesada"]
