@@ -1,0 +1,19 @@
+{
+  "base": {
+    "respuestas": [
+      {
+        "campo": "a",
+        "valor": "B2",
+        "fuente": "perfil",
+        "cita": "inglés B2"
+      },
+      {
+        "campo": "b",
+        "valor": null,
+        "fuente": null,
+        "cita": null
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
