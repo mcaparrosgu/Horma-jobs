@@ -78,13 +78,22 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   la traza, y en el de `estilo` 10 el CV de partida estaba en nominal y la carta en primera persona, y se unificó.*
 
 ### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35 y 16.38) 🔒 la rama anterior en `main`
-- [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
+- [x] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
     por código con las fechas en `{desde}` y `{hasta}`, sin «por qué» ni «motivo» y sin repetir texto; un número que
     no existe, una pregunta repetida o con «edad», y una con una empresa que no está en el CV pasan al literal del
     catálogo; con dos dilemas queda uno; con el ajuste encendido y tres incómodas, quedan dos; con el ajuste apagado,
     el agente no recibe las incómodas y una que devuelva se quita; nunca vuelve una pregunta respondida o declinada;
     el seguimiento solo pregunta lo nuevo; sin novedades, no se ofrece ni se llama.
+  - **Hecho (9-dic; `tests/test_s16_t09_entrevista.py`, 16 tests, 0 USD):** agente `entrevistador` (modelo pequeño),
+    `tools/preguntas_entrevista.py` y flujo `entrevista` (preparar → elegir → comprobar). El agente recibe solo las
+    candidatas (el código quita antes las respondidas, las de hueco y, con el ajuste apagado, las incómodas). Un número
+    que no existe o repetido se quita; el texto con palabras del art. 9, con cifras o nombres que no están en el CV ni en
+    la pregunta, o que repite otro, vuelve al literal; el código completa hasta 10 con literales (una por parte que
+    falte). En el seguimiento no se rellena: solo lo nuevo, y sin experiencias nuevas el modelo no se llama. La
+    redacción 17 del catálogo lleva «No hace falta que expliques el motivo»: el test acepta esa frase y ninguna otra
+    con «motivo» ni «por qué». El flujo devuelve también `preguntado` (huecos, experiencias y experiencias sin cifras ya
+    preguntadas) para que T11 lo guarde en `entrevistas`.
 - [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
   modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
   - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,

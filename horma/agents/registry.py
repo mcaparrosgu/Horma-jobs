@@ -6,6 +6,7 @@ from horma.agents.base import Agente
 from horma.agents.clasificador_oferta.agent import ClasificadorOferta
 from horma.agents.clasificador_postulante.agent import ClasificadorPostulante
 from horma.agents.clasificador_respuesta.agent import ClasificadorRespuesta
+from horma.agents.entrevistador.agent import Entrevistador
 from horma.agents.extractor_oferta.agent import ExtractorOferta
 from horma.agents.extractor_perfil.agent import ExtractorPerfil
 from horma.agents.generador_cv_base.agent import GeneradorCvBase
@@ -21,7 +22,8 @@ AGENTES: dict[str, type[Agente]] = {
     a.nombre: a for a in (ExtractorOferta, AuditorOferta, ClasificadorOferta, AuditorFuentes,
                           ExtractorPerfil, ClasificadorPostulante, Matcher,
                           RedactorCv, RedactorCarta, JuezCandidatura,
-                          AnalizadorEstilo, AnalizadorOferta, SinonimosPuestos, LectorIa, IdeasLogros)
+                          AnalizadorEstilo, AnalizadorOferta, SinonimosPuestos, LectorIa, IdeasLogros,
+                          Entrevistador)
 }
 # Aparcados (RF-10.11d, 21-nov-2026): el código se conserva, pero no están activos ni en la CI.
 APARCADOS: dict[str, type[Agente]] = {a.nombre: a for a in (GeneradorCvBase, ClasificadorRespuesta)}
