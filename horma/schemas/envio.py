@@ -6,9 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field
 TipoCampo = Literal["texto", "texto_largo", "correo", "telefono", "fecha", "seleccion", "si_no", "casilla",
                     "archivo"]
 # De dónde sale cada valor: sin origen no se escribe nada.
-Origen = Literal["contacto", "direccion", "documento", "regla", "permiso", "datos", "guardada", "perfil"]
+Origen = Literal["contacto", "direccion", "documento", "regla", "permiso", "datos", "guardada", "perfil",
+                 "tuya"]
 # Por qué se para el envío; cada una es una fila de «Pendientes de ti».
-Motivo = Literal["pregunta", "declaracion", "consentimiento", "delicada", "dato"]
+Motivo = Literal["pregunta", "declaracion", "consentimiento", "delicada", "dato", "eliminatorio", "captcha",
+                 "portal", "aviso"]
 
 
 class Campo(BaseModel):
@@ -46,3 +48,6 @@ class Pausa(BaseModel):
     campo: str
     etiqueta: str
     motivo: Motivo
+    tipo: TipoCampo = "texto"
+    opciones: list[str] = Field(default_factory=list)
+    enlace: str | None = None

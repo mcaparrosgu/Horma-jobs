@@ -97,6 +97,19 @@ with sesion_de(motor, u) as s:
                    "values (:u, true, :d, cast(:p as jsonb)) on conflict (usuaria_id) do nothing"),
               {"u": u, "d": f"ana.prueba.{u}", "p": json.dumps({"ES": {"puedo": True, "patrocinio": False}})})
 
+    # «Pendientes de ti» (T23): un envío parado con una pregunta, una casilla y un dato.
+    if candidatura:
+        pausas = [
+            {"campo": "a", "etiqueta": "¿Tienes disponibilidad para trabajar los fines de semana y festivos?",
+             "motivo": "pregunta", "tipo": "seleccion", "opciones": ["Sí", "No"], "enlace": None},
+            {"campo": "b", "etiqueta": "Consiento que guarden mi CV para futuras ofertas",
+             "motivo": "consentimiento", "tipo": "casilla", "opciones": [], "enlace": None},
+            {"campo": "c", "etiqueta": "Nacionalidad", "motivo": "dato", "tipo": "texto", "opciones": [],
+             "enlace": None}]
+        s.execute(text("insert into envios (usuaria_id, candidatura_id, origen, estado, pendientes) "
+                       "values (:u, :c, 'por_mi', 'pendiente_de_ti', cast(:p as jsonb))"),
+                  {"u": u, "c": candidatura, "p": json.dumps(pausas)})
+
 sesion = {"usuaria_id": u, "csrf": "prueba"}
 datos = base64.b64encode(json.dumps(sesion).encode())
 print(u, TimestampSigner(os.environ["SESSION_SECRET"]).sign(datos).decode(), candidatura, fichero)
