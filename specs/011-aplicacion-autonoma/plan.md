@@ -6,7 +6,7 @@ tags: [plan, envio, medicion, correo, frontend, despliegue]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 

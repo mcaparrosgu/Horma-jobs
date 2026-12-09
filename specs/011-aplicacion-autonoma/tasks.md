@@ -6,7 +6,7 @@ tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 
@@ -135,6 +135,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar (1-dic). Los cambios de constitución y de
   `system.md` (línea de datos personales, stack, RT-09, RT-10, RT-20 y agentes) ya están aplicados, en el PR de la spec
   (1-dic, D-181).
+- [x] T10b — 🛑 Plan y tareas del bloque I (alertas; D-307 a D-309), firmados por Mar el 9-dic a las 18:42, por la
+  coordinadora: «Firmo (Recomendado)».
 
 ### B · Regla y Configuración, sin enviar nada (rama `envio-b`; RF-11.2 a 11.5c) 🔒 pasos 3 (contacto en Perfil) y 4 (Configuración y consentimientos)
 - [ ] T11 — Migración: `envio_usuaria` (sin la dirección de Horma, que es de G), `puestos_envio`, `portales_envio`;
