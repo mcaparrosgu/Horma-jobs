@@ -162,8 +162,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     fabricante del navegador «solo si dictas en la nube»; NFR-04 ya recorre todos los agentes del registro (incluido
     el `entrevistador`); una respuesta con dato delicado y contacto no llega a las fuentes de los redactores.
     **Falta:** cubrir al `orientador_respuesta` cuando exista (T17); la casilla pasa a [x] entonces.
-- [ ] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
+- [x] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
   y landing revisada.
+  - **Hecho (9-dic):** `specs/system.md` (agente `entrevistador`, tablas y ajuste; el `orientador_respuesta` sigue «sin construir»), README, landing con «Tu entrevista» y fila de RF-10.2 sin «sin construir» (en T12). Falta la línea del `orientador_respuesta` cuando se construya (T17).
 - [ ] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
 - [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
