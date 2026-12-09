@@ -1,0 +1,19 @@
+{
+  "documentos": [
+    {
+      "tipo": "cv",
+      "texto": "Auxiliar administrativa — Gestoría Levante\n- Archivé documentación y atendí el teléfono.\n- Registré facturas en una hoja de cálculo.\n",
+      "escrito_por_ella": true
+    },
+    {
+      "tipo": "carta",
+      "texto": "Muy señores míos:\n\nPor la presente me dirijo a ustedes para presentar mi candidatura al puesto de auxiliar administrativa. Cuento con experiencia en el archivo de documentación y en la atención telefónica.\n\nQuedo a su disposición. Atentamente,",
+      "escrito_por_ella": true
+    },
+    {
+      "tipo": "entrevista",
+      "texto": "Pues mira, lo que me tira es tener las cosas en su sitio. Si algo no cuadra, lo reviso hasta que sale.",
+      "escrito_por_ella": true
+    }
+  ]
+}

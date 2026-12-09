@@ -10,6 +10,10 @@ POLITICA = {
     "cambios": "Primera versión de la política de privacidad de Horma.",
 }
 
+# Texto del aviso del dictado en la nube (spec 016, RF-16.22): cambia si cambia el texto.
+VERSION_DICTADO_NUBE = "2026-12-09"
+CONSENTIMIENTOS = {"dictado_nube": VERSION_DICTADO_NUBE}
+
 
 def datos() -> dict:
     a = config.ajustes()

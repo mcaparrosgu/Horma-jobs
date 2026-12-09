@@ -71,6 +71,11 @@ def _borrador_desfasado(s, c: dict) -> bool:
             and c["perfil_version"] < vigente["version"])
 
 
+def _con_respuestas_nuevas(s, c: dict) -> bool:
+    """Un borrador preparado, con respuestas de su entrevista nuevas o cambiadas desde entonces (RF-16.26)."""
+    return c["preparacion"] in ("lista", "pendiente_de_ti") and repo.hay_respuestas_nuevas(s, c["id"])
+
+
 def _diseno(s, usuaria_id: int, pedido: str | None) -> str:
     """El diseño y el color del PDF (RF-13.26, RF-13.26b): lo que pide ella (y Horma lo recuerda), si no
     lo último que eligió. Siempre en su forma canónica, «n:color»."""
@@ -214,6 +219,7 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
              "carta_pdf", "lectura_ia", "preguntas_persona", "editada")
     maestro = (perfil or {}).get("cv_maestro") or ""
     return {**{k: v for k, v in f.items() if k not in union}, "desfasada": bool(f["desfasada"]),
+            "respuestas_nuevas": bool(f["respuestas_nuevas"]),
             "eliminatorios": elim, "texto_parcial": parcial,
             "como_lo_leeran": _como_lo_leeran(f, f["oferta_titulo"], contacto, nombre, maestro),
             "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
@@ -377,9 +383,10 @@ def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
     a = ajustes()
     with sesion_de(engine, usuaria_id) as s:
         c = _cargar(s, candidatura_id)
-        if c["preparacion"] != "error" and not _borrador_desfasado(s, c):
-            raise ErrorCandidatura(409, "Solo se puede volver a preparar cuando la preparación ha fallado "
-                                        "o el borrador es de una versión anterior de tu perfil.")
+        if c["preparacion"] != "error" and not _borrador_desfasado(s, c) and not _con_respuestas_nuevas(s, c):
+            raise ErrorCandidatura(409, "Solo se puede volver a preparar cuando la preparación ha fallado, "
+                                        "el borrador es de una versión anterior de tu perfil o tienes "
+                                        "respuestas nuevas de tu entrevista.")
         if tareas.sin_terminar(s, "candidatura", candidatura_id):
             raise ErrorCandidatura(409, "Ya se está preparando.")
         repo.reiniciar_preparacion(s, candidatura_id)
