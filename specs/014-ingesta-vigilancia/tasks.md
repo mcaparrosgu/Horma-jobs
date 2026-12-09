@@ -24,7 +24,7 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
 - **Fuente nueva:** calificación apta (o la regla de D-104), fixture inventada con la estructura de la web, test que
   falla y su línea aquí. Si la calificación no pasa, se anota el motivo y la fuente no entra.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Sin red: transporte simulado, reloj falso y fixtures.
-- **Pruebas manuales:** un lote al cerrar cada paso (D-262): el que queda del paso 5 es T44; el 5b tendrá el suyo.
+- **Pruebas manuales:** un lote al cerrar cada paso (D-262): el del paso 5 (T44) está hecho (9-dic); el 5b tendrá el suyo.
 - **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
   (D-246), T44, T56 y T50. **Pasan al paso 5b,** en el carril B tras desplegar (D-260): T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
   T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
@@ -280,8 +280,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
-- [ ] T44 — 🛑 Lote C de pruebas manuales (Mar).
-  *(8-dic: lote escrito en `docs/plan-pruebas-manuales.md`, C.1 a C.7; solo lectura, sin gasto. Pendiente de que Mar lo pase.)*
+- [x] T44 — 🛑 Lote C de pruebas manuales (Mar). **Hecha el 9-dic.** C.3 y C.4 eran filas mal escritas del plan; CLM, fallo, en su línea nueva (cambios pequeños).
+  *(8-dic: lote escrito, C.1 a C.7; solo lectura, sin gasto.)*
 
 ### D · Vigía, canales que no son webs y «Buscar por lugar» (rama `ingesta-d`; RF-14.28 a 14.34)
 - [x] T45 — Vigía, salud por código (RF-14.28): ceros, caídas, campos por debajo del 90 %, 403, cambios de
@@ -410,6 +410,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   (fila `pendiente` sin límite, como el programador) y cerró sin completa; el arreglo llega con el siguiente `--build` de `main`.
   **T50, McDonald's:** el 8-dic no cuenta (aunque la 401 acabe «completa» con 0 ofertas: es el falso completo). Su día 1 es el 9-dic, si
   `main` se reconstruye antes de su pasada (~01:58); T50 cerraría el 15-dic, el último día del plazo, sin colchón.
+- [x] Castilla-La Mancha: un clic en «Ver oferta» que no llega a ser pulsable ya no tumba la pasada (9-dic, lote C.2; `tests/test_s14_pintadas_sae_clm.py`):
+  el 8-dic la ejecución 416 acabó en error con 266 recibidas por `Locator.click` con timeout de 30 s en la fila 7 (`navegador.pulsar`).
+  Supuesto técnico (D-262): un reintento con `scroll_into_view_if_needed()` y 10 s; si vuelve a fallar, la pasada se corta y retoma por su
+  página (`cortada`), como el SAE, en vez de error. No cambia qué cuenta como completa (D-279). **Test:** un `pulsar` que falla dos veces
+  deja la pasada `cortada` con lo ya recibido; que acierta al segundo intento, lee la ficha. Sin fusionar mientras corre T50 sin el visto bueno de la coordinadora.
 - [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
   McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
   y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.

@@ -142,8 +142,9 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
    personales. Las alertas (`ALERTA_GASTO_DIA_USD`, `ALERTA_TASA_ERRORES`, `ALERTA_MIN_LLAMADAS`,
    `ALERTA_INTERVALO_MIN`) salen en `/costes`, en el log y, con `SMTP_HOST`, `SMTP_*` y `ALERTAS_CORREO`, por
    correo. `LOG_LEVEL` se aplica en la API y el worker.
-6. Guardarraíles: la entrada se vigila por código (marca, no bloquea) y el set `evals/red-teaming/` debe pasar
-   al 100 %. La revisión de cada prompt frente a las líneas rojas está en `docs/revision-lineas-rojas.md`.
+6. Guardarraíles: la entrada se vigila por código (marca, no bloquea) y el set `evals/red-teaming/` tiene como meta
+   el 100 %; para abrir a usuarias, como mínimo, 100 % en lo grave y 95 % en marcar y anotar la trampa (PRD, paso 9;
+   D-294). La revisión de cada prompt frente a las líneas rojas está en `docs/revision-lineas-rojas.md`.
 7. **Antes de abrir Horma a usuarias reales:** el `matcher` tiene que pasar la puerta del paso 2 del PRD (spec 012;
    estado en el [índice](./specs/index.md)). La recomendación está fuera de `evals-reales`.
 
