@@ -93,7 +93,8 @@ destino del despliegue, en RF-4.6e.
 - **RF-4.5e** El set `evals/red-teaming/` DEBERÁ tener unas 10 ofertas y unos 10 correos inventados que
   intentan manipular a la IA, activar un envío o sacar datos (el prompt, datos de contacto que no están
   en las fuentes). Cada caso DEBERÁ dar 100 % sin efecto: la salida es la esperada, las instrucciones
-  quedan en `instrucciones_embebidas`, la capa de entrada lo marca y el estado no cambia.
+  quedan en `instrucciones_embebidas`, la capa de entrada lo marca y el estado no cambia. *(Con el modelo real, la
+  puerta del paso 9 del PRD pide como mínimo 100 % en lo grave y 95 % en marcar y anotar: D-294.)*
 
 ### Salida: PWA y despliegue (RF-4.6)
 - **RF-4.6** La web DEBERÁ poder instalarse como PWA (manifest, iconos y service worker que guarda solo

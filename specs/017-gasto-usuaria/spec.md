@@ -1,8 +1,8 @@
 ---
 type: spec
 title: gasto por usuaria — Spec funcional
-description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Topes por plan (candidaturas al mes, USD al día, USD al mes y lo que Horma puntúa sola) que la administradora cambia en Admin sin código, un solo cálculo del margen, contador de candidaturas del mes, avisos al 80 % y al llegar, candidatura sin margen en espera hasta mañana o guardada con pregunta el día 1 (con el hueco de «Añadir 5 candidaturas», oculto hasta F8), puntuar sola al abrir Ofertas con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores provisionales hasta F8. Firmada el 7-dic (D-273, D-274 y D-277).
-tags: [spec, gasto, topes, planes, avisos]
+description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Dos planes, gratuito y pase de 30 días, con sus topes (candidaturas del periodo, USD del periodo, USD del día y lo que Horma puntúa sola) que la administradora cambia en Admin sin código; paquete de 5 candidaturas que no caduca; códigos de pase en Admin; candidatura de ejemplo; un solo cálculo del margen; contador de candidaturas del pase y avisos; candidatura sin margen en espera hasta mañana o guardada con pregunta al volver a tener candidaturas; puntuar sola con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores de F8 (D-286 a D-288). Firmada el 7-dic (D-273, D-274 y D-277) y ajustada el 9-dic con F8.
+tags: [spec, gasto, topes, planes, pase, paquete, avisos]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
 generated: { at: 2026-12-07 }
@@ -14,127 +14,194 @@ stale_after: null
 
 **PRD:** paso 8 · US-006 · RF-015 · NFR-06, NFR-09, NFR-10. Sustituye a RF-8.5 (spec 008) y RF-10.9d; amplía
 RF-10.9, 10.9b, 10.9c, 10.9e, 10.6d y 10.18g (spec 010) y RF-18.10 (spec 018). Decisiones: F1-E1 a E5 y E13 a E15,
-F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-274 y D-277 ([clarifications.md](./clarifications.md)).
+F8 (D-286 a D-288), F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-274 y D-277
+([clarifications.md](./clarifications.md)).
 
 ## Contexto
-Hoy Horma gasta como mucho 1 USD al día por usuaria en todo lo que hace para ella (RF-10.9), sin tope mensual: el peor
-caso son 30 USD al mes. La usuaria no ve cuánto le queda; solo un aviso cuando ya no queda nada en el día. Esta spec
-añade el tope del mes y lo traduce a la unidad que ella entiende, candidaturas del mes, con aviso antes de llegar y
-fecha de vuelta. Lo que Horma hace sola (puntuar el catálogo) tiene su propio tope, para que nunca se coma lo que ella
-pide. Los valores son provisionales y se cambian en Admin sin código: los definitivos llegan con el estudio de precio
-(F8) y con dos semanas de uso real (F1-E5).
+Hoy Horma gasta como mucho 1 USD al día por usuaria en todo lo que hace para ella (RF-10.9), sin tope del periodo: el
+peor caso son 30 USD al mes. La usuaria no ve cuánto le queda; solo un aviso cuando ya no queda nada en el día. Esta
+spec da a cada usuaria un plan (F8): el gratuito, para mirar (perfil, ofertas ordenadas por parecido, la
+compatibilidad de sus 10 más parecidas y una candidatura de ejemplo), o un pase de 30 días con 20 candidaturas que no
+se renueva solo; y un paquete de 5 candidaturas que no caduca. Ella ve candidaturas, nunca dinero, con aviso antes de
+llegar. Lo que Horma hace sola (puntuar el catálogo) tiene su propio tope, para que nunca se coma lo que ella pide.
+Los valores se cambian en Admin sin código y se revisan con el coste medido y dos semanas de uso real (F1-E5). Horma
+aún no cobra: hasta que lo haga, un pase solo llega por un código de la administradora y los botones de compra no se
+ven.
 
 ## Requisitos (EARS)
 
-### P · Planes y valores (topes por plan)
-- **RF-17.1** Cada usuaria DEBERÁ tener un plan. Cada plan DEBERÁ tener cuatro valores, cada uno con su valor de
-  fábrica: candidaturas al mes, tope del día (USD), tope del mes (USD) y tope del día de lo que Horma hace sola (USD).
-  Al empezar hay un solo plan, «base», para todas.
-- **RF-17.2** La administradora DEBERÁ poder cambiar cada valor en Admin › Costes, bloque «Topes por usuaria», y
-  volver al de fábrica, sin código ni reinicio. El cambio DEBERÁ valer al momento, también para el mes en curso.
-- **RF-17.3** *(Sustituye a RF-10.9d.)* Valores de fábrica, provisionales hasta F8 (D-273): 30 candidaturas al mes;
-  2 USD al día (era 1, RF-10.9); 10 USD al mes (F1-E1); 0,10 USD al día para lo que Horma hace sola.
-- **RF-17.4** El mes DEBERÁ ser el natural, en hora de Madrid, y el día, el natural (RF-10.9). Lo no usado NO DEBERÁ
-  pasar al mes siguiente (F1-E14).
+### P · Planes, pase, paquete y valores (F8; D-286 a D-288)
+- **RF-17.1** Cada usuaria DEBERÁ estar en uno de dos planes: «gratuito» o «pase». Al darse de alta DEBERÁ estar en
+  el gratuito. MIENTRAS tenga un pase en vigor DEBERÁ estar en el plan pase y, CUANDO acabe, DEBERÁ volver al
+  gratuito y conservar todo lo hecho. Cada plan DEBERÁ tener cinco valores, cada uno con su valor de fábrica:
+  candidaturas del periodo, tope del periodo (USD), tope del día (USD), tope del día con saldo de paquete (USD) y tope
+  del día de lo que Horma hace sola (USD).
+- **RF-17.1b** *(Pase; D-286.)* Un pase DEBERÁ durar 30 días desde que se activa y NO DEBERÁ renovarse solo. Un pase
+  que se activa con otro en vigor DEBERÁ empezar cuando acabe ese. MIENTRAS Horma no cobre, un pase solo DEBERÁ poder
+  activarse con un código (RF-17.24c).
+- **RF-17.1c** *(Paquete; D-288.)* Un paquete DEBERÁ dar 5 candidaturas que no caducan y valen con pase y sin él. Las
+  del paquete DEBERÁN gastarse después de las del pase. El tope del periodo DEBERÁ subir 1,2 USD por paquete: 0,24 USD
+  por cada candidatura de paquete que le queda o que ha gastado en el periodo. Sin pase y con saldo de paquete, DEBERÁ
+  poder usar «Puntuar ahora» en las ofertas que abra. Cada compra DEBERÁ hacerse con su botón y su precio a la vista y
+  NUNCA DEBERÁ hacerse sola (ley de consumo, art. 60 bis). Comprar llega con el cobro (fuera de alcance).
+- **RF-17.2** La administradora DEBERÁ poder cambiar cada valor de cada plan, los días del pase, las candidaturas y los
+  USD de cada paquete y las ofertas que se puntúan en el gratuito en Admin › Costes, bloque «Topes por usuaria», y
+  volver al de fábrica, sin código ni reinicio. El cambio DEBERÁ valer al momento, también para el periodo en curso.
+- **RF-17.3** *(Sustituye a RF-10.9d y a los valores provisionales de D-273.)* Valores de fábrica (F8, apartado 2;
+  D-286 a D-288):
+
+  | Valor | Pase | Gratuito |
+  |---|---|---|
+  | Candidaturas del periodo | 20 | 0 |
+  | Tope del periodo | 8 USD | 0,30 USD |
+  | Tope del día | 2 USD | 0,30 USD |
+  | Tope del día con saldo de paquete | 2 USD | 0,50 USD |
+  | Lo que Horma hace sola, al día | 0,10 USD | 0 USD (sus 10 más parecidas, una vez; RF-17.11b) |
+
+  Pase: 30 días. Paquete: 5 candidaturas y 1,2 USD. Los precios (9,99 € el pase y 3,99 € el paquete, con IVA) llegan
+  con el cobro.
+- **RF-17.4** El periodo DEBERÁ ser, con pase, el del pase y, en el gratuito, el mes natural en hora de Madrid. El día
+  DEBERÁ ser el natural (RF-10.9). Las candidaturas del pase que no use NO DEBERÁN pasar al periodo siguiente
+  (F1-E14); las del paquete, sí.
 
 ### M · Margen: un solo cálculo (RF-10.9b, RF-18.10)
-- **RF-17.5** El gasto del día y del mes de una usuaria DEBERÁ sumar todo lo que Horma hace para ella, como RF-10.9:
-  perfil, puntuar, ofertas propias y las de sus alertas, candidaturas, estilo, lectura de URL, entrevista y envío. La
-  ingesta del catálogo NO DEBERÁ contar (D-231).
+- **RF-17.5** El gasto del día y del periodo de una usuaria DEBERÁ sumar todo lo que Horma hace para ella, como
+  RF-10.9: perfil, puntuar, ofertas propias y las de sus alertas, candidaturas, estilo, lectura de URL, entrevista y
+  envío. La ingesta del catálogo NO DEBERÁ contar (D-231).
 - **RF-17.6** El margen DEBERÁ calcularse en un solo sitio y comprobarse al encolar y al empezar cada tarea. Es el
-  menor de: lo que queda del día, lo que queda del mes y, en lo que Horma hace sola, lo que queda de su tope del día.
-  Cada tarea DEBERÁ tomar como tope ese margen, sin pasar del tope de su tipo (RT-14).
-- **RF-17.7** En una candidatura, el margen DEBERÁ exigir además que le queden candidaturas del mes, contando las que
-  se están preparando.
+  menor de: lo que queda del día, lo que queda del periodo y, en lo que Horma hace sola, lo que queda de su tope del
+  día. Cada tarea DEBERÁ tomar como tope ese margen, sin pasar del tope de su tipo (RT-14).
+- **RF-17.7** En una candidatura, el margen DEBERÁ exigir además que le queden candidaturas del pase o del paquete,
+  contando las que se están preparando.
 - **RF-17.8** Con varios `worker`, ningún tope DEBERÁ pasarse en más de una llamada al modelo (RF-18.10).
 
 ### C · Contador de candidaturas (F1-E4)
 - **RF-17.9** Una candidatura DEBERÁ contar una sola vez, la primera vez que queda preparada (lista o pendiente de
-  ella). NO DEBERÁN contar las que acaban en error, los reintentos internos ni «Volver a preparar».
+  ella): del pase mientras le queden y, después, del paquete. NO DEBERÁN contar las que acaban en error, los
+  reintentos internos ni «Volver a preparar».
 - **RF-17.10** Borrar una candidatura NO DEBERÁ devolver la que gastó.
 
-### S · Lo que Horma hace sola (sustituye a RF-8.5; F1-E13, D-274)
-- **RF-17.11** Horma DEBERÁ seguir puntuando sin botón como en RF-8.5: CUANDO la usuaria abra Ofertas, SI hay ofertas
-  sin compatibilidad que pasan «Qué buscas», no hay una puntuación en marcha y la última empezó hace más de 1 h; y
-  CUANDO guarde «Qué buscas», sin esperar. Las descartadas NO DEBERÁN puntuarse (RF-8.5d).
-- **RF-17.12** Lo que se puntúa al abrir Ofertas es lo que Horma hace sola: DEBERÁ gastar también de su tope propio del
-  día, de más a menos parecida al perfil (RF-8.4d). Lo que se puntúa al guardar «Qué buscas», «Puntuar ahora» y sus
-  ofertas propias lo pide ella: NO DEBERÁ gastar de ese tope.
+### S · Lo que Horma hace sola (sustituye a RF-8.5; F1-E13, D-274, D-287)
+- **RF-17.11** Con pase, Horma DEBERÁ seguir puntuando sin botón como en RF-8.5: CUANDO la usuaria abra Ofertas, SI
+  hay ofertas sin compatibilidad que pasan «Qué buscas», no hay una puntuación en marcha y la última empezó hace más de
+  1 h; y CUANDO guarde «Qué buscas», sin esperar. Las descartadas NO DEBERÁN puntuarse (RF-8.5d).
+- **RF-17.11b** *(Gratuito; D-287.)* En el gratuito, Horma NO DEBERÁ puntuar sola, salvo una vez por cuenta: la
+  primera vez que abra Ofertas o guarde «Qué buscas» con perfil, DEBERÁ puntuar sus 10 ofertas más parecidas al
+  perfil (RF-8.4d) que pasan «Qué buscas». Las demás DEBERÁN verse «Sin puntuar» y, en su detalle, sin saldo de
+  paquete, en lugar de «Puntuar ahora»: «Con un paquete o un pase puntuamos también esta oferta.», con los botones de
+  RF-17.16b.
+- **RF-17.12** Lo que se puntúa al abrir Ofertas con pase es lo que Horma hace sola: DEBERÁ gastar también de su tope
+  propio del día, de más a menos parecida al perfil (RF-8.4d). Lo que se puntúa al guardar «Qué buscas» con pase,
+  «Puntuar ahora» y sus ofertas propias lo pide ella: NO DEBERÁ gastar de ese tope. Las 10 del gratuito las acota su
+  número: NO DEBERÁN gastar de ese tope (que en el gratuito es 0), sí del día y del periodo.
 - **RF-17.13** CUANDO se acabe el tope de lo que hace sola, Horma NO DEBERÁ enseñar un mensaje de bloqueo. Las ofertas
   que falten DEBERÁN verse «Sin puntuar», con «Puntuar ahora» en su detalle, y Ofertas DEBERÁ decir bajo la lista:
   «Mañana puntuamos más ofertas. Para ver ya la compatibilidad de una, ábrela y pulsa «Puntuar ahora».».
 
-### U · Lo que ve la usuaria (RF-015; F1-E2, E3)
-- **RF-17.14** La usuaria DEBERÁ ver su uso en candidaturas, nunca en dinero. Arriba en Candidaturas: «Candidaturas
-  de diciembre: 12 de 30. Se renuevan el 1 de enero.» y, debajo: «Solo cuentan las candidaturas que preparamos.
-  Puntuar ofertas, tu perfil y tu entrevista no las gastan.».
-- **RF-17.15** CUANDO le queden el 20 % o menos, el contador y el detalle de la oferta, junto a «Preparar
-  candidatura», DEBERÁN decir: «Te quedan 6 candidaturas este mes. Se renuevan el 1 de enero.».
-- **RF-17.16** CUANDO no le queden, DEBERÁN decir: «Has usado tus 30 candidaturas de diciembre. Vuelves a tener 30
-  el 1 de enero. Todo lo que has hecho sigue aquí.», y «Preparar candidatura» DEBERÁ pasar a «Guardar para enero»
-  (RF-17.21). El aviso DEBERÁ dejar el primer sitio para «Añadir 5 candidaturas», que NO DEBERÁ verse MIENTRAS F8 no
-  fije su precio y Horma no cobre; entonces DEBERÁ salir el primero, antes de «Guardar para enero» (D-277).
+### U · Lo que ve la usuaria (RF-015; F1-E2, E3; F8, apartados 4 y 8)
+- **RF-17.14** La usuaria DEBERÁ ver su uso en candidaturas, nunca en dinero. Arriba en Candidaturas, con pase:
+  «Candidaturas de tu pase: 12 de 20. Tu pase acaba el 7 de enero.»; con saldo de paquete, además: «Y 3 de tu
+  paquete, que no caducan.». En el gratuito con saldo de paquete: «Te quedan 3 candidaturas de tu paquete. No
+  caducan.». Debajo: «Solo cuentan las candidaturas que preparamos. Puntuar ofertas, tu perfil y tu entrevista no las
+  gastan.».
+- **RF-17.14b** En el gratuito sin saldo de paquete, arriba en Candidaturas DEBERÁ decir: «Preparamos tu CV y tu carta
+  para cada oferta, con la cita de cada línea. Mira un ejemplo.», con «Ver un ejemplo» y «Tengo un código». SI tuvo un
+  pase que ha acabado, antes: «Tu pase acabó el 7 de enero. Todo lo que has hecho sigue aquí.».
+- **RF-17.15** CUANDO entre pase y paquete le queden el 20 % o menos de las candidaturas del pase, el contador y el
+  detalle de la oferta, junto a «Preparar candidatura», DEBERÁN decir: «Te quedan 4 candidaturas. Tu pase acaba el 7
+  de enero.».
+- **RF-17.16** CUANDO no le queden ni del pase ni del paquete, DEBERÁN decir: «Has usado las 20 candidaturas de tu
+  pase. Todo lo que has hecho sigue aquí.», y «Preparar candidatura» DEBERÁ pasar a «Guardar oferta» (RF-17.21). El
+  aviso DEBERÁ dejar el primer sitio para «Añadir 5 candidaturas · 3,99 €», que NO DEBERÁ verse MIENTRAS Horma no
+  cobre; entonces DEBERÁ salir el primero, antes de «Guardar oferta» (D-277, D-288).
+- **RF-17.16b** *(Gratuito; F8, apartado 8.)* Sin pase ni saldo de paquete, «Preparar candidatura» DEBERÁ decir:
+  «Preparamos tu CV y tu carta para esta oferta, con la cita de cada línea. Mira un ejemplo.», con, por este orden,
+  «5 candidaturas · 3,99 €» y «Pase de 30 días · 9,99 €» (que NO DEBERÁN verse MIENTRAS Horma no cobre), «Ver un
+  ejemplo», «Guardar oferta» y el enlace «Tengo un código».
+- **RF-17.16c** *(Candidatura de ejemplo; D-287.)* «Ver un ejemplo» DEBERÁ abrir una candidatura fija, la misma para
+  todas, con una persona y una oferta inventadas: su CV y su carta con la cita de cada línea, en solo lectura y
+  marcada arriba: «Esto es un ejemplo, con una persona y una oferta inventadas.». Verla NO DEBERÁ gastar nada ni
+  contar como candidatura.
 - **RF-17.17** *(Amplía RF-10.9c.)* SI no queda margen del día, Horma DEBERÁ decir: «Hoy ya hemos trabajado todo lo
   posible para ti. Mañana seguimos.» y, junto a «Preparar candidatura», que pasa a «Preparar mañana»: «Hoy ya hemos
-  trabajado todo lo posible para ti. Si la pides ahora, la preparamos mañana.» (RF-17.20). SI no queda margen del mes,
-  DEBERÁ decir: «Este mes ya hemos trabajado todo lo posible para ti. Seguimos el 1 de enero. Todo lo que has hecho
-  sigue aquí.», y la candidatura DEBERÁ tratarse como sin candidaturas: «Guardar para enero» (RF-17.21).
+  trabajado todo lo posible para ti. Si la pides ahora, la preparamos mañana.» (RF-17.20). SI no queda margen del
+  periodo, DEBERÁ decir, con pase: «Con tu pase ya hemos trabajado todo lo posible para ti. Tu pase acaba el 7 de
+  enero. Todo lo que has hecho sigue aquí.», con el primer sitio para «Añadir 5 candidaturas · 3,99 €» como en
+  RF-17.16, y la candidatura DEBERÁ tratarse como sin candidaturas: «Guardar oferta» (RF-17.21). En el gratuito:
+  «Este mes ya hemos trabajado todo lo posible para ti. Seguimos el 1 de enero. Todo lo que has hecho sigue aquí.», y
+  «Guardar para enero».
 - **RF-17.18** *(Corrige L2 y L3; cambia RF-10.6d.)* Esos mensajes DEBERÁN verse en Ofertas, Candidaturas y Perfil en
   cuanto valgan, aunque no haya ofertas por puntuar. «Puntuar ahora» DEBERÁ estar desactivado, con su mensaje, desde
   que se abre la oferta.
-- **RF-17.19** Ninguna pantalla de la usuaria DEBERÁ decir «presupuesto», «gasto», «USD» ni un importe, y su API NO
-  DEBERÁ devolver importes.
+- **RF-17.19** Ninguna pantalla de la usuaria DEBERÁ decir «presupuesto», «gasto», «USD» ni un importe en dólares, y
+  su API NO DEBERÁ devolver importes del modelo. Los precios en euros solo DEBERÁN verse en los botones de compra.
 
 ### E · Sin margen (F1-E3, F19, D-277; amplía RF-10.9e y RF-10.18g)
 - **RF-17.20** *(Sin margen del día.)* CUANDO pulse «Preparar mañana», la candidatura DEBERÁ quedar «En espera» con
   «En espera. La preparamos mañana.» y «Quitar de la espera». Horma DEBERÁ prepararla sola en cuanto vuelva a haber
   margen (al día siguiente, o antes si la administradora sube el tope), por orden de llegada. SI al llegar su turno
-  ha empezado un mes nuevo, NO DEBERÁ prepararla sola: pasa a guardada (RF-17.21), para no gastar el mes nuevo sin
-  que ella lo diga.
-- **RF-17.21** *(Sin candidaturas o sin margen del mes.)* CUANDO pulse «Guardar para enero», la oferta DEBERÁ quedar
-  guardada, con «Guardada para enero. El día 1 te preguntamos antes de prepararla: no usamos ninguna candidatura sin
-  que tú lo digas.» y «Quitar». Horma NUNCA DEBERÁ preparar sola una guardada. CUANDO empiece el mes, arriba en
-  Candidaturas DEBERÁ decir: «Guardaste 4 ofertas en diciembre; 3 siguen abiertas. ¿Las preparamos? Usarán 3 de tus
-  30 candidaturas de enero.», con «Preparar las 3» y, en cada una, «Preparar» y «Quitar». Las guardadas no caducan
-  solas.
+  ha empezado otro periodo (acabó el pase, empezó otro o, en el gratuito, empezó el mes), NO DEBERÁ prepararla sola:
+  pasa a guardada (RF-17.21), para no gastar el periodo nuevo sin que ella lo diga.
+- **RF-17.21** *(Sin candidaturas o sin margen del periodo.)* CUANDO pulse «Guardar oferta», la oferta DEBERÁ quedar
+  guardada, con «Guardada. Cuando vuelvas a tener candidaturas, te preguntamos antes de prepararla: no usamos ninguna
+  sin que tú lo digas.» y «Quitar»; con «Guardar para enero», con «Guardada para enero. El día 1 te preguntamos antes
+  de prepararla: no usamos ninguna candidatura sin que tú lo digas.». Horma NUNCA DEBERÁ preparar sola una guardada.
+  CUANDO vuelva a tener candidaturas y margen (un pase nuevo, un paquete o, en el gratuito con saldo de paquete, el mes
+  nuevo), arriba en Candidaturas DEBERÁ decir: «Guardaste 4 ofertas; 3 siguen abiertas. ¿Las preparamos? Usarán 3 de
+  tus candidaturas.», con «Preparar las 3» y, en cada una, «Preparar» y «Quitar». Las guardadas no caducan solas.
 - **RF-17.21b** SI cuando le toca a una en espera o guardada la oferta ya no está abierta (RF-011), Horma NO DEBERÁ
-  prepararla, DEBERÁ sacarla de la pregunta del día 1 y decir: «Esta oferta ya no está abierta: no hemos preparado la
-  candidatura.». Quitar una en espera o guardada no gasta nada.
-- **RF-17.22** Sus ofertas propias y el perfil DEBERÁN seguir como RF-10.9e y RF-10.18g, con la fecha en el aviso:
-  «Tus archivos están guardados; rehacemos tu perfil mañana.» (o «el 1 de enero») y «La analizamos mañana: hoy ya
-  hemos trabajado todo lo posible para ti.» (o «el 1 de enero: este mes…»).
+  prepararla, DEBERÁ sacarla de la pregunta de RF-17.21 y decir: «Esta oferta ya no está abierta: no hemos preparado
+  la candidatura.». Quitar una en espera o guardada no gasta nada.
+- **RF-17.22** Sus ofertas propias y el perfil DEBERÁN seguir como RF-10.9e y RF-10.18g, con la fecha en que vuelve a
+  haber margen (mañana, el día en que acaba el pase o el día 1) en el aviso: «Tus archivos están guardados; rehacemos
+  tu perfil mañana.» y «La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.».
 - **RF-17.23** SI no hay margen, estilo, lectura de URL, «Puntuar ahora» y entrevista NO DEBERÁN encolarse: el botón
   DEBERÁ desactivarse con el mensaje de RF-17.17.
 
-### A · Administradora (F1-E5; RF-15.24)
-- **RF-17.24** Admin › Costes DEBERÁ tener «Topes por usuaria» (RF-17.2) y «Uso por usuaria», solo con agregados, sin
-  identificadores (RF-15.24): usuarias activas del mes; gasto por usuaria hoy y en el mes (media, p90 y máximo); gasto
-  del primer día de las usuarias nuevas del mes (media); candidaturas por usuaria en el mes (media y máximo); usuarias
-  que hoy han llegado a su tope del día y días del mes con alguna; usuarias en su tope del mes; ofertas puntuadas por
-  usuaria y día (media); perfiles rehechos en el mes; y coste medio de una candidatura en los últimos 30 días.
-- **RF-17.25** SI con el coste medio de una candidatura, las candidaturas del mes más 30 días del tope de lo que Horma
-  hace sola pasan del tope del mes, «Topes por usuaria» DEBERÁ avisarlo: «Con el coste de ahora, 30 candidaturas y lo
-  que Horma puntúa sola cuestan 11,40 USD al mes: más que el tope del mes (10 USD).».
-- **RF-17.26** Una vez al día, SI alguna usuaria ha llegado a su tope del día o del mes, DEBERÁ crearse una alerta por
-  los canales de RF-4.7b, sin identificadores: «Hoy 2 usuarias han llegado a su tope del día.». La alerta de más de 5
-  USD al día no cambia.
+### A · Administradora (F1-E5; RF-15.24; D-287)
+- **RF-17.24** Admin › Costes DEBERÁ tener «Topes por usuaria» (RF-17.2), «Códigos de pase» (RF-17.24b) y «Uso por
+  usuaria», solo con agregados, sin identificadores (RF-15.24): usuarias activas del mes, con pase en vigor y en el
+  gratuito; gasto por usuaria hoy y en el periodo (media, p90 y máximo), por plan; gasto del primer día de las usuarias
+  nuevas del mes (media); candidaturas por usuaria en el periodo (media y máximo) y de paquete gastadas en el mes;
+  pases activados en el mes (por código y comprados); usuarias con saldo de paquete; usuarias que hoy han llegado a su
+  tope del día y días del mes con alguna; usuarias en su tope del periodo; ofertas puntuadas por usuaria y día (media);
+  perfiles rehechos en el mes; y coste medio de una candidatura en los últimos 30 días.
+- **RF-17.24b** *(Códigos de pase; D-287.)* La administradora DEBERÁ poder crear códigos de pase (de un solo uso de
+  fábrica; para una entidad, con varios usos y fecha de caducidad), verlos con sus usos y desactivarlos. NO DEBERÁ ver
+  quién canjeó cada uno, solo cuántos usos lleva (RF-15.24).
+- **RF-17.24c** *(Canjear.)* «Tengo un código» DEBERÁ dejar a la usuaria escribir un código. SI vale, DEBERÁ activar un
+  pase (RF-17.1b) y decir: «Ya tienes tu pase: 20 candidaturas hasta el 7 de enero.». SI no existe, ha caducado, está
+  desactivado o ya no le quedan usos, DEBERÁ decir: «Este código no vale. Revisa que esté bien escrito.». Un código NO
+  DEBERÁ dar dos pases a la misma usuaria. Canjear DEBERÁ tener límite de ritmo por usuaria (RF-4.6d).
+- **RF-17.25** SI con el coste medio de una candidatura las candidaturas del pase más 30 días del tope de lo que Horma
+  hace sola pasan del tope del periodo del pase, «Topes por usuaria» DEBERÁ avisarlo: «Con el coste de ahora, 20
+  candidaturas y lo que Horma puntúa sola cuestan 9,40 USD por pase: más que el tope del pase (8 USD).». Y SI las
+  candidaturas de un paquete cuestan más de lo que sube el tope: «Con el coste de ahora, 5 candidaturas cuestan 1,40
+  USD: más de lo que sube el tope cada paquete (1,2 USD).».
+- **RF-17.26** Una vez al día, SI alguna usuaria ha llegado a su tope del día o del periodo, DEBERÁ crearse una alerta
+  por los canales de RF-4.7b, sin identificadores: «Hoy 2 usuarias han llegado a su tope del día.». La alerta de más
+  de 5 USD al día no cambia.
 
 ### L · Privacidad (spec 015)
-- **RF-17.27** Las tablas nuevas con dueña DEBERÁN estar en el registro de tablas con dueña y tener RLS (RT-22):
-  «Descargar mis datos» y «Borrar mi cuenta» las cubren sin tarea propia.
+- **RF-17.27** Las tablas nuevas con dueña (pases, paquetes y consumo) DEBERÁN estar en el registro de tablas con
+  dueña y tener RLS (RT-22): «Descargar mis datos» y «Borrar mi cuenta» las cubren sin tarea propia.
 
 ### T · Tests (NFR-06)
-- **RF-17.28** El test del worker con tope bajo DEBERÁ cubrir cada tope: con cada uno a un valor pequeño, ninguna tarea
-  lo pasa en más de una llamada; sin margen del día, la candidatura queda en espera y se prepara sola al volver el margen;
-  sin candidaturas del mes, queda guardada y el día 1 no se prepara nada sin su confirmación; «Añadir 5 candidaturas»
-  no sale sin precio; lo que hace sola se para en su tope y «Puntuar ahora» sigue; cambiar un valor en Admin vale en la
-  tarea siguiente.
+- **RF-17.28** El test del worker con tope bajo DEBERÁ cubrir cada tope de los dos planes: con cada uno a un valor
+  pequeño, ninguna tarea lo pasa en más de una llamada; sin margen del día, la candidatura queda en espera y se prepara
+  sola al volver el margen; sin candidaturas, queda guardada y no se prepara nada sin su confirmación; las del paquete
+  se gastan después de las del pase, no caducan y suben el tope 0,24 USD cada una; al acabar el pase vuelve al
+  gratuito con todo; el gratuito puntúa sus 10 una sola vez; un código vale una vez por usuaria y otro gastado no; ver
+  el ejemplo no gasta; los botones de compra no salen sin cobro; lo que hace sola se para en su tope y «Puntuar ahora»
+  sigue; cambiar un valor en Admin vale en la tarea siguiente.
 
 ## Fuera de alcance
-- Precio, planes de pago, plan gratuito, cobro y asignar un plan a una usuaria (F8, F1-E15, F7-D9). Comprar el
-  paquete de 5 candidaturas: aquí solo queda su hueco, oculto; su precio es parte de F8 y comprarlo pide el cobro y un
-  sí expreso cada vez (art. 60 bis de la ley de consumo, a confirmar con la asesoría; F19, apartado 3).
-- Los valores definitivos: con F8 y dos semanas de uso real (F1-E5), tras el paso 9.
+- El cobro: Stripe con pago único, el botón «Pagar 9,99 €», los precios y su cambio en Admin, la confirmación, el
+  desistimiento, la factura y el correo de tres días antes de acabar el pase (F8, apartados 7 y 8): spec 019, paso 8b
+  del PRD (D-297). Hasta que se encienda, el pase solo llega por código y los botones de compra no se ven.
+- Revisar precio, cupo y topes: con el coste medido (T11), dos semanas de uso real (F1-E5) y las cinco personas del
+  paso 9 (D-286). Suscripción que se renueva, pase de 90 días y casilla «renovar cada mes»: más adelante, con datos
+  (F8, apartado 8).
 - Avisos por correo y el consumo en Configuración (`mejoras-futuras.md`, Configuración).
 - Ahorros del modelo (`matcher` en el modelo pequeño, F1-E6; caché; lotes): no cambian el mecanismo, solo lo que cabe
   en cada tope.
@@ -144,8 +211,10 @@ pide. Los valores son provisionales y se cambian en Admin sin código: los defin
 1. Tests de RF-17.28 y suite en verde.
 2. Coste medio de una candidatura tras el paso 3, medido en `llm_llamadas` y anotado en el PRD; valores de fábrica
    revisados con él (si hay que cambiarlos, con el OK de Mar).
-3. Lote de pruebas de Mar en el servidor, con los topes bajados en Admin: contador y aviso de «te quedan», una
-   candidatura en espera que sale sola al subir el tope, una guardada y «Quitar» (la pregunta del día 1 solo se ve al
-   cambiar de mes: va en las capturas de T08), Ofertas sin bloqueo al acabarse lo que hace sola, tope del día y
-   valores devueltos a fábrica. A 1280 y 390 px, en claro y en oscuro.
+3. Lote de pruebas de Mar en el servidor, con los topes bajados en Admin: crear y canjear un código de pase; contador y
+   aviso de «te quedan»; una candidatura en espera que sale sola al subir el tope; una guardada y «Quitar»; Ofertas
+   sin bloqueo al acabarse lo que hace sola; con una cuenta de prueba en el gratuito, sus 10 ofertas puntuadas,
+   «Preparar candidatura» sin candidaturas y la candidatura de ejemplo; tope del día; valores devueltos a fábrica. A
+   1280 y 390 px, en claro y en oscuro. El fin del pase, el paquete y la pregunta al volver a tener candidaturas solo
+   se ven al cambiar de periodo o con el cobro: van en las capturas de T08.
 4. Landing revisada: solo promete lo que funciona.
