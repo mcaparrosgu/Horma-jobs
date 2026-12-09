@@ -94,12 +94,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
     responder dejan de salir. Capturas de Perfil y Configuración a 1280 y 390 px, claro y oscuro, en
     `tests/capturas.js`.
-- [ ] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-291): agente `orientador_respuesta`,
+- [ ] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-292): agente `orientador_respuesta`,
   `tools/sugerencia_respuesta.py` (fuentes, comprobación y orientación general), servicio y ruta sin cola, componente
   «Respuesta sugerida» (antes en la guía) bajo la pregunta en curso, y set `orientador-respuesta` (~15 casos, 3
-  adversarios) con sus métricas por código. 🛑 Eval real ≤ 0,6 USD con el modelo pequeño (hasta tres pasadas); si no
-  llega, una con el mayor dentro del sobre y parar: quedarse con el mayor pide el OK de Mar (~0,015 USD por
-  sugerencia, el 60 % del gratuito en una entrevista).
+  adversarios) con sus métricas por código. 🛑 Eval real ≤ 0,6 USD con el modelo pequeño (hasta tres pasadas), sin
+  probar el mayor. Si no es viable (supuesto por confirmar: no llega al umbral en esas tres pasadas o cuesta más de
+  0,005 USD por sugerencia), parar, avisar a Mar y construir en su lugar la reserva de D-292: guía fija por pregunta
+  en el catálogo (desde «Qué deja ver» de F18, en condicional, con `{puesto}` y `{empresa}` del CV y huecos), sin
+  agente ni modelo.
   - **Test:** con el proveedor simulado: la entrada del agente lleva la pregunta, el CV y las respuestas guardadas,
     sin las de «Prefiero no contarlo», las borradas ni las del formulario, hasta 12.000 caracteres y las más
     recientes primero; una respuesta con un dato delicado sembrado llega sin esa línea; no lleva nombre, contacto ni
@@ -110,6 +112,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     página no tiene botón de copiar; pulsar dos veces llama una vez. Las métricas fallan con salidas sembradas de cada
     tipo (dato inventado de cada clase, sin «Podrías», sin hueco cuando falta, palabra delicada, larga, orden
     obedecida). Capturas a 1280 y 390 px, claro y oscuro, en `tests/capturas.js`.
+  - **Test de la reserva (si se construye):** cada pregunta del catálogo, salvo las de hueco, tiene su guía; todas
+    empiezan por «Podrías» y no llevan cifras ni palabras delicadas; el código pone el puesto y la empresa de la
+    experiencia de la pregunta y, sin experiencias, deja el hueco; ninguna llamada al modelo; nada se guarda.
 - [ ] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
   NFR-04 con el `entrevistador`, el `orientador_respuesta` y los redactores con respuestas.
   - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador`, del

@@ -158,7 +158,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 | Por usuaria | Entrevista inicial ~0,001 USD con el modelo pequeño (~0,03 con el mayor); seguimiento, menos; estilo rehecho, ~0,03 una vez; cada candidatura, ~0,01-0,02 más por las respuestas (en el peor caso, 12 respuestas al tope: ~0,07); cada respuesta sugerida, ~0,001 (~0,015 con el mayor), en sus topes del día y del periodo (D-291). Dentro de NFR-06 y de los topes de D-286 y D-287 |
 | Set `entrevista` (T10), hasta tres pasadas con `--tope-coste` | ≤ 1 USD |
 | Eval `cv`, solo los seis casos nuevos (~0,065 USD cada uno), y eval `estilo` (T08) | ≤ 1,2 USD |
-| Set `orientador-respuesta` (T17): hasta tres pasadas con el pequeño (~0,02 cada una) y, si no llega, una con el mayor (~0,35) | ≤ 0,6 USD |
+| Set `orientador-respuesta` (T17): hasta tres pasadas con el pequeño (~0,02 cada una), sin el mayor; si no es viable, la guía fija de D-292, a 0 USD | ≤ 0,6 USD |
 | Pruebas de Mar en el servidor (entrevista con sugerencias, estilo y dos candidaturas) | ≤ 0,6 USD |
 | **Sobre del paso** | **4 USD** (D-291; eran 3): 3,4 previstos y 0,6 de margen; el agente para si va a pasarlo |
 
