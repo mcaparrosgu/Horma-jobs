@@ -145,6 +145,16 @@ Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen l
 - **Consentimientos y Configuración:** los crea la spec 015 (paso 4). Esta parte añade dos tipos (`envio` y
   `guardar_datos_envio`) y una sección de Configuración; sus tablas nuevas llevan su `usuaria_id`, y el borrado y la descarga de la 015 recorren todas las tablas con dueña (F17).
 
+## Bloque B (9-dic)
+- **D-310:** aceptar el consentimiento desde «Envíala por mí» envía solo esa oferta; el automático se enciende con su interruptor.
+- **En modo prueba** entra por la regla cualquier canal automático sin cuenta que no esté en pausa; en modo real, solo los portales admitidos (RF-11.16b, que hoy no admite ninguno).
+- **«Empresa excluida»:** un término excluido de «Qué buscas» que aparece en el nombre de la empresa.
+- **Las ofertas que ella añade** no salen por la regla (RF-10.6g las enseña sin filtros): solo con «Envíala por mí».
+- **Permiso de trabajo:** consentimiento propio (`permiso_trabajo`); vaciarlo lo borra y lo retira.
+- **Dirección de Horma:** se guarda la parte local; el dominio sale de `HORMA_DOMINIO_CORREO` (`hormajobs.com`).
+- **Respuestas guardadas:** se ven, editan y borran en Perfil; Configuración enlaza allí.
+- **`envios` y `datos_envio`** nacen en la migración 0058 con lo mínimo; los bloques C y D las completan.
+
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
 tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de

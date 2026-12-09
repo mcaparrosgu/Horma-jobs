@@ -139,35 +139,37 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   coordinadora: «Firmo (Recomendado)».
 
 ### B · Regla y Configuración, sin enviar nada (rama `envio-b`; RF-11.2 a 11.5c) 🔒 pasos 3 (contacto en Perfil) y 4 (Configuración y consentimientos)
-- [ ] T11 — Migración: `envio_usuaria` (sin la dirección de Horma, que es de G), `puestos_envio`, `portales_envio`;
+- [x] T11 — Migración: `envio_usuaria` (sin la dirección de Horma, que es de G), `puestos_envio`, `portales_envio`;
   tipos de consentimiento `envio` y
   `guardar_datos_envio`. Cada tabla con dueña lleva su `usuaria_id`: el borrado y la descarga de la 015 recorren todas
   las tablas con dueña, sin tarea aquí (F17).
   - **Test:** RLS: una usuaria no ve la regla ni los puestos de otra; el test de la 015 que vigila las tablas con
     dueña las cubre.
-- [ ] T12 — RT-10 en la máquina de estados de la candidatura: aprobación por regla vigente.
+- [x] T12 — RT-10 en la máquina de estados de la candidatura: aprobación por regla vigente.
   - **Test:** acepta una regla activa con consentimiento; rechaza una regla pausada, sin consentimiento o retirado.
-- [ ] T13 — `regla_envio.entra` y set de pares de ofertas etiquetados.
+- [x] T13 — `regla_envio.entra` y set de pares de ofertas etiquetados.
   - **Test:** cada condición de RF-11.3b, sola, deja fuera la oferta; ningún rol ajeno del set entra; una oferta con un
     eliminatorio que no consta da «pendiente» (RF-11.3c, D-179); una oferta vencida (RF-14.20) no entra; una oferta de
     alerta (RF-11.36f) no entra.
-- [ ] T14 — Servicio y API: activar con consentimiento, pausar, parar todo, «qué entraría hoy» y copia de filtros.
+- [x] T14 — Servicio y API: activar con consentimiento, pausar, parar todo, «qué entraría hoy» y copia de filtros.
   - **Test:** sin consentimiento no se activa; cambiar «Qué buscas» no cambia la copia hasta el sí; la copia guarda los
     lugares.
-- [ ] T15 — Puestos de envío (RF-11.4; spec 012 construida).
+- [x] T15 — Puestos de envío (RF-11.4; spec 012 construida).
   - **Test:** se siembran activos los de nivel 1 e inactivos los demás, también los marcados de RF-12.7; activar,
     desactivar y eliminar.
-- [ ] T16 — Ofertas: «Envíala por mí», interruptor y ventana de confirmación; «Horma envía por ti» y «Pendientes de
+- [x] T16 — Ofertas: «Envíala por mí», interruptor y ventana de confirmación; «Horma envía por ti» y «Pendientes de
   ti» entran en las palabras de RF-10.2 (spec 010) y en `textos.js`.
   - **Test:** la ventana no deja activar sin correo; «Cancelar» no guarda nada; el consentimiento guarda el texto que
     vio; el test de palabras prohibidas rechaza «aplicar» y «automatizar».
   - **Navegador:** Ofertas y la ventana.
-- [ ] T17 — Sección «Horma envía por ti» en Configuración, con permiso de trabajo y «Reutilizar respuestas»; la
+  - **Nota (9-dic):** el interruptor es la casilla de la guía; «Envíala por mí» no enciende la regla (D-310).
+- [x] T17 — Sección «Horma envía por ti» en Configuración, con permiso de trabajo y «Reutilizar respuestas»; la
   dirección, con «Tu dirección de Horma» de T54 si ya está.
   - **Test:** «Nunca reutilizar» desmarca las otras dos y al revés; sin nada marcado se comporta como «Nunca»;
     «Guardar para otros envíos» pide su consentimiento y al apagarlo borra los datos.
   - **Navegador:** Configuración.
-- [ ] T18 — Cierre de B: suite en verde y PR (sus pruebas, en el lote de T30).
+- [x] T18 — Cierre de B: suite en verde y PR (sus pruebas, en el lote de T30).
+  - **Nota (9-dic):** en local, los tests del bloque y de pantalla; la suite entera la pasa la CI del PR.
 
 ### C · Formulario y respuestas (rama `envio-c`; RF-11.6 a 11.10b) 🔒 pasos 4 (contacto fuera del modelo) y 6 (tabla de respuestas)
 - [ ] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.

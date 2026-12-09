@@ -22,6 +22,7 @@ HILOS = ("checkpoint_writes", "checkpoint_blobs", "checkpoints")
 TABLAS: tuple[Tabla, ...] = (
     *(Tabla(n, "hilo") for n in HILOS),
     *(Tabla(n, "usuaria_id") for n in (
+        "datos_envio", "envios", "puestos_envio", "envio_usuaria",
         "respuestas", "entrevistas", "candidatura_eventos", "cv_base_versiones", "descartes", "matches",
         "importaciones", "ideas_logros", "estilo", "origen", "avisos_vistos", "ajustes_perfil",
         "preferencias", "cv_archivos", "consentimientos", "tareas", "candidaturas", "cv_base", "perfiles",

@@ -187,7 +187,8 @@ def test_sin_conexion_se_ve_con_la_paleta_2c_y_solo_con_estilos_precargados():
 
 
 # --- T06 · guardas de textos (RF-6.8) -----------------------------------------------------------
-PROHIBIDAS = re.compile(r"\bmatch(?:es)?\b|\bATS\b|trazabilidad", re.I)
+# «aplicar» y «automatizar», desde la 011 (T16).
+PROHIBIDAS = re.compile(r"\bmatch(?:es)?\b|\bATS\b|trazabilidad|\baplicar\b|\bautomatiz", re.I)
 
 
 def textos_visibles_html(html: str) -> list[str]:

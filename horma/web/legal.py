@@ -14,6 +14,29 @@ POLITICA = {
 VERSION_DICTADO_NUBE = "2026-12-09"
 CONSENTIMIENTOS = {"dictado_nube": VERSION_DICTADO_NUBE}
 
+# El envío (spec 011, RF-11.2c y 11.2d): ella ve estos textos y se guardan tal cual con su consentimiento.
+VERSION_ENVIO = "2026-12-09"
+TEXTOS_ENVIO = {
+    "envio": (
+        "Horma está en modo de prueba: no se envía nada a ninguna empresa.",
+        "Un envío no se puede deshacer.",
+        "La empresa verá una dirección de Horma, no la tuya.",
+        "Lo que escriban al correo de tu CV no lo ve Horma.",
+        "Si Horma deja de funcionar o pierde el dominio, se pierden las respuestas de candidaturas antiguas.",
+        "Autorizas a Horma a marcar por ti las casillas que solo confirman que has leído un aviso, como la "
+        "política de privacidad de la empresa. Los consentimientos y las declaraciones sobre ti te los "
+        "preguntará.",
+    ),
+    "guardar_datos_envio": (
+        "Horma guardará cifrados tu nacionalidad, tu fecha de nacimiento y tu tipo de permiso para no "
+        "volver a pedírtelos. Nunca llegan al modelo. Si lo apagas, se borran en el acto.",
+    ),
+    "permiso_trabajo": (
+        "Horma guardará en qué países puedes trabajar y en cuáles necesitas patrocinio, solo para rellenar "
+        "los formularios. Nunca se deduce, no llega al modelo ni cuenta en tu compatibilidad.",
+    ),
+}
+
 
 def datos() -> dict:
     a = config.ajustes()
