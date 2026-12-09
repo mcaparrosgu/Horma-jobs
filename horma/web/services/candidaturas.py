@@ -7,7 +7,7 @@ import unicodedata
 from datetime import date
 from urllib.parse import urlsplit
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
 from horma.config import ajustes
@@ -387,6 +387,16 @@ def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
                                a.tope_reintentos_tarea)
     checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)  # empieza de cero, sin la vuelta anterior
     return {"id": candidatura_id, "tarea_id": tarea}
+
+
+def borrar(engine: Engine, usuaria_id: int, candidatura_id: int) -> None:
+    """RF-15.14: borra la candidatura con sus eventos, sus tareas y su hilo de LangGraph. Sin deshacer."""
+    with sesion_de(engine, usuaria_id) as s:
+        _cargar(s, candidatura_id)   # 404 si no existe o es de otra
+        s.execute(text("delete from tareas where tipo = 'candidatura' and entidad_id = :i"),
+                  {"i": candidatura_id})
+        s.execute(text("delete from candidaturas where id = :i"), {"i": candidatura_id})
+    checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)
 
 
 def marcar_enviada(engine: Engine, usuaria_id: int, candidatura_id: int, fecha: date | None,
