@@ -256,7 +256,7 @@ def _como_lo_leeran(f: dict, titulo: str | None, contacto, nombre, maestro: str)
     if f["preparacion"] not in ("lista", "pendiente_de_ti"):
         return None
     editada = bool(f["editada"])
-    return {"programas": linea_programas(_fallos_del_pdf(f, titulo, contacto, nombre)),
+    return {"programas": linea_programas(_fallos_del_pdf(f, titulo, contacto, nombre), editada),
             "ia": linea_ia(f["lectura_ia"] or [], [maestro], editada),
             "persona": linea_persona(f["preguntas_persona"] or [], editada)}
 

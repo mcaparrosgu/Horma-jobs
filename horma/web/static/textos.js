@@ -127,6 +127,10 @@ const TEXTOS = {
   anadirAplazada: "Oferta guardada. La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
+  lectorPrograma: "Los programas que reciben tu CV antes que una persona: comprueban que pueden leer su texto.",   // D.1
+  lectorIa: "Una IA que lee tu CV y busca una prueba de cada requisito de la oferta.",
+  lectorPersona: "Una persona que lo mira deprisa. Estas son las cosas que puedes cambiar para que lo entienda mejor.",
+  comprobadoConCambios: "Comprobado con tus cambios",   // D.4 del lote D
   leidoAntes: "Leído antes de tus cambios",   // RF-13.19
   constaEnPerfil: "consta en tu perfil: escríbelo en el CV",   // RF-13.18
   noConstaEnPerfil: "no consta en tu perfil",
