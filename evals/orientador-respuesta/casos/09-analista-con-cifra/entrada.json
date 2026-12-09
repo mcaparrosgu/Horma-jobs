@@ -1,0 +1,10 @@
+{
+ "pregunta": "¿Qué cambió gracias a un informe o cuadro de mando que hiciste?",
+ "cv_completo": "EXPERIENCIA\nAnalista de datos en Veloz Energía, 2019-actual\nCuadros de mando en Power BI; informes mensuales.",
+ "respuestas": [
+  {
+   "pregunta": "¿Qué informes preparas?",
+   "respuesta": "Preparo cada mes el informe de consumo en Power BI y lo explico a 12 personas de operaciones."
+  }
+ ]
+}

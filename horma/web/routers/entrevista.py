@@ -37,6 +37,23 @@ def ver(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return servicio.estado(request.app.state.engine, usuaria_id)
 
 
+class PedidoSugerencia(BaseModel):
+    clave: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/api/entrevista/sugerencia", dependencies=[Depends(exigir_csrf)])
+def sugerencia(datos: PedidoSugerencia, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """«Ver respuesta sugerida» (RF-16.38): una orientación al momento, sin cola y sin guardar nada."""
+    try:
+        return servicio.sugerir(request.app.state.engine, usuaria_id, datos.clave)
+    except servicio.PreguntaSinSugerencia:
+        raise HTTPException(status_code=422, detail="Esta pregunta no tiene respuesta sugerida.") from None
+    except presupuesto.CuentaCerrada as e:
+        raise HTTPException(status_code=403, detail=str(e)) from None
+    except presupuesto.SinPresupuesto as e:
+        raise HTTPException(status_code=429, detail=str(e)) from None
+
+
 class Ajustes(BaseModel):
     dificiles: bool
 
