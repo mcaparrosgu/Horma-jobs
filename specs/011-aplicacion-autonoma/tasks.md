@@ -172,7 +172,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Nota (9-dic):** en local, los tests del bloque y de pantalla; la suite entera la pasa la CI del PR.
 
 ### C · Formulario y respuestas (rama `envio-c`; RF-11.6 a 11.10b) 🔒 pasos 4 (contacto fuera del modelo) y 6 (tabla de respuestas)
-- [ ] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.
+- [x] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.
   - **Test:** una fila por cada caso de la tabla de RF-11.8; «misma pregunta» casa con mayúsculas y signos distintos y
     no casa con otra pregunta; los campos fijos salen del contacto de Perfil y el correo es la dirección de Horma.
 - [ ] T20 — Agente `rellenador-formulario` (RT-01).
