@@ -17,7 +17,13 @@ BLOQUEADOS = {"image", "font", "media"}
 PETICIONES = {"document", "xhr", "fetch"}  # lo que cuenta como una petición de la fuente para la pausa
 ESPERA_MS = 60_000
 ASENTAR_MS = 3_000
+REINTENTO_CLIC_MS = 10_000
 log = logging.getLogger("horma.ingesta")
+
+
+class ClicSinExito(TimeoutError):
+    """El botón existe pero no llegó a ser pulsable ni tras desplazarlo. Es un `TimeoutError` de Python: quien
+    lee con `_paso` lo trata como pestaña colgada (se corta y retoma por su página, o error si no avanzó)."""
 
 
 @asynccontextmanager
@@ -120,7 +126,20 @@ class Sesion:
 
     async def pulsar(self, selector: str, n: int, espera: str) -> str:
         self._nuevo_gesto()
-        await self.pagina.locator(selector).nth(n).click()
+        boton = self.pagina.locator(selector).nth(n)
+        try:
+            await boton.click()
+        except Exception as e:  # noqa: BLE001 - el TimeoutError de Playwright no es el de Python
+            if type(e).__name__ != "TimeoutError":
+                raise
+            log.warning("clic sin éxito en %s nº %s; se reintenta tras desplazarlo", selector, n)
+            try:
+                await boton.scroll_into_view_if_needed(timeout=REINTENTO_CLIC_MS)
+                await boton.click(timeout=REINTENTO_CLIC_MS)
+            except Exception as e2:  # noqa: BLE001
+                if type(e2).__name__ != "TimeoutError":
+                    raise
+                raise ClicSinExito(f"{selector} nº {n}") from e2
         return await self._pintada(espera)
 
     async def releer(self, espera: str) -> str:
