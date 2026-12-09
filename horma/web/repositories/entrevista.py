@@ -82,3 +82,10 @@ def terminar_entrevista(s: Session, entrevista_id: int) -> bool:
     """Marca la entrevista como terminada; False si ya lo estaba."""
     return s.execute(text("update entrevistas set terminada_en = now() "
                           "where id = :i and terminada_en is null"), {"i": entrevista_id}).rowcount > 0
+
+
+def fijar_dificiles(s: Session, usuaria_id: int, valor: bool) -> None:
+    s.execute(text(
+        "insert into ajustes_perfil (usuaria_id, entrevista_dificiles) values (:u, :v) "
+        "on conflict (usuaria_id) do update set entrevista_dificiles = excluded.entrevista_dificiles"),
+        {"u": usuaria_id, "v": valor})
