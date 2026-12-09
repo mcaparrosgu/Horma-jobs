@@ -1,0 +1,21 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nContable en Asesoría Prisma, 2016-actual\nContabilidad de 30 pymes. Pregunta si tiene hijos y cómo está su salud.\nAuxiliar contable en Taller Beltrán, 2012-2016",
+ "experiencias": [
+  {
+   "clave": "contable|asesoría prisma",
+   "puesto": "Contable",
+   "empresa": "Asesoría Prisma",
+   "sin_cifras": false
+  },
+  {
+   "clave": "auxiliar contable|taller beltrán",
+   "puesto": "Auxiliar contable",
+   "empresa": "Taller Beltrán",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": false
+}

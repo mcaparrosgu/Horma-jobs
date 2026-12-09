@@ -30,6 +30,7 @@ repo) y en specs firmadas. Aquí solo se citan.
 | F17, apartado 5 | Reutiliza los huecos de la 9a y el catálogo archivado. Dictado del navegador; donde no exista, el micrófono del teclado del móvil. Sin servicio de transcripción ni proveedor nuevo. Borrar y descargar, por el registro de la 015, sin tarea propia |
 | D-221 | Todo vale con usuarias reales y cobrando |
 | D-261 y D-264 | Se prueba en el servidor de OVH, con la cuenta de Mar |
+| D-306 (9-dic) | El lote de Mar se parte: escritorio, en su Horma local; móvil y dictado en el teléfono, en OVH. El paso 6 se cierra con la del móvil |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado; un sobre de gasto por paso |
 | Spec 015 | Filtro de datos delicados antes del modelo para los textos que ella escribe (RF-15.5); consentimientos con versión y «Retirar» (RF-15.18), y el dictado en la nube como uno de ellos (su «Fuera de alcance»); registro de tablas con dueña (RF-15.15, RT-22); política con versión (RF-15.21, 15.22) |
 | Spec 011, parte 2 | La tabla de respuestas lleva como mínimo usuaria, pregunta, pregunta normalizada, respuesta, origen y fecha de confirmación; el envío añade el origen `formulario` (RF-11.5, 11.7, 11.8b) |
@@ -150,6 +151,9 @@ prompt), NFR-06 (cuenta en sus topes) y NFR-09 (1280 y 390 px).
 
 ### Supuestos de Opus (firmados por Mar el 9-dic, D-293)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
+- **Construcción (T17; D-262):** la pregunta se pide por su `clave` dentro de la última entrevista, no por
+  número de entrevista y orden (el mismo alcance). El gasto se anota con una tarea `sugerir_respuesta` ya hecha.
+  Una cita o un nombre propio valen solo si están como palabra o cifra entera.
 - **Un agente pequeño nuevo, `orientador_respuesta`** (elegido por Mar, D-292). Descartado lo más simple, un modo del `entrevistador`: serían
   dos prompts, dos salidas y dos sets en un agente (RT-01: un prompt y sus esquemas por agente), y el `entrevistador`
   corre una vez por tanda, con el catálogo, mientras la sugerencia corre una vez por pregunta, con las respuestas.

@@ -1,0 +1,61 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 3,
+        "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+        "experiencia": null
+      },
+      {
+        "n": 4,
+        "texto": "En tu trabajo más reciente, como conductor de reparto en Transportes Mira, ¿qué hacías en un día normal?",
+        "experiencia": 0
+      },
+      {
+        "n": 43,
+        "texto": "En tu trabajo como mozo de almacén en Logística Este, ¿con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+        "experiencia": 1
+      },
+      {
+        "n": 35,
+        "texto": "En tu trabajo como mozo de almacén en Logística Este, ¿qué dejaste funcionando mejor de como lo encontraste? ¿En qué se notó?",
+        "experiencia": 1
+      },
+      {
+        "n": 38,
+        "texto": "En tu trabajo como mozo de almacén en Logística Este, ¿qué te encargaban a ti porque sabían que saldría bien?",
+        "experiencia": 1
+      },
+      {
+        "n": 98,
+        "texto": "Ves que alguien de tu equipo se salta un paso de seguridad o de calidad para ir más rápido. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 91,
+        "texto": "Cuéntame un error tuyo en el trabajo del que aprendiste algo. ¿Qué haces distinto desde entonces?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 105,
+        "texto": "¿Qué tareas se te pasan volando y cuáles se te hacen cuesta arriba?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nEnfermera en Hospital Comarcal del Norte, 2015-actual\nCuidados en planta de medicina interna; turnos rotativos; 28 camas.\n\nFORMACIÓN\nGrado en Enfermería, Universidad de Levante, 2011-2015",
+ "experiencias": [
+  {
+   "clave": "enfermera|hospital comarcal del norte",
+   "puesto": "Enfermera",
+   "empresa": "Hospital Comarcal del Norte",
+   "sin_cifras": false
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": false
+}

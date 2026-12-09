@@ -11,6 +11,7 @@ router = APIRouter()
 # Tareas que la usuaria ve en la cabecera (RF-10.8) y la pantalla a la que lleva cada una.
 PANTALLA_DE_TIPO = {
     "perfilar": "/perfil", "clasificar_perfil": "/perfil", "analizar_estilo": "/perfil",
+    "preparar_entrevista": "/perfil",
     "recomendar": "/ofertas", "puntuar_propias": "/ofertas", "puntuar_una": "/ofertas",
     "leer_url": "/ofertas",
 }

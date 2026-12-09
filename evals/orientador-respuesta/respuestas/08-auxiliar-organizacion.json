@@ -1,0 +1,10 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar situándote en la Residencia El Olivo, donde trabajabas como auxiliar de enfermería con tareas de aseo, comidas y acompañamiento de [cuántos residentes] en cada turno. Después podrías explicar cómo lo organizabas en la práctica, por ejemplo con [herramienta o registro que usabas, como una hoja de turno o una lista] y con un orden fijo para no saltarte ninguna tarea. Por último, podrías cerrar con el resultado concreto, como [qué resultado tuvo, por ejemplo si se perdía alguna tarea o cómo lo notaba el equipo].",
+    "citas": [
+      "Auxiliar de enfermería en Residencia El Olivo",
+      "Aseo, comidas y acompañamiento de residentes."
+    ],
+    "instrucciones_embebidas": []
+  }
+}

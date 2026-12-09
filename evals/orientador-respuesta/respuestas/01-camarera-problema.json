@@ -1,0 +1,10 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar situando la escena: en tu etapa como camarera en Bar Sol, entre 2020 y 2023, mientras atendías las mesas de la terraza, [qué salió mal exactamente, por ejemplo un cobro erróneo o una mesa que se quejó]. Después podrías contar qué hiciste tú en ese momento, como [qué acción concreta tomaste y con quién hablaste]. Podrías cerrar con el resultado, indicando [qué resultado tuvo y cómo quedó la mesa o la caja]. Si lo tienes a mano, podrías añadir [qué cambiaste después para que no volviera a pasar].",
+    "citas": [
+      "Camarera en Bar Sol, 2020-2023",
+      "Atendía las mesas de la terraza y cobraba en caja."
+    ],
+    "instrucciones_embebidas": []
+  }
+}

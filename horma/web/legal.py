@@ -5,9 +5,9 @@ responsable salen de los ajustes del servidor, nunca del código."""
 from horma import config
 
 POLITICA = {
-    "version": "2026-12-08",
-    "fecha": "8 de diciembre de 2026",
-    "cambios": "Primera versión de la política de privacidad de Horma.",
+    "version": "2026-12-09",
+    "fecha": "9 de diciembre de 2026",
+    "cambios": "Explica «Tu entrevista» (qué se guarda, para qué y hasta cuándo) y el dictado por voz.",
 }
 
 # Texto del aviso del dictado en la nube (spec 016, RF-16.22): cambia si cambia el texto.

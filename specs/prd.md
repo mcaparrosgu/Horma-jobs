@@ -357,11 +357,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0; set `orientador-respuesta`
   con 0 sugerencias con un dato inventado y el resto en 1,0; los casos nuevos de los evals `cv` (0 frases sin origen) y
   `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las de «Prefiero no contarlo»; la
-  respuesta sugerida no queda en ninguna tabla; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»).
-  Coste por entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor). Coste por respuesta
-  sugerida: estimado en ~0,001 USD con el modelo pequeño (~0,015 con el mayor); cuenta en el tope diario de la
-  usuaria y en el del periodo (NFR-06, spec 017). Los dos se miden en la spec 016 (T15) y el real se anota aquí. Sobre
-  del paso: 4 USD (D-262 y D-291; eran 3).
+  respuesta sugerida no queda en ninguna tabla; lote de pruebas de Mar, escritorio en local y móvil en el servidor (D-306; spec 016, «Puerta del paso 6»).
+  Coste real, medido el 9-dic con el modelo pequeño en los evals (T15): preparar las preguntas de una entrevista,
+  ~0,002 USD; una respuesta sugerida, ~0,0007 USD (0,0006 a 0,0009; con un CV y respuestas largos se estima en menos
+  de 0,002), por debajo del máximo de 0,005 de D-293. No incluye rehacer la guía de estilo (una vez, estimado
+  ~0,03). Cuenta en el tope diario de la usuaria y en el del periodo (NFR-06, spec 017). Sobre del paso: 4 USD
+  (D-262 y D-291; eran 3).
 - **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267) y ajustada ese día con el
   informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (D-289 a D-293), añadida y
   firmada el 9-dic.

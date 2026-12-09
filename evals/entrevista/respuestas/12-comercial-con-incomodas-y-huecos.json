@@ -1,0 +1,61 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 2,
+        "texto": "Mirando tu trayectoria entera, ¿qué tienen en común tus distintos trabajos?",
+        "experiencia": null
+      },
+      {
+        "n": 4,
+        "texto": "En tu puesto de Comercial en Seguros Alba, ¿qué hacías en un día normal?",
+        "experiencia": 1
+      },
+      {
+        "n": 20,
+        "texto": "Vuelves a buscar trabajo después de un tiempo. ¿Qué sabes hacer hoy que quieras que se vea en tu CV?",
+        "experiencia": null
+      },
+      {
+        "n": 31,
+        "texto": "¿Qué resultado de tu trabajo te enorgullece más? ¿Qué hiciste tú para conseguirlo?",
+        "experiencia": null
+      },
+      {
+        "n": 32,
+        "texto": "En tu puesto de Comercial en Seguros Alba, ¿para cuántas personas, clientes o encargos trabajabas en una semana normal? Si no lo sabes con exactitud, cuéntalo con tus palabras.",
+        "experiencia": 1
+      },
+      {
+        "n": 67,
+        "texto": "Cuéntame una vez que un cliente o un usuario quedó especialmente contento. ¿Qué habías hecho?",
+        "experiencia": null
+      },
+      {
+        "n": 70,
+        "texto": "Un cliente te pide algo que no está en tu mano darle. ¿Qué le dices y qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 52,
+        "texto": "Cuéntame un problema difícil que tuviste en el trabajo. ¿Qué pasos diste y cómo terminó?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      }
+    ]
+  }
+}

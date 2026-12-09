@@ -1,0 +1,61 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 12,
+        "texto": "¿Por qué elegiste lo que estudiaste o tu primera profesión?",
+        "experiencia": null
+      },
+      {
+        "n": 14,
+        "texto": "Fuera de los trabajos con contrato, ¿has hecho algo (prácticas, proyectos propios, voluntariado) que te haya enseñado a trabajar? Cuenta qué hacías tú; no hace falta decir para quién.",
+        "experiencia": null
+      },
+      {
+        "n": 16,
+        "texto": "¿Qué has hecho en clase, en prácticas o por tu cuenta que se parezca más a un trabajo de verdad?",
+        "experiencia": null
+      },
+      {
+        "n": 51,
+        "texto": "Te llegan a la vez dos encargos urgentes de dos personas distintas. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 70,
+        "texto": "Un cliente te pide algo que no está en tu mano darle. ¿Qué le dices y qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 101,
+        "texto": "Empiezas en un trabajo nuevo y nadie tiene tiempo de explicarte. ¿Cómo te las arreglas la primera semana?",
+        "experiencia": null
+      },
+      {
+        "n": 62,
+        "texto": "Cuéntame una vez que tuviste que explicar algo complicado a alguien que no conocía el tema. ¿Cómo lo hiciste?",
+        "experiencia": null
+      },
+      {
+        "n": 121,
+        "texto": "¿Qué esperas aprender en tu primer trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 122,
+        "texto": "¿Qué asignatura, práctica o actividad te hizo pensar «a esto me quiero dedicar»?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      }
+    ]
+  }
+}
