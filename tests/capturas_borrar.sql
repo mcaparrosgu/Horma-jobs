@@ -12,4 +12,5 @@ begin
     end loop;
   end loop;
   delete from usuarias where id = u;
+  delete from ofertas where texto_crudo = 'captura-inventada';
 end $$;

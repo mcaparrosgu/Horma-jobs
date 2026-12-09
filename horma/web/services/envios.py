@@ -122,8 +122,10 @@ def _destino(url: str | None) -> Destino:
     return resolver_destino(url, seguir=lambda u: u)   # sin red: solo la dirección tal cual
 
 
-def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None) -> list[dict]:
-    """Las ofertas que hoy cumplen la regla (RF-11.2c), con la copia de filtros si está encendida."""
+def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
+                 marcados: list[str] | None = None) -> list[dict]:
+    """Las ofertas que hoy cumplen la regla (RF-11.2c), con la copia de filtros si está encendida. `minimo` y
+    `marcados`: lo que ella está eligiendo en la ventana, antes de guardarlo."""
     with sesion_de(engine, usuaria_id) as s:
         fila = repo_envios.ver(s) or {}
         prefs = perfiles.preferencias(s)
@@ -132,7 +134,8 @@ def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None) -> 
         prefs = prefs.model_copy(update={"incluir_propias": False})   # las suyas, con «Envíala por mí»
         minimo = fila.get("compatibilidad_minima", COMPATIBILIDAD_DE_FABRICA) if minimo is None else minimo
         regla = Regla(compatibilidad_minima=minimo, excluidos=tuple(prefs.excluidos))
-        puestos = [Puesto(p["puesto"], p["activo"]) for p in repo_envios.puestos(s)]
+        puestos = [Puesto(p["puesto"], p["activo"] if marcados is None else p["puesto"] in marcados)
+                   for p in repo_envios.puestos(s)]
         vigente = perfiles.vigente(s)
         perfil = perfiles.perfil_modelo(vigente) if vigente else None
         if perfil is None or not any(p.activo for p in puestos):
@@ -211,6 +214,14 @@ def _direccion(s, usuaria_id: int) -> str:
     base = ".".join(normalizar_titulo(nombre or "").split()[:3])[:40] or "candidatura"
     sufijo = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(4))
     return f"{base}.{sufijo}"
+
+
+def direccion(engine: Engine, usuaria_id: int) -> str:
+    """La que enseña la ventana de activación: se crea la primera vez y ya no cambia."""
+    with sesion_de(engine, usuaria_id) as s:
+        parte = _direccion(s, usuaria_id)
+        repo_envios.guardar(s, usuaria_id, direccion=parte)
+    return f"{parte}@{ajustes().horma_dominio_correo}"
 
 
 def _escrito(tipo: str, detalle: str = "") -> str:
