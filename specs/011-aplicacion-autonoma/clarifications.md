@@ -55,6 +55,45 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
 - **Constitución y `system.md`.** → **D-181:** se aplican ya, en el PR de la spec y antes de firmarla; las palabras
   nuevas de RF-10.2, al construir la pantalla.
 
+## Bloque I · alertas de empleo (9-dic)
+RF-11.36 a 11.36i, firmados el 4-dic (D-214, D-215). Insumos: F13, 12.4, y la prueba D-194.
+
+**Pregunta a Mar.** ¿Las ofertas de las alertas pasan por `analizador-oferta`? Dato traído: una alerta trae título,
+empresa, lugar y, a veces, salario y extracto, que el lector ya saca por código. Unas 20 ofertas por correo de Indeed
+y 7 de InfoJobs (D-194); con tres alertas al día, ~30 nuevas [E]. Analizarlas cuesta ~0,0014 USD por oferta al
+momento o la mitad por lotes (medido: 0,00069) [E]. Eso son unos 1,2 USD o 0,6 USD por pase, del tope de 8 USD
+(D-286), y en el gratuito (0,30 USD al mes, D-287) el tope se acaba en una semana. → **D-307:** no pasan al llegar
+(0 USD), y si la misma oferta está en el catálogo común se le enseña la del catálogo, con su texto y su análisis
+(cruce por el id en Indeed y LinkedIn y por la huella blanda de D-247 en las demás). Descartadas: analizarlas al
+llegar, por lotes o leer cada alerta con Apify. Comprobado que el cruce casa: el `id` de las muestras de Apify de
+Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen las alertas.
+
+**Supuestos** (una sola salida razonable; los que cambian lo que ve Mar, marcados con ◆):
+- Reconocer una alerta: `From` de `indeed.com`, `infojobs.net` o `linkedin.com` (o un subdominio) con DMARC «pass»
+  en SES, es decir, DKIM o SPF alineados con ese dominio. Los tres lo publican y pasan; InfoJobs firma también con
+  un tercero (`sendgrid.info`), así que no basta un DKIM cualquiera.
+- ◆ Cómo llegan: Indeed deja poner la dirección de Horma en la alerta; LinkedIn e InfoJobs escriben al correo de la
+  cuenta, así que se reenvían desde su correo (Gmail confirma el destino con un código que le llega por la copia).
+  Con reenvío, la alerta le llega dos veces: la original y la copia de RF-11.18b, que RF-11.36 mantiene.
+- ◆ Dónde se ven: en Ofertas, con «De tu alerta de <portal>» y «Mostrar: De mis alertas (N)»; no en «Añadidas por
+  mí» (RF-11.31). Sin enlace, el detalle dice «Sin enlace: búscala en <portal> por su título».
+- ◆ Filtros: los de «Qué buscas», como las del catálogo; «Incluir las ofertas que añado» no les afecta. Su puesto no
+  entra en «Qué buscas» (RF-10.6h es para las que ella añade).
+- ◆ Puntuar: como «lo que Horma puntúa sola» (RF-17.11 y 17.12): con pase, dentro de su tope del día; en el
+  gratuito, «Sin puntuar».
+- ◆ Cruce (D-307): al llegar y cada día tras la pasada, para las de los últimos 30 días que aún no casan, porque el
+  catálogo suele traerla después que la alerta. Si la del catálogo se cierra, vuelve a ver la suya. Con Indeed y
+  LinkedIn el cruce exacto llega cuando el 5b los abra; antes, solo por huella con las demás fuentes.
+- ◆ Vigencia: se cierran a los 30 días sin volver a llegar y se borran 30 días después si no tienen candidatura
+  (D-249).
+- ◆ Política de privacidad: versión nueva con un párrafo de la dirección de Horma y las alertas.
+- La dirección vive en su tabla (`direcciones_horma`), creada en el bloque G: así se crea sin activar el envío y el
+  carril B no espera a la migración del bloque B, del carril A.
+- Tope de 200 ofertas de alertas al día por usuaria; lo que pase se descarta y avisa a la administradora.
+- LinkedIn entra solo si su lector pasa la medida (T49); si no, su correo sigue RF-11.19.
+- La poda de los tres agentes antiguos de oferta (`docs/mejoras-futuras.md`, 2b) sigue aparcada: no la pide este
+  bloque y hay tests que simulan sus tres llamadas.
+
 ## Supuestos (opción más simple; se dicen al firmar)
 - **Sin nada marcado en «Reutilizar respuestas»**, Horma se comporta como «nunca reutilizar» (se para y pregunta). Con
   solo «pregunta parecida», también reutiliza la idéntica.
