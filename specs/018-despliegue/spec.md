@@ -12,7 +12,7 @@ stale_after: null
 
 # despliegue — Especificación
 
-**PRD:** paso 11 · NFR-07 · RES-07 · DEP-09. Decisiones: D-256, D-260 a D-262 y D-264.
+**PRD:** paso 11 · NFR-07 · RES-07 · DEP-09. Decisiones: D-256, D-260 a D-262, D-264 y D-299.
 
 ## Contexto
 Hoy Horma corre en Docker en el PC: Caddy, API, `worker` (un bucle sin fin que hace las tareas una a una y las
@@ -79,10 +79,14 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 ### Parte 2 · Desplegar (semana 2, D-261; cuentas y gasto, cada uno con el OK de Mar)
 - **RF-18.16** Producción DEBERÁ correr en un servidor de OVH en la UE (VPS-2: 4 núcleos, 8 GB, 75 GB; D-264) con el
   Compose de producción: Caddy, API, los `worker`, Postgres, `ingestor` e `ingestor-navegador`. Solo Caddy DEBERÁ
-  abrir puertos (80 y 443, con HTTPS automático); Postgres, nunca.
-- **RF-18.17** El servidor DEBERÁ tener: acceso solo por clave SSH y sin entrar como `root`; cortafuegos con solo 22,
-  80 y 443; actualizaciones de seguridad automáticas; el `.env.produccion` legible solo por su dueño; y una clave de
+  abrir puertos al público (80 y 443, con HTTPS automático); Postgres, nunca.
+- **RF-18.17** El servidor DEBERÁ tener: acceso solo por clave SSH y sin entrar como `root`; cortafuegos con solo 80 y 443
+  abiertos al público (D-299: el 22 solo responde por la red privada de Tailscale); actualizaciones de seguridad automáticas; el `.env.produccion` legible solo por su dueño; y una clave de
   publicar que solo puede publicar.
+- **RF-18.17b** *(D-299)* SSH y las páginas de administración DEBERÁN poder usarse solo desde la red privada de Tailscale:
+  el servidor entra en ella, el puerto 22 se cierra al público y Caddy no sirve `/admin` por el dominio público.
+  GitHub Actions DEBERÁ entrar en esa red, con una credencial efímera, para publicar. La consola de OVH DEBERÁ
+  quedar de respaldo: SI Tailscale no responde, ENTONCES esa consola DEBERÁ bastar para volver a abrir el 22.
 - **RF-18.18** Los secretos de producción DEBERÁN ser distintos de los de local y vivir solo en el servidor; en GitHub,
   solo los de publicar. Ninguno DEBERÁ pasar por el chat. La clave de ingesta DEBERÁ poder cambiarse sin parar la
   ingesta. La cuenta del proveedor del modelo DEBERÁ tener un límite de gasto mensual.
@@ -122,7 +126,9 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
   mismas filas y los mismos documentos, y las de más de 14 días se borran.
 
 **Parte 2 (puerta, PRD: recorrido completo de Mar en producción y una restauración de la copia hecha):**
-- Desde fuera solo responden los puertos 22, 80 y 443; SSH con contraseña o como `root` se rechaza.
+- Desde fuera solo responden los puertos 80 y 443 (el 22, no); SSH con contraseña o como `root` se rechaza, y por la red
+  privada de Tailscale se entra solo con clave (D-299).
+- `/admin` responde por la red privada y no por el dominio público; GitHub Actions publica entrando por Tailscale.
 - Ninguna rama que no sea `main` se publica; una vuelta atrás funciona sin tocar la base.
 - La clave de ingesta se ha cambiado una vez sin parar la ingesta.
 - Con los `worker` parados 15 minutos y una tarea pendiente, a Mar le llega el aviso del servicio externo.
@@ -139,7 +145,8 @@ usuaria (spec 017).
 | Una sola máquina: si se estropea, Horma se para hasta restaurar (de minutos a horas) | Copia automática de OVH para volver rápido; copia diaria en otra región para rehacer el servidor con el guion de RF-18.11; aviso externo (RF-18.20) |
 | OVH perdió un centro de datos entero en un incendio (Estrasburgo, 2021) | La copia de RF-18.14 vive en otra región |
 | La base con los CV de las usuarias queda a nuestro cargo (lo que D-233 evitaba) | Postgres sin puerto abierto, servidor endurecido, copias cifradas y restauración probada (RF-18.15 y 18.19) |
-| Todos los secretos están en la misma máquina | Solo Caddy abre puertos; acceso solo por clave; límite de gasto en la cuenta del modelo; el navegador del envío, sin secretos (D-256) |
+| Todos los secretos están en la misma máquina | Solo Caddy abre puertos (80 y 443); SSH y administración, solo por Tailscale (D-299); acceso solo por clave; límite de gasto en la cuenta del modelo; el navegador del envío, sin secretos (D-256) |
+| Tailscale falla y nadie entra por SSH | La consola de OVH, de respaldo, reabre el 22 (RF-18.17b) |
 | Una publicación rompe producción | Migraciones que solo añaden, vuelta atrás sola si `/salud` no responde y a mano al identificador anterior (RF-18.12 y 18.13) |
 | Unos segundos sin servicio al publicar | Se publica cuando Mar fusiona; los `worker` terminan su tarea antes de parar (RF-18.4) |
 | Con muchas usuarias, las tareas esperan turno | 5 `worker` (NFR-07); después, un servidor mayor (VPS-3, 12 GB) o más `worker`, sin tocar código |
