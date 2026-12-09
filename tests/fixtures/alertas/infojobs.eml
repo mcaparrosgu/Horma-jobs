@@ -1,0 +1,33 @@
+From: InfoJobs <alertas@push.infojobs.net>
+To: prueba@horma.example
+Subject: 2 ofertas para ti
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8507865136305721001=="
+
+--===============8507865136305721001==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hola, Fulana
+
+--===============8507865136305721001==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><head><title>No es una oferta</title><style>a|b {}</style></head><body>
+<p>Hola, Fulana, estas son tus ofertas</p>
+<a href=3D"https://link.push.infojobs.net/ls/click?x=3Dsecreto"><img src=3D"x=
+.png"></a><a href=3D"https://link.push.infojobs.net/ls/click?x=3Dsecreto">Adm=
+inistrativa de facturaci=C3=B3n</a><p>Cuentas Ficticias, S.L.</p><p>Zaragoza =
+| Presencial | Indefinido | 18.000=E2=82=AC - 21.000=E2=82=AC Bruto/a=C3=B1o<=
+/p><a href=3D"https://link.push.infojobs.net/ls/click?x=3Dsecreto"></a>
+<a href=3D"https://link.push.infojobs.net/ls/click?x=3Dsecreto"><img src=3D"x=
+.png"></a><a href=3D"https://link.push.infojobs.net/ls/click?x=3Dsecreto">Rec=
+epcionista</a><p>Hotel Inventado</p><p>Jaca | H=C3=ADbrido | Temporal</p><a h=
+ref=3D"https://link.push.infojobs.net/ls/click?x=3Dsecreto"></a>
+<a href=3D"https://www.infojobs.net/candidate/saved-searches/x">Editar alerta=
+</a></body></html>
+
+--===============8507865136305721001==--
