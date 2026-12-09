@@ -15,10 +15,12 @@ from datetime import time
 from sqlalchemy import Engine, text
 
 from horma.config import ajustes
+from horma.schemas.envio import Pausa, Respuesta
 from horma.schemas.preferencias import GRUPOS_CON_ORIGEN, Preferencias
 from horma.tools import eliminatorios as elim
 from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.tools.huella_perfil import huella_compatibilidad
+from horma.tools.normalizar import normalizar_pregunta
 from horma.tools.normalizar_titulo import normalizar_titulo
 from horma.tools.regla_envio import (
     COMPATIBILIDAD_DE_FABRICA,
@@ -30,9 +32,12 @@ from horma.tools.regla_envio import (
     entra,
 )
 from horma.tools.resolver_destino import Destino, resolver_destino
+from horma.tools.responder_formulario import tipo_de_dato
 from horma.web import legal
+from horma.web.cifrado import cifrar, descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import contacto as repo_contacto
+from horma.web.repositories import entrevista as repo_entrevista
 from horma.web.repositories import envios as repo_envios
 from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo
@@ -320,6 +325,104 @@ def guardar_datos(engine: Engine, usuaria_id: int, activo: bool, version: str) -
         else:
             repo_envios.retirar(s, "guardar_datos_envio")
             repo_envios.apagar(s, "guardar_datos_envio")
+
+
+def poner_dato(engine: Engine, usuaria_id: int, envio_id: int, tipo: str, valor: str) -> None:
+    """Un dato que un formulario exige (RF-11.9), cifrado. Sin «Guardar para otros envíos», solo para ese."""
+    cifrado = cifrar(valor)
+    with sesion_de(engine, usuaria_id) as s:
+        if s.execute(text("select 1 from envios where id = :i"), {"i": envio_id}).first() is None:
+            raise NoExiste
+        guardar = (repo_envios.ver(s) or {}).get("guardar_datos") and _consentido(s, "guardar_datos_envio")
+        repo_envios.poner_dato(s, usuaria_id, tipo, cifrado, None if guardar else envio_id)
+
+
+def datos_para(engine: Engine, usuaria_id: int, envio_id: int) -> dict[str, str]:
+    """Solo para el código que rellena el formulario: ningún agente lo recibe."""
+    with sesion_de(engine, usuaria_id) as s:
+        return {t: descifrar(v) for t, v in repo_envios.datos_de(s, envio_id).items()}
+
+
+def cerrar_datos(engine: Engine, usuaria_id: int, envio_id: int) -> None:
+    """Al terminar el envío, salga como salga, lo de un solo uso se borra."""
+    with sesion_de(engine, usuaria_id) as s:
+        repo_envios.borrar_datos_de(s, envio_id)
+
+
+class NoSeResuelve(Exception):
+    """Lo que ella manda no resuelve ese pendiente."""
+
+
+def pausar(engine: Engine, usuaria_id: int, envio_id: int, pausas: list[Pausa],
+           respuestas: list[Respuesta]) -> None:
+    """Para el envío con lo que falta y guarda lo ya respondido (RF-11.10)."""
+    with sesion_de(engine, usuaria_id) as s:
+        if repo_envios.envio(s, envio_id) is None:
+            raise NoExiste
+        repo_envios.cambiar(s, envio_id, estado="pendiente_de_ti" if pausas else "preparando",
+                            pendientes=[p.model_dump() for p in pausas],
+                            respuestas=[r.model_dump() for r in respuestas])
+
+
+def pendientes(engine: Engine, usuaria_id: int) -> list[dict]:
+    with sesion_de(engine, usuaria_id) as s:
+        return repo_envios.parados(s)
+
+
+def _parado(s, envio_id: int) -> dict:
+    e = repo_envios.envio(s, envio_id)
+    if e is None or e["estado"] != "pendiente_de_ti":
+        raise NoExiste
+    return e
+
+
+def resolver(engine: Engine, usuaria_id: int, envio_id: int, campo: str, valor: str,
+             guardar: bool = False) -> None:
+    """Una respuesta suya a un pendiente. Sin nada más pendiente, el envío sigue solo."""
+    valor = valor.strip()
+    with sesion_de(engine, usuaria_id) as s:
+        e = _parado(s, envio_id)
+        pausa = next((p for p in e["pendientes"] if p["campo"] == campo), None)
+        if pausa is None or not valor:
+            raise NoSeResuelve
+        motivo = pausa["motivo"]
+        if motivo not in ("pregunta", "dato", "consentimiento", "declaracion"):
+            raise NoSeResuelve
+        if motivo in ("consentimiento", "declaracion") and pausa["tipo"] == "casilla":
+            valor = "marcada"   # solo ella la marca
+        elif pausa["opciones"] and valor not in pausa["opciones"]:
+            raise NoSeResuelve
+        tipo = tipo_de_dato(pausa["etiqueta"]) if motivo == "dato" else None
+        quedan = [p for p in e["pendientes"] if p["campo"] != campo]
+        respuestas = e["respuestas"]
+        if motivo != "dato":   # esos solo van cifrados
+            respuestas = [*respuestas, Respuesta(campo=campo, valor=valor, origen="tuya").model_dump()]
+        repo_envios.cambiar(s, envio_id, estado="pendiente_de_ti" if quedan else "preparando",
+                            pendientes=quedan, respuestas=respuestas)
+        if guardar and motivo == "pregunta":   # RF-11.8b: solo con su OK
+            repo_entrevista.guardar_respuesta(
+                s, usuaria_id, origen="formulario", clave=None, catalogo=None, pregunta=pausa["etiqueta"],
+                normalizada=normalizar_pregunta(pausa["etiqueta"]), respuesta=valor, prefiere_no=False)
+    if tipo:
+        poner_dato(engine, usuaria_id, envio_id, tipo, valor)
+
+
+def decidir(engine: Engine, usuaria_id: int, envio_id: int, accion: str) -> None:
+    """«Envíala igual» (RF-11.3c, sale en la tanda siguiente), «Envíala tú» o «Descártala»."""
+    with sesion_de(engine, usuaria_id) as s:
+        e = _parado(s, envio_id)
+        quedan, origen = e["pendientes"], None
+        if accion == "igual":
+            if not any(p["motivo"] == "eliminatorio" for p in quedan):
+                raise NoSeResuelve
+            quedan = [p for p in quedan if p["motivo"] != "eliminatorio"]
+            origen, estado = "igual", "pendiente_de_ti" if quedan else "en_tanda"
+        else:
+            quedan, estado = [], "enviala_tu" if accion == "yo" else "cancelada"
+        repo_envios.cambiar(s, envio_id, estado=estado, pendientes=quedan, respuestas=e["respuestas"],
+                            origen=origen)
+        if estado in ("cancelada", "enviala_tu"):
+            repo_envios.borrar_datos_de(s, envio_id)
 
 
 def por_mi(engine: Engine, usuaria_id: int, candidatura_id: int) -> int:

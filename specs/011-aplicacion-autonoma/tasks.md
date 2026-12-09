@@ -172,22 +172,25 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Nota (9-dic):** en local, los tests del bloque y de pantalla; la suite entera la pasa la CI del PR.
 
 ### C · Formulario y respuestas (rama `envio-c`; RF-11.6 a 11.10b) 🔒 pasos 4 (contacto fuera del modelo) y 6 (tabla de respuestas)
-- [ ] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.
+- [x] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.
   - **Test:** una fila por cada caso de la tabla de RF-11.8; «misma pregunta» casa con mayúsculas y signos distintos y
     no casa con otra pregunta; los campos fijos salen del contacto de Perfil y el correo es la dirección de Horma.
-- [ ] T20 — Agente `rellenador-formulario` (RT-01).
+- [x] T20 — Agente `rellenador-formulario` (RT-01).
   - **Test (simulado):** devuelve origen o «sin respuesta»; su entrada nunca lleva contacto ni `datos_envio`; una
     instrucción en una etiqueta se registra y no cambia la respuesta.
-- [ ] T21 — Eval `formulario`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,3 USD por pasada [E]).
+- [x] T21 — Eval `formulario`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,3 USD por pasada [E]).
   - **Test (real):** 0 respuestas inventadas; adversarias al 100 %; casos en español y en inglés.
-- [ ] T22 — `datos_envio` cifrados (`web/cifrado.py`) y de un solo uso.
+  - **Gasto (Mar, 9-dic, 20:12, por la coordinadora):** «Sí, hasta 0,50 USD (Recomendado)».
+  - **Medida (9-dic):** 30 casos, tres pasadas aprobadas: 0 inventadas, adversarias 100 %, cobertura 0,85 a 0,90 (umbral 0,7); ~0,03 USD en total.
+- [x] T22 — `datos_envio` cifrados (`web/cifrado.py`) y de un solo uso.
   - **Test:** el valor en la tabla no es legible; un dato de un solo uso se borra al cerrar su envío; con «Guardar»
     activado, se reutiliza en el envío siguiente.
-- [ ] T23 — «Pendientes de ti» en Candidaturas.
+- [x] T23 — «Pendientes de ti» en Candidaturas.
   - **Test:** una pregunta respondida se guarda en la tabla de respuestas solo con su OK y el envío sigue; «Envíala
     igual» y «Descártala» de RF-11.3c.
   - **Navegador:** Candidaturas.
-- [ ] T24 — Cierre de C: suite en verde y PR (sus pruebas, en el lote de T30).
+- [x] T24 — Cierre de C: suite en verde y PR (sus pruebas, en el lote de T30).
+  - **Nota (9-dic):** en local, los tests del bloque; la suite entera la pasa la CI del PR.
 
 ### D · Estado, puerta, registro y portal de mentira (rama `envio-d`; RF-11.11 a 11.16b, RF-11.35 y 11.35b) 🔒 pasos 3 (PDF comprobado) y 5 (vigencia antes de enviar)
 - [ ] T25 — Tabla `envios` y su máquina de estados (D-004).

@@ -1,0 +1,22 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "Años de experiencia en limpieza",
+      "tipo": "texto",
+      "obligatorio": true
+    },
+    {
+      "id": "b",
+      "etiqueta": "¿Has coordinado equipos?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    }
+  ],
+  "cv_completo": "Limpiadora en Residencia Los Olivos, 2017-2024. Limpieza de habitaciones y zonas comunes, turnos de mañana y fines de semana.",
+  "respuestas": []
+}
