@@ -4,7 +4,7 @@ from datetime import time
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -102,9 +102,18 @@ def estado(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return servicio.estado(request.app.state.engine, usuaria_id)
 
 
+PUESTOS = Query(default=None)
+
+
 @router.get("/api/envio/entran")
-def entran(request: Request, minimo: int | None = None, usuaria_id: int = Depends(usuaria_actual)):
-    return {"ofertas": servicio.que_entraria(request.app.state.engine, usuaria_id, minimo)}
+def entran(request: Request, minimo: int | None = None, puesto: list[str] | None = PUESTOS,
+           usuaria_id: int = Depends(usuaria_actual)):
+    return {"ofertas": servicio.que_entraria(request.app.state.engine, usuaria_id, minimo, puesto)}
+
+
+@router.post("/api/envio/direccion", dependencies=CSRF)
+def direccion(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return {"direccion": servicio.direccion(request.app.state.engine, usuaria_id)}
 
 
 @router.post("/api/envio/activar", status_code=204, dependencies=CSRF)

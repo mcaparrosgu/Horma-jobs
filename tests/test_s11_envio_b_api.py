@@ -46,7 +46,8 @@ def _activar(c, h, **cambios):
 def test_de_fabrica_esta_apagado(app):
     c, _, _ = entrar(app, "ana")
     e = c.get("/api/envio").json()
-    assert (e["activo"], e["consentido"], e["compatibilidad_minima"], e["tope_diario"]) == (False, False, 75, 3)
+    assert (e["activo"], e["consentido"]) == (False, False)
+    assert (e["compatibilidad_minima"], e["tope_diario"]) == (75, 3)
     assert e["modo"] == "prueba" and e["direccion"] is None and e["guardar_datos"] is False
 
 

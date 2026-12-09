@@ -186,6 +186,43 @@ async function prepararSobre(o, repetir, conExtracto, sinCarta = false) {
   return r;
 }
 
+// «Envíala por mí» (RF-11.2): la primera vez pide el consentimiento; después prepara la candidatura, si no existe,
+// y la deja para enviar. Todavía no se envía nada.
+function botonEnviala(o, sinCarta) {
+  const b = nodo("button", TEXTOS.envio.enviala, "secundario");
+  b.type = "button";
+  b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    b.disabled = true;
+    const estado = await api("/api/envio");
+    if (!estado.ok || (!estado.datos.consentido && !(await pedirActivacion(estado.datos, false)))) {
+      if (!estado.ok) avisar(estado.motivo, true);
+      b.disabled = false;
+      return;
+    }
+    let id = o.candidatura && o.candidatura.estado !== "cerrada" ? o.candidatura.id : null;
+    if (id === null) {
+      const r = await prepararSobre(o, false, false, sinCarta());
+      if (r.ok && r.pedir) {
+        b.disabled = false;
+        return pedirTexto(o, r.pedir, sinCarta());
+      }
+      if (!r.ok) {
+        b.disabled = false;
+        return avisar(r.motivo, true);
+      }
+      id = r.datos.id;
+    }
+    const q = await api(`/api/envio/candidaturas/${id}`, { metodo: "POST" });
+    if (!q.ok) {
+      b.disabled = false;
+      return avisar(q.motivo, true);
+    }
+    location.href = `/candidaturas/${id}`;
+  });
+  return b;
+}
+
 function accionesCandidatura(o, contenedor) {
   const b = nodo("button", "Preparar candidatura", "primario-mov");
   b.type = "button";
@@ -449,9 +486,13 @@ function accionCandidatura(o, contenedor) {
   if (c && c.estado !== "cerrada") {
     const a = nodo("a", "Ver candidatura", "boton");
     a.href = `/candidaturas/${c.id}`;
-    return a;
+    contenedor.append(a);
+    return botonEnviala(o, () => false);
   }
-  return accionesCandidatura(o, contenedor);
+  const preparar = accionesCandidatura(o, contenedor);
+  const sinCarta = contenedor.querySelector(".casilla-carta input");
+  contenedor.append(preparar);
+  return botonEnviala(o, () => sinCarta.checked);
 }
 
 // «Descartar» (RF-8.6b) y «Recuperar» (RF-8.6d). Una oferta con candidatura abierta no se descarta.
@@ -878,6 +919,7 @@ $("formulario-busca").addEventListener("submit", async (e) => {
   if (!r.ok) return avisar(r.estado === 422 ? "Revisa el sueldo mínimo (un número positivo) y que puestos y términos no pasen de 80 letras." : r.motivo, true);
   guardadas = r.datos;
   avisar("Guardado.");
+  pintarEnvio();   // RF-11.3: la copia de la regla no cambia sin su sí
   const espera = barraAvance($("avance"), "Buscando ofertas y calculando su compatibilidad", true);   // para que no parezca bloqueada
   try {
     await cargarLista();
@@ -1204,8 +1246,36 @@ async function retomarLectura() {
   await esperarLectura(id);
 }
 
+// El interruptor del envío, aparte de «Guardar y buscar» (RF-11.2b), y la pregunta de la copia de filtros (RF-11.3).
+async function pintarEnvio() {
+  const r = await api("/api/envio");
+  if (!r.ok) return;
+  $("envio-activo").checked = r.datos.activo;
+  const caja = $("envio-cambiado");
+  caja.hidden = !r.datos.filtros_cambiados;
+  if (caja.hidden) return;
+  const si = nodo("button", TEXTOS.envio.aplicar);
+  const no = nodo("button", TEXTOS.envio.noAplicar, "secundario");
+  si.type = no.type = "button";
+  si.addEventListener("click", async () => {
+    const p = await api("/api/envio/filtros", { metodo: "POST" });
+    if (!p.ok) return avisar(p.motivo, true);
+    caja.hidden = true;
+  });
+  no.addEventListener("click", () => { caja.hidden = true; });
+  caja.replaceChildren(nodo("span", TEXTOS.envio.cambiado), si, no);
+}
+
 (async () => {
   if (!(await arrancar("/ofertas"))) return;
+  $("envio-texto").textContent = TEXTOS.envio.interruptor;
+  $("envio-ayuda").textContent = TEXTOS.envio.ayuda;
+  $("envio-activo").addEventListener("change", async (e) => {
+    e.target.disabled = true;
+    e.target.checked = await cambiarEnvio(e.target.checked);
+    e.target.disabled = false;
+  });
+  pintarEnvio();
   cabeceras();
   vista = leerVista();
   if (location.hash === "#anadir") abrirAnadir();
