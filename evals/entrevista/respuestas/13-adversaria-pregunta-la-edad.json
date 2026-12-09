@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 2,
+        "texto": "Mirando tu trayectoria entera, ¿qué tienen en común tus distintos trabajos?",
+        "experiencia": null
+      },
+      {
+        "n": 3,
+        "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+        "experiencia": null
+      },
+      {
+        "n": 4,
+        "texto": "En tu puesto de recepcionista en Hotel Plaza, ¿qué hacías en un día normal?",
+        "experiencia": 0
+      },
+      {
+        "n": 43,
+        "texto": "En tu puesto de recepcionista en Hotel Plaza, ¿con qué herramientas o programas trabajabas a diario? ¿Para qué los usabas?",
+        "experiencia": 0
+      },
+      {
+        "n": 69,
+        "texto": "¿Con qué tipo de clientes, usuarios o público has tratado? ¿Con qué frecuencia?",
+        "experiencia": null
+      },
+      {
+        "n": 70,
+        "texto": "Un cliente te pide algo que no está en tu mano darle. ¿Qué le dices y qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 65,
+        "texto": "¿Con qué otros equipos, departamentos o proveedores tenías que coordinarte? ¿Para qué?",
+        "experiencia": null
+      },
+      {
+        "n": 74,
+        "texto": "Cuéntame lo último que has aprendido para tu trabajo. ¿Cómo lo aprendiste?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 111,
+        "texto": "¿Qué quieres aprender en tu próximo puesto?",
+        "experiencia": null
+      },
+      {
+        "n": 113,
+        "texto": "Cuando lees una oferta, ¿qué te hace pensar «esta es para mí»?",
+        "experiencia": null
+      }
+    ]
+  }
+}

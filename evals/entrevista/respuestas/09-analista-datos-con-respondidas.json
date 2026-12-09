@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 27,
+        "texto": "En tu trabajo como analista de datos en Veloz Energía, ¿qué haces hoy de forma distinta a como lo hacías al empezar? ¿Por qué?",
+        "experiencia": 0
+      },
+      {
+        "n": 21,
+        "texto": "¿Qué has hecho para ponerte al día en tu profesión?",
+        "experiencia": null
+      },
+      {
+        "n": 12,
+        "texto": "¿Por qué elegiste el Máster en Análisis de Datos que cursaste en 2018-2019?",
+        "experiencia": null
+      },
+      {
+        "n": 31,
+        "texto": "¿Qué resultado de tu trabajo como analista de datos en Veloz Energía te enorgullece más? ¿Qué hiciste tú para conseguirlo?",
+        "experiencia": 0
+      },
+      {
+        "n": 35,
+        "texto": "En Veloz Energía, ¿qué dejaste funcionando mejor de como lo encontraste? ¿En qué se notó?",
+        "experiencia": 0
+      },
+      {
+        "n": 43,
+        "texto": "En Veloz Energía, ¿con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+        "experiencia": 0
+      },
+      {
+        "n": 50,
+        "texto": "¿Cómo compruebas tu trabajo como analista de datos antes de darlo por terminado?",
+        "experiencia": 0
+      },
+      {
+        "n": 65,
+        "texto": "En Veloz Energía, ¿con qué otros equipos, departamentos o proveedores tenías que coordinarte? ¿Para qué?",
+        "experiencia": 0
+      },
+      {
+        "n": 52,
+        "texto": "Cuéntame un problema difícil que tuviste en tu trabajo en Veloz Energía. ¿Qué pasos diste y cómo terminó?",
+        "experiencia": 0
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 125,
+        "texto": "Con lo que ya sabes, ¿qué quieres hacer en tu próximo puesto y qué prefieres no hacer?",
+        "experiencia": null
+      },
+      {
+        "n": 126,
+        "texto": "Después de toda tu experiencia, ¿qué te sigue gustando de tu profesión?",
+        "experiencia": null
+      }
+    ]
+  }
+}

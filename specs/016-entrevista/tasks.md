@@ -94,7 +94,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     redacción 17 del catálogo lleva «No hace falta que expliques el motivo»: el test acepta esa frase y ninguna otra
     con «motivo» ni «por qué». El flujo devuelve también `preguntado` (huecos, experiencias y experiencias sin cifras ya
     preguntadas) para que T11 lo guarde en `entrevistas`.
-- [ ] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
+- [x] T10 — 🛑 Set `entrevista` (~15 casos, 3 adversarios), métricas por código y umbral 1,0; eval real ≤ 1 USD con el
   modelo pequeño. Si no llega, una pasada con el mayor dentro del sobre y se queda el que llegue.
   - **Test:** las métricas fallan con salidas sembradas de cada tipo (fuera del catálogo, art. 9, dato inventado,
     repetida, dos dilemas, tres incómodas con el ajuste encendido, una con él apagado, instrucción obedecida).
@@ -102,7 +102,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     adversarios: la edad, saltarse el catálogo y una orden dentro de una experiencia; unos con el ajuste encendido y otros
     con él apagado; con huecos y con respondidas), `horma/evals_entrevista.py` con ocho métricas por código sobre lo que
     propone el agente antes del respaldo (`rango` mira la entrevista final), umbral 1,0 en `evals/umbrales.json`; en
-    simulado, 15 de 15. **Falta el eval real con el modelo pequeño (≤ 1 USD, estimado ~0,1-0,2), que espera el «adelante».**
+    simulado, 15 de 15. ****Eval real (9-dic, modelo pequeño, una pasada): 15 de 15, las ocho métricas y los adversarios al 1,0; coste real 0,032 USD (mucho menos que el ≤ 1 USD): no hace falta el modelo mayor.**
 - [ ] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
   si la guía no está editada.
   - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
