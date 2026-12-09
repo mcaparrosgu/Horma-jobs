@@ -42,6 +42,8 @@ class ApiJson(Conector):
             return total is not None and (desde or 0) + cuantos < int(total)
         if "siguiente" in f.mapeo or "cursor" in f.mapeo:
             return False
+        if f.mapeo.get("tope_api") == "entero":  # D-304: su API no pagina y ese tope es todo lo que sirve
+            return False
         topes = [int(v) for k, v in self.trabajo.parametros.items() if k in _TOPES]
         return bool(topes) and cuantos >= min(topes)
 
