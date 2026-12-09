@@ -54,12 +54,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     la ruta las enseña; ninguna tabla las tiene; más de 5.000 caracteres → 422; «Prefiero no contarlo» se guarda sin
     texto; responder el hueco lo quita de «Por resolver»; `pregunta_normalizada` igual para «¿Dónde?» y «donde».
   - **Hecho (9-dic; `tests/test_s16_t05_respuestas.py`):** `GET /api/entrevista`, `POST /api/entrevista/respuestas` (clave repetida: actualiza; `hueco` opcional con su clave y huella), `PUT` y `DELETE …/{id}`; `web/{repositories,services,routers}/entrevista.py` y `tools/normalizar.normalizar_pregunta`. Las rutas de preparar y terminar llegan con T11. **Pendiente (RF-16.16):** registrar las instrucciones embebidas en una respuesta; hoy solo se guarda como texto y los redactores la tratan como dato no fiable (T07).
-- [ ] T06 — Componente «Respuesta con dictado» (primero en la guía) y `static/dictado.js`: dispositivo, descarga del
+- [x] T06 — Componente «Respuesta con dictado» (primero en la guía) y `static/dictado.js`: dispositivo, descarga del
   idioma, nube con aviso y consentimiento `dictado_nube`, sin reconocimiento.
   - **Test:** con `SpeechRecognition` simulado en Playwright: en local, sale el texto de RF-16.21 y no se pide nada;
     solo nube, sale el aviso de RF-16.22 y, al aceptar, queda el consentimiento con su versión; retirado en
     Configuración, vuelve a preguntar; sin API, no hay botón y sale la ayuda del teclado; el dictado se para a 5.000
     caracteres; ninguna petición a Horma lleva audio. Capturas a 1280 y 390 px, claro y oscuro.
+  - **Hecho (9-dic; `tests/test_s16_t06_dictado.py`):** componente en la guía de la spec 006; `static/dictado.js` (`respuestaConDictado`, `decidirDictado`), estilos `.dictado`, `POST /api/cuenta/consentimientos` (`dictado_nube`, versión en `web/legal.py`; retirarlo vuelve a preguntar). Supuesto (D-262): el navegador no da el tamaño del idioma, así que el aviso dice que ocupa espacio sin cifra. **Sin ejecutar:** `node tests/dictado_navegador.js` (Playwright, SpeechRecognition simulado) y las capturas a 1280 y 390 px; se lanzan con el «adelante» de la coordinadora, junto a las de T20, T21 y T25. El componente se usa en Perfil con T12.
 - [x] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
   documento «entrevista».
   - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas

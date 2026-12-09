@@ -94,6 +94,16 @@ def consentimientos(engine: Engine, usuaria_id: int) -> list[dict]:
             for f in filas]
 
 
+def dar_consentimiento(engine: Engine, usuaria_id: int, tipo: str, version: str) -> None:
+    """Lo da en un clic (RF-15.18); si ya lo tenía vigente con esa versión, no duplica la fila."""
+    with sesion_de(engine, usuaria_id) as s:
+        ya = s.execute(text("select 1 from consentimientos where tipo = :t and version = :v "
+                            "and retirado_en is null"), {"t": tipo, "v": version}).first()
+        if not ya:
+            s.execute(text("insert into consentimientos (usuaria_id, tipo, version) values (:u, :t, :v)"),
+                      {"u": usuaria_id, "t": tipo, "v": version})
+
+
 def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: int) -> bool:
     """Un clic, sin pedir motivo (art. 7.3): queda con fecha de retirada y lo que se basaba en él para."""
     with sesion_de(engine, usuaria_id) as s:
