@@ -326,7 +326,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 - **RF-11.36f** AL preparar una candidatura sobre una de ellas, Horma DEBERÁ pedirle el texto de la oferta (D-170), sin
   leer el portal; si no lo da, prepara con el extracto y lo avisa. Estas ofertas NO DEBERÁN enviarse solas.
 - **RF-11.36g** Un lector solo se activa si, con correos reales guardados fuera del repo, saca al menos el 80 % de las
-  ofertas sin modelo (D-194). Indeed e InfoJobs la pasaron el 4-dic; **LinkedIn, sin medir.** Los tests usan correos
+  ofertas sin modelo (D-194). Indeed e InfoJobs la pasaron el 4-dic; LinkedIn, el 9-dic (77 de 77). Los tests usan correos
   inventados.
 - **RF-11.36h** SI de un correo de alerta reconocido no sale ninguna oferta, el sistema DEBERÁ avisar a la
   administradora, sin datos personales.
