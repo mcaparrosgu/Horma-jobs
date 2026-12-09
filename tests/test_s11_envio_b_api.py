@@ -227,3 +227,10 @@ def test_enviala_por_mi_deja_el_envio_preparando_y_parar_todo_lo_cancela(app, mo
     assert estados() == ["preparando"]
     assert c.post("/api/envio/parar", headers=h).status_code == 204
     assert estados() == ["cancelada"]
+
+
+def test_descargar_mis_datos_con_ajustes_de_envio(app, motor_app):
+    c, h, u = entrar(app, "ana")
+    _con_correo(motor_app, u)
+    assert _activar(c, h).status_code == 204
+    assert c.get("/api/cuenta/descarga").status_code == 200   # la hora del envío no es una fecha
