@@ -1,14 +1,38 @@
 """Respuestas de la entrevista (spec 016, RF-16.13 a 16.19). Lo delicado se quita antes de guardar (RF-15.5)
 y las líneas quitadas se devuelven para enseñárselas, no se guardan. Sin modelo."""
-from sqlalchemy import Engine
+from datetime import date
 
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
+
+from horma.config import ajustes
+from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
+from horma.tools.catalogo_entrevista import cargar
 from horma.tools.datos_delicados import filtrar
+from horma.tools.detectar_huecos import detectar_huecos
 from horma.tools.normalizar import normalizar_pregunta
+from horma.tools.visibilidad_cv import normalizar
 from horma.web.db import sesion_de
 from horma.web.repositories import entrevista as repo
-from horma.web.repositories import perfiles
+from horma.web.repositories import estilo as repo_estilo
+from horma.web.repositories import perfiles, tareas
+from horma.web.services import estilo as servicio_estilo
+from horma.web.services import presupuesto
 
 MAXIMO = 5000   # caracteres por respuesta (RF-16.13)
+TAREA = "preparar_entrevista"
+
+
+class SinPerfil(Exception):
+    """Aún no hay perfil: la entrevista se prepara con el CV (RF-16.5)."""
+
+
+class YaPreparando(Exception):
+    """Ya hay una preparación en marcha: «Empezar» no encola dos."""
+
+
+class EntrevistaAbierta(Exception):
+    """La entrevista anterior sigue con preguntas por responder."""
 
 
 def estado(engine: Engine, usuaria_id: int) -> dict:
@@ -29,7 +53,8 @@ def guardar(engine: Engine, usuaria_id: int, *, origen: str, clave: str | None, 
                                       respuesta=texto, prefiere_no=prefiere_no)
         if hueco:   # responder el hueco o no contarlo lo quita de «Por resolver» (RF-16.18)
             perfiles.marcar_visto(s, usuaria_id, hueco["clave"], hueco["huella"])
-    return {**fila, "lineas_quitadas": quitadas}
+        cierre = _cerrar_si_completa(s, usuaria_id)
+    return {**fila, "lineas_quitadas": quitadas, **cierre}
 
 
 def editar(engine: Engine, usuaria_id: int, respuesta_id: int, respuesta: str) -> dict | None:
@@ -42,3 +67,109 @@ def editar(engine: Engine, usuaria_id: int, respuesta_id: int, respuesta: str) -
 def borrar(engine: Engine, usuaria_id: int, respuesta_id: int) -> bool:
     with sesion_de(engine, usuaria_id) as s:
         return repo.borrar_respuesta(s, respuesta_id)
+
+
+# --- preparar y terminar (RF-16.5, RF-16.10, RF-16.28) -------------------------------------------------
+def clave_de(pregunta: dict) -> str:
+    """La clave con la que se guarda la respuesta: la del hueco o `catalogo:N`."""
+    return pregunta.get("clave") or f"catalogo:{pregunta['n']}"
+
+
+def _huecos(s: Session, perfil) -> list[dict]:
+    vistos = perfiles.avisos_vistos(s)
+    salida = []
+    for h in detectar_huecos(perfil, date.today()):
+        a = aviso_de_hueco(h)
+        if vistos.get(a.clave) != a.huella:
+            salida.append({"clave": h.clave, "inicio": h.inicio, "fin": h.fin})
+    return salida
+
+
+def _experiencias(perfil) -> list[dict]:
+    salida = []
+    for x in perfil.experiencias:
+        descripcion = (x.descripcion or "").strip()
+        salida.append({"clave": f"{normalizar(x.puesto)}|{normalizar(x.empresa)}", "puesto": x.puesto,
+                       "empresa": x.empresa,
+                       "sin_cifras": bool(descripcion) and not _con_cifras(descripcion)})
+    return salida
+
+
+def datos_para_preparar(s: Session) -> dict | None:
+    """El estado de entrada del flujo `entrevista` con lo de esta usuaria; None sin perfil."""
+    fila = perfiles.vigente(s)
+    if fila is None:
+        return None
+    perfil = perfiles.perfil_modelo(fila)
+    ultima = repo.ultima_entrevista(s)
+    ya = ((ultima or {}).get("preguntas") or {}).get("preguntado") or {}
+    return {"tipo": "seguimiento" if ultima else "inicial", "cv_completo": fila["cv_maestro"] or "",
+            "experiencias": _experiencias(perfil), "huecos": _huecos(s, perfil),
+            "respondidas": repo.respondidas(s), "incomodas": repo.dificiles(s), "ya_preguntado": ya}
+
+
+def guardar_entrevista(s: Session, usuaria_id: int, estado: dict) -> int | None:
+    """Deja la entrevista preparada; un seguimiento sin preguntas no se guarda (RF-16.10)."""
+    if not estado["preguntas"]:
+        return None
+    preguntas = [{**p, "clave": clave_de(p)} for p in estado["preguntas"]]
+    return repo.crear_entrevista(s, usuaria_id, estado["tipo"], cargar()["version"],
+                                 {"preguntas": preguntas, "preguntado": estado["preguntado"]})
+
+
+def preparar(engine: Engine, usuaria_id: int) -> int:
+    """«Empezar mi entrevista» o «Responder N preguntas más»: encola la preparación, una sola a la vez."""
+    with sesion_de(engine, usuaria_id) as s:
+        if perfiles.vigente(s) is None:
+            raise SinPerfil
+        ultima = repo.ultima_entrevista(s)
+        if ultima and ultima["terminada_en"] is None:
+            raise EntrevistaAbierta
+        if tareas.sin_terminar(s, TAREA, usuaria_id):
+            raise YaPreparando
+        a = ajustes()
+        return presupuesto.encolar(s, usuaria_id, TAREA, usuaria_id, a.tope_coste_entrevista,
+                                   a.tope_reintentos_tarea)
+
+
+def _estilo_al_terminar(s: Session, usuaria_id: int, tipo: str) -> str | None:
+    """RF-16.28: al terminar la inicial, la guía se reanaliza si no está editada; si lo está, se ofrece
+    «Actualizar con mi entrevista» (que ya existe como «Volver a analizar»)."""
+    if tipo != "inicial":
+        return None
+    guia = repo_estilo.guia(s)
+    if guia and guia["origen"] == "usuaria":
+        return "actualizar"
+    if not repo_estilo.documentos_con_entrevista(s):
+        return None
+    try:
+        servicio_estilo.encolar(s, usuaria_id)
+    except presupuesto.SinPresupuesto:
+        return None
+    return "reanalizando"
+
+
+def _terminar(s: Session, usuaria_id: int, ultima: dict) -> dict:
+    if not repo.terminar_entrevista(s, ultima["id"]):
+        return {"entrevista_terminada": True, "estilo": None}
+    return {"entrevista_terminada": True, "estilo": _estilo_al_terminar(s, usuaria_id, ultima["tipo"])}
+
+
+def _cerrar_si_completa(s: Session, usuaria_id: int) -> dict:
+    """Ninguna pregunta sin responder ni sin «Prefiero no contarlo»: la entrevista termina sola (RF-16.28)."""
+    ultima = repo.ultima_entrevista(s)
+    if ultima is None or ultima["terminada_en"] is not None:
+        return {}
+    claves = {clave_de(p) for p in (ultima["preguntas"] or {}).get("preguntas", [])}
+    if not claves or not claves <= repo.claves_respondidas(s):
+        return {}
+    return _terminar(s, usuaria_id, ultima)
+
+
+def terminar(engine: Engine, usuaria_id: int) -> dict | None:
+    """«He terminado»: da la entrevista por terminada con lo que haya; None si no hay ninguna abierta."""
+    with sesion_de(engine, usuaria_id) as s:
+        ultima = repo.ultima_entrevista(s)
+        if ultima is None:
+            return None
+        return _terminar(s, usuaria_id, ultima)

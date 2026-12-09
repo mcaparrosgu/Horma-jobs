@@ -53,6 +53,7 @@ class Ajustes(BaseSettings):
     tope_coste_recomendar: float = 1.00
     tope_coste_puntuar_propias: float = 1.00  # fase 5: las ofertas que la usuaria añade
     tope_coste_estilo: float = 0.50  # fase 5: la guía de estilo (una llamada)
+    tope_coste_entrevista: float = 0.20  # spec 016: preparar las preguntas (una llamada al modelo pequeño)
 
     # Spec 018 (RF-18.5): conexiones del grupo del `worker` (0 = las de siempre). Con varios `worker`
     # a la vez, la suma debe quedar por debajo de las 100 de Postgres.

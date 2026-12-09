@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
 from horma.web.services import entrevista as servicio
+from horma.web.services import presupuesto
 
 router = APIRouter()
 MENSAJE_VACIA = "Escribe tu respuesta o elige «Prefiero no contarlo»."
@@ -34,6 +35,32 @@ class RespuestaEditada(BaseModel):
 @router.get("/api/entrevista")
 def ver(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return servicio.estado(request.app.state.engine, usuaria_id)
+
+
+@router.post("/api/entrevista", status_code=202, dependencies=[Depends(exigir_csrf)])
+def preparar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """«Empezar mi entrevista» o «Responder N preguntas más»: encola la preparación (RF-16.5, RF-16.10)."""
+    try:
+        return {"tarea_id": servicio.preparar(request.app.state.engine, usuaria_id)}
+    except servicio.SinPerfil:
+        raise HTTPException(status_code=409, detail="Aún no tienes un perfil: sube un CV primero.") from None
+    except servicio.EntrevistaAbierta:
+        raise HTTPException(status_code=409, detail="Tu entrevista sigue abierta: termínala antes.") from None
+    except servicio.YaPreparando:
+        raise HTTPException(status_code=409, detail="Ya estamos preparando tus preguntas.") from None
+    except presupuesto.CuentaCerrada as e:
+        raise HTTPException(status_code=403, detail=str(e)) from None
+    except presupuesto.SinPresupuesto as e:
+        raise HTTPException(status_code=429, detail=str(e)) from None
+
+
+@router.post("/api/entrevista/terminar", dependencies=[Depends(exigir_csrf)])
+def terminar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """«He terminado»: cierra la entrevista; la inicial reanaliza el estilo si no está editado."""
+    r = servicio.terminar(request.app.state.engine, usuaria_id)
+    if r is None:
+        raise HTTPException(status_code=404, detail="Aún no tienes ninguna entrevista.")
+    return r
 
 
 @router.post("/api/entrevista/respuestas", status_code=201, dependencies=[Depends(exigir_csrf)])
