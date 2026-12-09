@@ -5,6 +5,9 @@ escritura, nunca a la persona.
 Reglas:
 - Los documentos marcados con `escrito_por_ella: true` pesan más: si dos documentos se contradicen en
   estilo, manda el que escribió ella.
+- Un documento de tipo `entrevista` son sus respuestas de una entrevista, escritas o dictadas por ella: de él
+  salen la voz y las expresiones; el registro (formal o cercano) sale de los CV y las cartas. Nunca rasgos
+  de carácter.
 - `registro`: «formal», «cercano» o «neutro». `persona`: «primera» (escribe «he llevado», «gestioné») o
   «impersonal» (escribe «llevanza de», «gestión de»). `longitud_frase`: «corta», «media» o «larga».
 - `vinetas`: cómo son sus viñetas, en UNA frase corta de 15 palabras como máximo (por ejemplo

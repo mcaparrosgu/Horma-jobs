@@ -59,7 +59,18 @@ def detalle(s: Session, candidatura_id: int) -> dict | None:
         "from candidaturas c left join ofertas o on o.id = c.oferta_id "
         "left join cv_base b on b.id = c.cv_base_id where c.id = :i"),
         {"i": candidatura_id}).mappings().first()
-    return dict(f) if f else None
+    if not f:
+        return None
+    return {**f, "respuestas_nuevas": hay_respuestas_nuevas(s, candidatura_id)}
+
+
+def hay_respuestas_nuevas(s: Session, candidatura_id: int) -> bool:
+    """Un borrador preparado antes de una respuesta nueva o cambiada con texto (RF-16.26). Borrar una
+    respuesta no cuenta, ni las de «Prefiero no contarlo»: no entran como fuente."""
+    return s.execute(text(
+        "select exists (select 1 from candidaturas c join respuestas r on r.actualizada_en > c.preparada_en "
+        "where c.id = :i and c.estado = 'borrador' and c.preparada_en is not null "
+        "and not r.prefiere_no and r.respuesta <> '')"), {"i": candidatura_id}).scalar_one()
 
 
 def eventos(s: Session, candidatura_id: int) -> list[dict]:
@@ -150,7 +161,7 @@ def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r:
         "problemas_juez = cast(:pj as jsonb), lectura_ia = cast(:li as jsonb), "
         "preguntas_persona = cast(:pp as jsonb), editada = false, "
         "instrucciones_embebidas = cast(:ie as jsonb), preparacion = :p, motivo_error = null, "
-        "actualizado_en = now() where id = :i"),
+        "preparada_en = now(), actualizado_en = now() where id = :i"),
         {"i": candidatura_id, "cb": r["cv_base_id"], "cm": r["cv_base_motivo"], "pv": perfil_version,
          "cv": r["cv_contenido"], "cvt": _j(r["cv_traza"]), "ca": r["carta_contenido"],
          "cat": _j(r["carta_traza"]), "h": _j(r["huecos"]), "a": _j(r["avisos"]),
