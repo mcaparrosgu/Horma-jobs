@@ -115,33 +115,41 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Estado (8-dic):** T12 (`tests/test_sin_datos_reales.py` y `tests/test_s15_seguridad.py`) y la tabla de proveedores de T13 escritas; tests en verde en local (solo los archivos tocados; la suite entera, en la CI); firmada por Mar el 8-dic (alcance: lo que recibe cada proveedor; «Por leer» antes del paso 9, D-171).
 
 ### `privacidad-cuenta` (RF-15.8 a 15.22) — 0 USD
-- [ ] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.
+- [x] T14 — Registro de tablas con dueña, test RT-22 (en `specs/system.md`) y migración `s15_cuenta`.
   - **Test:** el registro cubre las 16 tablas de hoy y `checkpoints`; una tabla de prueba con `usuaria_id` sin
     registrar, o sin RLS, hace fallar el test.
-- [ ] T15 — «Descargar mis datos».
+  - **Hecho (8-dic):** `web/privacidad/registro.py` (18 tablas con dueña y los 3 puntos de control, hojas primero) y `tests/test_registro_duenas.py`; migración `0055_s15_cuenta` (columnas de `usuarias`, `consentimientos`, `cuentas_borradas` y `DELETE` para la app); una sola migración para toda la rama.
+- [x] T15 — «Descargar mis datos».
   - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
     originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
-- [ ] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
+  - **Hecho (8-dic):** `GET /api/cuenta/descarga` (`web/services/cuenta.py`, `web/routers/cuenta.py`): `datos/<tabla>.json` por cada tabla del registro, `cv/`, los PDF en `candidaturas/<n>/`, `cuenta.json` y `LEEME.txt`; sin `ruta` ni `clave_id` ni el identificador de Google. Test: `tests/test_s15_cuenta_descarga.py`. El botón va en Configuración (T20).
+- [x] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
   - **Test:** al pedirla, la sesión se cierra, sus tareas pendientes se cancelan y no se encolan nuevas; al entrar a los
     10 días ve la fecha y «Recuperar» deja todo igual; a los 31 días (reloj falso) no queda ninguna fila suya en
     ninguna tabla del registro, ni sus archivos, ni su fila, y sí la línea de `cuentas_borradas`; los datos de otra
     usuaria siguen intactos.
-- [ ] T17 — Borrar un CV borra lo derivado.
+  - **Hecho (8-dic):** `POST /api/cuenta/baja` (pide escribir «borrar»; cierra la sesión y cancela lo pendiente), `GET /api/cuenta/baja`, `POST /api/cuenta/recuperar` y la pantalla `/recuperar`; con la baja, la API da 403 y las páginas llevan a `/recuperar`; `presupuesto.encolar` no encola (`CuentaCerrada`). `cuenta.borrar` recorre el registro; la periódica `comprobar_bajas` (diaria, con cerrojo). Funciones de la base en la migración 0055. Tests: `tests/test_s15_cuenta_baja.py`. El botón «Borrar mi cuenta» va en Configuración (T20); las notas de ofertas nuevas y las alertas ya no la alcanzan porque dependen de `encolar`.
+- [x] T17 — Borrar un CV borra lo derivado.
   - **Test:** tras eliminar un CV, no hay citas de `origen` que lo señalen ni versiones anteriores del perfil hechas
     con él; lo que ella escribió (origen «usuaria») sigue; las candidaturas no cambian.
-- [ ] T18 — «Borrar esta candidatura».
+  - **Hecho (8-dic):** `perfiles.purgar_de_cvs_borrados` (versiones con `cv_id` de un CV ya borrado y sus citas): al guardar una versión rehecha sin huérfanos purga las anteriores; sin ningún CV, purga todas. Tests: `tests/test_s15_borrar_cv_derivados.py`; `test_s8_t42` ajustado (la versión del último CV ya no se conserva).
+- [x] T18 — «Borrar esta candidatura».
   - **Test:** borra la candidatura, sus eventos, sus versiones del CV y su hilo; otra suya no cambia; sin sesión o con
     la de otra, 404.
-- [ ] T19 — Periódica `inactividad`.
+  - **Hecho (8-dic):** `DELETE /api/candidaturas/{id}` (borra sus eventos por cascada, sus tareas y el hilo); botón «Borrar esta candidatura» con confirmación al pie de la candidatura. Tests: `tests/test_s15_borrar_candidatura.py`.
+- [x] T19 — Periódica `inactividad`.
   - **Test:** con reloj falso, a los 12 meses sin entrar anota el aviso (o lo envía si ya hay canal de correo); si entra,
     se anula; al mes del aviso se borra como en T16; sin correo, se borra a los 13 meses.
-- [ ] T20 — Configuración: nombre en la cabecera, consentimientos y tus datos.
+  - **Hecho (8-dic):** periódica `inactividad` (diaria, con cerrojo) que anota `aviso_inactividad_en` a los 12 meses; entrar lo anula; `bajas` borra al mes. **Supuesto:** no hay canal de correo, así que no se envía nada y la cuenta se borra a los 13 meses (RF-15.16, «sin correo»). Tests: `tests/test_s15_cuenta_baja.py`.
+- [x] T20 — Configuración: nombre en la cabecera, consentimientos y tus datos.
   - **Test:** el nombre abre Configuración en todas las pantallas; con un consentimiento de prueba, «Retirar» lo deja
     con fecha de retirada y la función que lo usa lo ve retirado al momento; sin ninguno, sale el texto de RF-15.18; a
     390 px, todo cabe.
-- [ ] T21 — Política, proveedores, aviso legal, texto bajo Google y versión de la política.
+  - **Hecho (8-dic):** `/configuracion` (consentimientos con «Retirar», «Descargar mis datos», «Borrar mi cuenta» con la palabra «borrar», enlaces a `/privacidad`, `/proveedores` y `/aviso-legal`, que crea T21); `GET /api/cuenta/consentimientos` y `POST …/{id}/retirar`; la persona de la cabecera es un enlace («Tu cuenta» si no hay nombre; en móvil, solo el círculo). Tests: `tests/test_s15_configuracion.py`. **Capturas (9-dic):** sin comprobar; se repiten tras reconstruir. La de `/configuracion` a 390 px salió con Ofertas, sin validar; el navegador se cuelga por falta de memoria.
+- [x] T21 — Política, proveedores, aviso legal, texto bajo Google y versión de la política.
   - **Test:** las tres páginas responden sin sesión y llevan los datos de la responsable de los ajustes; con una versión
     nueva, la usuaria la ve al entrar antes de seguir y queda registrada; el texto bajo el botón de Google es el de
     RF-15.19.
+  - **Hecho (8-dic):** `/privacidad`, `/proveedores`, `/aviso-legal` (sin sesión; datos de la responsable de `GET /api/legal`, de los ajustes), texto de RF-15.19 bajo Google, versión en `web/legal.py`; `/api/yo` da `politica_pendiente` y `/politica-nueva` la muestra antes de seguir; `POST /api/cuenta/politica/vista` la registra. Tests: `tests/test_s15_textos_legales.py`. **Capturas (9-dic):** solo `/privacidad` a 390 px en claro, bien; el resto se repite tras reconstruir. `capturas.js` ya incluye las cinco pantallas nuevas. Textos: borradores de F9, a revisar por la asesoría (DEP-04) antes del paso 9.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
