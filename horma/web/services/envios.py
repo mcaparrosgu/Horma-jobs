@@ -31,6 +31,7 @@ from horma.tools.regla_envio import (
 )
 from horma.tools.resolver_destino import Destino, resolver_destino
 from horma.web import legal
+from horma.web.cifrado import cifrar, descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import contacto as repo_contacto
 from horma.web.repositories import envios as repo_envios
@@ -320,6 +321,28 @@ def guardar_datos(engine: Engine, usuaria_id: int, activo: bool, version: str) -
         else:
             repo_envios.retirar(s, "guardar_datos_envio")
             repo_envios.apagar(s, "guardar_datos_envio")
+
+
+def poner_dato(engine: Engine, usuaria_id: int, envio_id: int, tipo: str, valor: str) -> None:
+    """Un dato que un formulario exige (RF-11.9), cifrado. Sin «Guardar para otros envíos», solo para ese."""
+    cifrado = cifrar(valor)
+    with sesion_de(engine, usuaria_id) as s:
+        if s.execute(text("select 1 from envios where id = :i"), {"i": envio_id}).first() is None:
+            raise NoExiste
+        guardar = (repo_envios.ver(s) or {}).get("guardar_datos") and _consentido(s, "guardar_datos_envio")
+        repo_envios.poner_dato(s, usuaria_id, tipo, cifrado, None if guardar else envio_id)
+
+
+def datos_para(engine: Engine, usuaria_id: int, envio_id: int) -> dict[str, str]:
+    """Solo para el código que rellena el formulario: ningún agente lo recibe."""
+    with sesion_de(engine, usuaria_id) as s:
+        return {t: descifrar(v) for t, v in repo_envios.datos_de(s, envio_id).items()}
+
+
+def cerrar_datos(engine: Engine, usuaria_id: int, envio_id: int) -> None:
+    """Al terminar el envío, salga como salga, lo de un solo uso se borra."""
+    with sesion_de(engine, usuaria_id) as s:
+        repo_envios.borrar_datos_de(s, envio_id)
 
 
 def por_mi(engine: Engine, usuaria_id: int, candidatura_id: int) -> int:

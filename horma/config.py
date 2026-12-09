@@ -37,6 +37,8 @@ class Ajustes(BaseSettings):
     horma_entrada: str = "cerrada"
     horma_envio_modo: str = "prueba"  # «real» solo en la parte 3 de la spec 011 (RF-11.16)
     horma_dominio_correo: str = "hormajobs.com"  # el de la dirección de Horma de cada usuaria (D-180)
+    # Cifra los datos de un envío (RF-11.9). Se genera una vez y no se cambia: sin ella no se leen.
+    horma_clave_datos: str = ""
     horma_cuentas_prueba: str = ""  # correos verificados de Google separados por comas
     horma_responsable_nombre: str = ""
     horma_responsable_nif: str = ""
