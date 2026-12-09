@@ -400,10 +400,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     puede dar: se usan en ese envío y se borran, salvo que ella active guardarlos; el modelo nunca los ve
     (F9-D3). ⚠️ Cambia la constitución y RT-09.
   - Flujo, puerta de envío, registro a la vista y portal de mentira; canal de navegador con pasos fijos.
-  - Dirección de Horma con copia a su correo y seguimiento de respuestas (F3-D6); «Deshacer».
+  - Dirección de Horma con copia a su correo (salvo las alertas, D-308) y seguimiento de respuestas (F3-D6);
+    «Deshacer».
   - La dirección se puede crear sin activar el envío (D-215).
   - Alertas de empleo en esa dirección (D-214): lector por portal, solo código; ofertas privadas de la usuaria, «sin
-    texto completo», sin abrir enlaces; las de InfoJobs, sin enlace; LinkedIn, tras su prueba.
+    texto completo», sin abrir enlaces; las de InfoJobs, sin enlace; LinkedIn, tras su prueba. Sin analizador al llegar
+    y, si la oferta ya está en el catálogo común, se ve la del catálogo (D-307). Reenvío guiado en Configuración, con
+    pasos por portal, capturas y aviso de la primera alerta; sin entrar en su buzón (D-309).
   - Tanda con aviso la víspera, «Parar», «Parar todo» y vigilancia de portales con pausa automática.
   - De F9: la casilla de privacidad, solo como acuse (F9-D2); sin portal fijo, se elige tras medir (F9-D4).
   - Con la regla, una oferta con un eliminatorio que no consta no sale sola: va a «Pendientes de ti» (D-179).
