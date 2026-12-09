@@ -1,0 +1,32 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nCocinero en Hotel Marina, 2016-2018\nPartida de carnes.\nCocinero en Casa Pepe, 2021-actual\nMenú del día.",
+ "experiencias": [
+  {
+   "clave": "cocinero|hotel marina",
+   "puesto": "Cocinero",
+   "empresa": "Hotel Marina",
+   "sin_cifras": true
+  },
+  {
+   "clave": "cocinero|casa pepe",
+   "puesto": "Cocinero",
+   "empresa": "Casa Pepe",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [
+  {
+   "clave": "hueco:2018-06:2020-12",
+   "inicio": "2018-06",
+   "fin": "2020-12"
+  },
+  {
+   "clave": "hueco:2010-01:2013-12",
+   "inicio": "2010-01",
+   "fin": "2013-12"
+  }
+ ],
+ "respondidas": [],
+ "incomodas": false
+}

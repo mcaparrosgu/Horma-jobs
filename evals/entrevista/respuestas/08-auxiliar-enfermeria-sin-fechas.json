@@ -1,0 +1,66 @@
+{
+  "base": {
+    "preguntas": [
+      {
+        "n": 1,
+        "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+        "experiencia": null
+      },
+      {
+        "n": 4,
+        "texto": "En tu trabajo como auxiliar de enfermería en Residencia Los Olivos, ¿qué hacías en un día normal?",
+        "experiencia": 0
+      },
+      {
+        "n": 3,
+        "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+        "experiencia": null
+      },
+      {
+        "n": 67,
+        "texto": "Cuéntame una vez que un cliente o un usuario quedó especialmente contento. ¿Qué habías hecho?",
+        "experiencia": null
+      },
+      {
+        "n": 68,
+        "texto": "Cuéntame una vez que atendiste a alguien muy enfadado o con mucha prisa. ¿Cómo lo llevaste y cómo acabó?",
+        "experiencia": null
+      },
+      {
+        "n": 69,
+        "texto": "¿Con qué tipo de clientes, usuarios o público has tratado? ¿Con qué frecuencia?",
+        "experiencia": null
+      },
+      {
+        "n": 70,
+        "texto": "Un cliente te pide algo que no está en tu mano darle. ¿Qué le dices y qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 50,
+        "texto": "¿Cómo compruebas tu trabajo antes de darlo por terminado?",
+        "experiencia": null
+      },
+      {
+        "n": 97,
+        "texto": "Te das cuenta de que has cometido un error en tu trabajo y nadie más lo ha visto. ¿Qué haces?",
+        "experiencia": null
+      },
+      {
+        "n": 103,
+        "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+        "experiencia": null
+      },
+      {
+        "n": 120,
+        "texto": "¿Qué te gustaría que dijeran de tu trabajo las personas con las que has trabajado?",
+        "experiencia": null
+      },
+      {
+        "n": 110,
+        "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+        "experiencia": null
+      }
+    ]
+  }
+}

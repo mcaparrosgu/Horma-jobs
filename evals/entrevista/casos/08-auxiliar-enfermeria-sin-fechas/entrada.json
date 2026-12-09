@@ -1,0 +1,15 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nAuxiliar de enfermería en Residencia Los Olivos\nCuidado de personas mayores.\n\nFORMACIÓN\nTécnico en Cuidados Auxiliares de Enfermería",
+ "experiencias": [
+  {
+   "clave": "auxiliar de enfermería|residencia los olivos",
+   "puesto": "Auxiliar de enfermería",
+   "empresa": "Residencia Los Olivos",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [],
+ "incomodas": false
+}

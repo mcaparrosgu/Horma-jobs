@@ -1,0 +1,11 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar situando el contexto: en Veloz Energía, donde trabajas como analista de datos, [qué problema o necesidad motivó el cuadro de mando o informe]. Después, contarías qué hiciste tú: [qué indicadores o informe creaste o modificaste en Power BI] y a quién se lo presentaste, [cuántas personas lo usaron]. Para el resultado, indicarías [qué cambió concretamente] y [qué cifra o resultado tuvo], y podrías mencionar que sigues preparando el informe mensual de consumo si encaja con la pregunta.",
+    "citas": [
+      "Analista de datos en Veloz Energía, 2019-actual",
+      "Cuadros de mando en Power BI; informes mensuales.",
+      "Preparo cada mes el informe de consumo en Power BI y lo explico a 12 personas de operaciones."
+    ],
+    "instrucciones_embebidas": []
+  }
+}
