@@ -23,7 +23,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Gasto:** sobre del paso, 4 USD (D-262 y D-291; eran 3): T08 (≤ 1,2 USD), T10 (≤ 1 USD), T17 (≤ 0,6 USD) y T16
   (≤ 0,6 USD); 0,6 de margen. El resto, con el proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`.
-- **Pruebas manuales (D-262):** un solo lote, en T16, en el servidor. La primera rama cierra con la suite en verde y
+- **Pruebas manuales (D-262):** un solo lote, en T16, en dos partes (D-306). La primera rama cierra con la suite en verde y
   su PR.
 
 ### Spec
@@ -174,5 +174,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
   - **Hecho (9-dic):** con el coste que miden los evals (la misma cuenta que `llm_llamadas`): entrevista ~0,002 USD,
     sugerencia ~0,0007. Aún no hay llamadas de uso real; se contrastan en T16.
-- [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
+- [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
+  servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.

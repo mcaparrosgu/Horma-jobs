@@ -357,7 +357,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0; set `orientador-respuesta`
   con 0 sugerencias con un dato inventado y el resto en 1,0; los casos nuevos de los evals `cv` (0 frases sin origen) y
   `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las de «Prefiero no contarlo»; la
-  respuesta sugerida no queda en ninguna tabla; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»).
+  respuesta sugerida no queda en ninguna tabla; lote de pruebas de Mar, escritorio en local y móvil en el servidor (D-306; spec 016, «Puerta del paso 6»).
   Coste real, medido el 9-dic con el modelo pequeño en los evals (T15): preparar las preguntas de una entrevista,
   ~0,002 USD; una respuesta sugerida, ~0,0007 USD (0,0006 a 0,0009; con un CV y respuestas largos se estima en menos
   de 0,002), por debajo del máximo de 0,005 de D-293. No incluye rehacer la guía de estilo (una vez, estimado

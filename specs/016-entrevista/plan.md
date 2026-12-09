@@ -160,7 +160,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 | Set `entrevista` (T10), hasta tres pasadas con `--tope-coste` | ≤ 1 USD |
 | Eval `cv`, solo los seis casos nuevos (~0,065 USD cada uno), y eval `estilo` (T08) | ≤ 1,2 USD |
 | Set `orientador-respuesta` (T17): hasta tres pasadas con el pequeño (~0,02 cada una), sin el mayor; si no es viable, decide Mar (D-293): la guía fija, a 0 USD, o el mayor (~0,35 para medirlo) subiendo el precio | ≤ 0,6 USD |
-| Pruebas de Mar en el servidor (entrevista con sugerencias, estilo y dos candidaturas) | ≤ 0,6 USD |
+| Pruebas de Mar, en local y en el servidor (D-306; entrevista con sugerencias, estilo y dos candidaturas) | ≤ 0,6 USD |
 | **Sobre del paso** | **4 USD** (D-291; eran 3): 3,4 previstos y 0,6 de margen; el agente para si va a pasarlo |
 
 Si los casos nuevos del eval `cv` fallan y hay que tocar los prompts de los redactores, el eval `cv` entero cuesta
