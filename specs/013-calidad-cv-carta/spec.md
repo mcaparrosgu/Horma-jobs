@@ -57,7 +57,10 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   - lo que suele medirse en ese puesto, escrito como preguntas («¿Cuántas mesas llevabas por turno?»). Lo da un
     agente pequeño nuevo, `ideas-logros`, solo cuando ella lo pide.
 
-  Las ideas NUNCA DEBERÁN entrar en el CV ni en la carta: solo cuenta lo que ella escriba en la experiencia. Se
+  Las preguntas NUNCA DEBERÁN entrar en el CV ni en la carta. *(D-301.)* Cada pregunta lleva un cuadro de
+  respuesta y, al final, «Añadir al CV»: lo que ella escribe se guarda como respuesta suya (tabla de la 016,
+  origen «formulario», una por puesto y pregunta) y entra en CV y carta como las de la entrevista: solo lo escrito,
+  sin inventar cifras; no tiene que volver a contarlo. La pregunta se llama «Ideas para medir mis logros». Se
   guardan por experiencia y no se vuelven a pedir mientras no cambien el puesto ni la descripción.
 - **RF-13.5** El código DEBERÁ comprobar el CV y mandar a la vuelta única lo que falle (S3): resumen de más de 80
   palabras; más de 5 viñetas en un puesto; una viñeta de más de 30 palabras; un verbo inicial repetido más de 2 veces
@@ -156,11 +159,16 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   PDF», y Horma recuerda el último (S12). Las fuentes DEBERÁN tener licencia OFL.
 - **RF-13.26b** *(Nuevo, D-281.)* Junto al diseño, la usuaria DEBERÁ poder elegir el **color de acento** de una paleta
   cerrada, con contraste de 4,5:1 o más (WCAG AA); no hay selector libre, para que nadie genere un PDF ilegible.
-  Fondo claro (diseños 1, 2, 3, 5 y 6): cobalto #2E43B0, granate #9B2335, verde bosque #2F6B3A, berenjena #5B2A86,
-  terracota #B04A22, petróleo #1F5F7A, grafito #3A3F45 y verde azulado #0E6E66. Fondo negro (diseño 4): crema #EFE8DA,
-  salvia #B9D3B0, cielo #A9C8E8, melocotón #F2B99A, lavanda #C9B8EA y mostaza #E6C770. En el 5 el acento es también la
-  banda con texto blanco: los 8 colores claros lo aguantan (5,5:1 el más bajo). El color se guarda con el diseño y
-  Horma recuerda el último; un color que no sea de la paleta del diseño cae al de fábrica.
+  Fondo claro (diseños 1, 2, 3, 5 y 6; D-302 amplió la paleta): cobalto #2E43B0, granate #9B2335, petróleo #1F5F7A,
+  grafito #3A3F45, verde azulado #0E6E66, fucsia #B3125F, violeta eléctrico #5A33D6, esmeralda #08794F, mandarina
+  #AC4108 y rojo tomate #C4262E. Fondo negro (diseño 4): crema #EFE8DA, salvia #B9D3B0, cielo #A9C8E8, melocotón
+  #F2B99A, lavanda #C9B8EA, mostaza #E6C770, limón #E4F25C, rosa chicle #FF86C8, turquesa neón #5CF0DC, naranja
+  #FF9F43, azul eléctrico #74A7FF y verde lima #9BF06B. En el 5 el acento es también la banda con texto blanco: los
+  10 colores claros lo aguantan (5,3:1 el más bajo), y sobre el crema del 5 el más bajo da 4,5:1 (esmeralda). El color
+  se guarda con el diseño y Horma recuerda el último; un color que no sea de la paleta del diseño cae al de fábrica.
+- **RF-13.26c** *(Nuevo, D-302.)* Antes de «Aprobar y descargar», la usuaria DEBERÁ poder pulsar «Ver cómo quedaría» y
+  ver el CV y la carta en PDF con el diseño y el color elegidos, sin aprobar nada, sin guardar un PDF y sin llamar al
+  modelo. El cuadrado de color del selector DEBERÁ tener la altura de los desplegables.
 - **RF-13.27** La carta en PDF DEBERÁ usar la papelería del diseño elegido: la misma cabecera con nombre y contacto,
   tipografía y color; ciudad y fecha (S13); el destinatario si consta; 3-4 párrafos con aire, y el nombre al pie.
 

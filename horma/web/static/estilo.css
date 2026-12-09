@@ -156,7 +156,7 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 .selector-diseno{ margin: 0.75rem 0; max-width: 34rem; }
 .selector-diseno-fila{ display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem; align-items: end; }
 .selector-diseno select{ width: 100%; }
-.muestra-color{ width: var(--tap); height: var(--tap); border: var(--bw) solid var(--panel-border); }
+.muestra-color{ width: var(--tap); height: var(--tap); margin-bottom: 0.4rem; border: var(--bw) solid var(--panel-border); }   /* RF-13.26c: los desplegables llevan 0,4rem de margen bajo la etiqueta; sin él, el cuadro queda más abajo */
 @media (max-width: 30rem){ .selector-diseno-fila{ grid-template-columns: 1fr auto; } .selector-diseno-fila label:first-child{ grid-column: 1 / -1; } }
 /* Editor con formato (RF-13.28): la barra de formato y la hoja editable, con la misma cara que el documento */
 .editor-formato{ margin: 0 0 1rem; }
@@ -614,3 +614,4 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
 .dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
 .dictado .panel{ margin-top: 0.75rem; }
+.ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */

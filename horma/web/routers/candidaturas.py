@@ -117,6 +117,15 @@ def _descarga(cual: Literal["cv", "carta"], candidatura_id: int, request: Reques
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
 
+@router.get("/api/candidaturas/{candidatura_id}/vista-previa/{cual}.pdf")
+def vista_previa(candidatura_id: int, cual: Literal["cv", "carta"], request: Request,
+                 diseno: str | None = None,
+                 usuaria_id: int = Depends(usuaria_actual)):
+    """Para verlo antes de aprobar (RF-13.26c): en línea, sin descargar ni guardar nada."""
+    pdf = _llamar(servicio.vista_previa, request, usuaria_id, candidatura_id, cual, diseno)
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": "inline"})
+
+
 @router.get("/api/candidaturas/{candidatura_id}/cv.pdf")
 def cv_pdf(candidatura_id: int, request: Request, diseno: str | None = None,
            usuaria_id: int = Depends(usuaria_actual)):
