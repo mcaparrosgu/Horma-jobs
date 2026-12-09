@@ -121,6 +121,9 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **«Exportar» y `--traza`:** solo administradoras y solo con sus datos; escriben en `.local/` (ignorada por git) con
   una marca «datos reales»; la CI falla si un archivo con esa marca entra en el repo.
 - **Sentry y el servicio de aviso** (018) entran en la página de subencargados y en `revision-lineas-rojas.md`.
+- **Tailscale** (018, D-299) no entra: solo coordina la red privada del administrador y no ve datos de usuarias (supuesto
+  del 9-dic; si se discute, se añade). La herramienta de la traza por candidatura (paso 9, D-298) sí entrará si es un
+  servicio de fuera.
 - **Datos de la responsable (T02, 7-dic):** son cuatro ajustes (`HORMA_RESPONSABLE_NOMBRE`, `_NIF`, `_DOMICILIO`, `_CORREO`);
   la entrada solo se abre con `HORMA_ENTRADA=abierta` y los cuatro rellenos. La lista de pruebas son correos verificados
   de Google, sin distinguir mayúsculas. Cerrada, la cuenta ajena ve una página 403 y no se crea usuaria.

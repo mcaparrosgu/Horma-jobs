@@ -531,6 +531,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     pasadas). Un fallo grave se arregla; no se repite la pasada hasta que salga verde.
   - Lector de URL propio por capas (F1-E11, D-295): API pública del ATS → JSON-LD `JobPosting` → trafilatura, con
     Apify de respaldo. Antes de construirlo, se mide con 20-30 enlaces reales, sin gasto.
+  - Traza por candidatura (D-298): por candidatura, qué agente corrió, con qué entrada y salida y cuánto tardó, al
+    estilo de Langfuse o LangSmith. [pendiente: se decide en este paso la herramienta, si se guarda en el servidor
+    o con un subencargado, y qué datos personales entran; si hay subencargado, entra en la spec 015].
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
@@ -539,7 +542,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
     proyecto en el mismo servidor (0 €) o un servidor pequeño aparte (~4,6 € al mes); se elige entonces (D-264; spec
     018, T20).
-  - Lo técnico (`evals-reales` en la CI, red-teaming, lector de URL, repaso a 390 px y landing) se adelanta al carril
+  - Lo técnico (`evals-reales` en la CI, red-teaming, lector de URL, traza por candidatura, repaso a 390 px y landing) se adelanta al carril
     B (D-260): el paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su mínimo (NFR-03, D-294); prueba con
   cinco personas hecha; evaluación de impacto hecha.
@@ -577,12 +580,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     - Guiones del servidor (`deploy/`), probados en local, con imágenes privadas y token de solo lectura (D-269): puesta en marcha endurecida; publicar desde `main`, con vuelta atrás
       sola si la versión no arranca; copia diaria cifrada y su restauración.
   - Parte 2 · Desplegar: el servidor y su copia automática, el almacén de copias en otra región, un servicio de aviso
-    gratuito y Sentry; comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
+    gratuito y Sentry; SSH y las páginas de administración solo por la red privada de Tailscale, con el 22 cerrado al
+    público (D-299); comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
     y probadas (D-261). El navegador del envío, cuando exista, en su contenedor (D-256). El entorno de pruebas, en el
     paso 9.
 - **Puerta de salida:** parte 1, la suite en verde, Horma funcionando igual en local y un lote de pruebas de Mar;
   parte 2, recorrido completo de Mar en producción y una restauración de la copia hecha.
-- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de OVH, aviso y Sentry); mudar los
+- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de OVH, aviso, Sentry y Tailscale); mudar los
   datos de Mar, la puerta del paso 5 (T50).
 
 ## 5. Requisitos del Sistema (FR & NFR)
@@ -727,7 +731,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
-- DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264); desbloquean el paso 11, parte 2.
+- DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso, Sentry y Tailscale (Mar; ~10-11 € al mes con IVA, D-264; antes de abrir la de Tailscale, comprobar que su plan gratuito admite uso comercial, D-299); desbloquean el paso 11, parte 2.
 - DEP-10: cuenta de Stripe de Mar: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con el alta
   de autónoma, para encenderlo (D-297).
 
