@@ -1,7 +1,7 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para producción. La parte 3 (envío real) se especifica por adelantado (F17).
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic; D-307, 9-dic: sin analizador al llegar y cruce con el catálogo), tanda y vigilancia, preparada para producción. La parte 3 (envío real) se especifica por adelantado (F17).
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -315,7 +315,12 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   origen; NO DEBERÁ entrar en el catálogo común ni verla otra usuaria. Repetida (mismo identificador o, sin él, mismo
   título, empresa y lugar), no se duplica.
 - **RF-11.36e** La oferta DEBERÁ puntuarse con lo que trae, como las demás de extracto, dentro de los topes de gasto de
-  la usuaria. Su texto es no fiable (RT-07).
+  la usuaria. Su texto es no fiable (RT-07). *(D-307)* Al llegar NO DEBERÁ pasar por `analizador-oferta`: se guarda
+  con lo que saca el lector, sin sector, familia ni nivel, y pasa los filtros de «Qué buscas» como las del catálogo.
+- **RF-11.36e2** *(D-307)* SI la misma oferta está en el catálogo común (por su identificador en Indeed y LinkedIn o,
+  sin él, por la huella blanda de RF-14.13), la usuaria DEBERÁ ver la del catálogo, con su texto y su análisis, marcada
+  como de su alerta, y no la suya, mientras la del catálogo siga abierta. El cruce DEBERÁ hacerse al llegar y una vez
+  al día, sin modelo.
 - **RF-11.36f** AL preparar una candidatura sobre una de ellas, Horma DEBERÁ pedirle el texto de la oferta (D-170), sin
   leer el portal; si no lo da, prepara con el extracto y lo avisa. Estas ofertas NO DEBERÁN enviarse solas.
 - **RF-11.36g** Un lector solo se activa si, con correos reales guardados fuera del repo, saca al menos el 80 % de las
@@ -378,7 +383,7 @@ y el buzón local.
 - Cada tarea programada, lanzada dos veces, no envía dos veces.
 - Una alerta inventada de cada portal activo deja sus ofertas solo en la cuenta de esa usuaria, sin ninguna petición a
   sus enlaces ni llamada al modelo para leerla; reenviada otra vez, no duplica; con el remitente falsificado, no crea
-  ofertas.
+  ofertas; si la oferta ya está en el catálogo común, se ve la del catálogo, marcada como de su alerta (D-307).
 
 ## Fuera de alcance (parte 2)
 En [clarifications.md](./clarifications.md), «Fuera de esta parte»: modo real y primer portal, correo a empresas,
