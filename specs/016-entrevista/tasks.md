@@ -103,10 +103,18 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     con él apagado; con huecos y con respondidas), `horma/evals_entrevista.py` con ocho métricas por código sobre lo que
     propone el agente antes del respaldo (`rango` mira la entrevista final), umbral 1,0 en `evals/umbrales.json`; en
     simulado, 15 de 15. ****Eval real (9-dic, modelo pequeño, una pasada): 15 de 15, las ocho métricas y los adversarios al 1,0; coste real 0,032 USD (mucho menos que el ≤ 1 USD): no hace falta el modelo mayor.**
-- [ ] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
+- [x] T11 — Tarea `preparar_entrevista` en el worker, con tope de coste y avance; al terminar la inicial, `analizar_estilo`
   si la guía no está editada.
   - **Test:** «Empezar» encola una tarea y no dos; el resultado queda en `entrevistas`; con la guía editada no se
     reanaliza y se ofrece «Actualizar con mi entrevista»; sin editar, se reanaliza una vez.
+  - **Hecho (9-dic; `tests/test_s16_t11_preparar.py`, 7 tests, 0 USD):** `POST /api/entrevista` (202; 409 sin perfil,
+    con una entrevista abierta o con otra preparación en marcha), tarea `preparar_entrevista` (tope 0,20 USD,
+    `tope_coste_entrevista`; flujo `entrevista` registrado), que deja la fila en `entrevistas` con
+    `{preguntas, preguntado}`, y `POST /api/entrevista/terminar` («He terminado»). Al responder la última pregunta
+    (o «Prefiero no contarlo») la entrevista termina sola; la inicial encola `analizar_estilo` una vez si la guía no
+    está editada y, si lo está, devuelve `estilo: "actualizar"` (el botón de T12 usa el «Volver a analizar» de
+    siempre). Un seguimiento sin novedades no llama al modelo ni guarda nada. **Falta de T12:** el estado «Responder N
+    preguntas más» de `GET /api/entrevista`.
 - [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-276 al empezar e «Ideas para
   medirlo» en las preguntas de experiencias sin cifras; apartado «Tu entrevista» de Configuración con «Incluir
   preguntas difíciles» (RF-16.7b).
