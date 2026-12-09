@@ -1,12 +1,12 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a H, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 
@@ -126,16 +126,21 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   B, C y D), y en la puerta (T47: F, G, alertas y H, y el recorrido completo). Los demás cierres de bloque, suite en
   verde y PR.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
-- **Sin tareas todavía:** el bloque I, alertas de empleo (RF-11.36 a 11.36i; D-214), firmado el 4-dic. Se escriben,
-  con su parte del plan, antes de construir el paso 7.
+- **Bloque I en el carril B** (F17, apartado 5), entre G y F. T48 y T49 (lectores y su medida) no usan el buzón: si SES
+  no está listo, van antes que G. Cruces con el carril A: `static/ofertas.*` y `textos.js` (T16 y T53), Configuración
+  (T17 y T54), `regla_envio` (T13 y T53) y las migraciones; el PR que se fusiona segundo se adapta al primero, y el
+  número de migración lo da la coordinadora.
 
 ### Spec
 - [x] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar (1-dic). Los cambios de constitución y de
   `system.md` (línea de datos personales, stack, RT-09, RT-10, RT-20 y agentes) ya están aplicados, en el PR de la spec
   (1-dic, D-181).
+- [x] T10b — 🛑 Plan y tareas del bloque I (alertas; D-307 a D-309), firmados por Mar el 9-dic a las 18:42, por la
+  coordinadora: «Firmo (Recomendado)».
 
 ### B · Regla y Configuración, sin enviar nada (rama `envio-b`; RF-11.2 a 11.5c) 🔒 pasos 3 (contacto en Perfil) y 4 (Configuración y consentimientos)
-- [ ] T11 — Migración: `envio_usuaria`, `puestos_envio`, `portales_envio`; tipos de consentimiento `envio` y
+- [ ] T11 — Migración: `envio_usuaria` (sin la dirección de Horma, que es de G), `puestos_envio`, `portales_envio`;
+  tipos de consentimiento `envio` y
   `guardar_datos_envio`. Cada tabla con dueña lleva su `usuaria_id`: el borrado y la descarga de la 015 recorren todas
   las tablas con dueña, sin tarea aquí (F17).
   - **Test:** RLS: una usuaria no ve la regla ni los puestos de otra; el test de la 015 que vigila las tablas con
@@ -144,7 +149,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** acepta una regla activa con consentimiento; rechaza una regla pausada, sin consentimiento o retirado.
 - [ ] T13 — `regla_envio.entra` y set de pares de ofertas etiquetados.
   - **Test:** cada condición de RF-11.3b, sola, deja fuera la oferta; ningún rol ajeno del set entra; una oferta con un
-    eliminatorio que no consta da «pendiente» (RF-11.3c, D-179); una oferta vencida (RF-14.20) no entra.
+    eliminatorio que no consta da «pendiente» (RF-11.3c, D-179); una oferta vencida (RF-14.20) no entra; una oferta de
+    alerta (RF-11.36f) no entra.
 - [ ] T14 — Servicio y API: activar con consentimiento, pausar, parar todo, «qué entraría hoy» y copia de filtros.
   - **Test:** sin consentimiento no se activa; cambiar «Qué buscas» no cambia la copia hasta el sí; la copia guarda los
     lugares.
@@ -156,7 +162,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** la ventana no deja activar sin correo; «Cancelar» no guarda nada; el consentimiento guarda el texto que
     vio; el test de palabras prohibidas rechaza «aplicar» y «automatizar».
   - **Navegador:** Ofertas y la ventana.
-- [ ] T17 — Sección «Horma envía por ti» en Configuración, con permiso de trabajo y «Reutilizar respuestas».
+- [ ] T17 — Sección «Horma envía por ti» en Configuración, con permiso de trabajo y «Reutilizar respuestas»; la
+  dirección, con «Tu dirección de Horma» de T54 si ya está.
   - **Test:** «Nunca reutilizar» desmarca las otras dos y al revés; sin nada marcado se comporta como «Nunca»;
     «Guardar para otros envíos» pide su consentimiento y al apagarlo borra los datos.
   - **Navegador:** Configuración.
@@ -213,7 +220,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ### G · Dirección de Horma y respuestas (rama `envio-g`; RF-11.18 a 11.20c y 11.35c) 🔒 paso 3 (correo de Perfil para las copias)
 🛑 Antes (DEP-06, D-180): Mar compra el dominio y abre la cuenta de AWS; se configura SES en Irlanda (plan, bloque G).
-- [ ] T34 — Migración `correos_entrantes` y dirección por usuaria.
+- [ ] T34 — Migración `correos_entrantes` y `direcciones_horma` (dirección por usuaria, aparte del envío: RF-11.36i).
   - **Test:** dos usuarias con el mismo nombre reciben direcciones distintas; la dirección no cambia.
 - [ ] T35 — `Buzon`: local y SES; copia con «Responder a» el remitente original; límite por dirección y hora.
   - **Test:** todo correo se copia; por encima del límite se corta y alerta; un aviso de SNS con firma falsa se rechaza.
@@ -230,6 +237,67 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     etiqueta, fecha y remitente.
 - [ ] T40 — Cierre de G: suite en verde y PR. Lo de Mar (escribir a su dirección de Horma, recibir la copia y ver el
   cambio con «Deshacer») va en el lote de T47.
+
+### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 bloque G (buzón, `procesar_correo` y `direcciones_horma`) desde T50
+Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
+común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
+- [ ] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
+  - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
+    lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
+    enlace; ningún enlace del correo, saludo ni nombre de persona sale del lector; el extracto no pasa de 500
+    caracteres ni lleva correos ni teléfonos.
+  - **Medida (RF-11.36g):** los 10 correos reales del 4-dic (`Extra Horma jobs\alertas-d194`), 80 % o más por portal.
+    Una línea aquí con los recuentos, sin datos de las ofertas.
+- [ ] T49 — Lector de LinkedIn y su prueba (RF-11.36g).
+  - **Test:** como en T48, con el id de `jobs/view/<id>` y el enlace limpio.
+  - **Medida:** los 15 correos del 8-dic. Con el 80 % o más, LinkedIn entra en la lista; si no, queda fuera y se
+    anota aquí (D-214).
+- [ ] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
+  - **Test:** las alertas inventadas con DMARC «pass» se reconocen; con el `From` de un portal y DMARC «fail»
+    (falsificada), sigue RF-11.19 y no crea ofertas; un dominio parecido (`indeed.com.ejemplo.net`) no pasa; un portal
+    sin lector activo sigue RF-11.19. Copia (D-308): una alerta reconocida con ofertas no se copia; sin ofertas, sí;
+    lo no reconocido y el código de confirmación de Gmail, también.
+- [ ] T51 — Migración (`ofertas.alerta_portal` e índice único) y `alertas.guardar` (RF-11.36b, 11.36d).
+  - **Test:** las ofertas son privadas de esa usuaria (otra no las ve; no salen en el catálogo común); el mismo correo
+    otra vez no duplica, con id y sin él; leer y guardar no llama al modelo ni a la red (un proveedor y una red de pega
+    fallan si se llaman); el correo en bruto no se guarda; su puesto no entra en «Qué buscas» (RF-10.6h); el test de
+    tablas con dueña de la 015 las sigue cubriendo.
+- [ ] T51b — Cruce con el catálogo común (RF-11.36e2, D-307): `alertas.cruzar`, al llegar y en la tarea diaria tras la
+  pasada (RF-14.8).
+  - **Test:** una alerta de Indeed o LinkedIn cuyo id y dominio están en una oferta abierta del catálogo queda
+    repetida de ella; una de InfoJobs casa por la huella blanda (empresa, título y municipio, 30 días) y sin empresa o
+    sin municipio no casa; si el catálogo la trae después, la tarea diaria la cruza; mientras la del catálogo sigue
+    abierta, la suya no sale ni se puntúa y la del catálogo sale con su marca de alerta solo para ella; al cerrarse la
+    del catálogo, vuelve la suya; ninguna llamada al modelo.
+- [ ] T52 — Ver y puntuar (RF-11.36e) y vigencia.
+  - **Test:** pasan los filtros de «Qué buscas» como las del catálogo (fuera de sus lugares no salen; sin «Incluir las
+    ofertas que añado», salen); sin sector, familia ni nivel, pasan; se puntúan dentro del tope de lo que Horma puntúa
+    sola y, en el gratuito, quedan «Sin puntuar»; a los 30 días sin volver a llegar se cierran, y 30 días después se
+    borran si no tienen candidatura.
+- [ ] T53 — Ofertas: «De tu alerta de <portal>», «Mostrar: De mis alertas (N)», «Sin enlace: búscala en <portal> por
+  su título» y «Preparar candidatura», que pide el texto (RF-11.36c, 11.36f).
+  - **Test:** el texto pegado pasa por `procesar_oferta` y la candidatura se prepara sobre él; sin texto, prepara con
+    el extracto y lo avisa; «De mis alertas» cuenta también las del catálogo cruzadas (T51b), que no piden el texto;
+    la regla de envío no la toma (si T13 ya está, el test va en `regla_envio`); los textos, en `textos.js` y sin
+    palabras prohibidas.
+  - **Navegador:** Ofertas y el detalle de una oferta de alerta con enlace, sin él y cruzada con el catálogo.
+- [ ] T54a — 🛑 Mar: capturas para el reenvío guiado (D-309), desde sus cuentas: crear una alerta de Indeed con otra
+  dirección; en Gmail, crear el filtro que reenvía y confirmar la dirección de destino; en Outlook, la regla de reenvío
+  (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; cuando quiera, antes de T54. Se dejan fuera del
+  repo (`Extra Horma jobs\capturas-alertas`) y Sonnet tapa todo dato personal antes de subirlas.
+- [ ] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
+  privacidad (RF-15.21).
+  - **Test:** crearla no activa el envío ni guarda el consentimiento `envio`; activar el envío después usa la misma
+    dirección; cada portal enseña sus pasos y su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»);
+    la primera alerta reconocida de un portal avisa «Ya llega tu alerta de <portal>» una sola vez; las capturas
+    llevan texto alternativo; la política sube de versión con el párrafo de la dirección y las alertas.
+  - **Navegador:** Configuración, con las tres pestañas y el aviso, a 1280 y 390 px. Mira también que las capturas no
+    enseñan ningún dato personal.
+- [ ] T55 — Aviso a la administradora y tope diario (RF-11.36h).
+  - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
+    las demás se descartan y se avisa.
+- [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
+  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada) va en el lote de T47.
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
 - [ ] T41 — Tareas `aviso_vispera` y `tanda`.

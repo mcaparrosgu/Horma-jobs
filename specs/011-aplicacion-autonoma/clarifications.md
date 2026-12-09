@@ -6,7 +6,7 @@ tags: [clarify, envio, correo, formularios, rgpd, despliegue]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-01 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 
@@ -55,6 +55,61 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
 - **Constitución y `system.md`.** → **D-181:** se aplican ya, en el PR de la spec y antes de firmarla; las palabras
   nuevas de RF-10.2, al construir la pantalla.
 
+## Bloque I · alertas de empleo (9-dic)
+RF-11.36 a 11.36i, firmados el 4-dic (D-214, D-215). Insumos: F13, 12.4, y la prueba D-194. **Plan, tareas y
+supuestos del bloque, firmados por Mar el 9-dic a las 18:42**, por la coordinadora: «Firmo (Recomendado)».
+
+**Pregunta a Mar.** ¿Las ofertas de las alertas pasan por `analizador-oferta`? Dato traído: una alerta trae título,
+empresa, lugar y, a veces, salario y extracto, que el lector ya saca por código. Unas 20 ofertas por correo de Indeed
+y 7 de InfoJobs (D-194); con tres alertas al día, ~30 nuevas [E]. Analizarlas cuesta ~0,0014 USD por oferta al
+momento o la mitad por lotes (medido: 0,00069) [E]. Eso son unos 1,2 USD o 0,6 USD por pase, del tope de 8 USD
+(D-286), y en el gratuito (0,30 USD al mes, D-287) el tope se acaba en una semana. → **D-307:** no pasan al llegar
+(0 USD), y si la misma oferta está en el catálogo común se le enseña la del catálogo, con su texto y su análisis
+(cruce por el id en Indeed y LinkedIn y por la huella blanda de D-247 en las demás). Descartadas: analizarlas al
+llegar, por lotes o leer cada alerta con Apify. Comprobado que el cruce casa: el `id` de las muestras de Apify de
+Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen las alertas.
+
+**Preguntas a Mar al revisar el bloque (9-dic, ~18:35).**
+- **Copia de las alertas.** Con reenvío, cada alerta le llegaba dos veces (la original y la copia de RF-11.18b). →
+  **D-308:** las alertas reconocidas no se copian; todo lo demás sí, también el código de Gmail para confirmar el
+  reenvío. Cambia RF-11.18b y RF-11.36.
+- **Método.** Mar pidió algo «más profesional y menos rudimentario» que el reenvío a secas. Opciones: reenvío guiado;
+  «Conectar mi correo» con Gmail u Outlook (entra en su buzón y Google pide una evaluación de seguridad anual de
+  pago); sin alertas, solo el catálogo. → **D-309:** reenvío guiado, con pasos por portal y capturas y un aviso
+  cuando llega la primera alerta de cada portal (RF-11.36j). «Conectar mi correo», aparcado hasta que haya usuarias.
+
+**Supuestos** (una sola salida razonable; los que cambian lo que ve Mar, marcados con ◆):
+- Reconocer una alerta: `From` de `indeed.com`, `infojobs.net` o `linkedin.com` (o un subdominio) con DMARC «pass»
+  en SES, es decir, DKIM o SPF alineados con ese dominio. Los tres lo publican y pasan; InfoJobs firma también con
+  un tercero (`sendgrid.info`), así que no basta un DKIM cualquiera.
+- ◆ Cómo llegan (D-309): Indeed deja poner la dirección de Horma en la alerta; LinkedIn e InfoJobs escriben al correo
+  de la cuenta, así que se reenvían con un filtro de Gmail o una regla de Outlook. Gmail confirma el destino con un
+  código, que le llega por la copia.
+- ◆ Una alerta reconocida de la que no sale ninguna oferta sí se copia, para que no se pierda si el portal cambia su
+  correo (D-308 y RF-11.36h).
+- ◆ Reenvío guiado (D-309): en Configuración, «Trae tus alertas», una pestaña por portal con sus pasos y capturas y
+  su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»). El aviso «Ya llega tu alerta de <portal>»
+  sale una vez, en pantalla, al abrir Horma; no por correo. Las capturas las saca Mar de sus cuentas (T54a) y se
+  tapa todo dato personal antes de subirlas; si un portal cambia su pantalla, la captura se rehace.
+- ◆ Dónde se ven: en Ofertas, con «De tu alerta de <portal>» y «Mostrar: De mis alertas (N)»; no en «Añadidas por
+  mí» (RF-11.31). Sin enlace, el detalle dice «Sin enlace: búscala en <portal> por su título».
+- ◆ Filtros: los de «Qué buscas», como las del catálogo; «Incluir las ofertas que añado» no les afecta. Su puesto no
+  entra en «Qué buscas» (RF-10.6h es para las que ella añade).
+- ◆ Puntuar: como «lo que Horma puntúa sola» (RF-17.11 y 17.12): con pase, dentro de su tope del día; en el
+  gratuito, «Sin puntuar».
+- ◆ Cruce (D-307): al llegar y cada día tras la pasada, para las de los últimos 30 días que aún no casan, porque el
+  catálogo suele traerla después que la alerta. Si la del catálogo se cierra, vuelve a ver la suya. Con Indeed y
+  LinkedIn el cruce exacto llega cuando el 5b los abra; antes, solo por huella con las demás fuentes.
+- ◆ Vigencia: se cierran a los 30 días sin volver a llegar y se borran 30 días después si no tienen candidatura
+  (D-249).
+- ◆ Política de privacidad: versión nueva con un párrafo de la dirección de Horma y las alertas.
+- La dirección vive en su tabla (`direcciones_horma`), creada en el bloque G: así se crea sin activar el envío y el
+  carril B no espera a la migración del bloque B, del carril A.
+- Tope de 200 ofertas de alertas al día por usuaria; lo que pase se descarta y avisa a la administradora.
+- LinkedIn entra solo si su lector pasa la medida (T49); si no, su correo sigue RF-11.19.
+- La poda de los tres agentes antiguos de oferta (`docs/mejoras-futuras.md`, 2b) sigue aparcada: no la pide este
+  bloque y hay tests que simulan sus tres llamadas.
+
 ## Supuestos (opción más simple; se dicen al firmar)
 - **Sin nada marcado en «Reutilizar respuestas»**, Horma se comporta como «nunca reutilizar» (se para y pregunta). Con
   solo «pregunta parecida», también reutiliza la idéntica.
@@ -93,4 +148,4 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
 tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de
-Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail»; extensión de navegador; marca de «generado con IA» (F9-D7).
+Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail» (aparcados para cuando haya usuarias, D-309); extensión de navegador; marca de «generado con IA» (F9-D7).
