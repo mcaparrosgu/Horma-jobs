@@ -305,6 +305,14 @@ def transicion(estado: str, destino: str, motivo: str | None = None, *, fecha: d
     return destino
 
 
+def aprobacion_por_regla(estado: str, *, activa: bool, pausada: bool, consentida: bool) -> str:
+    """RT-10: sin la sesión de su dueña, un borrador solo lo aprueba una regla de envío que ella ha activado y
+    confirmado (consentimiento vigente) y que no está pausada."""
+    if not activa or pausada or not consentida:
+        raise TransicionInvalida("La regla de envío no está en marcha: la candidatura la apruebas tú")
+    return transicion(estado, "aprobada")
+
+
 def transicion_por_respuesta(estado: str, etiqueta: str) -> Propuesta:
     """Propuesta para una respuesta clasificada. Solo si es legal desde `estado`; si no, «ninguna»."""
     ninguna = Propuesta(tipo="ninguna")
