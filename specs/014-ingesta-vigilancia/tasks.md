@@ -410,6 +410,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   (fila `pendiente` sin límite, como el programador) y cerró sin completa; el arreglo llega con el siguiente `--build` de `main`.
   **T50, McDonald's:** el 8-dic no cuenta (aunque la 401 acabe «completa» con 0 ofertas: es el falso completo). Su día 1 es el 9-dic, si
   `main` se reconstruye antes de su pasada (~01:58); T50 cerraría el 15-dic, el último día del plazo, sin colchón.
+- [ ] Castilla-La Mancha: un clic en «Ver oferta» que no llega a ser pulsable ya no tumba la pasada (9-dic, lote C.2; `tests/test_s14_pintadas_sae_clm.py`):
+  el 8-dic la ejecución 416 acabó en error con 266 recibidas por `Locator.click` con timeout de 30 s en la fila 7 (`navegador.pulsar`).
+  Supuesto técnico (D-262): un reintento con `scroll_into_view_if_needed()` y 10 s; si vuelve a fallar, la pasada se corta y retoma por su
+  página (`cortada`), como el SAE, en vez de error. No cambia qué cuenta como completa (D-279). **Test:** un `pulsar` que falla dos veces
+  deja la pasada `cortada` con lo ya recibido; que acierta al segundo intento, lee la ficha. Sin fusionar mientras corre T50 sin el visto bueno de la coordinadora.
 - [x] Pasadas que no cerraban (8-dic, T50; `tests/test_s14_t26_conectores.py`, `tests/test_s14_pintadas_sae_clm.py`):
   McDonald's repetía cada 25 min las mismas fichas sin datos (ahora `no_leidas`, 7 días); el SAE corta a las 12 fichas
   y se retoma; Castilla-La Mancha relee una vez antes de «la página N no avanza» (7-dic, página 14). Supuestos en las aclaraciones.
