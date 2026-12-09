@@ -6,7 +6,7 @@ tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 

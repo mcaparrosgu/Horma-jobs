@@ -6,7 +6,7 @@ tags: [clarify, envio, correo, formularios, rgpd, despliegue]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-01 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 
@@ -56,7 +56,8 @@ Están en `docs/decisiones.md` y en los informes F3, F9 y F4 (documentos de trab
   nuevas de RF-10.2, al construir la pantalla.
 
 ## Bloque I · alertas de empleo (9-dic)
-RF-11.36 a 11.36i, firmados el 4-dic (D-214, D-215). Insumos: F13, 12.4, y la prueba D-194.
+RF-11.36 a 11.36i, firmados el 4-dic (D-214, D-215). Insumos: F13, 12.4, y la prueba D-194. **Plan, tareas y
+supuestos del bloque, firmados por Mar el 9-dic a las 18:42**, por la coordinadora: «Firmo (Recomendado)».
 
 **Pregunta a Mar.** ¿Las ofertas de las alertas pasan por `analizador-oferta`? Dato traído: una alerta trae título,
 empresa, lugar y, a veces, salario y extracto, que el lector ya saca por código. Unas 20 ofertas por correo de Indeed
