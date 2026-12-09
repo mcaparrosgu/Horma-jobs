@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from horma.schemas.filtros import Pais
 from horma.tools.regla_envio import TOPE_MAXIMO
 from horma.web.auth.sesion import exigir_admin, exigir_csrf, usuaria_actual
+from horma.web.cifrado import SinClave
 from horma.web.routers.ingesta import admin_o_ingesta
 from horma.web.services import envios as servicio
 
@@ -38,6 +39,8 @@ AVISOS = {
     servicio.FaltaConsentimiento: (409, "Antes tienes que aceptar las condiciones del envío."),
     servicio.TextoAntiguo: (409, "El texto ha cambiado: recarga la página y vuelve a leerlo."),
     servicio.NoExiste: (404, "No existe."),
+    servicio.NoSeResuelve: (422, "Eso no resuelve lo que falta: revisa la respuesta."),
+    SinClave: (503, "Ahora mismo Horma no puede guardar ese dato."),
 }
 
 
@@ -180,3 +183,33 @@ def guardar_datos(datos: Guardar, request: Request, usuaria_id: int = Depends(us
 def por_mi(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     _llamar(servicio.por_mi, request.app.state.engine, usuaria_id, candidatura_id)
     return Response(status_code=204)
+
+
+class Resolver(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    campo: str = Field(max_length=120)
+    valor: str = Field(max_length=4000)
+    guardar: bool = False
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    accion: Literal["igual", "yo", "descartar"]
+
+
+@router.get("/api/envio/pendientes")
+def pendientes(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return servicio.pendientes(request.app.state.engine, usuaria_id)
+
+
+@router.post("/api/envio/pendientes/{envio_id}", status_code=204, dependencies=CSRF)
+def resolver(envio_id: int, datos: Resolver, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.resolver, request.app.state.engine, usuaria_id, envio_id, datos.campo, datos.valor,
+            datos.guardar)
+
+
+@router.post("/api/envio/pendientes/{envio_id}/decidir", status_code=204, dependencies=CSRF)
+def decidir(envio_id: int, datos: Decision, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.decidir, request.app.state.engine, usuaria_id, envio_id, datos.accion)

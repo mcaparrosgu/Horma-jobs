@@ -79,6 +79,12 @@ def _etiqueta(campo: Campo) -> str:
     return " ".join(texto.split()).strip(" :.¿?")
 
 
+def tipo_de_dato(etiqueta: str) -> str | None:
+    """Cuál de los datos de RF-11.9 pide una pregunta."""
+    texto = _plano(etiqueta)
+    return next((tipo for tipo, patron in _DATOS.items() if patron.search(texto)), None)
+
+
 def _opcion(campo: Campo, valor: str) -> str | None:
     """El valor tal como lo admite el campo; None si tiene opciones y no es ninguna."""
     if not campo.opciones:
@@ -116,7 +122,8 @@ class _Resolver:
                                            enlace=enlace))
 
     def para(self, c: Campo, motivo: str) -> None:
-        self.r.pausas.append(Pausa(campo=c.id, etiqueta=c.etiqueta, motivo=motivo))
+        self.r.pausas.append(Pausa(campo=c.id, etiqueta=c.etiqueta, motivo=motivo, tipo=c.tipo,
+                                   opciones=c.opciones, enlace=c.enlace))
 
     def o_para(self, c: Campo, valor: str | None, origen: str, motivo: str = "pregunta") -> None:
         """Con valor, se escribe; sin él, pausa si es obligatorio y en blanco si no."""
@@ -138,11 +145,11 @@ class _Resolver:
             if declina:
                 return self.pon(c, declina, "regla")
             return self.para(c, "delicada") if c.obligatorio else self.pon(c, None)
-        for tipo, patron in _DATOS.items():
-            if patron.search(e):
-                if not c.obligatorio:  # no se pide ni se escribe un dato así si no hace falta
-                    return self.pon(c, None)
-                return self.o_para(c, d.datos.get(tipo), "datos", "dato")
+        tipo = tipo_de_dato(c.etiqueta)
+        if tipo:
+            if not c.obligatorio:  # no se pide ni se escribe un dato así si no hace falta
+                return self.pon(c, None)
+            return self.o_para(c, d.datos.get(tipo), "datos", "dato")
         if es_declaracion(c.etiqueta):
             return self.para(c, "declaracion") if c.obligatorio else self.pon(c, None)
         if _PATROCINIO.search(e) or _PUEDE.search(e):
