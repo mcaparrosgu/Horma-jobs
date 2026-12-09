@@ -2,6 +2,8 @@
 // Un solo estado visible por candidatura (RF-10.7): las columnas del servidor se reagrupan aquí.
 const COLUMNAS = [...ESTADOS_VISIBLES, "No se pudo preparar"];
 let temporizador = null;
+let busqueda = "";   // solo filtra lo ya cargado
+let cargadas = null;
 
 function tarjetaCandidatura(c) {
   const li = nodo("li", null, "tarjeta");
@@ -38,17 +40,28 @@ async function cargar() {
   const r = await api("/api/candidaturas");
   if (!r.ok) return avisar(r.motivo, true);
   const { total, columnas } = r.datos;
-  const todas = columnas.flatMap((c) => c.candidaturas);
-  $("vacio").textContent = TEXTOS.sinCandidaturas;
-  $("vacio").hidden = total > 0;
-  const grupos = COLUMNAS.map((estado) => ({
-    estado, candidaturas: todas.filter((c) => estadoVisible(c.estado, c.preparacion) === estado),
-  })).filter((g) => g.candidaturas.length || g.estado !== "No se pudo preparar");
-  $("tablero").replaceChildren(...grupos.map(columna));
+  cargadas = { total, columnas };
+  pintar();
   if (columnas.some((c) => c.candidaturas.some((x) => x.preparacion === "en_curso"))) {
     temporizador = setTimeout(cargar, 3000);
   }
 }
+
+function pintar() {
+  const { total, columnas } = cargadas;
+  const todas = columnas.flatMap((c) => c.candidaturas)
+    .filter((c) => coincideBusqueda(busqueda, [c.titulo, c.empresa]));
+  const sinResultados = total > 0 && todas.length === 0;
+  $("vacio").textContent = sinResultados ? "Ninguna candidatura coincide con la búsqueda." : TEXTOS.sinCandidaturas;
+  $("vacio").hidden = total > 0 && !sinResultados;
+  const grupos = COLUMNAS.map((estado) => ({
+    estado, candidaturas: todas.filter((c) => estadoVisible(c.estado, c.preparacion) === estado),
+  })).filter((g) => g.candidaturas.length || g.estado !== "No se pudo preparar");
+  $("tablero").replaceChildren(...grupos.map(columna));
+}
+
+$("vista").addEventListener("submit", (e) => e.preventDefault());
+$("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; if (cargadas) pintar(); });
 
 (async () => {
   if (!(await arrancar("/candidaturas"))) return;
