@@ -623,6 +623,9 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .bloque-envio{ border-top: var(--bw) solid var(--line); margin-top: 16px; padding-top: 8px; }
 .bloque-envio > .ayuda{ margin: 0; }
 .pie-ventana{ justify-content: flex-end; margin: 0; }
+.pendientes{ margin: 0 0 24px; }
+.pendiente{ display: grid; gap: 8px; justify-items: start; border-top: var(--bw) solid var(--line); padding: 12px 0; max-width: 40rem; }
+.pendiente > label:not(.casilla){ justify-self: stretch; }
 #envio-cuerpo > :is(.rejilla, fieldset, p){ margin-bottom: 0.75rem; }
 .fila-pais > strong{ flex: 1 1 8rem; }
 @media (max-width: 40rem){ .fila-pais > strong{ flex-basis: 100%; } }
