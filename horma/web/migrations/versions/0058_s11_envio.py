@@ -1,8 +1,8 @@
 """Spec 011, parte 2, bloque B (RF-11.2 a 11.5c): la regla de envío y sus ajustes, sin enviar nada.
 
-`envio_usuaria` (una fila), `puestos_envio`, `portales_envio` (sin dueña), `envios` y `datos_envio` (lo mínimo:
-las completan los bloques D y C) y el texto exacto de cada consentimiento (RF-11.2d). Las tablas con dueña
-entran en el registro de la 015.
+`envio_usuaria` (una fila), `puestos_envio`, `portales_envio` (sin dueña), `envios` y `datos_envio`
+(lo mínimo: las completan los bloques D y C) y el texto exacto de cada consentimiento (RF-11.2d). Las
+tablas con dueña entran en el registro de la 015.
 
 Revision ID: 0058
 Revises: 0057

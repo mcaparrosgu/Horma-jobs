@@ -83,6 +83,11 @@
           <button id="guardar-busca" type="submit">Guardar y buscar</button>
         </div>
       </form>
+      <div id="envio" class="bloque-envio">
+        <label class="casilla"><input id="envio-activo" type="checkbox"> <span id="envio-texto"></span></label>
+        <p id="envio-ayuda" class="suave ayuda"></p>
+        <div id="envio-cambiado" class="fila" role="group" hidden></div>
+      </div>
     </details>
 
     <form id="vista" class="vista-rejilla" aria-label="Cómo ver la lista">
@@ -175,6 +180,7 @@
   <script src="/static/textos.js"></script>
   <script src="/static/comun.js"></script>
   <script src="/static/rango.js"></script>
+  <script src="/static/envio.js"></script>
   <script src="/static/ofertas.js"></script>
   <script src="/static/pwa.js"></script>
 </body>

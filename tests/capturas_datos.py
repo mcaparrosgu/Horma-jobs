@@ -11,6 +11,7 @@ from sqlalchemy import create_engine, text
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.buscar_ofertas import buscar_ofertas
+from horma.web import legal
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
 from horma.web.services.cv import carpeta
@@ -34,6 +35,9 @@ fichero = carpeta() / f"capturas-{u}.pdf"
 fichero.write_bytes(bytes(pdf.output()))
 
 with sesion_de(motor, u) as s:
+    # Con la política sin ver, todas las pantallas llevarían a /politica-nueva (RF-15.22).
+    s.execute(text("select ver_politica(cast(:u as integer), cast(:v as text))"),
+              {"u": u, "v": legal.POLITICA["version"]})
     cv_id = cv.crear(s, u, nombre="Currículum de hostelería y atención al público 2026",
                      nombre_original="curriculum-ana-prueba-hosteleria-2026.pdf", ruta=fichero.name,
                      tipo="pdf", clase="fuente", tamano=fichero.stat().st_size, texto=CV,
@@ -60,10 +64,18 @@ with sesion_de(motor, u) as s:
              "dato": "Grado Superior en Dirección de Servicios de Restauración", "tipo_dato": "titulacion"}]))
     # Solo ofertas que pasan «Qué buscas»; con otras, la pantalla saldría vacía.
     ofertas = matches.ids_candidatas(s, buscar_ofertas(perfiles.preferencias(s)))[:6]
-    if not ofertas:   # base nueva, ofertas que no casan con «Qué buscas»: sin candidatura no hay pantalla
+    if not ofertas:   # ninguna casa: cuatro inventadas en el catálogo (el borrado las quita)
         with sesion_sistema(motor) as sis:
-            ofertas = list(sis.execute(text("select id from ofertas where estado = 'procesada' "
-                                            "order by id limit 6")).scalars())
+            ofertas = [sis.execute(text(
+                "insert into ofertas (texto_crudo, estado, titulo, titulo_norm, empresa, familia, nivel, "
+                "fantasma, fraude, url) values ('captura-inventada', 'procesada', :t, 'camarera', :e, "
+                "'hosteleria_restauracion', 'junior', false, false, "
+                "'https://ejemplo.teamtailor.com/jobs/1') returning id"),
+                {"t": titulo, "e": empresa}).scalar_one()
+                for titulo, empresa in (
+                    ("Camarera de sala y barra para temporada de verano", "Grupo Restaurador La Plaza Mayor"),
+                    ("Camarera de eventos", "Salones Sol"), ("Camarera", "Bar Luna"),
+                    ("Camarera de desayunos", "Hotel Mirador"))]
     matches.guardar(s, u, version, [
         {"oferta_id": o, "nota": 88 - 9 * i, "condiciones": "medio",
          "explicacion": "Tu experiencia en sala encaja con lo que piden. Falta acreditar el inglés.",
@@ -75,6 +87,15 @@ with sesion_de(motor, u) as s:
             "insert into candidaturas (usuaria_id, oferta_id, perfil_version, preparacion, cv_contenido,"
             " carta_contenido, cv_traza, carta_traza) values (:u, :o, :v, 'lista', :c, :k, '[]', '[]')"
             " returning id"), {"u": u, "o": oferta, "v": version, "c": CV, "k": CARTA}).scalar_one()
+
+# «Horma envía por ti» (011): correo, el envío encendido con filtros antiguos (sale la pregunta) y un permiso.
+with sesion_de(motor, u) as s:
+    s.execute(text("update usuarias set contacto = cast(:c as jsonb) where id = :u"),
+              {"c": json.dumps({"nombre": "Ana Prueba", "correo": "ana.prueba.correo.largo@ejemplo.test"}),
+               "u": u})
+    s.execute(text("insert into envio_usuaria (usuaria_id, activo, direccion, permiso_trabajo) "
+                   "values (:u, true, :d, cast(:p as jsonb)) on conflict (usuaria_id) do nothing"),
+              {"u": u, "d": f"ana.prueba.{u}", "p": json.dumps({"ES": {"puedo": True, "patrocinio": False}})})
 
 sesion = {"usuaria_id": u, "csrf": "prueba"}
 datos = base64.b64encode(json.dumps(sesion).encode())
