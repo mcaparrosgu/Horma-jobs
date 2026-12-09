@@ -56,12 +56,16 @@ const TEXTOS = {
     candidaturas: "Tus candidaturas, por estado. Se crean desde Ofertas con «Preparar candidatura». Horma prepara el CV y la carta; tú los revisas, los apruebas y los envías.",
     candidatura: "Horma prepara el CV y la carta para esta oferta con lo que dice tu perfil; tú los revisas, los corriges, los apruebas y los envías.",
   },
-  ideasBoton: "Ideas para medirlo",   // RF-13.4b
+  ideasBoton: "Ideas para medir mis logros",   // RF-13.4b y D-301
   ideasGenerales: "Para cualquier puesto",
   ideasDelPuesto: "Para este puesto",
   ideasCargando: "Pensando en tu puesto…",
   ideasSinPuesto: "No hemos podido pensar ideas para este puesto ahora. Prueba con las generales.",
-  ideasAviso: "Son solo preguntas para que te acuerdes: no entran en tu CV. Lo que escribas tú en la experiencia, sí.",
+  ideasAviso: "Son preguntas para que te acuerdes. Escribe lo que sepas y pulsa «Añadir al CV»: se guarda en tu perfil y no tendrás que volver a contarlo. Si no sabes una cifra, déjala en blanco: Horma no inventa nada.",   // D-301
+  ideasAnadir: "Añadir al CV",
+  ideasGuardadas: (n) => (n === 1 ? "Guardada 1 respuesta en tu perfil." : `Guardadas ${n} respuestas en tu perfil.`),
+  ideasNadaQueGuardar: "Escribe al menos una respuesta.",
+  ideasRespuesta: "Tu respuesta",
   ejemplosCifras: "Un logro medible no tiene por qué ser de ventas: mesas o cubiertos por servicio, aforo, caja diaria, personas formadas, temporadas repetidas, ascensos, idiomas con los que atendías.",   // RF-10.14k
   preguntaTipoHueco: "¿Fue un empleo u otra cosa?",   // RF-10.14i
   resumenesPorCv: "Horma guarda el resumen de cada CV. Tu CV completo usa el del más reciente; al redactar un CV para una oferta, elige el que mejor encaja.",   // RF-10.14d
@@ -127,6 +131,10 @@ const TEXTOS = {
   anadirAplazada: "Oferta guardada. La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
+  lectorPrograma: "Los programas que reciben tu CV antes que una persona: comprueban que pueden leer su texto.",   // D.1
+  lectorIa: "Una IA que lee tu CV y busca una prueba de cada requisito de la oferta.",
+  lectorPersona: "Una persona que lo mira deprisa. Estas son las cosas que puedes cambiar para que lo entienda mejor.",
+  comprobadoConCambios: "Comprobado con tus cambios",   // D.4 del lote D
   leidoAntes: "Leído antes de tus cambios",   // RF-13.19
   constaEnPerfil: "consta en tu perfil: escríbelo en el CV",   // RF-13.18
   noConstaEnPerfil: "no consta en tu perfil",

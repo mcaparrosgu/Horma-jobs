@@ -60,9 +60,11 @@ def test_hay_seis_disenos_numerados_y_el_de_siempre_es_el_1():
 
 def test_las_paletas_son_las_de_mar_y_solo_el_oscuro_usa_la_de_fondo_negro():
     assert [v[1] for v in PALETA_CLARA.values()] == [
-        "#2E43B0", "#9B2335", "#2F6B3A", "#5B2A86", "#B04A22", "#1F5F7A", "#3A3F45", "#0E6E66"]
+        "#2E43B0", "#9B2335", "#1F5F7A", "#3A3F45", "#0E6E66", "#B3125F", "#5A33D6", "#08794F", "#AC4108",
+        "#C4262E"]
     assert [v[1] for v in PALETA_OSCURA.values()] == [
-        "#EFE8DA", "#B9D3B0", "#A9C8E8", "#F2B99A", "#C9B8EA", "#E6C770"]
+        "#EFE8DA", "#B9D3B0", "#A9C8E8", "#F2B99A", "#C9B8EA", "#E6C770", "#E4F25C", "#FF86C8", "#5CF0DC",
+        "#FF9F43", "#74A7FF", "#9BF06B"]
     assert [n for n, d in DISENOS.items() if d["paleta"] is PALETA_OSCURA] == ["4"]
 
 
@@ -127,3 +129,4 @@ def test_el_oscuro_pinta_el_fondo_en_cada_pagina():
     paginas = PdfReader(io.BytesIO(pdf)).pages
     fondo = b"0.0863 0.0863 0.0863 rg"
     assert len(paginas) >= 2 and all(fondo in p.get_contents().get_data() for p in paginas)
+

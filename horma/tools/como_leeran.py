@@ -5,7 +5,7 @@
 - Persona de selección: las mejoras del juez (preguntas en «no») o «Nada que mejorar»; igual si edita.
 Sin las palabras de RF-6.8 (nada de «ATS», «match» ni «trazabilidad»)."""
 
-from horma.agents.juez_candidatura.schemas import TEXTO_PREGUNTA
+from horma.agents.juez_candidatura.schemas import MEJORA_PREGUNTA
 from horma.tools.eliminatorios import consta, texto_del_perfil
 from horma.tools.lector_ia import resumen
 
@@ -24,12 +24,12 @@ _COMO_ARREGLARLO = {
 }
 
 
-def linea_programas(fallos: list[tuple[str, str, str]] | None) -> dict:
+def linea_programas(fallos: list[tuple[str, str, str]] | None, editada: bool = False) -> dict:
     """`fallos`: (documento, clave, mensaje) del lector de PDF; None si no se pudo comprobar. El aviso del
     teléfono no es un fallo de lectura: va aparte, en `notas`, y no cambia el estado."""
     if fallos is None:
         return {"estado": "sin_comprobar", "texto": "No se ha podido comprobar el PDF ahora.", "fallos": [],
-                "notas": []}
+                "notas": [], "con_cambios": False}
     notas = [m for _, clave, m in fallos if clave == "sin_telefono"]
     graves = [(d, c, m) for d, c, m in fallos if c != "sin_telefono"]
     piezas = []
@@ -38,7 +38,8 @@ def linea_programas(fallos: list[tuple[str, str, str]] | None) -> dict:
         piezas.append({"documento": documento, "clave": clave,
                        "texto": f"{mensaje} {arreglo}" if arreglo else mensaje})
     texto = "Hay algo que se lee mal" if piezas else LEEN_BIEN
-    return {"estado": "falla" if piezas else "bien", "texto": texto, "fallos": piezas, "notas": notas}
+    return {"estado": "falla" if piezas else "bien", "texto": texto, "fallos": piezas, "notas": notas,
+            "con_cambios": editada}
 
 
 def linea_ia(lectura: list[dict], fuentes: list[str], editada: bool) -> dict | None:
@@ -55,7 +56,7 @@ def linea_persona(preguntas: list[dict], editada: bool) -> dict | None:
     """`preguntas`: las del juez (id, respuesta, motivo). Sin ninguna, el juez no llegó a leer: sin línea."""
     if not preguntas:
         return None
-    mejoras = [(p.get("motivo") or "").strip() or TEXTO_PREGUNTA.get(p["id"], "")
+    mejoras = [(p.get("motivo") or "").strip() or MEJORA_PREGUNTA.get(p["id"], "")
                for p in preguntas if p["respuesta"] == "no"]
     return {"texto": "Sugiere mejoras" if mejoras else NADA_QUE_MEJORAR, "mejoras": [m for m in mejoras if m],
             "leido_antes": editada}
