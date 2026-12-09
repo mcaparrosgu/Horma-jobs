@@ -334,8 +334,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Como candidata, quiero responder por escrito o dictando a preguntas de recruiter, para resolver huecos de mi
   perfil y que mis CV y cartas suenen a mí.
 - **Qué incluye** (RF-014):
-  - Una sola spec con texto, dictado y un agente (`entrevistador`). Sustituye a la 9b, retirada de la spec
-    009; parte de RF-10.12 y RF-10.12b.
+  - Una sola spec con texto, dictado y dos agentes pequeños (`entrevistador` y `orientador_respuesta`). Sustituye a
+    la 9b, retirada de la spec 009; parte de RF-10.12 y RF-10.12b.
   - Catálogo de 100 preguntas de comportamiento y situacionales, sin test ni evaluación psicológica: propuesta de
     130 de Fable (F18), recortada y aprobada por Mar (D-267, D-282). Las incómodas, solo si ella las enciende en Configuración, dos como
     mucho y con «Prefiero no contarlo» (D-270 y D-275); un dilema de trabajo como mucho por entrevista (D-272); al
@@ -346,13 +346,23 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     que pide y no consta sigue por «Corregir explicación» (RF-10.15).
   - Dictado con un botón de micrófono: primero en el dispositivo; si no se puede, en la nube y con aviso
     previo (F9-D6).
-- **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0 y los casos nuevos de los
-  evals `cv` (0 frases sin origen) y `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las
-  de «Prefiero no contarlo»; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»). Coste por
-  entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor); se mide en la spec 016 (T15). Sobre
-  del paso: 3 USD (D-262).
+  - Respuesta sugerida (D-289 a D-291; spec 016, RF-16.38): junto a cada pregunta, salvo las de hueco, «Ver respuesta
+    sugerida». Es una orientación en condicional («Podrías decir…») escrita al pulsar con su CV y sus respuestas
+    anteriores, ya pasadas por el filtro de datos delicados (paso 4), con huecos visibles para lo que falta y sin
+    inventar logros (NFR-01) ni usar la oferta (D-266). Se ve y no se guarda, ni sirve de fuente para CV y cartas;
+    sin botón de copiar. Solo para las preguntas que Horma le hace en su entrevista, nunca para una que escriba ella:
+    no es un copiloto en vivo (7.2.7).
+- **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0; set `orientador-respuesta`
+  con 0 sugerencias con un dato inventado y el resto en 1,0; los casos nuevos de los evals `cv` (0 frases sin origen) y
+  `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las de «Prefiero no contarlo»; la
+  respuesta sugerida no queda en ninguna tabla; lote de pruebas de Mar en el servidor (spec 016, «Puerta del paso 6»).
+  Coste por entrevista: estimado en ~0,001 USD con el modelo pequeño (~0,03 con el mayor). Coste por respuesta
+  sugerida: estimado en ~0,001 USD con el modelo pequeño (~0,015 con el mayor); cuenta en el tope diario de la
+  usuaria y en el del periodo (NFR-06, spec 017). Los dos se miden en la spec 016 (T15) y el real se anota aquí. Sobre
+  del paso: 4 USD (D-262 y D-291; eran 3).
 - **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267) y ajustada ese día con el
-  informe F18 (D-270 a D-272, D-275 y D-276).
+  informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (D-289 a D-291), añadida el 9-dic, espera la
+  firma de Mar.
 - **Depende de:** el paso 4. El catálogo ya está aprobado (100 preguntas; D-267, D-282).
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)

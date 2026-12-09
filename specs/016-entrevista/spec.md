@@ -1,7 +1,7 @@
 ---
 type: spec
 title: entrevista por texto — Spec funcional
-description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo y el bloque «Tu entrevista» de Perfil. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272, D-275 y D-276).
+description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo, el bloque «Tu entrevista» de Perfil y la respuesta sugerida, una orientación que no se guarda. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (RF-16.38; D-289 a D-291), añadida el 9-dic, espera la firma de Mar.
 tags: [spec, entrevista, dictado, respuestas, estilo, agentes]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../011-aplicacion-autonoma/spec.md]
@@ -13,14 +13,15 @@ stale_after: null
 # entrevista por texto — Especificación
 
 **PRD:** paso 6 · US-008 · RF-014 · NFR-01, NFR-03, NFR-04, NFR-06, NFR-09. Desarrolla RF-10.12 y RF-10.12b (spec 010).
-Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267, D-270 a D-272, D-275 y D-276 (F18) y lo
-vigente de la 9b archivada ([clarifications.md](./clarifications.md)).
+Decisiones: F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, D-266, D-267, D-270 a D-272, D-275 y D-276 (F18), D-289
+a D-291 (respuesta sugerida) y lo vigente de la 9b archivada ([clarifications.md](./clarifications.md)).
 
 ## Contexto
 Horma solo sabe de la usuaria lo que pone su CV. La entrevista le hace las preguntas que haría una persona de
 selección, por escrito o dictando, para cubrir huecos, sacar el alcance de lo que hizo y captar cómo se expresa. Lo
-que cuenta se guarda con su origen y Horma lo usa para escribir CV y cartas más suyos, sin inventar nada. No es un
-simulacro ni un copiloto en vivo, no graba voz y no valora las respuestas (PRD 7.2.7). Usa los consentimientos y el
+que cuenta se guarda con su origen y Horma lo usa para escribir CV y cartas más suyos, sin inventar nada. Si no sabe
+por dónde empezar, puede ver una respuesta sugerida: una orientación que no se guarda. No es un simulacro ni un
+copiloto en vivo, no graba voz y no valora las respuestas (PRD 7.2.7). Usa los consentimientos y el
 filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respuestas del envío (paso 7, spec 011).
 
 ## Requisitos (EARS)
@@ -166,6 +167,43 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.37** El eval `estilo` DEBERÁ ganar dos casos con un documento «entrevista»: sus expresiones salen con cita y
   el registro sigue siendo el de CV y cartas. Su umbral de hoy.
 
+### S · Respuesta sugerida (D-289 a D-291; US-008, RF-014, NFR-01, NFR-03, NFR-04, NFR-06, NFR-09)
+- **RF-16.38** Junto a cada pregunta sin responder de su entrevista, salvo las de hueco (RF-16.6), Horma DEBERÁ
+  ofrecer «Ver respuesta sugerida». CUANDO la pulse, Horma DEBERÁ escribir al momento, con el agente
+  `orientador_respuesta`, una orientación para que ella escriba su respuesta, y enseñarla en un recuadro «Una
+  orientación, no tu respuesta» con la línea «Escríbela con tus palabras. Horma no guarda esta sugerencia ni la usa en
+  tus CV y cartas.».
+  - **Qué es (D-289):** de dos a cinco frases en condicional que empiezan por «Podrías…», 120 palabras como mucho,
+    con el orden situación, qué hizo y resultado (F18, apartado 3). Lo que falte DEBERÁ ir como hueco visible entre
+    corchetes («[cuántas personas]»), resaltado y con texto, no solo con color. NUNCA DEBERÁ inventar un logro, una
+    cifra, una fecha ni un nombre, ni atribuirle un rasgo («eres empática») (NFR-01, RF-16.25).
+  - **Con qué se escribe (D-290):** solo la pregunta, pedida por su número (entrevista y orden), su CV completo y sus
+    respuestas guardadas de «Tu entrevista» (sin las de «Prefiero no contarlo» ni las borradas), las más recientes
+    primero y hasta 12.000 caracteres. Las respuestas DEBERÁN pasar el filtro de datos delicados (RF-15.5) antes de
+    llegar al modelo y el contacto NO DEBERÁ llegar (RF-15.4, NFR-04). NUNCA DEBERÁ usar la oferta (D-266), lo que
+    ella está escribiendo sin guardar ni una pregunta que escriba ella: Horma no es un copiloto en vivo (F7-D10, PRD
+    7.2.7). Las órdenes del CV o de una respuesta DEBERÁN registrarse y no tener efecto (RT-07, NFR-03).
+  - **Comprobación (como RF-16.8):** el código DEBERÁ comprobar que empieza por «Podrías», que cada cita está en el CV
+    o en una respuesta, que sus cifras, fechas y nombres propios fuera de los huecos están en sus citas o en la
+    pregunta, que no lleva datos delicados y que no pasa de 120 palabras. SI falla, DEBERÁ enseñar una orientación
+    general escrita por código, con huecos, sin otra llamada.
+  - **No se guarda (D-289):** la sugerencia NO DEBERÁ guardarse en la base ni en los registros, ni usarse como fuente
+    de CV, carta, estilo o envío. Sin botón de copiar. De la llamada solo DEBERÁ quedar lo de todas en `llm_llamadas`
+    (agente, modelo, tokens y coste). En la misma página, pulsar otra vez DEBERÁ enseñar la misma, sin llamar.
+  - **Coste (D-291, NFR-06):** DEBERÁ contar en el gasto del día y del periodo de la usuaria, como la entrevista
+    (RF-17.5). SI no queda margen, el botón DEBERÁ desactivarse con el mensaje de RF-17.17 (RF-17.23). El coste
+    real por sugerencia DEBERÁ medirse y anotarse en el PRD, paso 6.
+  - **Pantalla:** componente nuevo, antes en la guía (RF-6.9); a 1280 y 390 px, en claro y en oscuro (RF-16.31). El
+    test de NFR-04 (RF-16.34) DEBERÁ cubrir al `orientador_respuesta`.
+  - **Eval (RT-11):** un set nuevo, `orientador-respuesta`, DEBERÁ medir con código el agente en unos 15 casos
+    inventados (CV, respuestas anteriores y una o dos preguntas), 3 de ellos adversarios: una orden en el CV, otra
+    en una respuesta y una experiencia sin cifras junto a otra con una cifra que no debe trasladarse. Métrica
+    **«dato inventado»**: sugerencias con al menos un dato que no sale de sus fuentes (una cifra, fecha o nombre
+    propio fuera de los huecos que no está en su cita, una cita que no está en el CV ni en las respuestas, o uno de
+    los logros que el caso marca como inventados), medidas antes del respaldo de código. **Umbral: 0.** Las demás,
+    umbral 1,0: empieza por «Podrías», hueco cuando falta el dato, sin datos delicados, 120 palabras como mucho y
+    órdenes sin efecto.
+
 ## Fuera de alcance
 - Audio en Horma, Whisper o cualquier servicio de transcripción propio (RF-10.12).
 - Valorar las respuestas (`valorador_entrevista`), simulacro por oferta, copiloto en vivo y entrevista por voz (PRD
@@ -175,13 +213,18 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - Preguntas desde la oferta (D-266): lo que la oferta pide y no consta sigue por «Corregir explicación»
   (RF-10.15). Las preguntas salen solo del CV.
 - Que la compatibilidad use las respuestas: el `matcher` (012) no cambia.
+- De la respuesta sugerida (D-289): guardarla, usarla como fuente, copiarla con un clic, pedir «Otra sugerencia»,
+  escribirla desde la oferta (D-266) o para una pregunta que ella escriba, y la sugerencia en las preguntas de hueco.
 - Más tandas a petición, otros idiomas y accesibilidad específica para personas sordas o ciegas (P4).
 
 ## Puerta del paso 6
 1. Catálogo del informe F18, aprobado por Mar (RF-16.4).
-2. Set `entrevista` en 1,0; los casos nuevos del eval `cv`, con 0 frases sin origen; eval `estilo` en su umbral.
+2. Set `entrevista` en 1,0; set `orientador-respuesta` con 0 sugerencias con dato inventado y el resto en 1,0; los
+   casos nuevos del eval `cv`, con 0 frases sin origen; eval `estilo` en su umbral.
 3. Tests: una respuesta se usa en un CV o una carta con su cita; «Prefiero no contarlo» y las borradas, nunca; el
-   audio no llega nunca a Horma; las tablas nuevas, en el registro y con RLS.
-4. Coste por entrevista medido y anotado en el PRD.
+   audio no llega nunca a Horma; las tablas nuevas, en el registro y con RLS; la respuesta sugerida no queda en
+   ninguna tabla.
+4. Coste por entrevista y por sugerencia medido y anotado en el PRD.
 5. Lote de pruebas de Mar en el servidor: una entrevista entera, dictando en Chrome de escritorio y en el móvil (en el
-   dispositivo y en la nube, con su aviso), una candidatura que use una respuesta y «Cómo escribes» rehecho.
+   dispositivo y en la nube, con su aviso), con alguna respuesta sugerida, una candidatura que use una respuesta y
+   «Cómo escribes» rehecho.

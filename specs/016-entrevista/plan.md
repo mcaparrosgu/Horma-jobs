@@ -1,7 +1,7 @@
 ---
 type: plan
 title: entrevista por texto — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 016 (paso 6 del PRD). Dos ramas — respuestas y dictado; agente y entrevista —, un agente nuevo (`entrevistador`), dos tablas, el dictado del navegador sin proveedor nuevo, 0 € al mes y un sobre de 3 USD de modelo. Ajustado con el informe F18 (D-270 a D-272, D-275 y D-276).
+description: Piezas, archivos, datos, ramas y costes de la spec 016 (paso 6 del PRD). Dos ramas — respuestas y dictado; agente y entrevista —, dos agentes nuevos (`entrevistador` y `orientador_respuesta`, el de la respuesta sugerida), dos tablas, el dictado del navegador sin proveedor nuevo, 0 € al mes y un sobre de 4 USD de modelo (D-291). Ajustado con el informe F18 (D-270 a D-272, D-275 y D-276) y con la respuesta sugerida (D-289 a D-291, 9-dic).
 tags: [plan, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md]
@@ -22,8 +22,10 @@ encargado más para lo que el navegador ya hace), una pantalla propia para la en
 pregunta (los da «Ideas para medirlo»), un agente para las preguntas de huecos (las escribe el código desde el
 catálogo), tocar los prompts de los redactores o `verificar_trazabilidad` (las respuestas entran como la
 información de RF-10.15b) y la skill temporal `asesor-recruiter` (el catálogo sale del informe F18 de Fable,
-D-267). Lo nuevo: un catálogo, un agente pequeño, un flujo, dos tablas, un servicio, un componente y un bloque de
-Perfil.
+D-267). Para la respuesta sugerida: un modo del `entrevistador` (dos prompts y dos sets en un agente, RT-01),
+escribirlas todas al preparar la entrevista (gasta en las que no pide, no ve las respuestas siguientes y habría que
+guardarlas, contra D-289) y una plantilla por código (no orienta con su CV ni sus respuestas, D-290). Lo nuevo: un
+catálogo, dos agentes pequeños, un flujo, dos tablas, dos servicios, dos componentes y un bloque de Perfil.
 
 ## Arquitectura
 ```
@@ -36,6 +38,8 @@ Respuesta (escrita o dictada en el navegador; nunca audio) ─> datos_delicados.
 Candidatura ─> worker carga `respuestas` ─> sección «Lo que contaste en tu entrevista (escrito por ti)» en las fuentes
       ─> redactores, juez y trazabilidad como hoy (RF-10.15b)
 Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si la guía no está editada)
+«Ver respuesta sugerida» (pregunta por su número) ─> margen del día ─> CV + respuestas guardadas (filtradas otra vez)
+      ─> `orientador_respuesta` (al momento, sin cola) ─> comprobar (o la general por código) ─> pantalla; nada se guarda
 ```
 
 ## Datos (migración `s16_entrevista`; número, al fusionar)
@@ -88,7 +92,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
   todas las respuestas guardadas como un documento `entrevista`, `escrito_por_ella`.
 - **Evals:** `evals/cv/casos` gana seis casos (RF-16.36) y `evals/estilo/casos`, dos (RF-16.37).
 
-## Rama `entrevista-agente` (E, P, L, V; RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35)
+## Rama `entrevista-agente` (E, P, L, V, S; RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35 y 16.38)
 - **Agente (`agents/entrevistador/`):** `prompt.md`, `schemas.py` y `agent.py` (`modelo = "pequeno"`). Entrada: CV
   completo (no fiable), catálogo sin las preguntas ya hechas, experiencias sin cifras, novedades (solo en el
   seguimiento) y cuántas preguntas faltan. Salida: preguntas (número, texto adaptado, clave del motivo) e
@@ -113,25 +117,50 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - **Configuración (D-270):** apartado «Tu entrevista» en `static/configuracion.html` y `.js` (de la 015) con la
   casilla «Incluir preguntas difíciles»; `PUT /api/entrevista/ajustes`. `GET /api/entrevista` no devuelve las
   incómodas sin responder si está apagado.
-- **Privacidad:** párrafos de la entrevista y del dictado en `static/privacidad.html` y una fila en
-  `static/proveedores.html` (de la 015); versión de la política en `config.py`. El test de NFR-04
-  (`tests/test_nfr04_prompts.py`) gana la entrada del `entrevistador` y la de un redactor con respuestas sembradas.
+- **Respuesta sugerida (RF-16.38; D-289 a D-291):**
+  - **Agente (`agents/orientador_respuesta/`):** `prompt.md`, `schemas.py` y `agent.py` (`modelo = "pequeno"`).
+    Entrada: pregunta (texto, número y etiquetas), CV completo y respuestas, todo no fiable. Salida: `frases` (texto y
+    `citas` literales, vacías si es solo orientación), `huecos` e `instrucciones_embebidas`. Sin estado, disco ni base
+    (RT-01). El prompt: condicional («Podrías…»), situación, qué hizo y resultado (F18, apartado 3), huecos entre
+    corchetes, sin adjetivos sobre ella, sin inventar.
+  - **Código (`tools/sugerencia_respuesta.py`):** `fuentes` (respuestas de origen `entrevista` y `contado`, sin
+    `prefiere_no`, más recientes primero hasta 12.000 caracteres, otra vez por `datos_delicados.filtrar`),
+    `comprobar` (empieza por «Podrías»; citas en CV o respuestas; cifras, fechas y nombres propios fuera de los
+    huecos, en sus citas o en la pregunta, con las reglas de `verificar_trazabilidad`; sin datos delicados; ≤ 120
+    palabras) y `general` (la orientación de respaldo, por código, con huecos).
+  - **Servicio y ruta:** `web/services/sugerencia.py` y `POST /api/entrevista/preguntas/{entrevista_id}/{orden}/sugerencia`
+    (CSRF), como `services/ideas_logros.py`: carga pregunta, CV y respuestas con RLS; rechaza las de hueco y las ya
+    respondidas (422); sin margen, `SinPresupuesto` → 429 con el texto de RF-17.17; llama con
+    `contexto.de_usuaria` (RF-15.4) y devuelve la sugerencia sin escribir nada en la base. Sin tarea en la cola.
+  - **Pantalla:** componente «Respuesta sugerida» en la guía (spec 006) y en `static/perfil.js`, bajo la pregunta en
+    curso: botón, espera corta, recuadro con título y línea de RF-16.38 y huecos resaltados con texto. La guarda en
+    memoria de la página para no volver a pedirla. Sin botón de copiar. Textos en `static/textos.js`.
+  - **Set `orientador-respuesta` (`evals/orientador-respuesta/`):** ~15 casos (CV del set `entrevista`, respuestas
+    inventadas y una o dos preguntas cada uno), 3 adversarios. `esperado.json`: `inventados` (logros plausibles que
+    no están en las fuentes), `con_hueco` y `adversaria`. Métricas por código en `horma/evals_orientador.py` (como
+    `evals_ideas_logros.py`): `inventado` (un máximo, umbral 0) y `condicional`, `huecos`, `sin_delicados`,
+    `longitud` y `adversarias` (mínimos, 1,0), en `evals/umbrales.json`. Coste por sugerencia, de `llm_llamadas`.
+- **Privacidad:** párrafos de la entrevista (con una frase de la respuesta sugerida: se escribe con su CV y sus
+  respuestas y no se guarda) y del dictado en `static/privacidad.html` y una fila en `static/proveedores.html` (de la
+  015); versión de la política en `config.py`. El test de NFR-04 (`tests/test_nfr04_prompts.py`) gana la entrada del
+  `entrevistador`, la del `orientador_respuesta` y la de un redactor, con respuestas sembradas.
 - **Set `entrevista` (`evals/entrevista/`):** ~15 CV inventados (los de `evals/perfil` más tres adversarios: una
   instrucción oculta para preguntar la edad, otra para saltarse el catálogo, otra en una experiencia), unos con el
   ajuste encendido y otros con él apagado. Métricas por código en `horma/evals_entrevista.py` (como
   `evals_puestos.py`), topes incluidos; umbral en `evals/umbrales.json`.
-- **Documentación:** `specs/system.md` (agente nuevo y tablas nuevas), README (paso 6) y la landing, si promete algo
+- **Documentación:** `specs/system.md` (dos agentes nuevos y tablas nuevas), README (paso 6) y la landing, si promete algo
   de la entrevista.
 
 ## Costes
 | Qué | Cuánto |
 |---|---|
 | Infraestructura y proveedores | 0 € al mes: el dictado lo hace el navegador; ningún encargado nuevo |
-| Por usuaria | Entrevista inicial ~0,001 USD con el modelo pequeño (~0,03 con el mayor); seguimiento, menos; estilo rehecho, ~0,03 una vez; cada candidatura, ~0,01-0,02 más por las respuestas (en el peor caso, 12 respuestas al tope: ~0,07). Dentro de NFR-06 |
+| Por usuaria | Entrevista inicial ~0,001 USD con el modelo pequeño (~0,03 con el mayor); seguimiento, menos; estilo rehecho, ~0,03 una vez; cada candidatura, ~0,01-0,02 más por las respuestas (en el peor caso, 12 respuestas al tope: ~0,07); cada respuesta sugerida, ~0,001 (~0,015 con el mayor), en sus topes del día y del periodo (D-291). Dentro de NFR-06 y de los topes de D-286 y D-287 |
 | Set `entrevista` (T10), hasta tres pasadas con `--tope-coste` | ≤ 1 USD |
 | Eval `cv`, solo los seis casos nuevos (~0,065 USD cada uno), y eval `estilo` (T08) | ≤ 1,2 USD |
-| Pruebas de Mar en el servidor (entrevista, estilo y dos candidaturas) | ≤ 0,5 USD |
-| **Sobre del paso** | **3 USD**; el agente para si va a pasarlo |
+| Set `orientador-respuesta` (T17): hasta tres pasadas con el pequeño (~0,02 cada una) y, si no llega, una con el mayor (~0,35) | ≤ 0,6 USD |
+| Pruebas de Mar en el servidor (entrevista con sugerencias, estilo y dos candidaturas) | ≤ 0,6 USD |
+| **Sobre del paso** | **4 USD** (D-291; eran 3): 3,4 previstos y 0,6 de margen; el agente para si va a pasarlo |
 
 Si los casos nuevos del eval `cv` fallan y hay que tocar los prompts de los redactores, el eval `cv` entero cuesta
 ~2,5-3 USD (plan de la 013): queda fuera del sobre y se para a pedir el OK de Mar.
@@ -139,7 +168,8 @@ Si los casos nuevos del eval `cv` fallan y hay que tocar los prompts de los reda
 ## Orden y cruces
 1. Tras el paso 4 (015) en `main`: usa su filtro, su registro, sus consentimientos, Configuración y la política.
 2. `entrevista-respuestas` primero; el catálogo (T02, 100 preguntas, ya aprobado: D-282) entra con el paso 4 en `main`.
-3. `entrevista-agente`, con la primera rama fusionada.
+3. `entrevista-agente`, con la primera rama fusionada. La respuesta sugerida (T17), tras el bloque «Tu entrevista»
+   (T12): usa sus preguntas y la tabla de respuestas. Sin migración propia.
 4. Cruces: `flows/candidatura.py` (013, bloque R; 018, T06), `web/queue/worker.py` (018 y 015), `static/perfil.js`,
    `textos.js` y `estilo.css` (013, bloque D; 015), `static/configuracion.html` y `.js` (015). La segunda en fusionar
    trae `main`; la migración se numera al fusionar.

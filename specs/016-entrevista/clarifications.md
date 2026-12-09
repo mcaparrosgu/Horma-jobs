@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: entrevista por texto — Aclaraciones
-description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, las del informe F18 (D-270 a D-272, D-275 y D-276: incómodas con un ajuste y dos como mucho, aviso al empezar y un dilema como mucho), el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
+description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, las del informe F18 (D-270 a D-272, D-275 y D-276: incómodas con un ajuste y dos como mucho, aviso al empezar y un dilema como mucho), el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic. La respuesta sugerida (D-289 a D-291: orientación en condicional, con CV y respuestas, que no se guarda; sobre de 4 USD) y sus supuestos, añadidos el 9-dic, esperan la firma de Mar.
 tags: [clarify, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md]
@@ -22,6 +22,8 @@ repo) y en specs firmadas. Aquí solo se citan.
 | RF-10.12 y 10.12b (spec 010, P8 y P9) | Solo texto: sin audio en Horma (RF-9.8 y 9.8b) ni `valorador_entrevista` (RF-9.9 a 9.9d). Entrevista de 20-30 minutos en su bloque «Tu entrevista» de Perfil |
 | F2-D7 | Se preguntan alcance y resultado; pedir siempre una cifra invita a inventar |
 | D-266, D-267, D-270 a D-272, D-275 y D-276 | Las de Mar del 7-dic, abajo |
+| D-289 a D-291 | Las de Mar del 9-dic sobre la respuesta sugerida, abajo |
+| D-286 y D-287 | Topes de F8: pase, 2 USD al día y 8 por pase; gratuito, 0,30 USD al día y al mes. La sugerencia cabe en ellos (abajo, «Encaje») |
 | F7-D10 | Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo. Respuestas dictadas con un botón que usa el dictado del navegador |
 | F9-D6 | Dictado: en el dispositivo primero; si el navegador no puede, en la nube con aviso previo la primera vez; siempre se puede escribir. Textos del aviso: F9, apartado 11 |
 | PRD 7.2.7 | No es copiloto en vivo, ni entrevista por voz, ni valora las respuestas |
@@ -132,7 +134,82 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 dictado; filtro de datos delicados antes de guardar; sin puntuar), en el borrador de F9, apartado 10 (F18, apartado
 9, nota 5).
 
+## Respuesta sugerida (9-dic; RF-16.38)
+Junto a cada pregunta, «Ver respuesta sugerida»: una orientación para que ella escriba la suya. Desarrolla US-008 y
+RF-014; cumple NFR-01 (nada inventado), NFR-03 (órdenes sin efecto), NFR-04 (sin contacto ni datos delicados en el
+prompt), NFR-06 (cuenta en sus topes) y NFR-09 (1280 y 390 px).
+
+### Decisiones de Mar del 9-dic (por la coordinadora)
+| # | Pregunta | Elegida | Alternativas descartadas |
+|---|---|---|---|
+| D-289 | Qué es la respuesta sugerida | **Solo una orientación** («la respuesta sugerida es solo para servir de inspiración, orientar. Un "podrías decir/contestar..."»): en condicional; se ve y no se guarda ni sirve de fuente para CV y cartas | Guardarla y que cuente como fuente; copiarla con un clic |
+| D-290 | Con qué se escribe | **Con su CV y sus respuestas anteriores** («1 y 2»), con huecos visibles para lo que falta y sin inventar logros. Sin la oferta (D-266) | Solo el CV; CV y oferta |
+| D-291 | Gasto | **El sobre del paso 6 pasa de 3 a 4 USD** («Ampliar el sobre del paso 6 hasta 4 USD (Recomendado)»): 1 USD para construirla y medirla con el modelo real. El coste por sugerencia se anota en el PRD y cuenta en el tope diario | Dentro de los 3 USD; medir antes de decidir |
+
+### Supuestos de Opus (sin pregunta; corrígelos al firmar)
+Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
+- **Un agente pequeño nuevo, `orientador_respuesta`.** Descartado lo más simple, un modo del `entrevistador`: serían
+  dos prompts, dos salidas y dos sets en un agente (RT-01: un prompt y sus esquemas por agente), y el `entrevistador`
+  corre una vez por tanda, con el catálogo, mientras la sugerencia corre una vez por pregunta, con las respuestas.
+  Descartado también escribir las sugerencias en la misma llamada que prepara la entrevista: gastaría en preguntas
+  en las que no la pide, no vería las respuestas que da después (D-290) y obligaría a guardarlas (contra D-289). Y
+  una plantilla por código, sin modelo: no puede orientar con su CV ni con sus respuestas (D-290 y D-291).
+- **Se escribe al pulsar, al momento y sin cola,** como «Ideas para medirlo» (RF-13.4b): una llamada corta con el
+  modelo pequeño. Volver a pulsar en la misma página enseña la misma, sin llamar otra vez; no hay «Otra sugerencia».
+- **Solo en las preguntas de su entrevista, pedidas por su número** (entrevista y orden), nunca para un texto que
+  ella escriba. No sale en «Contar algo más» (no hay pregunta) ni en las preguntas de datos del perfil (RF-16.19).
+- **Sin sugerencia en las preguntas de hueco** (RF-16.6): son neutras a propósito y no piden el motivo; una
+  sugerencia empujaría a contar el porqué, que puede ser personal (D-271 y D-276). Tienen «Prefiero no contarlo».
+  En las incómodas y los dilemas, sí: ella los ha elegido (D-270) y son de trabajo (D-272).
+- **Qué recibe el modelo:** la pregunta (texto, número y etiquetas), su CV completo vigente (ya filtrado, RF-15.5) y
+  sus respuestas guardadas de «Tu entrevista» (orígenes `entrevista` y `contado`; ni las de «Prefiero no
+  contarlo», ni las borradas, ni las del formulario del paso 7), las más recientes primero y hasta 12.000
+  caracteres. Las respuestas pasaron el filtro de datos delicados al guardarse (RF-16.15) y el código las pasa otra
+  vez antes de la llamada (D-290); `quitar_sensibles` sigue como segunda barrera y el contacto no llega (RF-15.4).
+  Lo que está escribiendo y no ha guardado no se envía: la respuesta la escribe ella (D-289). Ni oferta (D-266) ni
+  candidaturas.
+- **Qué devuelve:** de dos a cinco frases que empiezan por «Podrías…», 120 palabras como mucho, con el orden de una
+  respuesta de comportamiento (situación, qué hizo y resultado; F18, apartado 3), sin adjetivos sobre ella
+  (RF-16.25) y con huecos entre corchetes para lo que falta («[cuántas personas]»). Cada dato suyo, con la cita
+  literal del CV o de la respuesta de la que sale (RT-08). Y las órdenes que encuentre, en `instrucciones_embebidas`
+  (RT-07).
+- **El código la comprueba antes de enseñarla,** como las preguntas (RF-16.8): empieza por «Podrías»; cada cita está
+  en el CV o en una respuesta; las cifras, fechas y nombres propios fuera de los huecos están en sus citas o en la
+  pregunta; ninguna palabra de datos delicados (la lista de `tools/datos_delicados.py`); 120 palabras como mucho.
+  Si algo falla, no se enseña la del modelo: sale una orientación general escrita por código, con los mismos
+  huecos («Podrías contar en qué situación fue, qué hiciste tú y qué cambió después: [cuántas personas], [cada
+  cuánto]…»), sin otra llamada.
+- **En pantalla:** un recuadro bajo la pregunta, titulado «Una orientación, no tu respuesta», con la línea «Escríbela
+  con tus palabras. Horma no guarda esta sugerencia ni la usa en tus CV y cartas.». Los huecos, resaltados y con
+  texto, no solo con color (RF-6.7e). Componente nuevo, antes en la guía (RF-6.9).
+- **Sin botón de copiar** (D-289, por confirmar): la respuesta la escribe ella. El texto se puede seleccionar, como
+  cualquier otro: bloquearlo rompería lectores de pantalla y zoom.
+- **No se guarda en ningún sitio:** ni en la base ni en los registros. De la llamada queda lo de todas, en
+  `llm_llamadas`: agente, modelo, tokens y coste, sin texto. Al recargar la página, pulsar otra vez es otra llamada.
+- **Topes:** antes de llamar, el código comprueba el margen del día (hoy, `presupuesto.restante_hoy`, como «Ideas
+  para medirlo»; con la 017, su único cálculo del margen, RF-17.6). Sin margen, el botón se desactiva con el mensaje
+  de RF-17.17 (RF-17.23). Cuenta como gasto de la entrevista (RF-17.5) en el día y en el periodo; no es lo que Horma
+  hace sola, así que no entra en el tope de puntuar sola (D-274).
+- **Modelo:** el pequeño. Si su set no llega al umbral, una pasada con el mayor dentro del sobre; quedarse con el
+  mayor pide antes el OK de Mar, porque cambia el coste por sugerencia y el gratuito (abajo).
+- **Rama:** la segunda, `entrevista-agente`, tras el bloque «Tu entrevista» (T12): usa las preguntas preparadas y la
+  tabla de respuestas de la primera. Sin migración ni tabla nueva.
+
+### Encaje
+- **Nunca copiloto en vivo (F7-D10; PRD, 7.2.7).** Un copiloto en vivo recibe las preguntas de una entrevista real
+  mientras ocurre y le sopla la respuesta. Aquí la sugerencia solo existe para las preguntas que Horma ya le ha hecho
+  en su práctica, pedidas por su número: Horma no recibe nunca una pregunta escrita por ella, ni audio, ni texto de
+  otra aplicación (el dictado solo escribe la respuesta de ella). Y es una orientación con huecos, no una respuesta para leer en voz alta.
+- **Topes del gratuito y del pase (D-286 y D-287).** Estimado: ~0,001 USD por sugerencia con el modelo pequeño
+  (entrada de unos 5.000 tokens y salida de unos 400; ~0,015 con el mayor). Una entrevista entera con sugerencia en
+  sus 12 preguntas: ~0,012 USD, el 4 % del gratuito (0,30 USD al día y al mes) y el 0,6 % del día del pase (2 USD).
+  Con el mayor serían ~0,18 USD, el 60 % del gratuito: por eso cambiar de modelo pide el OK de Mar. El coste real se
+  mide en T15 y se anota en el PRD, paso 6.
+
 ## Sin comprobar
+- Si el modelo pequeño escribe sugerencias útiles sin inventar (T17). La comprobación por código coge cifras, fechas
+  y nombres; un logro inventado sin cifras («mejoraste el servicio») solo lo mide el set, con la lista de cada caso.
+- Cuánto tarda una sugerencia con el modelo pequeño (estimado: unos segundos).
 - Los nombres exactos de la API de reconocimiento en el dispositivo de Chrome 139+ y si el paquete `es-ES` existe
   (F9 lo marca sin confirmar). Si no existe, en Chrome se dicta en la nube, con aviso.
 - La calidad del dictado en español en Safari y en el teclado del móvil.
