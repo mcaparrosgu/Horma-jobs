@@ -120,8 +120,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   y da 404 por el dominio público; (4) la CI entra con una credencial OAuth efímera de etiqueta `tag:ci`, con permiso solo
   para el 22 del servidor; secretos nuevos `TS_OAUTH_CLIENT_ID` y `TS_OAUTH_SECRET` en el entorno `produccion`;
   (5) **no es subencargado del RGPD**: solo coordina la conexión y no ve datos de usuarias ni de Horma (el tráfico va
-  cifrado de punto a punto); por eso no entra en la 015, y si Mar o el abogado no lo ven así, se añade a la página de
-  subencargados; (6) si Tailscale cae, se reabre el 22 desde la consola de OVH.
+  cifrado de punto a punto); por eso no entra en la 015 (aceptado por Mar el 9-dic, D-305); (6) si Tailscale cae, se reabre el 22 desde la consola de OVH.
 - **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
 - **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
 
