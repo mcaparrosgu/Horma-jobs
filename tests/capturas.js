@@ -45,6 +45,7 @@ const pantallas = (candidatura) => [
   ['ofertas-envio-boton', '/ofertas', { accion: abrirConCandidatura }],
   ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
   ['candidaturas', '/candidaturas'],
+  ['candidaturas-registro', '/candidaturas', { accion: pulsar('#registro-lista summary') }],
   ['candidatura', `/candidaturas/${candidatura}`],
   ['configuracion', '/configuracion'],
   ['privacidad', '/privacidad', { anonima: true }],

@@ -30,6 +30,7 @@ class Formulario(BaseModel):
 
     portal: str
     campos: list[Campo]
+    captcha: bool = False
 
 
 class Respuesta(BaseModel):
@@ -37,9 +38,11 @@ class Respuesta(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     campo: str
+    etiqueta: str | None = Field(default=None, description="La pregunta, para el registro (RF-11.13).")
     valor: str | None = None
     origen: Origen | None = None
     enlace: str | None = None
+    dato: str | None = Field(default=None, description="Cuál de los de RF-11.9, si el origen es «datos».")
 
 
 class Pausa(BaseModel):
@@ -51,3 +54,25 @@ class Pausa(BaseModel):
     tipo: TipoCampo = "texto"
     opciones: list[str] = Field(default_factory=list)
     enlace: str | None = None
+
+
+# El estado de un envío (D-004) y sus pasos legales. Desde `enviando` no se vuelve atrás: nunca dos veces.
+_ANTES = {"cancelada", "enviala_tu"}
+TRANSICIONES: dict[str, set[str]] = {
+    "preparando": {"pendiente_de_ti", "en_tanda", *_ANTES},
+    "pendiente_de_ti": {"preparando", "en_tanda", *_ANTES},
+    "en_tanda": {"preparando", "pendiente_de_ti", "enviando", *_ANTES},
+    "enviando": {"enviada", "sin_confirmar", "fallida"},
+    "sin_confirmar": {"enviada"},
+    "enviada": set(), "fallida": set(), "cancelada": set(), "enviala_tu": set(),
+}
+
+
+class EnvioIlegal(Exception):
+    """Ese cambio de estado no existe."""
+
+
+def transicion_envio(de: str, a: str) -> str:
+    if a not in TRANSICIONES.get(de, set()):
+        raise EnvioIlegal(f"No se puede pasar de «{de}» a «{a}»")
+    return a
