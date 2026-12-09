@@ -134,6 +134,10 @@ async function arrancar(activa) {
   }
   const yo = await r.json();
   csrf = yo.csrf;
+  if (yo.politica_pendiente) {   // RF-15.22: la política nueva, antes de seguir
+    location.href = "/politica-nueva";
+    return null;
+  }
   const marca = document.querySelector(".cabecera .marca");   // RF-10.1d: la marca lleva a Ofertas
   if (marca) marca.href = "/ofertas";
   const nav = $("pestanas");
@@ -151,7 +155,8 @@ async function arrancar(activa) {
     nav.append(a);
   }
   const derecha = $("derecha");
-  const persona = nodo("span", null, "persona");
+  const persona = nodo("a", null, "persona");   // RF-15.17: el nombre abre Configuración
+  persona.href = "/configuracion";
   derecha.append(persona);
   const tema = nodo("button", "Tema oscuro", "secundario");
   tema.type = "button";
@@ -189,13 +194,12 @@ async function arrancarAdmin() {
 async function pintarPersona(persona) {
   try {
     const r = await fetch("/api/perfil");
-    if (!r.ok) return;
-    const nombre = ((await r.json()).perfil || {}).nombre;
-    if (!nombre || !nombre.trim()) return;
-    persona.append(nodo("span", nombre.trim().charAt(0).toUpperCase(), "avatar"), nodo("span", nombre.trim(), "nombre"));
+    const nombre = r.ok ? (((await r.json()).perfil || {}).nombre || "").trim() : "";
+    persona.append(nodo("span", (nombre || "T").charAt(0).toUpperCase(), "avatar"), nodo("span", nombre || "Tu cuenta", "nombre"));
     persona.firstChild.setAttribute("aria-hidden", "true");
+    persona.setAttribute("aria-label", nombre ? `${nombre}: Configuración` : "Tu cuenta: Configuración");
   } catch (e) {
-    /* sin nombre: la cabecera sigue funcionando */
+    /* la cabecera sigue funcionando */
   }
 }
 

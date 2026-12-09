@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidad · Horma</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/tema.js"></script>
+</head>
+<body>
+  <header class="cabecera"><a class="marca" href="/">Horma</a></header>
+  <main class="ancho texto-legal">
+    <h1 class="titulo-pantalla">Política de privacidad</h1>
+    <p class="suave">Versión <span data-politica="version"></span>, del <span data-politica="fecha"></span>.</p>
+
+    <h2>Quién responde de tus datos</h2>
+    <p><span data-responsable="nombre"></span> (NIF <span data-responsable="nif"></span>), con domicilio en
+      <span data-responsable="domicilio"></span>. Contacto: <span data-responsable="correo"></span>.</p>
+
+    <h2>Qué guardamos</h2>
+    <p>Tu CV, tu perfil, lo que buscas, tus candidaturas y las notas de encaje. De Google solo tomamos un
+      identificador, y tu nombre y tu correo para rellenar tu contacto: puedes cambiarlos.</p>
+
+    <h2>Para qué</h2>
+    <p>Recomendarte ofertas y preparar tus candidaturas. Nada más. No vendemos tus datos ni mostramos publicidad.</p>
+
+    <h2>Quién más los ve</h2>
+    <p>Anthropic (el modelo de IA, en EE. UU., con las garantías que exige la ley europea) y el proveedor del
+      servidor. La lista completa, con país y para qué, está en <a href="/proveedores">proveedores</a>.</p>
+    <p>Antes de enviar tu CV al modelo, quitamos tu nombre, tu contacto y tu dirección, y las líneas con datos
+      delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…). Te enseñamos cuáles.</p>
+    <p><strong>No entrenamos ninguna IA con tus datos,</strong> y nuestro proveedor tampoco.</p>
+
+    <h2>La nota de encaje</h2>
+    <p>La calcula una IA comparando tu perfil con cada oferta. Solo la ves tú y decides tú.</p>
+
+    <h2>Cuánto tiempo los guardamos</h2>
+    <p>Hasta que borres tu cuenta. Al pedirlo, tu cuenta se cierra al momento y tienes 30 días para recuperarla;
+      pasados, se borra todo, y en las copias de seguridad desaparece 14 días después. Si no entras en 12 meses,
+      te avisamos y la borramos al mes siguiente (si no podemos avisarte, a los 13 meses).</p>
+
+    <h2>Tus derechos</h2>
+    <p>Ver, corregir, descargar y borrar tus datos desde <a href="/configuracion">Configuración</a>, o escribiendo
+      a <span data-responsable="correo"></span>. Respondemos en un mes. También puedes reclamar ante la Agencia
+      Española de Protección de Datos (aepd.es).</p>
+
+    <h2>Edad mínima</h2>
+    <p>Horma es para personas de 16 años o más.</p>
+
+    <p class="suave"><a href="/proveedores">Proveedores</a> · <a href="/aviso-legal">Aviso legal</a></p>
+  </main>
+  <script src="/static/legal.js"></script>
+  <script src="/static/pwa.js"></script>
+</body>
+</html>

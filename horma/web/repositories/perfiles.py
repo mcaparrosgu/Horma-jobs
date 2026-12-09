@@ -140,6 +140,11 @@ def guardar_perfil(s: Session, usuaria_id: int, perfil_id: int, perfil: Perfil,
         s.execute(text("insert into origen (usuaria_id, entidad, entidad_id, campo, fragmento) "
                        "values (:u, 'perfil', :i, :c, :f)"),
                   {"u": usuaria_id, "i": perfil_id, "c": campo, "f": fragmento})
+    version = s.execute(text("select version from perfiles where id = :i"), {"i": perfil_id}).scalar_one()
+    sin_huerfanos = s.execute(text(f"select not {_HUERFANO.format(t='perfiles')} from perfiles "
+                                   "where id = :i"), {"i": perfil_id}).scalar_one()
+    if sin_huerfanos:   # RF-15.13: ya hay una versión hecha sin el CV que se quitó
+        purgar_de_cvs_borrados(s, version)
 
 
 def guardar_pendientes(s: Session, perfil_id: int, pendientes: list[dict]) -> None:
@@ -153,6 +158,24 @@ def marcar_error_perfil(s: Session, perfil_id: int, motivo: str) -> None:
     s.execute(text("update perfiles set estado = 'error', motivo_error = :m where id = :i "
                    "and estado <> 'retirado'"),
               {"i": perfil_id, "m": motivo[:500]})
+
+
+_HUERFANO = ("exists (select 1 from jsonb_path_query({t}.datos, '$.**.cv_id') v "
+             "where jsonb_typeof(v) = 'number' "
+             "and (v #>> '{{}}')::int not in (select id from cv_archivos))")
+
+
+def purgar_de_cvs_borrados(s: Session, hasta_version: int | None = None) -> int:
+    """RF-15.13: quita las versiones del perfil (y sus citas de `origen`) hechas con un CV que ya no existe.
+    Con `hasta_version`, solo las anteriores a ella (la recién rehecha, que ya no cita CV borrados); sin
+    ella, todas (la usuaria se quedó sin CV). Lo que escribió ella sigue en las versiones rehechas."""
+    filtro = "and version < :v" if hasta_version is not None else ""
+    ids = list(s.execute(text(f"select id from perfiles p where {_HUERFANO.format(t='p')} {filtro}"),
+                         {"v": hasta_version}).scalars())
+    for i in ids:
+        s.execute(text("delete from origen where entidad = 'perfil' and entidad_id = :i"), {"i": i})
+        s.execute(text("delete from perfiles where id = :i"), {"i": i})
+    return len(ids)
 
 
 def retirar_todos(s: Session) -> None:

@@ -40,6 +40,16 @@ const pantallas = (candidatura) => [
   ['ofertas-anadir', '/ofertas', { accion: pulsar('#abrir-anadir'), ventana: true }],
   ['candidaturas', '/candidaturas'],
   ['candidatura', `/candidaturas/${candidatura}`],
+  ['configuracion', '/configuracion'],
+  ['privacidad', '/privacidad', { anonima: true }],
+  ['proveedores', '/proveedores', { anonima: true }],
+  ['aviso-legal', '/aviso-legal', { anonima: true }],
+  ['recuperar', '/recuperar', { anonima: true }],
+  ['configuracion', '/configuracion'],
+  ['privacidad', '/privacidad', { anonima: true }],
+  ['proveedores', '/proveedores', { anonima: true }],
+  ['aviso-legal', '/aviso-legal', { anonima: true }],
+  ['recuperar', '/recuperar', { anonima: true }],
   ['admin-ingesta', '/ingesta'],
   ['admin-ingesta-excluidos', '/ingesta', { excluidos: true, ventana: true, accion: async (p) => { await p.locator('#t-exclusiones').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
   ['admin-ingesta-vigia', '/ingesta', { vigia: true, ventana: true, accion: async (p) => { await p.locator('#t-vigia').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
@@ -111,7 +121,8 @@ const pantallas = (candidatura) => [
           const p = await ctx.newPage();
           const archivo = `${nombre}-${ancho}-${tema}.png`;
           try {
-            await p.goto(BASE + ruta, { waitUntil: 'networkidle' });
+            await p.goto(BASE + ruta, { waitUntil: 'load', timeout: 60000 });
+            await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
             if (accion) await accion(p);
             const total = await p.evaluate(() => document.documentElement.scrollWidth);
             await p.screenshot({ path: path.join(salida, archivo), fullPage: !ventana });

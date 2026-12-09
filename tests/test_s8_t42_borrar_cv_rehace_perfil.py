@@ -77,8 +77,8 @@ def test_borrar_el_ultimo_deja_sin_perfil_y_las_candidaturas_siguen(
     assert not servicio_perfil.hay_perfil(motor_app, u)
     ver = servicio_perfil.ver(motor_app, u)
     assert ver["perfil"] is None and ver["construyendo"] is False and ver["error"] is None
-    with sesion_de(motor_app, u) as s:   # la versión se conserva: las candidaturas apuntan a ella
-        assert perfiles.por_version(s, pv)["estado"] == "retirado"
+    with sesion_de(motor_app, u) as s:   # RF-15.13: la versión hecha con ese CV se borra
+        assert perfiles.por_version(s, pv) is None
     assert [t for t in _tareas(motor_app, u, "perfilar") if t[1] == "pendiente"] == []   # no se rehace nada
 
 

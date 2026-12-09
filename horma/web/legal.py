@@ -1,0 +1,20 @@
+"""Textos legales (spec 015, RF-15.21 y RF-15.22): versión de la política y datos de la responsable.
+
+La versión sube cuando cambia la política; cada usuaria ve lo que cambia antes de seguir. Los datos de la
+responsable salen de los ajustes del servidor, nunca del código."""
+from horma import config
+
+POLITICA = {
+    "version": "2026-12-08",
+    "fecha": "8 de diciembre de 2026",
+    "cambios": "Primera versión de la política de privacidad de Horma.",
+}
+
+
+def datos() -> dict:
+    a = config.ajustes()
+    return {
+        "responsable": {"nombre": a.horma_responsable_nombre, "nif": a.horma_responsable_nif,
+                        "domicilio": a.horma_responsable_domicilio, "correo": a.horma_responsable_correo},
+        "politica": POLITICA,
+    }
