@@ -236,9 +236,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T40 — Cierre de G: suite en verde y PR. Lo de Mar (escribir a su dirección de Horma, recibir la copia y ver el
   cambio con «Deshacer») va en el lote de T47.
 
-### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36i; D-214, D-215, D-307) 🔒 bloque G (buzón, `procesar_correo` y `direcciones_horma`) desde T50
+### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 bloque G (buzón, `procesar_correo` y `direcciones_horma`) desde T50
 Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
-común por SQL (D-307).
+común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
 - [ ] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
   - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
     lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
@@ -253,7 +253,8 @@ común por SQL (D-307).
 - [ ] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
   - **Test:** las alertas inventadas con DMARC «pass» se reconocen; con el `From` de un portal y DMARC «fail»
     (falsificada), sigue RF-11.19 y no crea ofertas; un dominio parecido (`indeed.com.ejemplo.net`) no pasa; un portal
-    sin lector activo sigue RF-11.19; la copia de RF-11.18b sale en todos los casos.
+    sin lector activo sigue RF-11.19. Copia (D-308): una alerta reconocida con ofertas no se copia; sin ofertas, sí;
+    lo no reconocido y el código de confirmación de Gmail, también.
 - [ ] T51 — Migración (`ofertas.alerta_portal` e índice único) y `alertas.guardar` (RF-11.36b, 11.36d).
   - **Test:** las ofertas son privadas de esa usuaria (otra no las ve; no salen en el catálogo común); el mismo correo
     otra vez no duplica, con id y sin él; leer y guardar no llama al modelo ni a la red (un proveedor y una red de pega
@@ -278,15 +279,23 @@ común por SQL (D-307).
     la regla de envío no la toma (si T13 ya está, el test va en `regla_envio`); los textos, en `textos.js` y sin
     palabras prohibidas.
   - **Navegador:** Ofertas y el detalle de una oferta de alerta con enlace, sin él y cruzada con el catálogo.
-- [ ] T54 — «Tu dirección de Horma» en Configuración (RF-11.36i) y política de privacidad (RF-15.21).
+- [ ] T54a — 🛑 Mar: capturas para el reenvío guiado (D-309), desde sus cuentas: crear una alerta de Indeed con otra
+  dirección; en Gmail, crear el filtro que reenvía y confirmar la dirección de destino; en Outlook, la regla de reenvío
+  (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; cuando quiera, antes de T54. Se dejan fuera del
+  repo (`Extra Horma jobs\capturas-alertas`) y Sonnet tapa todo dato personal antes de subirlas.
+- [ ] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
+  privacidad (RF-15.21).
   - **Test:** crearla no activa el envío ni guarda el consentimiento `envio`; activar el envío después usa la misma
-    dirección; la política sube de versión con el párrafo de la dirección y las alertas.
-  - **Navegador:** Configuración.
+    dirección; cada portal enseña sus pasos y su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»);
+    la primera alerta reconocida de un portal avisa «Ya llega tu alerta de <portal>» una sola vez; las capturas
+    llevan texto alternativo; la política sube de versión con el párrafo de la dirección y las alertas.
+  - **Navegador:** Configuración, con las tres pestañas y el aviso, a 1280 y 390 px. Mira también que las capturas no
+    enseñan ningún dato personal.
 - [ ] T55 — Aviso a la administradora y tope diario (RF-11.36h).
   - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
     las demás se descartan y se avisa.
-- [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (dar de alta una alerta hacia su dirección de Horma y ver sus
-  ofertas) va en el lote de T47.
+- [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
+  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada) va en el lote de T47.
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
 - [ ] T41 — Tareas `aviso_vispera` y `tanda`.
