@@ -46,7 +46,18 @@ def estado(engine: Engine, usuaria_id: int) -> dict:
         dificiles = repo.dificiles(s)
         preparando = tareas.sin_terminar(s, TAREA, usuaria_id)
         hechas = repo.claves_respondidas(s)
-        preguntas = [{**p, "respondida": clave_de(p) in hechas}
+        fila = perfiles.vigente(s)
+        perfil = perfiles.perfil_modelo(fila) if fila else None
+        exps = _experiencias(perfil) if perfil else []
+        indices = {e["clave"]: i for i, e in enumerate(exps)}
+        sin_cifras = {e["clave"] for e in exps if e["sin_cifras"]}
+        huellas = {h.clave: aviso_de_hueco(h).huella
+                   for h in (detectar_huecos(perfil, date.today()) if perfil else [])}
+        preguntas = [{**p, "respondida": clave_de(p) in hechas,
+                      "hueco": ({"clave": p["clave"], "huella": huellas.get(p["clave"], "")}
+                                if p.get("origen") == "hueco" else None),
+                      "experiencia_indice": (indices.get(p.get("experiencia"))
+                                             if p.get("experiencia") in sin_cifras else None)}
                      for p in ((ultima or {}).get("preguntas") or {}).get("preguntas", [])
                      if dificiles or "incómoda" not in p.get("tipos", []) or clave_de(p) in hechas]
         abierta = ultima is not None and ultima["terminada_en"] is None

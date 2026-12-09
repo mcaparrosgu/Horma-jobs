@@ -1128,6 +1128,7 @@ $("estilo-reanalizar").addEventListener("click", async () => {
   if (op.ok) idiomasValidos = op.datos.grupos.idiomas.map((x) => x.valor);
   await cargarCvs();
   await cargarPerfil();
+  await cargarEntrevista();
 })();
 
 // El diseño del PDF de «Tu CV completo» (RF-13.26): el enlace lleva el diseño elegido.

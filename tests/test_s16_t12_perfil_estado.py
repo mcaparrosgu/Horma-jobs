@@ -108,3 +108,29 @@ def test_el_seguimiento_se_ofrece_solo_con_novedades(app, motor_app):
         s.execute(text("update entrevistas set preguntas = jsonb_set(preguntas, '{preguntado}', "
                        "'{\"huecos\": [], \"experiencias\": [], \"sin_cifras\": []}')"))
     assert _estado(c)["seguimiento"] == pe.SEGUIMIENTO[1]   # el CV tiene experiencias que no constan
+
+
+# --- Textos y pantallas (estáticos; el navegador se mira en el pase de capturas) ---------------------------
+def _leer(ruta):
+    from pathlib import Path
+    return Path("horma/web/static", ruta).read_text(encoding="utf-8")
+
+
+def test_los_textos_de_la_entrevista_y_la_fila_de_rf_10_2():
+    t = _leer("textos.js")
+    assert ("Preguntas de recruiter que respondes por escrito o dictando. "
+            "Horma usa lo que cuentas en tus CV y cartas.") in t
+    assert "Horma no guarda los datos delicados" in t
+    assert "Incluir preguntas difíciles" in t and "Prefiero no contarlo" in t and "Saltar por ahora" in t
+    bloque = t[t.index("entrevista: {\n    titulo"):t.index("leidoAntes")]
+    for palabra in ("match", "ATS", "trazabilidad"):
+        assert palabra not in bloque
+
+
+def test_perfil_carga_el_bloque_y_configuracion_el_ajuste():
+    assert 'id="entrevista"' in _leer("perfil.html") and "entrevista.js" in _leer("perfil.html")
+    assert "dictado.js" in _leer("perfil.html")
+    assert "/api/entrevista/ajustes" in _leer("configuracion.js")
+    assert 'id="dificiles"' in _leer("configuracion.html")
+    js = _leer("entrevista.js")
+    assert "innerHTML" not in js   # solo textContent
