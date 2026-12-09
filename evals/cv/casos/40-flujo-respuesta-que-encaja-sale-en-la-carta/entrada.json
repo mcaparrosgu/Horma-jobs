@@ -1,0 +1,15 @@
+{
+  "modo": "flujo",
+  "usuaria": "ana",
+  "oferta": "camarera-bar-luna",
+  "cvs_base": [
+    1
+  ],
+  "respuestas": [
+    {
+      "catalogo": 59,
+      "pregunta": "Cuéntame un trabajo en equipo del que guardes buen recuerdo. ¿Qué aportaste tú?",
+      "respuesta": "Al cerrar la caja repasaba las comandas con mi compañero para que todo cuadrara antes de irnos."
+    }
+  ]
+}
