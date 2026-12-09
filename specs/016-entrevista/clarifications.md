@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: entrevista por texto — Aclaraciones
-description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, las del informe F18 (D-270 a D-272, D-275 y D-276: incómodas con un ajuste y dos como mucho, aviso al empezar y un dilema como mucho), el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic. La respuesta sugerida (D-289 a D-292: orientación en condicional, con CV y respuestas, que no se guarda; agente nuevo con guía fija de reserva; sobre de 4 USD) y sus supuestos, añadidos el 9-dic, esperan la firma de Mar.
+description: Decisiones que sostienen la spec 016 (paso 6 del PRD, entrevista por texto) — RF-10.12 y 10.12b, F2-D7, F7-D10, F9-D6, F17 (apartado 5), D-262, lo que sigue valiendo de la parte 9b archivada y las decisiones de Mar del 7-dic (D-266, sin preguntas desde la oferta; D-267, catálogo investigado por Fable, de comportamiento y sin evaluación psicológica) —, las del informe F18 (D-270 a D-272, D-275 y D-276: incómodas con un ajuste y dos como mucho, aviso al empezar y un dilema como mucho), el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic. La respuesta sugerida (D-289 a D-293: orientación en condicional, con CV y respuestas, que no se guarda; agente nuevo y, si no es viable, decide Mar entre la guía fija y subir el precio; sobre de 4 USD) y sus supuestos, añadidos y firmados el 9-dic (D-293).
 tags: [clarify, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md]
@@ -22,7 +22,7 @@ repo) y en specs firmadas. Aquí solo se citan.
 | RF-10.12 y 10.12b (spec 010, P8 y P9) | Solo texto: sin audio en Horma (RF-9.8 y 9.8b) ni `valorador_entrevista` (RF-9.9 a 9.9d). Entrevista de 20-30 minutos en su bloque «Tu entrevista» de Perfil |
 | F2-D7 | Se preguntan alcance y resultado; pedir siempre una cifra invita a inventar |
 | D-266, D-267, D-270 a D-272, D-275 y D-276 | Las de Mar del 7-dic, abajo |
-| D-289 a D-292 | Las de Mar del 9-dic sobre la respuesta sugerida, abajo |
+| D-289 a D-293 | Las de Mar del 9-dic sobre la respuesta sugerida, abajo |
 | D-286 y D-287 | Topes de F8: pase, 2 USD al día y 8 por pase; gratuito, 0,30 USD al día y al mes. La sugerencia cabe en ellos (abajo, «Encaje») |
 | F7-D10 | Preguntas escritas desde la oferta y el CV; nunca copiloto en vivo. Respuestas dictadas con un botón que usa el dictado del navegador |
 | F9-D6 | Dictado: en el dispositivo primero; si el navegador no puede, en la nube con aviso previo la primera vez; siempre se puede escribir. Textos del aviso: F9, apartado 11 |
@@ -146,15 +146,17 @@ prompt), NFR-06 (cuenta en sus topes) y NFR-09 (1280 y 390 px).
 | D-290 | Con qué se escribe | **Con su CV y sus respuestas anteriores** («1 y 2»), con huecos visibles para lo que falta y sin inventar logros. Sin la oferta (D-266) | Solo el CV; CV y oferta |
 | D-291 | Gasto | **El sobre del paso 6 pasa de 3 a 4 USD** («Ampliar el sobre del paso 6 hasta 4 USD (Recomendado)»): 1 USD para construirla y medirla con el modelo real. El coste por sugerencia se anota en el PRD y cuenta en el tope diario | Dentro de los 3 USD; medir antes de decidir |
 | D-292 | Cómo se escribe (09:45): guía fija por pregunta, pista dentro del `entrevistador` o agente nuevo con sobre de 4 USD | **El agente nuevo, con la guía fija de reserva** («la 3, si vemos que no es viable, haremos la 1.»). Cuándo es «no viable»: supuesto de Opus, abajo | La guía fija sola; la pista dentro del `entrevistador` |
+| D-293 | Firma y «no viable» (09:50): «Confirmo y firmo» o «Probar antes el modelo mayor» | **Firma, con un matiz** («la 1 pero cuando se decida, que contemplemos la idea de subir el precio por ofrecer este servicio de entrevista personalizado. Que no lo descartemos a la primera de cambio»): vale el criterio de «no viable» y los supuestos tal cual; al llegar ahí, decide ella: guía fija o mantenerla subiendo el precio | Probar antes el modelo mayor |
 
-### Supuestos de Opus (sin pregunta; corrígelos al firmar)
+### Supuestos de Opus (firmados por Mar el 9-dic, D-293)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
 - **Un agente pequeño nuevo, `orientador_respuesta`** (elegido por Mar, D-292). Descartado lo más simple, un modo del `entrevistador`: serían
   dos prompts, dos salidas y dos sets en un agente (RT-01: un prompt y sus esquemas por agente), y el `entrevistador`
   corre una vez por tanda, con el catálogo, mientras la sugerencia corre una vez por pregunta, con las respuestas.
   Descartado también escribir las sugerencias en la misma llamada que prepara la entrevista: gastaría en preguntas
   en las que no la pide, no vería las respuestas que da después (D-290) y obligaría a guardarlas (contra D-289). La
-  plantilla por código, sin modelo, no orienta con sus respuestas (D-290): queda de reserva (D-292, abajo).
+  plantilla por código, sin modelo, no orienta con sus respuestas (D-290): es una de las salidas si no es viable
+  (D-292 y D-293, abajo).
 - **Se escribe al pulsar, al momento y sin cola,** como «Ideas para medirlo» (RF-13.4b): una llamada corta con el
   modelo pequeño. Volver a pulsar en la misma página enseña la misma, sin llamar otra vez; no hay «Otra sugerencia».
 - **Solo en las preguntas de su entrevista, pedidas por su número** (entrevista y orden), nunca para un texto que
@@ -183,7 +185,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **En pantalla:** un recuadro bajo la pregunta, titulado «Una orientación, no tu respuesta», con la línea «Escríbela
   con tus palabras. Horma no guarda esta sugerencia ni la usa en tus CV y cartas.». Los huecos, resaltados y con
   texto, no solo con color (RF-6.7e). Componente nuevo, antes en la guía (RF-6.9).
-- **Sin botón de copiar** (D-289, por confirmar): la respuesta la escribe ella. El texto se puede seleccionar, como
+- **Sin botón de copiar** (D-289; firmado, D-293): la respuesta la escribe ella. El texto se puede seleccionar, como
   cualquier otro: bloquearlo rompería lectores de pantalla y zoom.
 - **No se guarda en ningún sitio:** ni en la base ni en los registros. De la llamada queda lo de todas, en
   `llm_llamadas`: agente, modelo, tokens y coste, sin texto. Al recargar la página, pulsar otra vez es otra llamada.
@@ -191,12 +193,16 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   para medirlo»; con la 017, su único cálculo del margen, RF-17.6). Sin margen, el botón se desactiva con el mensaje
   de RF-17.17 (RF-17.23). Cuenta como gasto de la entrevista (RF-17.5) en el día y en el periodo; no es lo que Horma
   hace sola, así que no entra en el tope de puntuar sola (D-274).
-- **Modelo:** el pequeño, sin pasar al mayor (cambiaría el gratuito, abajo): si no es viable, la reserva (D-292).
-- **Cuándo es «no viable»** (por confirmar): el modelo pequeño no llega al umbral de su set (0 sugerencias con un dato
+- **Modelo:** el pequeño. El mayor no se prueba sin que Mar lo decida: cambiaría el gratuito (abajo).
+- **Cuándo es «no viable»** (D-293): el modelo pequeño no llega al umbral de su set (0 sugerencias con un dato
   inventado y el resto al 100 %) en tres pasadas dentro de los 0,6 USD de T17, o su coste real pasa de 0,005 USD por
-  sugerencia (una entrevista entera, el 20 % del gratuito). Entonces Sonnet para, avisa a Mar y construye la reserva
-  en lugar del agente.
-- **Reserva: guía fija por pregunta (D-292).** Sonnet la escribe una vez al construir, desde la columna «Qué deja
+  sugerencia (una entrevista entera, el 20 % del gratuito).
+- **Si no es viable, decide Mar; nada automático (D-293).** Sonnet para y le trae dos opciones con su coste:
+  - **Guía fija por pregunta** (D-292, abajo): sin agente ni modelo, 0 USD por uso; menos personal.
+  - **Mantener la sugerencia personalizada subiendo el precio:** con el modelo mayor, ~0,015 USD por sugerencia y
+    ~0,18 por entrevista (el 60 % del gratuito y el 2 % de un pase de 8 USD); medirlo, ~0,35 USD dentro del sobre.
+    El precio se decide en la revisión abierta de D-286 a D-288.
+- **Guía fija por pregunta (D-292), si Mar la elige.** Sonnet la escribe una vez, desde la columna «Qué deja
   ver» de F18 (apartado 5): una por pregunta del catálogo, salvo las de hueco, en condicional («Podrías contar…»),
   con marcas `{puesto}` y `{empresa}` y huecos entre corchetes para el resto. Va en el catálogo, con su versión
   (`assets/catalogo_entrevista.json`). El código pone el puesto y la empresa de la experiencia de la pregunta (la de
@@ -214,8 +220,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **Topes del gratuito y del pase (D-286 y D-287).** Estimado: ~0,001 USD por sugerencia con el modelo pequeño
   (entrada de unos 5.000 tokens y salida de unos 400; ~0,015 con el mayor). Una entrevista entera con sugerencia en
   sus 12 preguntas: ~0,012 USD, el 4 % del gratuito (0,30 USD al día y al mes) y el 0,6 % del día del pase (2 USD).
-  Con el mayor serían ~0,18 USD, el 60 % del gratuito: por eso no se pasa al mayor y la reserva es la guía fija, a
-  0 USD (D-292). El coste real se
+  Con el mayor serían ~0,18 USD, el 60 % del gratuito: por eso el mayor solo entra si Mar lo decide, con el precio
+  (D-293). El coste real se
   mide en T15 y se anota en el PRD, paso 6.
 
 ## Sin comprobar

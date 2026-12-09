@@ -1,7 +1,7 @@
 ---
 type: spec
 title: entrevista por texto — Spec funcional
-description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo, el bloque «Tu entrevista» de Perfil y la respuesta sugerida, una orientación que no se guarda. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (RF-16.38; D-289 a D-291), añadida el 9-dic, espera la firma de Mar.
+description: Requisitos en notación EARS de la spec 016 (paso 6 del PRD). Catálogo de preguntas de recruiter que aprueba Mar, entrevista inicial y seguimiento con un agente (`entrevistador`), respuestas por escrito o dictadas con el navegador (dispositivo primero, nube con aviso), tabla de respuestas compartida con el envío, respuestas como fuente de CV, carta y estilo, el bloque «Tu entrevista» de Perfil y la respuesta sugerida, una orientación que no se guarda. Sustituye a la parte 9b de la 009. Firmada el 7-dic y ajustada ese día con el informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (RF-16.38; D-289 a D-293), añadida y firmada el 9-dic.
 tags: [spec, entrevista, dictado, respuestas, estilo, agentes]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../011-aplicacion-autonoma/spec.md]

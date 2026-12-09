@@ -351,7 +351,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     anteriores, ya pasadas por el filtro de datos delicados (paso 4), con huecos visibles para lo que falta y sin
     inventar logros (NFR-01) ni usar la oferta (D-266). Se ve y no se guarda, ni sirve de fuente para CV y cartas;
     sin botón de copiar. Solo para las preguntas que Horma le hace en su entrevista, nunca para una que escriba ella:
-    no es un copiloto en vivo (7.2.7).
+    no es un copiloto en vivo (7.2.7). Si con el modelo pequeño no es viable, decide Mar: una guía fija por pregunta,
+    sin modelo, o mantenerla subiendo el precio (D-292 y D-293).
 - **Puerta de salida:** catálogo de preguntas aprobado por Mar; set `entrevista` en 1,0; set `orientador-respuesta`
   con 0 sugerencias con un dato inventado y el resto en 1,0; los casos nuevos de los evals `cv` (0 frases sin origen) y
   `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las de «Prefiero no contarlo»; la
@@ -361,8 +362,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   usuaria y en el del periodo (NFR-06, spec 017). Los dos se miden en la spec 016 (T15) y el real se anota aquí. Sobre
   del paso: 4 USD (D-262 y D-291; eran 3).
 - **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267) y ajustada ese día con el
-  informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (D-289 a D-291), añadida el 9-dic, espera la
-  firma de Mar.
+  informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (D-289 a D-293), añadida y
+  firmada el 9-dic.
 - **Depende de:** el paso 4. El catálogo ya está aprobado (100 preguntas; D-267, D-282).
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)
