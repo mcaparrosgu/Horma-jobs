@@ -83,11 +83,13 @@ function avisoTextoParcial() {
 
 // «Cómo lo leerán» (RF-13.18): tres líneas, una por lector. Las de la IA y la persona dicen «Leído antes de tus
 // cambios» cuando ella editó después (RF-13.19).
-function lineaLector(titulo, texto, estado, extra, leidoAntes) {
+function lineaLector(titulo, queEs, texto, estado, extra, leidoAntes, nota) {
   const f = nodo("div", null, "linea-lector");
   f.append(nodo("h4", titulo, "etiqueta-mono"));
+  f.append(nodo("p", queEs, "suave"));
   f.append(nodo("p", texto, estado === "falla" ? "titulo-lector alerta" : "titulo-lector"));
   if (leidoAntes) f.append(nodo("p", TEXTOS.leidoAntes, "suave"));
+  if (nota) f.append(nodo("p", nota, "suave"));
   if (extra.length) {
     const ul = nodo("ul", null, "lista");
     ul.append(...extra.map((t) => nodo("li", t)));
@@ -102,15 +104,16 @@ function comoLoLeeran() {
   if (!k) { s.hidden = true; return s; }
   s.append(nodo("h3", "Cómo lo leerán", "subtitulo"));
   const filas = nodo("div", null, "lineas-lector");
-  filas.append(lineaLector("Programas de selección", k.programas.texto, k.programas.estado,
-    [...k.programas.fallos.map((x) => `${x.documento === "carta" ? "Carta: " : ""}${x.texto}`), ...k.programas.notas], false));
+  filas.append(lineaLector("Programas de selección", TEXTOS.lectorPrograma, k.programas.texto, k.programas.estado,
+    [...k.programas.fallos.map((x) => `${x.documento === "carta" ? "Carta: " : ""}${x.texto}`), ...k.programas.notas], false,
+    k.programas.con_cambios ? TEXTOS.comprobadoConCambios : null));
   if (k.ia) {
-    filas.append(lineaLector("IA de selección", k.ia.texto, "bien",
+    filas.append(lineaLector("IA de selección", TEXTOS.lectorIa, k.ia.texto, "bien",
       k.ia.faltan.map((x) => `${x.criterio}: ${x.en_perfil ? TEXTOS.constaEnPerfil : TEXTOS.noConstaEnPerfil}`),
       k.ia.leido_antes));
   }
   if (k.persona) {
-    filas.append(lineaLector("Persona de selección", k.persona.texto, "bien", k.persona.mejoras, k.persona.leido_antes));
+    filas.append(lineaLector("Persona de selección", TEXTOS.lectorPersona, k.persona.texto, "bien", k.persona.mejoras, k.persona.leido_antes));
   }
   s.append(filas);
   return s;
