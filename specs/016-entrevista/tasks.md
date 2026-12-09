@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: entrevista por texto — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 3 USD de modelo y un solo lote de pruebas de Mar en el servidor. Ajustadas con F18 (D-270 a D-272, D-275 y D-276).
+description: Tareas pequeñas y comprobables de la spec 016 (paso 6 del PRD), en dos ramas — respuestas y dictado; agente y entrevista —, cada tarea con su test, el catálogo del informe F18 de Fable aprobado por Mar, un sobre de 4 USD de modelo (D-291) y un solo lote de pruebas de Mar en el servidor. Ajustadas con F18 (D-270 a D-272, D-275 y D-276) y con la respuesta sugerida (T17; D-289 a D-291, 9-dic).
 tags: [tareas, entrevista, dictado, respuestas, estilo]
 status: active
 sources: [./plan.md]
@@ -19,9 +19,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `.env`, su base y su puerto.
 - **Cruces:** `flows/candidatura.py`, `web/queue/worker.py`, `static/perfil.js`, `textos.js` y `estilo.css` (013 y
   015). La migración se numera al fusionar, tras la última de `main`.
-- **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑.
-- **Gasto:** sobre del paso, 3 USD (D-262): T08 (≤ 1,2 USD), T10 (≤ 1 USD) y T16 (≤ 0,5 USD). El resto, con el
-  proveedor simulado.
+- **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑. T17 va tras T12, antes de T13.
+- **Gasto:** sobre del paso, 4 USD (D-262 y D-291; eran 3): T08 (≤ 1,2 USD), T10 (≤ 1 USD), T17 (≤ 0,6 USD) y T16
+  (≤ 0,6 USD); 0,6 de margen. El resto, con el proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`.
 - **Pruebas manuales (D-262):** un solo lote, en T16, en el servidor. La primera rama cierra con la suite en verde y
   su PR.
@@ -29,6 +29,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### Spec
 - [x] T01 — 🛑 Aclaraciones, spec, plan y tareas (firmadas por Mar el 7-dic, por su resumen de una página; D-266 y
   D-267).
+- [x] T01b — 🛑 Respuesta sugerida (D-289 a D-293): aclaraciones, RF-16.38, plan, T17 y sobre de 4 USD (firmados por Mar
+  el 9-dic, por su resumen de una página; D-293).
 
 ### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
 - [ ] T02 — 🔒 el paso 4 (015) en `main`. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la tabla del
@@ -66,7 +68,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
 
-### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35) 🔒 la rama anterior en `main`
+### `entrevista-agente` (RF-16.5 a 16.12, 16.29 a 16.31, 16.33 a 16.35 y 16.38) 🔒 la rama anterior en `main`
 - [ ] T09 — Agente `entrevistador`, `tools/preguntas_entrevista.py` y flujo `entrevista`.
   - **Test:** con el proveedor simulado: inicial de 10-12 preguntas en tres partes; tres huecos como mucho, escritos
     por código con las fechas en `{desde}` y `{hasta}`, sin «por qué» ni «motivo» y sin repetir texto; un número que
@@ -92,12 +94,36 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
     responder dejan de salir. Capturas de Perfil y Configuración a 1280 y 390 px, claro y oscuro, en
     `tests/capturas.js`.
-- [ ] T13 — Política y proveedores con la entrevista y el dictado (versión nueva); test de NFR-04 con el
-  `entrevistador` y los redactores con respuestas.
-  - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador` ni de los redactores
-    lleva su nombre, contacto ni un dato delicado sembrado en una respuesta.
-- [ ] T14 — `specs/system.md` (agente y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
+- [ ] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
+  `tools/sugerencia_respuesta.py` (fuentes, comprobación y orientación general), servicio y ruta sin cola, componente
+  «Respuesta sugerida» (antes en la guía) bajo la pregunta en curso, y set `orientador-respuesta` (~15 casos, 3
+  adversarios) con sus métricas por código. 🛑 Eval real ≤ 0,6 USD con el modelo pequeño (hasta tres pasadas), sin
+  probar el mayor. Si no es viable (D-293: no llega al umbral en esas tres pasadas o cuesta más de 0,005 USD por
+  sugerencia), 🛑 parar y traer a Mar la decisión, sin nada automático, con dos opciones y su coste: la guía fija por
+  pregunta de D-292 (en el catálogo, desde «Qué deja ver» de F18, en condicional, con `{puesto}` y `{empresa}` del CV
+  y huecos; sin agente ni modelo, 0 USD por uso) o mantener la personalizada con el modelo mayor (~0,015 USD por
+  sugerencia, ~0,18 por entrevista; medirlo, ~0,35 USD dentro del sobre) subiendo el precio (revisión de D-286 a
+  D-288). Se construye la que elija.
+  - **Test:** con el proveedor simulado: la entrada del agente lleva la pregunta, el CV y las respuestas guardadas,
+    sin las de «Prefiero no contarlo», las borradas ni las del formulario, hasta 12.000 caracteres y las más
+    recientes primero; una respuesta con un dato delicado sembrado llega sin esa línea; no lleva nombre, contacto ni
+    oferta; en una pregunta de hueco o ya respondida, 422 sin llamar; sin margen, 429 con el texto de RF-17.17 y sin
+    llamar; una sugerencia con una cifra, una fecha o una empresa que no están en sus citas, una cita que no está en
+    las fuentes, una palabra delicada, más de 120 palabras o que no empieza por «Podrías» se cambia por la general de
+    código; tras pedirla, ninguna tabla tiene su texto y `llm_llamadas` solo tiene agente, modelo, tokens y coste; la
+    página no tiene botón de copiar; pulsar dos veces llama una vez. Las métricas fallan con salidas sembradas de cada
+    tipo (dato inventado de cada clase, sin «Podrías», sin hueco cuando falta, palabra delicada, larga, orden
+    obedecida). Capturas a 1280 y 390 px, claro y oscuro, en `tests/capturas.js`.
+  - **Test de la guía fija (si Mar la elige):** cada pregunta del catálogo, salvo las de hueco, tiene su guía; todas
+    empiezan por «Podrías» y no llevan cifras ni palabras delicadas; el código pone el puesto y la empresa de la
+    experiencia de la pregunta y, sin experiencias, deja el hueco; ninguna llamada al modelo; nada se guarda.
+- [ ] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
+  NFR-04 con el `entrevistador`, el `orientador_respuesta` y los redactores con respuestas.
+  - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador`, del
+    `orientador_respuesta` ni de los redactores lleva su nombre, contacto ni un dato delicado sembrado en una
+    respuesta.
+- [ ] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
   y landing revisada.
-- [ ] T15 — Coste real por entrevista (de `llm_llamadas`) anotado en el PRD, paso 6.
-- [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD; sección en `docs/plan-pruebas-manuales.md`), puerta
-  del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
+- [ ] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
+- [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
+  alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
