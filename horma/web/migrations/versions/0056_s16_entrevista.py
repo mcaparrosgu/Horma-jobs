@@ -1,8 +1,8 @@
 """Spec 016 (RF-16.13 a 16.28): la entrevista por texto.
 
-`entrevistas` (las preguntas que se le hicieron), `respuestas` (compartida con el envío de la 011) y el ajuste
-`ajustes_perfil.entrevista_dificiles` (apagado de fábrica). Las dos tablas, con RLS y con `DELETE` para la app
-(«Borrar mi cuenta»); entran en el registro de tablas con dueña de la 015.
+`entrevistas` (las preguntas que se le hicieron), `respuestas` (compartida con el envío de la 011), el ajuste
+`ajustes_perfil.entrevista_dificiles` (apagado de fábrica) y `candidaturas.preparada_en`. Las dos tablas, con
+RLS y con `DELETE` para la app («Borrar mi cuenta»); entran en el registro de tablas con dueña de la 015.
 
 Revision ID: 0056
 Revises: 0055
@@ -56,11 +56,14 @@ def upgrade() -> None:
     GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO horma_app;
 
     ALTER TABLE ajustes_perfil ADD COLUMN entrevista_dificiles boolean NOT NULL DEFAULT false;
+    -- Cuándo se preparó el borrador: si hay respuestas más nuevas, se ofrece «Volver a preparar» (RF-16.26).
+    ALTER TABLE candidaturas ADD COLUMN preparada_en timestamptz;
     """)
 
 
 def downgrade() -> None:
     op.execute("""
+    ALTER TABLE candidaturas DROP COLUMN preparada_en;
     ALTER TABLE ajustes_perfil DROP COLUMN entrevista_dificiles;
     DROP TABLE respuestas;
     DROP TABLE entrevistas;

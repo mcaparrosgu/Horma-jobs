@@ -60,13 +60,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     solo nube, sale el aviso de RF-16.22 y, al aceptar, queda el consentimiento con su versión; retirado en
     Configuración, vuelve a preguntar; sin API, no hay botón y sale la ayuda del teclado; el dictado se para a 5.000
     caracteres; ninguna petición a Horma lleva audio. Capturas a 1280 y 390 px, claro y oscuro.
-- [ ] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
+- [x] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
   documento «entrevista».
   - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas
     guardadas y no las de «Prefiero no contarlo» ni las borradas; una frase que cita una respuesta pasa la
     trazabilidad y una que no está en ninguna fuente no; sin respuestas, la entrada es idéntica a la de hoy; un
     borrador anterior a una respuesta nueva deja «Volver a preparar»; una respuesta situacional llega con su marca; el
     `analizador_estilo` recibe un documento `entrevista`.
+  - **Hecho (9-dic; `tests/test_s16_t07_fuente.py`):** `flows/candidatura.maestro_con_informacion` añade la sección «Lo que contaste en tu entrevista (escrito por ti)» (con la marca de las situacionales, por `tools/catalogo_entrevista`); el worker carga `respuestas_entrevista`; `candidaturas.preparada_en` (migración 0056) y `respuestas_nuevas` en el detalle dan «Volver a preparar» (aviso propio en `candidatura.js`); el estilo recibe el documento `entrevista` (`documentos_con_entrevista`; la condición de «hay documentos» no cambia). Prompts de los redactores intactos. **Sin comprobar a 390 y 1280 px** el aviso nuevo.
 - [ ] T08 — 🛑 Eval `cv` con los seis casos nuevos (RF-16.36) y eval `estilo` con los dos nuevos (RF-16.37), ≤ 1,2
   USD. Si fallan y hay que tocar los prompts de los redactores, parar y pedir OK (el `cv` entero, ~2,5-3 USD, queda
   fuera del sobre). Cierre: suite en verde, `specs/index.md` al día y PR.
