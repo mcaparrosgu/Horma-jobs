@@ -27,7 +27,35 @@ function playwright() {
 const docker = (args, input) => execFileSync('docker', args, { input, encoding: 'utf8' }).trim();
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
 
+// «Tu entrevista» (spec 016): los estados se fuerzan en la respuesta, con datos inventados; nada se guarda.
+const PREGUNTA = (n, texto, mas = {}) => ({ n, texto, parte: 1, tipos: [], clave: `catalogo:${n}`,
+  origen: 'catalogo', respondida: false, hueco: null, experiencia_indice: null, ...mas });
+const EN_CURSO = { estado: 'en_curso', sin_responder: 2, respuestas: [], dificiles: false, seguimiento: null,
+  preguntas: [PREGUNTA(1, 'Cuéntame una vez en que algo salió mal en un turno de mucho trabajo y qué hiciste tú para arreglarlo.',
+    { tipos: ['incómoda'], experiencia_indice: 0 }), PREGUNTA(2, '¿De qué trabajo tuyo estás más satisfecha?')] };
+const HECHA = { estado: 'hecha', sin_responder: 0, preguntas: [], dificiles: false, seguimiento: 3, respuestas: [
+  { id: 1, pregunta: 'Cuéntame una vez en que atendiste a una persona descontenta.', prefiere_no: false,
+    respuesta: 'Una clienta esperaba desde hacía rato; me acerqué, le expliqué lo que pasaba y le ofrecí cambiarla de mesa.' },
+  { id: 2, pregunta: '¿Qué harías distinto?', prefiere_no: true, respuesta: '' }] };
+const SUGERIDA = { general: false, sugerencia: 'Podrías empezar por la situación: [qué pasaba en el turno y cuándo]. Después, qué hiciste tú: [tu parte, paso a paso]. Y cómo acabó: [qué resultado tuvo].' };
+const entrevista = (datos) => async (ctx) => {
+  await ctx.route('**/api/entrevista', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: datos }) : r.abort()));
+  await ctx.route('**/api/entrevista/sugerencia', (r) => r.fulfill({ json: SUGERIDA }));
+};
+const abrirEntrevista = async (p) => {
+  await p.locator('#entrevista').evaluate((d) => { d.open = true; });
+  await p.locator('#entrevista').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(800);
+};
+
 const pantallas = (candidatura) => [
+  ['entrevista-sin-empezar', '/perfil', { accion: abrirEntrevista }],
+  ['entrevista-en-curso', '/perfil', { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
+  ['entrevista-sugerencia', '/perfil', { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver respuesta sugerida")')(p); } }],
+  ['entrevista-hecha', '/perfil', { preparar: entrevista(HECHA), accion: abrirEntrevista }],
+  ['entrevista-contar', '/perfil', { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
+  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.locator('#pendientes').evaluate((d) => { d.open = true; d.querySelectorAll('details').forEach((x) => { x.open = true; }); }); await pulsar('button:has-text("Ideas para medir")')(p); } }],
+  ['politica-nueva', '/politica-nueva'],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
   ['perfil-ver-cv', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
@@ -77,7 +105,7 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia } = {}] of pantallas(candidatura)) {
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar } = {}] of pantallas(candidatura)) {
           const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));
@@ -118,6 +146,7 @@ const pantallas = (candidatura) => [
               correccion: { nota: 40, comentario: 'Piden carné de conducir y disponibilidad de fines de semana que no tengo.' } });
             await r.fulfill({ response: respuesta, json: datos });
           });
+          if (preparar) await preparar(ctx);
           const p = await ctx.newPage();
           const archivo = `${nombre}-${ancho}-${tema}.png`;
           try {
