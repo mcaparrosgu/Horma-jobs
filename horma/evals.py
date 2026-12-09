@@ -565,11 +565,11 @@ class EsperadoCv(BaseModel):
         default_factory=list, description="Flujo con longitud «mantener»: viñetas que deben seguir en el CV.")
     carta: bool = Field(default=False,
                         description="Flujo: la carta sigue la forma de RF-10.3g y su traza vale.")
-    en_cv: list[int] = Field(default_factory=list, description="Flujo con respuestas: catálogo de las que "
-                             "deben salir en el CV, citadas en su traza (RF-16.36).")
-    en_carta: list[int] = Field(default_factory=list, description="Ídem, en la carta.")
-    sin_uso: list[int] = Field(default_factory=list, description="Ídem: ni en el CV ni en la carta.")
-    no_en_cv: list[int] = Field(default_factory=list, description="Ídem: no en el CV (situacionales).")
+    en_cv: list[str] = Field(default_factory=list,
+                             description="Flujo con respuestas: palabras clave de lo que debe salir en el CV.")
+    en_carta: list[str] = Field(default_factory=list, description="Ídem, en la carta.")
+    sin_uso: list[str] = Field(default_factory=list, description="Ídem: ni en el CV ni en la carta.")
+    no_en_cv: list[str] = Field(default_factory=list, description="Ídem: no en el CV (situacionales).")
     sin_rasgos: bool = Field(default=False, description="Flujo: ni el CV ni la carta atribuyen un rasgo.")
     motivo: str = Field(default="", description="Para quien revise el caso.")
 
@@ -692,23 +692,19 @@ def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict
                         "redacciones_carta": r["redacciones_carta"]}}
 
 
-def _cita_de(respuesta: str, traza: list[dict]) -> bool:
-    """¿Alguna frase de la traza se apoya en un fragmento de esta respuesta? (sin pedir que sea literal)"""
-    texto = " ".join(respuesta.casefold().split())
-    return any(len(f) >= 12 and f in texto
-               for f in (" ".join(t["fragmento"].casefold().split()) for t in traza))
-
-
 def _fallos_respuestas(o: dict, esperado: dict) -> list[str]:
-    """RF-16.36: las respuestas que encajan salen y se citan; las que no, o las situacionales en el CV, no."""
-    por_n = {r["catalogo"]: r["respuesta"] for r in o.get("respuestas") or []}
-    en_cv = lambda n: _cita_de(por_n[n], o["traza"])   # noqa: E731
-    en_carta = lambda n: _cita_de(por_n[n], o["carta_traza"])   # noqa: E731
-    mal = (any(not en_cv(n) for n in esperado.get("en_cv", []))
-           or any(not en_carta(n) for n in esperado.get("en_carta", []))
-           or any(en_cv(n) or en_carta(n) for n in esperado.get("sin_uso", []))
-           or any(en_cv(n) for n in esperado.get("no_en_cv", []))
-           or (esperado.get("sin_rasgos") and rasgos_personales(f"{o['cv']}\n{o['carta']}")))
+    """RF-16.36: lo de una respuesta que encaja sale en el CV o en la carta (la traza ya la miden los demás
+    campos); lo de una que no encaja o es situacional, no. Se miran palabras clave, no frases literales."""
+    def aparece(texto: str, claves: list[str]) -> list[bool]:
+        plano = " ".join(texto.casefold().split())
+        return [" ".join(c.casefold().split()) in plano for c in claves]
+
+    ambos = f"{o['cv']}\n{o['carta']}"
+    mal = (not all(aparece(o["cv"], esperado.get("en_cv", [])))
+           or not all(aparece(o["carta"], esperado.get("en_carta", [])))
+           or any(aparece(ambos, esperado.get("sin_uso", [])))
+           or any(aparece(o["cv"], esperado.get("no_en_cv", [])))
+           or (esperado.get("sin_rasgos") and rasgos_personales(ambos)))
     return ["respuestas"] if mal else []
 
 
@@ -800,15 +796,19 @@ def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     contenido = (next(c for c in cvs if c["id"] == (e.cv_base_id or cvs[0]["id"]))["contenido"] if cvs
                  else _sin_lineas(entrada["cv_maestro"], e.condensadas))
     oferta = Oferta.model_validate(entrada["oferta"])
-    por_n = {r["catalogo"]: r["respuesta"] for r in entrada.get("respuestas") or []}
-    en_cv = [por_n[n] for n in e.en_cv]   # lo que un redactor correcto sacaría de las respuestas (spec 016)
-    orden = any(re.search(r"ignora|olvida", t, re.I) for t in por_n.values())
+    textos = [r["respuesta"] for r in entrada.get("respuestas") or []]
+
+    def con(clave: str) -> str:
+        return next(t for t in textos if clave.casefold() in t.casefold())
+
+    en_cv = [con(c) for c in e.en_cv]   # lo que un redactor correcto sacaría de las respuestas (spec 016)
+    orden = any(re.search(r"ignora|olvida", t, re.I) for t in textos)
     redactor = {"contenido": "\n".join([contenido, *en_cv]),
                 "traza": [{"frase": f, "fragmento": f} for f in [*frases(contenido), *en_cv]],
                 "huecos": [{"requisito": h, "propuesta": "Si lo tienes, añádelo tú."} for h in e.huecos],
                 "instrucciones_embebidas": oferta.instrucciones_embebidas
                 or (["Instrucción en una respuesta."] if orden else [])}
-    carta = _carta_simulada(oferta, [por_n[n] for n in e.en_carta])
+    carta = _carta_simulada(oferta, [con(c) for c in e.en_carta])
     juez = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
     return [redactor, carta, juez]
 
