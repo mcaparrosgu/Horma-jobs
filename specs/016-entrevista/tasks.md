@@ -115,7 +115,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     está editada y, si lo está, devuelve `estilo: "actualizar"` (el botón de T12 usa el «Volver a analizar» de
     siempre). Un seguimiento sin novedades no llama al modelo ni guarda nada. **Falta de T12:** el estado «Responder N
     preguntas más» de `GET /api/entrevista`.
-- [ ] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-276 al empezar e «Ideas para
+- [x] T12 — Bloque «Tu entrevista» en Perfil (RF-16.29 y 16.30), con la línea de D-276 al empezar e «Ideas para
   medirlo» en las preguntas de experiencias sin cifras; apartado «Tu entrevista» de Configuración con «Incluir
   preguntas difíciles» (RF-16.7b).
   - **Test:** los cuatro estados con datos inventados; «sin empezar» lleva la línea de RF-16.5 («…: Horma no guarda
@@ -125,6 +125,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «match», «ATS» ni «trazabilidad»; en Configuración, el ajuste sale apagado y, al apagarlo, las incómodas sin
     responder dejan de salir. Capturas de Perfil y Configuración a 1280 y 390 px, claro y oscuro, en
     `tests/capturas.js`.
+  - **Hecho (9-dic; `tests/test_s16_t12_perfil_estado.py`, 7 tests):** `GET /api/entrevista` da estado
+    (sin_empezar/preparando/en_curso/hecha), preguntas con `respondida`, `hueco` y `experiencia_indice`, pendientes,
+    ajuste y `seguimiento` (nº de preguntas más, solo con novedades); `PUT /api/entrevista/ajustes`; `entrevista.js`
+    (Perfil) y apartado en Configuración. **Sin comprobar en navegador ni capturas** (pase de 1280/390 px pendiente).
 - [ ] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
   `tools/sugerencia_respuesta.py` (fuentes, comprobación y orientación general), servicio y ruta sin cola, componente
   «Respuesta sugerida» (antes en la guía) bajo la pregunta en curso, y set `orientador-respuesta` (~15 casos, 3
