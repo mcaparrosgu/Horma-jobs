@@ -129,7 +129,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     (sin_empezar/preparando/en_curso/hecha), preguntas con `respondida`, `hueco` y `experiencia_indice`, pendientes,
     ajuste y `seguimiento` (nº de preguntas más, solo con novedades); `PUT /api/entrevista/ajustes`; `entrevista.js`
     (Perfil) y apartado en Configuración. **Sin comprobar en navegador ni capturas** (pase de 1280/390 px pendiente).
-- [ ] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
+- [x] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
   `tools/sugerencia_respuesta.py` (fuentes, comprobación y orientación general), servicio y ruta sin cola, componente
   «Respuesta sugerida» (antes en la guía) bajo la pregunta en curso, y set `orientador-respuesta` (~15 casos, 3
   adversarios) con sus métricas por código. 🛑 Eval real ≤ 0,6 USD con el modelo pequeño (hasta tres pasadas), sin
@@ -142,8 +142,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Parte sin gasto hecha (9-dic; `tests/test_s16_t17_sugerencia.py`, 27 tests, 0 USD):** agente
     `orientador_respuesta`, `tools/sugerencia_respuesta.py`, servicio y `POST /api/entrevista/sugerencia` (sin guardar
     el texto), botón y recuadro en «Tu entrevista» (guía de la 006), política, y set `orientador-respuesta` (15 casos,
-    3 adversarios; en simulado, aprobado). **Falta:** el eval real (≤ 0,6 USD, con «adelante») y la comprobación en
-    navegador y capturas a 1280 y 390 px.
+    3 adversarios; en simulado, aprobado). **Eval real (9-dic, modelo pequeño):** la 1.ª pasada,
+    14 de 15 (falso positivo del código con la palabra «CV», corregido); la 2.ª, 15 de 15, aprobada. 0,019 USD en
+    total. **Falta:** la comprobación en navegador y capturas a 1280 y 390 px.
   - **Test:** con el proveedor simulado: la entrada del agente lleva la pregunta, el CV y las respuestas guardadas,
     sin las de «Prefiero no contarlo», las borradas ni las del formulario, hasta 12.000 caracteres y las más
     recientes primero; una respuesta con un dato delicado sembrado llega sin esa línea; no lleva nombre, contacto ni
@@ -170,6 +171,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
   y landing revisada.
   - **Hecho (9-dic):** `specs/system.md` (agente `entrevistador`, tablas y ajuste; el `orientador_respuesta` sigue «sin construir»), README, landing con «Tu entrevista» y fila de RF-10.2 sin «sin construir» (en T12). La línea del `orientador_respuesta`, añadida con T17.
-- [ ] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
+- [x] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
+  - **Hecho (9-dic):** con el coste que miden los evals (la misma cuenta que `llm_llamadas`): entrevista ~0,002 USD,
+    sugerencia ~0,0007. Aún no hay llamadas de uso real; se contrastan en T16.
 - [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.

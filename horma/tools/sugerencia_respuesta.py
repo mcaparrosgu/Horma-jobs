@@ -74,7 +74,8 @@ def inventa(texto: str, citas: list[str], pregunta: str, cv: str, respuestas: li
     if any(_plano(c) not in fuentes for c in citas):
         return True
     permitido = _plano(" ".join([*citas, pregunta]))
-    sueltos = set(_PALABRA.findall(permitido))   # «20» no vale porque ponga «2020»
+    # «20» no vale porque ponga «2020»; «CV» no es un dato suyo
+    sueltos = set(_PALABRA.findall(permitido)) | {"cv"}
     return any(t not in sueltos for d in _datos_sueltos(texto) for t in _PALABRA.findall(_plano(d)))
 
 

@@ -42,6 +42,10 @@ def test_lo_que_no_pasa_se_cambia_por_la_general_de_codigo(mala):
     assert general and texto == ss.GENERAL and texto.startswith("Podrías") and "[" in texto
 
 
+def test_nombrar_su_cv_no_es_inventar_un_dato():
+    assert not ss.inventa("Podrías mirar lo que pone tu CV.", [], "¿Qué?", CV, [])
+
+
 def test_una_cita_que_no_esta_en_las_fuentes_se_rechaza():
     _, general = ss.comprobar(OK["sugerencia"], ["Dirigía un equipo de cinco personas"], "¿Qué?", CV, [])
     assert general
