@@ -1,10 +1,16 @@
-"""Medición de destinos del envío (RF-11.1): solo administradoras o la clave de ingesta (consola)."""
+"""Envío (spec 011): la regla y sus ajustes de cada usuaria (con sesión) y la medición de destinos (RF-11.1),
+solo para administradoras o la clave de ingesta (consola)."""
+from datetime import time
 from pathlib import Path
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Request
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, ConfigDict, Field
 
-from horma.web.auth.sesion import exigir_admin
+from horma.schemas.filtros import Pais
+from horma.tools.regla_envio import TOPE_MAXIMO
+from horma.web.auth.sesion import exigir_admin, exigir_csrf, usuaria_actual
 from horma.web.routers.ingesta import admin_o_ingesta
 from horma.web.services import envios as servicio
 
@@ -21,3 +27,147 @@ def pagina():
 def medicion(request: Request):
     """Tabla portal · ofertas · exige cuenta del catálogo real. Puede tardar: sigue redirecciones."""
     return servicio.medir_destinos(request.app.state.engine)
+
+
+# --- La regla de cada usuaria (RF-11.2 a 11.5c). Sin envío todavía --------------------------------------
+Reutilizar = Literal["misma", "parecida", "nunca"]
+CSRF = [Depends(exigir_csrf)]
+AVISOS = {
+    servicio.FaltaCorreo: (409, "Añade antes tu correo en Perfil, en «Tu nombre y contacto»: ahí te llegarán "
+                                "las copias y los avisos."),
+    servicio.FaltaConsentimiento: (409, "Antes tienes que aceptar las condiciones del envío."),
+    servicio.TextoAntiguo: (409, "El texto ha cambiado: recarga la página y vuelve a leerlo."),
+    servicio.NoExiste: (404, "No existe."),
+}
+
+
+def _llamar(funcion, *args, **kw):
+    try:
+        return funcion(*args, **kw)
+    except tuple(AVISOS) as e:
+        codigo, texto = AVISOS[type(e)]
+        raise HTTPException(status_code=codigo, detail=texto) from None
+
+
+class Activacion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: str
+    encender: bool
+    compatibilidad_minima: int = Field(ge=0, le=100)
+    tope_diario: int = Field(ge=1, le=TOPE_MAXIMO)
+    reutilizar: list[Reutilizar] = Field(default_factory=list)
+    puestos: list[str] = Field(default_factory=list, max_length=100)
+
+
+class Ajustes(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    compatibilidad_minima: int | None = Field(default=None, ge=0, le=100)
+    tope_diario: int | None = Field(default=None, ge=1, le=TOPE_MAXIMO)
+    hora: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    dias: list[int] | None = Field(default=None, min_length=1, max_length=7)
+    reutilizar: list[Reutilizar] | None = None
+    pausado: bool | None = None
+
+
+class Activo(BaseModel):
+    activo: bool
+
+
+class Puesto(BaseModel):
+    puesto: str = Field(min_length=1, max_length=120)
+    activo: bool = False
+
+
+class PermisoPais(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    puedo: bool
+    patrocinio: bool
+
+
+class Permiso(BaseModel):
+    paises: dict[Pais, PermisoPais]
+    version: str = ""
+
+
+class Guardar(BaseModel):
+    activo: bool
+    version: str = ""
+
+
+@router.get("/api/envio")
+def estado(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return servicio.estado(request.app.state.engine, usuaria_id)
+
+
+@router.get("/api/envio/entran")
+def entran(request: Request, minimo: int | None = None, usuaria_id: int = Depends(usuaria_actual)):
+    return {"ofertas": servicio.que_entraria(request.app.state.engine, usuaria_id, minimo)}
+
+
+@router.post("/api/envio/activar", status_code=204, dependencies=CSRF)
+def activar(datos: Activacion, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.activar, request.app.state.engine, usuaria_id, **datos.model_dump())
+    return Response(status_code=204)
+
+
+@router.put("/api/envio/interruptor", status_code=204, dependencies=CSRF)
+def interruptor(datos: Activo, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.interruptor, request.app.state.engine, usuaria_id, datos.activo)
+    return Response(status_code=204)
+
+
+@router.put("/api/envio/ajustes", status_code=204, dependencies=CSRF)
+def ajustar(datos: Ajustes, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    cambios = datos.model_dump(exclude_none=True)
+    if "dias" in cambios:
+        cambios["dias"] = sorted({d for d in cambios["dias"] if 1 <= d <= 7})
+    if "hora" in cambios:
+        cambios["hora"] = time.fromisoformat(cambios["hora"])
+    _llamar(servicio.ajustar, request.app.state.engine, usuaria_id, cambios)
+    return Response(status_code=204)
+
+
+@router.post("/api/envio/parar", status_code=204, dependencies=CSRF)
+def parar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    servicio.parar_todo(request.app.state.engine, usuaria_id)
+    return Response(status_code=204)
+
+
+@router.post("/api/envio/filtros", status_code=204, dependencies=CSRF)
+def filtros(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    servicio.aplicar_filtros(request.app.state.engine, usuaria_id)
+    return Response(status_code=204)
+
+
+@router.put("/api/envio/puestos", status_code=204, dependencies=CSRF)
+def puesto(datos: Puesto, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.puesto, request.app.state.engine, usuaria_id, datos.puesto, datos.activo)
+    return Response(status_code=204)
+
+
+@router.delete("/api/envio/puestos", status_code=204, dependencies=CSRF)
+def eliminar_puesto(puesto: str, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.eliminar_puesto, request.app.state.engine, usuaria_id, puesto)
+    return Response(status_code=204)
+
+
+@router.put("/api/envio/permiso", status_code=204, dependencies=CSRF)
+def permiso(datos: Permiso, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    paises = {k: v.model_dump() for k, v in datos.paises.items()}
+    _llamar(servicio.permiso_trabajo, request.app.state.engine, usuaria_id, paises, datos.version)
+    return Response(status_code=204)
+
+
+@router.put("/api/envio/guardar-datos", status_code=204, dependencies=CSRF)
+def guardar_datos(datos: Guardar, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.guardar_datos, request.app.state.engine, usuaria_id, datos.activo, datos.version)
+    return Response(status_code=204)
+
+
+@router.post("/api/envio/candidaturas/{candidatura_id}", status_code=204, dependencies=CSRF)
+def por_mi(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    _llamar(servicio.por_mi, request.app.state.engine, usuaria_id, candidatura_id)
+    return Response(status_code=204)
