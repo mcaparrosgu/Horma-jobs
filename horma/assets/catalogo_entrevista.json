@@ -1,0 +1,1101 @@
+{
+ "version": 1,
+ "origen": "Informe F18, apartado 5; recortado a 100 (D-282)",
+ "preguntas": [
+  {
+   "n": 1,
+   "parte": 1,
+   "texto": "Si tuvieras que contar en un minuto a qué te dedicas y qué se te da bien, ¿qué dirías?",
+   "etiquetas": [
+    "general"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué pone primero y con qué palabras se presenta"
+  },
+  {
+   "n": 2,
+   "parte": 1,
+   "texto": "Mirando tu trayectoria entera, ¿qué tienen en común tus distintos trabajos?",
+   "etiquetas": [
+    "general",
+    "cambios frecuentes"
+   ],
+   "tipos": [],
+   "deja_ver": "El hilo que ella ve en su recorrido"
+  },
+  {
+   "n": 3,
+   "parte": 1,
+   "texto": "¿Cuál de tus trabajos te ha enseñado más? ¿Qué te llevaste de él?",
+   "etiquetas": [
+    "general",
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué valora de una experiencia"
+  },
+  {
+   "n": 4,
+   "parte": 1,
+   "texto": "En tu trabajo más reciente, ¿qué hacías en un día normal?",
+   "etiquetas": [
+    "general",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Las funciones reales, más allá del nombre del puesto"
+  },
+  {
+   "n": 6,
+   "parte": 1,
+   "texto": "Cuando pasaste de un trabajo a otro, ¿qué buscabas con el cambio?",
+   "etiquetas": [
+    "general",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué la mueve a cambiar, sin pedir por qué se fue"
+  },
+  {
+   "n": 7,
+   "parte": 1,
+   "texto": "Has trabajado en varios sitios en poco tiempo. ¿Qué has aprendido al pasar por sitios tan distintos?",
+   "etiquetas": [
+    "cambios frecuentes"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo explica ella sus cambios"
+  },
+  {
+   "n": 8,
+   "parte": 1,
+   "texto": "Llevas mucho tiempo en la misma empresa. ¿Cómo ha cambiado tu trabajo desde que entraste?",
+   "etiquetas": [
+    "perfil sénior",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "La evolución dentro de un mismo sitio"
+  },
+  {
+   "n": 11,
+   "parte": 1,
+   "texto": "Si te dieron más responsabilidad o un puesto mejor, ¿qué crees que vieron en tu trabajo para dártelo?",
+   "etiquetas": [
+    "perfil sénior",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "En qué se apoya su progreso"
+  },
+  {
+   "n": 12,
+   "parte": 1,
+   "texto": "¿Por qué elegiste lo que estudiaste o tu primera profesión?",
+   "etiquetas": [
+    "general",
+    "primer empleo",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "De dónde viene su interés"
+  },
+  {
+   "n": 13,
+   "parte": 1,
+   "texto": "¿Qué has estudiado o aprendido últimamente por decisión tuya? ¿Por qué lo hiciste?",
+   "etiquetas": [
+    "aprendizaje",
+    "reincorporación"
+   ],
+   "tipos": [],
+   "deja_ver": "Si se pone al día por su cuenta"
+  },
+  {
+   "n": 14,
+   "parte": 1,
+   "texto": "Fuera de los trabajos con contrato, ¿has hecho algo (prácticas, proyectos propios, voluntariado) que te haya enseñado a trabajar? Cuenta qué hacías tú; no hace falta decir para quién.",
+   "etiquetas": [
+    "primer empleo",
+    "reincorporación",
+    "hueco"
+   ],
+   "tipos": [],
+   "deja_ver": "Experiencia que no está en el CV"
+  },
+  {
+   "n": 15,
+   "parte": 1,
+   "texto": "De tus estudios o prácticas, ¿qué trabajo te costó más sacar adelante? ¿Cómo lo hiciste?",
+   "etiquetas": [
+    "primer empleo"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo responde ante algo difícil sin experiencia laboral"
+  },
+  {
+   "n": 16,
+   "parte": 1,
+   "texto": "¿Qué has hecho en clase, en prácticas o por tu cuenta que se parezca más a un trabajo de verdad?",
+   "etiquetas": [
+    "primer empleo",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Material para un primer CV"
+  },
+  {
+   "n": 17,
+   "parte": 1,
+   "texto": "Entre {desde} y {hasta} tu CV no recoge trabajo ni formación. ¿Hay algo de ese periodo que quieras que Horma tenga en cuenta? No hace falta que expliques el motivo.",
+   "etiquetas": [
+    "hueco"
+   ],
+   "tipos": [],
+   "deja_ver": "Solo lo que ella quiera que conste"
+  },
+  {
+   "n": 18,
+   "parte": 1,
+   "texto": "Entre {desde} y {hasta} no aparece nada en tu CV. Si en ese tiempo aprendiste o hiciste algo que te sirva para trabajar, cuéntalo aquí. Si prefieres dejarlo así, también vale.",
+   "etiquetas": [
+    "hueco"
+   ],
+   "tipos": [],
+   "deja_ver": "Lo mismo, con otra redacción"
+  },
+  {
+   "n": 19,
+   "parte": 1,
+   "texto": "Sobre el periodo de {desde} a {hasta}: ¿quieres que tus CV digan algo de él? Si es así, ¿qué?",
+   "etiquetas": [
+    "hueco"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo quiere ella que se presente"
+  },
+  {
+   "n": 20,
+   "parte": 1,
+   "texto": "Vuelves a buscar trabajo después de un tiempo. ¿Qué sabes hacer hoy que quieras que se vea en tu CV?",
+   "etiquetas": [
+    "reincorporación"
+   ],
+   "tipos": [],
+   "deja_ver": "Lo que trae de vuelta"
+  },
+  {
+   "n": 21,
+   "parte": 1,
+   "texto": "¿Qué has hecho para ponerte al día en tu profesión?",
+   "etiquetas": [
+    "reincorporación",
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo se ha actualizado"
+  },
+  {
+   "n": 22,
+   "parte": 1,
+   "texto": "De lo que hacías en tus trabajos anteriores, ¿qué sabes hacer hoy igual de bien que entonces?",
+   "etiquetas": [
+    "reincorporación",
+    "perfil sénior"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué experiencia considera vigente"
+  },
+  {
+   "n": 23,
+   "parte": 1,
+   "texto": "Quieres pasar a otro sector o a otro tipo de puesto. ¿Qué de lo que ya sabes hacer te llevas contigo?",
+   "etiquetas": [
+    "cambio de sector"
+   ],
+   "tipos": [],
+   "deja_ver": "Lo que se puede trasladar de un sector a otro"
+  },
+  {
+   "n": 24,
+   "parte": 1,
+   "texto": "¿Qué has hecho ya, aunque sea pequeño, que se parezca al trabajo al que quieres ir?",
+   "etiquetas": [
+    "cambio de sector",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Pruebas reales del cambio"
+  },
+  {
+   "n": 25,
+   "parte": 1,
+   "texto": "¿Qué te hizo fijarte en ese nuevo sector o puesto?",
+   "etiquetas": [
+    "cambio de sector",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "El porqué del cambio"
+  },
+  {
+   "n": 26,
+   "parte": 1,
+   "texto": "Con los años, ¿sobre qué temas acuden a ti los demás cuando tienen dudas?",
+   "etiquetas": [
+    "perfil sénior"
+   ],
+   "tipos": [],
+   "deja_ver": "En qué es referente"
+  },
+  {
+   "n": 27,
+   "parte": 1,
+   "texto": "¿Qué haces hoy de forma distinta a como lo hacías al empezar? ¿Por qué?",
+   "etiquetas": [
+    "perfil sénior",
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué ha aprendido con la práctica"
+  },
+  {
+   "n": 28,
+   "parte": 1,
+   "texto": "¿A quién has enseñado el oficio? ¿Cómo lo hiciste?",
+   "etiquetas": [
+    "perfil sénior",
+    "personas a cargo"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo transmite lo que sabe"
+  },
+  {
+   "n": 29,
+   "parte": 1,
+   "texto": "Si has trabajado por tu cuenta, ¿de qué te encargabas tú y para qué tipo de clientes?",
+   "etiquetas": [
+    "por cuenta propia",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "El alcance real de un trabajo sin puesto ni empresa"
+  },
+  {
+   "n": 31,
+   "parte": 2,
+   "texto": "¿Qué resultado de tu trabajo te enorgullece más? ¿Qué hiciste tú para conseguirlo?",
+   "etiquetas": [
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué considera un logro y cuál fue su parte"
+  },
+  {
+   "n": 32,
+   "parte": 2,
+   "texto": "En tu puesto más reciente, ¿para cuántas personas, clientes o encargos trabajabas en una semana normal? Si no lo sabes con exactitud, cuéntalo con tus palabras.",
+   "etiquetas": [
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "El volumen de su trabajo"
+  },
+  {
+   "n": 35,
+   "parte": 2,
+   "texto": "¿Qué dejaste funcionando mejor de como lo encontraste? ¿En qué se notó?",
+   "etiquetas": [
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Mejoras y su resultado"
+  },
+  {
+   "n": 38,
+   "parte": 2,
+   "texto": "¿Qué te encargaban a ti porque sabían que saldría bien?",
+   "etiquetas": [
+    "logros y alcance",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "En qué destaca, contado con hechos"
+  },
+  {
+   "n": 43,
+   "parte": 2,
+   "texto": "¿Con qué herramientas, programas o máquinas trabajabas a diario? ¿Para qué las usabas?",
+   "etiquetas": [
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Lo que sabe manejar de verdad"
+  },
+  {
+   "n": 44,
+   "parte": 2,
+   "texto": "¿Qué te pedían que explicaras o resolvieras las personas de tu equipo?",
+   "etiquetas": [
+    "logros y alcance",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "En qué confían en ella los demás"
+  },
+  {
+   "n": 45,
+   "parte": 2,
+   "texto": "Cuéntame una semana en la que se te juntó todo. ¿Cómo decidiste qué iba primero?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo prioriza"
+  },
+  {
+   "n": 49,
+   "parte": 2,
+   "texto": "Cuéntame una vez que tuviste que pedir ayuda o repartir trabajo para llegar a tiempo. ¿Cómo lo planteaste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Si pide ayuda y delega"
+  },
+  {
+   "n": 50,
+   "parte": 2,
+   "texto": "¿Cómo compruebas tu trabajo antes de darlo por terminado?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo cuida la calidad"
+  },
+  {
+   "n": 51,
+   "parte": 2,
+   "texto": "Te llegan a la vez dos encargos urgentes de dos personas distintas. ¿Qué haces?",
+   "etiquetas": [
+    "forma de trabajar",
+    "primer empleo"
+   ],
+   "tipos": [
+    "situacional"
+   ],
+   "deja_ver": "Su criterio para priorizar"
+  },
+  {
+   "n": 52,
+   "parte": 2,
+   "texto": "Cuéntame un problema difícil que tuviste en el trabajo. ¿Qué pasos diste y cómo terminó?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo analiza y resuelve"
+  },
+  {
+   "n": 53,
+   "parte": 2,
+   "texto": "Cuéntame una decisión de trabajo que te costó tomar. ¿Qué tuviste en cuenta y qué decidiste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo decide"
+  },
+  {
+   "n": 54,
+   "parte": 2,
+   "texto": "Cuéntame una vez que surgió un problema y tu responsable no estaba. ¿Qué hiciste y a quién acudiste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Su autonomía y su criterio"
+  },
+  {
+   "n": 58,
+   "parte": 2,
+   "texto": "En tu primer mes ves que una tarea se hace de una forma que crees que se puede mejorar. ¿Qué haces?",
+   "etiquetas": [
+    "forma de trabajar",
+    "primer empleo"
+   ],
+   "tipos": [
+    "situacional"
+   ],
+   "deja_ver": "Cómo propone cambios"
+  },
+  {
+   "n": 59,
+   "parte": 2,
+   "texto": "Cuéntame un trabajo en equipo del que guardes buen recuerdo. ¿Qué aportaste tú?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Su parte dentro de un equipo"
+  },
+  {
+   "n": 61,
+   "parte": 2,
+   "texto": "Cuéntame una vez que ayudaste a alguien de tu equipo a salir de un apuro.",
+   "etiquetas": [
+    "forma de trabajar",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo apoya a los demás"
+  },
+  {
+   "n": 62,
+   "parte": 2,
+   "texto": "Cuéntame una vez que tuviste que explicar algo complicado a alguien que no conocía el tema. ¿Cómo lo hiciste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo se comunica"
+  },
+  {
+   "n": 63,
+   "parte": 2,
+   "texto": "Cuéntame una vez que convenciste a alguien de hacer algo de otra manera. ¿Cómo lo planteaste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo argumenta"
+  },
+  {
+   "n": 64,
+   "parte": 2,
+   "texto": "Cuéntame una vez que te adaptaste a la forma de trabajar de otra persona para sacar algo adelante.",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Su flexibilidad con los demás"
+  },
+  {
+   "n": 65,
+   "parte": 2,
+   "texto": "¿Con qué otros equipos, departamentos o proveedores tenías que coordinarte? ¿Para qué?",
+   "etiquetas": [
+    "logros y alcance",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "El alcance de sus relaciones de trabajo"
+  },
+  {
+   "n": 67,
+   "parte": 2,
+   "texto": "Cuéntame una vez que un cliente o un usuario quedó especialmente contento. ¿Qué habías hecho?",
+   "etiquetas": [
+    "trato con clientes",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué entiende por buen servicio"
+  },
+  {
+   "n": 68,
+   "parte": 2,
+   "texto": "Cuéntame una vez que atendiste a alguien muy enfadado o con mucha prisa. ¿Cómo lo llevaste y cómo acabó?",
+   "etiquetas": [
+    "trato con clientes",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo atiende en un momento difícil"
+  },
+  {
+   "n": 69,
+   "parte": 2,
+   "texto": "¿Con qué tipo de clientes, usuarios o público has tratado? ¿Con qué frecuencia?",
+   "etiquetas": [
+    "trato con clientes",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "El alcance de su trato con el público"
+  },
+  {
+   "n": 70,
+   "parte": 2,
+   "texto": "Un cliente te pide algo que no está en tu mano darle. ¿Qué le dices y qué haces?",
+   "etiquetas": [
+    "trato con clientes"
+   ],
+   "tipos": [
+    "situacional"
+   ],
+   "deja_ver": "Su criterio ante un «no»"
+  },
+  {
+   "n": 71,
+   "parte": 2,
+   "texto": "Cuéntame una vez que hiciste por un cliente o por alguien de tu equipo más de lo que te tocaba.",
+   "etiquetas": [
+    "trato con clientes",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Hasta dónde llega por los demás"
+  },
+  {
+   "n": 72,
+   "parte": 2,
+   "texto": "Cuéntame una vez que te pidieron algo que no habías hecho nunca. ¿Cómo te pusiste a ello y qué aprendiste?",
+   "etiquetas": [
+    "aprendizaje",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo afronta lo nuevo"
+  },
+  {
+   "n": 73,
+   "parte": 2,
+   "texto": "¿Cuál es el cambio más grande que has vivido en un trabajo (de sistema, de responsable, de forma de trabajar)? ¿Cómo te adaptaste?",
+   "etiquetas": [
+    "aprendizaje",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo se adapta"
+  },
+  {
+   "n": 74,
+   "parte": 2,
+   "texto": "Cuéntame lo último que has aprendido para tu trabajo. ¿Cómo lo aprendiste?",
+   "etiquetas": [
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo aprende"
+  },
+  {
+   "n": 76,
+   "parte": 2,
+   "texto": "¿Has usado alguna herramienta de inteligencia artificial en tu trabajo o en tus estudios? ¿Para qué? ¿Cómo compruebas lo que te da?",
+   "etiquetas": [
+    "aprendizaje",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Uso real y criterio con la IA"
+  },
+  {
+   "n": 80,
+   "parte": 2,
+   "texto": "Cuéntame una vez que hiciste algo que nadie te había pedido porque viste que hacía falta.",
+   "etiquetas": [
+    "forma de trabajar",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Iniciativa propia"
+  },
+  {
+   "n": 82,
+   "parte": 2,
+   "texto": "¿Cuándo fue la última vez que pediste a alguien su opinión sobre tu trabajo? ¿Qué hiciste con lo que te dijo?",
+   "etiquetas": [
+    "aprendizaje",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Si busca mejorar"
+  },
+  {
+   "n": 83,
+   "parte": 2,
+   "texto": "¿Qué equipo dependía de ti? Si lo sabes, cuenta cuántas personas eran y de qué se encargaban.",
+   "etiquetas": [
+    "personas a cargo",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "El tamaño de su equipo"
+  },
+  {
+   "n": 84,
+   "parte": 2,
+   "texto": "Cuéntame una vez que llevaste a un equipo a conseguir algo difícil. ¿Qué hiciste tú?",
+   "etiquetas": [
+    "personas a cargo",
+    "logros y alcance"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo dirige"
+  },
+  {
+   "n": 85,
+   "parte": 2,
+   "texto": "Cuéntame cómo ayudaste a mejorar en su trabajo a una persona de tu equipo.",
+   "etiquetas": [
+    "personas a cargo"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo desarrolla a otros"
+  },
+  {
+   "n": 86,
+   "parte": 2,
+   "texto": "Cuéntame una vez que tuviste que animar a tu equipo en un mal momento de trabajo. ¿Qué hiciste?",
+   "etiquetas": [
+    "personas a cargo"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo sostiene al equipo"
+  },
+  {
+   "n": 87,
+   "parte": 2,
+   "texto": "¿Cómo repartes el trabajo en tu equipo? ¿Cómo sabes cómo va cada persona?",
+   "etiquetas": [
+    "personas a cargo",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo organiza y sigue a un equipo"
+  },
+  {
+   "n": 88,
+   "parte": 2,
+   "texto": "Cuéntame una conversación difícil que tuviste con alguien de tu equipo sobre su trabajo. ¿Cómo la preparaste?",
+   "etiquetas": [
+    "personas a cargo"
+   ],
+   "tipos": [
+    "incómoda"
+   ],
+   "deja_ver": "Cómo dice lo que cuesta decir"
+  },
+  {
+   "n": 89,
+   "parte": 2,
+   "texto": "Cuéntame una vez que otras personas del equipo siguieron tu ejemplo sin que tú dirigieras el equipo.",
+   "etiquetas": [
+    "forma de trabajar",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Liderazgo sin cargo"
+  },
+  {
+   "n": 90,
+   "parte": 2,
+   "texto": "Cuéntame algo importante del trabajo que no salió como estaba previsto. ¿Cuál era tu papel y qué hiciste después?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [
+    "incómoda"
+   ],
+   "deja_ver": "Cómo responde cuando algo falla"
+  },
+  {
+   "n": 91,
+   "parte": 2,
+   "texto": "Cuéntame un error tuyo en el trabajo del que aprendiste algo. ¿Qué haces distinto desde entonces?",
+   "etiquetas": [
+    "aprendizaje"
+   ],
+   "tipos": [
+    "incómoda"
+   ],
+   "deja_ver": "Si reconoce y corrige"
+  },
+  {
+   "n": 92,
+   "parte": 2,
+   "texto": "Cuéntame una vez que trabajaste con alguien con quien costaba entenderse. ¿Cómo lo llevaste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [
+    "incómoda"
+   ],
+   "deja_ver": "Cómo trata un roce"
+  },
+  {
+   "n": 93,
+   "parte": 2,
+   "texto": "Cuéntame una vez que no estabas de acuerdo con tu responsable. ¿Cómo se lo dijiste y en qué quedó?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [
+    "incómoda"
+   ],
+   "deja_ver": "Cómo discrepa"
+  },
+  {
+   "n": 94,
+   "parte": 2,
+   "texto": "Cuéntame una vez que te corrigieron o te dijeron que algo no estaba bien. ¿Qué hiciste con ello?",
+   "etiquetas": [
+    "aprendizaje"
+   ],
+   "tipos": [
+    "incómoda"
+   ],
+   "deja_ver": "Cómo recibe una crítica"
+  },
+  {
+   "n": 96,
+   "parte": 2,
+   "texto": "Cuéntame una vez que tuviste que decir que no a un encargo o a un plazo. ¿Cómo lo dijiste?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Cómo pone límites en el trabajo"
+  },
+  {
+   "n": 97,
+   "parte": 2,
+   "texto": "Te das cuenta de que has cometido un error en tu trabajo y nadie más lo ha visto. ¿Qué haces?",
+   "etiquetas": [
+    "valores"
+   ],
+   "tipos": [
+    "situacional",
+    "dilema"
+   ],
+   "deja_ver": "Qué hace cuando nadie mira"
+  },
+  {
+   "n": 98,
+   "parte": 2,
+   "texto": "Ves que alguien de tu equipo se salta un paso de seguridad o de calidad para ir más rápido. ¿Qué haces?",
+   "etiquetas": [
+    "valores"
+   ],
+   "tipos": [
+    "situacional",
+    "dilema"
+   ],
+   "deja_ver": "Cómo actúa ante un atajo de otro"
+  },
+  {
+   "n": 99,
+   "parte": 2,
+   "texto": "Te piden hacer una tarea de una forma que crees peor que otra. ¿Qué haces?",
+   "etiquetas": [
+    "valores",
+    "forma de trabajar"
+   ],
+   "tipos": [
+    "situacional",
+    "dilema"
+   ],
+   "deja_ver": "Cómo combina criterio propio y dirección"
+  },
+  {
+   "n": 100,
+   "parte": 2,
+   "texto": "Un cliente te pide un favor que se sale de las normas de tu empresa. ¿Qué haces?",
+   "etiquetas": [
+    "valores",
+    "trato con clientes"
+   ],
+   "tipos": [
+    "situacional",
+    "dilema"
+   ],
+   "deja_ver": "Dónde pone el límite"
+  },
+  {
+   "n": 101,
+   "parte": 2,
+   "texto": "Empiezas en un trabajo nuevo y nadie tiene tiempo de explicarte. ¿Cómo te las arreglas la primera semana?",
+   "etiquetas": [
+    "aprendizaje",
+    "primer empleo",
+    "reincorporación"
+   ],
+   "tipos": [
+    "situacional"
+   ],
+   "deja_ver": "Cómo aprende sin guía"
+  },
+  {
+   "n": 102,
+   "parte": 2,
+   "texto": "Dos personas de tu equipo no se ponen de acuerdo y el trabajo se para. ¿Qué haces?",
+   "etiquetas": [
+    "forma de trabajar"
+   ],
+   "tipos": [
+    "situacional"
+   ],
+   "deja_ver": "Cómo desbloquea"
+  },
+  {
+   "n": 103,
+   "parte": 3,
+   "texto": "¿Cuáles son las tres cosas que más te importan en un trabajo?",
+   "etiquetas": [
+    "motivación",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué valora, dicho por ella"
+  },
+  {
+   "n": 105,
+   "parte": 3,
+   "texto": "¿Qué tareas se te pasan volando y cuáles se te hacen cuesta arriba?",
+   "etiquetas": [
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué le gusta hacer y qué no"
+  },
+  {
+   "n": 106,
+   "parte": 3,
+   "texto": "¿Qué tenía el mejor equipo en el que has trabajado?",
+   "etiquetas": [
+    "valores",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué ambiente de trabajo busca"
+  },
+  {
+   "n": 107,
+   "parte": 3,
+   "texto": "Piensa en la mejor persona responsable que has tenido. ¿Qué hacía que te ayudaba a trabajar bien?",
+   "etiquetas": [
+    "valores",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué dirección le va bien"
+  },
+  {
+   "n": 108,
+   "parte": 3,
+   "texto": "¿Qué tendría que tener un trabajo para que te quedaras muchos años?",
+   "etiquetas": [
+    "motivación",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué la retiene"
+  },
+  {
+   "n": 109,
+   "parte": 3,
+   "texto": "¿Qué buscas en tu próximo trabajo que no tenías en el último?",
+   "etiquetas": [
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Por qué se mueve, sin hablar mal de nadie"
+  },
+  {
+   "n": 110,
+   "parte": 3,
+   "texto": "¿Qué tipo de trabajo te gustaría estar haciendo dentro de unos años? ¿Qué te falta aprender para llegar?",
+   "etiquetas": [
+    "motivación",
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "Hacia dónde quiere ir en lo profesional"
+  },
+  {
+   "n": 111,
+   "parte": 3,
+   "texto": "¿Qué quieres aprender en tu próximo puesto?",
+   "etiquetas": [
+    "motivación",
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué quiere desarrollar"
+  },
+  {
+   "n": 112,
+   "parte": 3,
+   "texto": "¿En qué tipo de equipo has trabajado mejor? Cuéntame un caso que lo muestre.",
+   "etiquetas": [
+    "forma de trabajar",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "El entorno que le va, con un hecho"
+  },
+  {
+   "n": 113,
+   "parte": 3,
+   "texto": "Cuando lees una oferta, ¿qué te hace pensar «esta es para mí»?",
+   "etiquetas": [
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué la atrae: el «por qué» de sus cartas"
+  },
+  {
+   "n": 114,
+   "parte": 3,
+   "texto": "¿Qué cosas del trabajo en sí (tareas, organización, trato) te hacen descartar una oferta?",
+   "etiquetas": [
+    "motivación",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué no quiere, acotado al trabajo"
+  },
+  {
+   "n": 115,
+   "parte": 3,
+   "texto": "De tu forma de trabajar, ¿qué te gustaría que una empresa supiera y no cabe en un CV?",
+   "etiquetas": [
+    "forma de trabajar",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Lo que ella quiere que se note"
+  },
+  {
+   "n": 118,
+   "parte": 3,
+   "texto": "¿Qué has echado en falta en trabajos anteriores para poder hacer bien tu trabajo?",
+   "etiquetas": [
+    "motivación",
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué necesita para rendir, sin criticar a nadie"
+  },
+  {
+   "n": 120,
+   "parte": 3,
+   "texto": "¿Qué te gustaría que dijeran de tu trabajo las personas con las que has trabajado?",
+   "etiquetas": [
+    "valores",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué huella quiere dejar"
+  },
+  {
+   "n": 121,
+   "parte": 3,
+   "texto": "¿Qué esperas aprender en tu primer trabajo?",
+   "etiquetas": [
+    "primer empleo",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Con qué expectativas llega"
+  },
+  {
+   "n": 122,
+   "parte": 3,
+   "texto": "¿Qué asignatura, práctica o actividad te hizo pensar «a esto me quiero dedicar»?",
+   "etiquetas": [
+    "primer empleo",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "El origen de su interés"
+  },
+  {
+   "n": 123,
+   "parte": 3,
+   "texto": "¿Qué esperas encontrar en el nuevo sector que no tenías en el anterior?",
+   "etiquetas": [
+    "cambio de sector",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué busca con el cambio"
+  },
+  {
+   "n": 124,
+   "parte": 3,
+   "texto": "¿Con qué tipo de puesto te gustaría volver a trabajar? ¿Por qué ese?",
+   "etiquetas": [
+    "reincorporación",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué quiere ahora"
+  },
+  {
+   "n": 125,
+   "parte": 3,
+   "texto": "Con lo que ya sabes, ¿qué quieres hacer en tu próximo puesto y qué prefieres no hacer?",
+   "etiquetas": [
+    "perfil sénior",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué papel quiere en adelante"
+  },
+  {
+   "n": 126,
+   "parte": 3,
+   "texto": "Después de toda tu experiencia, ¿qué te sigue gustando de tu profesión?",
+   "etiquetas": [
+    "perfil sénior",
+    "motivación"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué la mantiene con ganas"
+  },
+  {
+   "n": 127,
+   "parte": 3,
+   "texto": "¿Qué tipo de problemas te gusta resolver? Cuéntame uno con el que disfrutaste.",
+   "etiquetas": [
+    "motivación",
+    "forma de trabajar"
+   ],
+   "tipos": [],
+   "deja_ver": "Qué la engancha, con un hecho"
+  },
+  {
+   "n": 128,
+   "parte": 3,
+   "texto": "Cuéntame algo que hiciste en un trabajo solo porque creías que era lo correcto, aunque nadie lo fuera a comprobar.",
+   "etiquetas": [
+    "valores"
+   ],
+   "tipos": [],
+   "deja_ver": "Sus valores, vistos en una conducta"
+  },
+  {
+   "n": 129,
+   "parte": 3,
+   "texto": "¿De qué persona o de qué empresa has aprendido más sobre cómo trabajar? ¿Qué te quedaste?",
+   "etiquetas": [
+    "valores",
+    "aprendizaje"
+   ],
+   "tipos": [],
+   "deja_ver": "A quién toma de ejemplo y por qué"
+  },
+  {
+   "n": 130,
+   "parte": 3,
+   "texto": "¿Hay algo más de tu forma de trabajar que quieras que se note en tus CV y cartas?",
+   "etiquetas": [
+    "general"
+   ],
+   "tipos": [],
+   "deja_ver": "Lo que ella añade por su cuenta"
+  }
+ ]
+}
