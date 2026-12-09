@@ -42,11 +42,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «motivo»; las incómodas y los dilemas, con su etiqueta de tipo; las de logros no piden «cifra» ni dan ejemplos.
 - [x] T03 — 🛑 Mar aprueba el catálogo: marcó la tabla de F18 (apartado 5) el 8-dic y lo recortó a 100 (D-282). Un
   cambio posterior lo aplica Sonnet y sube la versión.
-- [ ] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas` y `ajustes_perfil.entrevista_dificiles`), en el
+- [x] T04 — Migración `s16_entrevista` (`entrevistas`, `respuestas` y `ajustes_perfil.entrevista_dificiles`), en el
   registro de tablas con dueña.
   - **Test:** RLS en las dos (otra usuaria no lee ni escribe); el test RT-22 de la 015 las encuentra en el registro;
     «Descargar mis datos» las incluye y «Borrar mi cuenta» las vacía; `clave` única por usuaria;
     `entrevista_dificiles`, `false` de fábrica.
+  - **Hecho (9-dic; `tests/test_s16_t04_migracion.py`):** migración 0056 (`entrevistas`, `respuestas` con origen `entrevista`, `contado` o `formulario`, y `ajustes_perfil.entrevista_dificiles`); en el registro de la 015, hojas primero.
 - [ ] T05 — Servicio y rutas de respuestas: guardar (filtro de la 015 y líneas quitadas a la vista), editar, borrar,
   «Prefiero no contarlo», «Contar algo más» y hueco dado por visto.
   - **Test:** una respuesta con una enfermedad y una fecha de nacimiento se guarda sin esas líneas y la respuesta de
