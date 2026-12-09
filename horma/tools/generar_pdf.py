@@ -42,17 +42,20 @@ def _rgb(hexa: str) -> tuple[int, int, int]:
     return int(hexa[1:3], 16), int(hexa[3:5], 16), int(hexa[5:7], 16)
 
 
-# Paletas cerradas de color de acento (spec 013, RF-13.26b, D-281): todas con contraste de 4,5:1 o más
+# Paletas cerradas de color de acento (spec 013, RF-13.26b, D-281 y D-302): todas con 4,5:1 o más
 # sobre su fondo (WCAG AA). No hay selector libre: nadie elige un color ilegible para una empresa.
 PALETA_CLARA: dict[str, tuple[str, str]] = {   # fondo claro: diseños 1, 2, 3, 5 y 6
     "cobalto": ("Cobalto", "#2E43B0"), "granate": ("Granate", "#9B2335"),
-    "bosque": ("Verde bosque", "#2F6B3A"), "berenjena": ("Berenjena", "#5B2A86"),
-    "terracota": ("Terracota", "#B04A22"), "petroleo": ("Petróleo", "#1F5F7A"),
-    "grafito": ("Grafito", "#3A3F45"), "verdeazulado": ("Verde azulado", "#0E6E66")}
+    "petroleo": ("Petróleo", "#1F5F7A"), "grafito": ("Grafito", "#3A3F45"),
+    "verdeazulado": ("Verde azulado", "#0E6E66"), "fucsia": ("Fucsia", "#B3125F"),
+    "violeta": ("Violeta eléctrico", "#5A33D6"), "esmeralda": ("Esmeralda", "#08794F"),
+    "mandarina": ("Mandarina", "#AC4108"), "tomate": ("Rojo tomate", "#C4262E")}
 PALETA_OSCURA: dict[str, tuple[str, str]] = {   # fondo negro: diseño 4
     "crema": ("Crema", "#EFE8DA"), "salvia": ("Salvia", "#B9D3B0"), "cielo": ("Cielo", "#A9C8E8"),
     "melocoton": ("Melocotón", "#F2B99A"), "lavanda": ("Lavanda", "#C9B8EA"),
-    "mostaza": ("Mostaza", "#E6C770")}
+    "mostaza": ("Mostaza", "#E6C770"), "limon": ("Limón", "#E4F25C"), "chicle": ("Rosa chicle", "#FF86C8"),
+    "turquesa": ("Turquesa neón", "#5CF0DC"), "naranja": ("Naranja", "#FF9F43"),
+    "azul": ("Azul eléctrico", "#74A7FF"), "lima": ("Verde lima", "#9BF06B")}
 
 # Seis diseños numerados (D-281). Todos de una columna y con texto real, para que un programa de
 # selección lo lea igual (RF-10.4b): sin `position` en las viñetas y sin ligaduras (fpdf2 no las aplica).

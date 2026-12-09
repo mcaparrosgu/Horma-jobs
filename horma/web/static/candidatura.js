@@ -222,8 +222,21 @@ async function aprobarYDescargar() {
 function aprobar() {
   const s = nodo("section", null, "panel");
   s.append(nodo("p", "Puedes aprobar aunque queden avisos: al aprobar, se dan por revisados.", "suave"));
-  s.append(selectorDiseno((clave) => { disenoElegido = clave; }).caja);
+  // «Ver cómo quedaría» (RF-13.26c): el PDF de hoy con el diseño elegido, en otra pestaña y sin aprobar nada.
+  const previas = [["Ver cómo quedaría el CV", "cv"], ["Ver cómo quedaría la carta", "carta"]].map(([texto, cual]) => {
+    const a = nodo("a", texto, "boton secundario");
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.dataset.cual = cual;
+    return a;
+  });
+  const apuntar = () => previas.forEach((a) => {
+    a.href = `/api/candidaturas/${ID}/vista-previa/${a.dataset.cual}.pdf${disenoElegido ? `?diseno=${encodeURIComponent(disenoElegido)}` : ""}`;
+  });
+  s.append(selectorDiseno((clave) => { disenoElegido = clave; apuntar(); }).caja);
+  apuntar();
   const fila = nodo("div", null, "fila");
+  fila.append(...(c.carta_contenido && c.carta_contenido.trim() ? previas : [previas[0]]));
   fila.append(boton("Aprobar y descargar", aprobarYDescargar));
   s.append(fila);
   return s;
