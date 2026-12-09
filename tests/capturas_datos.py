@@ -110,6 +110,27 @@ with sesion_de(motor, u) as s:
                        "values (:u, :c, 'por_mi', 'pendiente_de_ti', cast(:p as jsonb))"),
                   {"u": u, "c": candidatura, "p": json.dumps(pausas)})
 
+        # El registro (T29): uno enviado de prueba y otro que le toca a ella.
+        respuestas = [
+            {"campo": "nombre", "etiqueta": "Nombre y apellidos *", "valor": "Ana Prueba",
+             "origen": "contacto"},
+            {"campo": "correo", "etiqueta": "Correo electrónico *", "origen": "direccion",
+             "valor": "ana.prueba.con.una.direccion.muy.larga@ejemplo.test"},
+            {"campo": "telefono", "etiqueta": "Teléfono", "valor": None, "origen": None},
+            {"campo": "nacionalidad", "etiqueta": "Nacionalidad *", "valor": None, "origen": "datos"}]
+        otras = s.execute(text("select id from candidaturas where id <> :c order by id"),
+                          {"c": candidatura}).scalars().all()
+        for cid, estado, motivo in zip(otras, ("enviada", "enviala_tu"),
+                                       (None, "El portal pide un captcha: este envío lo haces tú."),
+                                       strict=False):
+            s.execute(text(
+                "insert into envios (usuaria_id, candidatura_id, origen, estado, motivo, respuestas, "
+                "captura, "
+                "enlace_politica, enviado_en) values (:u, :c, 'por_mi', :e, :m, cast(:r as jsonb), :cap, "
+                "'/_portal-prueba/politica', now())"),
+                {"u": u, "c": cid, "e": estado, "m": motivo, "cap": b"<p>Gracias</p>",
+                 "r": json.dumps(respuestas)})
+
 sesion = {"usuaria_id": u, "csrf": "prueba"}
 datos = base64.b64encode(json.dumps(sesion).encode())
 print(u, TimestampSigner(os.environ["SESSION_SECRET"]).sign(datos).decode(), candidatura, fichero)
