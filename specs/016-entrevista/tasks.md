@@ -33,9 +33,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   el 9-dic, por su resumen de una página; D-293).
 
 ### `entrevista-respuestas` (RF-16.1 a 16.4, 16.13 a 16.28, 16.32, 16.36, 16.37) 🔒 paso 4 en `main`
-- [ ] T02 — 🔒 el paso 4 (015) en `main`. Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la tabla del
+- [x] T02 — Catálogo (`assets/catalogo_entrevista.json`, versión 1) desde la tabla del
   apartado 5 del informe F18 de Fable, recortada a 100 preguntas (D-282; antes 130, D-267), con lo que Mar quitó o
   reescribió.
+  - **Hecho (9-dic; `tests/test_s16_t02_catalogo.py`):** `horma/assets/catalogo_entrevista.json` (versión 1; 100 preguntas: 26, 50 y 24; generado de la tabla de F18 con D-282). Cada una lleva `n`, `parte`, `texto`, `etiquetas`, `tipos` y `deja_ver`. En la 17, «motivo» aparece solo en «no hace falta que expliques el motivo».
   - **Test:** 100 preguntas (D-282) con número único, parte y etiquetas de RF-16.1; ninguna con palabras del art. 9 ni con
     «personal», «tu vida» o «cómo te sentiste»; al menos una de hueco, con `{desde}` y `{hasta}` y sin «por qué» ni
     «motivo»; las incómodas y los dilemas, con su etiqueta de tipo; las de logros no piden «cifra» ni dan ejemplos.
