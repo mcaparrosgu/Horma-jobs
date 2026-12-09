@@ -152,11 +152,16 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test de la guía fija (si Mar la elige):** cada pregunta del catálogo, salvo las de hueco, tiene su guía; todas
     empiezan por «Podrías» y no llevan cifras ni palabras delicadas; el código pone el puesto y la empresa de la
     experiencia de la pregunta y, sin experiencias, deja el hueco; ninguna llamada al modelo; nada se guarda.
-- [ ] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
+- [~] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
   NFR-04 con el `entrevistador`, el `orientador_respuesta` y los redactores con respuestas.
   - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador`, del
     `orientador_respuesta` ni de los redactores lleva su nombre, contacto ni un dato delicado sembrado en una
     respuesta.
+  - **Hecho (9-dic; `tests/test_s16_t13_politica.py`, 3 tests):** política con el apartado «Tu entrevista y el dictado»
+    y versión `2026-12-09` (`web/legal.py`; quien entra ve la nueva antes de seguir); proveedores nombra al
+    fabricante del navegador «solo si dictas en la nube»; NFR-04 ya recorre todos los agentes del registro (incluido
+    el `entrevistador`); una respuesta con dato delicado y contacto no llega a las fuentes de los redactores.
+    **Falta:** cubrir al `orientador_respuesta` cuando exista (T17); la casilla pasa a [x] entonces.
 - [ ] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
   y landing revisada.
 - [ ] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
