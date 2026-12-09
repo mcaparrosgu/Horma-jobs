@@ -80,7 +80,7 @@ candidatura ─▶ preparar ─▶ responder ─▶ puerta ─┬─▶ en_tanda
 | RF-11.18 a 11.20c | `web/buzon/base.py`, `local.py`, `ses.py`; `web/routers/correo.py`; `tools/emparejar_correo.py`; `flows/clasificar_respuesta.py` y `agents/clasificador_respuesta/` (existen) |
 | RF-11.21 a 11.23b | Tareas `aviso_vispera`, `tanda`, `vigilar_portales`, `aviso_24h`, `limpiar_envios`; `web/routers/tareas.py`; `static/candidaturas.*`; `static/envios.*` (Admin, ya existe) |
 | RF-11.35 a 11.35d | Las mismas piezas; ver «Producción» |
-| RF-11.36 a 11.36i | `tools/alertas/` (lectores y `reconocer`); `web/services/alertas.py`; `procesar_correo()` (bloque G); `tools/buscar_ofertas.py`; `static/ofertas.*`, `static/configuracion.*`, `textos.js`; `scripts/medir_alertas.py` |
+| RF-11.36 a 11.36j | `tools/alertas/` (lectores y `reconocer`); `web/services/alertas.py`; `procesar_correo()` (bloque G); `tools/buscar_ofertas.py`; `static/ofertas.*`, `static/configuracion.*`, `static/img/alertas/`, `textos.js`; `scripts/medir_alertas.py` |
 
 ## Datos (una migración por bloque, con el número que toque)
 Con RLS por usuaria, salvo `portales_envio`.
@@ -165,12 +165,12 @@ Con RLS por usuaria, salvo `portales_envio`.
   de la ingesta, D-169) se miran antes de cada envío.
 - `static/candidaturas.*`: bloque «Horma envía por ti». `static/envios.*` (Admin): portales, «Reactivar» y apagado.
 
-## Bloque I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36i; D-214, D-215, D-307)
+## Bloque I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309)
 Carril B, entre G y F (F17, apartado 5). Sin agente nuevo ni llamada nueva al modelo: el correo y sus ofertas los lee
 el código, y la oferta no pasa por `analizador-oferta` al llegar (D-307).
 
 ```
-correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), siempre
+correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), salvo una alerta con ofertas (D-308)
                                └─▶ reconocer: ¿From de la lista y DMARC «pass»? ── no ──▶ emparejar_correo (RF-11.19)
                                         │ sí
                                         ▼
@@ -192,6 +192,9 @@ correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), si
   dominio (RF-11.36). Los tres portales publican DMARC y pasan en un correo de cada uno de la prueba; InfoJobs firma
   también con `sendgrid.info`, por eso no basta un DKIM cualquiera. El reenvío desde Gmail conserva la firma DKIM.
   Un portal sin lector activo (LinkedIn hasta pasar RF-11.36g) no se reconoce: su correo sigue RF-11.19.
+- **Copia** (D-308): `procesar_correo` decide la copia después de leer. Una alerta reconocida de la que sale alguna
+  oferta no se copia; todo lo demás sí: lo no reconocido, la alerta sin ofertas (RF-11.36h) y el código con el que
+  Gmail confirma el reenvío.
 - **Medida** (`scripts/medir_alertas.py <carpeta>`, RF-11.36g): lee `.eml` reales de fuera del repo y escribe solo
   recuentos por portal (ofertas anunciadas, leídas y con cada campo). El lector se activa con el 80 % o más. Los
   correos no se copian al repo; los tests usan correos inventados (`tests/fixtures/alertas/`).
@@ -218,14 +221,23 @@ correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), si
 - **Pantalla:** en Ofertas, la marca «De tu alerta de <portal>», «Mostrar: De mis alertas (N)» tras «Añadidas por
   mí», y en el detalle «Sin enlace: búscala en <portal> por su título» cuando falta. «Preparar candidatura» pide el
   texto (D-170, sin leer el portal) y el texto pegado pasa por `procesar_oferta`, como «Por texto». En
-  Configuración, «Tu dirección de Horma»: crear, ver, copiar y cómo traer las alertas (RF-11.36i); el bloque B
-  (T17) la reutiliza en «Horma envía por ti».
+  Configuración, «Tu dirección de Horma»: crear, ver y copiar (RF-11.36i); el bloque B (T17) la reutiliza en «Horma
+  envía por ti».
+- **Reenvío guiado** (D-309, RF-11.36j; `static/configuracion.*`, `textos.js`): bajo la dirección, «Trae tus
+  alertas», con una pestaña por portal y los pasos con capturas: en Indeed, crear la alerta con la dirección de Horma;
+  en LinkedIn e InfoJobs, que escriben al correo de la cuenta, un filtro de reenvío en Gmail o una regla en Outlook.
+  Capturas en `static/img/alertas/` (WebP, con texto alternativo, legibles a 390 px). Las saca Mar de sus cuentas
+  (T54a) y se tapa todo dato personal antes de subirlas: el repo no guarda datos de una persona real. Estado por
+  portal, sin tabla nueva: primera y última llegada, de sus ofertas con `alerta_portal`. El aviso «Ya llega tu
+  alerta de <portal>», una sola vez, con `avisos_vistos` (clave `alerta_llega_<portal>`), al abrir Horma.
 - **Avisos y límites:** alerta reconocida sin ofertas, aviso a la administradora con portal, fecha y tamaño, sin
   datos personales (RF-11.36h); más de 200 ofertas de alertas al día por usuaria, las demás se descartan y se avisa.
 - **Política de privacidad** (RF-15.21): versión nueva con un párrafo de la dirección y las alertas.
 - **Simple primero, descartado:** pasar cada oferta por `analizador-oferta` (D-307: unos 1,2 USD por pase con tres
   alertas al día [E], y en el gratuito se acaba el tope en una semana); un lector con modelo (D-194 lo descarta);
-  una tabla de ofertas de alerta aparte (las propias ya tienen RLS y pantalla).
+  una tabla de ofertas de alerta aparte (las propias ya tienen RLS y pantalla); «Conectar mi correo» con Gmail u
+  Outlook (D-309: entra en su buzón y Google pide una evaluación de seguridad anual de pago; aparcado hasta que
+  haya usuarias).
 
 ## Producción (bloque V; `system.md`, Despliegue)
 - Cada tarea programada es una función idempotente en el programador del worker (RF-14.8), con el cerrojo de las
