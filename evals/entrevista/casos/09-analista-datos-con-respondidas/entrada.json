@@ -1,0 +1,24 @@
+{
+ "tipo": "inicial",
+ "cv_completo": "EXPERIENCIA\nAnalista de datos en Veloz Energía, 2019-actual\nCuadros de mando en Power BI; informes mensuales.\n\nFORMACIÓN\nMáster en Análisis de Datos, 2018-2019",
+ "experiencias": [
+  {
+   "clave": "analista de datos|veloz energía",
+   "puesto": "Analista de datos",
+   "empresa": "Veloz Energía",
+   "sin_cifras": true
+  }
+ ],
+ "huecos": [],
+ "respondidas": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "incomodas": true
+}
