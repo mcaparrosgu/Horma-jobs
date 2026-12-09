@@ -7,6 +7,8 @@ let entrevistaVista = null;
 let esperaEntrevista = null;
 let aperturaHecha = false;
 const saltadas = new Set();   // «Saltar por ahora»: la pregunta sigue pendiente, solo pasa a la siguiente
+// Respuesta sugerida (RF-16.38): solo en la memoria de la página, para no volver a pedirla (clave → promesa).
+const sugerencias = new Map();
 let avisoEntrevista = null;   // lo que hay que decirle tras guardar (líneas quitadas, estilo)
 let ofertaEstilo = false;     // la guía está editada: se ofrece «Actualizar con mi entrevista»
 
@@ -124,12 +126,47 @@ function vistaEnCurso(e) {
     b.addEventListener("click", () => mostrarIdeas(ideas, p.experiencia_indice));
     fila.append(b);
   }
+  const sugerencia = nodo("div", null, "sugerencia");
+  if (p.origen !== "hueco") fila.append(botonSugerencia(p, sugerencia));
   const terminar = nodo("button", TE.terminar, "secundario");
   terminar.type = "button";
   terminar.addEventListener("click", terminarEntrevista);
   fila.append(terminar);
-  c.append(campo.caja, fila, ideas);
+  c.append(campo.caja, fila, sugerencia, ideas);
   return c;
+}
+
+// --- Respuesta sugerida (RF-16.38): una orientación al momento; no se guarda y no hay botón de copiar -------
+function botonSugerencia(p, caja) {
+  const b = nodo("button", TE.sugerenciaBoton, "secundario");
+  b.type = "button";
+  b.addEventListener("click", async () => {
+    if (!sugerencias.has(p.clave)) {
+      sugerencias.set(p.clave, api("/api/entrevista/sugerencia", { metodo: "POST", cuerpo: { clave: p.clave } }));
+    }
+    const espera = nodo("p", TE.sugerenciaEspera, "suave");
+    espera.setAttribute("role", "status");
+    caja.replaceChildren(espera);
+    const r = await sugerencias.get(p.clave);
+    if (r.ok) return caja.replaceChildren(panelSugerencia(r.datos.sugerencia));
+    sugerencias.delete(p.clave);
+    const aviso = nodo("p", r.motivo, "alerta");
+    aviso.setAttribute("role", "alert");
+    caja.replaceChildren(aviso);
+    if (r.estado === 429) b.disabled = true;   // sin margen hoy (RF-17.23)
+  });
+  return b;
+}
+
+function panelSugerencia(texto) {
+  const panel = nodo("div", null, "panel");
+  panel.setAttribute("role", "status");
+  const parrafo = nodo("p");
+  for (const trozo of texto.split(/(\[[^\]]*\])/)) {
+    if (trozo) parrafo.append(trozo.startsWith("[") ? nodo("span", trozo, "hueco") : trozo);
+  }
+  panel.append(nodo("p", TE.sugerenciaTitulo, "dato"), parrafo, nodo("p", TE.sugerenciaLinea, "suave"));
+  return panel;
 }
 
 async function terminarEntrevista() {

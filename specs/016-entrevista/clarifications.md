@@ -150,6 +150,9 @@ prompt), NFR-06 (cuenta en sus topes) y NFR-09 (1280 y 390 px).
 
 ### Supuestos de Opus (firmados por Mar el 9-dic, D-293)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con usuarias y cobrando (D-221).
+- **Construcción (T17; D-262):** la pregunta se pide por su `clave` dentro de la última entrevista, no por
+  número de entrevista y orden (el mismo alcance). El gasto se anota con una tarea `sugerir_respuesta` ya hecha.
+  Una cita o un nombre propio valen solo si están como palabra o cifra entera.
 - **Un agente pequeño nuevo, `orientador_respuesta`** (elegido por Mar, D-292). Descartado lo más simple, un modo del `entrevistador`: serían
   dos prompts, dos salidas y dos sets en un agente (RT-01: un prompt y sus esquemas por agente), y el `entrevistador`
   corre una vez por tanda, con el catálogo, mientras la sugerencia corre una vez por pregunta, con las respuestas.

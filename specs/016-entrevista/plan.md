@@ -119,20 +119,21 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
   incómodas sin responder si está apagado.
 - **Respuesta sugerida (RF-16.38; D-289 a D-291):**
   - **Agente (`agents/orientador_respuesta/`):** `prompt.md`, `schemas.py` y `agent.py` (`modelo = "pequeno"`).
-    Entrada: pregunta (texto, número y etiquetas), CV completo y respuestas, todo no fiable. Salida: `frases` (texto y
-    `citas` literales, vacías si es solo orientación), `huecos` e `instrucciones_embebidas`. Sin estado, disco ni base
+    Entrada: pregunta (texto, número y etiquetas), CV completo y respuestas, todo no fiable. Salida: `sugerencia`,
+    `citas` literales (vacías si es solo orientación) e `instrucciones_embebidas`; los huecos van en el texto. Sin estado, disco ni base
     (RT-01). El prompt: condicional («Podrías…»), situación, qué hizo y resultado (F18, apartado 3), huecos entre
     corchetes, sin adjetivos sobre ella, sin inventar.
-  - **Código (`tools/sugerencia_respuesta.py`):** `fuentes` (respuestas de origen `entrevista` y `contado`, sin
+  - **Código (`tools/sugerencia_respuesta.py`):** `para_el_agente` (respuestas de origen `entrevista` y `contado`, sin
     `prefiere_no`, más recientes primero hasta 12.000 caracteres, otra vez por `datos_delicados.filtrar`),
     `comprobar` (empieza por «Podrías»; citas en CV o respuestas; cifras, fechas y nombres propios fuera de los
-    huecos, en sus citas o en la pregunta, con las reglas de `verificar_trazabilidad`; sin datos delicados; ≤ 120
-    palabras) y `general` (la orientación de respaldo, por código, con huecos).
-  - **Servicio y ruta:** `web/services/sugerencia.py` y `POST /api/entrevista/preguntas/{entrevista_id}/{orden}/sugerencia`
-    (CSRF), como `services/ideas_logros.py`: carga pregunta, CV y respuestas con RLS; rechaza las de hueco y las ya
+    huecos, en sus citas o en la pregunta, como palabra o cifra entera; sin datos delicados ni rasgos atribuidos;
+    ≤ 120 palabras) y `GENERAL` (la orientación de respaldo, por código, con huecos).
+  - **Servicio y ruta:** `sugerir` en `web/services/entrevista.py` y `POST /api/entrevista/sugerencia` (CSRF; la pregunta, por su
+    `clave` dentro de la última entrevista): carga pregunta, CV y respuestas con RLS; rechaza las de hueco y las ya
     respondidas (422); sin margen, `SinPresupuesto` → 429 con el texto de RF-17.17; llama con
-    `contexto.de_usuaria` (RF-15.4) y devuelve la sugerencia sin escribir nada en la base. Sin tarea en la cola.
-  - **Pantalla:** componente «Respuesta sugerida» en la guía (spec 006) y en `static/perfil.js`, bajo la pregunta en
+    `contexto.de_usuaria` (RF-15.4) y devuelve la sugerencia sin guardar su texto. La cola no la ejecuta: se anota una tarea `sugerir_respuesta`
+    ya hecha solo para contar el gasto en `llm_llamadas`.
+  - **Pantalla:** componente «Respuesta sugerida» en la guía (spec 006) y en `static/entrevista.js`, bajo la pregunta en
     curso: botón, espera corta, recuadro con título y línea de RF-16.38 y huecos resaltados con texto. La guarda en
     memoria de la página para no volver a pedirla. Sin botón de copiar. Textos en `static/textos.js`.
   - **Set `orientador-respuesta` (`evals/orientador-respuesta/`):** ~15 casos (CV del set `entrevista`, respuestas

@@ -139,7 +139,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   y huecos; sin agente ni modelo, 0 USD por uso) o mantener la personalizada con el modelo mayor (~0,015 USD por
   sugerencia, ~0,18 por entrevista; medirlo, ~0,35 USD dentro del sobre) subiendo el precio (revisión de D-286 a
   D-288). Se construye la que elija.
-  - **Estado (9-dic, sin commitear en el worktree `carril-a`; parar aquí y retomar en conversación nueva):** escritos `horma/agents/orientador_respuesta/` (agent, schemas, prompt), `horma/tools/sugerencia_respuesta.py` (`para_el_agente`, `comprobar`, `GENERAL`), `sugerir` y `_anotar_gasto` en `horma/web/services/entrevista.py` (tarea `sugerir_respuesta` ya hecha + `llm_llamadas`, sin texto), `POST /api/entrevista/sugerencia` (422/403/429), `para_sugerencia` en el repositorio, `tope_coste_sugerencia` (0,05) en `config.py`, agente en `registry.py` y `tests/test_s16_t17_sugerencia.py` (12 pasan, 2 fallan por el test, no por el código: «buena» porque `OK` lleva «Bar Sol»/«Podrías» y la comprobación de nombres propios la rechaza; hay que ver qué palabra falla en `_datos_sueltos`). **Falta:** arreglar esos 2 tests y los E501 de ese fichero; ajustar los tests que cuentan agentes (16→17: `test_f4_t23_lineas_rojas.py`, `test_f1_t07_t08_consola_evals.py`/`test_f4_t09_umbrales.py` cuando exista el set); componente «Respuesta sugerida» en `entrevista.js` (una llamada por pregunta, sin botón de copiar, textos en `textos.js`); set `orientador-respuesta` (~15 casos, 3 adversarios, métricas de RF-16.38) en `horma/evals.py` y `evals/umbrales.json`; NFR-04 ya recorre el registro; cerrar T13; luego pedir «adelante» para el eval real (≤0,6 USD, modelo pequeño).
+  - **Parte sin gasto hecha (9-dic; `tests/test_s16_t17_sugerencia.py`, 27 tests, 0 USD):** agente
+    `orientador_respuesta`, `tools/sugerencia_respuesta.py`, servicio y `POST /api/entrevista/sugerencia` (sin guardar
+    el texto), botón y recuadro en «Tu entrevista» (guía de la 006), política, y set `orientador-respuesta` (15 casos,
+    3 adversarios; en simulado, aprobado). **Falta:** el eval real (≤ 0,6 USD, con «adelante») y la comprobación en
+    navegador y capturas a 1280 y 390 px.
   - **Test:** con el proveedor simulado: la entrada del agente lleva la pregunta, el CV y las respuestas guardadas,
     sin las de «Prefiero no contarlo», las borradas ni las del formulario, hasta 12.000 caracteres y las más
     recientes primero; una respuesta con un dato delicado sembrado llega sin esa línea; no lleva nombre, contacto ni
@@ -153,7 +157,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test de la guía fija (si Mar la elige):** cada pregunta del catálogo, salvo las de hueco, tiene su guía; todas
     empiezan por «Podrías» y no llevan cifras ni palabras delicadas; el código pone el puesto y la empresa de la
     experiencia de la pregunta y, sin experiencias, deja el hueco; ninguna llamada al modelo; nada se guarda.
-- [~] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
+- [x] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
   NFR-04 con el `entrevistador`, el `orientador_respuesta` y los redactores con respuestas.
   - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador`, del
     `orientador_respuesta` ni de los redactores lleva su nombre, contacto ni un dato delicado sembrado en una
@@ -162,10 +166,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     y versión `2026-12-09` (`web/legal.py`; quien entra ve la nueva antes de seguir); proveedores nombra al
     fabricante del navegador «solo si dictas en la nube»; NFR-04 ya recorre todos los agentes del registro (incluido
     el `entrevistador`); una respuesta con dato delicado y contacto no llega a las fuentes de los redactores.
-    **Falta:** cubrir al `orientador_respuesta` cuando exista (T17); la casilla pasa a [x] entonces.
+    El `orientador_respuesta`, cubierto por NFR-04 al entrar en el registro (T17).
 - [x] T14 — `specs/system.md` (agentes y tablas nuevos), README, «sin construir» fuera de la fila de RF-10.2 (spec 010)
   y landing revisada.
-  - **Hecho (9-dic):** `specs/system.md` (agente `entrevistador`, tablas y ajuste; el `orientador_respuesta` sigue «sin construir»), README, landing con «Tu entrevista» y fila de RF-10.2 sin «sin construir» (en T12). Falta la línea del `orientador_respuesta` cuando se construya (T17).
+  - **Hecho (9-dic):** `specs/system.md` (agente `entrevistador`, tablas y ajuste; el `orientador_respuesta` sigue «sin construir»), README, landing con «Tu entrevista» y fila de RF-10.2 sin «sin construir» (en T12). La línea del `orientador_respuesta`, añadida con T17.
 - [ ] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
 - [ ] T16 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.

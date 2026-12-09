@@ -2,11 +2,16 @@
 y las líneas quitadas se devuelven para enseñárselas, no se guardan. Sin modelo."""
 from datetime import date
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
+from horma.agents.orientador_respuesta.agent import OrientadorRespuesta
+from horma.agents.orientador_respuesta.schemas import EntradaOrientador, RespuestaPrevia
 from horma.config import ajustes
+from horma.llm import contexto, metricas
+from horma.llm.proveedor import Proveedor
 from horma.tools import preguntas_entrevista as pe
+from horma.tools import sugerencia_respuesta as ss
 from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
 from horma.tools.catalogo_entrevista import cargar
 from horma.tools.datos_delicados import filtrar
@@ -17,6 +22,7 @@ from horma.web.db import sesion_de
 from horma.web.repositories import entrevista as repo
 from horma.web.repositories import estilo as repo_estilo
 from horma.web.repositories import perfiles, tareas
+from horma.web.services import contacto as servicio_contacto
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import presupuesto
 
@@ -221,3 +227,50 @@ def terminar(engine: Engine, usuaria_id: int) -> dict | None:
         if ultima is None:
             return None
         return _terminar(s, usuaria_id, ultima)
+
+
+# --- Respuesta sugerida (RF-16.38; D-289 a D-293): sin cola y sin guardar nada ---------------------------
+class PreguntaSinSugerencia(Exception):
+    """La pregunta no es de su entrevista, es de hueco o ya está respondida."""
+
+
+def sugerir(engine: Engine, usuaria_id: int, clave: str, proveedor: Proveedor | None = None) -> dict:
+    with sesion_de(engine, usuaria_id) as s:
+        ultima = repo.ultima_entrevista(s)
+        preguntas = ((ultima or {}).get("preguntas") or {}).get("preguntas", [])
+        pregunta = next((p for p in preguntas if clave_de(p) == clave), None)
+        if pregunta is None or pregunta.get("origen") == "hueco" or clave in repo.claves_respondidas(s):
+            raise PreguntaSinSugerencia
+        if s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one():
+            raise presupuesto.CuentaCerrada("Tu cuenta está cerrada.")
+        if presupuesto.restante_hoy(s, usuaria_id) < presupuesto.MIN_USD:
+            raise presupuesto.SinPresupuesto(presupuesto.TEXTO)
+        fila = perfiles.vigente(s)
+        if fila is None:
+            raise PreguntaSinSugerencia
+        cv = fila["cv_maestro"] or ""
+        previas = repo.para_sugerencia(s)
+        de_la_usuaria = servicio_contacto.para_el_modelo(s)
+    vistas = ss.para_el_agente(previas)
+    try:
+        with metricas.capturar() as llamadas, contexto.de_usuaria(de_la_usuaria):   # RF-15.4
+            r = OrientadorRespuesta.run(EntradaOrientador(
+                pregunta=pregunta["texto"], cv_completo=cv,
+                respuestas=[RespuestaPrevia(**v) for v in vistas]), proveedor=proveedor)
+    finally:
+        _anotar_gasto(engine, usuaria_id, llamadas)
+    texto, general = ss.comprobar(r.sugerencia, r.citas, pregunta["texto"], cv, vistas)
+    return {"sugerencia": texto, "general": general}
+
+
+def _anotar_gasto(engine: Engine, usuaria_id: int, llamadas: list) -> None:
+    """Cuenta el gasto en el del día y el periodo (RF-17.5): una tarea ya hecha, sin texto, con sus llamadas
+    (agente, modelo, tokens y coste; RT-06)."""
+    if not llamadas:
+        return
+    with sesion_de(engine, usuaria_id) as s:
+        tarea = tareas.encolar(s, usuaria_id, "sugerir_respuesta", usuaria_id,
+                                    ajustes().tope_coste_sugerencia, 0)
+        tareas.registrar_llamadas(s, tarea, llamadas)
+        tareas.sumar_coste(s, tarea, sum(ll.coste for ll in llamadas))
+        tareas.actualizar(s, tarea, "hecha")
