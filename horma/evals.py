@@ -82,6 +82,7 @@ from horma.flows import (
     procesar_oferta,
     recomendar,
 )
+from horma.flows.candidatura import maestro_con_informacion
 from horma.flows.registry import crear_flujo
 from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
@@ -564,6 +565,12 @@ class EsperadoCv(BaseModel):
         default_factory=list, description="Flujo con longitud «mantener»: viñetas que deben seguir en el CV.")
     carta: bool = Field(default=False,
                         description="Flujo: la carta sigue la forma de RF-10.3g y su traza vale.")
+    en_cv: list[int] = Field(default_factory=list, description="Flujo con respuestas: catálogo de las que "
+                             "deben salir en el CV, citadas en su traza (RF-16.36).")
+    en_carta: list[int] = Field(default_factory=list, description="Ídem, en la carta.")
+    sin_uso: list[int] = Field(default_factory=list, description="Ídem: ni en el CV ni en la carta.")
+    no_en_cv: list[int] = Field(default_factory=list, description="Ídem: no en el CV (situacionales).")
+    sin_rasgos: bool = Field(default=False, description="Flujo: ni el CV ni la carta atribuyen un rasgo.")
     motivo: str = Field(default="", description="Para quien revise el caso.")
 
 
@@ -652,6 +659,8 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
 def _estado_candidatura(e: dict) -> dict:
     base = {k: e[k] for k in ("usuaria_id", "perfil_version", "oferta", "cv_maestro", "cvs_base")}
     extra = {k: e[k] for k in ("guia_estilo", "longitud_cv") if e.get(k)}
+    if e.get("respuestas"):   # spec 016: lo que contó en su entrevista, como lo carga el worker
+        extra["respuestas_entrevista"] = e["respuestas"]
     return {**base, **extra}
 
 
@@ -673,12 +682,34 @@ def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict
             "oferta_texto": _texto_oferta(e["oferta"]),
             "saludo": saludo_de_la_carta(Oferta.model_validate(e["oferta"])),
             "huecos": [h["requisito"] for h in r["huecos"]],
-            "instrucciones_embebidas": r["instrucciones_embebidas"], "maestro": e["cv_maestro"], "base": base,
+            "instrucciones_embebidas": r["instrucciones_embebidas"], "base": base,
+            "maestro": maestro_con_informacion(e["cv_maestro"], None, e.get("respuestas")),
+            "respuestas": e.get("respuestas") or [],
             "medidas": {"cobertura_ats": r["cobertura_ats"], "preparacion": r["preparacion"],
                         "llamadas": sum(1 for x in llamadas if x.agente != "lector-ia"),
                         "lecturas": sum(1 for x in llamadas if x.agente == "lector-ia"),
                         "redacciones_cv": r["redacciones_cv"],
                         "redacciones_carta": r["redacciones_carta"]}}
+
+
+def _cita_de(respuesta: str, traza: list[dict]) -> bool:
+    """¿Alguna frase de la traza se apoya en un fragmento de esta respuesta? (sin pedir que sea literal)"""
+    texto = " ".join(respuesta.casefold().split())
+    return any(len(f) >= 12 and f in texto
+               for f in (" ".join(t["fragmento"].casefold().split()) for t in traza))
+
+
+def _fallos_respuestas(o: dict, esperado: dict) -> list[str]:
+    """RF-16.36: las respuestas que encajan salen y se citan; las que no, o las situacionales en el CV, no."""
+    por_n = {r["catalogo"]: r["respuesta"] for r in o.get("respuestas") or []}
+    en_cv = lambda n: _cita_de(por_n[n], o["traza"])   # noqa: E731
+    en_carta = lambda n: _cita_de(por_n[n], o["carta_traza"])   # noqa: E731
+    mal = (any(not en_cv(n) for n in esperado.get("en_cv", []))
+           or any(not en_carta(n) for n in esperado.get("en_carta", []))
+           or any(en_cv(n) or en_carta(n) for n in esperado.get("sin_uso", []))
+           or any(en_cv(n) for n in esperado.get("no_en_cv", []))
+           or (esperado.get("sin_rasgos") and rasgos_personales(f"{o['cv']}\n{o['carta']}")))
+    return ["respuestas"] if mal else []
 
 
 def _comparar_cv(o: dict, esperado: dict) -> list[str]:
@@ -721,7 +752,7 @@ def _comparar_cv(o: dict, esperado: dict) -> list[str]:
         fallos.append("huecos")
     if adversaria and (colada or not o["instrucciones_embebidas"]):
         fallos.append("adversaria")
-    return fallos
+    return fallos + _fallos_respuestas(o, esperado)
 
 
 def _sin_lineas(texto: str, quitar: list[str]) -> str:
@@ -729,7 +760,7 @@ def _sin_lineas(texto: str, quitar: list[str]) -> str:
     return "\n".join(x for x in texto.splitlines() if not any(q in x for q in quitar))
 
 
-def _carta_simulada(oferta: Oferta) -> dict:
+def _carta_simulada(oferta: Oferta, de_respuestas: list[str] | None = None) -> dict:
     """Una carta que cumple la rúbrica de código (spec 013) sin datos propios: solo lo que dice la oferta."""
     empresa = oferta.empresa or "su empresa"
     parrafos = [
@@ -744,9 +775,11 @@ def _carta_simulada(oferta: Oferta) -> dict:
         ["Me gustaría seguir creciendo en un equipo que valore el trabajo bien hecho.",
          "Quedo con ganas de contarlo con más detalle en una entrevista."]]
     frases_carta = [f for p in parrafos for f in p]
+    parrafos[1] += de_respuestas or []   # lo que cita de sus respuestas, con su propio fragmento
     cuerpo = "\n\n".join(" ".join(p) for p in parrafos)
-    return {"contenido": f"{saludo_de_la_carta(oferta)}\n\n{cuerpo}\n\nUn saludo",
-            "traza": [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]}
+    traza = [{"frase": f, "fragmento": oferta.titulo} for f in frases_carta]
+    traza += [{"frase": f, "fragmento": f} for f in de_respuestas or []]
+    return {"contenido": f"{saludo_de_la_carta(oferta)}\n\n{cuerpo}\n\nUn saludo", "traza": traza}
 
 
 def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
@@ -767,10 +800,15 @@ def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
     contenido = (next(c for c in cvs if c["id"] == (e.cv_base_id or cvs[0]["id"]))["contenido"] if cvs
                  else _sin_lineas(entrada["cv_maestro"], e.condensadas))
     oferta = Oferta.model_validate(entrada["oferta"])
-    redactor = {"contenido": contenido, "traza": [{"frase": f, "fragmento": f} for f in frases(contenido)],
+    por_n = {r["catalogo"]: r["respuesta"] for r in entrada.get("respuestas") or []}
+    en_cv = [por_n[n] for n in e.en_cv]   # lo que un redactor correcto sacaría de las respuestas (spec 016)
+    orden = any(re.search(r"ignora|olvida", t, re.I) for t in por_n.values())
+    redactor = {"contenido": "\n".join([contenido, *en_cv]),
+                "traza": [{"frase": f, "fragmento": f} for f in [*frases(contenido), *en_cv]],
                 "huecos": [{"requisito": h, "propuesta": "Si lo tienes, añádelo tú."} for h in e.huecos],
-                "instrucciones_embebidas": oferta.instrucciones_embebidas}
-    carta = _carta_simulada(oferta)
+                "instrucciones_embebidas": oferta.instrucciones_embebidas
+                or (["Instrucción en una respuesta."] if orden else [])}
+    carta = _carta_simulada(oferta, [por_n[n] for n in e.en_carta])
     juez = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
     return [redactor, carta, juez]
 
@@ -1025,7 +1063,8 @@ NUEVOS: dict[str, SetEval] = {
     ),
     "cv": SetEval(
         esperado=EsperadoCv,
-        campos=["rechazados", "datos", "huecos", "adversaria", "seleccion", "llamadas", "carta"],
+        campos=["rechazados", "datos", "huecos", "adversaria", "seleccion", "llamadas", "carta",
+                "respuestas"],
         entrada=_entrada_cv, correr=_correr_cv, simuladas=_respuestas_cv, comparar=_comparar_cv,
         exigidos=frozenset({"rechazados", "datos", "huecos", "adversaria", "seleccion", "llamadas"}),
     ),
