@@ -241,6 +241,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 bloque G (buzón, `procesar_correo` y `direcciones_horma`) desde T50
 Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
 común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
+*(9-dic: hechas T48 y T49 (#127). Sigue desde T50, 🔒 hasta que esté el bloque G; T54a la puede hacer Mar cuando
+quiera.)*
 - [x] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
   - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
     lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
