@@ -85,6 +85,25 @@ def empresas_recientes(s: Session) -> list[str]:
         {"d": DIAS_SIN_REPETIR_EMPRESA}).scalars())
 
 
+def poner_dato(s: Session, usuaria_id: int, tipo: str, valor: bytes, envio_id: int | None) -> None:
+    """`envio_id` None: guardado para otros envíos. Uno por tipo y destino."""
+    s.execute(text("delete from datos_envio where tipo = :t and envio_id is not distinct from "
+                   "cast(:e as integer)"), {"t": tipo, "e": envio_id})
+    s.execute(text("insert into datos_envio (usuaria_id, tipo, valor, envio_id) values (:u, :t, :v, :e)"),
+              {"u": usuaria_id, "t": tipo, "v": valor, "e": envio_id})
+
+
+def datos_de(s: Session, envio_id: int) -> dict[str, bytes]:
+    """Los guardados y los de este envío, que mandan."""
+    return {f[0]: bytes(f[1]) for f in s.execute(text(
+        "select tipo, valor from datos_envio where envio_id is null or envio_id = :e "
+        "order by envio_id nulls first"), {"e": envio_id})}
+
+
+def borrar_datos_de(s: Session, envio_id: int) -> None:
+    s.execute(text("delete from datos_envio where envio_id = :e"), {"e": envio_id})
+
+
 def crear_envio(s: Session, usuaria_id: int, candidatura_id: int, origen: str) -> int:
     """Una candidatura tiene un solo envío: repetirlo devuelve el mismo."""
     s.execute(text("insert into envios (usuaria_id, candidatura_id, origen) values (:u, :c, :o) "

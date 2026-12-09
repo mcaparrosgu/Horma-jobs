@@ -175,12 +175,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T19 — `schemas/envio.py`, `clasificar_casilla` y `responder_formulario`.
   - **Test:** una fila por cada caso de la tabla de RF-11.8; «misma pregunta» casa con mayúsculas y signos distintos y
     no casa con otra pregunta; los campos fijos salen del contacto de Perfil y el correo es la dirección de Horma.
-- [ ] T20 — Agente `rellenador-formulario` (RT-01).
+- [x] T20 — Agente `rellenador-formulario` (RT-01).
   - **Test (simulado):** devuelve origen o «sin respuesta»; su entrada nunca lleva contacto ni `datos_envio`; una
     instrucción en una etiqueta se registra y no cambia la respuesta.
 - [ ] T21 — Eval `formulario`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,3 USD por pasada [E]).
   - **Test (real):** 0 respuestas inventadas; adversarias al 100 %; casos en español y en inglés.
-- [ ] T22 — `datos_envio` cifrados (`web/cifrado.py`) y de un solo uso.
+- [x] T22 — `datos_envio` cifrados (`web/cifrado.py`) y de un solo uso.
   - **Test:** el valor en la tabla no es legible; un dato de un solo uso se borra al cerrar su envío; con «Guardar»
     activado, se reutiliza en el envío siguiente.
 - [ ] T23 — «Pendientes de ti» en Candidaturas.
