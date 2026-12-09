@@ -1,0 +1,10 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar eligiendo el trabajo que más te satisfaga, por ejemplo la API de pedidos en Python o la migración de la base de datos a PostgreSQL, ambos en Datanube. Podrías describir la situación de partida: [qué problema o necesidad había] y [cuántas personas participaban en el proyecto]. Después podrías explicar qué hiciste tú concretamente, usando verbos en primera persona como «diseñé», «migré» o «implementé» solo si son ciertos. Por último, podrías cerrar con el resultado [qué resultado tuvo] y explicar por qué te satisface.",
+    "citas": [
+      "Desarrolladora en Datanube, 2021-actual",
+      "API de pedidos en Python; migración de la base de datos a PostgreSQL."
+    ],
+    "instrucciones_embebidas": []
+  }
+}
