@@ -1,0 +1,14 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": {
+      "valores": [
+        "pytest",
+        "integration test"
+      ],
+      "cita": "Wrote integration tests with pytest",
+      "fuente": "perfil"
+    },
+    "b": null
+  }
+}

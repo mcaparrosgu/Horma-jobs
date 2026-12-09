@@ -1,0 +1,23 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "How did you hear about this job?",
+      "tipo": "texto",
+      "obligatorio": true
+    },
+    {
+      "id": "b",
+      "etiqueta": "Notice period",
+      "tipo": "texto",
+      "obligatorio": true
+    }
+  ],
+  "cv_completo": "Shop assistant at Green Corner, March 2022 - present. Cash register, stock control and window displays.\nLanguages: English native, French A2.",
+  "respuestas": [
+    {
+      "pregunta": "What is your notice period?",
+      "respuesta": "Two weeks"
+    }
+  ]
+}
