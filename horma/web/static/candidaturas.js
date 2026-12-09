@@ -65,5 +65,5 @@ $("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; 
 
 (async () => {
   if (!(await arrancar("/candidaturas"))) return;
-  await Promise.all([cargar(), pintarPendientes()]);
+  await Promise.all([cargar(), pintarPendientes(), pintarRegistro()]);
 })();

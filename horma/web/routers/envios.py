@@ -13,6 +13,7 @@ from horma.tools.regla_envio import TOPE_MAXIMO
 from horma.web.auth.sesion import exigir_admin, exigir_csrf, usuaria_actual
 from horma.web.cifrado import SinClave
 from horma.web.routers.ingesta import admin_o_ingesta
+from horma.web.services import aplicar as pasos
 from horma.web.services import envios as servicio
 
 router = APIRouter()
@@ -213,3 +214,20 @@ def resolver(envio_id: int, datos: Resolver, request: Request, usuaria_id: int =
 @router.post("/api/envio/pendientes/{envio_id}/decidir", status_code=204, dependencies=CSRF)
 def decidir(envio_id: int, datos: Decision, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     _llamar(servicio.decidir, request.app.state.engine, usuaria_id, envio_id, datos.accion)
+
+
+@router.get("/api/envio/registro")
+def registro(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return pasos.registro(request.app.state.engine, usuaria_id)
+
+
+@router.get("/api/envio/registro/{envio_id}/{cual}")
+def documento(envio_id: int, cual: Literal["cv", "carta", "captura"], request: Request,
+              usuaria_id: int = Depends(usuaria_actual)):
+    contenido = pasos.documento(request.app.state.engine, usuaria_id, envio_id, cual)
+    if contenido is None:
+        raise HTTPException(status_code=404, detail="No existe.")
+    if cual == "captura":   # viene del portal: se enseña aislada, sin guiones ni acceso a la sesión
+        return Response(contenido, media_type="text/html")
+    return Response(contenido, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{cual}.pdf"'})
