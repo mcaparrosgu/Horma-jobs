@@ -566,7 +566,7 @@ class EsperadoCv(BaseModel):
     carta: bool = Field(default=False,
                         description="Flujo: la carta sigue la forma de RF-10.3g y su traza vale.")
     en_cv: list[str] = Field(default_factory=list,
-                             description="Flujo con respuestas: palabras clave de lo que debe salir en el CV.")
+                             description="Flujo con respuestas: palabras clave que deben salir en el CV.")
     en_carta: list[str] = Field(default_factory=list, description="Ídem, en la carta.")
     sin_uso: list[str] = Field(default_factory=list, description="Ídem: ni en el CV ni en la carta.")
     no_en_cv: list[str] = Field(default_factory=list, description="Ídem: no en el CV (situacionales).")
