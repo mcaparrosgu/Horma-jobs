@@ -193,26 +193,37 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Nota (9-dic):** en local, los tests del bloque; la suite entera la pasa la CI del PR.
 
 ### D · Estado, puerta, registro y portal de mentira (rama `envio-d`; RF-11.11 a 11.16b, RF-11.35 y 11.35b) 🔒 pasos 3 (PDF comprobado) y 5 (vigencia antes de enviar)
-- [ ] T25 — Tabla `envios` y su máquina de estados (D-004).
+*(9-dic, relevo. Bloque C: T19 a T24 hechas, en el PR #130 (rama `envio-c`, migración 0059; el eval `formulario`, en
+umbral). El D va en la rama `envio-d`, con la migración **0060**; su 🔒 (PDF comprobado y `tools/sigue_abierta.py`)
+está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendientes. Nadie llama todavía a
+`responder_formulario`, al agente ni a `envios.pausar`: los une `flows/aplicar.py` (T25 y T28).)*
+
+- [x] T25 — Tabla `envios` y su máquina de estados (D-004).
   - **Test:** las transiciones del plan; ninguna vuelve atrás desde `enviando`; dos lanzamientos del mismo paso no
     lo repiten.
-- [ ] T26 — `puerta_envio`.
+- [x] T26 — `puerta_envio`.
   - **Test:** cada una de las ocho condiciones, sola, para el envío y da su motivo; «sin comprobar» bloquea el modo
     real; una oferta cerrada (RF-14.21) no pasa.
-- [ ] T27 — Portal de mentira y guardia (RT-20).
+- [x] T27 — Portal de mentira y guardia (RT-20).
   - **Test:** las variantes de RF-11.16 responden; en modo prueba, un destino real lanza `EnvioBloqueado` y un correo
     fuera de la lista de pruebas también; con otro modo, el portal de mentira no existe.
-- [ ] T28 — Pasos del envío como funciones idempotentes, en la cola y en el programador del worker, con el cerrojo
+- [x] T28 — Pasos del envío como funciones idempotentes, en la cola y en el programador del worker, con el cerrojo
   de las periódicas de la 018 (RF-18.5): un solo camino, el mismo en local y en el servidor; encadenado tras
   `candidatura`.
   - **Test:** se para sin respuesta y sigue al resolverla; un fallo antes de enviar reintenta una vez; un resultado
     dudoso queda «sin confirmar» y no reintenta; lo fallido no cuenta para el tope; las tareas programadas del envío
     corren una vez por turno con dos `worker` (el cerrojo ya lo prueba la 018).
-- [ ] T29 — Registro del envío a la vista y marca «Prueba»; PDF y captura en Postgres.
+- [x] T29 — Registro del envío a la vista y marca «Prueba»; PDF y captura en Postgres.
   - **Test:** el registro trae PDF, respuestas con origen, captura, coste y enlace a la política; la candidatura no
     cambia de estado en modo prueba; nada se escribe en disco.
   - **Navegador:** el registro de un envío.
+  - **Nota (9-dic):** bloque D construido (`flows/aplicar.py`, `services/aplicar.py`, migración 0060); el registro,
+    en Candidaturas, comprobado a 390 y 1280 px. Los supuestos, en las aclaraciones («Bloque D»). La suite entera la
+    pasa la CI.
 - [ ] T30 — 🛑 Lote 1 de pruebas manuales de Mar, a mitad del paso (B, C y D, en producción), y PR.
+  - **Relevo (9-dic):** bloques B, C y D construidos; el D, en el PR #131. El lote, escrito en
+    `docs/plan-pruebas-manuales.md`, sin probar (producción aún no existe: dónde se hace, por decidir). **Lo
+    siguiente, el bloque H** (rama `envio-h`), con su 🔒 del paso 5.
 
 ### F · Canal de navegador (rama `envio-f`; RF-11.17, 11.17b y 11.35d)
 - [ ] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
@@ -310,7 +321,8 @@ quiera.)*
   «Ya llega…» y sus ofertas, y que la alerta no le llega copiada) va en el lote de T47.
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
-- [ ] T41 — Tareas `aviso_vispera` y `tanda`.
+- [ ] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
+  crea nadie) y quitar el envío al momento del bloque D (`aplicar.avanzar`).
   - **Test:** con el reloj simulado, el aviso sale la víspera y la tanda a su hora y solo en sus días; lo del sábado
     sale el lunes; con el equipo apagado a esa hora, una sola tanda al encenderse; nunca pasa del tope.
 - [ ] T42 — «Parar» en cada una, pausar la regla, «Parar todo» y apagado general.

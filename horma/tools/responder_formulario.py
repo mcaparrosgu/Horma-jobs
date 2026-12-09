@@ -149,7 +149,10 @@ class _Resolver:
         if tipo:
             if not c.obligatorio:  # no se pide ni se escribe un dato así si no hace falta
                 return self.pon(c, None)
-            return self.o_para(c, d.datos.get(tipo), "datos", "dato")
+            self.o_para(c, d.datos.get(tipo), "datos", "dato")
+            if self.r.respuestas and self.r.respuestas[-1].campo == c.id:
+                self.r.respuestas[-1].dato = tipo   # la fila guarda cuál es, nunca su valor
+            return
         if es_declaracion(c.etiqueta):
             return self.para(c, "declaracion") if c.obligatorio else self.pon(c, None)
         if _PATROCINIO.search(e) or _PUEDE.search(e):

@@ -20,7 +20,7 @@ from horma.web.services.cv import carpeta
 # Columnas internas que no salen en la descarga: rutas del servidor y claves de ingesta.
 INTERNAS = {"cv_archivos": {"ruta"}, "ofertas": {"clave_id"}}
 # PDF de las candidaturas: van como archivos, no como texto en el JSON.
-PDFS = {"cv_pdf": "cv.pdf", "carta_pdf": "carta.pdf"}
+FICHEROS = {"cv_pdf": "cv.pdf", "carta_pdf": "carta.pdf", "captura": "captura.html"}
 
 LEEME = """Tus datos en Horma
 ==================
@@ -63,14 +63,14 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
             filas = _filas(s, t, usuaria_id)
             limpias = []
             for f in filas:
-                if t.nombre == "candidaturas":
-                    for col, nombre in PDFS.items():
+                if t.nombre in ("candidaturas", "envios"):
+                    for col, nombre in FICHEROS.items():
                         if f.get(col):
-                            z.writestr(f"candidaturas/{f['id']}/{nombre}", bytes(f[col]))
+                            z.writestr(f"{t.nombre}/{f['id']}/{nombre}", bytes(f[col]))
                 if t.nombre == "datos_envio":  # son suyos: se le dan legibles
                     f = {**f, "valor": descifrar(f["valor"])}
                 limpias.append({k: _valor(v) for k, v in f.items()
-                                if k not in INTERNAS.get(t.nombre, ()) and k not in PDFS})
+                                if k not in INTERNAS.get(t.nombre, ()) and k not in FICHEROS})
             z.writestr(f"datos/{t.nombre}.json", json.dumps(limpias, ensure_ascii=False, indent=1))
             if t.nombre == "cv_archivos":
                 for f in filas:

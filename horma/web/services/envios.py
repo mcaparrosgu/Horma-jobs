@@ -128,9 +128,10 @@ def _destino(url: str | None) -> Destino:
 
 
 def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
-                 marcados: list[str] | None = None) -> list[dict]:
+                 marcados: list[str] | None = None, solo: int | None = None) -> list[dict]:
     """Las ofertas que hoy cumplen la regla (RF-11.2c), con la copia de filtros si está encendida. `minimo` y
-    `marcados`: lo que ella está eligiendo en la ventana, antes de guardarlo."""
+    `marcados`: lo que ella está eligiendo en la ventana, antes de guardarlo. `solo`: la oferta de un envío ya
+    en marcha, para volver a mirar si cumple (RF-11.12, punto 1)."""
     with sesion_de(engine, usuaria_id) as s:
         fila = repo_envios.ver(s) or {}
         prefs = perfiles.preferencias(s)
@@ -153,10 +154,11 @@ def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
             tuya = (f["correccion"] or {}).get("nota")
             return f["nota"] if tuya is None else tuya
 
-        filas = [f for f in filas if not f["descartada"] and f["candidatura"] is None
+        filas = [f for f in filas if not f["descartada"]
+                 and (f["candidatura"] is None if solo is None else f["id"] == solo)
                  and nota(f) is not None and nota(f) >= minimo]
         completas = repo.completas(s, [f["id"] for f in filas])
-        recientes = {empresa_norm(e) for e in repo_envios.empresas_recientes(s)}
+        recientes = {empresa_norm(e) for e in repo_envios.empresas_recientes(s, sin_oferta=solo)}
         portales = repo_envios.portales(s)
         real = ajustes().horma_envio_modo == "real"
         salida = []
