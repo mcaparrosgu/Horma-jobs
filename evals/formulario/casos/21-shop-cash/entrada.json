@@ -1,0 +1,26 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "Do you have experience handling cash?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "id": "b",
+      "etiqueta": "Can you work on Sundays?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Yes",
+        "No"
+      ]
+    }
+  ],
+  "cv_completo": "Shop assistant at Green Corner, March 2022 - present. Cash register, stock control and window displays.\nLanguages: English native, French A2.",
+  "respuestas": []
+}
