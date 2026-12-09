@@ -248,11 +248,13 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     caracteres ni lleva correos ni teléfonos.
   - **Medida (RF-11.36g):** los 10 correos reales del 4-dic (`Extra Horma jobs\alertas-d194`), 80 % o más por portal.
     Una línea aquí con los recuentos, sin datos de las ofertas.
-    *(9-dic: Indeed, 100 de 100 (100 %); InfoJobs, 34 de 38 (89 %). Los dos entran. En `horma/tools/alertas/`.)*
-- [ ] T49 — Lector de LinkedIn y su prueba (RF-11.36g).
+    *(9-dic: Indeed, 100 de 100 (100 %); InfoJobs, 34 de 38 (89 %; 35 leídas, una repetida). Los dos entran. En `horma/tools/alertas/`.)*
+- [x] T49 — Lector de LinkedIn y su prueba (RF-11.36g).
   - **Test:** como en T48, con el id de `jobs/view/<id>` y el enlace limpio.
   - **Medida:** los 15 correos del 8-dic. Con el 80 % o más, LinkedIn entra en la lista; si no, queda fuera y se
     anota aquí (D-214).
+    *(9-dic: 77 de 77 ofertas de los 15 correos (100 %), con enlace; sin salario ni extracto: el correo no los trae.
+    LinkedIn entra.)*
 - [ ] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
   - **Test:** las alertas inventadas con DMARC «pass» se reconocen; con el `From` de un portal y DMARC «fail»
     (falsificada), sigue RF-11.19 y no crea ofertas; un dominio parecido (`indeed.com.ejemplo.net`) no pasa; un portal
