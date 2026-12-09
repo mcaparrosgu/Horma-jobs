@@ -4,6 +4,7 @@ ningún dato de las ofertas ni del correo.
     uv run python scripts/medir_alertas.py <carpeta con .eml>
 """
 import email
+import re
 import sys
 from email import policy
 from pathlib import Path
@@ -29,7 +30,10 @@ def _anunciadas(mensaje, portal: str) -> int:
     claves = set()
     for tipo, destino, _ in eventos:
         url = urlsplit(destino)
-        if tipo == "a" and portal == "indeed" and url.path.startswith(("/rc/clk", "/pagead/clk")):
+        visto = re.search(r"/jobs/view/(?:[^/]*-)?(\d+)", url.path)
+        if tipo == "a" and portal == "linkedin" and visto:
+            claves.add(visto[1])
+        elif tipo == "a" and portal == "indeed" and url.path.startswith(("/rc/clk", "/pagead/clk")):
             q = parse_qs(url.query)
             claves.add(q.get("jk", q.get("ad", [destino]))[0])
     return len(claves)

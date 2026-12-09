@@ -65,11 +65,16 @@ def test_limpiar_quita_correos_telefonos_y_enlaces_y_conserva_los_salarios():
     assert "De 18.000 € a 20.000 €" in limpio
 
 
-def test_medir_alertas_escribe_solo_recuentos(tmp_path, capsys):
+def medidor():
     ruta = RAIZ / "scripts" / "medir_alertas.py"
     spec = importlib.util.spec_from_file_location("medir_alertas", ruta)
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
+    return modulo
+
+
+def test_medir_alertas_escribe_solo_recuentos(tmp_path, capsys):
+    modulo = medidor()
     for nombre in ("indeed", "infojobs"):
         shutil.copy(CORREOS / f"{nombre}.eml", tmp_path)
     resumen = modulo.medir(tmp_path)
