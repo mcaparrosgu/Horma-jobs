@@ -57,7 +57,10 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   - lo que suele medirse en ese puesto, escrito como preguntas («¿Cuántas mesas llevabas por turno?»). Lo da un
     agente pequeño nuevo, `ideas-logros`, solo cuando ella lo pide.
 
-  Las ideas NUNCA DEBERÁN entrar en el CV ni en la carta: solo cuenta lo que ella escriba en la experiencia. Se
+  Las preguntas NUNCA DEBERÁN entrar en el CV ni en la carta. *(D-301.)* Cada pregunta lleva un cuadro de
+  respuesta y, al final, «Añadir al CV»: lo que ella escribe se guarda como respuesta suya (tabla de la 016,
+  origen «formulario», una por puesto y pregunta) y entra en CV y carta como las de la entrevista: solo lo escrito,
+  sin inventar cifras; no tiene que volver a contarlo. La pregunta se llama «Ideas para medir mis logros». Se
   guardan por experiencia y no se vuelven a pedir mientras no cambien el puesto ni la descripción.
 - **RF-13.5** El código DEBERÁ comprobar el CV y mandar a la vuelta única lo que falle (S3): resumen de más de 80
   palabras; más de 5 viñetas en un puesto; una viñeta de más de 30 palabras; un verbo inicial repetido más de 2 veces

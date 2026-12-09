@@ -167,3 +167,19 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
   - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md` (D.8 y D.9 con los seis diseños y su color, D-281). Espera a T18 y al OK de Mar.
+  - **Arreglos del lote D (9-dic, tras la prueba de Mar; 0 USD salvo los dos evals):**
+    - **D.1-D.2:** «Cómo lo leerán» en llano: una línea por lector que dice qué es; las mejoras de la persona, como acciones
+      (`MEJORA_PREGUNTA`); el prompt del juez pide el `motivo` de un «no» en llano y sin jerga. Medido con una llamada
+      suelta al juez (~0,03 USD): los cuatro «no» salen sin «viñeta» ni «frases nominales».
+    - **D.3:** no es un fallo: «Detalles» se quitó a propósito (RF-13.18); se corrigió la fila del plan.
+    - **D.4:** tras editar, programas dice «Comprobado con tus cambios»; IA y persona ya decían «Leído antes de tus
+      cambios» (test). Sin esas líneas en candidaturas anteriores a la 0049 no hay nada que marcar.
+    - **D.5:** no es código: la Horma de Mar recibe `403 Forbidden` de Apify (token o límite de su cuenta). Lo mira Mar.
+    - **D.6 (D-301):** «Ideas para medir mis logros»: cuadro de respuesta por idea y «Añadir al CV»; se guarda como
+      respuesta de origen «formulario» (tabla de la 016, una por puesto y pregunta) y es fuente de CV y carta. Caso
+      nuevo de eval `46-flujo-ideas-para-medir-logros-salen-en-el-cv`: aprobado, 0,28 USD.
+    - **D.8 (D-302):** paleta clara de 10 y oscura de 12 (todas con ≥ 4,5:1), cuadrado de color alineado con los
+      desplegables (el margen inferior de la etiqueta lo bajaba) y «Ver cómo quedaría» (RF-13.26c,
+      `/vista-previa/{cv|carta}.pdf`, sin guardar nada).
+    - **Sin comprobar en navegador a 1280 y 390 px:** la simetría del cuadrado, el botón de vista previa y el cuadro
+      de respuestas de Perfil. Van en el pase de capturas de después de las 17:45.
