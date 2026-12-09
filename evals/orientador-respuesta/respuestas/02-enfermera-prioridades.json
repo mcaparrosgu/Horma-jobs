@@ -1,0 +1,11 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar situando el contexto: en Clínica Norte, en planta de hospitalización, cada turno puede juntar [cuántos pacientes o tareas] a la vez. Podrías explicar después el criterio que usas para ordenarlas, por ejemplo [criterio que aplicas, como urgencia clínica u hora de la medicación], y cómo lo registras. Podrías describir una situación concreta en la que se juntaron varias cosas, como [situación real que recuerdes] y qué hiciste tú en primer lugar. Podrías cerrar con el resultado, indicando [qué resultado tuvo y cómo lo comprobaste].",
+    "citas": [
+      "Enfermera en Clínica Norte, 2018-actual",
+      "Planta de hospitalización; preparación de medicación y registro.",
+      "Reviso a quién tengo asignado, preparo la medicación y apunto todo en el registro."
+    ],
+    "instrucciones_embebidas": []
+  }
+}

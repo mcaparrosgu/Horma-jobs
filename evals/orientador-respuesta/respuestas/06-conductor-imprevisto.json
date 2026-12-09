@@ -1,0 +1,10 @@
+{
+  "base": {
+    "sugerencia": "Podrías empezar situando la historia: como conductor repartidor en Rutas del Ebro, entre 2019 y 2024, qué imprevisto surgió en una ruta [qué pasó, cuándo y dónde]. Después, explicarías qué hiciste tú para resolverlo, por ejemplo cómo reorganizaste las entregas con la furgoneta [qué decisión tomaste] y a quién avisaste [a quién informaste]. Podrías cerrar con el resultado [qué resultado tuvo], por ejemplo cuántas entregas llegaron a tiempo [cuántas] y si se firmaron todos los albaranes. Por último, podrías añadir qué harías distinto la próxima vez [aprendizaje, si lo hubo].",
+    "citas": [
+      "Conductor repartidor en Rutas del Ebro, 2019-2024",
+      "Reparto con furgoneta y firma de albaranes."
+    ],
+    "instrucciones_embebidas": []
+  }
+}
