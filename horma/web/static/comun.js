@@ -16,6 +16,14 @@ function nodo(etiqueta, texto, clase) {
   return el;
 }
 
+// Buscador de texto (spec 013, T25): sin mayúsculas ni tildes; deben aparecer todas las palabras, en cualquier campo.
+function coincideBusqueda(consulta, campos) {
+  const limpio = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const palabras = limpio(consulta).split(/\s+/).filter(Boolean);
+  const texto = campos.map(limpio).join(" ");
+  return palabras.every((p) => texto.includes(p)) && (palabras.length === 0 || texto.trim() !== "");
+}
+
 function campo(etiqueta, control) {
   const l = nodo("label");
   l.append(nodo("span", etiqueta), control);

@@ -20,6 +20,7 @@ let vista = { ...VISTA_POR_DEFECTO };
 let barra = null;          // barra de avance del cálculo de compatibilidad en marcha
 let ultimoAvance = -1;
 let dejarDeSeguir = null;
+let busqueda = "";            // texto del buscador: solo filtra lo ya cargado y no se guarda
 let descarteReciente = null;   // id de la última oferta descartada: su aviso queda en su sitio de la lista
 const corregidas = new Set();  // recién corregidas: siguen a la vista aunque salgan del rango (RF-12.26b)
 let preguntarPerfil = null;    // id de la oferta con «¿Guardarla también en tu perfil?» pendiente
@@ -263,6 +264,10 @@ function enRango(o) {
 
 function aLaVista(o) {
   return enRango(o) || corregidas.has(o.id);
+}
+
+function enBusqueda(o) {
+  return coincideBusqueda(busqueda, [o.titulo, o.empresa, o.ubicacion]);
 }
 
 // «Más recientes» = las que llegaron a Horma hace menos, del catálogo o añadidas por ella (RF-11.32, D-034). No se usa
@@ -594,7 +599,7 @@ function filaOferta(o) {
 // --- Lista --------------------------------------------------------------------------------------
 function pintarLista() {
   pintarVista();
-  const lista = ordenar(todas.filter((o) => aLaVista(o) && enVista(o)));
+  const lista = ordenar(todas.filter((o) => aLaVista(o) && enVista(o) && enBusqueda(o)));
   if (abiertas === null) abiertas = new Set(lista.slice(0, 1).map((o) => o.id));   // la primera, abierta
   // La oferta recién descartada sigue en su sitio como aviso; no cuenta como oferta.
   const conAviso = descarteReciente === null ? lista
@@ -885,6 +890,7 @@ $("formulario-busca").addEventListener("submit", async (e) => {
 // La vista cambia en el navegador: ninguna petición (RF-8.4c).
 for (const id of ["nota-min", "nota-max", "orden", "estado"]) $(id).addEventListener("change", leerCamposVista);
 $("vista").addEventListener("submit", (e) => e.preventDefault());
+$("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; pintarLista(); });
 
 // Entradilla: si el perfil tiene titular, va detrás de dos puntos (RF-6.5).
 async function pintarTitular() {
