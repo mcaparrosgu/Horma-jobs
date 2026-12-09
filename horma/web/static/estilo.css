@@ -629,3 +629,10 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 #envio-cuerpo > :is(.rejilla, fieldset, p){ margin-bottom: 0.75rem; }
 .fila-pais > strong{ flex: 1 1 8rem; }
 @media (max-width: 40rem){ .fila-pais > strong{ flex-basis: 100%; } }
+
+/* Registro de un envío (spec 011, RF-11.13): pregunta y respuesta, sin desbordar con textos largos. */
+.registro-datos{ overflow-wrap: anywhere; }
+.registro-datos dt{ font-weight: 600; margin-top: 8px; }
+.registro-datos dd{ margin: 0; }
+.registro-enlaces{ display: flex; flex-wrap: wrap; gap: 0 16px; }
+.registro-enlaces a{ display: inline-flex; align-items: center; min-height: var(--tap); }

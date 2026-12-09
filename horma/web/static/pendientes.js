@@ -92,3 +92,52 @@ async function pintarPendientes() {
   $("pendientes-titulo").textContent = `${TEXTOS.envio.pendientes.titulo} (${r.datos.length})`;
   $("pendientes-lista").replaceChildren(...r.datos.map(tarjetaPendiente));
 }
+
+// El registro de cada envío (RF-11.13): lo que salió, de dónde sale cada respuesta y sus documentos.
+function enlaceNuevo(texto, href) {
+  const a = nodo("a", texto);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function tarjetaEnvio(envio) {
+  const t = TEXTOS.envio.registro;
+  const li = nodo("li", null, "tarjeta");
+  const titulo = nodo("a", envio.titulo || "Oferta sin título", "titulo-oferta");
+  titulo.href = `/candidaturas/${envio.candidatura_id}`;
+  const h = nodo("h3");
+  h.append(titulo);
+  li.append(h, nodo("p", envio.empresa || "Empresa sin indicar"),
+    nodo("p", t.estados[envio.estado] + (envio.motivo ? `: ${envio.motivo}` : "")));
+  if (envio.modo === "prueba") li.append(nodo("p", t.prueba, "suave"));
+  if (envio.estado === "enviala_tu" && envio.url) li.append(enlaceNuevo(t.enlace, envio.url));
+
+  const d = nodo("details");
+  d.append(nodo("summary", t.ver), nodo("p", t.canal, "suave"));
+  if (envio.enviado_en) d.append(nodo("p", t.enviadaEl(new Date(envio.enviado_en).toLocaleString("es-ES")), "suave"));
+  d.append(nodo("p", t.coste(envio.coste), "suave"));
+  const lista = nodo("dl", null, "registro-datos");
+  for (const r of envio.respuestas) {
+    const valor = r.origen === "datos" ? t.cifrado : r.valor || t.blanco;
+    const origen = r.origen ? ` (${t.origenes[r.origen]})` : "";
+    lista.append(nodo("dt", r.etiqueta || r.campo), nodo("dd", valor + origen));
+  }
+  const enlaces = nodo("p", null, "registro-enlaces");
+  for (const cual of envio.documentos) {
+    enlaces.append(enlaceNuevo(t.documentos[cual], `/api/envio/registro/${envio.id}/${cual}`));
+  }
+  if (envio.enlace_politica) enlaces.append(enlaceNuevo(t.politica, envio.enlace_politica));
+  d.append(lista, enlaces);
+  li.append(d);
+  return li;
+}
+
+async function pintarRegistro() {
+  const r = await api("/api/envio/registro");
+  if (!r.ok) return avisar(r.motivo, true);
+  $("registro").hidden = !r.datos.length;
+  $("registro-titulo").textContent = `${TEXTOS.envio.registro.titulo} (${r.datos.length})`;
+  $("registro-lista").replaceChildren(...r.datos.map(tarjetaEnvio));
+}

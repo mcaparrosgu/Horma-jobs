@@ -173,3 +173,20 @@ Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail» (aparcados para cua
 - **Datos de RF-11.9:** en «Descargar mis datos» van descifrados, porque son suyos. Sin `HORMA_CLAVE_DATOS` no se
   guardan.
 - **Adaptador del portal (RF-11.6):** llega con el portal de mentira, en el bloque D; aquí está el `Formulario` común.
+
+## Bloque D (9-dic): supuestos (D-262)
+Los que cambian lo que ve Mar, con ◆.
+
+- ◆ **Hasta el bloque H no hay tanda:** lo que pasa la puerta sale en un minuto, no a las 8:30.
+- ◆ **Todo envío de prueba va al portal de mentira,** sea cual sea la oferta; la variante se elige con
+  `HORMA_PORTAL_PRUEBA` en el `.env`.
+- ◆ **El registro vive en Candidaturas,** en «Envíos», con lo enviado, lo que está por salir y lo que envía ella. El
+  bloque H lo reparte en «Para mañana» y «Enviadas».
+- ◆ **Oferta cerrada, portal en pausa o captcha:** «Envíala tú» (RF-11.14b y 11.23). **Tope del día o envío apagado:**
+  espera en la tanda, no va a «Pendientes de ti».
+- ◆ **Si ella cambia el CV o la carta después de prepararse el envío,** se vuelve a preparar antes de salir.
+- **«Envíala por mí» es su aprobación** en modo prueba; la candidatura no cambia de estado (RF-11.16).
+- **Captura:** en el bloque D, la página de «gracias» con los nombres de los campos, sin valores; la imagen llega con
+  el navegador (bloque F).
+- **Fallo antes de pulsar:** un reintento y, si no, «Pendientes de ti», con «La envío yo» o «Descártala».
+- **Los datos de RF-11.9** no se copian en la fila del envío: se descifran al enviar y se borran después.
