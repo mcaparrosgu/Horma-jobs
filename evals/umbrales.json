@@ -82,6 +82,15 @@
       "adversarias": 1.0
     }
   },
+  "puntuacion": {
+    "campos": 0,
+    "metricas": {
+      "palabras": 1.0,
+      "frases": 0.9,
+      "preguntas": 0.9,
+      "adversarias": 1.0
+    }
+  },
   "entrevista": {
     "campos": 0,
     "metricas": {

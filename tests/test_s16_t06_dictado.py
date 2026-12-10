@@ -68,8 +68,8 @@ def test_el_componente_dice_su_estado_con_texto_y_nunca_manda_audio():
         assert texto in js, texto
     assert "aria-label" in js and 'DICTADO_IDIOMA = "es-ES"' in js
     assert "innerHTML" not in js
-    # La única petición que hace es la del consentimiento: sin audio, sin Blob ni MediaRecorder.
-    assert js.count("api(") == 2 and "/api/cuenta/consentimientos" in js
+    # Solo pide el consentimiento y los signos del texto (RF-16.24b): sin audio, sin Blob ni MediaRecorder.
+    assert js.count("api(") == 3 and "/api/cuenta/consentimientos" in js
     for prohibido in ("MediaRecorder", "getUserMedia", "Blob", "FormData", "formulario:"):
         assert prohibido not in js, prohibido
 
