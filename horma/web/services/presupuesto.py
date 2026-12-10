@@ -30,6 +30,7 @@ class Margen:
     motivo: str | None = None   # sin margen: «cupo», «periodo», «dia» o «sola»
     vuelve: date | None = None
     candidaturas: int = 0       # las que entran en el plan, para el aviso
+    cupo: int | None = None     # las que le quedan; solo al preguntar por una candidatura
 
 
 class SinPresupuesto(Exception):
@@ -117,7 +118,7 @@ def margen(s: Session, usuaria_id: int, tipo: str, sola: bool = False,
     motivo = "cupo" if cupo is not None and cupo <= 0 else next(
         (k for k in ("periodo", "dia", "sola") if quedan.get(k, MIN_USD) < MIN_USD - 1e-9), None)
     usd = 0.0 if motivo else round(min(quedan.values()), 6)
-    return Margen(usd, p.plan, motivo, vuelve.get(motivo), f.candidaturas_periodo)
+    return Margen(usd, p.plan, motivo, vuelve.get(motivo), f.candidaturas_periodo, cupo)
 
 
 def _cupo(s: Session, usuaria_id: int, f, candidatura_id: int | None) -> int | None:

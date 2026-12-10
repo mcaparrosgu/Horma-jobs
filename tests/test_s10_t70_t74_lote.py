@@ -265,14 +265,14 @@ def test_perfil_js_envia_todo_en_una_llamada_con_una_barra_y_un_mensaje():
 def test_perfil_aplazado_se_dice_en_la_pantalla_sin_barra_ni_consultas():
     js = _leer("perfil.js")
     cargar = js[js.index("async function cargarPerfil()"):js.index("$(\"pendientes\").hidden = true;")]
-    assert "aplazado" in cargar and "TEXTOS.perfilAplazado" in cargar        # el aviso sigue al volver
+    assert "aplazado" in cargar and "textoDePerfilAplazado(" in cargar        # el aviso sigue al volver
     assert cargar.count("setTimeout(cargarPerfil") == 1                       # solo consulta si construye
     assert "textoResumen(resumen, d.perfil" not in js                         # y no sale dos veces
 
 
 def test_los_textos_estan_en_textos_js():
     t = _leer("textos.js")
-    for clave in ("maxLote", "leyendoArchivos", "perfilAplazado", "dudososSinResponder"):
+    for clave in ("maxLote", "leyendoArchivos", "textoDePerfilAplazado", "dudososSinResponder"):
         assert clave in t
     assert "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos." in t
 

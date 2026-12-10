@@ -77,7 +77,7 @@ def test_hay_una_pestana_candidaturas():
 def test_tablero_pide_la_api_y_pinta_las_columnas_con_cerradas_plegada():
     js = leer("candidaturas.js")
     assert "/api/candidaturas" in js
-    assert "estadoVisible(c.estado, c.preparacion)" in js                   # RF-10.7: un solo estado visible
+    assert "estadoVisible(c.estado, c.preparacion, c.espera)" in js                   # RF-10.7: un solo estado visible
     assert '"Cerrada"' in js and '"details"' in js                          # «Cerrada» plegada
     assert "/candidaturas/" in js                                           # cada tarjeta lleva a su pantalla
     assert "preparando" in js.lower() or "en_curso" in js                   # la que aún se prepara se ve

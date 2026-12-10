@@ -90,7 +90,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 > sesión nueva, en su rama creada desde `gasto-topes`; se fusiona después de ella.
 
 ### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 fusionar, después de la rama anterior
-- [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
+- [x] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
   ejemplo» y «Tengo un código», el canje, «Preparar mañana», «Guardar oferta» y «Guardar para enero» con sus textos
   (F19, apartado 2; F8, apartados 4 y 8), la pregunta al volver a tener candidaturas, el hueco de los botones de compra
   (oculto), «Con un paquete o un pase…» en las ofertas sin puntuar del gratuito, línea de RF-17.13 en Ofertas, L2 y
@@ -104,6 +104,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «presupuesto», «gasto» o «USD». Capturas a 1280 y 390 px, claro y oscuro, en `tests/capturas.js`, con datos
     inventados en los avisos de los dos planes, el paquete, el pase acabado, en espera, guardada, la pregunta al volver
     a tener candidaturas y el canje.
+  *Capturas pendientes (1280 y 390 px, claro y oscuro): con el «adelante» de la coordinadora, junto con las de T08b
+  y T09.*
 - [ ] T08b — Candidatura de ejemplo (RF-17.16c): `scripts/ejemplo_candidatura.py` la genera una vez con el flujo real
   sobre una persona y una oferta inventadas (~0,2 USD, dentro del sobre), se revisa a mano y se guarda en
   `static/ejemplo/candidatura.json`; `candidatura.js` la enseña con `?ejemplo`.
@@ -122,3 +124,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
+
+> **Relevo (10-dic, `gasto-pantallas`).** T08 construida y en verde en local, sin capturas ni navegador. Sigue T08b
+> (avisar antes de la estimación de gasto), T09 y T10.
