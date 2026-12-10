@@ -155,6 +155,9 @@ const TEXTOS = {
     terminar: "He terminado",
     hecha: "Has terminado tu entrevista. Estas son tus respuestas.",
     sinRespuestas: "No hay respuestas todavía.",
+    tusRespuestas: "Tus respuestas",
+    hechaConPendientes: (n) => (n === 1 ? "Has terminado tu entrevista. Te queda 1 pregunta sin responder: puedes contestarla cuando quieras."
+      : `Has terminado tu entrevista. Te quedan ${n} preguntas sin responder: puedes contestarlas cuando quieras.`),
     masPreguntas: (n) => (n === 1 ? "Responder 1 pregunta más" : `Responder ${n} preguntas más`),
     contar: "Contar algo más",
     contarAyuda: "Un logro, un proyecto o algo de tu forma de trabajar.",
