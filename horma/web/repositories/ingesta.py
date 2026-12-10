@@ -296,7 +296,8 @@ def incluir_dominio(s: Session, dominio: str) -> bool:
 
 def ajustes_sistema(s: Session) -> list[dict]:
     return [{"clave": c, "valor": float(v), "fabrica": float(f)} for c, v, f in s.execute(text(
-        "select clave, valor, fabrica from ajustes_sistema order by clave"))]
+        "select clave, valor, fabrica from ajustes_sistema "
+        "where clave <> 'envio_apagado' order by clave"))]
 
 
 def guardar_ajuste(s: Session, clave: str, valor: float) -> bool:

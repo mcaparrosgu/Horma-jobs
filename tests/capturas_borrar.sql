@@ -12,5 +12,6 @@ begin
     end loop;
   end loop;
   delete from usuarias where id = u;
+  delete from portales_envio where ultimo_fallo like 'captura:%';
   delete from ofertas where texto_crudo = 'captura-inventada';
 end $$;
