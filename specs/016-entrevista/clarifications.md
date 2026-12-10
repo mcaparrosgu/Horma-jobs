@@ -245,3 +245,5 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   sigue sin recibirlo). «Enviar» para el dictado y guarda la respuesta; «Descartar» deja el texto como estaba.
 - **Supuesto (D-262):** la regla nueva de «baja por…» solo se aplica a las respuestas de la entrevista. En los CV no
   cambia nada: ahí la baja explica un periodo sin trabajar y el set `perfil` la espera.
+- **D-319 (Mar, 10-dic, 17:29), puntuación al dictar:** «Modelo pequeño (Recomendado)». ~0,001 USD por respuesta, dentro
+  del gasto del día; el código comprueba que no cambia ninguna palabra; prompt nuevo y eval pequeño (~0,05 USD).
