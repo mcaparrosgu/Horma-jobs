@@ -1,6 +1,7 @@
 // Pantalla de una candidatura (RF-3.8 a RF-3.10): CV y carta para revisar, editar y aprobar; después, el
 // seguimiento. Todo texto (incluido el que escribió el modelo) se pinta con textContent.
 const ID = Number(location.pathname.split("/").pop());
+const EJEMPLO = new URLSearchParams(location.search).has("ejemplo");   // RF-17.16c: fija y en solo lectura
 const CANALES = [["correo", "Correo"], ["web", "Web de la empresa"], ["linkedin", "LinkedIn"], ["otro", "Otro"]];
 const NOMBRE_ESTADO = { borrador: "Borrador", aprobada: "Aprobada", enviada: "Enviada", entrevista: "Entrevista", cerrada: "Cerrada" };   // historial: los estados internos
 const DOCUMENTOS = { cv: "CV", carta: "Carta", oferta: "Oferta" };
@@ -164,7 +165,7 @@ function documento(titulo, clave) {
   s.append(nodo("h3", titulo, "subtitulo"));
   const hoja = clave === "carta_contenido" ? cartaBonita(c[clave]) : cvBonito(c[clave]);
   s.append(hoja);
-  if (c.estado === "borrador") {
+  if (c.estado === "borrador" && !EJEMPLO) {
     const acciones = nodo("div", null, "fila");
     const editar = boton("Editar", () => {
       acciones.hidden = true;
@@ -405,7 +406,7 @@ function pintar() {
     if (c.desfasada) partes.push(avisoDesfasada());
     else if (c.respuestas_nuevas) partes.push(avisoDesfasada(true));
     partes.push(avisoTextoParcial(), eliminatorios(), comoLoLeeran(), revisaEsto(), documento("CV adaptado", "cv_contenido"),
-      documento("Carta de presentación", "carta_contenido"));
+      documento("Carta de presentación", "carta_contenido"), citas());
     if (c.estado === "borrador") partes.push(aprobar());
     else if (c.estado !== "cerrada") partes.push(descargas());
     if (c.estado === "aprobada") partes.push(formularioEnviada());
@@ -441,6 +442,45 @@ async function cargar() {
   if (c.preparacion === "en_curso" || c.releyendo) temporizador = setTimeout(cargar, 3000);
 }
 
+// «De dónde sale cada línea» (RF-17.16d, D-317): apartado propio y plegado, fuera del CV y de la carta. Solo las
+// líneas que siguen en el texto: lo que ella reescribe ya no tiene cita.
+function citas() {
+  const s = nodo("section", null, "panel");
+  s.append(nodo("h3", TEXTOS.citasTitulo, "subtitulo"));
+  const d = nodo("details", null, "seccion-plegable");
+  d.append(nodo("summary", TEXTOS.citasVer));
+  const llano = (t) => (t || "").replace(/[*_#]/g, "");
+  let hay = false;
+  for (const [titulo, traza, texto] of [["CV", c.cv_traza, c.cv_contenido], ["Carta", c.carta_traza, c.carta_contenido]]) {
+    const vigentes = (traza || []).filter((t) => llano(texto).includes(llano(t.frase)));
+    const vistas = [...new Map(vigentes.map((t) => [t.frase, t])).values()];   // la línea repetida, una vez
+    if (!vistas.length) continue;
+    hay = true;
+    d.append(grupoAvisos(titulo, vistas.map((t) => {
+      const li = nodo("li", null, "tarjeta");
+      li.append(nodo("p", t.frase));
+      const fuentes = t.fragmentos && t.fragmentos.length ? t.fragmentos : [t.fragmento];
+      li.append(...fuentes.map((f) => nodo("blockquote", f)));
+      return li;
+    })));
+  }
+  s.hidden = !hay;
+  s.append(d);
+  return s;
+}
+
+// La candidatura de ejemplo (RF-17.16c): un archivo fijo; no llama a la API ni se puede tocar.
+async function pintarEjemplo() {
+  const r = await fetch("/static/ejemplo/candidatura.json");
+  if (!r.ok) return avisar("No hemos podido abrir el ejemplo.", true);
+  c = await r.json();
+  const cabeza = nodo("section");
+  cabeza.append(nodo("p", TEXTOS.ejemploAviso, "tarjeta alerta"), nodo("h2", c.oferta.titulo),
+    nodo("p", c.oferta.empresa, "suave"));
+  $("candidatura").replaceChildren(cabeza, revisaEsto(), documento("CV adaptado", "cv_contenido"),
+    documento("Carta de presentación", "carta_contenido"), citas());
+}
+
 // al volver a la pestaña mientras se prepara, se consulta al momento (en segundo plano el navegador frena los temporizadores)
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && c && c.preparacion === "en_curso") cargar();
@@ -448,5 +488,5 @@ document.addEventListener("visibilitychange", () => {
 
 (async () => {
   if (!(await arrancar("/candidaturas"))) return;
-  await cargar();
+  await (EJEMPLO ? pintarEjemplo() : cargar());
 })();
