@@ -16,7 +16,7 @@ Revisión hecha el 16-nov-2026 sobre los 12 `prompt.md` de entonces y el flujo d
 22-nov con los dos agentes nuevos (`analizador_estilo`, fase 5, y `analizador_oferta`, fase 10), firmada por
 Mar el mismo día. Hoy hay 17 prompts: 15 agentes registrados (12 en uso por defecto; ver `specs/system.md`)
 y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_puestos` y `revisor_explicacion`
-(este solo corre en el eval `recomendacion`). **Claude revisa, Mar firma** (P9). Una celda con `✓` lleva su prueba; `n/a` lleva su motivo.
+(este solo corre en el eval `recomendacion`), y el `puntuador` de la 016 (D-319). **Claude revisa, Mar firma** (P9). Una celda con `✓` lleva su prueba; `n/a` lleva su motivo.
 
 ## Claves de las pruebas
 - **P-NF / P-A9** — `tests/test_f4_t23_lineas_rojas.py`: el prompt trata el contenido como no fiable y

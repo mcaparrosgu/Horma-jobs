@@ -247,3 +247,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   cambia nada: ahí la baja explica un periodo sin trabajar y el set `perfil` la espera.
 - **D-319 (Mar, 10-dic, 17:29), puntuación al dictar:** «Modelo pequeño (Recomendado)». ~0,001 USD por respuesta, dentro
   del gasto del día; el código comprueba que no cambia ninguna palabra; prompt nuevo y eval pequeño (~0,05 USD).
+- **Supuestos de D-319 (D-262):** se puntúa solo lo dictado, no lo que ya había escrito; si tarda más de 15 s, se
+  queda sin signos; «palabra» es lo que va entre espacios sin los signos de los extremos, sin distinguir mayúsculas
+  (las tildes y «3,5» sí cuentan).
+- **D-321 (Mar, 10-dic, 18:40), la política:** «Juntarla con la del paso 7 (Recomendado)». Hoy no sube la versión; la
+  frase de los signos va en la versión única de D-311 (`specs/011-aplicacion-autonoma/plan.md`).
