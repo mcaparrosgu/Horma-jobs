@@ -140,7 +140,8 @@ Estado actual. La historia de cada fase está en su spec.
 - La respuesta de la empresa se marca con dos botones («Me han llamado», «Me han rechazado»).
 
 **Gasto, seguridad y vigilancia**
-- Presupuesto único de 1 USD por usuaria y día (provisional hasta la spec 017); tope de 1 USD por candidatura, comprobado en la puerta única, falle o no la tarea.
+- Gasto por usuaria según su plan (spec 017): gratuito o pase de 30 días, con tope del día, del periodo y, con pase, de lo que Horma puntúa sola, más lo que sube cada paquete. Un solo cálculo (`presupuesto.margen`) al encolar y al empezar cada tarea; sin margen, la candidatura queda en espera o guardada. Los valores se cambian en Admin › Costes. Cada tipo de tarea tiene además su tope de coste, comprobado en la puerta única, falle o no la tarea. La usuaria ve candidaturas y fechas, nunca dinero.
+- Tablas: `planes`, `codigos_pase` y cuatro claves de `ajustes_sistema` (sin dueña); `pases`, `paquetes` y `consumo` (con dueña y RLS). Admin solo ve agregados (`uso_por_usuaria`).
 - La puerta del modelo marca por código las órdenes a la IA en la entrada y detecta fugas del prompt en la salida.
 - `/costes` y las alertas (pantalla, log y correo SMTP) no llevan datos personales. Alertas de gasto: más de 5 USD al día o más de un 50 % de llamadas fallidas en la última hora (con al menos 10).
 - El avance de cada tarea se ve en su pantalla, nunca en la cabecera.
