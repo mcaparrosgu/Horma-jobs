@@ -133,6 +133,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
 
+> **Relevo (10-dic, 18:20; carril A).** Fusionados en `main`: #140, #141 (016, T18) y #142 (cierre de la 013). Sin fusionar
+> hasta el 16-dic: #138 y #139. T11, medido (falta anotarlo en el PRD, paso 8). Siguiente, por este orden:
+> 1. Puntuación al dictar (D-319; 016; rama desde `main`; eval ~0,05 USD).
+> 2. Segunda vuelta del juez (D-320; candidaturas inventadas, ≤ 0,7 USD; el modelo de la carta no se toca).
+> 3. Propuesta para la 015 (T23) con el coste del eval `perfil` (~0,40 USD). «Baja por enfermedad» se conserva por
+>    RF-9.1d de la 009, no por una D-NNN. Idea, sin decidir: que el código saque las fechas de la línea quitada y las
+>    guarde como periodo cubierto, sin el motivo.
+> La base del carril está en la migración 0062: `alembic upgrade head` en esta rama.
+
 > **Relevo (10-dic, 16:35, `gasto-pantallas`).** T08 a T10 construidas y comprobadas en el navegador (1280 y 390 px, claro
 > y oscuro; incluida la alerta de T07 en `/costes`); PR contra `gasto-topes`, sin fusionar. Las capturas dichas antes como
 > pendientes, hechas. Faltan T11 (con T24 de la 013, cuando haya candidaturas de Mar) y T12.
