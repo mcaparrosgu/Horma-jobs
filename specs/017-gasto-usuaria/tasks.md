@@ -63,14 +63,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     con ese tope agotado, guardar «Qué buscas» y «Puntuar ahora» siguen puntuando del día; en el gratuito, la primera
     vez puntúa sus 10 más parecidas y después nada, ni al guardar «Qué buscas»; «Puntuar ahora» sin saldo de paquete
     da 409 y con saldo puntúa; las descartadas nunca se puntúan; sin ofertas pendientes no se llama al modelo.
-> **Relevo (10-dic, T02 a T05 hechas, con sus tests).** Siguen T06, T06b y T07, y el PR en verde **sin fusionar** hasta
-> el 16-dic (toca el worker y el gasto). Ficheros: `web/services/presupuesto.py` (`periodo`, `margen`, `mensaje`,
-> `contar`), `web/services/recomendaciones.py`, `web/queue/worker.py`, la migración `0063_s17_gasto.py` y
-> `tests/test_s17_*.py`. En los tests, cada usuaria nueva entra con un pase (`conftest.py`; `sin_pase_de_prueba` lo
-> quita). Para T06: `margen()` ya da el motivo (`cupo`, `periodo`, `dia`, `sola`) y la fecha; `en_espera` ya está en
-> la base. Tests en primer plano y por tandas: sin `PRESUPUESTO_DIARIO_USD` y con el Postgres del carril (5435).
-
-- [ ] T06 — Sin margen (RF-17.20 a 17.23, D-277): la candidatura «mañana» o «guardada», `preparar_en_espera` en
+- [x] T06 — Sin margen (RF-17.20 a 17.23, D-277): la candidatura «mañana» o «guardada», `preparar_en_espera` en
   `comprobar_aplazadas` y las rutas de preparar, preparar las guardadas y quitar; ofertas propias y perfil con la
   fecha; estilo, URL, «Puntuar ahora» y entrevista, sin encolar.
   - **Test:** sin margen del día, pedirla sin pulsar nada da 409 con fecha y no crea nada; con «Preparar mañana» queda
@@ -80,6 +73,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     llega el margen; una con la oferta cerrada no se prepara y se cierra con el texto de RF-17.21b; «Quitar» la borra
     sin contar; otra usuaria no ve ni toca las suyas; ofertas propias y perfil quedan para mañana, el fin del pase o el
     día 1 con su fecha; estilo, URL y entrevista sin margen no se encolan.
+> **Relevo (10-dic, T02 a T06 hechas, con sus tests).** Siguen T06b y T07, y el PR en verde **sin fusionar** hasta
+> el 16-dic (toca el worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade`
+> (la 0063 ha ganado una función). En los tests, cada usuaria nueva entra con un pase (`conftest.py`;
+> `sin_pase_de_prueba` lo quita). Tests en primer plano y por tandas: sin `PRESUPUESTO_DIARIO_USD` y con el Postgres
+> del carril (5435).
+
 - [ ] T06b — Pases y códigos (RF-17.1b, 17.24b y 17.24c): `activar_pase`, `canjear` y sus rutas, de la usuaria y de
   Admin.
   - **Test:** un código válido activa un pase de 30 días; con otro en vigor, empieza al acabar ese; uno inexistente,

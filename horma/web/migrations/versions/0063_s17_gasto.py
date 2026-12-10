@@ -209,6 +209,13 @@ EN_TOPE = f"""
             AS en_periodo
     FROM ({ESTADO}) e JOIN planes pl ON pl.clave = e.plan"""
 AGREGADOS = {
+    # Las que esperan a mañana, por orden de llegada (RF-17.20): por la RLS, el worker no las ve.
+    "candidaturas_en_espera()": (
+        "candidaturas_en_espera()", "TABLE (usuaria_id integer, candidatura_id integer)", "sql STABLE", """
+        SELECT c.usuaria_id, c.id FROM candidaturas c
+        WHERE current_setting('app.sistema', true) = 'on' AND c.preparacion = 'en_espera'
+            AND c.espera = 'manana'
+        ORDER BY c.actualizado_en, c.id"""),
     "usuarias_en_tope()": (
         "usuarias_en_tope()", "TABLE (del_dia integer, del_periodo integer)", "sql STABLE", f"""
         SELECT (count(*) FILTER (WHERE en_dia))::integer, (count(*) FILTER (WHERE en_periodo))::integer

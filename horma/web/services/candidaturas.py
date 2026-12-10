@@ -150,9 +150,11 @@ def _leer_original(engine: Engine, usuaria_id: int, oferta_id: int, url: str,
 
 
 def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False,
-          con_extracto: bool = False, sin_carta: bool = False) -> dict:
+          con_extracto: bool = False, sin_carta: bool = False, esperar: bool = False) -> dict:
     """Con una oferta «sin texto completo» (RF-14.16) intenta antes leer la original (RF-13.36): devuelve
-    `leer` (lectura en marcha) o `pedir_texto` (que lo pegue, RF-13.36b); con `con_extracto` sigue sin él."""
+    `leer` (lectura en marcha) o `pedir_texto` (que lo pegue, RF-13.36b); con `con_extracto` sigue sin él.
+    Sin margen lanza `SinPresupuesto` y no crea nada; con `esperar` («Preparar mañana», «Guardar oferta»)
+    queda en espera (RF-17.20 y 17.21)."""
     a = ajustes()
     url = None
     with sesion_de(engine, usuaria_id) as s:
@@ -176,7 +178,12 @@ def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False
     if url is not None:
         if not url:
             return {"pedir_texto": MOTIVO_PEGAR}
-        return _leer_original(engine, usuaria_id, oferta_id, url, sin_carta)
+        try:
+            return _leer_original(engine, usuaria_id, oferta_id, url, sin_carta)
+        except presupuesto.SinPresupuesto as e:
+            if not esperar or isinstance(e, presupuesto.CuentaCerrada):
+                raise
+            # Sin margen no se puede leer la original: se guarda con el texto que hay (y su aviso).
     with sesion_de(engine, usuaria_id) as s:
         try:
             with s.begin_nested():
@@ -185,9 +192,108 @@ def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False
                                             repo_matches.informacion_de(s, oferta_id), sin_carta)
         except IntegrityError as e:  # dos peticiones a la vez: el índice único parcial manda
             raise ErrorCandidatura(409, "Ya tienes una candidatura abierta para esta oferta.") from e
-        tarea = presupuesto.encolar(s, usuaria_id, "candidatura", candidatura_id, a.tope_coste_candidatura,
-                               a.tope_reintentos_tarea)
+        try:
+            tarea = presupuesto.encolar(s, usuaria_id, "candidatura", candidatura_id,
+                                        a.tope_coste_candidatura, a.tope_reintentos_tarea)
+        except presupuesto.SinPresupuesto as e:
+            if not esperar or isinstance(e, presupuesto.CuentaCerrada):
+                raise   # la transacción se deshace: nunca se guarda sin que ella pulse
+            espera = _poner_en_espera(s, usuaria_id, candidatura_id, e.motivo)
+            return {"id": candidatura_id, "tarea_id": None, "espera": espera, "vuelve": e.vuelve}
     return {"id": candidatura_id, "tarea_id": tarea}
+
+
+# --- sin margen (spec 017, E) -------------------------------------------------------------------
+MOTIVO_NO_ABIERTA = "Esta oferta ya no está abierta: no hemos preparado la candidatura."
+
+
+def _poner_en_espera(s, usuaria_id: int, candidatura_id: int, motivo: str) -> str:
+    """«mañana» si falta el día; «guardada» si falta el periodo o el cupo."""
+    espera = "manana" if motivo == "dia" else "guardada"
+    repo.esperar(s, candidatura_id, espera, presupuesto.periodo(s, usuaria_id).desde)
+    return espera
+
+
+def aplazar(s, usuaria_id: int, candidatura_id: int, motivo: str) -> None:
+    """La que empieza sin margen. Si ya estaba preparada, se queda como estaba: «Quitar» la borraría."""
+    c = _cargar(s, candidatura_id)
+    if c["contada_en"] is None:
+        _poner_en_espera(s, usuaria_id, candidatura_id, motivo)
+    else:
+        repo.sacar_de_espera(s, candidatura_id,
+                             "pendiente_de_ti" if hay_aviso_pendiente(c["avisos"]) else "lista")
+
+
+def _poner_en_marcha(s, usuaria_id: int, c: dict) -> bool:
+    """Encola una en espera. False si su oferta ya no está abierta: se cierra (RF-17.21b). Sin margen,
+    `SinPresupuesto` y no cambia nada."""
+    if repo_ofertas.vigencia_para_redactar(s, c["oferta_id"])["cerrada"]:
+        _transicionar(s, usuaria_id, c, "cerrada", motivo="retirada")
+        repo.cambiar_estado(s, c["id"], "cerrada", "retirada")
+        repo.sacar_de_espera(s, c["id"], "error", MOTIVO_NO_ABIERTA)
+        return False
+    a = ajustes()
+    presupuesto.encolar(s, usuaria_id, "candidatura", c["id"], a.tope_coste_candidatura,
+                        a.tope_reintentos_tarea)
+    repo.sacar_de_espera(s, c["id"], "en_curso")
+    return True
+
+
+def preparar_en_espera(engine: Engine) -> int:
+    """Prepara las de «mañana» según vuelve el margen, por orden de llegada (RF-17.20). La que llega a su
+    turno en otro periodo, o ya sin cupo o sin margen del periodo, pasa a guardada. Lo llama el worker."""
+    with sesion_sistema(engine) as s:
+        esperando = repo.en_espera_de_manana(s)
+    n = 0
+    for usuaria_id, candidatura_id in esperando:
+        try:
+            with sesion_de(engine, usuaria_id) as s:
+                c = repo.en_espera_para_preparar(s, candidatura_id)
+                if c is None or c["espera"] != "manana":
+                    continue
+                if c["espera_desde"] != presupuesto.periodo(s, usuaria_id).desde:
+                    repo.guardada(s, candidatura_id)
+                    continue
+                try:
+                    n += _poner_en_marcha(s, usuaria_id, c)
+                except presupuesto.CuentaCerrada:
+                    continue
+                except presupuesto.SinPresupuesto as e:
+                    if e.motivo != "dia":
+                        repo.guardada(s, candidatura_id)
+        except Exception as e:  # noqa: BLE001 - una que falle no deja sin turno a las demás
+            log.error("candidatura %s: sigue en espera (%s)", candidatura_id, type(e).__name__)
+    return n
+
+
+def preparar_guardada(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
+    with sesion_de(engine, usuaria_id) as s:
+        _cargar(s, candidatura_id)   # 404 si no existe o es de otra
+        c = repo.en_espera_para_preparar(s, candidatura_id)
+        if c is None or c["espera"] != "guardada":
+            raise ErrorCandidatura(409, "Esa candidatura no está guardada.")
+        abierta = _poner_en_marcha(s, usuaria_id, c)
+    if not abierta:   # fuera de la sesión: el cierre se queda guardado
+        raise ErrorCandidatura(409, MOTIVO_NO_ABIERTA)
+    return {"id": candidatura_id}
+
+
+def preparar_guardadas(engine: Engine, usuaria_id: int) -> dict:
+    """«Preparar las N» (RF-17.21): hasta donde llegue el margen."""
+    with sesion_de(engine, usuaria_id) as s:
+        ids = repo.guardadas(s)
+    r = {"preparadas": 0, "cerradas": 0, "motivo": None, "vuelve": None}
+    for candidatura_id in ids:
+        with sesion_de(engine, usuaria_id) as s:
+            c = repo.en_espera_para_preparar(s, candidatura_id)
+            if c is None:
+                continue
+            try:
+                r["preparadas" if _poner_en_marcha(s, usuaria_id, c) else "cerradas"] += 1
+            except presupuesto.SinPresupuesto as e:
+                r.update(motivo=e.motivo, vuelve=e.vuelve)
+                break
+    return r
 
 
 def tablero(engine: Engine, usuaria_id: int) -> dict:
