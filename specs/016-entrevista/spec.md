@@ -140,7 +140,8 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   responder en el título; abierto CUANDO haya alguna. Estados: sin empezar (RF-16.5); preparando, con la barra de
   espera (RF-8.7); en curso (título de la parte, avance «4 de 11», una pregunta cada vez, «Guardar y seguir», «Saltar
   por ahora» y, en los huecos y las incómodas, «Prefiero no contarlo»); hecha (sus respuestas, cada una con «Editar» y
-  «Borrar»). «Contar algo más» y, si lo hay, el seguimiento (RF-16.10), en todos los estados con perfil.
+  «Borrar»). Hecha con preguntas sin responder, DEBERÁ dejar contestarlas; en curso, DEBERÁ dejar ver y corregir lo ya
+  contestado (10-dic). «Contar algo más» y, si lo hay, el seguimiento (RF-16.10), en todos los estados con perfil.
 - **RF-16.30** La fila «Tu entrevista» de RF-10.2 DEBERÁ decir: «Preguntas de recruiter que respondes por escrito o
   dictando. Horma usa lo que cuentas en tus CV y cartas.». En pantalla, «Tu entrevista» NO DEBERÁ confundirse con el
   estado «Entrevista» de una candidatura.
