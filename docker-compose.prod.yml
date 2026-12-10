@@ -54,6 +54,11 @@ services:
     build: !reset null
     restart: unless-stopped
 
+  navegador-envio:
+    image: ghcr.io/${HORMA_REGISTRO:-mcaparrosgu}/horma-navegador:${HORMA_VERSION:?HORMA_VERSION es el SHA publicado (deploy/publicar.sh)}
+    build: !reset null
+    restart: unless-stopped
+
   caddy:
     image: caddy:2.10.2
     restart: unless-stopped

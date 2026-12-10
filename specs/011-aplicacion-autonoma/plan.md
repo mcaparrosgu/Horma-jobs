@@ -166,7 +166,7 @@ Con RLS por usuaria, salvo `portales_envio`.
 - `static/candidaturas.*`: bloque «Horma envía por ti». `static/envios.*` (Admin): portales, «Reactivar» y apagado.
 
 ## Bloque I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309)
-Carril B, entre G y F (F17, apartado 5). Sin agente nuevo ni llamada nueva al modelo: el correo y sus ofertas los lee
+Carril B, tras G (F17, apartado 5; D-312). Sin agente nuevo ni llamada nueva al modelo: el correo y sus ofertas los lee
 el código, y la oferta no pasa por `analizador-oferta` al llegar (D-307).
 
 ```
