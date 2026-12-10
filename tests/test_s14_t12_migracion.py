@@ -49,7 +49,8 @@ def test_la_0035_sube_y_baja_sin_tocar_la_rls_de_ofertas(bd_migrada, motor_migra
         filas = c.execute(text("select analisis, vista_ultima = creada_en from ofertas order by id")).all()
         assert [tuple(f) for f in filas] == [("hecho", True), ("pendiente", True)]
         ajustes = dict(c.execute(text("select clave, fabrica::float from ajustes_sistema")).all())
-    assert ajustes == {"tope_ingesta_usd": 3.0, "tope_vigia_usd": 0.3, "antiguedad_dias": 60.0}
+    assert ajustes == {"tope_ingesta_usd": 3.0, "tope_vigia_usd": 0.3, "antiguedad_dias": 60.0,
+                       "envio_apagado": 0.0}
 
 
 def test_las_tablas_nuevas_son_solo_del_sistema(motor_app, motor_migrador, bd_limpia):

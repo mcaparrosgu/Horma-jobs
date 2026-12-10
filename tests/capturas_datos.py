@@ -14,6 +14,7 @@ from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.web import legal
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
+from horma.web.services import cuenta
 from horma.web.services.cv import carpeta
 
 CV = "## Experiencia\nCamarera de sala y barra en Bar Sol, 2020-2023\nManejo de TPV y arqueo de caja"
@@ -83,7 +84,7 @@ with sesion_de(motor, u) as s:
          "cita_perfil": "Camarera de sala y barra", "cita_oferta": "camarera", "retirada": False}
         for i, o in enumerate(ofertas)])
     candidatura = 0
-    for oferta in ofertas[:3]:
+    for oferta in ofertas[:4]:
         candidatura = s.execute(text(
             "insert into candidaturas (usuaria_id, oferta_id, perfil_version, preparacion, cv_contenido,"
             " carta_contenido, cv_traza, carta_traza) values (:u, :o, :v, 'lista', :c, :k, '[]', '[]')"
@@ -121,8 +122,8 @@ with sesion_de(motor, u) as s:
             {"campo": "nacionalidad", "etiqueta": "Nacionalidad *", "valor": None, "origen": "datos"}]
         otras = s.execute(text("select id from candidaturas where id <> :c order by id"),
                           {"c": candidatura}).scalars().all()
-        for cid, estado, motivo in zip(otras, ("enviada", "enviala_tu"),
-                                       (None, "El portal pide un captcha: este envío lo haces tú."),
+        for cid, estado, motivo in zip(otras, ("enviada", "enviala_tu", "en_tanda"),
+                                       (None, "El portal pide un captcha: este envío lo haces tú.", None),
                                        strict=False):
             s.execute(text(
                 "insert into envios (usuaria_id, candidatura_id, origen, estado, motivo, respuestas, "
@@ -131,6 +132,13 @@ with sesion_de(motor, u) as s:
                 "'/_portal-prueba/politica', now())"),
                 {"u": u, "c": cid, "e": estado, "m": motivo, "cap": b"<p>Gracias</p>",
                  "r": json.dumps(respuestas)})
+
+# «Horma envía por ti» (bloque H): con el consentimiento sale el bloque; un portal en pausa, para Admin.
+cuenta.dar_consentimiento(motor, u, "envio", legal.VERSION_ENVIO, "captura")
+with sesion_sistema(motor) as sis:
+    sis.execute(text("insert into portales_envio (portal, en_pausa, comprobado_en, ultimo_fallo) "
+                     "values ('mentira', true, now(), 'captura: el formulario ha cambiado: cv') "
+                     "on conflict (portal) do nothing"))
 
 sesion = {"usuaria_id": u, "csrf": "prueba"}
 datos = base64.b64encode(json.dumps(sesion).encode())

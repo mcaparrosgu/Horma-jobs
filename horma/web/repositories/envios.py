@@ -1,5 +1,6 @@
 """SQL del envío (spec 011, parte 2). La sesión (RLS) ya limita todo a su dueña."""
 import json
+from datetime import date, datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -194,3 +195,92 @@ def fichero(s: Session, envio_id: int, columna: str) -> bytes | None:
     assert columna in ("cv_pdf", "carta_pdf", "captura")
     v = s.execute(text(f"select {columna} from envios where id = :i"), {"i": envio_id}).scalar()
     return bytes(v) if v is not None else None
+
+
+# --- Bloque H: la tanda (RF-11.21 a 11.23b) -----------------------------------------------------------------
+def horarios(s: Session) -> list[dict]:
+    return [dict(f) for f in s.execute(text("select * from envio_horarios()")).mappings()]
+
+
+def apagado_general(s: Session) -> bool:
+    """El de las administradoras (RF-11.22b). Solo se lee con sesión del sistema."""
+    return bool(s.execute(text("select valor from ajustes_sistema where clave = 'envio_apagado'")).scalar())
+
+
+def hora_de_la_base(s: Session) -> datetime:
+    """La misma que pone `actualizado_en`: el reloj del `worker` puede ir unos milisegundos aparte."""
+    return s.execute(text("select now()")).scalar_one()
+
+
+def apagar_general(s: Session, apagado: bool) -> None:
+    s.execute(text("update ajustes_sistema set valor = :v where clave = 'envio_apagado'"),
+              {"v": int(apagado)})
+
+
+def tanda(s: Session, fecha: date) -> dict:
+    fila = s.execute(text("select * from tandas_envio where fecha = :f"), {"f": fecha}).mappings().first()
+    return dict(fila) if fila else {}
+
+
+def marcar_tanda(s: Session, usuaria_id: int, fecha: date, columna: str, cuando: datetime) -> None:
+    assert columna in ("preparada_en", "aviso_en", "lanzada_en")
+    s.execute(text(f"insert into tandas_envio (usuaria_id, fecha, {columna}) values (:u, :f, :c) "
+                   f"on conflict (usuaria_id, fecha) do update set {columna} = excluded.{columna}"),
+              {"u": usuaria_id, "f": fecha, "c": cuando})
+
+
+def en_marcha(s: Session) -> int:
+    """Los que aún pueden salir: no se prepara por la regla más de lo que cabe en el tope."""
+    return s.execute(text("select count(*) from envios where estado in "
+                          "('preparando', 'pendiente_de_ti', 'en_tanda')")).scalar_one()
+
+
+def por_regla_preparando(s: Session) -> int:
+    return s.execute(text("select count(*) from envios where estado = 'preparando' "
+                          "and origen = 'regla'")).scalar_one()
+
+
+def sin_avisar(s: Session, tope: int) -> list[dict]:
+    return [dict(f) for f in s.execute(text(
+        "select e.id, e.enlace_politica, o.titulo, o.empresa from envios e "
+        "join candidaturas c on c.id = e.candidatura_id join ofertas o on o.id = c.oferta_id "
+        "where e.estado = 'en_tanda' and e.avisado_en is null "
+        "order by (e.origen = 'regla'), e.id limit :t"), {"t": tope}).mappings()]
+
+
+def avisados(s: Session, ids: list[int], cuando: datetime) -> None:
+    s.execute(text("update envios set avisado_en = :c where id = any(:i)"), {"c": cuando, "i": ids})
+
+
+def meter_en_la_tanda(s: Session, fecha: date, hueco: int) -> None:
+    """Lo que ella pidió, primero; lo de la regla, solo si se le avisó la víspera (RF-11.21b)."""
+    s.execute(text(
+        "update envios set tanda_fecha = :f where id in (select id from envios where estado = 'en_tanda' "
+        "and (origen <> 'regla' or avisado_en is not null) order by (origen = 'regla'), id limit :h)"),
+        {"f": fecha, "h": max(0, hueco)})
+
+
+def parar(s: Session, envio_id: int, porque: str, cuando: datetime) -> None:
+    s.execute(text("update envios set estado = 'cancelada', parado_en = :c, parado_porque = :p "
+                   "where id = :i"), {"i": envio_id, "p": porque, "c": cuando})
+
+
+def ultimos_de_la_regla(s: Session, cuantos: int) -> list[bool]:
+    """Los últimos de la regla que salieron o que ella paró: True, parado."""
+    return list(s.execute(text(
+        "select parado_en is not null from envios where origen = 'regla' and (parado_en is not null "
+        "or estado in ('enviada', 'sin_confirmar')) order by coalesce(parado_en, enviado_en) desc, id desc "
+        "limit :n"), {"n": cuantos}).scalars())
+
+
+def portales_completos(s: Session) -> list[dict]:
+    return [dict(f) for f in s.execute(text("select * from portales_envio order by portal")).mappings()]
+
+
+def anotar_portal(s: Session, portal: str, **campos) -> None:
+    assert set(campos) <= {"en_pausa", "comprobado_en", "fallos_seguidos", "ultimo_fallo"}
+    s.execute(text("insert into portales_envio (portal) values (:p) on conflict (portal) do nothing"),
+              {"p": portal})
+    if campos:
+        cambios = ", ".join(f"{k} = :{k}" for k in campos)
+        s.execute(text(f"update portales_envio set {cambios} where portal = :p"), {**campos, "p": portal})
