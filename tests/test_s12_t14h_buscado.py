@@ -40,11 +40,11 @@ def test_marcarlo_quita_la_franja_y_desmarcarlo_la_devuelve_sin_llamar_al_modelo
     a = _puntuar(motor_app, [])
     antes = _fila(motor_app, a)
     assert (antes.nota, antes.nota_modelo) == (55, 82)
-    assert antes.explicacion.startswith("Tienes opciones por esto.")
+    assert not antes.explicacion.startswith(("Te la", "Tienes opciones", "No te la"))
 
     _marcar(motor_app, a, ["Teleoperador/a"])
     marcado = _fila(motor_app, a)
-    assert marcado.nota == 82 and marcado.explicacion.startswith("Te la recomendamos por esto.")
+    assert marcado.nota == 82 and not marcado.explicacion.startswith("Te la")
     assert marcado.huella_perfil == antes.huella_perfil
 
     _marcar(motor_app, a, [])

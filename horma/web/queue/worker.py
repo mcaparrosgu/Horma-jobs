@@ -38,7 +38,9 @@ from horma.flows import (
     perfilar,
     procesar_oferta,
     recomendar,
+    releer,
 )
+from horma.flows.candidatura import maestro_con_informacion
 from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
 from horma.logs import configurar_logs, motivo_seguro
@@ -223,14 +225,6 @@ def _perfil_de_la_tarea(s, tarea: dict, *, hecha: bool = False) -> dict:
     return fila
 
 
-def _otros_resumenes(fila: dict) -> list[str]:
-    """Los resúmenes de los demás CV (el del maestro ya va en `cv_maestro`), para que el redactor elija
-    (RF-10.14d)."""
-    perfil = repo_perfiles.perfil_modelo(fila)
-    usado = perfil.resumen.valor.strip() if perfil.resumen else None
-    return [r.valor.strip() for r in perfil.resumenes if r.valor.strip() != usado]
-
-
 class _Perfilar:
     """Lee todos los CV de la usuaria y rellena la versión reservada: perfil, orígenes y las
     preferencias que salen del CV."""
@@ -389,7 +383,7 @@ class _Candidatura:
         return {"_oferta_id": c["oferta_id"], "_url": url, "usuaria_id": tarea["usuaria_id"],
                 "perfil_version": perfil["version"],
                 "oferta": oferta.model_dump(mode="json"), "cv_maestro": perfil["cv_maestro"],
-                "otros_resumenes": _otros_resumenes(perfil),
+                "otros_resumenes": repo_perfiles.otros_resumenes(perfil),
                 "cvs_base": (repo_candidaturas.cv_base_para_flujo(s)
                              if ajustes().horma_cv_base_respaldo else []),
                 "longitud_cv": repo_perfiles.longitud_cv(s),
@@ -415,6 +409,34 @@ class _Candidatura:
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
         repo_candidaturas.marcar_error(s, tarea["entidad_id"], motivo)
+
+
+class _Releer:
+    """«Volver a leer» (D-314): la IA y la persona leen el texto editado (entidad = id de la candidatura)."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        c = repo_candidaturas.fila(s, tarea["entidad_id"])
+        if c is None:
+            raise ValueError(f"no existe la candidatura {tarea['entidad_id']} de esta usuaria")
+        perfil = repo_perfiles.por_version(s, c["perfil_version"])
+        oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
+        guia = repo_estilo.guia(s)
+        return {"usuaria_id": tarea["usuaria_id"], "oferta": oferta.model_dump(mode="json"),
+                **{k: c[k] for k in ("cv_contenido", "cv_traza", "carta_contenido", "carta_traza")},
+                "cv_maestro": maestro_con_informacion(
+                    (perfil or {}).get("cv_maestro") or "", c["informacion"],
+                    repo_entrevista.para_fuentes(s)),
+                "cv_base_contenido": repo_candidaturas.contenido_cv_base(s, c["cv_base_id"]) or "",
+                "guia_estilo": guia["guia"] if guia else None}
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        return con_avance(releer.crear(proveedor=d.proveedor), d).run(estado)
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        repo_candidaturas.guardar_relectura(s, tarea["entidad_id"], estado)
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Sin fila propia: las filas siguen «Leído antes de tus cambios» y puede volver a pulsar."""
 
 
 class _LeerUrl:
@@ -534,7 +556,7 @@ MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "clasificar_perfil": _ClasificarPerfil(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
                "puntuar_una": _PuntuarUna(),
-               "candidatura": _Candidatura(), "leer_url": _LeerUrl(),
+               "candidatura": _Candidatura(), "releer": _Releer(), "leer_url": _LeerUrl(),
                "analizar_estilo": _AnalizarEstilo(), "preparar_entrevista": _PrepararEntrevista()}
 
 

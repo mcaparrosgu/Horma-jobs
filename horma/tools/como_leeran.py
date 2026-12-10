@@ -8,6 +8,7 @@ Sin las palabras de RF-6.8 (nada de «ATS», «match» ni «trazabilidad»)."""
 from horma.agents.juez_candidatura.schemas import MEJORA_PREGUNTA
 from horma.tools.eliminatorios import consta, texto_del_perfil
 from horma.tools.lector_ia import resumen
+from horma.tools.sin_jerga import hay_jerga
 
 LEIDO_ANTES = "Leído antes de tus cambios"
 LEEN_BIEN = "Leen bien tu CV"
@@ -15,7 +16,7 @@ NADA_QUE_MEJORAR = "Nada que mejorar"
 
 _COMO_ARREGLARLO = {
     "texto": "Revisa que el texto del CV esté entero y sin caracteres raros.",
-    "orden": "Deja cada puesto seguido: cargo, empresa, fechas y viñetas.",
+    "orden": "Deja cada puesto seguido: cargo, empresa, fechas y lo que hiciste.",
     "contacto": "Revisa tu nombre y tu contacto en Perfil.",
     "oculto": "Es un fallo de Horma, no tuyo: ya hemos avisado.",
     "metadatos": "Es un fallo de Horma, no tuyo: ya hemos avisado.",
@@ -52,11 +53,17 @@ def linea_ia(lectura: list[dict], fuentes: list[str], editada: bool) -> dict | N
     return {"texto": resumen(lectura), "faltan": faltan, "leido_antes": editada}
 
 
+def _mejora(pregunta: dict) -> str:
+    """El motivo del juez; vacío o con jerga, la frase en llano de su pregunta (RF-13.19b)."""
+    motivo = (pregunta.get("motivo") or "").strip()
+    return MEJORA_PREGUNTA.get(pregunta["id"], "") if not motivo or hay_jerga(motivo) else motivo
+
+
 def linea_persona(preguntas: list[dict], editada: bool) -> dict | None:
     """`preguntas`: las del juez (id, respuesta, motivo). Sin ninguna, el juez no llegó a leer: sin línea."""
     if not preguntas:
         return None
-    mejoras = [(p.get("motivo") or "").strip() or MEJORA_PREGUNTA.get(p["id"], "")
+    mejoras = [_mejora(p)
                for p in preguntas if p["respuesta"] == "no"]
     return {"texto": "Sugiere mejoras" if mejoras else NADA_QUE_MEJORAR, "mejoras": [m for m in mejoras if m],
             "leido_antes": editada}

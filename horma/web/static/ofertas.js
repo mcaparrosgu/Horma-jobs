@@ -358,12 +358,11 @@ function leerCamposVista() {
   pintarLista();
 }
 
-// La explicación llega con un motivo por línea (RF-12.18); delante, la frase de franja salvo si manda su nota.
+// La explicación llega con un motivo por línea (RF-12.18).
 // Las de antes del 29-nov van en una sola línea y se ven como párrafo.
-function pintarMotivos(caja, explicacion, sinFranja) {
+function pintarMotivos(caja, explicacion) {
   const lineas = (explicacion || "").split("\n");
   if (lineas.length < 2) return caja.append(nodo("p", explicacion));
-  if (!sinFranja) caja.append(nodo("p", lineas.shift()));
   const lista = nodo("ul", null, "motivos");
   lista.append(...lineas.map((l) => nodo("li", l)));
   caja.append(lista);
@@ -386,7 +385,7 @@ function detalle(o) {
     if (o.retirada) {
       izq.append(nodo("p", o.explicacion || TEXTOS.explicacionRetirada, "suave"));
     } else {
-      pintarMotivos(izq, o.explicacion, tuya);
+      pintarMotivos(izq, o.explicacion);
       if (o.cita_perfil) izq.append(nodo("p", `De tu perfil: «${o.cita_perfil}»`, "suave"));
       if (o.cita_oferta) izq.append(nodo("p", `De la oferta: «${o.cita_oferta}»`, "suave"));
     }

@@ -239,3 +239,11 @@ Los ejemplos son patrones con frases inventadas: no se copia texto de las guías
   solo las ideas del aviso «Sin cifras» (D-055).
 - Volver a leer con IA tras editar (S9). Citar por número de línea (S2).
 - CV para otros países (F2, apartado 5).
+
+## Lote D repetido (10-dic)
+
+- D-313 (sin botones de formato), D-314 («Volver a leer») y D-315 (títulos de las ideas). RF-13.19b y RF-12.18.
+- **D.4 «no ha cambiado nada»:** no es un fallo de guardado. La fila de programas solo mide si el PDF se lee; añadir
+  un puesto o quitar idiomas no la cambia, y su única señal es «Comprobado con tus cambios». IA y persona no se
+  releían: ahora, con «Volver a leer».
+- **Supuesto:** «Volver a leer» cambia las filas de IA y persona; no rehace los avisos del juez ni el texto.
