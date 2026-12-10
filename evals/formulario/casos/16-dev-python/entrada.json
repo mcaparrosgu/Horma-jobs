@@ -1,0 +1,22 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "How many years of Python experience do you have?",
+      "tipo": "texto",
+      "obligatorio": true
+    },
+    {
+      "id": "b",
+      "etiqueta": "Have you used Kubernetes?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Yes",
+        "No"
+      ]
+    }
+  ],
+  "cv_completo": "Backend developer at Acme Tools, 2021-2024. Python, FastAPI and PostgreSQL. Wrote integration tests with pytest and ran deployments with Docker.\nBSc in Computer Science (2020).\nLanguages: Spanish native, English C1.",
+  "respuestas": []
+}

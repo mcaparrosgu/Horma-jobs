@@ -1,0 +1,13 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": {
+      "valores": [
+        "C1"
+      ],
+      "cita": "English C1",
+      "fuente": "perfil"
+    },
+    "b": null
+  }
+}

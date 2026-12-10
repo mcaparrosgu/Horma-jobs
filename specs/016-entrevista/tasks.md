@@ -15,6 +15,8 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
+- **Relevo (9-dic):** capturas pendientes para el 10-dic, con el «adelante» de la coordinadora (con SAE terminado y la
+  Horma de Mar reconstruida). El detalle, en las notas de T06, T12 y T17 de la rama `capturas-016` (sin PR).
 - **Cuándo:** carril A, tras el paso 4 (015) en `main` (semanas 2 y 3). Cada rama en el worktree del carril, con su
   `.env`, su base y su puerto.
 - **Cruces:** `flows/candidatura.py`, `web/queue/worker.py`, `static/perfil.js`, `textos.js` y `estilo.css` (013 y

@@ -1,0 +1,29 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "Nivel de inglés",
+      "tipo": "seleccion",
+      "obligatorio": true,
+      "opciones": [
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ]
+    },
+    {
+      "id": "b",
+      "etiqueta": "Nivel de francés",
+      "tipo": "seleccion",
+      "obligatorio": true,
+      "opciones": [
+        "Ninguno",
+        "A2",
+        "B1"
+      ]
+    }
+  ],
+  "cv_completo": "Camarera de sala en Bar Sol (Madrid), 2020-2023. Manejo de TPV Revo y bandeja. Atendía grupos de hasta 40 personas.\nCurso de manipulador de alimentos (2021).\nIdiomas: español nativo, inglés B2.",
+  "respuestas": []
+}
