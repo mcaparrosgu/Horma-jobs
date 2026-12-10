@@ -27,6 +27,7 @@ from horma.web.routers import (
     envios,
     estilo,
     ingesta,
+    navegador_envio,
     ofertas,
     paginas,
     perfil,
@@ -90,7 +91,10 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
         estado_fuente = (request.method == "PUT" and ruta.startswith("/api/ingesta/fuentes/")
                          and ruta.endswith("/estado"))  # solo con la clave de ingesta; el SAE pasó de 64 KB
         lote_ofertas = request.method == "POST" and ruta == "/ofertas/lote"  # solo con la clave de ingesta
-        maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida else (
+        # El navegador del envío sube la captura (con su clave) y el formulario de mentira, los dos PDF.
+        navegador = request.method == "POST" and (ruta.startswith("/api/navegador-envio/")
+                                                  or ruta.startswith("/_portal-prueba/"))
+        maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida or navegador else (
             MAX_CIERRE_INGESTA if cierre or estado_fuente else
             MAX_LOTE_OFERTAS if lote_ofertas else MAX_CUERPO)
         if not longitud.isdigit() or int(longitud) > maximo:
@@ -123,6 +127,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(costes.router)
     app.include_router(envios.router)
     app.include_router(portal_de_mentira.router)
+    app.include_router(navegador_envio.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
               candidaturas, paginas):

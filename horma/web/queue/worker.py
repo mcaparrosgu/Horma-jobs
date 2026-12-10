@@ -78,6 +78,7 @@ from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas, vigia_candidatas
 from horma.web.services import sinonimos as servicio_sinonimos
+from horma.web.services import tanda as servicio_tanda
 from horma.web.services import vigia as servicio_vigia
 
 log = logging.getLogger("horma.worker")
@@ -512,7 +513,9 @@ class _Envio:
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
         if not estado["omitir"] and estado["envio"]["origen"] == "regla":
             estado["cumple_regla"] = servicio_aplicar.cumple_regla(d.engine, d.usuaria_id, estado)
-        return servicio_aplicar.ejecutar(estado, d.proveedor)
+        por = None if estado["omitir"] else servicio_aplicar.canal(
+            d.engine, d.usuaria_id, estado["envio"]["id"])
+        return servicio_aplicar.ejecutar(estado, d.proveedor, por)
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         servicio_aplicar.guardar(s, tarea["usuaria_id"], estado)
@@ -786,12 +789,13 @@ def comprobar_inactividad(engine: Engine, ultima: float | None, ahora: float,
 
 
 def comprobar_envios(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada minuto, avanza los envíos que no esperan a nadie (spec 011, RF-11.35)."""
+    """Cada minuto, la tanda y los envíos que no esperan a nadie (spec 011, RF-11.35)."""
     if ultima is not None and ahora - ultima < 60:
         return ultima
     try:
         with periodica(engine, "envios") as libre:
             if libre:
+                servicio_tanda.ciclo(engine)
                 servicio_aplicar.avanzar(engine)
     except Exception as e:  # noqa: BLE001 - un fallo no para el worker
         log.error("No se pudieron avanzar los envíos (%s)", type(e).__name__)
