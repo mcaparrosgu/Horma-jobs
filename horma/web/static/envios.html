@@ -30,7 +30,18 @@
       <a class="pestana" href="/costes">Costes</a>
       <a class="pestana activa" href="/envios" aria-current="page">Envíos</a>
     </nav>
-    <h1 class="titulo-pantalla">Medición de destinos</h1>
+    <h1 class="titulo-pantalla">Envíos</h1>
+    <p id="aviso-envios" role="status"></p>
+    <section class="panel" aria-labelledby="t-apagado">
+      <h2 id="t-apagado" class="etiqueta-mono">Apagado general del envío</h2>
+      <p id="apagado-estado"></p>
+      <div class="acciones-datos"><button id="apagado" class="secundario" type="button" hidden></button></div>
+    </section>
+    <section class="panel" aria-labelledby="t-portales">
+      <h2 id="t-portales" class="etiqueta-mono">Portales</h2>
+      <div class="tabla-costes" tabindex="0" role="region" aria-labelledby="t-portales"><table id="portales"></table></div>
+    </section>
+    <h2>Medición de destinos</h2>
     <p>A qué portal lleva el enlace de cada oferta del catálogo. Solo mira direcciones: no envía nada y no
       cuesta nada. Seguir las redirecciones puede tardar un poco.</p>
     <p><button id="medir" class="primario" type="button">Medir el catálogo</button></p>
