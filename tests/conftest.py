@@ -94,7 +94,7 @@ def bd_limpia(motor_migrador):
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
                        "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes, "
-                       "exclusiones_ingesta, informes_vigia "
+                       "exclusiones_ingesta, informes_vigia, portales_envio "
                        "RESTART IDENTITY CASCADE"))
         c.execute(text("update ajustes_sistema set valor = fabrica"))
         sembrar_fuentes(c)
