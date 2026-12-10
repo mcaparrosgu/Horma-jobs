@@ -515,3 +515,11 @@ def marcar_error_cv_base(s: Session, usuaria_id: int, perfil_version: int, motiv
         "insert into cv_base (usuaria_id, perfil_version, nombre, estado, motivo_error) "
         "values (:u, :v, 'CV base · error', 'error', :m)"),
         {"u": usuaria_id, "v": perfil_version, "m": motivo[:500]})
+
+
+def otros_resumenes(fila: dict) -> list[str]:
+    """Los resúmenes de los demás CV (el del maestro ya va en `cv_maestro`), para que el redactor elija
+    (RF-10.14d)."""
+    perfil = perfil_modelo(fila)
+    usado = perfil.resumen.valor.strip() if perfil.resumen else None
+    return [r.valor.strip() for r in perfil.resumenes if r.valor.strip() != usado]

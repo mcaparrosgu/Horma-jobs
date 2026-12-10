@@ -116,6 +116,15 @@ function comoLoLeeran() {
     filas.append(lineaLector("Persona de selección", TEXTOS.lectorPersona, k.persona.texto, "bien", k.persona.mejoras, k.persona.leido_antes));
   }
   s.append(filas);
+  // «Volver a leer» (D-314): la IA y la persona leen el texto editado, solo al pulsarlo.
+  if (c.estado === "borrador" && k.programas.con_cambios) {
+    const fila = nodo("div", null, "fila");
+    const b = boton(c.releyendo ? TEXTOS.releyendo : TEXTOS.releer,
+      () => accion(`/api/candidaturas/${ID}/releer`, {}, TEXTOS.releyendo), "secundario");
+    b.disabled = !!c.releyendo;
+    fila.append(b);
+    s.append(fila);
+  }
   return s;
 }
 
@@ -419,7 +428,7 @@ async function cargar() {
     avance = mia ? Math.max(avance, mia.progreso) : avance;
   }
   pintar();
-  if (c.preparacion === "en_curso") temporizador = setTimeout(cargar, 3000);
+  if (c.preparacion === "en_curso" || c.releyendo) temporizador = setTimeout(cargar, 3000);
 }
 
 // al volver a la pestaña mientras se prepara, se consulta al momento (en segundo plano el navegador frena los temporizadores)

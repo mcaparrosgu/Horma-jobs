@@ -147,10 +147,31 @@ FORMULAS_CORTESIA: tuple[str, ...] = (
 _FIN_DE_FRASE = re.compile(r"(?<=[.!?])\s+")
 
 
+_SALUDO = re.compile(r"^\s*(hola|estimad[oa]s?|buenos días|buenas|a la atención)\b.{0,150}[:,]\s*$",
+                     re.IGNORECASE)
+_DESPEDIDA = re.compile(r"^\s*(un (cordial )?saludo|saludos|atentamente|cordialmente|"
+                        r"(muchas )?gracias por (su|tu) (tiempo|atención))\b[^.!?]{0,40}[.,]?\s*$",
+                        re.IGNORECASE)
+_FIRMA_MAX = 3  # la despedida y, como mucho, dos líneas de firma
+
+
+def _sin_saludo_ni_despedida(carta: str) -> str:
+    """El cuerpo de la carta: el saludo y la despedida no se comprueban nunca (RF-13.19b)."""
+    lineas = [x for x in carta.splitlines() if x.strip()]
+    if lineas and _SALUDO.match(lineas[0]):
+        lineas = lineas[1:]
+    for i in range(max(0, len(lineas) - _FIRMA_MAX), len(lineas)):
+        if _DESPEDIDA.match(lineas[i]):
+            lineas = lineas[:i]
+            break
+    return "\n".join(lineas)
+
+
 def _unidades(contenido: str, por_frase: bool) -> list[str]:
     """Lo que necesita traza: las líneas (las del resumen, por frases) o, en la carta, cada frase."""
     if por_frase:
-        return [f for linea in frases(contenido) for f in _FIN_DE_FRASE.split(linea) if f.strip()]
+        cuerpo = _sin_saludo_ni_despedida(contenido)
+        return [f for linea in frases(cuerpo) for f in _FIN_DE_FRASE.split(linea) if f.strip()]
     # En el CV, el resumen puede ir en una línea con varias frases: cada frase lleva su traza.
     unidades, en_resumen = [], False
     for linea in contenido.splitlines():

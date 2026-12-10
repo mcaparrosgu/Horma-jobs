@@ -61,7 +61,9 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   respuesta y, al final, «Añadir al CV»: lo que ella escribe se guarda como respuesta suya (tabla de la 016,
   origen «formulario», una por puesto y pregunta) y entra en CV y carta como las de la entrevista: solo lo escrito,
   sin inventar cifras; no tiene que volver a contarlo. La pregunta se llama «Ideas para medir mis logros». Se
-  guardan por experiencia y no se vuelven a pedir mientras no cambien el puesto ni la descripción.
+  guardan por experiencia y no se vuelven a pedir mientras no cambien el puesto ni la descripción. *(D-315.)* Los
+  títulos de las dos partes son «Ideas generales» e «Ideas para tu trabajo en <empresa>» (sin empresa, «Ideas para
+  este puesto»).
 - **RF-13.5** El código DEBERÁ comprobar el CV y mandar a la vuelta única lo que falle (S3): resumen de más de 80
   palabras; más de 5 viñetas en un puesto; una viñeta de más de 30 palabras; un verbo inicial repetido más de 2 veces
   en un puesto; y 6 o más palabras seguidas copiadas de la oferta, sin contar el título del puesto ni el nombre de
@@ -128,6 +130,11 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   Sin las palabras de RF-6.8. Sustituye al % de palabras de «Detalles».
 - **RF-13.19** SI ella edita el CV o la carta, la línea de los programas DEBERÁ recalcularse; las otras dos DEBERÁN
   decir «Leído antes de tus cambios» (S9).
+  *(D-314.)* En un borrador editado, el botón «Volver a leer» DEBERÁ repetir la lectura de la IA y de la persona
+  sobre el texto actual, solo al pulsarlo y dentro del tope diario.
+- **RF-13.19b** (lote D, 10-dic) El saludo y la despedida de la carta NO DEBERÁN comprobarse contra las fuentes.
+  Al editar, la comprobación DEBERÁ usar las mismas fuentes que al preparar, incluidas sus respuestas. Nada de lo
+  que la pantalla enseña, lo escriba el código o el modelo, DEBERÁ decir «viñeta».
 - **RF-13.20** «Aprobar y descargar» DEBERÁ componer el PDF y pasar el lector de RF-13.13 antes de aprobar. SI el PDF
   se lee mal (texto, orden, contacto, nada oculto o fuentes), Horma NO DEBERÁ aprobar ni descargar, DEBERÁ decir qué
   falla y DEBERÁ avisar a la administradora (S10). Lo mismo al descargar «Tu CV completo». El resto no frena.
@@ -174,7 +181,8 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
 
 ### F · Editor con formato (PRD; prueba del 22-nov, I6)
 - **RF-13.28** El CV y la carta de una candidatura DEBERÁN editarse con un editor con formato, sin Markdown a la
-  vista: en el CV, negrita, lista y título; en la carta, solo párrafos (RF-10.4d). Lo que se pega entra sin formato.
+  vista y sin botones de formato (D-313): en el CV se conservan títulos, listas y negritas que ya traiga, e Intro
+  añade línea en una lista; en la carta, solo párrafos (RF-10.4d). Lo que se pega entra sin formato.
   Por dentro se guarda como hoy (S14).
 
 ### G · Del cruce del 22-nov

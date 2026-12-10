@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from horma.schemas.match import Match, con_frase_de_franja, en_motivos
+from horma.schemas.match import Match, en_motivos
 
 ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 
@@ -29,10 +29,9 @@ def test_las_siglas_no_parten_un_motivo():
     assert en_motivos("Trabajaste en RR. HH. dos años. No consta inglés.")[-1] == "No consta inglés."
 
 
-def test_la_frase_de_franja_va_en_su_linea_y_se_conserva_al_validar():
-    texto = con_frase_de_franja(80, "Uno consta.\nDos no consta.")
-    assert texto == "Te la recomendamos por esto.\nUno consta.\nDos no consta."
-    assert _match(texto).explicacion == texto
+def test_la_frase_de_franja_de_antes_no_se_conserva_al_validar():
+    texto = "Te la recomendamos por esto.\nUno consta.\nDos no consta."
+    assert _match(texto).explicacion == "Uno consta.\nDos no consta."
 
 
 @pytest.mark.parametrize("texto", ["Solo un motivo.", "Uno.\nDos.\nTres.\nCuatro."])
