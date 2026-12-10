@@ -25,5 +25,6 @@ Horma entera en un servidor de OVH con el Compose de producción (D-264). Los gu
 ## Variables
 `.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (servicio de aviso; el de fallo es la misma URL con `/fail`),
 `HORMA_ALMACEN` (remoto de `rclone`, p. ej. `almacen:horma-copias`) y las `RCLONE_CONFIG_ALMACEN_*` de su
-almacén, `COMPOSE_PROFILES` (`ingesta,navegador` cuando toque, tras la mudanza).
+almacén, `COMPOSE_PROFILES` (`ingesta,navegador` cuando toque, tras la mudanza; `envio` para el navegador del envío,
+con `HORMA_CLAVE_ENVIO`: sin el contenedor en marcha, una clave puesta deja los envíos sin salir).
 Solo para pruebas: `HORMA_DIR`, `HORMA_PG_CMD`, `HORMA_ARCHIVOS_CMD`, `HORMA_CURL`, `HORMA_SALUD_ESPERA`, `HORMA_SALUD_INTENTOS`.

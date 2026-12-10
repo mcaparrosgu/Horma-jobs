@@ -113,7 +113,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
 - **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en el servidor (paso 11; D-095, D-260 y D-261). Una rama por
-  bloque, desde `main` al día, en dos carriles: B → C → D → H en el A y, a la vez, G → alertas (bloque I) → F en el B.
+  bloque, desde `main` al día, en dos carriles: B → C → D → H → F en el A y, a la vez, G → alertas (bloque I) en el B (D-312).
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
 - **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
@@ -126,7 +126,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   B, C y D), y en la puerta (T47: F, G, alertas y H, y el recorrido completo). Los demás cierres de bloque, suite en
   verde y PR.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
-- **Bloque I en el carril B** (F17, apartado 5), entre G y F. T48 y T49 (lectores y su medida) no usan el buzón: si SES
+- **Bloque I en el carril B** (F17, apartado 5), tras G. T48 y T49 (lectores y su medida) no usan el buzón: si SES
   no está listo, van antes que G. Cruces con el carril A: `static/ofertas.*` y `textos.js` (T16 y T53), Configuración
   (T17 y T54), `regla_envio` (T13 y T53) y las migraciones; el PR que se fusiona segundo se adapta al primero, y el
   número de migración lo da la coordinadora.
@@ -226,13 +226,18 @@ está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendien
     siguiente, el bloque H** (rama `envio-h`), con su 🔒 del paso 5.
 
 ### F · Canal de navegador (rama `envio-f`; RF-11.17, 11.17b y 11.35d)
-- [ ] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
+- [x] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
   reutiliza la imagen de la 014 (T37).
   - **Test:** el flujo pasa con un canal de pega; el contenedor arranca Chromium; la API no importa Playwright; el
     contenedor no tiene `DATABASE_URL` ni `ANTHROPIC_API_KEY`; un paso pedido dos veces no se hace dos veces.
-- [ ] T32 — Pasos fijos del portal de mentira.
+  - **Imagen (10-dic):** se reutiliza la de la 014 (`docker/navegador.Dockerfile`), sin cambiarla, en el servicio
+    `navegador-envio` (migración 0062).
+- [x] T32 — Pasos fijos del portal de mentira.
   - **Test:** envía, sube los dos PDF y guarda la captura de «gracias»; con captcha da `enviala_tu` sin tocarlo.
-- [ ] T33 — Cierre de F: suite en verde y PR (sus pruebas, en el lote de T47).
+- [x] T33 — Cierre de F: suite en verde y PR (sus pruebas, en el lote de T47).
+  - **Hecho (10-dic; `tests/test_s11_envio_f_*.py`):** `web/canales/navegador.py`, `horma/navegador_envio` y migración
+    0062. Envío de punta a punta en contenedores, con Chromium. En local, los tests del bloque y vecinos; la suite
+    entera, en la CI del PR. Las pruebas con Chromium se saltan sin Playwright (`uv run --with playwright`).
 
 ### G · Dirección de Horma y respuestas (rama `envio-g`; RF-11.18 a 11.20c y 11.35c) 🔒 paso 3 (correo de Perfil para las copias)
 🛑 Antes (DEP-06, D-180): Mar compra el dominio y abre la cuenta de AWS; se configura SES en Irlanda (plan, bloque G).
@@ -321,22 +326,25 @@ quiera.)*
   «Ya llega…» y sus ofertas, y que la alerta no le llega copiada) va en el lote de T47.
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
-- [ ] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
+- [x] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
   crea nadie) y quitar el envío al momento del bloque D (`aplicar.avanzar`).
   - **Test:** con el reloj simulado, el aviso sale la víspera y la tanda a su hora y solo en sus días; lo del sábado
     sale el lunes; con el equipo apagado a esa hora, una sola tanda al encenderse; nunca pasa del tope.
-- [ ] T42 — «Parar» en cada una, pausar la regla, «Parar todo» y apagado general.
+- [x] T42 — «Parar» en cada una, pausar la regla, «Parar todo» y apagado general.
   - **Test:** «Parar todo» en mitad de una tanda corta el envío siguiente; el apagado general gana a todo; parar
     pregunta el porqué y, con más de una de cada cinco paradas, propone pausar.
-- [ ] T43 — Bloque «Horma envía por ti» en Candidaturas y texto de retirada.
+- [x] T43 — Bloque «Horma envía por ti» en Candidaturas y texto de retirada.
   - **Navegador:** Candidaturas.
-- [ ] T44 — Vigilancia de portales y pausa automática.
+- [x] T44 — Vigilancia de portales y pausa automática.
   - **Test:** un formulario que cambia pausa su portal y pasa sus envíos a `enviala_tu`; dos fallos seguidos, igual; el
     resto sigue.
-- [ ] T45 — Admin › Envíos y alertas.
+- [x] T45 — Admin › Envíos y alertas.
   - **Test:** «Reactivar» devuelve el portal a en marcha; la alerta no lleva datos personales; avisa si la tanda no
     arranca o el buzón calla.
   - **Navegador:** Admin › Envíos.
+  - **Hecho (10-dic; `tests/test_s11_envio_h_*.py`):** bloque H construido (`services/tanda.py` y `portales.py`,
+    migración 0061); Candidaturas y Admin › Envíos, comprobados a 390 y 1280 px. Los supuestos, en las aclaraciones
+    («Bloque H»). El aviso de «buzón callado» llega con el bloque G.
 - T46 — Retirada (D-261): con Horma en el servidor desde la semana 2, la tanda la lanza su `worker`; no hace falta despertar
   el PC.
 - [ ] T47 — 🛑 Puerta del paso 7 (Mar): lote 2 (F, G con su dirección de Horma, alertas y H) y recorrido completo en

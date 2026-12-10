@@ -190,3 +190,32 @@ Los que cambian lo que ve Mar, con ◆.
   el navegador (bloque F).
 - **Fallo antes de pulsar:** un reintento y, si no, «Pendientes de ti», con «La envío yo» o «Descártala».
 - **Los datos de RF-11.9** no se copian en la fila del envío: se descifran al enviar y se borran después.
+
+## Bloque H (10-dic): supuestos (D-262)
+Los que cambian lo que ve Mar, con ◆.
+
+- ◆ **Horario de la víspera:** desde las 15:00 se prepara lo que entra por la regla y desde las 18:00 se avisa. Si el
+  equipo está apagado toda la víspera, no hay aviso ese día.
+- ◆ **Lo de la regla no sale sin aviso:** si no se avisó, espera a la víspera siguiente. Lo que ella pide con «Envíala
+  por mí» sale en la tanda aunque no haya aviso.
+- ◆ **La regla solo prepara ofertas con el texto completo:** las de extracto las prepara ella (leer la original cuesta).
+- ◆ **El aviso por correo** va a su correo de Perfil, en modo prueba solo si está en `HORMA_CORREOS_PRUEBA` y hay SMTP;
+  «Parar» se pulsa en Horma, no desde el correo. Con el bloque G sale por SES.
+- ◆ **Proponer pausar:** con 5 o más de la regla, si ha parado más de una de cada cinco de las últimas 20.
+- **El porqué al parar** es una lista cerrada: la empresa, la oferta, los textos u otro.
+- **Una tanda por usuaria y día:** lo que queda listo después espera a la siguiente; con el apagado general no se da
+  por lanzada.
+- **Fallo de un portal:** no responde, o se corta al enviar (queda «sin confirmar»). Dos seguidos lo pausan.
+- **Forma que se vigila:** nombre, correo y CV con su tipo; una pregunta nueva no es un cambio de forma.
+- **El buzón callado** (RF-11.23b) se avisa en el bloque G, que es quien lo construye.
+
+## Bloque F (10-dic): supuestos (D-262)
+Los que cambian lo que ve Mar, con ◆.
+
+- ◆ **El navegador se enciende con su clave:** con `HORMA_CLAVE_ENVIO`, el portal de mentira se rellena en Chromium
+  (contenedor `navegador-envio`, perfil `envio`); sin ella, se lee sin red ni navegador, como hasta ahora.
+- ◆ **La clave** se crea en /ingesta, con el alcance nuevo «envío (navegador)».
+- ◆ **Si el navegador no contesta** (90 s por paso, con un reintento), no se envía y va a «Pendientes de ti».
+- **Imagen:** la del `ingestor-navegador` (014, T37), sin cambios; servicio aparte, sin base ni clave del modelo.
+- **Permiso para pulsar:** lo da el `worker` cuando ya ha pasado el envío a `enviando`; si ella lo para antes, no se
+  pulsa. `confirmar` no es un paso aparte: la captura (PNG) vuelve con el de enviar.
