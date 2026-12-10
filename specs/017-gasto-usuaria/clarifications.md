@@ -203,3 +203,9 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   USD al día para puntuar sola se queda corto.
 - El coste de una alta gratuita (~0,13 USD) y cuántas pasan a pagar: estimaciones de F8, sin dato público.
 - Los valores definitivos: con el coste medido, dos semanas de uso real (E5) y las cinco personas del paso 9.
+
+## Del 10-dic, al medir (T11)
+
+- **D-320 (Mar, 17:33):** «Atacar la 2.ª vuelta (Recomendado)». Los topes, como están; se mira por qué el juez rechaza
+  la primera versión (candidaturas inventadas, ≤ 0,7 USD) y se propone el arreglo con su eval. El modelo de la carta no
+  se toca. Más gasto, u otro modelo o prompt, se pregunta antes.
