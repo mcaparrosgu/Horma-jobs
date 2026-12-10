@@ -124,11 +124,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T10 — `specs/system.md` (tablas nuevas y presupuesto por plan), README, RF-8.5 y RF-10.9d como sustituidos y
   landing revisada.
   *Revisada la landing (`index.html`): no habla de límites; sin cambios.*
-- [ ] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
+- [x] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
   comparado con los valores de fábrica. 🛑 Si no caben (RF-17.25), Mar decide los nuevos valores antes de T12.
   - **Medido (10-dic, dos candidaturas de Mar):** media **0,348 USD**. 20 candidaturas + puntuar sola = **9,96 USD**,
-    por encima del tope del pase (8); 5 del paquete = **1,74 USD**, más de lo que sube (1,2). D-320: no se tocan, se ataca la 2.ª vuelta. Falta
-    anotarlo en el PRD con su decisión.
+    por encima del tope del pase (8); 5 del paquete = **1,74 USD**, más de lo que sube (1,2). D-320: no se tocan, se ataca la 2.ª vuelta. Anotado
+    en el PRD (paso 8) con D-320.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
