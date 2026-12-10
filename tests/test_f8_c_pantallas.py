@@ -211,7 +211,8 @@ def test_estado_de_candidatura_descartar_deshacer_y_recuperar():
     assert 'if (o.candidatura && o.candidatura.estado !== "cerrada") return null;' in js
     assert 'c && c.estado !== "cerrada"' in js
     assert "Oferta descartada. " in js and "/api/descartes/" in js
-    assert "estadoVisible(o.candidatura.estado, o.candidatura.preparacion, o.candidatura.espera)" in js   # RF-10.7: un solo estado
+    c = "o.candidatura"
+    assert f"estadoVisible({c}.estado, {c}.preparacion, {c}.espera)" in js   # RF-10.7: un solo estado
     assert 'role="status"' in leer("ofertas.html")
 
 

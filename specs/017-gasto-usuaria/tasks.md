@@ -115,11 +115,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   *Gasto real: 0,2313 USD (10-dic), una pasada; revisada a mano (fuera un «no consta» falso: pedía «carné» de
   manipulador y el CV decía «certificado»). Gasto del paso: 0,23 de 1 USD. Con ella, el apartado «De dónde sale cada
   línea» en el ejemplo y en las reales (D-317). Capturas pendientes.*
-- [ ] T09 — Admin › Costes: «Topes por usuaria» (los dos planes y los ajustes del pase, el paquete y el gratuito;
+- [x] T09 — Admin › Costes: «Topes por usuaria» (los dos planes y los ajustes del pase, el paquete y el gratuito;
   editar, volver al de fábrica, avisos de RF-17.25), «Códigos de pase» y «Uso por usuaria».
   - **Test:** solo una administradora cambia un valor y con CSRF; un valor negativo da 422; «Volver al de fábrica»
     deja el de la columna `fabrica`; los avisos salen con un coste medio sembrado que no cabe en el pase o en el
     paquete; la respuesta de `/api/costes` no lleva identificadores de usuarias ni de tareas. Capturas a 1280 y 390 px.
+  *Capturas pendientes, y la línea de la alerta de T07 en `/costes` sin ver en el navegador.*
 - [ ] T10 — `specs/system.md` (tablas nuevas y presupuesto por plan), README, RF-8.5 y RF-10.9d como sustituidos y
   landing revisada.
 - [ ] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
