@@ -77,6 +77,8 @@ const pantallas = (candidatura) => [
   ['candidaturas-parar', '/candidaturas', { accion: pulsar('#para-lista summary:has-text("Parar")') }],
   ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#enviadas-lista summary:has-text("Retirar")') }],
   ['candidatura', `/candidaturas/${candidatura}`],
+  ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
+  ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
   ['configuracion', '/configuracion'],
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
@@ -109,7 +111,7 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar } = {}] of pantallas(candidatura).filter(([n]) => !solo.length || solo.some((x) => n.startsWith(x)))) {
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada } = {}] of pantallas(candidatura).filter(([n]) => !solo.length || solo.some((x) => n.startsWith(x)))) {
           const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).
@@ -130,6 +132,13 @@ const pantallas = (candidatura) => [
                 bloqueos_403: [{ host: 'ejemplo.test' }], campos_bajos: [{ fuente: 'fuente-a', campo: 'salario', pct: 62, nuevo: true }] },
               robots: { cambios: [{ fuente: 'fuente-b' }] }, condiciones: { cambios: [] },
               candidatas: { nuevas: 3, calificadas: 10, pendientes: 12, tope_alcanzado: true } } } } });
+          });
+          // «Volver a leer» (D-314) solo sale en un borrador editado: se fuerza en la respuesta, sin guardar nada.
+          if (editada) await ctx.route(`**/api/candidaturas/${candidatura}`, async (r) => {
+            const respuesta = await r.fetch();
+            const datos = await respuesta.json();
+            datos.como_lo_leeran.programas.con_cambios = true;
+            await r.fulfill({ response: respuesta, json: datos });
           });
           // «A permiso» se fuerza en la respuesta sobre la primera fuente: nada se guarda.
           if (permiso) await ctx.route('**/api/ingesta/resumen', async (r) => {

@@ -130,7 +130,7 @@ def _recomendar(puesto, nota=55):
 def test_la_franja_usa_la_nota_acotada_y_dos_gemelas_reciben_la_misma():
     ellas = [_recomendar(p)["recomendaciones"][0] for p in ("Camarera", "Camarero")]
     assert [m["nota"] for m in ellas] == [90, 90]
-    assert ellas[0]["explicacion"].startswith("Te la recomendamos por esto.")
+    assert not ellas[0]["explicacion"].startswith(("Te la", "Tienes opciones", "No te la"))
 
 
 def test_el_eval_graba_la_nota_del_modelo_las_marcas_y_la_relacion(tmp_path):

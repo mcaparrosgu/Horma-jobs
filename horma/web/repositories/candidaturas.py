@@ -104,6 +104,15 @@ def guardar_edicion(s: Session, candidatura_id: int, cv: str, carta: str, avisos
               {"i": candidatura_id, "cv": cv, "ca": carta, "a": _j(avisos), "p": preparacion})
 
 
+def guardar_relectura(s: Session, candidatura_id: int, r: dict) -> None:
+    """Solo si el texto sigue siendo el que se leyó; si lo cambió mientras tanto, queda «Leído antes»."""
+    s.execute(text("update candidaturas set lectura_ia = cast(:li as jsonb), "
+                   "preguntas_persona = cast(:pp as jsonb), editada = false, actualizado_en = now() "
+                   "where id = :i and cv_contenido = :cv and carta_contenido is not distinct from :ca"),
+              {"i": candidatura_id, "li": _j(r["lectura_ia"]), "pp": _j(r["preguntas_persona"]),
+               "cv": r["cv_contenido"], "ca": r["carta_contenido"]})
+
+
 def aprobar(s: Session, candidatura_id: int) -> None:
     s.execute(text("update candidaturas set estado = 'aprobada', actualizado_en = now() where id = :i"),
               {"i": candidatura_id})

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from horma.config import ajustes
 from horma.schemas.estilo import GuiaEstilo
+from horma.tools.sin_jerga import sin_jerga
 from horma.web.db import sesion_de
 from horma.web.repositories import estilo as repo
 from horma.web.repositories import tareas
@@ -18,6 +19,10 @@ def encolar(s: Session, usuaria_id: int) -> int | None:
         return None
     a = ajustes()
     return presupuesto.encolar(s, usuaria_id, TAREA, usuaria_id, a.tope_coste_estilo, a.tope_reintentos_tarea)
+
+
+def _en_llano(guia: dict) -> dict:   # RF-13.19b: lo que el modelo escribió, sin jerga
+    return {**guia, "vinetas": sin_jerga(guia.get("vinetas") or "")}
 
 
 def encolar_si_no_hay_guia(s: Session, usuaria_id: int) -> int | None:
@@ -41,7 +46,7 @@ class YaAnalizando(Exception):
 def ver(engine: Engine, usuaria_id: int) -> dict:
     with sesion_de(engine, usuaria_id) as s:
         fila = repo.guia(s)
-        return {"guia": fila["guia"] if fila else None, "origen": fila["origen"] if fila else None,
+        return {"guia": _en_llano(fila["guia"]) if fila else None, "origen": fila["origen"] if fila else None,
                 "analizada_en": fila["analizada_en"] if fila else None,
                 "analizando": tareas.sin_terminar(s, TAREA, usuaria_id),
                 "hay_documentos": bool(repo.documentos(s))}

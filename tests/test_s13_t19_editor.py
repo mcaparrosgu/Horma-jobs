@@ -49,8 +49,8 @@ def test_una_negrita_con_espacios_dentro_da_markdown_valido():
 def test_el_editor_pega_sin_formato_y_la_carta_no_ofrece_negrita():
     js = (ESTATICOS / "editor.js").read_text(encoding="utf-8")
     assert 'getData("text/plain")' in js and 'insertText' in js and "preventDefault" in js
-    assert 'if (tipo !== "carta")' in js            # la barra (negrita, lista, título) no sale en la carta
-    assert 'k === "b" && tipo === "carta"' in js    # ni Ctrl+B
+    assert "toolbar" not in js                      # sin botones de formato (D-313)
+    assert '["b", "i", "u"]' in js                  # ni con el teclado
     candidatura = (ESTATICOS / "candidatura.js").read_text(encoding="utf-8")
     assert "editorConFormato" in candidatura and "textarea" not in candidatura
     assert "/static/editor.js" in (ESTATICOS / "candidatura.html").read_text(encoding="utf-8")

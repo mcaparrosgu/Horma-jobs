@@ -58,8 +58,8 @@ const TEXTOS = {
     candidatura: "Horma prepara el CV y la carta para esta oferta con lo que dice tu perfil; tú los revisas, los corriges, los apruebas y los envías.",
   },
   ideasBoton: "Ideas para medir mis logros",   // RF-13.4b y D-301
-  ideasGenerales: "Para cualquier puesto",
-  ideasDelPuesto: "Para este puesto",
+  ideasGenerales: "Ideas generales",   // D-315
+  ideasDelPuesto: (empresa) => (empresa ? `Ideas para tu trabajo en ${empresa}` : "Ideas para este puesto"),
   ideasCargando: "Pensando en tu puesto…",
   ideasSinPuesto: "No hemos podido pensar ideas para este puesto ahora. Prueba con las generales.",
   ideasAviso: "Son preguntas para que te acuerdes. Escribe lo que sepas y pulsa «Añadir al CV»: se guarda en tu perfil y no tendrás que volver a contarlo. Si no sabes una cifra, déjala en blanco: Horma no inventa nada.",   // D-301
@@ -136,6 +136,8 @@ const TEXTOS = {
   lectorIa: "Una IA que lee tu CV y busca una prueba de cada requisito de la oferta.",
   lectorPersona: "Una persona que lo mira deprisa. Estas son las cosas que puedes cambiar para que lo entienda mejor.",
   comprobadoConCambios: "Comprobado con tus cambios",   // D.4 del lote D
+  releer: "Volver a leer",   // D-314
+  releyendo: "Volviendo a leer…",
   // «Tu entrevista» (spec 016, RF-16.29)
   entrevista: {
     titulo: "Tu entrevista",
