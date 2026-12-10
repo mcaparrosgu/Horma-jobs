@@ -198,7 +198,7 @@ const TEXTOS = {
     paraEl: { hoy: "Para hoy", manana: "Para mañana", despues: (d) => `Para el ${d}` },
     enviadas: "Enviadas",
     tuyas: "Envíalas tú",
-    parar: {
+    pararUno: {
       boton: "Parar",
       porque: "¿Por qué la paras?",
       opciones: { empresa: "No quiero esta empresa", oferta: "La oferta no me encaja",
@@ -206,6 +206,7 @@ const TEXTOS = {
     },
     retirar: {
       titulo: "Retirar esta candidatura",
+      etiqueta: "Texto para la empresa",
       ayuda: "Horma no puede deshacer un envío. Copia este texto y mándaselo tú a la empresa.",
       copiar: "Copiar el texto",
       copiado: "Texto copiado.",
@@ -222,7 +223,7 @@ const TEXTOS = {
       enPausa: "En pausa",
       nunca: "Sin comprobar",
       reactivar: "Reactivar",
-      columnas: ["Portal", "Estado", "Última comprobación", "Último fallo", ""],
+      columnas: ["Portal", "Estado", "Última comprobación", "Último fallo"],
     },
     registro: {
       titulo: "Envíos",

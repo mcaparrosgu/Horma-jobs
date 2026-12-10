@@ -138,7 +138,7 @@ function tarjetaEnvio(envio, bloque) {
 
 // «Parar» una (RF-11.22c): antes de la tanda se cancela; después, el texto para retirarla lo manda ella.
 function controlParar(envio) {
-  const t = TEXTOS.envio.parar;
+  const t = TEXTOS.envio.pararUno;
   const d = nodo("details");
   d.append(nodo("summary", t.boton));
   const s = nodo("select");
@@ -165,7 +165,7 @@ function controlRetirar(envio, bloque) {
     await navigator.clipboard.writeText(texto.value);
     avisar(t.copiado);
   });
-  d.append(nodo("summary", t.titulo), nodo("p", t.ayuda, "suave"), campo(t.titulo, texto), copiar);
+  d.append(nodo("summary", t.titulo), nodo("p", t.ayuda, "suave"), campo(t.etiqueta, texto), copiar);
   return d;
 }
 
