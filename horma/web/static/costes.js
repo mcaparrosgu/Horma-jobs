@@ -94,7 +94,7 @@ const CAMPOS_AJUSTES = [["pase_dias", "Días del pase", 1], ["paquete_candidatur
 function formularioDeTopes(titulo, ruta, campos, valores, fabrica) {
   const f = nodo("form", null, "panel");
   f.append(nodo("h3", titulo, "subtitulo"));
-  const rejilla = nodo("div", null, "rejilla");
+  const rejilla = nodo("div", null, "rejilla rejilla-topes");
   const entradas = campos.map(([clave, texto, paso]) => {
     const i = nodo("input");
     i.type = "number";

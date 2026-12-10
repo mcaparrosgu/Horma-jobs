@@ -235,7 +235,7 @@ function accionesCandidatura(o, contenedor) {
   etiqueta.append(sinCarta, nodo("span", TEXTOS.sinCarta));
   contenedor.append(etiqueta);
   const junto = usoActual ? textoJuntoAPreparar(usoActual) : "";
-  if (junto) contenedor.append(nodo("p", junto, "suave"));
+  b.junto = junto ? nodo("p", junto, "suave junto-preparar") : null;   // va justo debajo del botón
   const preparar = async (boton, guardar) => {
     boton.disabled = true;
     const texto = boton.textContent;
@@ -522,6 +522,7 @@ function accionCandidatura(o, contenedor) {
   const preparar = accionesCandidatura(o, contenedor);
   const sinCarta = contenedor.querySelector(".casilla-carta input");
   contenedor.append(preparar);
+  if (preparar.junto) preparar.after(preparar.junto);
   return botonEnviala(o, () => sinCarta.checked);
 }
 
