@@ -217,7 +217,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 - **RF-10.9e** Una oferta que la usuaria añade sin presupuesto DEBERÁ guardarse y procesarse en cuanto vuelva
   a haberlo (al día siguiente), con el aviso «La analizamos mañana: hoy ya hemos trabajado todo lo posible para
   ti.». Sustituye a RF-8.5c (las propias se puntuaban también con el tope alcanzado).
-- **RF-10.9d** *(Lo sustituye la spec 017, RF-17.3: valores de fábrica en Admin; sin construir.)* La cifra de 1 USD es provisional: la definitiva sale del estudio de costes, con los precios
+- **RF-10.9d** *(Lo sustituye la spec 017, RF-17.3: valores de fábrica en Admin.)* La cifra de 1 USD es provisional: la definitiva sale del estudio de costes, con los precios
   oficiales del modelo (RF-10.11c).
 
 ### Ahorro (RF-10.10)

@@ -121,13 +121,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     deja el de la columna `fabrica`; los avisos salen con un coste medio sembrado que no cabe en el pase o en el
     paquete; la respuesta de `/api/costes` no lleva identificadores de usuarias ni de tareas. Capturas a 1280 y 390 px.
   *Capturas pendientes, y la línea de la alerta de T07 en `/costes` sin ver en el navegador.*
-- [ ] T10 — `specs/system.md` (tablas nuevas y presupuesto por plan), README, RF-8.5 y RF-10.9d como sustituidos y
+- [x] T10 — `specs/system.md` (tablas nuevas y presupuesto por plan), README, RF-8.5 y RF-10.9d como sustituidos y
   landing revisada.
+  *Revisada la landing (`index.html`): no habla de límites; sin cambios.*
 - [ ] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
   comparado con los valores de fábrica. 🛑 Si no caben (RF-17.25), Mar decide los nuevos valores antes de T12.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
 
-> **Relevo (10-dic, `gasto-pantallas`).** T08 construida y en verde en local, sin capturas ni navegador. Sigue T08b
-> (avisar antes de la estimación de gasto), T09 y T10.
+> **Relevo (10-dic, `gasto-pantallas`).** T08 a T10 construidas y subidas, en verde en local. Falta, con el «adelante»
+> de la coordinadora, `--build` y capturas (1280 y 390 px, claro y oscuro) y la línea de la alerta en `/costes`;
+> después, T11 (con T24 de la 013) y el PR contra `gasto-topes`.
