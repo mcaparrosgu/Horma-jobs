@@ -458,9 +458,9 @@ function citas() {
     hay = true;
     d.append(grupoAvisos(titulo, vistas.map((t) => {
       const li = nodo("li", null, "tarjeta");
-      li.append(nodo("p", t.frase));
+      li.append(nodo("div", t.frase));
       const fuentes = t.fragmentos && t.fragmentos.length ? t.fragmentos : [t.fragmento];
-      li.append(...fuentes.map((f) => nodo("blockquote", f)));
+      li.append(...fuentes.map((f) => nodo("blockquote", f, "suave")));
       return li;
     })));
   }
@@ -474,8 +474,10 @@ async function pintarEjemplo() {
   const r = await fetch("/static/ejemplo/candidatura.json");
   if (!r.ok) return avisar("No hemos podido abrir el ejemplo.", true);
   c = await r.json();
+  const marca = nodo("section", null, "panel");
+  marca.append(nodo("p", TEXTOS.ejemploAviso));
   const cabeza = nodo("section");
-  cabeza.append(nodo("p", TEXTOS.ejemploAviso, "tarjeta alerta"), nodo("h2", c.oferta.titulo),
+  cabeza.append(marca, nodo("h2", c.oferta.titulo),
     nodo("p", c.oferta.empresa, "suave"));
   $("candidatura").replaceChildren(cabeza, revisaEsto(), documento("CV adaptado", "cv_contenido"),
     documento("Carta de presentación", "carta_contenido"), citas());
