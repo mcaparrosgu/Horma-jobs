@@ -54,6 +54,16 @@ def sugerencia(datos: PedidoSugerencia, request: Request, usuaria_id: int = Depe
         raise HTTPException(status_code=429, detail=str(e)) from None
 
 
+class Dictado(BaseModel):
+    texto: str = Field(min_length=1, max_length=servicio.MAXIMO)
+
+
+@router.post("/api/entrevista/puntuar", dependencies=[Depends(exigir_csrf)])
+def puntuar(datos: Dictado, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """Los signos de lo que acaba de dictar (RF-16.24b). No guarda nada; si no puede, lo devuelve igual."""
+    return {"texto": servicio.puntuar(request.app.state.engine, usuaria_id, datos.texto)}
+
+
 class Ajustes(BaseModel):
     dificiles: bool
 
