@@ -185,3 +185,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
   servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
+  - Escritorio, hecho el 10-dic (17:17; arreglos en #141); queda móvil y dictado, en OVH.
