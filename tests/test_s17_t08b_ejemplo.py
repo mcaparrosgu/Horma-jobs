@@ -1,5 +1,5 @@
-"""017, T08b (RF-17.16c): la candidatura de ejemplo es un archivo fijo que se pinta en solo lectura. Sin modelo,
-sin tareas y sin filas."""
+"""017, T08b (RF-17.16c): la candidatura de ejemplo es un archivo fijo que se pinta en solo lectura.
+Sin modelo, sin tareas y sin filas."""
 import json
 import re
 from pathlib import Path
