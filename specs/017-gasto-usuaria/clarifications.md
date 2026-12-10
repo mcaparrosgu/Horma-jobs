@@ -186,6 +186,14 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   intentos por minuto (`LIMITE_CODIGOS_POR_MINUTO`).
 - **`espera_desde` es el inicio del periodo en que se pidió;** el orden de llegada lo da `actualizado_en`.
 
+### Del 10-dic, al construir `gasto-pantallas` (técnicos, D-262)
+- **`/api/uso` lleva además `margen` (`dia` o `periodo`) y `candidaturas.quedan`:** sin candidaturas y sin margen del
+  día a la vez, el botón de la oferta dice «Guardar oferta» y «Puntuar ahora», el mensaje del día.
+- **En Candidaturas hay dos columnas más, «En espera» y «Guardada»,** que solo salen si hay alguna.
+- **«12 de 20» cuenta las usadas;** «Te quedan N» suma pase y paquete.
+- **La candidatura de ejemplo se abre en `/candidaturas/ejemplo?ejemplo`.**
+- **«Oferta guardada. La analizamos el 7 de enero.»** cuando falta margen del periodo, no del día.
+
 ## Sin comprobar
 - El coste de una candidatura tras el paso 3 (tres lectores y PDF comprobado): se mide en T11 con `llm_llamadas`.
 - Cuántas ofertas nuevas casan cada día con «Qué buscas» con el catálogo cargado (F14, «medir», punto 3): fija si 0,10

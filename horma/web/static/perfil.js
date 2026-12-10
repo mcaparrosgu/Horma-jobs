@@ -646,7 +646,10 @@ async function cargarPerfil() {
     temporizador = setTimeout(cargarPerfil, 3000);
   }
   // sin presupuesto hoy no hay nada que leer: el aviso queda fijo, sin barra ni consultas (RF-10.18g)
-  if (aplazado) estado.append(nodo("p", TEXTOS.perfilAplazado, "suave"));
+  if (aplazado) {
+    await leerUso();   // dice cuándo vuelve a haber margen (RF-17.22)
+    estado.append(nodo("p", textoDePerfilAplazado(usoActual), "suave"));
+  }
   if (error) estado.append(nodo("p", `No se pudo construir el perfil: ${error}`, "alerta"));
   $("pendientes").hidden = true;
   $("maestro").hidden = true;
@@ -1123,6 +1126,8 @@ $("estilo-reanalizar").addEventListener("click", async () => {
 
 (async () => {
   if (!(await arrancar("/perfil"))) return;
+  await leerUso();
+  $("aviso-uso").textContent = usoActual ? textoDeMargen(usoActual) : "";   // RF-17.18
   await cargarEstilo();
   const op = await api("/api/preferencias/opciones");
   if (op.ok) idiomasValidos = op.datos.grupos.idiomas.map((x) => x.valor);
