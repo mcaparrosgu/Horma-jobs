@@ -185,7 +185,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T19 — Puntuación al dictar (D-319; RF-16.24b): agente `puntuador`, `tools/puntuacion.py`, `POST
   /api/entrevista/puntuar`, `dictado.js` y set `puntuacion` (12 casos, 2 adversarios).
   - **Test:** `tests/test_s16_t19_puntuacion.py`; eval con el modelo real, `palabras` y `adversarias` a 1,0.
-  - La frase de la política, pendiente de lo que decida Mar (D-311).
+  - La frase de la política, en la versión única del paso 7 (D-321).
 - [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
   servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
