@@ -42,7 +42,7 @@ def test_seis_palabras_copiadas_de_la_oferta_fallan_y_el_titulo_del_puesto_no():
 def test_seis_vinetas_en_un_puesto_fallan():
     vinetas = "\n".join(f"- Hice la tarea {chr(97 + i)} del turno con orden." for i in range(6))
     errores, _ = comprobar_cv(CV.split("- Atendí")[0] + vinetas + "\n", OFERTA)
-    assert any("6 viñetas" in e for e in errores)
+    assert any("6 líneas" in e for e in errores)
 
 
 def test_resumen_largo_vineta_larga_y_verbo_repetido_fallan():

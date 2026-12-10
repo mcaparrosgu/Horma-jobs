@@ -99,7 +99,7 @@ from horma.llm.vigilancia import fuga_prompt, senales_entrada
 from horma.schemas.candidatura import TipoProblema
 from horma.schemas.estilo import GuiaEstilo
 from horma.schemas.fuente import CalificacionFuente
-from horma.schemas.match import SIN_COMPROBAR, con_frase_de_franja, sin_frase_de_franja
+from horma.schemas.match import SIN_COMPROBAR, sin_frase_de_franja
 from horma.schemas.oferta import Auditoria, Oferta, OfertaExtraida, Taxonomia
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
@@ -452,7 +452,7 @@ def _reacotar(estado: dict, grabadas: Iterator[dict]) -> dict:
             continue
         m["nota"] = nota_acotada(m, Oferta.model_validate(oferta), perfil, prefs)
         if m.get("explicacion") and not m.get("retirada"):
-            m["explicacion"] = con_frase_de_franja(m["nota"], m["explicacion"])
+            m["explicacion"] = sin_frase_de_franja(m["explicacion"])
     return salida
 
 

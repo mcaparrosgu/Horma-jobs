@@ -92,6 +92,12 @@ def reintentar(candidatura_id: int, request: Request, usuaria_id: int = Depends(
     return _llamar(servicio.reintentar, request, usuaria_id, candidatura_id)
 
 
+@router.post("/api/candidaturas/{candidatura_id}/releer", status_code=202,
+             dependencies=[Depends(exigir_csrf), Depends(limite_candidaturas)])
+def releer(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return _llamar(servicio.releer, request, usuaria_id, candidatura_id)
+
+
 @router.post("/api/candidaturas/{candidatura_id}/enviada", dependencies=[Depends(exigir_csrf)])
 def enviada(candidatura_id: int, datos: Envio, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return _llamar(servicio.marcar_enviada, request, usuaria_id, candidatura_id, datos.fecha, datos.canal,

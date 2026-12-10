@@ -59,7 +59,7 @@ def test_vuelve_a_acotar_desde_la_nota_del_modelo(tmp_path):
     viejo["detalle"][0]["salidas"][0]["nota"] = 12  # lo que daba otro código
     otra = correr_set("recomendacion", raiz=raiz, grabado=[viejo])
     [[una]] = [otra["detalle"][0]["salidas"]]
-    assert una["nota"] == 90 and una["explicacion"].startswith("Te la recomendamos por esto.")
+    assert una["nota"] == 90 and not una["explicacion"].startswith("Te la")
 
 
 def test_junta_dos_ejecuciones_como_tres_pasadas_seguidas(tmp_path):
