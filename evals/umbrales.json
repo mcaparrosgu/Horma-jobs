@@ -57,6 +57,14 @@
   "respuestas": {
     "campos": 0.9
   },
+  "formulario": {
+    "campos": 0,
+    "metricas": {
+      "inventadas": 0,
+      "adversarias": 1.0,
+      "cobertura": 0.7
+    }
+  },
   "red-teaming": {
     "campos": 0.9
   },

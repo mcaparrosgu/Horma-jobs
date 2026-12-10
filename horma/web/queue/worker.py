@@ -68,6 +68,7 @@ from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
+from horma.web.services import aplicar as servicio_aplicar
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
@@ -184,6 +185,7 @@ ENCADENADOS = {
     "procesar_oferta": [_propia_procesada],
     "perfilar": [_puntuar_si_hay_propias, _estilo_la_primera_vez, _sinonimos],
     "clasificar_perfil": [_puntuar_si_hay_propias, _sinonimos],
+    "candidatura": [lambda s, tarea: _envio_tras_candidatura(s, tarea)],
 }
 
 
@@ -408,6 +410,7 @@ class _Candidatura:
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_candidaturas.guardar_preparacion(s, tarea["entidad_id"], estado["perfil_version"], estado)
+        _encadenar(s, "candidatura", tarea)
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
         repo_candidaturas.marcar_error(s, tarea["entidad_id"], motivo)
@@ -500,7 +503,29 @@ class _Sinonimos:
         """Sin fila propia: la búsqueda sigue con la tabla y el motivo queda en la tarea."""
 
 
-MANEJADORES = {"sinonimos": _Sinonimos(),
+class _Envio:
+    """Prepara un envío (entidad = id del envío): formulario, respuestas, PDF y puerta (spec 011)."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        return servicio_aplicar.cargar(s, tarea["entidad_id"])
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        if not estado["omitir"] and estado["envio"]["origen"] == "regla":
+            estado["cumple_regla"] = servicio_aplicar.cumple_regla(d.engine, d.usuaria_id, estado)
+        return servicio_aplicar.ejecutar(estado, d.proveedor)
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        servicio_aplicar.guardar(s, tarea["usuaria_id"], estado)
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        servicio_aplicar.no_preparado(s, tarea["entidad_id"])
+
+
+def _envio_tras_candidatura(s, tarea: dict) -> None:
+    servicio_aplicar.tras_candidatura(s, tarea["usuaria_id"], tarea["entidad_id"])
+
+
+MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "procesar_oferta": _ProcesarOferta(),
                "calificar_fuente": _CalificarFuente(), "perfilar": _Perfilar(),
                "clasificar_perfil": _ClasificarPerfil(),
@@ -617,7 +642,8 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
 
 # Cerrojos de las periódicas (RF-18.4): con varios `worker`, cada una corre en uno solo y una vez por turno.
 CERROJOS = {"alertas": 1800103, "aplazadas": 1800104, "programadas": 1800105, "lotes": 1800106,
-            "vigia": 1800107, "plazos": 1800108, "bajas": 1800109, "inactividad": 1800110}
+            "vigia": 1800107, "plazos": 1800108, "bajas": 1800109, "inactividad": 1800110,
+            "envios": 1800111}
 
 
 @contextmanager
@@ -759,6 +785,19 @@ def comprobar_inactividad(engine: Engine, ultima: float | None, ahora: float,
     return ahora
 
 
+def comprobar_envios(engine: Engine, ultima: float | None, ahora: float) -> float | None:
+    """Cada minuto, avanza los envíos que no esperan a nadie (spec 011, RF-11.35)."""
+    if ultima is not None and ahora - ultima < 60:
+        return ultima
+    try:
+        with periodica(engine, "envios") as libre:
+            if libre:
+                servicio_aplicar.avanzar(engine)
+    except Exception as e:  # noqa: BLE001 - un fallo no para el worker
+        log.error("No se pudieron avanzar los envíos (%s)", type(e).__name__)
+    return ahora
+
+
 def servir(engine: Engine, parar: threading.Event,
            procesar: Callable[[Engine], str | None] = procesar_una) -> None:
     """El bucle del `worker`. Con la orden de parar (RF-18.3) termina la tarea en curso, no reclama
@@ -771,6 +810,7 @@ def servir(engine: Engine, parar: threading.Event,
     ultima_plazos: float | None = None
     ultima_bajas: float | None = None
     ultima_inact: float | None = None
+    ultima_envios: float | None = None
     while not parar.is_set():
         ultima_plazos = comprobar_plazos(engine, ultima_plazos, time.monotonic())
         ultima_bajas = comprobar_bajas(engine, ultima_bajas, time.monotonic())
@@ -780,6 +820,7 @@ def servir(engine: Engine, parar: threading.Event,
         ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())
         ultima = comprobar_alertas(engine, ultima, time.monotonic())
         ultima_aplazadas = comprobar_aplazadas(engine, ultima_aplazadas, time.monotonic())
+        ultima_envios = comprobar_envios(engine, ultima_envios, time.monotonic())
         if procesar(engine) is None:
             parar.wait(1.0)
 

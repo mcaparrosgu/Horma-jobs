@@ -1,0 +1,26 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "¿Tienes carné de conducir?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    },
+    {
+      "id": "b",
+      "etiqueta": "¿Tienes coche propio?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    }
+  ],
+  "cv_completo": "Auxiliar administrativa en Gestoría Norte, enero 2019 - diciembre 2022. Facturación con A3 y Excel con tablas dinámicas. Archivo y atención telefónica.\nCiclo de grado medio en Gestión Administrativa (2018).\nCarné de conducir B.",
+  "respuestas": []
+}

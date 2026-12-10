@@ -621,3 +621,21 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .sugerencia .panel{ margin-top: 0.75rem; }
 .sugerencia .hueco{ font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */
+
+/* «Horma envía por ti» (spec 011): el interruptor, aparte de «Guardar y buscar», y los botones de la ventana. */
+.bloque-envio{ border-top: var(--bw) solid var(--line); margin-top: 16px; padding-top: 8px; }
+.bloque-envio > .ayuda{ margin: 0; }
+.pie-ventana{ justify-content: flex-end; margin: 0; }
+.pendientes{ margin: 0 0 24px; }
+.pendiente{ display: grid; gap: 8px; justify-items: start; border-top: var(--bw) solid var(--line); padding: 12px 0; max-width: 40rem; }
+.pendiente > label:not(.casilla){ justify-self: stretch; }
+#envio-cuerpo > :is(.rejilla, fieldset, p){ margin-bottom: 0.75rem; }
+.fila-pais > strong{ flex: 1 1 8rem; }
+@media (max-width: 40rem){ .fila-pais > strong{ flex-basis: 100%; } }
+
+/* Registro de un envío (spec 011, RF-11.13): pregunta y respuesta, sin desbordar con textos largos. */
+.registro-datos{ overflow-wrap: anywhere; }
+.registro-datos dt{ font-weight: 600; margin-top: 8px; }
+.registro-datos dd{ margin: 0; }
+.registro-enlaces{ display: flex; flex-wrap: wrap; gap: 0 16px; }
+.registro-enlaces a{ display: inline-flex; align-items: center; min-height: var(--tap); }

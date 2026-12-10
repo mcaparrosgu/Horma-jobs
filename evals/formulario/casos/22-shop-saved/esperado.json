@@ -1,0 +1,14 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": null,
+    "b": {
+      "valores": [
+        "Two weeks",
+        "2 weeks"
+      ],
+      "cita": "Two weeks",
+      "fuente": "guardada"
+    }
+  }
+}

@@ -15,6 +15,7 @@ from horma.web.arranque import problemas_de_arranque
 from horma.web.auth.identidad import Identidad, crear_identidad
 from horma.web.db import motor
 from horma.web.limites import Limitador
+from horma.web.portal_prueba import rutas as portal_de_mentira
 from horma.web.routers import (
     auth,
     candidaturas,
@@ -100,6 +101,9 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
         visor = request.method == "GET" and request.url.path.startswith("/api/cv/") \
             and request.url.path.endswith("/ver")
         r.headers["Content-Security-Policy"] = CSP_VISOR if visor else CSP
+        # La captura de un portal es HTML ajeno: además, aislada, sin guiones ni acceso a la sesión.
+        if request.url.path.startswith("/api/envio/registro/") and request.url.path.endswith("/captura"):
+            r.headers["Content-Security-Policy"] = f"{CSP}; sandbox"
         es_html = r.headers.get("content-type", "").startswith("text/html")
         if request.url.path.startswith("/static/") or es_html:
             # Revalidar siempre (ETag → 304): así un JS nuevo nunca convive con otro viejo en caché,
@@ -118,6 +122,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(ingesta.router)
     app.include_router(costes.router)
     app.include_router(envios.router)
+    app.include_router(portal_de_mentira.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
               candidaturas, paginas):

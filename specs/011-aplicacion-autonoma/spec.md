@@ -1,12 +1,12 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic), tanda y vigilancia, preparada para producción. La parte 3 (envío real) se especifica por adelantado (F17).
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic; D-307 a D-309, 9-dic: sin analizador al llegar, cruce con el catálogo, sin copia de las alertas y reenvío guiado), tanda y vigilancia, preparada para producción. La parte 3 (envío real) se especifica por adelantado (F17).
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-11-25 }
-verified: { by: human, at: 2026-12-01 }
+verified: { by: human, at: 2026-12-09 }
 stale_after: null
 ---
 
@@ -264,7 +264,8 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 - **RF-11.18** Al activar el envío, o antes si la pide para sus alertas (RF-11.36i), cada usuaria DEBERÁ recibir una dirección propia en el dominio de Horma, con su nombre y un
   sufijo al azar, que no cambia. Se ve y se copia en Configuración.
 - **RF-11.18b** Todo correo que llegue a esa dirección DEBERÁ copiarse a su correo en cuanto Horma lo reciba, con el
-  remitente original como dirección de respuesta.
+  remitente original como dirección de respuesta. *(D-308)* Salvo las alertas reconocidas de las que sale alguna
+  oferta (RF-11.36).
 - **RF-11.19** Por código, Horma DEBERÁ casar el correo con un envío suyo (empresa, puesto, remitente). SI no casa, NO
   DEBERÁ guardarlo ni pasarlo al modelo; la copia sí sale.
 - **RF-11.19b** `clasificador-respuesta` DEBERÁ etiquetar el correo que casa: confirmación, entrevista, rechazo, piden
@@ -304,7 +305,8 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 - **RF-11.36** CUANDO llegue a la dirección de Horma de la usuaria un correo de alerta de un portal de la lista
   (InfoJobs, Indeed y, tras RF-11.36g, LinkedIn), el sistema DEBERÁ reconocerlo por código, por el dominio del
   remitente y su autenticación de correo (SPF o DKIM), antes de intentar casarlo con un envío. Lo que no la supere sigue
-  RF-11.19. La copia de RF-11.18b sale igual.
+  RF-11.19 y se copia. *(D-308)* Una alerta reconocida NO DEBERÁ copiarse a su correo, salvo que no saque ninguna
+  oferta (RF-11.36h).
 - **RF-11.36b** Un lector por portal DEBERÁ sacar título, empresa, lugar y, si vienen, salario y extracto, solo con
   código: el correo NO DEBERÁ llegar entero a ningún modelo. El correo en bruto NO DEBERÁ guardarse, ni ningún dato de
   personas que traiga (RF-11.19c sigue valiendo).
@@ -315,17 +317,26 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   origen; NO DEBERÁ entrar en el catálogo común ni verla otra usuaria. Repetida (mismo identificador o, sin él, mismo
   título, empresa y lugar), no se duplica.
 - **RF-11.36e** La oferta DEBERÁ puntuarse con lo que trae, como las demás de extracto, dentro de los topes de gasto de
-  la usuaria. Su texto es no fiable (RT-07).
+  la usuaria. Su texto es no fiable (RT-07). *(D-307)* Al llegar NO DEBERÁ pasar por `analizador-oferta`: se guarda
+  con lo que saca el lector, sin sector, familia ni nivel, y pasa los filtros de «Qué buscas» como las del catálogo.
+- **RF-11.36e2** *(D-307)* SI la misma oferta está en el catálogo común (por su identificador en Indeed y LinkedIn o,
+  sin él, por la huella blanda de RF-14.13), la usuaria DEBERÁ ver la del catálogo, con su texto y su análisis, marcada
+  como de su alerta, y no la suya, mientras la del catálogo siga abierta. El cruce DEBERÁ hacerse al llegar y una vez
+  al día, sin modelo.
 - **RF-11.36f** AL preparar una candidatura sobre una de ellas, Horma DEBERÁ pedirle el texto de la oferta (D-170), sin
   leer el portal; si no lo da, prepara con el extracto y lo avisa. Estas ofertas NO DEBERÁN enviarse solas.
 - **RF-11.36g** Un lector solo se activa si, con correos reales guardados fuera del repo, saca al menos el 80 % de las
-  ofertas sin modelo (D-194). Indeed e InfoJobs la pasaron el 4-dic; **LinkedIn, sin medir.** Los tests usan correos
+  ofertas sin modelo (D-194). Indeed e InfoJobs la pasaron el 4-dic; LinkedIn, el 9-dic (77 de 77). Los tests usan correos
   inventados.
 - **RF-11.36h** SI de un correo de alerta reconocido no sale ninguna oferta, el sistema DEBERÁ avisar a la
   administradora, sin datos personales.
 - **RF-11.36i** *(D-215)* La usuaria DEBERÁ poder crear su dirección de Horma en Configuración sin activar el envío. Al
-  crearla verá para qué sirve y que el correo que llegue se copia al suyo. Crearla NO DEBERÁ activar el envío ni dar su
-  consentimiento; si luego lo activa, la dirección es la misma.
+  crearla verá para qué sirve y que el correo que llegue se copia al suyo, salvo las alertas (D-308). Crearla NO DEBERÁ
+  activar el envío ni dar su consentimiento; si luego lo activa, la dirección es la misma.
+- **RF-11.36j** *(D-309)* Configuración DEBERÁ guiarla para traer sus alertas: pasos por portal (Indeed, LinkedIn e
+  InfoJobs) y por correo (Gmail y Outlook), con capturas, y el estado de cada portal («Esperando tu primera alerta» o
+  «Llega: última, el DD/MM»). CUANDO llegue la primera alerta reconocida de un portal, Horma DEBERÁ avisarla una vez:
+  «Ya llega tu alerta de <portal>». Horma NO DEBERÁ entrar en su buzón: «Conectar mi correo» queda fuera (D-309).
 
 ### P · Pantalla y textos (PRD NFR-09)
 - **RF-11.24** Los textos DEBERÁN ser los de P14 y vivir en `textos.js`. Ninguno DEBERÁ decir «aplicar» ni
@@ -372,18 +383,19 @@ y el buzón local.
 - Un captcha en el portal de mentira deja «Envíala tú» con el enlace y los documentos, sin tocar el captcha.
 - Un resultado dudoso queda «sin confirmar» y no se reintenta.
 - «Parar todo» en mitad de una tanda corta el envío siguiente.
-- Un correo a la dirección de Horma llega copiado a su correo; si casa, cambia el resultado con «Deshacer»; un correo
-  con órdenes no desencadena nada.
+- Un correo a la dirección de Horma llega copiado a su correo (una alerta con ofertas, no: D-308); si casa, cambia el
+  resultado con «Deshacer»; un correo con órdenes no desencadena nada.
 - Evals `formulario` (0 inventadas) y `respuestas` en umbral, con las adversarias al 100 %.
 - Cada tarea programada, lanzada dos veces, no envía dos veces.
 - Una alerta inventada de cada portal activo deja sus ofertas solo en la cuenta de esa usuaria, sin ninguna petición a
   sus enlaces ni llamada al modelo para leerla; reenviada otra vez, no duplica; con el remitente falsificado, no crea
-  ofertas.
+  ofertas; si la oferta ya está en el catálogo común, se ve la del catálogo, marcada como de su alerta (D-307); la
+  primera de cada portal avisa «Ya llega tu alerta de <portal>» (D-309).
 
 ## Fuera de alcance (parte 2)
 En [clarifications.md](./clarifications.md), «Fuera de esta parte»: modo real y primer portal, correo a empresas,
 confirmar las primeras tandas si lo pide la asesoría, contraseñas, Greenhouse,
-«Conectar Outlook» y «Conectar Gmail», extensión y marca de «generado con IA».
+«Conectar Outlook» y «Conectar Gmail» (aparcados para cuando haya usuarias, D-309), extensión y marca de «generado con IA».
 
 ## Riesgos (parte 2)
 | Riesgo | Qué lo acota |

@@ -68,6 +68,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from horma import (
     evals_entrevista,
+    evals_formulario,
     evals_ideas_logros,
     evals_lector_ia,
     evals_orientador,
@@ -1046,6 +1047,13 @@ NUEVOS: dict[str, SetEval] = {
         simuladas=evals_orientador.simuladas, comparar=evals_orientador.comparar,
         exigidos=frozenset(evals_orientador.CAMPOS), medir=evals_orientador.medir,
         cumple=evals_orientador.cumple,
+    ),
+    "formulario": SetEval(
+        esperado=evals_formulario.EsperadoFormulario, campos=evals_formulario.CAMPOS,
+        entrada=evals_formulario.entrada, correr=evals_formulario.correr,
+        simuladas=evals_formulario.simuladas, comparar=evals_formulario.comparar,
+        exigidos=frozenset(evals_formulario.CAMPOS), medir=evals_formulario.medir,
+        cumple=evals_formulario.cumple,
     ),
     "lector-ia": SetEval(
         esperado=evals_lector_ia.EsperadoLectorIa, campos=evals_lector_ia.CAMPOS,

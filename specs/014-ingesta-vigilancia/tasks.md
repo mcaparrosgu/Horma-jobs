@@ -378,8 +378,12 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
+  *(Día 1, el 9-dic: cuentan todas las activas menos Himalayas (429; su semana acaba el 16, D-280). SAE cerró `completa`
+  a las 19:12 (ejecución 490), antes de apagar el PC. Jobicy cuenta por D-304 y BOE por D-303.)*
 
 ### Cambios pequeños
+- [x] La tarea «Horma ingesta diaria» abre su ventana minimizada, para no cerrarla sin querer (10-dic, pedido de Mar;
+  `tests/test_s14_t14_script.py`). La ya registrada se cambia una vez en una consola de administradora.
 - [x] Fallos de la carga inicial (4-dic; `tests/test_s14_ritmo_api.py`): el ingestor perdía ofertas cuando la API
   respondía 429 (60 por minuto y clave; ahora espera y repite, y en local `LIMITE_OFERTAS_POR_MINUTO=600`);
   Himalayas no pasa de offset 10000 y se pagina con `nextCursor`; cerrar la segunda pasada completa de una fuente
