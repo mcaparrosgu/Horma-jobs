@@ -383,8 +383,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   *(Día 2, el 10-dic: completas las 24 de Greenhouse, Jobicy, las 9 de las 11:35 (540 a 548), Teamtailor (550),
   McDonald's (551) y Castilla-La Mancha (553). BOE, 545: 20 sin entregar por el lote rechazado; arreglado y reconstruido,
   se relee el 11-dic desde las 11:39. Himalayas, no completa (429, pide esperar 38226 s; 552 cortada, 555 error): cuenta
-  por la excepción de D-280 si el 11-dic retoma desde el cursor. SAE, no completa (556 a 563; a las 18:49 saempleo.es
-  devolvió una respuesta vacía en la página 7): corte de la fuente; contaría por D-280 solo si la pasada siguiente retoma.)*
+  por la excepción de D-280 si el 11-dic retoma desde el cursor. SAE, no completa: a las 18:49 saempleo.es
+  devolvió una respuesta vacía (563); relanzada a las 19:28 (orden de Mar; 565 a 570 hechas) y a las 20:26 la página no
+  respondió en 60 s (595). Corte de la fuente: contaría por D-280 solo si la pasada siguiente retoma.)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
