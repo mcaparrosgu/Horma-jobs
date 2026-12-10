@@ -613,6 +613,22 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
 .dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
 .dictado .panel{ margin-top: 0.75rem; }
+.boton-icono{ width: var(--tap); height: var(--tap); padding: 0; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
+.boton-icono[hidden], .grabando[hidden]{ display: none; }
+.boton-icono svg{ width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.grabando{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0; }
+.grabando > button:first-child{ min-height: var(--tap); }
+.grabando .ondas{ flex: 1 1 5rem; display: flex; align-items: center; justify-content: center; gap: 3px; height: var(--tap); overflow: hidden; }
+.grabando .ondas i{ width: 3px; height: 4px; background: currentColor; }
+.grabando.hablando .ondas i{ height: 20px; }
+@media (prefers-reduced-motion: no-preference){
+  .grabando.hablando .ondas i{ animation: horma-onda 0.7s ease-in-out infinite alternate; }
+  .grabando.hablando .ondas i:nth-child(3n+2){ animation-delay: -0.45s; }
+  .grabando.hablando .ondas i:nth-child(3n){ animation-delay: -0.2s; }
+}
+@keyframes horma-onda{ from{ height: 6px; } to{ height: 28px; } }
+.grabando .reloj{ font-family: var(--f-mono); font-size: var(--fs-label); }
+.grabando > span[role="status"]{ flex: 1 1 100%; }
 /* Respuesta sugerida (spec 016, RF-16.38): el hueco se distingue por los corchetes, el subrayado y el peso. */
 /* Con textos que parten en dos líneas, los botones de una fila comparten alto (RF-6.4b). */
 .entrevista-pregunta .fila{ align-items: stretch; }

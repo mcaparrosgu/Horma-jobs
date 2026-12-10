@@ -27,9 +27,13 @@ async function cargarEntrevista() {
   if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
   if (e.estado === "sin_empezar") cuerpo.append(...vistaSinEmpezar());
   else if (e.estado === "preparando") cuerpo.append(vistaPreparando());
-  else if (e.estado === "en_curso") cuerpo.append(vistaEnCurso(e));
+  else if (e.estado === "en_curso") {
+    cuerpo.append(vistaEnCurso(e));
+    if (e.respuestas.length) cuerpo.append(respuestasHastaAhora(e));
+  }
   else cuerpo.append(...vistaHecha(e));
   pintarContarAlgoMas();
+  cuerpo.querySelector(".alerta[role=status]")?.scrollIntoView({ block: "nearest" });   // que vea lo que se ha quitado
   if (e.estado === "preparando") esperaEntrevista = setTimeout(cargarEntrevista, 3000);
 }
 
@@ -102,9 +106,9 @@ function vistaEnCurso(e) {
   const n = e.preguntas.findIndex((x) => x.clave === p.clave) + 1;
   c.append(nodo("p", `${TE.partes[p.parte] || ""} · ${TE.avance(n, e.preguntas.length)}`, "etiqueta-mono"));
   const ideas = nodo("div", null, "ideas-medir");
-  const campo = respuestaConDictado({ etiqueta: p.texto });
-  const fila = nodo("div", null, "fila");
   const guardar = nodo("button", TE.guardarSeguir, "primario");
+  const campo = respuestaConDictado({ etiqueta: p.texto, alEnviar: () => guardar.click() });
+  const fila = nodo("div", null, "fila");
   guardar.type = "button";
   guardar.addEventListener("click", async () => {
     guardar.disabled = true;
@@ -131,7 +135,7 @@ function vistaEnCurso(e) {
   const terminar = nodo("button", TE.terminar, "secundario");
   terminar.type = "button";
   terminar.addEventListener("click", terminarEntrevista);
-  fila.append(terminar);
+  if (e.estado === "en_curso") fila.append(terminar);
   c.append(campo.caja, fila, sugerencia, ideas);
   return c;
 }
@@ -179,7 +183,7 @@ async function terminarEntrevista() {
 
 // --- Hecha: sus respuestas, con Editar y Borrar; y el seguimiento -----------------------------------------
 function vistaHecha(e) {
-  const salida = [nodo("p", TE.hecha, "suave")];
+  const salida = [nodo("p", e.sin_responder ? TE.hechaConPendientes(e.sin_responder) : TE.hecha, "suave")];
   if (ofertaEstilo) salida.push(bloqueActualizarEstilo());
   if (e.seguimiento) {
     const b = nodo("button", TE.masPreguntas(e.seguimiento), "primario");
@@ -187,10 +191,23 @@ function vistaHecha(e) {
     b.addEventListener("click", empezarEntrevista);
     salida.push(b);
   }
+  if (e.sin_responder) salida.push(vistaEnCurso(e), nodo("h3", TE.tusRespuestas, "subtitulo"));
+  salida.push(listaDeRespuestas(e));
+  return salida;
+}
+
+function listaDeRespuestas(e) {
+  if (!e.respuestas.length) return nodo("p", TE.sinRespuestas, "suave");
   const ul = nodo("ul", null, "lista-editorial");
   for (const r of e.respuestas) ul.append(filaRespuesta(r));
-  salida.push(e.respuestas.length ? ul : nodo("p", TE.sinRespuestas, "suave"));
-  return salida;
+  return ul;
+}
+
+// Con la entrevista a medias, lo ya contestado también se puede ver y corregir
+function respuestasHastaAhora(e) {
+  const d = nodo("details");
+  d.append(nodo("summary", `${TE.tusRespuestas} (${e.respuestas.length})`), listaDeRespuestas(e));
+  return d;
 }
 
 function bloqueActualizarEstilo() {
@@ -232,7 +249,7 @@ function filaRespuesta(r) {
 
 function editarRespuesta(li, r) {
   const f = nodo("form", null, "editor");
-  const campo = respuestaConDictado({ etiqueta: r.pregunta, valor: r.respuesta });
+  const campo = respuestaConDictado({ etiqueta: r.pregunta, valor: r.respuesta, alEnviar: () => f.requestSubmit() });
   const fila = nodo("div", null, "fila");
   const cancelar = nodo("button", TE.cancelar, "secundario");
   cancelar.type = "button";
@@ -270,7 +287,7 @@ function pintarContarAlgoMas() {
   abrir.addEventListener("click", () => {
     abrir.hidden = true;
     const f = nodo("form", null, "editor");
-    const campo = respuestaConDictado({ etiqueta: TE.contarAyuda });
+    const campo = respuestaConDictado({ etiqueta: TE.contarAyuda, alEnviar: () => f.requestSubmit() });
     const fila = nodo("div", null, "fila");
     const cancelar = nodo("button", TE.cancelar, "secundario");
     cancelar.type = "button";

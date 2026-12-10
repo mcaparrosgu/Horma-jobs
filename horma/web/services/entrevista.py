@@ -95,7 +95,7 @@ def fijar_dificiles(engine: Engine, usuaria_id: int, valor: bool) -> None:
 
 
 def _limpiar(texto: str) -> tuple[str, list[str]]:
-    return filtrar(texto.strip())
+    return filtrar(texto.strip(), contado=True)
 
 
 def guardar(engine: Engine, usuaria_id: int, *, origen: str, clave: str | None, catalogo: int | None,

@@ -177,6 +177,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T15 — Coste real por entrevista y por respuesta sugerida (de `llm_llamadas`) anotado en el PRD, paso 6.
   - **Hecho (9-dic):** con el coste que miden los evals (la misma cuenta que `llm_llamadas`): entrevista ~0,002 USD,
     sugerencia ~0,0007. Aún no hay llamadas de uso real; se contrastan en T16.
+- [x] T18 — **Fallos y peticiones de la puerta (10-dic, lote 6 A, D-254):** las preguntas sin responder se contestan
+  también tras «He terminado»; a medias se ven las respuestas dadas; el aviso de lo quitado queda a la vista; «baja por
+  ansiedad, depresión, operación…» se quita de las respuestas; y el micrófono funciona como en las notas de voz (icono,
+  barras al oírte, «Descartar» y «Enviar»). `tests/test_s16_t18_puerta.py`. Capturas pendientes. La puntuación al
+  dictar, a decidir.
 - [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
   servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
   alguna respuesta sugerida, puerta del paso 6 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
