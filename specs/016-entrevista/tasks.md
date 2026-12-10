@@ -182,9 +182,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   ansiedad, depresión, operación…» se quita de las respuestas; y el micrófono funciona como en las notas de voz (icono,
   barras al oírte, «Descartar» y «Enviar»). `tests/test_s16_t18_puerta.py`; capturas a 1280 y 390 px vistas. La puntuación al
   dictar, a decidir.
-- [ ] T19 — Puntuación al dictar (D-319; RF-16.24b): agente `puntuador`, `tools/puntuacion.py`, `POST
+- [x] T19 — Puntuación al dictar (D-319; RF-16.24b): agente `puntuador`, `tools/puntuacion.py`, `POST
   /api/entrevista/puntuar`, `dictado.js` y set `puntuacion` (12 casos, 2 adversarios).
   - **Test:** `tests/test_s16_t19_puntuacion.py`; eval con el modelo real, `palabras` y `adversarias` a 1,0.
+  - Medido (10-dic): 12/12, `palabras` y `adversarias` 1,0, `frases` 1,0, `preguntas` 0,92; 0,002 USD.
   - La frase de la política, en la versión única del paso 7 (D-321).
 - [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
   servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
