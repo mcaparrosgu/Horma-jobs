@@ -384,6 +384,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   404 (D-303).)*
 
 ### Cambios pequeños
+- [x] La tarea «Horma ingesta diaria» abre su ventana minimizada, para no cerrarla sin querer (10-dic, pedido de Mar;
+  `tests/test_s14_t14_script.py`). La ya registrada se cambia una vez en una consola de administradora.
 - [x] Fallos de la carga inicial (4-dic; `tests/test_s14_ritmo_api.py`): el ingestor perdía ofertas cuando la API
   respondía 429 (60 por minuto y clave; ahora espera y repite, y en local `LIMITE_OFERTAS_POR_MINUTO=600`);
   Himalayas no pasa de offset 10000 y se pagina con `nextCursor`; cerrar la segunda pasada completa de una fuente
