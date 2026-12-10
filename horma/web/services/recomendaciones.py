@@ -1,7 +1,7 @@
 """Recomendaciones: puntuar lo que falta, listar, descartar y corregir (RF-2.11 a 2.13, RF-8.4 a 8.6)."""
 import json
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from horma import marca
 from horma.config import ajustes
@@ -30,6 +30,10 @@ class SinPerfil(Exception):
 
 class OfertaNoExiste(Exception):
     """La oferta no existe o no es suya (RLS)."""
+
+
+class SinPlan(Exception):
+    """«Puntuar ahora» sin pase ni saldo de paquete (RF-17.11b)."""
 
 
 class YaPuntuada(Exception):
@@ -64,11 +68,20 @@ def recomendar(engine: Engine, usuaria_id: int, motivo_pedido: str) -> dict:
         excluir = repo.puntuadas(s, huella) + descartes.ids(s)
         if not repo.ids_candidatas(s, buscar_ofertas(prefs, taxonomia, excluir_ids=excluir, limite=1)):
             return {"tarea_id": None, "motivo": "sin_pendientes"}
+        # El gratuito puntúa sus más parecidas una sola vez; con pase, solo lo de abrir es «sola» (RF-17.11).
+        gratuito = presupuesto.periodo(s, usuaria_id).plan == "gratuito"
+        if gratuito and s.execute(text("select puntuadas_gratis_en from usuarias where id = :u"),
+                                  {"u": usuaria_id}).scalar_one():
+            return {"tarea_id": None, "motivo": "sin_plan"}
         try:
-            tarea = presupuesto.encolar(s, usuaria_id, "recomendar", fila["id"],
-                                        a.tope_coste_recomendar, a.tope_reintentos_tarea)
-        except presupuesto.SinPresupuesto:
-            return {"tarea_id": None, "motivo": "presupuesto"}
+            tarea = presupuesto.encolar(s, usuaria_id, "recomendar", fila["id"], a.tope_coste_recomendar,
+                                        a.tope_reintentos_tarea, sola=gratuito or motivo_pedido == "abrir")
+        except presupuesto.SinPresupuesto as e:
+            # Agotado solo el tope de lo que hace sola, no hay mensaje de bloqueo (RF-17.13).
+            return {"tarea_id": None, "motivo": "tope_propio" if e.motivo == "sola" else "presupuesto"}
+        if gratuito:
+            s.execute(text("update usuarias set puntuadas_gratis_en = now() where id = :u"),
+                      {"u": usuaria_id})
     return {"tarea_id": tarea, "perfil_version": fila["version"]}
 
 
@@ -81,6 +94,8 @@ def puntuar_ahora(engine: Engine, usuaria_id: int, oferta_id: int) -> int:
             raise SinPerfil
         if not repo_ofertas.visible(s, oferta_id):
             raise OfertaNoExiste
+        if not presupuesto.puede_puntuar(s, usuaria_id):
+            raise SinPlan
         if oferta_id in repo.puntuadas_de(s, huella_compatibilidad(perfiles.perfil_modelo(fila)),
                                           oferta_id) or tareas.sin_terminar(s, "puntuar_una", oferta_id):
             raise YaPuntuada

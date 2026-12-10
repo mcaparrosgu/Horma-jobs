@@ -44,7 +44,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     y `consumo` con RLS (otra usuaria no los lee) y en el registro (el test RT-22 de la 015 los encuentra; «Borrar mi
     cuenta» los vacía); `gasto_periodo_usuaria` suma desde el inicio del periodo, también el análisis de sus ofertas
     propias; `saldo_paquete` resta lo gastado; `uso_por_usuaria` no devuelve identificadores.
-- [ ] T03 — `presupuesto.margen()` y `periodo()`, usados al encolar y al empezar la tarea; fuera `_restante_del_dia`,
+- [x] T03 — `presupuesto.margen()` y `periodo()`, usados al encolar y al empezar la tarea; fuera `_restante_del_dia`,
   `restante_hoy` y `presupuesto_diario_usd`.
   - **Test (worker con tope bajo, RF-17.28):** en los dos planes, con el tope del día, del periodo y de puntuar sola a
     0,05 USD, ninguna tarea pasa ninguno en más de una llamada; con dos `worker`, tampoco; cambiar un valor en `planes`
@@ -52,17 +52,24 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     el día; al acabar el pase vuelve al gratuito y su periodo es el mes; un pase activado con otro en vigor empieza al
     acabar ese; cada candidatura de paquete que queda o gastada en el periodo sube el tope 0,24 USD; en el gratuito con
     saldo de paquete, el tope del día es 0,50.
-- [ ] T04 — Contador de candidaturas (RF-17.9 y 17.10), del pase y del paquete.
+- [x] T04 — Contador de candidaturas (RF-17.9 y 17.10), del pase y del paquete.
   - **Test:** cuenta una al quedar `lista` y otra al quedar `pendiente_de_ti`; ninguna con error, reintentos ni
     «Volver a preparar»; borrar una contada no devuelve nada; dos peticiones seguidas con una sola libre: la segunda
     no se prepara y no cuenta (queda en espera, T06); las del paquete se gastan después de las del pase y su saldo pasa
     al periodo siguiente; las del pase, no.
-- [ ] T05 — Puntuar sola (RF-17.11 a 17.13): `sola` en lo que se puntúa al abrir Ofertas con pase y en las 10 del
+- [x] T05 — Puntuar sola (RF-17.11 a 17.13): `sola` en lo que se puntúa al abrir Ofertas con pase y en las 10 del
   gratuito; «Puntuar ahora» del gratuito, solo con saldo de paquete.
   - **Test:** con pase, al abrir, se para al llegar a 0,10 USD y deja el resto sin puntuar, de más a menos parecida;
     con ese tope agotado, guardar «Qué buscas» y «Puntuar ahora» siguen puntuando del día; en el gratuito, la primera
     vez puntúa sus 10 más parecidas y después nada, ni al guardar «Qué buscas»; «Puntuar ahora» sin saldo de paquete
     da 409 y con saldo puntúa; las descartadas nunca se puntúan; sin ofertas pendientes no se llama al modelo.
+> **Relevo (10-dic, T02 a T05 hechas, con sus tests).** Siguen T06, T06b y T07, y el PR en verde **sin fusionar** hasta
+> el 16-dic (toca el worker y el gasto). Ficheros: `web/services/presupuesto.py` (`periodo`, `margen`, `mensaje`,
+> `contar`), `web/services/recomendaciones.py`, `web/queue/worker.py`, la migración `0063_s17_gasto.py` y
+> `tests/test_s17_*.py`. En los tests, cada usuaria nueva entra con un pase (`conftest.py`; `sin_pase_de_prueba` lo
+> quita). Para T06: `margen()` ya da el motivo (`cupo`, `periodo`, `dia`, `sola`) y la fecha; `en_espera` ya está en
+> la base. Tests en primer plano y por tandas: sin `PRESUPUESTO_DIARIO_USD` y con el Postgres del carril (5435).
+
 - [ ] T06 — Sin margen (RF-17.20 a 17.23, D-277): la candidatura «mañana» o «guardada», `preparar_en_espera` en
   `comprobar_aplazadas` y las rutas de preparar, preparar las guardadas y quitar; ofertas propias y perfil con la
   fecha; estilo, URL, «Puntuar ahora» y entrevista, sin encolar.

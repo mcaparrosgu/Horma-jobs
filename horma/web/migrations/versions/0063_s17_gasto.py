@@ -2,8 +2,8 @@
 activarlos, saldo de paquetes, contador de candidaturas, la candidatura en espera y lo que Horma puntúa sola.
 
 El plan y su periodo se calculan en un solo sitio, `periodo_usuaria` (RF-17.4); el gasto de una usuaria, en
-`gastos_usuaria` (sus tareas y el análisis de las ofertas que añadió; nunca la ingesta, RF-17.5). Admin solo ve
-agregados (`uso_por_usuaria`, RF-15.24). Cada cuenta que ya existe recibe un pase de 30 días.
+`gastos_usuaria` (sus tareas y el análisis de las ofertas que añadió; nunca la ingesta, RF-17.5). Admin
+solo ve agregados (`uso_por_usuaria`, RF-15.24). Cada cuenta que ya existe recibe un pase de 30 días.
 
 Revision ID: 0063
 Revises: 0062
@@ -87,7 +87,8 @@ ALTER TABLE candidaturas
     DROP CONSTRAINT candidaturas_preparacion_check,
     ADD CONSTRAINT candidaturas_preparacion_check
         CHECK (preparacion IN ('en_curso', 'lista', 'pendiente_de_ti', 'error', 'en_espera')),
-    ADD CONSTRAINT candidaturas_espera_si_en_espera CHECK ((espera IS NOT NULL) = (preparacion = 'en_espera'));
+    ADD CONSTRAINT candidaturas_espera_si_en_espera
+        CHECK ((espera IS NOT NULL) = (preparacion = 'en_espera'));
 -- Las ya preparadas no vuelven a contar al rehacerlas (RF-17.9).
 UPDATE candidaturas SET contada_en = now() WHERE preparacion IN ('lista', 'pendiente_de_ti');
 INSERT INTO pases (usuaria_id, desde, hasta, origen)
@@ -111,6 +112,7 @@ CREATE POLICY propia_borrar ON paquetes FOR DELETE USING (usuaria_id = app_usuar
 CREATE POLICY alta ON paquetes FOR INSERT WITH CHECK (app_sistema());
 CREATE POLICY propia ON consumo FOR ALL
     USING (usuaria_id = app_usuaria()) WITH CHECK (usuaria_id = app_usuaria());
+CREATE POLICY sistema_ver ON consumo FOR SELECT USING (app_sistema());
 GRANT SELECT, UPDATE ON planes TO horma_app;
 GRANT SELECT, INSERT, DELETE ON pases, paquetes TO horma_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON consumo TO horma_app;
@@ -203,7 +205,8 @@ EN_TOPE = f"""
                                              ELSE pl.tope_dia_usd END) - 0.01 AS en_dia,
         e.periodo > 0 AND e.periodo >= pl.tope_periodo_usd - 0.01 + (e.saldo + e.gastadas_paquete)
             * (SELECT valor FROM ajustes_sistema WHERE clave = 'paquete_usd')
-            / greatest(1, (SELECT valor FROM ajustes_sistema WHERE clave = 'paquete_candidaturas')) AS en_periodo
+            / greatest(1, (SELECT valor FROM ajustes_sistema WHERE clave = 'paquete_candidaturas'))
+            AS en_periodo
     FROM ({ESTADO}) e JOIN planes pl ON pl.clave = e.plan"""
 AGREGADOS = {
     "usuarias_en_tope()": (
