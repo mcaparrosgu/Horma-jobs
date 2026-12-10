@@ -2,12 +2,12 @@
 import pytest
 from alembic import command
 from alembic.config import Config
+from conftest import RAIZ
 from sqlalchemy import text
 
+# ruff: noqa: E501, F811 - nombres largos, SQL en línea y fixtures importadas
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad import registro
-
-from conftest import RAIZ
 
 pytestmark = pytest.mark.bd
 

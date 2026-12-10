@@ -25,7 +25,8 @@ TABLAS: tuple[Tabla, ...] = (
         "tandas_envio", "datos_envio", "envios", "puestos_envio", "envio_usuaria",
         "respuestas", "entrevistas", "candidatura_eventos", "cv_base_versiones", "descartes", "matches",
         "importaciones", "ideas_logros", "estilo", "origen", "avisos_vistos", "ajustes_perfil",
-        "preferencias", "cv_archivos", "consentimientos", "consumo", "paquetes", "pases", "tareas", "candidaturas", "cv_base", "perfiles",
+        "preferencias", "cv_archivos", "consentimientos", "consumo", "paquetes",
+        "pases", "tareas", "candidaturas", "cv_base", "perfiles",
         "ofertas")),
 )
 

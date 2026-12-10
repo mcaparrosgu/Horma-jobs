@@ -8,8 +8,8 @@ Es una sola aplicación. Los agentes son código Python que se prueba uno a uno 
 > [`specs/prd.md`](./specs/prd.md). Despliegue local con Docker Compose.
 
 **Recorrido de la usuaria:** Landing → Perfil (sube su CV) → Ofertas (compatibilidad 0-100) → Candidatura
-(CV y carta que aprueba y descarga). Tres pestañas: Ofertas · Candidaturas · Perfil, más Admin. Horma gasta
-como mucho 1 USD al día por usuaria (provisional, RF-10.9).
+(CV y carta que aprueba y descarga). Tres pestañas: Ofertas · Candidaturas · Perfil, más Admin. Cada usuaria
+tiene un plan (gratuito o pase de 30 días) con sus topes de gasto, que se cambian en Admin (spec 017).
 
 ## Cómo trabajamos (SDD)
 
