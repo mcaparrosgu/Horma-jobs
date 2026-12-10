@@ -73,13 +73,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     llega el margen; una con la oferta cerrada no se prepara y se cierra con el texto de RF-17.21b; «Quitar» la borra
     sin contar; otra usuaria no ve ni toca las suyas; ofertas propias y perfil quedan para mañana, el fin del pase o el
     día 1 con su fecha; estilo, URL y entrevista sin margen no se encolan.
-> **Relevo (10-dic, T02 a T06 hechas, con sus tests).** Siguen T06b y T07, y el PR en verde **sin fusionar** hasta
+> **Relevo (10-dic, T02 a T06b hechas, con sus tests).** Sigue T07, y el PR en verde **sin fusionar** hasta
 > el 16-dic (toca el worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade`
 > (la 0063 ha ganado una función). En los tests, cada usuaria nueva entra con un pase (`conftest.py`;
 > `sin_pase_de_prueba` lo quita). Tests en primer plano y por tandas: sin `PRESUPUESTO_DIARIO_USD` y con el Postgres
 > del carril (5435).
 
-- [ ] T06b — Pases y códigos (RF-17.1b, 17.24b y 17.24c): `activar_pase`, `canjear` y sus rutas, de la usuaria y de
+- [x] T06b — Pases y códigos (RF-17.1b, 17.24b y 17.24c): `activar_pase`, `canjear` y sus rutas, de la usuaria y de
   Admin.
   - **Test:** un código válido activa un pase de 30 días; con otro en vigor, empieza al acabar ese; uno inexistente,
     caducado, desactivado o sin usos no activa nada y da el mismo mensaje; la misma usuaria no canjea dos veces el

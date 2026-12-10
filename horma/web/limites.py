@@ -61,4 +61,6 @@ limite_login = limitar("login", lambda a: a.limite_login_por_minuto, "ip")
 limite_subida_cv = limitar("subida_cv", lambda a: a.limite_cv_por_minuto, "usuaria")
 limite_url = limitar("url", lambda a: a.limite_url_hora, "usuaria", ventana=3600,
                      mensaje="Has pedido demasiadas lecturas. Espera un rato o pega el texto de la oferta.")
+# Los códigos son de 10 caracteres: con este ritmo no se adivinan (RF-17.24c).
+limite_codigos = limitar("codigos", lambda a: a.limite_codigos_por_minuto, "usuaria")
 limite_candidaturas = limitar("candidaturas", lambda a: a.limite_candidaturas_por_minuto, "usuaria")

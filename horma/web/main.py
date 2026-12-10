@@ -30,6 +30,7 @@ from horma.web.routers import (
     navegador_envio,
     ofertas,
     paginas,
+    pase,
     perfil,
     preferencias,
     recomendaciones,
@@ -130,7 +131,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(navegador_envio.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
-              candidaturas, paginas):
+              candidaturas, paginas, pase):
         app.include_router(r.router)
     app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
 
