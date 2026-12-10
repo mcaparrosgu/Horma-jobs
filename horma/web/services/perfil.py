@@ -258,7 +258,7 @@ def _estado_ultima(s, usuaria_id: int, fila: dict | None, ultima: dict | None) -
     nueva = ultima is not None and (fila is None or ultima["version"] > fila["version"])
     pendiente = nueva and ultima["estado"] == "pendiente"
     aplazado = pendiente and ultima["sin_tarea"] and \
-        presupuesto.restante_hoy(s, usuaria_id) < presupuesto.MIN_USD
+        presupuesto.margen(s, usuaria_id, "perfilar").motivo is not None
     return {"construyendo": pendiente and not aplazado, "aplazado": aplazado,
             "error": ultima["motivo_error"] if nueva and ultima["estado"] == "error" else None}
 

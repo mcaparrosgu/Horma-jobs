@@ -116,12 +116,23 @@ PLANES_DE_FABRICA = (
 PASE_DE_PRUEBA = """
 CREATE OR REPLACE FUNCTION prueba_dar_pase() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public AS $$ BEGIN
+    IF to_regclass('public.pases') IS NULL THEN RETURN NEW; END IF;   -- un test ha bajado la migración
     INSERT INTO pases (usuaria_id, desde, hasta, origen)
         VALUES (NEW.id, now() - interval '1 minute', now() + interval '30 days', 'codigo');
     RETURN NEW;
 END $$;
 CREATE TRIGGER prueba_pase AFTER INSERT ON usuarias FOR EACH ROW EXECUTE FUNCTION prueba_dar_pase();
 """
+
+
+@pytest.fixture
+def tope_dia(motor_migrador):
+    """Cambia el tope del día de los dos planes (spec 017), como la administradora en Admin."""
+    def poner(usd: float) -> None:
+        with motor_migrador.begin() as c:
+            c.execute(text("update planes set tope_dia_usd = :v, tope_dia_paquete_usd = :v"), {"v": usd})
+
+    return poner
 
 
 @pytest.fixture

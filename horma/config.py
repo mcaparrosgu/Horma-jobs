@@ -74,10 +74,6 @@ class Ajustes(BaseSettings):
     apify_timeout_s: float = 60.0
     limite_url_hora: int = 10
 
-    # Simplificación S5 (RF-10.9): un solo presupuesto al día por usuaria, para todo lo que hace por ella.
-    # PROVISIONAL (RF-10.9d): la cifra definitiva sale del estudio de costes.
-    presupuesto_diario_usd: float = 1.0  # USD por usuaria y día natural (Madrid)
-
     # Fase 8 · puntuar sin botón (RF-8.5)
     intervalo_recomendar_min: int = 60  # entre dos puntuaciones al abrir Recomendadas
     tope_coste_puntuar_una: float = 0.05  # USD por oferta suelta
