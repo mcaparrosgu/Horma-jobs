@@ -33,6 +33,11 @@ _PATRONES: dict[str, str] = {
     "pasaporte": r"\bpasaporte\b",
 }
 _COMPILADOS = [re.compile(p) for p in _PATRONES.values()]
+# Solo para lo contado en la entrevista (RF-16.15): en un CV, «baja por…» sigue como estaba, porque explica
+# un periodo sin trabajar.
+_BAJA_CONTADA = re.compile(
+    r"\bbaja (?:laboral )?(?:por|a causa de) (?:una? |la |el )?"
+    r"(?:ansiedad|depresion|estres|enfermedad|salud|accidente|operacion|cirugia|incapacidad)")
 
 
 def _plano(texto: str) -> str:
@@ -40,17 +45,17 @@ def _plano(texto: str) -> str:
     return "".join(c for c in t if unicodedata.category(c) != "Mn").casefold()
 
 
-def tiene_dato_delicado(linea: str) -> bool:
+def tiene_dato_delicado(linea: str, contado: bool = False) -> bool:
     plano = _plano(linea)
-    return any(p.search(plano) for p in _COMPILADOS)
+    return any(p.search(plano) for p in _COMPILADOS) or (contado and bool(_BAJA_CONTADA.search(plano)))
 
 
-def filtrar(texto: str) -> tuple[str, list[str]]:
+def filtrar(texto: str, contado: bool = False) -> tuple[str, list[str]]:
     """El texto sin las líneas con datos delicados y esas líneas (sin espacios en los bordes)."""
     quedan: list[str] = []
     quitadas: list[str] = []
     for linea in texto.splitlines(keepends=True):
-        if tiene_dato_delicado(linea):
+        if tiene_dato_delicado(linea, contado):
             quitadas.append(linea.strip())
         else:
             quedan.append(linea)

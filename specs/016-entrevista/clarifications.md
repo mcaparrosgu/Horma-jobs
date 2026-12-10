@@ -237,3 +237,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - La calidad del dictado en español en Safari y en el teclado del móvil.
 - Si el modelo pequeño elige y adapta bien las preguntas (T10).
 - El coste real por entrevista y lo que alargan las respuestas cada candidatura (se miden en T10 y T16).
+
+## Del 10-dic, al probar la puerta (T18)
+
+- **Micrófono (Mar, 17:17):** «en vez de dictar, un icono de microfono similar a como funciona el de whatsapp, que se ve
+  si estás hablando y luego enviar». Las barras se mueven con los avisos de voz del navegador, sin abrir el audio (Horma
+  sigue sin recibirlo). «Enviar» para el dictado y guarda la respuesta; «Descartar» deja el texto como estaba.
+- **Supuesto (D-262):** la regla nueva de «baja por…» solo se aplica a las respuestas de la entrevista. En los CV no
+  cambia nada: ahí la baja explica un periodo sin trabajar y el set `perfil` la espera.
