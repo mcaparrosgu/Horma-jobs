@@ -233,6 +233,8 @@ correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), sa
 - **Avisos y límites:** alerta reconocida sin ofertas, aviso a la administradora con portal, fecha y tamaño, sin
   datos personales (RF-11.36h); más de 200 ofertas de alertas al día por usuaria, las demás se descartan y se avisa.
 - **Política de privacidad** (RF-15.21): versión nueva con un párrafo de la dirección y las alertas.
+  En la misma versión (D-311, D-321): al terminar de dictar, el modelo de IA pone los signos a lo dictado, sin nombre
+  ni contacto y sin cambiar ninguna palabra (spec 016, RF-16.24b).
 - **Simple primero, descartado:** pasar cada oferta por `analizador-oferta` (D-307: unos 1,2 USD por pase con tres
   alertas al día [E], y en el gratuito se acaba el tope en una semana); un lector con modelo (D-194 lo descarta);
   una tabla de ofertas de alerta aparte (las propias ya tienen RLS y pantalla); «Conectar mi correo» con Gmail u

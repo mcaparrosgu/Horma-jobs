@@ -250,4 +250,5 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **Supuestos de D-319 (D-262):** se puntúa solo lo dictado, no lo que ya había escrito; si tarda más de 15 s, se
   queda sin signos; «palabra» es lo que va entre espacios sin los signos de los extremos, sin distinguir mayúsculas
   (las tildes y «3,5» sí cuentan).
-- **Pendiente de Mar:** decirlo en la política (D-311: una sola versión nueva, al cerrar el paso 7).
+- **D-321 (Mar, 10-dic, 18:40), la política:** «Juntarla con la del paso 7 (Recomendado)». Hoy no sube la versión; la
+  frase de los signos va en la versión única de D-311 (`specs/011-aplicacion-autonoma/plan.md`).
