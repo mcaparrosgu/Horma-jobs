@@ -3,13 +3,15 @@ from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from horma.schemas.candidatura import MAX_CANAL_OTRO, Canal, MotivoCierre
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
 from horma.web.limites import limite_candidaturas
 from horma.web.services import candidaturas as servicio
+from horma.web.services import presupuesto
 
 router = APIRouter()
 
@@ -18,6 +20,7 @@ class Nueva(BaseModel):
     oferta_id: int
     con_extracto: bool = False  # sigue sin leer la original (RF-13.36b)
     sin_carta: bool = False  # prepara solo el CV (T23)
+    esperar: bool = False  # «Preparar mañana» o «Guardar oferta» si no queda margen (RF-17.20 y 17.21)
     repetir: bool = False  # confirma preparar otra aunque ya haya una cerrada para la oferta
 
 
@@ -43,12 +46,35 @@ def _llamar(funcion, request: Request, usuaria_id: int, *args):
         raise HTTPException(status_code=e.estado, detail=e.motivo) from e
 
 
+def _o_la_fecha(funcion, request: Request, usuaria_id: int, *args):
+    """Sin margen al pedir una candidatura: 409 con el motivo y el día en que vuelve (RF-17.23)."""
+    try:
+        return _llamar(funcion, request, usuaria_id, *args)
+    except presupuesto.CuentaCerrada:
+        raise
+    except presupuesto.SinPresupuesto as e:
+        return JSONResponse(jsonable_encoder({"detail": str(e), "motivo": e.motivo, "vuelve": e.vuelve}),
+                            status_code=409)
+
+
 @router.post("/api/candidaturas", status_code=202,
              dependencies=[Depends(exigir_csrf), Depends(limite_candidaturas)])
 def crear(datos: Nueva, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     """Crea la candidatura en borrador y encola su preparación; el CV base lo elige Horma (RF-3.1b)."""
-    return _llamar(servicio.crear, request, usuaria_id, datos.oferta_id, datos.repetir,
-                   datos.con_extracto, datos.sin_carta)
+    return _o_la_fecha(servicio.crear, request, usuaria_id, datos.oferta_id, datos.repetir,
+                       datos.con_extracto, datos.sin_carta, datos.esperar)
+
+
+@router.post("/api/candidaturas/guardadas/preparar",
+             dependencies=[Depends(exigir_csrf), Depends(limite_candidaturas)])
+def preparar_guardadas(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return _llamar(servicio.preparar_guardadas, request, usuaria_id)
+
+
+@router.post("/api/candidaturas/{candidatura_id}/preparar", status_code=202,
+             dependencies=[Depends(exigir_csrf), Depends(limite_candidaturas)])
+def preparar(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return _o_la_fecha(servicio.preparar_guardada, request, usuaria_id, candidatura_id)
 
 
 @router.get("/api/candidaturas")

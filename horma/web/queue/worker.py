@@ -71,6 +71,7 @@ from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
+from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
@@ -653,6 +654,12 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
         with sesion() as s:
             repo_tareas.actualizar(s, tarea["id"], "hecha")
         return "hecha"
+    if (isinstance(error, presupuesto.SinPresupuesto) and tarea["tipo"] == "candidatura"
+            and not isinstance(error, presupuesto.CuentaCerrada)):
+        with sesion() as s:   # espera a mañana o guardada, sin error (RF-17.20)
+            servicio_candidaturas.aplazar(s, tarea["usuaria_id"], tarea["entidad_id"], error.motivo)
+            repo_tareas.actualizar(s, tarea["id"], "hecha")
+        return "hecha"
     if isinstance(error, presupuesto.SinPresupuesto):
         motivo = str(error)
     elif isinstance(error, metricas.TopeSuperado) or (acumulado > float(tarea["tope_coste"])
@@ -729,6 +736,7 @@ def comprobar_aplazadas(engine: Engine, ultima: float | None, ahora: float) -> f
             if libre:
                 servicio_ofertas.encolar_propias_aplazadas(engine)
                 servicio_cv.rehacer_aplazados(engine)
+                servicio_candidaturas.preparar_en_espera(engine)
     except Exception as e:  # noqa: BLE001
         log.error("No se pudieron encolar las tareas aplazadas (%s)", type(e).__name__)
     return ahora

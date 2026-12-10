@@ -176,6 +176,11 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
 - **Si las 10 del gratuito fallan sin guardar ninguna nota,** se vuelven a intentar la próxima vez.
 - **El periodo se calcula en la base** (`periodo_usuaria`), para que el margen, el canje y los agregados de Admin usen
   el mismo.
+- **Una oferta sin texto completo guardada sin margen** se prepara con el texto que hay, con su aviso: sin margen no
+  se puede leer la original.
+- **Una candidatura ya preparada que se rehace y empieza sin margen** se queda como estaba, no en espera: «Quitar» la
+  borraría.
+- **`espera_desde` es el inicio del periodo en que se pidió;** el orden de llegada lo da `actualizado_en`.
 
 ## Sin comprobar
 - El coste de una candidatura tras el paso 3 (tres lectores y PDF comprobado): se mide en T11 con `llm_llamadas`.
