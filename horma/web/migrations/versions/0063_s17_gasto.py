@@ -15,6 +15,8 @@ down_revision = "0062"
 branch_labels = None
 depends_on = None
 
+ALERTAS = ("'gasto_dia', 'tasa_errores', 'ingesta_caida', 'ingesta_pausa', 'pdf_ilegible', "
+           "'envio_pausa', 'envio_tanda'")   # las de 0061
 AJUSTES = "'pase_dias', 'paquete_candidaturas', 'paquete_usd', 'gratuito_puntuar'"
 HOY = "(date_trunc('day', now() AT TIME ZONE 'Europe/Madrid') AT TIME ZONE 'Europe/Madrid')"
 # Solo la propia sesión o la del sistema, como `gasto_hoy_usuaria` (0022).
@@ -277,9 +279,17 @@ def upgrade() -> None:
     op.execute(TABLAS)
     _crear(FUNCIONES)
     _crear(AGREGADOS)
+    _tipos_de_alerta(f"{ALERTAS}, 'tope_usuarias'")
+
+
+def _tipos_de_alerta(tipos: str) -> None:
+    op.execute("ALTER TABLE alertas DROP CONSTRAINT alertas_tipo_check, "
+               f"ADD CONSTRAINT alertas_tipo_check CHECK (tipo IN ({tipos}))")
 
 
 def downgrade() -> None:
+    op.execute("DELETE FROM alertas WHERE tipo = 'tope_usuarias'")
+    _tipos_de_alerta(ALERTAS)
     for tipos in [*AGREGADOS, *reversed(FUNCIONES)]:
         op.execute(f"DROP FUNCTION IF EXISTS {tipos}")
     op.execute(f"""
