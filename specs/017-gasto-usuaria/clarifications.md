@@ -193,6 +193,9 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
 - **«12 de 20» cuenta las usadas;** «Te quedan N» suma pase y paquete.
 - **La candidatura de ejemplo se abre en `/candidaturas/ejemplo?ejemplo`.**
 - **«Oferta guardada. La analizamos el 7 de enero.»** cuando falta margen del periodo, no del día.
+- **Las citas (D-317; Mar, 10-dic, 16:15,** por la coordinadora, a «Bloque plegado (Recomendado) / Solo en el ejemplo /
+  Quitar la promesa»): «la 1 pero en un apartado aparte para no saturar de información al usuario ni ensucie el cv o la
+  carta». Hasta hoy la pantalla no enseñaba ninguna cita, aunque los textos la prometían.
 
 ## Sin comprobar
 - El coste de una candidatura tras el paso 3 (tres lectores y PDF comprobado): se mide en T11 con `llm_llamadas`.
