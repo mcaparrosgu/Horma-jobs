@@ -32,7 +32,7 @@ function cabecera() {
   const s = nodo("section");
   s.append(nodo("h2", c.oferta.titulo || "Oferta sin título"));
   s.append(nodo("p", c.oferta.empresa || "Empresa sin indicar", "suave"));
-  const estado = estadoVisible(c.estado, c.preparacion);
+  const estado = estadoVisible(c.estado, c.preparacion, c.espera);
   if (estado !== "Preparando") s.append(nodo("span", estado, "estado bien"));   // mientras prepara, ya lo dice la barra
   if (c.estado === "cerrada" && c.motivo_cierre) s.append(nodo("span", `Motivo: ${MOTIVOS_CIERRE[c.motivo_cierre] || c.motivo_cierre}`, "estado apagado"));
   const fila = nodo("div", null, "fila");
@@ -382,6 +382,15 @@ function pintar() {
     barraPrep = null;
     avance = 0;
   }
+  if (c.estado === "borrador" && c.preparacion === "en_espera") {
+    partes.push(bloqueEnEspera(c, async () => {
+      const r = await api(`/api/candidaturas/${ID}`);
+      if (r.estado === 404) location.href = "/candidaturas";   // la ha quitado
+      else await cargar();
+    }));
+    $("candidatura").replaceChildren(...partes);
+    return;
+  }
   if (c.preparacion === "en_curso") {
     const caja = nodo("div");
     // la misma barra en cada repintado: así sigue rellenándose en vez de empezar de cero (RF-10.8c)
@@ -422,6 +431,7 @@ async function cargar() {
     return avisar(r.motivo, true);
   }
   c = r.datos;
+  if (c.preparacion === "en_espera") await leerUso();   // decide el texto y si ya se puede «Preparar»
   if (c.preparacion === "en_curso") {   // la barra retoma su punto aunque se haya vuelto a la pantalla (RF-8.7b)
     const t = await api("/api/tareas/activas?tipo=candidatura");
     const mia = t.ok ? t.datos.tareas.find((x) => x.entidad_id === ID) : null;
