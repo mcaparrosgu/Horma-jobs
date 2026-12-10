@@ -3,6 +3,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+# El portal de mentira. `.prueba` no resuelve: aunque algo saltara el guardia, no saldría de la máquina.
+PORTAL = "http://portal.prueba/_portal-prueba/"
+
 TipoCampo = Literal["texto", "texto_largo", "correo", "telefono", "fecha", "seleccion", "si_no", "casilla",
                     "archivo"]
 # De dónde sale cada valor: sin origen no se escribe nada.
