@@ -70,6 +70,16 @@ const enEspera = (datos, espera) => async (ctx) => {
     await r.fulfill({ response: respuesta, json: tablero });
   });
 };
+// Las ofertas inventadas ya tienen candidatura: se le quita a la primera para ver «Preparar candidatura» en su detalle.
+const ofertaSinCandidatura = (datos) => async (ctx) => {
+  await uso(datos)(ctx);
+  await ctx.route('**/api/recomendaciones', async (r) => {
+    const respuesta = await r.fetch();
+    const lista = await respuesta.json();
+    lista.recomendaciones = lista.recomendaciones.slice(0, 1).map((o) => ({ ...o, candidatura: null, sin_puntuar: false }));
+    await r.fulfill({ response: respuesta, json: lista });
+  });
+};
 const abrirCitas = async (p) => { await pulsar('summary:has-text("Ver las citas")')(p); };
 
 const pantallas = (candidatura) => [
@@ -81,8 +91,8 @@ const pantallas = (candidatura) => [
   ['uso-canje', '/candidaturas', { preparar: uso(SIN_PLAN), accion: pulsar('#uso button:has-text("Tengo un código")') }],
   ['uso-en-espera', '/candidaturas', { preparar: enEspera(DIA, 'manana') }],
   ['uso-guardadas', '/candidaturas', { preparar: enEspera(USO({ guardadas: { total: 4, abiertas: 3 } }), 'guardada') }],
-  ['uso-ofertas-dia', '/ofertas', { preparar: uso(DIA) }],
-  ['uso-ofertas-gratuito', '/ofertas', { preparar: uso(SIN_PLAN), accion: pulsar('button:has-text("Preparar candidatura"):visible') }],
+  ['uso-ofertas-dia', '/ofertas', { preparar: ofertaSinCandidatura(DIA) }],
+  ['uso-ofertas-gratuito', '/ofertas', { preparar: ofertaSinCandidatura(SIN_PLAN), accion: pulsar('button:has-text("Preparar candidatura"):visible') }],
   ['uso-perfil-dia', '/perfil', { preparar: uso(DIA) }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],

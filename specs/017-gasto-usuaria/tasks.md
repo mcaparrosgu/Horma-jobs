@@ -130,6 +130,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
 
-> **Relevo (10-dic, `gasto-pantallas`).** T08 a T10 construidas y subidas, en verde en local. Falta, con el «adelante»
-> de la coordinadora, `--build` y capturas (1280 y 390 px, claro y oscuro) y la línea de la alerta en `/costes`;
-> después, T11 (con T24 de la 013) y el PR contra `gasto-topes`.
+> **Relevo (10-dic, 16:35, `gasto-pantallas`).** T08 a T10 construidas y comprobadas en el navegador (1280 y 390 px, claro
+> y oscuro; incluida la alerta de T07 en `/costes`); PR contra `gasto-topes`, sin fusionar. Las capturas dichas antes como
+> pendientes, hechas. Faltan T11 (con T24 de la 013, cuando haya candidaturas de Mar) y T12.
