@@ -2,7 +2,7 @@
 
 La nota (0-100) mide solo experiencia y formación; `condiciones` mide solo las condiciones de
 trabajo. La explicación son 2 o 3 motivos, uno por línea, que citan datos del perfil y de la oferta,
-y el código le antepone la frase de su franja (RF-12.18). `marcas` y `relacion` dicen qué requisitos
+y el código la deja en esa forma (RF-12.18). `marcas` y `relacion` dicen qué requisitos
 cubre y cuánto se parece el puesto (RF-12.34). Una explicación retirada queda marcada: vacía si
 mencionaba un rasgo personal; con el aviso `SIN_COMPROBAR` si sus citas no existen (spec 012, RF-12.19)."""
 import re
@@ -26,16 +26,13 @@ def contar_frases(texto: str) -> int:
     return len([f for f in _FRASE.findall(texto) if f.strip(" .!?")])
 
 
-# RF-12.18 (D-080): de mayor a menor, la nota mínima de cada franja y su frase.
-FRANJAS = ((70, "Te la recomendamos por esto."), (50, "Tienes opciones por esto."),
-           (30, "No te la recomendamos, aunque puedes intentarlo."), (0, "No te la recomendamos."))
+# RF-12.18 (lote D, 10-dic): la explicación ya no lleva delante una frase de franja; las guardadas antes la
+# traen y se quita al enseñarlas.
+_FRASES_ANTIGUAS = ("Te la recomendamos por esto.", "Tienes opciones por esto.",
+                    "No te la recomendamos, aunque puedes intentarlo.", "No te la recomendamos.")
 
 
-def frase_de_franja(nota: int) -> str:
-    return next(frase for minimo, frase in FRANJAS if nota >= minimo)
-
-
-# RF-12.17 (F7-D5): el veredicto en palabras, con los mismos cortes que las franjas.
+# RF-12.17 (F7-D5): el veredicto en palabras, de mayor a menor, la nota mínima de cada uno.
 VEREDICTOS = ((70, "Muy compatible"), (50, "Compatible"), (30, "Poco compatible"),
               (0, "No te la recomendamos"))
 
@@ -58,12 +55,8 @@ def en_motivos(texto: str) -> list[str]:
     return [m.replace(_PUNTO_DE_SIGLA, ".") for m in _CORTE.split(protegido)]
 
 
-def con_frase_de_franja(nota: int, explicacion: str) -> str:
-    return f"{frase_de_franja(nota)}\n{sin_frase_de_franja(explicacion)}"
-
-
 def sin_frase_de_franja(explicacion: str) -> str:
-    for _, frase in FRANJAS:
+    for frase in _FRASES_ANTIGUAS:
         if explicacion.startswith(frase):
             return explicacion[len(frase):].lstrip()
     return explicacion
@@ -101,10 +94,8 @@ class Match(BaseModel):
     def _explicacion_de_2_o_3_motivos(self):
         if self.retirada:
             return self
-        cuerpo = sin_frase_de_franja(self.explicacion)
-        motivos = en_motivos(cuerpo)
+        motivos = en_motivos(sin_frase_de_franja(self.explicacion))
         if not 2 <= len(motivos) <= 3:
             raise ValueError("la explicación debe tener 2 o 3 motivos, uno por línea")
-        franja = self.explicacion.removesuffix(cuerpo).strip()
-        self.explicacion = "\n".join([franja, *motivos] if franja else motivos)
+        self.explicacion = "\n".join(motivos)
         return self
