@@ -65,6 +65,23 @@ services:
     depends_on:
       - api
 
+  # Navegador del envío (spec 011, RF-11.35d): pide cada paso a la API y no guarda nada. Sin env_file, sin
+  # base de datos ni clave del modelo. La misma imagen que el ingestor con Chromium, con otro arranque.
+  # Crea la clave (alcance «envío») en /ingesta, ponla en .env como HORMA_CLAVE_ENVIO y:
+  # `docker compose --profile envio up -d --build navegador-envio` (y recrea el worker).
+  navegador-envio:
+    build:
+      context: .
+      dockerfile: docker/navegador.Dockerfile
+    profiles: ["envio"]
+    command: python -m horma.navegador_envio
+    environment:
+      HORMA_API_URL: http://api:8000
+      HORMA_CLAVE_ENVIO: ${HORMA_CLAVE_ENVIO:-}
+    restart: unless-stopped
+    depends_on:
+      - api
+
   # Ingestor con Chromium (RF-14.24): solo atiende las fuentes con `via = navegador`, de una en una.
   # `docker compose --profile navegador up -d --build ingestor-navegador`.
   ingestor-navegador:

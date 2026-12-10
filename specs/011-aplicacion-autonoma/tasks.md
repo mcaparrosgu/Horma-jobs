@@ -113,7 +113,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
 - **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en el servidor (paso 11; D-095, D-260 y D-261). Una rama por
-  bloque, desde `main` al día, en dos carriles: B → C → D → H en el A y, a la vez, G → alertas (bloque I) → F en el B.
+  bloque, desde `main` al día, en dos carriles: B → C → D → H → F en el A y, a la vez, G → alertas (bloque I) en el B (D-312).
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
 - **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
@@ -126,7 +126,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   B, C y D), y en la puerta (T47: F, G, alertas y H, y el recorrido completo). Los demás cierres de bloque, suite en
   verde y PR.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
-- **Bloque I en el carril B** (F17, apartado 5), entre G y F. T48 y T49 (lectores y su medida) no usan el buzón: si SES
+- **Bloque I en el carril B** (F17, apartado 5), tras G. T48 y T49 (lectores y su medida) no usan el buzón: si SES
   no está listo, van antes que G. Cruces con el carril A: `static/ofertas.*` y `textos.js` (T16 y T53), Configuración
   (T17 y T54), `regla_envio` (T13 y T53) y las migraciones; el PR que se fusiona segundo se adapta al primero, y el
   número de migración lo da la coordinadora.
@@ -226,13 +226,18 @@ está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendien
     siguiente, el bloque H** (rama `envio-h`), con su 🔒 del paso 5.
 
 ### F · Canal de navegador (rama `envio-f`; RF-11.17, 11.17b y 11.35d)
-- [ ] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
+- [x] T31 — Interfaz `Canal` y contenedor `navegador-envio`, que pide su trabajo a la API (D-256). Una línea aquí: si se
   reutiliza la imagen de la 014 (T37).
   - **Test:** el flujo pasa con un canal de pega; el contenedor arranca Chromium; la API no importa Playwright; el
     contenedor no tiene `DATABASE_URL` ni `ANTHROPIC_API_KEY`; un paso pedido dos veces no se hace dos veces.
-- [ ] T32 — Pasos fijos del portal de mentira.
+  - **Imagen (10-dic):** se reutiliza la de la 014 (`docker/navegador.Dockerfile`), sin cambiarla, en el servicio
+    `navegador-envio` (migración 0062).
+- [x] T32 — Pasos fijos del portal de mentira.
   - **Test:** envía, sube los dos PDF y guarda la captura de «gracias»; con captcha da `enviala_tu` sin tocarlo.
-- [ ] T33 — Cierre de F: suite en verde y PR (sus pruebas, en el lote de T47).
+- [x] T33 — Cierre de F: suite en verde y PR (sus pruebas, en el lote de T47).
+  - **Hecho (10-dic; `tests/test_s11_envio_f_*.py`):** `web/canales/navegador.py`, `horma/navegador_envio` y migración
+    0062. Envío de punta a punta en contenedores, con Chromium. En local, los tests del bloque y vecinos; la suite
+    entera, en la CI del PR. Las pruebas con Chromium se saltan sin Playwright (`uv run --with playwright`).
 
 ### G · Dirección de Horma y respuestas (rama `envio-g`; RF-11.18 a 11.20c y 11.35c) 🔒 paso 3 (correo de Perfil para las copias)
 🛑 Antes (DEP-06, D-180): Mar compra el dominio y abre la cuenta de AWS; se configura SES en Irlanda (plan, bloque G).
