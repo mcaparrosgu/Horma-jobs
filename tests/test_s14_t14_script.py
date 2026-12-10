@@ -42,3 +42,8 @@ def test_espera_a_las_que_vencen_pronto_y_no_da_por_terminada_una_pasada_incompl
     for trozo in ("interval '30 minutes'", "string_agg(f.nombre", "not u.completa",
                   "con fuentes sin cerrar completas"):
         assert trozo in s, trozo
+
+
+def test_la_tarea_se_registra_con_la_ventana_minimizada():
+    s = SCRIPT.read_text(encoding="utf-8")
+    assert "-WindowStyle Minimized" in s
