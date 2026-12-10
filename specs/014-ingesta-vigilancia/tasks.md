@@ -380,8 +380,14 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
   *(Día 1, el 9-dic: cuentan todas las activas menos Himalayas (429; su semana acaba el 16, D-280). SAE cerró `completa`
   a las 19:12 (ejecución 490), antes de apagar el PC. Jobicy cuenta por D-304 y BOE por D-303.)*
+  *(Día 2, el 10-dic, a las 12:10: completas las 24 de Greenhouse, Jobicy y las 9 de las 11:35 (540 a 548). BOE, 545:
+  20 sin entregar por el lote rechazado; arreglado, falta reconstruir y releer (no antes del 11-dic, 11:39). Faltan
+  por vencer Teamtailor (13:10), McDonald's (13:39), Himalayas y Castilla-La Mancha (13:54) y SAE (18:10): el PC,
+  encendido hasta ~19:30.)*
 
 ### Cambios pequeños
+- [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
+  día (10-dic, D-303; `tests/test_s14_texto_largo.py`). Llega a la Horma de Mar con el siguiente `--build` del ingestor.
 - [x] La tarea «Horma ingesta diaria» abre su ventana minimizada, para no cerrarla sin querer (10-dic, pedido de Mar;
   `tests/test_s14_t14_script.py`). La ya registrada se cambia una vez en una consola de administradora.
 - [x] Fallos de la carga inicial (4-dic; `tests/test_s14_ritmo_api.py`): el ingestor perdía ofertas cuando la API
