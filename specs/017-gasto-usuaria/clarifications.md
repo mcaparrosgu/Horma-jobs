@@ -170,6 +170,13 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
 - **«Guardar para enero» queda solo donde hay fecha de vuelta** (el gratuito con saldo de paquete, sin margen del mes);
   en lo demás, «Guardar oferta» (F8, apartado 8).
 
+### Del 10-dic, al construir `gasto-topes` (técnicos, D-262)
+- **Las candidaturas ya preparadas al migrar** quedan como contadas, sin gastar cupo: rehacerlas no cuenta (RF-17.9).
+- **Llegar al tope de lo que Horma hace sola** deja la tarea como hecha, sin error ni aviso (RF-17.13).
+- **Si las 10 del gratuito fallan sin guardar ninguna nota,** se vuelven a intentar la próxima vez.
+- **El periodo se calcula en la base** (`periodo_usuaria`), para que el margen, el canje y los agregados de Admin usen
+  el mismo.
+
 ## Sin comprobar
 - El coste de una candidatura tras el paso 3 (tres lectores y PDF comprobado): se mide en T11 con `llm_llamadas`.
 - Cuántas ofertas nuevas casan cada día con «Qué buscas» con el catálogo cargado (F14, «medir», punto 3): fija si 0,10
