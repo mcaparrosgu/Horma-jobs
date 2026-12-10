@@ -20,6 +20,9 @@ for _k, _v in {"HORMA_ENTRADA": "abierta", "HORMA_RESPONSABLE_NOMBRE": "Responsa
                "HORMA_RESPONSABLE_CORREO": "responsable@ejemplo.test"}.items():
     os.environ.setdefault(_k, _v)
 
+# El `.env` de quien ejecuta no enciende el navegador del envío (spec 011, F): las pruebas ponen su clave.
+os.environ.setdefault("HORMA_CLAVE_ENVIO", "")
+
 
 def _url_test(url: str) -> str:
     u = make_url(url)
@@ -94,7 +97,7 @@ def bd_limpia(motor_migrador):
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
                        "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes, "
-                       "exclusiones_ingesta, informes_vigia "
+                       "exclusiones_ingesta, informes_vigia, portales_envio "
                        "RESTART IDENTITY CASCADE"))
         c.execute(text("update ajustes_sistema set valor = fabrica"))
         sembrar_fuentes(c)

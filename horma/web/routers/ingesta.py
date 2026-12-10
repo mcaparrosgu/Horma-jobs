@@ -225,7 +225,7 @@ def incluir(dominio: str, request: Request):
 # --- claves de API -----------------------------------------------------------------------------
 class NuevaClave(BaseModel):
     nombre: str = Field(min_length=1, max_length=80)
-    alcance: Literal["ofertas", "ingesta"]
+    alcance: Literal["ofertas", "ingesta", "envio"]
 
 
 @router.get("/api/claves", dependencies=[Depends(exigir_admin)])

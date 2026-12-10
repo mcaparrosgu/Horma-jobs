@@ -9,6 +9,10 @@ class FalloDeRed(Exception):
     """El portal no responde. Antes de pulsar se reintenta; después, queda «sin confirmar»."""
 
 
+class Captcha(Exception):
+    """El portal pide un captcha al ir a enviar: no se toca (RF-11.14b)."""
+
+
 class Canal(Protocol):
     def leer_formulario(self, url: str) -> Formulario: ...
 

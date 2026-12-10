@@ -281,8 +281,10 @@ def parar_todo(engine: Engine, usuaria_id: int) -> None:
     """Apaga la regla y cancela lo que aún no ha empezado a enviarse (RF-11.22b)."""
     with sesion_de(engine, usuaria_id) as s:
         repo_envios.guardar(s, usuaria_id, activo=False, pausado=False)
-        s.execute(text("update envios set estado = 'cancelada' "
-                       "where estado in ('preparando', 'pendiente_de_ti', 'en_tanda')"))
+        for envio_id in s.execute(text("update envios set estado = 'cancelada' where estado in "
+                                       "('preparando', 'pendiente_de_ti', 'en_tanda') returning id")
+                                  ).scalars().all():
+            repo_envios.borrar_datos_de(s, envio_id)   # lo de un solo uso (RF-11.9)
 
 
 def aplicar_filtros(engine: Engine, usuaria_id: int) -> None:

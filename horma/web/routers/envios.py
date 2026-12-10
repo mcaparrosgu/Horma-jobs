@@ -15,6 +15,7 @@ from horma.web.cifrado import SinClave
 from horma.web.routers.ingesta import admin_o_ingesta
 from horma.web.services import aplicar as pasos
 from horma.web.services import envios as servicio
+from horma.web.services import portales, tanda
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -42,6 +43,7 @@ AVISOS = {
     servicio.NoExiste: (404, "No existe."),
     servicio.NoSeResuelve: (422, "Eso no resuelve lo que falta: revisa la respuesta."),
     SinClave: (503, "Ahora mismo Horma no puede guardar ese dato."),
+    tanda.NoExiste: (404, "Esa candidatura ya no se puede parar."),
 }
 
 
@@ -216,6 +218,49 @@ def decidir(envio_id: int, datos: Decision, request: Request, usuaria_id: int = 
     _llamar(servicio.decidir, request.app.state.engine, usuaria_id, envio_id, datos.accion)
 
 
+@router.get("/api/envio/bloque")
+def bloque(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return tanda.bloque(request.app.state.engine, usuaria_id)
+
+
+class Parada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    porque: Literal["empresa", "oferta", "textos", "otro"]
+
+
+@router.post("/api/envio/parar/{envio_id}", dependencies=CSRF)
+def parar_uno(envio_id: int, datos: Parada, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return _llamar(tanda.parar, request.app.state.engine, usuaria_id, envio_id, datos.porque)
+
+
+# --- Admin › Envíos (RF-11.23b) ----------------------------------------------------------------------------
+ADMIN = [Depends(exigir_admin)]
+ADMIN_CSRF = [Depends(exigir_admin), Depends(exigir_csrf)]
+
+
+class Apagado(BaseModel):
+    apagado: bool
+
+
+@router.get("/api/admin/envios/estado", dependencies=ADMIN)
+def estado_de_envios(request: Request):
+    return portales.estado(request.app.state.engine)
+
+
+@router.put("/api/admin/envios/apagado", status_code=204, dependencies=ADMIN_CSRF)
+def apagado_general(datos: Apagado, request: Request):
+    portales.apagar(request.app.state.engine, datos.apagado)
+    return Response(status_code=204)
+
+
+@router.post("/api/admin/envios/portales/{portal}/reactivar", status_code=204, dependencies=ADMIN_CSRF)
+def reactivar(portal: str, request: Request):
+    if not portales.reactivar(request.app.state.engine, portal):
+        raise HTTPException(status_code=404, detail="No existe.")
+    return Response(status_code=204)
+
+
 @router.get("/api/envio/registro")
 def registro(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return pasos.registro(request.app.state.engine, usuaria_id)
@@ -228,6 +273,7 @@ def documento(envio_id: int, cual: Literal["cv", "carta", "captura"], request: R
     if contenido is None:
         raise HTTPException(status_code=404, detail="No existe.")
     if cual == "captura":   # viene del portal: se enseña aislada, sin guiones ni acceso a la sesión
-        return Response(contenido, media_type="text/html")
+        tipo = "image/png" if contenido.startswith(b"\x89PNG") else "text/html"
+        return Response(contenido, media_type=tipo)
     return Response(contenido, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{cual}.pdf"'})
