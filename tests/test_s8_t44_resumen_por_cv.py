@@ -10,7 +10,7 @@ from horma.schemas.perfil import Perfil
 from horma.tools.avisos_perfil import avisos_perfil
 from horma.tools.convertir_cv import convertir_cv
 from horma.tools.resumenes_cv import resumen_de, titular_de
-from horma.web.queue import worker
+from horma.web.repositories import perfiles as repo_perfiles
 
 pytestmark = pytest.mark.usefixtures("juez_automatico")
 
@@ -60,8 +60,8 @@ def test_tu_cv_completo_usa_el_del_cv_mas_reciente():
 
 def test_el_redactor_recibe_los_otros_resumenes(monkeypatch):
     p = _correr(CV_A, CV_B)
-    monkeypatch.setattr(worker.repo_perfiles, "perfil_modelo", lambda fila: p)
-    assert worker._otros_resumenes({}) == ["Sé organizar equipos en sala."]
+    monkeypatch.setattr(repo_perfiles, "perfil_modelo", lambda fila: p)
+    assert repo_perfiles.otros_resumenes({}) == ["Sé organizar equipos en sala."]
     assert EntradaRedactorCv.model_fields["otros_resumenes"].default_factory() == []
 
 
