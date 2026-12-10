@@ -20,7 +20,7 @@ for _k, _v in {"HORMA_ENTRADA": "abierta", "HORMA_RESPONSABLE_NOMBRE": "Responsa
                "HORMA_RESPONSABLE_CORREO": "responsable@ejemplo.test"}.items():
     os.environ.setdefault(_k, _v)
 
-# El `.env` de quien ejecuta no enciende el navegador del envío (spec 011, bloque F): las pruebas ponen su clave.
+# El `.env` de quien ejecuta no enciende el navegador del envío (spec 011, F): las pruebas ponen su clave.
 os.environ.setdefault("HORMA_CLAVE_ENVIO", "")
 
 
