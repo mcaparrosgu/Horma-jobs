@@ -273,6 +273,7 @@ def documento(envio_id: int, cual: Literal["cv", "carta", "captura"], request: R
     if contenido is None:
         raise HTTPException(status_code=404, detail="No existe.")
     if cual == "captura":   # viene del portal: se enseña aislada, sin guiones ni acceso a la sesión
-        return Response(contenido, media_type="text/html")
+        tipo = "image/png" if contenido.startswith(b"\x89PNG") else "text/html"
+        return Response(contenido, media_type=tipo)
     return Response(contenido, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{cual}.pdf"'})

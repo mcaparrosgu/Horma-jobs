@@ -419,7 +419,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05).
 - **Depende de:** los pasos 1 a 6, el paso 11 (periódicas que no se repiten con varios `worker` y Horma ya en el
   servidor, D-261: la tanda la lanza el `worker`, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
-  B → C → D → H en el A y G → alertas → F en el B. Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
+  B → C → D → H → F en el A y G → alertas en el B (D-312). Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
 
 ### Paso 8 · Gasto por usuaria (spec 017; sustituye a RF-8.5 y RF-10.9d)
 
