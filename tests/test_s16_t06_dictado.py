@@ -31,7 +31,7 @@ def _en_node(llamada):
         pytest.skip("node no está instalado")
     js = _js("dictado.js")
     piezas = [re.search(rf"function {n}\(.*?\n\}}\n", js, re.S).group(0)
-              for n in ("decidirDictado", "juntarDictado")]
+              for n in ("decidirDictado", "juntarDictado", "tiempoDictado")]
     topes = "const DICTADO_MAXIMO = 5000;\n"
     codigo = topes + "\n".join(piezas) + f"console.log(JSON.stringify({llamada}))"
     salida = subprocess.run([node, "-e", codigo], capture_output=True, text=True, check=True).stdout
@@ -60,13 +60,13 @@ def test_el_dictado_se_para_a_5000_caracteres():
 
 def test_el_componente_dice_su_estado_con_texto_y_nunca_manda_audio():
     js = _js("dictado.js")
-    for texto in ("Dictando… Pulsa para parar", "Lo ideal: lo que dirías en 1 o 2 minutos",
+    for texto in ("Te estamos oyendo", "Lo ideal: lo que dirías en 1 o 2 minutos",
                   "Tu voz se convierte en texto en tu dispositivo y no sale de él.",
                   "Has llegado al máximo. En una entrevista real, intenta no pasar de 2 minutos.",
                   "En el móvil también puedes dictar con el micrófono de tu teclado.",
                   "Usar el dictado", "Prefiero escribir", "tu voz se envía a su fabricante"):
         assert texto in js, texto
-    assert "aria-pressed" in js and 'DICTADO_IDIOMA = "es-ES"' in js
+    assert "aria-label" in js and 'DICTADO_IDIOMA = "es-ES"' in js
     assert "innerHTML" not in js
     # La única petición que hace es la del consentimiento: sin audio, sin Blob ni MediaRecorder.
     assert js.count("api(") == 2 and "/api/cuenta/consentimientos" in js
