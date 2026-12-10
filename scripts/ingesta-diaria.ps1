@@ -14,7 +14,7 @@ $raiz = Split-Path -Parent $PSScriptRoot
 
 if ($Registrar) {
     $accion = New-ScheduledTaskAction -Execute (Get-Command pwsh).Source `
-        -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -WorkingDirectory $raiz
+        -Argument "-NoProfile -WindowStyle Minimized -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -WorkingDirectory $raiz
     $cuando = New-ScheduledTaskTrigger -Daily -At $Hora
     $ajustes = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries `
         -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours ($HorasMaximas + 1))
