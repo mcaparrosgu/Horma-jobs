@@ -6,6 +6,8 @@ El permiso nunca se deduce: sale siempre como «Horma no lo sabe». Los eliminat
 import re
 import unicodedata
 
+from horma.tools.medir_ats import ACREDITACIONES
+
 NIVELES = ("a1", "a2", "b1", "b2", "c1", "c2")
 _MARCA = re.compile(r"\b(imprescindible|obligatori[oa]|indispensable)s?\b")
 _PERMISO = re.compile(r"\b(permiso|autorizacion) de (trabajo|residencia)\b|\bresidencia legal\b"
@@ -71,7 +73,7 @@ def consta(requisito: str, texto_perfil: str) -> bool:
     if not significativas:
         return True   # no dice qué se pide: no se puede afirmar que falte
     pal = set(_palabras(texto_perfil))
-    return all(w in pal for w in significativas)
+    return all(w in pal or (w in ACREDITACIONES and pal & ACREDITACIONES) for w in significativas)
 
 
 def _eliminatorio(tipo: str, requisito: str, mensaje: str) -> dict:
