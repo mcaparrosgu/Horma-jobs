@@ -1,6 +1,7 @@
-"""La candidatura de ejemplo (spec 017, RF-17.16c): se genera una vez con el flujo real sobre una persona y una
-oferta inventadas, se revisa a mano y se guarda en `static/ejemplo/candidatura.json`. Cuesta dinero (~0,2 USD):
-`UV_NO_SYNC=1 uv run python scripts/ejemplo_candidatura.py` con `ANTHROPIC_API_KEY` en `.env`. Sin base de datos."""
+"""La candidatura de ejemplo (spec 017, RF-17.16c): se genera una vez con el flujo real sobre una persona y
+una oferta inventadas, se revisa a mano y se guarda en `static/ejemplo/candidatura.json`. Sin base de datos.
+Cuesta dinero (~0,2 USD): `UV_NO_SYNC=1 uv run python scripts/ejemplo_candidatura.py`, con
+`ANTHROPIC_API_KEY` en `.env`."""
 import json
 from pathlib import Path
 
