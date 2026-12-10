@@ -106,12 +106,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     a tener candidaturas y el canje.
   *Capturas pendientes (1280 y 390 px, claro y oscuro): con el «adelante» de la coordinadora, junto con las de T08b
   y T09.*
-- [ ] T08b — Candidatura de ejemplo (RF-17.16c): `scripts/ejemplo_candidatura.py` la genera una vez con el flujo real
+- [x] T08b — Candidatura de ejemplo (RF-17.16c): `scripts/ejemplo_candidatura.py` la genera una vez con el flujo real
   sobre una persona y una oferta inventadas (~0,2 USD, dentro del sobre), se revisa a mano y se guarda en
   `static/ejemplo/candidatura.json`; `candidatura.js` la enseña con `?ejemplo`.
   - **Test:** `?ejemplo` se ve sin llamar al modelo y sin crear tareas ni filas; lleva el aviso de RF-17.16c; no tiene
     botones de editar, aprobar ni enviar; no contiene datos de una persona real. Capturas a 1280 y 390 px, claro y
     oscuro.
+  *Gasto real: 0,2313 USD (10-dic), una pasada; revisada a mano (fuera un «no consta» falso: pedía «carné» de
+  manipulador y el CV decía «certificado»). Gasto del paso: 0,23 de 1 USD. Con ella, el apartado «De dónde sale cada
+  línea» en el ejemplo y en las reales (D-317). Capturas pendientes.*
 - [ ] T09 — Admin › Costes: «Topes por usuaria» (los dos planes y los ajustes del pase, el paquete y el gratuito;
   editar, volver al de fábrica, avisos de RF-17.25), «Códigos de pase» y «Uso por usuaria».
   - **Test:** solo una administradora cambia un valor y con CSRF; un valor negativo da 422; «Volver al de fábrica»

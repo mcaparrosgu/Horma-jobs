@@ -122,6 +122,9 @@ ven.
   todas, con una persona y una oferta inventadas: su CV y su carta con la cita de cada línea, en solo lectura y
   marcada arriba: «Esto es un ejemplo, con una persona y una oferta inventadas.». Verla NO DEBERÁ gastar nada ni
   contar como candidatura.
+- **RF-17.16d** *(Las citas; D-317.)* La candidatura, la real y la de ejemplo, DEBERÁ tener un apartado propio, «De
+  dónde sale cada línea», plegado y fuera del texto del CV y de la carta, con la cita de cada línea que siga en el
+  texto.
 - **RF-17.17** *(Amplía RF-10.9c.)* SI no queda margen del día, Horma DEBERÁ decir: «Hoy ya hemos trabajado todo lo
   posible para ti. Mañana seguimos.» y, junto a «Preparar candidatura», que pasa a «Preparar mañana»: «Hoy ya hemos
   trabajado todo lo posible para ti. Si la pides ahora, la preparamos mañana.» (RF-17.20). SI no queda margen del

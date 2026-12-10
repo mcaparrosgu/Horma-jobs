@@ -36,6 +36,9 @@ const textoNoConstaVarios = (requisitos) => {
 };
 
 const TEXTOS = {
+  ejemploAviso: "Esto es un ejemplo, con una persona y una oferta inventadas.",   // RF-17.16c
+  citasTitulo: "De dónde sale cada línea",   // RF-17.16d
+  citasVer: "Ver las citas",
   compatibilidad: "Número de 0 a 100 de lo bien que encajan tu experiencia y formación con lo que pide la oferta. Orienta, no decide. Despliega la fila para ver por qué.",
   sinCompatibilidad: "Sin compatibilidad",
   pideMenos: "Pide menos de lo que tienes",
