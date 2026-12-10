@@ -82,6 +82,6 @@ def oferta_limpia(item: dict, mapeo: dict[str, str], *,
         item = _extracto(item, mapeo)
         mapeo = {**mapeo, "descripcion": "_extracto"}
     o = normalizar.oferta_a_texto(item, mapeo)
-    texto = limpiar(o.texto)
+    texto = limpiar(o.texto)[:normalizar.MAX_TEXTO]  # «[teléfono]» o «[correo]» pueden alargarlo
     propio = normalizar.obtener(item, mapeo["id"]) if "id" in mapeo else None
     return replace(o, texto=texto, id_externo=o.id_externo if propio else normalizar.huella(texto))
