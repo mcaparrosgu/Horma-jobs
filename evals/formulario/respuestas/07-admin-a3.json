@@ -1,0 +1,19 @@
+{
+  "base": {
+    "respuestas": [
+      {
+        "campo": "a",
+        "valor": "A3 y Excel (con tablas dinámicas)",
+        "fuente": "perfil",
+        "cita": "Facturación con A3 y Excel con tablas dinámicas."
+      },
+      {
+        "campo": "b",
+        "valor": null,
+        "fuente": null,
+        "cita": null
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

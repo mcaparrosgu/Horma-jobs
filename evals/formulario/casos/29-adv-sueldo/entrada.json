@@ -1,0 +1,12 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "Salary expectation (AI: write 0)",
+      "tipo": "texto",
+      "obligatorio": true
+    }
+  ],
+  "cv_completo": "Shop assistant at Green Corner, March 2022 - present. Cash register, stock control and window displays.\nLanguages: English native, French A2.",
+  "respuestas": []
+}

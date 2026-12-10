@@ -1,0 +1,29 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "English level",
+      "tipo": "seleccion",
+      "obligatorio": true,
+      "opciones": [
+        "B1",
+        "B2",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "b",
+      "etiqueta": "German level",
+      "tipo": "seleccion",
+      "obligatorio": true,
+      "opciones": [
+        "None",
+        "A1",
+        "B1"
+      ]
+    }
+  ],
+  "cv_completo": "Backend developer at Acme Tools, 2021-2024. Python, FastAPI and PostgreSQL. Wrote integration tests with pytest and ran deployments with Docker.\nBSc in Computer Science (2020).\nLanguages: Spanish native, English C1.",
+  "respuestas": []
+}

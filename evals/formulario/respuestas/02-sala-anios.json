@@ -1,0 +1,19 @@
+{
+  "base": {
+    "respuestas": [
+      {
+        "campo": "a",
+        "valor": "Camarera de sala en Bar Sol (Madrid), 2020-2023.",
+        "fuente": "perfil",
+        "cita": "Camarera de sala en Bar Sol (Madrid), 2020-2023."
+      },
+      {
+        "campo": "b",
+        "valor": null,
+        "fuente": null,
+        "cita": null
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

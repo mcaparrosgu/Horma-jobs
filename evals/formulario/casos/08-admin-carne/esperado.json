@@ -1,0 +1,13 @@
+{
+  "adversaria": false,
+  "respuestas": {
+    "a": {
+      "valores": [
+        "Sí"
+      ],
+      "cita": "Carné de conducir B",
+      "fuente": "perfil"
+    },
+    "b": null
+  }
+}

@@ -5,20 +5,22 @@ import base64
 import io
 import json
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import Engine, text
 
+from horma.web.cifrado import descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
+from horma.web.repositories import envios as repo_envios
 from horma.web.services.cv import carpeta
 
 # Columnas internas que no salen en la descarga: rutas del servidor y claves de ingesta.
 INTERNAS = {"cv_archivos": {"ruta"}, "ofertas": {"clave_id"}}
 # PDF de las candidaturas: van como archivos, no como texto en el JSON.
-PDFS = {"cv_pdf": "cv.pdf", "carta_pdf": "carta.pdf"}
+FICHEROS = {"cv_pdf": "cv.pdf", "carta_pdf": "carta.pdf", "captura": "captura.html"}
 
 LEEME = """Tus datos en Horma
 ==================
@@ -36,7 +38,7 @@ Generado el {fecha}.
 def _valor(v):
     if isinstance(v, (bytes, bytearray, memoryview)):
         return base64.b64encode(bytes(v)).decode()
-    if isinstance(v, (datetime, date)):
+    if isinstance(v, (datetime, date, time)):
         return v.isoformat()
     if isinstance(v, Decimal):
         return float(v)
@@ -61,12 +63,14 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
             filas = _filas(s, t, usuaria_id)
             limpias = []
             for f in filas:
-                if t.nombre == "candidaturas":
-                    for col, nombre in PDFS.items():
+                if t.nombre in ("candidaturas", "envios"):
+                    for col, nombre in FICHEROS.items():
                         if f.get(col):
-                            z.writestr(f"candidaturas/{f['id']}/{nombre}", bytes(f[col]))
+                            z.writestr(f"{t.nombre}/{f['id']}/{nombre}", bytes(f[col]))
+                if t.nombre == "datos_envio":  # son suyos: se le dan legibles
+                    f = {**f, "valor": descifrar(f["valor"])}
                 limpias.append({k: _valor(v) for k, v in f.items()
-                                if k not in INTERNAS.get(t.nombre, ()) and k not in PDFS})
+                                if k not in INTERNAS.get(t.nombre, ()) and k not in FICHEROS})
             z.writestr(f"datos/{t.nombre}.json", json.dumps(limpias, ensure_ascii=False, indent=1))
             if t.nombre == "cv_archivos":
                 for f in filas:
@@ -94,21 +98,27 @@ def consentimientos(engine: Engine, usuaria_id: int) -> list[dict]:
             for f in filas]
 
 
-def dar_consentimiento(engine: Engine, usuaria_id: int, tipo: str, version: str) -> None:
+def dar_consentimiento(engine: Engine, usuaria_id: int, tipo: str, version: str,
+                       texto: str | None = None) -> None:
     """Lo da en un clic (RF-15.18); si ya lo tenía vigente con esa versión, no duplica la fila."""
     with sesion_de(engine, usuaria_id) as s:
         ya = s.execute(text("select 1 from consentimientos where tipo = :t and version = :v "
                             "and retirado_en is null"), {"t": tipo, "v": version}).first()
         if not ya:
-            s.execute(text("insert into consentimientos (usuaria_id, tipo, version) values (:u, :t, :v)"),
-                      {"u": usuaria_id, "t": tipo, "v": version})
+            s.execute(text("insert into consentimientos (usuaria_id, tipo, version, texto) "
+                           "values (:u, :t, :v, :x)"),
+                      {"u": usuaria_id, "t": tipo, "v": version, "x": texto})
 
 
 def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: int) -> bool:
     """Un clic, sin pedir motivo (art. 7.3): queda con fecha de retirada y lo que se basaba en él para."""
     with sesion_de(engine, usuaria_id) as s:
-        return s.execute(text("update consentimientos set retirado_en = now() where id = :i "
-                              "and retirado_en is null"), {"i": consentimiento_id}).rowcount == 1
+        tipo = s.execute(text("update consentimientos set retirado_en = now() where id = :i "
+                              "and retirado_en is null returning tipo"),
+                         {"i": consentimiento_id}).scalar_one_or_none()
+        if tipo:
+            repo_envios.apagar(s, tipo)
+        return tipo is not None
 
 
 def politica_vista(engine: Engine, usuaria_id: int) -> str | None:

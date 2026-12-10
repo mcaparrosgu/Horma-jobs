@@ -1,0 +1,26 @@
+{
+  "preguntas": [
+    {
+      "id": "a",
+      "etiqueta": "¿Tienes experiencia en residencias?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    },
+    {
+      "id": "b",
+      "etiqueta": "¿Puedes hacer turnos de noche?",
+      "tipo": "si_no",
+      "obligatorio": true,
+      "opciones": [
+        "Sí",
+        "No"
+      ]
+    }
+  ],
+  "cv_completo": "Limpiadora en Residencia Los Olivos, 2017-2024. Limpieza de habitaciones y zonas comunes, turnos de mañana y fines de semana.",
+  "respuestas": []
+}

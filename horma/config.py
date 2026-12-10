@@ -35,6 +35,13 @@ class Ajustes(BaseSettings):
     # Entrada (spec 015, RF-15.1): cerrada hasta el paso 9. Solo entran las admins y los correos verificados
     # de la lista de pruebas. Abrirla exige `abierta` y los datos de la responsable (RF-15.21).
     horma_entrada: str = "cerrada"
+    horma_envio_modo: str = "prueba"  # «real» solo en la parte 3 de la spec 011 (RF-11.16)
+    horma_correos_prueba: str = ""  # RT-20: en modo prueba, solo se escribe a estas (con comas)
+    horma_portal_prueba: str = "normal"  # variante del portal de mentira (RF-11.16)
+    tope_coste_envio: float = 0.05  # USD: responder un formulario (modelo pequeño)
+    horma_dominio_correo: str = "hormajobs.com"  # el de la dirección de Horma de cada usuaria (D-180)
+    # Cifra los datos de un envío (RF-11.9). Se genera una vez y no se cambia: sin ella no se leen.
+    horma_clave_datos: str = ""
     horma_cuentas_prueba: str = ""  # correos verificados de Google separados por comas
     horma_responsable_nombre: str = ""
     horma_responsable_nif: str = ""
