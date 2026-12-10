@@ -151,5 +151,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     nueva, la usuaria la ve al entrar antes de seguir y queda registrada; el texto bajo el botón de Google es el de
     RF-15.19.
   - **Hecho (8-dic):** `/privacidad`, `/proveedores`, `/aviso-legal` (sin sesión; datos de la responsable de `GET /api/legal`, de los ajustes), texto de RF-15.19 bajo Google, versión en `web/legal.py`; `/api/yo` da `politica_pendiente` y `/politica-nueva` la muestra antes de seguir; `POST /api/cuenta/politica/vista` la registra. Tests: `tests/test_s15_textos_legales.py`. **Capturas (9-dic):** solo `/privacidad` a 390 px en claro, bien; el resto se repite tras reconstruir. `capturas.js` ya incluye las cinco pantallas nuevas. Textos: borradores de F9, a revisar por la asesoría (DEP-04) antes del paso 9.
+- [ ] T23 — **Fallo (10-dic):** el filtro de datos delicados deja pasar al modelo, en un CV, «baja por ansiedad»,
+  «por depresión», «por una operación»… (RF-15.5). «Baja por enfermedad, 2019-2020» se conserva en el set `perfil`
+  porque la spec 009 (RF-9.1d) guarda las fechas de una baja como periodo cubierto, sin el motivo. Falta decidir cómo
+  cumplir las dos; sin tocar código.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
