@@ -321,22 +321,25 @@ quiera.)*
   «Ya llega…» y sus ofertas, y que la alerta no le llega copiada) va en el lote de T47.
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
-- [ ] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
+- [x] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
   crea nadie) y quitar el envío al momento del bloque D (`aplicar.avanzar`).
   - **Test:** con el reloj simulado, el aviso sale la víspera y la tanda a su hora y solo en sus días; lo del sábado
     sale el lunes; con el equipo apagado a esa hora, una sola tanda al encenderse; nunca pasa del tope.
-- [ ] T42 — «Parar» en cada una, pausar la regla, «Parar todo» y apagado general.
+- [x] T42 — «Parar» en cada una, pausar la regla, «Parar todo» y apagado general.
   - **Test:** «Parar todo» en mitad de una tanda corta el envío siguiente; el apagado general gana a todo; parar
     pregunta el porqué y, con más de una de cada cinco paradas, propone pausar.
-- [ ] T43 — Bloque «Horma envía por ti» en Candidaturas y texto de retirada.
+- [x] T43 — Bloque «Horma envía por ti» en Candidaturas y texto de retirada.
   - **Navegador:** Candidaturas.
-- [ ] T44 — Vigilancia de portales y pausa automática.
+- [x] T44 — Vigilancia de portales y pausa automática.
   - **Test:** un formulario que cambia pausa su portal y pasa sus envíos a `enviala_tu`; dos fallos seguidos, igual; el
     resto sigue.
-- [ ] T45 — Admin › Envíos y alertas.
+- [x] T45 — Admin › Envíos y alertas.
   - **Test:** «Reactivar» devuelve el portal a en marcha; la alerta no lleva datos personales; avisa si la tanda no
     arranca o el buzón calla.
   - **Navegador:** Admin › Envíos.
+  - **Hecho (10-dic; `tests/test_s11_envio_h_*.py`):** bloque H construido (`services/tanda.py` y `portales.py`,
+    migración 0061); Candidaturas y Admin › Envíos, comprobados a 390 y 1280 px. Los supuestos, en las aclaraciones
+    («Bloque H»). El aviso de «buzón callado» llega con el bloque G.
 - T46 — Retirada (D-261): con Horma en el servidor desde la semana 2, la tanda la lanza su `worker`; no hace falta despertar
   el PC.
 - [ ] T47 — 🛑 Puerta del paso 7 (Mar): lote 2 (F, G con su dirección de Horma, alertas y H) y recorrido completo en
