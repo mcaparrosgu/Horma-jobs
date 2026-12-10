@@ -22,3 +22,6 @@ services:
     # Chromium solo confía en su base NSS: el arranque de la imagen carga este certificado (solo si está montado).
     volumes:
       - ./.ca-local/ca.crt:/run/ca-local/ca.crt:ro
+  navegador-envio:
+    build:
+      secrets: [ca_local]

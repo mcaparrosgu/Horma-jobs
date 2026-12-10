@@ -284,3 +284,22 @@ def anotar_portal(s: Session, portal: str, **campos) -> None:
     if campos:
         cambios = ", ".join(f"{k} = :{k}" for k in campos)
         s.execute(text(f"update portales_envio set {cambios} where portal = :p"), {**campos, "p": portal})
+
+
+# --- Bloque F: el paso del navegador (RF-11.35d) ------------------------------------------------------------
+def fijar_paso(s: Session, envio_id: int, paso: dict | None) -> None:
+    s.execute(text("update envios set paso = cast(:p as jsonb) where id = :i"),
+              {"i": envio_id, "p": None if paso is None else json.dumps(paso, ensure_ascii=False)})
+
+
+def paso(s: Session, envio_id: int) -> dict | None:
+    return s.execute(text("select paso from envios where id = :i"), {"i": envio_id}).scalar()
+
+
+def pasos_en_curso(s: Session) -> list[dict]:
+    """De quién es cada envío con un paso; en qué va se mira con la sesión de su dueña."""
+    return [dict(f) for f in s.execute(text("select * from envio_pasos()")).mappings()]
+
+
+def duena_del_paso(s: Session, envio_id: int) -> int | None:
+    return s.execute(text("select usuaria_id from envio_pasos() where id = :i"), {"i": envio_id}).scalar()

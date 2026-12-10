@@ -22,9 +22,10 @@ from horma.tools.leer_pdf import fallos_graves, leer_pdf
 from horma.tools.puerta_envio import Freno, Puerta, puerta
 from horma.tools.responder_formulario import Datos
 from horma.web import legal
-from horma.web.canales.base import Canal, FalloDeRed
+from horma.web.canales.base import Canal, Captcha, FalloDeRed
 from horma.web.canales.guardia import PORTAL
 from horma.web.canales.mentira import CanalDeMentira
+from horma.web.canales.navegador import CanalNavegador
 from horma.web.cifrado import descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import contacto as repo_contacto
@@ -46,8 +47,11 @@ class Parado(Exception):
     """Lo paró ella o el apagado general justo antes de pulsar."""
 
 
-def _canal() -> Canal:
-    return CanalDeMentira()   # el de navegador llega con el bloque F; ningún portal real está admitido
+def canal(engine: Engine, usuaria_id: int, envio_id: int) -> Canal:
+    """Con clave de envío hay contenedor de navegador; sin ella, el portal de mentira se lee sin red."""
+    if ajustes().horma_clave_envio:
+        return CanalNavegador(engine, usuaria_id, envio_id)
+    return CanalDeMentira()
 
 
 def _url_del_portal() -> str:
@@ -159,17 +163,17 @@ def _pdfs(estado: dict) -> tuple[str, bytes | None, bytes | None]:
     return resultado, hechos.get("cv"), hechos.get("carta")
 
 
-def _leer_formulario() -> Formulario | None:
+def _leer_formulario(por: Canal) -> Formulario | None:
     """Con un solo reintento antes de enviar (RF-11.14); None si el portal no responde."""
     for _ in range(2):
         try:
-            return _canal().leer_formulario(_url_del_portal())
+            return por.leer_formulario(_url_del_portal())
         except FalloDeRed:
             continue
     return None
 
 
-def ejecutar(estado: dict, proveedor: Proveedor | None = None) -> dict:
+def ejecutar(estado: dict, proveedor: Proveedor | None = None, por: Canal | None = None) -> dict:
     """Fuera de la base: «¿sigue abierta?», los PDF, el formulario y sus respuestas."""
     if estado["omitir"]:
         return estado
@@ -180,7 +184,7 @@ def ejecutar(estado: dict, proveedor: Proveedor | None = None) -> dict:
         return {**estado, "cerrada": True}
     pdf, cv, carta = _pdfs(estado)
     estado = {**estado, "pdf": pdf, "cv_pdf": cv, "carta_pdf": carta}
-    formulario = _leer_formulario()
+    formulario = _leer_formulario(por or CanalDeMentira())
     if formulario is None:
         return {**estado, "sin_red": True}
     if formulario.captcha:
@@ -258,7 +262,7 @@ def preparar(engine: Engine, usuaria_id: int, envio_id: int, proveedor: Proveedo
         estado = cargar(s, envio_id)
     if not estado["omitir"] and estado["envio"]["origen"] == "regla":
         estado["cumple_regla"] = cumple_regla(engine, usuaria_id, estado)
-    estado = ejecutar(estado, proveedor)
+    estado = ejecutar(estado, proveedor, canal(engine, usuaria_id, envio_id))
     with sesion_de(engine, usuaria_id) as s:
         guardar(s, usuaria_id, estado)
 
@@ -316,19 +320,22 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
             _cambiar(s, fila, "enviando", enviado_en=datetime.now(UTC))
         pulsado = True
 
-    canal, captura, motivo, destino = _canal(), None, None, None
+    por, captura, motivo, destino = canal(engine, usuaria_id, envio_id), None, None, None
     for intento in (1, 2):
         try:
             url = _url_del_portal()
-            formulario = canal.leer_formulario(url)
+            formulario = por.leer_formulario(url)
             if formulario.captcha:
                 destino, motivo = "enviala_tu", CAPTCHA
                 break
             if _faltan(formulario, respuestas):
                 destino = "preparando"   # el formulario ha cambiado: se vuelve a rellenar
                 break
-            captura = canal.confirmar(canal.enviar(url, formulario, respuestas, ficheros, al_pulsar))
+            captura = por.confirmar(por.enviar(url, formulario, respuestas, ficheros, al_pulsar))
             destino = "enviada" if captura else "sin_confirmar"
+            break
+        except Captcha:
+            destino, motivo = "enviala_tu", CAPTCHA
             break
         except Parado:
             with sesion_de(engine, usuaria_id) as s:
@@ -384,6 +391,11 @@ def _listo(s: Session, envio: dict) -> str | tuple[list[Respuesta], dict[str, by
         return "pendiente_de_ti"
     if frenos:
         return "en_tanda"   # tope o envío apagado: espera su momento
+    return para_enviar(s, envio)
+
+
+def para_enviar(s: Session, envio: dict) -> tuple[list[Respuesta], dict[str, bytes]]:
+    """Lo que se escribe en el formulario, con los datos de RF-11.9 descifrados solo en memoria."""
     datos = {t: descifrar(v) for t, v in repo.datos_de(s, envio["id"]).items()}
     respuestas = [Respuesta.model_validate(r) for r in envio["respuestas"]]
     respuestas = [r.model_copy(update={"valor": datos.get(r.dato)}) if r.origen == "datos" else r

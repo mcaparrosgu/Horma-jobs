@@ -51,6 +51,7 @@ class Ajustes(BaseSettings):
     # Ingestor y consola: hablan con la API, nunca con la base de datos (RF-1.2)
     horma_api_url: str = "http://127.0.0.1:8000"
     horma_clave_ingesta: str = ""
+    horma_clave_envio: str = ""  # alcance «envio»: la del navegador del envío (spec 011, bloque F)
 
     # Fase 2: archivos de CV (volumen solo de la API) y topes de coste por tipo de tarea (USD)
     ruta_archivos: str = "data/archivos"
