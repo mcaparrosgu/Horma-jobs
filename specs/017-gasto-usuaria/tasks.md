@@ -84,12 +84,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con una usuaria en su tope del día sale una alerta al día, sin identificadores; sin ninguna, no sale; la
     de más de 5 USD al día sigue igual.
 
-> **Relevo (10-dic, `gasto-topes` construida: T02 a T07).** PR abierto, **sin fusionar** hasta el 16-dic (toca el
-> worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade` (la 0063 ha
-> cambiado). La pantalla de «en espera», «guardada» y «Tengo un código» es de `gasto-pantallas` (T08), que espera a
-> que esta rama esté en `main`.
+> **Relevo (10-dic, `gasto-topes` construida: T02 a T07).** PR #138 en verde, **sin fusionar** hasta el 16-dic
+> (toca el worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade` (la 0063 ha
+> cambiado). La pantalla de «en espera», «guardada» y «Tengo un código» es de `gasto-pantallas` (T08), que sigue en una
+> sesión nueva, en su rama creada desde `gasto-topes`; se fusiona después de ella.
 
-### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 la rama anterior en `main`
+### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 fusionar, después de la rama anterior
 - [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
   ejemplo» y «Tengo un código», el canje, «Preparar mañana», «Guardar oferta» y «Guardar para enero» con sus textos
   (F19, apartado 2; F8, apartados 4 y 8), la pregunta al volver a tener candidaturas, el hueco de los botones de compra
