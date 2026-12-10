@@ -11,7 +11,7 @@ from typing import Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Estado = Literal["borrador", "aprobada", "enviada", "entrevista", "cerrada"]
-Preparacion = Literal["en_curso", "lista", "pendiente_de_ti", "error"]
+Preparacion = Literal["en_curso", "lista", "pendiente_de_ti", "error", "en_espera"]
 Canal = Literal["correo", "web", "linkedin", "otro"]  # lista ampliable (P3)
 MotivoCierre = Literal["rechazo", "descartada", "retirada", "contratada"]  # contratada: RF-10.17
 EtiquetaRespuesta = Literal["entrevista", "rechazo", "piden_informacion", "otro"]
