@@ -88,7 +88,7 @@ def motor_migrador(bd_migrada):
 
 
 @pytest.fixture(autouse=False)
-def bd_limpia(motor_migrador):
+def bd_limpia(request, motor_migrador):
     """Tablas vacías y la semilla de fuentes recién sembrada."""
     from horma.web.semilla import sembrar_fuentes
 
@@ -97,10 +97,36 @@ def bd_limpia(motor_migrador):
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
                        "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes, "
-                       "exclusiones_ingesta, informes_vigia, portales_envio "
+                       "exclusiones_ingesta, informes_vigia, portales_envio, codigos_pase "
                        "RESTART IDENTITY CASCADE"))
         c.execute(text("update ajustes_sistema set valor = fabrica"))
         sembrar_fuentes(c)
+        c.execute(text(PLANES_DE_FABRICA))
+        c.execute(text("DROP TRIGGER IF EXISTS prueba_pase ON usuarias"))
+        if "sin_pase_de_prueba" not in request.fixturenames:
+            c.execute(text(PASE_DE_PRUEBA))
+
+
+# 017: con el gratuito no hay candidaturas ni puntuar solo; cada usuaria nueva de los tests entra con un pase
+# en vigor. Los que prueban el gratuito piden `sin_pase_de_prueba`.
+PLANES_DE_FABRICA = (
+    "update planes set (candidaturas_periodo, tope_periodo_usd, tope_dia_usd, tope_dia_paquete_usd, "
+    "puntuar_dia_usd) = (select f.candidaturas_periodo, f.tope_periodo_usd, f.tope_dia_usd, "
+    "f.tope_dia_paquete_usd, f.puntuar_dia_usd from jsonb_populate_record(null::planes, fabrica) f)")
+PASE_DE_PRUEBA = """
+CREATE OR REPLACE FUNCTION prueba_dar_pase() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public AS $$ BEGIN
+    INSERT INTO pases (usuaria_id, desde, hasta, origen)
+        VALUES (NEW.id, now() - interval '1 minute', now() + interval '30 days', 'codigo');
+    RETURN NEW;
+END $$;
+CREATE TRIGGER prueba_pase AFTER INSERT ON usuarias FOR EACH ROW EXECUTE FUNCTION prueba_dar_pase();
+"""
+
+
+@pytest.fixture
+def sin_pase_de_prueba():
+    """Marca de los tests de la 017 que necesitan usuarias en el gratuito."""
 
 
 @pytest.fixture(autouse=True)

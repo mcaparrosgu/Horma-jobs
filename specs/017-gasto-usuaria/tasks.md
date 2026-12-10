@@ -35,7 +35,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   (D-296).*
 
 ### `gasto-topes` (RF-17.1 a 17.13, 17.20 a 17.24c, 17.26 a 17.28) 🔒 paso 4 (015) en `main`
-- [ ] T02 — Migración `s17_gasto`: `planes` con `gratuito` y `pase` y sus valores de fábrica, las cuatro claves de
+- [x] T02 — Migración `s17_gasto`: `planes` con `gratuito` y `pase` y sus valores de fábrica, las cuatro claves de
   `ajustes_sistema`, `pases`, `paquetes`, `codigos_pase`, `consumo`, `usuarias.puntuadas_gratis_en`,
   `candidaturas.contada_en` y `contada_de`, `en_espera` con `espera` y `espera_desde`, `tareas.sola`, las funciones
   `gasto_periodo_usuaria`, `gasto_sola_hoy`, `saldo_paquete`, `canjear_codigo` y `uso_por_usuaria`, y un pase de 30
