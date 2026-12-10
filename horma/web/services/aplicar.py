@@ -230,7 +230,7 @@ def guardar(s: Session, usuaria_id: int, estado: dict) -> None:
         return _cambiar(s, envio, "enviala_tu", motivo="La oferta ya no está abierta.", pendientes=[],
                         **comunes)
     comunes |= {"pdf": estado["pdf"], "cv_pdf": estado["cv_pdf"], "carta_pdf": estado["carta_pdf"],
-                "preparado_en": datetime.now(UTC)}
+                "preparado_en": repo.hora_de_la_base(s)}
     if estado.get("captcha"):
         return _cambiar(s, envio, "enviala_tu", motivo=CAPTCHA, pendientes=[], **comunes)
     if estado.get("sin_red"):
