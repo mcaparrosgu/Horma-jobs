@@ -207,6 +207,11 @@ def apagado_general(s: Session) -> bool:
     return bool(s.execute(text("select valor from ajustes_sistema where clave = 'envio_apagado'")).scalar())
 
 
+def hora_de_la_base(s: Session) -> datetime:
+    """La misma que pone `actualizado_en`: el reloj del `worker` puede ir unos milisegundos aparte."""
+    return s.execute(text("select now()")).scalar_one()
+
+
 def apagar_general(s: Session, apagado: bool) -> None:
     s.execute(text("update ajustes_sistema set valor = :v where clave = 'envio_apagado'"),
               {"v": int(apagado)})
