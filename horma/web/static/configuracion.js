@@ -113,6 +113,7 @@ async function pintarEnvio() {
   if (!r.ok) return;
   const e = r.datos;
   $("ajustes-envio").hidden = false;
+  if (location.hash === "#ajustes-envio") $("ajustes-envio").scrollIntoView();
   const ajuste = (cambios) => guardarEnvio("/api/envio/ajustes", "PUT", cambios);
 
   const interruptor = casilla(TEXTOS.envio.interruptor, e.activo, async (activo) => {

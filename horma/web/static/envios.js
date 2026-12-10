@@ -47,7 +47,56 @@ async function medir() {
   }
 }
 
+async function cargarEstado() {
+  const t = TEXTOS.envio.admin;
+  const r = await api("/api/admin/envios/estado");
+  if (!r.ok) { $("aviso-envios").textContent = r.motivo; return; }
+  $("aviso-envios").textContent = "";
+  const { apagado, portales } = r.datos;
+  $("apagado-estado").textContent = apagado ? t.estaApagado : t.estaEncendido;
+  const boton = $("apagado");
+  boton.hidden = false;
+  boton.textContent = apagado ? t.encender : t.apagar;
+  boton.onclick = () => mandar("/api/admin/envios/apagado", "PUT", { apagado: !apagado });
+
+  const cabecera = nodo("tr");
+  t.columnas.forEach((c) => cabecera.append(nodo("th", c)));
+  const encabezado = nodo("thead");
+  encabezado.append(cabecera);
+  const cuerpo = nodo("tbody");
+  portales.forEach((p) => {
+    const tr = nodo("tr");
+    const visto = p.comprobado_en ? new Date(p.comprobado_en).toLocaleString("es-ES") : t.nunca;
+    tr.append(nodo("td", p.portal), nodo("td", p.en_pausa ? t.enPausa : t.enMarcha), nodo("td", visto),
+      nodo("td", p.ultimo_fallo || "—"));
+    const celda = nodo("td");
+    if (p.en_pausa) {
+      const b = nodo("button", t.reactivar, "secundario");
+      b.type = "button";
+      b.onclick = () => mandar(`/api/admin/envios/portales/${encodeURIComponent(p.portal)}/reactivar`, "POST");
+      celda.append(b);
+    }
+    tr.append(celda);
+    cuerpo.append(tr);
+  });
+  if (!portales.length) {
+    const td = nodo("td", t.sinPortales);
+    td.colSpan = t.columnas.length;
+    const tr = nodo("tr");
+    tr.append(td);
+    cuerpo.append(tr);
+  }
+  $("portales").replaceChildren(encabezado, cuerpo);
+}
+
+async function mandar(ruta, metodo, cuerpo) {
+  const r = await api(ruta, { metodo, cuerpo });
+  if (!r.ok) { $("aviso-envios").textContent = r.motivo; return; }
+  await cargarEstado();
+}
+
 (async () => {
   if (!(await arrancarAdmin())) return;
+  cargarEstado();
   $("medir").addEventListener("click", medir);
 })();

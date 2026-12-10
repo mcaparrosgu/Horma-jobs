@@ -28,6 +28,10 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "Fuente de ingesta en pausa", f"{valor:.0f} pasadas fallidas seguidas"
     if tipo == "pdf_ilegible":
         return "Un PDF no se lee bien", f"{valor:.0f} PDF con fallos graves de lectura"
+    if tipo == "envio_pausa":
+        return "Un portal de envío en pausa", f"{valor:.0f} fallo(s) al comprobarlo o al enviar"
+    if tipo == "envio_tanda":
+        return "La tanda de envíos no ha salido", f"{valor:.0f} tanda(s) con fallo"
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     return "Tasa de errores", f"{valor * 100:.1f} % (umbral {umbral * 100:.1f} %)"
@@ -41,8 +45,12 @@ def _texto_correo(tipo: str, valor: float, umbral: float, a: Ajustes) -> tuple[s
 
 def enviar_correo(asunto: str, cuerpo: str, a: Ajustes) -> None:
     """Correo por SMTP con STARTTLS. Texto fijo: sin datos de usuarias."""
+    enviar_a(a.alertas_correo, asunto, cuerpo, a)
+
+
+def enviar_a(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> None:
     msg = EmailMessage()
-    msg["Subject"], msg["To"] = asunto, a.alertas_correo
+    msg["Subject"], msg["To"] = asunto, destino
     msg["From"] = a.smtp_usuario or a.alertas_correo
     msg.set_content(cuerpo)
     with smtplib.SMTP(a.smtp_host, a.smtp_port, timeout=15) as smtp:
@@ -92,7 +100,7 @@ def _enviar_pendientes_de_ingesta(s, a: Ajustes, enviar: Enviar) -> None:
     if not correo_configurado(a):
         return
     for f in s.execute(text("select id, tipo, valor, umbral, detalle from alertas "
-                            "where (tipo like 'ingesta%' or tipo = 'pdf_ilegible') "
+                            "where (tipo like 'ingesta%' or tipo like 'envio%' or tipo = 'pdf_ilegible') "
                             "and not correo_enviado and creada_en > now() - interval '1 day'")
                        ).mappings().all():
         asunto, cuerpo = _texto_correo(f["tipo"], float(f["valor"]), float(f["umbral"]), a)

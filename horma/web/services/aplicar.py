@@ -17,6 +17,7 @@ from horma.schemas.envio import Formulario, Pausa, Respuesta, transicion_envio
 from horma.tools import eliminatorios as elim
 from horma.tools import sigue_abierta
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, elegir, generar_pdf
+from horma.tools.horario_tanda import local
 from horma.tools.leer_pdf import fallos_graves, leer_pdf
 from horma.tools.puerta_envio import Freno, Puerta, puerta
 from horma.tools.responder_formulario import Datos
@@ -32,7 +33,7 @@ from horma.web.repositories import envios as repo
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles, tareas
 from horma.web.services import envios as servicio_envios
-from horma.web.services import presupuesto
+from horma.web.services import portales, presupuesto
 
 log = logging.getLogger("horma.envios")
 CERROJO = 1800120
@@ -41,12 +42,21 @@ SIN_PREPARAR = "No se ha podido preparar este envío."
 CAPTCHA = "El portal pide un captcha: este envío lo haces tú."
 
 
+class Parado(Exception):
+    """Lo paró ella o el apagado general justo antes de pulsar."""
+
+
 def _canal() -> Canal:
     return CanalDeMentira()   # el de navegador llega con el bloque F; ningún portal real está admitido
 
 
 def _url_del_portal() -> str:
     return PORTAL + ajustes().horma_portal_prueba
+
+
+def _apagado(engine: Engine) -> bool:
+    with sesion_sistema(engine) as s:
+        return repo.apagado_general(s)
 
 
 def _pausa(campo: str, texto: str, motivo: str) -> dict:
@@ -298,8 +308,11 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
 
     def al_pulsar() -> None:
         nonlocal pulsado
+        apagado = _apagado(engine)
         with sesion_de(engine, usuaria_id) as s:
-            fila = repo.envio(s, envio_id)   # si ella lo paró entretanto, aquí falla y no se pulsa
+            fila = repo.envio(s, envio_id)
+            if apagado or fila["estado"] != "en_tanda":   # no se pulsa (RF-11.22b)
+                raise Parado
             _cambiar(s, fila, "enviando", enviado_en=datetime.now(UTC))
         pulsado = True
 
@@ -317,6 +330,9 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
             captura = canal.confirmar(canal.enviar(url, formulario, respuestas, ficheros, al_pulsar))
             destino = "enviada" if captura else "sin_confirmar"
             break
+        except Parado:
+            with sesion_de(engine, usuaria_id) as s:
+                return repo.envio(s, envio_id)["estado"]
         except FalloDeRed:
             if pulsado:   # dudoso: sin reintento (RF-11.14)
                 destino, motivo = "sin_confirmar", "Se cortó al enviarla: compruébalo en la empresa."
@@ -330,7 +346,9 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
             return fila["estado"]
         extra = {"pendientes": [_pausa("red", SIN_RED, "aviso")]} if destino == "pendiente_de_ti" else {}
         _cambiar(s, fila, destino, motivo=motivo, captura=captura, **extra)
-        return destino
+    if destino in ("enviada", "sin_confirmar", "pendiente_de_ti"):   # RF-11.23: dos fallos seguidos, pausa
+        portales.resultado(engine, "mentira", bien=destino == "enviada")
+    return destino
 
 
 def _faltan(formulario: Formulario, respuestas: list[Respuesta]) -> bool:
@@ -395,21 +413,34 @@ def documento(engine: Engine, usuaria_id: int, envio_id: int, cual: str) -> byte
 
 
 # --- programador --------------------------------------------------------------------------------------------
-def avanzar(engine: Engine) -> None:
-    """Lo que no espera a nadie: encola lo que se puede preparar, envía lo que está en la tanda (hasta el
-    bloque H, sin esperar a la hora) y retoma lo parado por un aviso que ella ya arregló (RF-11.10)."""
+def avanzar(engine: Engine, ahora: datetime | None = None) -> None:
+    """Lo que no espera a nadie: encola lo que se puede preparar, envía lo que está en la tanda de hoy
+    (RF-11.21) y retoma lo parado por un aviso que ella ya arregló (RF-11.10)."""
+    ahora = ahora or datetime.now(UTC)
     with sesion_sistema(engine) as s:
         filas = repo.por_avanzar(s)
     for f in filas:
         try:
-            _avanzar_uno(engine, f["usuaria_id"], f["id"], f["estado"])
+            _avanzar_uno(engine, f["usuaria_id"], f["id"], f["estado"], ahora)
         except Exception as e:  # noqa: BLE001 - un envío que falla no para a los demás
             log.error("envío %s no avanzado (%s)", f["id"], type(e).__name__)
 
 
-def _avanzar_uno(engine: Engine, usuaria_id: int, envio_id: int, estado: str) -> None:
-    if estado in ("en_tanda", "enviando"):
+def _en_la_tanda_de_hoy(engine: Engine, usuaria_id: int, envio_id: int, ahora: datetime) -> bool:
+    if _apagado(engine):
+        return False
+    with sesion_de(engine, usuaria_id) as s:
+        envio = repo.envio(s, envio_id)
+        huso = (repo.ver(s) or {}).get("huso") or "Europe/Madrid"
+    return envio["tanda_fecha"] == local(ahora, huso).date()
+
+
+def _avanzar_uno(engine: Engine, usuaria_id: int, envio_id: int, estado: str, ahora: datetime) -> None:
+    if estado == "enviando" or (estado == "en_tanda"
+                                and _en_la_tanda_de_hoy(engine, usuaria_id, envio_id, ahora)):
         enviar(engine, usuaria_id, envio_id)
+        return
+    if estado == "en_tanda":
         return
     with sesion_de(engine, usuaria_id) as s:
         envio = repo.envio(s, envio_id)
