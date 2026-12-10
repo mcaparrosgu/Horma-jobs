@@ -155,5 +155,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   «por depresión», «por una operación»… (RF-15.5). «Baja por enfermedad, 2019-2020» se conserva en el set `perfil`
   porque la spec 009 (RF-9.1d) guarda las fechas de una baja como periodo cubierto, sin el motivo. Falta decidir cómo
   cumplir las dos; sin tocar código.
+  - **Propuesta (10-dic), pendiente de Mar:** al subir el CV, el código cambia solo la expresión («Baja por
+    enfermedad, 2019-2020» → «Periodo cubierto, 2019-2020») y apunta las fechas como periodo cubierto: el motivo no se
+    guarda ni llega al modelo. Sin migración ni agente; ~medio día; eval `perfil` ~0,40 USD.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
