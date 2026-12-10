@@ -15,8 +15,6 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
-- **Relevo (9-dic):** capturas pendientes para el 10-dic, con el «adelante» de la coordinadora (con SAE terminado y la
-  Horma de Mar reconstruida). El detalle, en las notas de T06, T12 y T17 de la rama `capturas-016` (sin PR).
 - **Cuándo:** carril A, tras el paso 4 (015) en `main` (semanas 2 y 3). Cada rama en el worktree del carril, con su
   `.env`, su base y su puerto.
 - **Cruces:** `flows/candidatura.py`, `web/queue/worker.py`, `static/perfil.js`, `textos.js` y `estilo.css` (013 y
@@ -62,8 +60,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     solo nube, sale el aviso de RF-16.22 y, al aceptar, queda el consentimiento con su versión; retirado en
     Configuración, vuelve a preguntar; sin API, no hay botón y sale la ayuda del teclado; el dictado se para a 5.000
     caracteres; ninguna petición a Horma lleva audio. Capturas a 1280 y 390 px, claro y oscuro.
-  - **Hecho (9-dic; `tests/test_s16_t06_dictado.py`):** componente en la guía de la spec 006; `static/dictado.js` (`respuestaConDictado`, `decidirDictado`), estilos `.dictado`, `POST /api/cuenta/consentimientos` (`dictado_nube`, versión en `web/legal.py`; retirarlo vuelve a preguntar). Supuesto (D-262): el navegador no da el tamaño del idioma, así que el aviso dice que ocupa espacio sin cifra. **Sin ejecutar:** `node tests/dictado_navegador.js` (Playwright, SpeechRecognition simulado) y las capturas a 1280 y 390 px; se lanzan con el «adelante» de la coordinadora, junto a las de T20, T21 y T25. El componente se usa en Perfil con T12.
-  - **Capturas (9-dic, noche):** `node tests/dictado_navegador.js`, en verde. El componente, a falta de las capturas (T12).
+  - **Hecho (9-dic; `tests/test_s16_t06_dictado.py`):** componente en la guía de la spec 006; `static/dictado.js` (`respuestaConDictado`, `decidirDictado`), estilos `.dictado`, `POST /api/cuenta/consentimientos` (`dictado_nube`, versión en `web/legal.py`; retirarlo vuelve a preguntar). Supuesto (D-262): el navegador no da el tamaño del idioma, así que el aviso dice que ocupa espacio sin cifra. `node tests/dictado_navegador.js`, ejecutado el 9-dic, en verde. El componente se usa en Perfil con T12.
+  - **Capturas (10-dic):** hechas con las de T12.
 - [x] T07 — Respuestas como fuente (candidatura y juez), «Volver a preparar» con respuestas nuevas y estilo con el
   documento «entrevista».
   - **Test:** con el proveedor simulado, la entrada de los redactores y del juez lleva la sección con las respuestas
@@ -131,12 +129,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (9-dic; `tests/test_s16_t12_perfil_estado.py`, 7 tests):** `GET /api/entrevista` da estado
     (sin_empezar/preparando/en_curso/hecha), preguntas con `respondida`, `hueco` y `experiencia_indice`, pendientes,
     ajuste y `seguimiento` (nº de preguntas más, solo con novedades); `PUT /api/entrevista/ajustes`; `entrevista.js`
-    (Perfil) y apartado en Configuración. **Sin comprobar en navegador ni capturas** (pase de 1280/390 px pendiente).
-  - **Capturas (9-dic, noche; relevo):** cortadas por memoria. Hechas solo 5 de «Tu entrevista» a 390 px en claro.
-    **Faltan:** 1280 px, tema oscuro y las de la 013 (T21) y la 015 (T20, T21). Rama `capturas-016` (sin PR):
-    `tests/capturas.js` con las pantallas de la entrevista y dos arreglos de `estilo.css` **sin verificar** (botones de
-    la pregunta al mismo alto; contador vacío oculto). Falló `perfil-ideas-logros` a 390 (no encuentra el botón): revisar.
-    La base del carril A estaba sin las funciones de la 0055 (la migración está bien); creadas a mano el 9-dic.
+    (Perfil) y apartado en Configuración.
+  - **Capturas (10-dic):** `node tests/capturas.js` a 390 y 1280 px, claro y oscuro, sin desbordes; revisadas las de
+    «Tu entrevista». Arreglada la separación y el ancho de los botones sueltos a 390 px. El dictado con voz real, en T16.
 - [x] T17 — 🔒 T01b firmada. Respuesta sugerida (RF-16.38; D-289 a D-293): agente `orientador_respuesta`,
   `tools/sugerencia_respuesta.py` (fuentes, comprobación y orientación general), servicio y ruta sin cola, componente
   «Respuesta sugerida» (antes en la guía) bajo la pregunta en curso, y set `orientador-respuesta` (~15 casos, 3
@@ -166,7 +161,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test de la guía fija (si Mar la elige):** cada pregunta del catálogo, salvo las de hueco, tiene su guía; todas
     empiezan por «Podrías» y no llevan cifras ni palabras delicadas; el código pone el puesto y la empresa de la
     experiencia de la pregunta y, sin experiencias, deja el hueco; ninguna llamada al modelo; nada se guarda.
-  - **Pantalla sin verificar:** capturas pendientes; ver la nota de T12.
 - [x] T13 — Política y proveedores con la entrevista, la respuesta sugerida y el dictado (versión nueva); test de
   NFR-04 con el `entrevistador`, el `orientador_respuesta` y los redactores con respuestas.
   - **Test:** con la versión nueva, la usuaria la ve al entrar; ningún prompt del `entrevistador`, del

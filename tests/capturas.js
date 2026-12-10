@@ -58,7 +58,7 @@ const pantallas = (candidatura) => [
   ['entrevista-sugerencia', '/perfil', { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver respuesta sugerida")')(p); } }],
   ['entrevista-hecha', '/perfil', { preparar: entrevista(HECHA), accion: abrirEntrevista }],
   ['entrevista-contar', '/perfil', { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
-  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.locator('#pendientes').evaluate((d) => { d.open = true; d.querySelectorAll('details').forEach((x) => { x.open = true; }); }); await pulsar('button:has-text("Ideas para medir")')(p); } }],
+  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
   ['politica-nueva', '/politica-nueva'],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
