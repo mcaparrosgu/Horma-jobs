@@ -1,4 +1,4 @@
-"""La limpieza puede alargar el texto ya recortado: la API rechaza el lote entero si pasa de 20.000 (D-303)."""
+"""La limpieza puede alargar un texto ya recortado y la API rechaza el lote entero (D-303)."""
 from horma.ingesta.limpiar import oferta_limpia
 from horma.tools.normalizar import MAX_TEXTO
 
