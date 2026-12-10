@@ -180,6 +180,10 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   se puede leer la original.
 - **Una candidatura ya preparada que se rehace y empieza sin margen** se queda como estaba, no en espera: «Quitar» la
   borraría.
+- **`activar_pase` no se escribe todavía:** el único modo de activar un pase es el código, y `canjear_codigo` lo hace
+  entero en la base. Llega con el cobro.
+- **Los códigos** los genera Horma (10 letras y cifras sin 0, O, 1 ni I); se escriben sin mirar mayúsculas y hay 5
+  intentos por minuto (`LIMITE_CODIGOS_POR_MINUTO`).
 - **`espera_desde` es el inicio del periodo en que se pidió;** el orden de llegada lo da `actualizado_en`.
 
 ## Sin comprobar

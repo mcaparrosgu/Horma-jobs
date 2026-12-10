@@ -167,7 +167,8 @@ def guardadas(s: Session) -> list[int]:
         "order by actualizado_en, id"))]
 
 
-def sacar_de_espera(s: Session, candidatura_id: int, preparacion: str, motivo_error: str | None = None) -> None:
+def sacar_de_espera(s: Session, candidatura_id: int, preparacion: str,
+                    motivo_error: str | None = None) -> None:
     s.execute(text("update candidaturas set preparacion = :p, espera = null, espera_desde = null, "
                    "motivo_error = :m, actualizado_en = now() where id = :i"),
               {"i": candidatura_id, "p": preparacion, "m": motivo_error})
