@@ -180,7 +180,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T18 — **Fallos y peticiones de la puerta (10-dic, lote 6 A, D-254):** las preguntas sin responder se contestan
   también tras «He terminado»; a medias se ven las respuestas dadas; el aviso de lo quitado queda a la vista; «baja por
   ansiedad, depresión, operación…» se quita de las respuestas; y el micrófono funciona como en las notas de voz (icono,
-  barras al oírte, «Descartar» y «Enviar»). `tests/test_s16_t18_puerta.py`. Capturas pendientes. La puntuación al
+  barras al oírte, «Descartar» y «Enviar»). `tests/test_s16_t18_puerta.py`; capturas a 1280 y 390 px vistas. La puntuación al
   dictar, a decidir.
 - [ ] T16 — 🛑 Lote de pruebas de Mar, en dos partes (D-306): escritorio, en local; móvil y dictado en el teléfono, en el
   servidor, y con ella se cierra el paso (≤ 0,6 USD; sección en `docs/plan-pruebas-manuales.md`), con
