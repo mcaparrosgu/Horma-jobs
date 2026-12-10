@@ -49,6 +49,7 @@ with sesion_de(motor, u) as s:
         "taxonomia": {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion",
                       "nivel": "junior", "stack": []},
         "experiencias": [{"puesto": "Camarera de sala y barra", "empresa": "Restaurante Bar Sol de la Plaza",
+                          "descripcion": "Atendía sala y barra y hacía el arqueo de caja.",
                           "origen": origen}],
         "preguntas_pendientes": [{"campo": "idiomas", "motivo": "ambiguo",
                                   "pregunta": "¿Qué nivel de inglés tienes?"}],
