@@ -103,6 +103,10 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.20** Junto a cada respuesta DEBERÁ haber un botón de micrófono que use el reconocimiento de voz del
   navegador, en español de España. El texto dictado DEBERÁ verse y poder corregirse antes de guardar. Horma NUNCA
   DEBERÁ recibir ni guardar el audio.
+- **RF-16.24b** *(D-319.)* CUANDO termine de dictar (no con «Descartar»), Horma DEBERÁ poner los signos de
+  puntuación y las mayúsculas a lo dictado con el agente `puntuador` (modelo pequeño), sin guardar nada. El código
+  DEBERÁ comprobar que no cambia ninguna palabra; si cambia, si el modelo falla, si no queda gasto del día o si lo
+  dictado trae un dato delicado (RF-15.5; no va al modelo), el texto se queda como llegó.
 - **RF-16.21** SI el navegador puede reconocer la voz en el dispositivo, Horma DEBERÁ usar ese modo y decir: «Tu voz
   se convierte en texto en tu dispositivo y no sale de él.». SI necesita descargar el idioma, DEBERÁ ofrecerlo una
   vez, con su tamaño, antes de pasar a la nube.

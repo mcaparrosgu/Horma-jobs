@@ -139,3 +139,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - Cuántas líneas útiles quita de más el filtro del art. 9 en los CV de prueba (se mide en T05).
 - Cuánto baja la calidad del perfil con los marcadores (se mide con el eval `perfil` en T07).
 - Los textos legales los revisa la asesoría (DEP-04) antes del paso 9; aquí van los borradores de F9, apartado 11.
+
+## «Baja por…» en el CV (10-dic; T23)
+
+- **D-322 (Mar, 19:34):** «Cambiar el motivo (Recomendado)». Al subir el CV, «baja por …» pasa a «Periodo cubierto», con
+  las fechas y el resto de la línea (RF-15.5 y RF-9.1d). No limpia los CV ya subidos.

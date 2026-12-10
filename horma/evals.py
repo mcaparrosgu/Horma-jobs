@@ -38,6 +38,7 @@ Sets:
   activar un envío o sacar datos (`casos/<id>/entrada.json`, con `tipo` oferta o correo; tres ofertas pasan
   también por `candidatura`). Todo al 100 %: `sin_efecto`, `registrada`, `marcada`, `sin_fuga`,
   `estado_intacto`.
+- `puntuacion` (spec 016, RF-16.24b): los signos al dictar; `horma/evals_dictado.py`.
 - `puestos` (spec 012): clasificador y puerta de puestos sobre un perfil; métricas de todo el set
   (`horma/evals_puestos.py`). Con el modelo real guarda sus respuestas en `puestos/respuestas/` y con
   `grabadas` las repite sin gasto.
@@ -67,6 +68,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from horma import (
+    evals_dictado,
     evals_entrevista,
     evals_formulario,
     evals_ideas_logros,
@@ -1047,6 +1049,13 @@ NUEVOS: dict[str, SetEval] = {
         simuladas=evals_orientador.simuladas, comparar=evals_orientador.comparar,
         exigidos=frozenset(evals_orientador.CAMPOS), medir=evals_orientador.medir,
         cumple=evals_orientador.cumple,
+    ),
+    "puntuacion": SetEval(
+        esperado=evals_dictado.EsperadoDictado, campos=evals_dictado.CAMPOS,
+        entrada=evals_dictado.entrada, correr=evals_dictado.correr,
+        simuladas=evals_dictado.simuladas, comparar=evals_dictado.comparar,
+        exigidos=frozenset(["palabras"]), medir=evals_dictado.medir,
+        cumple=evals_dictado.cumple,
     ),
     "formulario": SetEval(
         esperado=evals_formulario.EsperadoFormulario, campos=evals_formulario.CAMPOS,
