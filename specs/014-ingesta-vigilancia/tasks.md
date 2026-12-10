@@ -378,10 +378,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
-  *(Relevo del 9-dic, 19:04: SAE sigue leyendo por tramos, sin errores desde la ejecución 478; la última es la 488
-  (`hecha`, terminada a las 19:03), todavía ninguna `completa`. **Su día 1, pendiente:**
-  se anota cuando una cierre con `completa=true`. El 10-dic, además: releer las fichas de BOE con error que no sean
-  404 (D-303).)*
+  *(Día 1, el 9-dic: cuentan todas las activas menos Himalayas (429; su semana acaba el 16, D-280). SAE cerró `completa`
+  a las 19:12 (ejecución 490), antes de apagar el PC. Jobicy cuenta por D-304 y BOE por D-303.)*
 
 ### Cambios pequeños
 - [x] La tarea «Horma ingesta diaria» abre su ventana minimizada, para no cerrarla sin querer (10-dic, pedido de Mar;
