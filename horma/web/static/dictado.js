@@ -5,6 +5,7 @@
 const DICTADO_MAXIMO = 5000;
 const DICTADO_IDIOMA = "es-ES";
 const DICTADO_OFRECIDA = "horma.dictado.descarga_ofrecida";
+const DICTADO_ESPERA_SIGNOS = 15000;   // ms: si los signos no llegan, se queda lo dictado
 
 // Qué hace el dictado según lo que ofrece el navegador. `local` es el resultado de `available()` con
 // procesado local («available», «downloadable», «downloading», «unavailable») o null si el navegador no lo
@@ -153,6 +154,27 @@ function respuestaConDictado({ etiqueta, valor = "", maximo = DICTADO_MAXIMO, al
     parar();
   });
 
+  // Al terminar de dictar, un modelo pone los signos a lo dictado (nunca a lo escrito antes) y el servidor
+  // comprueba que no cambia ninguna palabra (RF-16.24b). Si falla o ella ya ha tocado el texto, nada cambia.
+  async function ponerSignos(antes) {
+    const entero = campo.value;
+    const dictado = entero.slice(antes.length).trim();
+    if (!dictado || !entero.startsWith(antes)) return;
+    mic.disabled = true;
+    estado.textContent = "Poniendo los signos…";
+    const espera = new Promise((fin) => setTimeout(() => fin({ ok: false }), DICTADO_ESPERA_SIGNOS));
+    const r = await Promise.race([
+      api("/api/entrevista/puntuar", { metodo: "POST", cuerpo: { texto: dictado } }), espera,
+    ]).catch(() => ({ ok: false }));
+    mic.disabled = false;
+    estado.textContent = "";
+    if (r.ok && campo.value === entero) {
+      const { texto } = juntarDictado(antes, r.datos.texto, maximo);
+      campo.value = texto;
+      cambio();
+    }
+  }
+
   function empezar() {
     reco = new Reco();
     reco.lang = DICTADO_IDIOMA;
@@ -175,10 +197,11 @@ function respuestaConDictado({ etiqueta, valor = "", maximo = DICTADO_MAXIMO, al
       if (lleno) parar();
     };
     reco.onerror = () => { alAcabar = null; parar(); estado.textContent = "No se pudo dictar. Puedes escribir tu respuesta."; };
-    reco.onend = () => {
+    reco.onend = async () => {
       if (dictando) parar();
       const sigue = alAcabar;
       alAcabar = null;
+      if (!descartado) await ponerSignos(base);
       if (sigue && campo.value.trim()) sigue();
     };
     reco.start();
