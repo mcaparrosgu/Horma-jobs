@@ -163,14 +163,16 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T26 — Lote D del 10-dic: saludo, despedida y fuentes al editar (RF-13.19b), sin «viñeta», sin botones de formato (D-313), «Volver a leer» (D-314), títulos de las ideas (D-315) y sin frase de franja (RF-12.18).
 - [x] T27 — **Fallo (10-dic, D-254):** si la oferta pide «carné de manipulador» y el CV dice «certificado de manipulador», se
   marcaba «no consta» (y eliminatorio). Carné, carnet, certificado y acreditación cuentan como lo mismo. Sin modelo ni migración.
-- [ ] T24 — Tiempo de preparación (Mar, 8-dic): tarda más de un minuto. Medir dónde se va y aplicar lo que no baje la calidad (CV y carta en paralelo; sin carta cuando no hace falta). Cambiar de modelo, solo con el OK de Mar.
+- [x] T24 — Tiempo de preparación (Mar, 8-dic): tarda más de un minuto. Medir dónde se va y aplicar lo que no baje la calidad (CV y carta en paralelo; sin carta cuando no hace falta). Cambiar de modelo, solo con el OK de Mar.
   - **Medido (8-dic, solo `SELECT` en `llm_llamadas`; una candidatura, orientativo):** 172 s en dos vueltas (CV 39 s, carta 22 s, lector 6 s, juez 14 s; y 34, 35, 6, 15). ~110 s son CV y carta. La carta depende del CV, así que no se paraleliza; paralelizar `lector-ia` con el juez ahorra ≤12 s y se descarta. La vuelta ya rehace solo lo que falla: si falla el CV, CV y carta; si solo la carta, solo ella (`tras_juzgar`). **Sigue abierta:** tras el lote D, repetir el `SELECT` y, con más candidaturas, decidir lo del modelo de la carta (con OK de Mar y eval).
   - **Medido (10-dic, solo `SELECT` en la base de Mar; dos candidaturas):** 200 y 188 s, 0,37 y 0,33 USD. Las dos
     hicieron **dos vueltas**: la segunda suma ~100 s y la mitad del coste.
+  - **Cerrada (10-dic, 17:24):** medida hecha. La segunda vuelta se ataca en la 017 (D-320).
 - [x] T25 — Tras el paso 4: buscador en Ofertas y otro en Candidaturas, cambio pequeño y sin migración (Mar, 8-dic). Si pide más, se avisa.
   - **Hecho (9-dic; `tests/test_s13_t25_buscadores.py`):** campo «Buscar» en `/ofertas` (puesto, empresa o lugar) y en `/candidaturas` (puesto o empresa). Filtra en el navegador lo ya cargado, sin tildes ni mayúsculas y con todas las palabras; no se guarda en la vista. Sin migración ni API. **Sin comprobar a 390 y 1280 px** (capturas pendientes por memoria).
-- [ ] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
+- [x] T21 — Cierre del paso. 🛑 Prueba manual de Mar (sección en `docs/plan-pruebas-manuales.md`); `specs/index.md`,
   PRD y `docs/decisiones.md` al día; PR.
+  - **Puerta firmada (10-dic, 17:24, D-318).** D.5 no es de esta spec: espera a Apify (nota abajo).
   - **Preparada (8-dic):** sección «Lote D» en `docs/plan-pruebas-manuales.md` (D.8 y D.9 con los seis diseños y su color, D-281). Espera a T18 y al OK de Mar.
   - **Arreglos del lote D (9-dic, tras la prueba de Mar; 0 USD salvo los dos evals):**
     - **D.1-D.2:** «Cómo lo leerán» en llano: una línea por lector que dice qué es; las mejoras de la persona, como acciones
