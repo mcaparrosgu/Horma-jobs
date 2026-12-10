@@ -73,12 +73,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     llega el margen; una con la oferta cerrada no se prepara y se cierra con el texto de RF-17.21b; «Quitar» la borra
     sin contar; otra usuaria no ve ni toca las suyas; ofertas propias y perfil quedan para mañana, el fin del pase o el
     día 1 con su fecha; estilo, URL y entrevista sin margen no se encolan.
-> **Relevo (10-dic, T02 a T06b hechas, con sus tests).** Sigue T07, y el PR en verde **sin fusionar** hasta
-> el 16-dic (toca el worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade`
-> (la 0063 ha ganado una función). En los tests, cada usuaria nueva entra con un pase (`conftest.py`;
-> `sin_pase_de_prueba` lo quita). Tests en primer plano y por tandas: sin `PRESUPUESTO_DIARIO_USD` y con el Postgres
-> del carril (5435).
-
 - [x] T06b — Pases y códigos (RF-17.1b, 17.24b y 17.24c): `activar_pase`, `canjear` y sus rutas, de la usuaria y de
   Admin.
   - **Test:** un código válido activa un pase de 30 días; con otro en vigor, empieza al acabar ese; uno inexistente,
@@ -86,9 +80,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     mismo código; uno de 3 usos vale para tres usuarias y no para la cuarta; el canje tiene límite de ritmo; solo una
     administradora crea o desactiva códigos y con CSRF; la lista de Admin lleva usos y nunca identificadores de
     usuarias.
-- [ ] T07 — Alerta `tope_usuarias` (RF-17.26). Cierre: suite en verde, `specs/index.md` al día y PR.
+- [x] T07 — Alerta `tope_usuarias` (RF-17.26). Cierre: suite en verde, `specs/index.md` al día y PR.
   - **Test:** con una usuaria en su tope del día sale una alerta al día, sin identificadores; sin ninguna, no sale; la
     de más de 5 USD al día sigue igual.
+
+> **Relevo (10-dic, `gasto-topes` construida: T02 a T07).** PR abierto, **sin fusionar** hasta el 16-dic (toca el
+> worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade` (la 0063 ha
+> cambiado). La pantalla de «en espera», «guardada» y «Tengo un código» es de `gasto-pantallas` (T08), que espera a
+> que esta rama esté en `main`.
 
 ### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 la rama anterior en `main`
 - [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
