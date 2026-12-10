@@ -46,6 +46,20 @@ const entrevista = (datos) => async (ctx) => {
   await ctx.route('**/api/entrevista', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: datos }) : r.abort()));
   await ctx.route('**/api/entrevista/sugerencia', (r) => r.fulfill({ json: SUGERIDA }));
 };
+// Terminada con preguntas pendientes, y a medias con algo ya contestado (016, T18).
+const PENDIENTES = { ...HECHA, sin_responder: 2, seguimiento: null, preguntas: EN_CURSO.preguntas };
+const A_MEDIAS = { ...EN_CURSO, respuestas: HECHA.respuestas };
+// Dictado de mentira: el navegador «oye» algo, sin micrófono.
+const dictando = (datos) => async (ctx) => {
+  await entrevista(datos)(ctx);
+  await ctx.route('**/api/cuenta/consentimientos', (r) => r.fulfill({ json: [{ tipo: 'dictado_nube' }] }));
+  await ctx.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() { setTimeout(() => { this.onspeechstart(); this.onresult({ results: [[{ transcript: 'aquel sábado la sala estaba llena y repartí las mesas' }]] }); }, 100); }
+      stop() { this.onend(); }
+    };
+  });
+};
 const abrirEntrevista = async (p) => {
   await p.locator('#entrevista').evaluate((d) => { d.open = true; });
   await p.locator('#entrevista').scrollIntoViewIfNeeded();
@@ -57,6 +71,9 @@ const pantallas = (candidatura) => [
   ['entrevista-en-curso', '/perfil', { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
   ['entrevista-sugerencia', '/perfil', { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver respuesta sugerida")')(p); } }],
   ['entrevista-hecha', '/perfil', { preparar: entrevista(HECHA), accion: abrirEntrevista }],
+  ['entrevista-pendientes', '/perfil', { preparar: entrevista(PENDIENTES), accion: abrirEntrevista }],
+  ['entrevista-a-medias', '/perfil', { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await pulsar('summary:has-text("Tus respuestas")')(p); } }],
+  ['entrevista-dictando', '/perfil', { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
   ['entrevista-contar', '/perfil', { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
   ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
   ['politica-nueva', '/politica-nueva'],
