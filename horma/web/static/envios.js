@@ -69,14 +69,6 @@ async function cargarEstado() {
     const visto = p.comprobado_en ? new Date(p.comprobado_en).toLocaleString("es-ES") : t.nunca;
     tr.append(nodo("td", p.portal), nodo("td", p.en_pausa ? t.enPausa : t.enMarcha), nodo("td", visto),
       nodo("td", p.ultimo_fallo || "—"));
-    const celda = nodo("td");
-    if (p.en_pausa) {
-      const b = nodo("button", t.reactivar, "secundario");
-      b.type = "button";
-      b.onclick = () => mandar(`/api/admin/envios/portales/${encodeURIComponent(p.portal)}/reactivar`, "POST");
-      celda.append(b);
-    }
-    tr.append(celda);
     cuerpo.append(tr);
   });
   if (!portales.length) {
@@ -87,6 +79,13 @@ async function cargarEstado() {
     cuerpo.append(tr);
   }
   $("portales").replaceChildren(encabezado, cuerpo);
+  // Fuera de la tabla: en el móvil, una columna con botón queda escondida tras el desplazamiento.
+  $("reactivar").replaceChildren(...portales.filter((p) => p.en_pausa).map((p) => {
+    const b = nodo("button", `${t.reactivar} ${p.portal}`, "secundario");
+    b.type = "button";
+    b.onclick = () => mandar(`/api/admin/envios/portales/${encodeURIComponent(p.portal)}/reactivar`, "POST");
+    return b;
+  }));
 }
 
 async function mandar(ruta, metodo, cuerpo) {
