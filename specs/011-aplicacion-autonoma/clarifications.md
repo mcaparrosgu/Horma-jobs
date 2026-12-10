@@ -208,3 +208,14 @@ Los que cambian lo que ve Mar, con ◆.
 - **Fallo de un portal:** no responde, o se corta al enviar (queda «sin confirmar»). Dos seguidos lo pausan.
 - **Forma que se vigila:** nombre, correo y CV con su tipo; una pregunta nueva no es un cambio de forma.
 - **El buzón callado** (RF-11.23b) se avisa en el bloque G, que es quien lo construye.
+
+## Bloque F (10-dic): supuestos (D-262)
+Los que cambian lo que ve Mar, con ◆.
+
+- ◆ **El navegador se enciende con su clave:** con `HORMA_CLAVE_ENVIO`, el portal de mentira se rellena en Chromium
+  (contenedor `navegador-envio`, perfil `envio`); sin ella, se lee sin red ni navegador, como hasta ahora.
+- ◆ **La clave** se crea en /ingesta, con el alcance nuevo «envío (navegador)».
+- ◆ **Si el navegador no contesta** (90 s por paso, con un reintento), no se envía y va a «Pendientes de ti».
+- **Imagen:** la del `ingestor-navegador` (014, T37), sin cambios; servicio aparte, sin base ni clave del modelo.
+- **Permiso para pulsar:** lo da el `worker` cuando ya ha pasado el envío a `enviando`; si ella lo para antes, no se
+  pulsa. `confirmar` no es un paso aparte: la captura (PNG) vuelve con el de enviar.

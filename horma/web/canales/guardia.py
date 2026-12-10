@@ -1,9 +1,7 @@
 """RT-20: mientras `HORMA_ENVIO_MODO` no valga `real`, solo existe el portal de mentira y solo sale correo a
 la lista de pruebas. Todo canal y todo buzón pasan por aquí antes de tocar nada."""
 from horma.config import ajustes
-
-# `.prueba` no resuelve: aunque algo saltara el guardia, no saldría de la máquina.
-PORTAL = "http://portal.prueba/_portal-prueba/"
+from horma.schemas.envio import PORTAL
 
 
 class EnvioBloqueado(Exception):
