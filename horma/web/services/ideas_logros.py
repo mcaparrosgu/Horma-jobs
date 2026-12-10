@@ -8,6 +8,7 @@ from horma.agents.ideas_logros.schemas import EntradaIdeasLogros
 from horma.llm import contexto
 from horma.llm.proveedor import Proveedor
 from horma.tools.ideas_logros import GENERALES, huella, solo_preguntas
+from horma.tools.sin_jerga import sin_jerga
 from horma.web.db import sesion_de
 from horma.web.repositories import ideas_logros as repo
 from horma.web.repositories import perfiles
@@ -24,7 +25,8 @@ def ideas(engine: Engine, usuaria_id: int, cargo: str, descripcion: str,
     with sesion_de(engine, usuaria_id) as s:
         guardadas = repo.guardadas(s, clave)
         if guardadas is not None:
-            return {"generales": list(GENERALES), "del_puesto": guardadas, "guardadas": True}
+            return {"generales": list(GENERALES), "guardadas": True,
+                    "del_puesto": [sin_jerga(x) for x in guardadas]}
         if presupuesto.restante_hoy(s, usuaria_id) <= 0:
             raise SinPresupuesto("Hoy ya has usado todo el gasto del día.")
         vigente = perfiles.vigente(s)
@@ -33,7 +35,7 @@ def ideas(engine: Engine, usuaria_id: int, cargo: str, descripcion: str,
     with contexto.de_usuaria(de_la_usuaria):   # RF-15.4
         r = IdeasLogros.run(EntradaIdeasLogros(cargo=cargo, sector=sector, descripcion=descripcion),
                             proveedor=proveedor)
-    preguntas = solo_preguntas(r.preguntas)
+    preguntas = [sin_jerga(x) for x in solo_preguntas(r.preguntas)]
     with sesion_de(engine, usuaria_id) as s:
         repo.guardar(s, usuaria_id, clave, preguntas)
     return {"generales": list(GENERALES), "del_puesto": preguntas, "guardadas": False}

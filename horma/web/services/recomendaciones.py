@@ -115,7 +115,7 @@ def listar(engine: Engine, usuaria_id: int) -> list[dict]:
             f["nota_usuaria"] = tuya   # su nota manda en su lista (RF-12.26)
             nota = f["nota"] if tuya is None else tuya
             f["veredicto"] = None if f["nota"] is None else veredicto(nota)
-            if tuya is not None and f["explicacion"]:   # la explicación es de Horma, sin su frase (D-122)
+            if f["explicacion"]:   # las guardadas antes del 10-dic traen una frase delante (RF-12.18)
                 f["explicacion"] = sin_frase_de_franja(f["explicacion"])
             frase = frases.get(f["id"], "")
             f["salario_por_hora"] = por_hora(frase)

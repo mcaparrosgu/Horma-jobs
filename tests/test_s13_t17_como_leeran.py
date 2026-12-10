@@ -13,7 +13,7 @@ LECTURA = [{"criterio": "Atención al cliente", "muestra": True, "cita": "Atenci
            {"criterio": "Manejo de TPV", "muestra": False, "cita": ""},
            {"criterio": "Inglés B2", "muestra": False, "cita": ""}]
 PREGUNTAS = [{"id": "E1", "respuesta": "si", "motivo": ""},
-             {"id": "E2", "respuesta": "no", "motivo": "Las viñetas no dicen el alcance."}]
+             {"id": "E2", "respuesta": "no", "motivo": "No dices el alcance."}]
 
 
 # --- código puro ----------------------------------------------------------------------------------
@@ -38,7 +38,7 @@ def test_ia_cuenta_los_criterios_y_dice_si_el_que_falta_consta_en_el_perfil():
 
 def test_persona_da_las_mejoras_o_nada_que_mejorar():
     r = linea_persona(PREGUNTAS, editada=False)
-    assert r["mejoras"] == ["Las viñetas no dicen el alcance."]
+    assert r["mejoras"] == ["No dices el alcance."]
     assert linea_persona([PREGUNTAS[0]], editada=True) == {"texto": NADA_QUE_MEJORAR, "mejoras": [],
                                                             "leido_antes": True}
 

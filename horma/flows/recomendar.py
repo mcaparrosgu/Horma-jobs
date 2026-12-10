@@ -25,7 +25,7 @@ from horma.agents.matcher.agent import Matcher
 from horma.agents.matcher.schemas import MAX_OFERTAS, EntradaMatcher, OfertaCandidata
 from horma.flows.plain import PlainFlow
 from horma.llm.proveedor import Proveedor
-from horma.schemas.match import SIN_COMPROBAR, Match, con_frase_de_franja
+from horma.schemas.match import SIN_COMPROBAR, Match, sin_frase_de_franja
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.acotar_nota import nota_acotada
@@ -75,11 +75,11 @@ def crear(proveedor: Proveedor | None = None,
         _comprobar_citas(nuevas, perfil, lote_modelo, prefs, e.setdefault("citas_fallidas", {}))
         ofertas = {c.oferta_id: c.oferta for c in lote_modelo}
         for m in nuevas:
-            # RF-12.35: el código acota; RF-12.18: la frase de franja, con la nota ya acotada.
+            # RF-12.35: el código acota; RF-12.18: sin frase de franja, aunque la escriba el modelo.
             m["nota_modelo"] = m["nota"]
             m["nota"] = nota_acotada(m, ofertas[m["oferta_id"]], perfil, prefs)
             if not m["retirada"]:
-                m["explicacion"] = con_frase_de_franja(m["nota"], m["explicacion"])
+                m["explicacion"] = sin_frase_de_franja(m["explicacion"])
         e["matches"] += nuevas
         e["tandas"] += 1
         e["en_rango"] = any(prefs.rango_min <= m["nota"] <= prefs.rango_max for m in nuevas)

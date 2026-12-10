@@ -83,6 +83,7 @@ class Ajustes(BaseSettings):
     tope_coste_puntuar_una: float = 0.05  # USD por oferta suelta
 
     # Fase 3: topes de construcción (USD); el de uso real se fija al medir el coste, antes de usuarias
+    tope_coste_releer: float = 0.20  # «Volver a leer» (D-314): lector y juez sobre el texto editado
     tope_coste_candidatura: float = 1.00
 
     # Fase 4 · Límites de ritmo por minuto (RF-4.6d): login por IP; CV y candidaturas por usuaria

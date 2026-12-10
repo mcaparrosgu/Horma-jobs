@@ -160,7 +160,6 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 @media (max-width: 30rem){ .selector-diseno-fila{ grid-template-columns: 1fr auto; } .selector-diseno-fila label:first-child{ grid-column: 1 / -1; } }
 /* Editor con formato (RF-13.28): la barra de formato y la hoja editable, con la misma cara que el documento */
 .editor-formato{ margin: 0 0 1rem; }
-.editor-barra{ margin: 0 0 8px; }
 .editor-area{ min-height: 16rem; max-height: 70vh; overflow: auto; outline: 0; }
 .editor-area:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
 .editor-area ul{ margin: 0; padding-left: 20px; }

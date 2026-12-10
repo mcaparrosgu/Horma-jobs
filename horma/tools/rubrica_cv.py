@@ -98,22 +98,22 @@ def comprobar_cv(
     for cabecera, vinetas in puestos:
         nombre = re.sub(r"\*\*", "", cabecera).split(" · ")[0].strip()
         if len(vinetas) > VINETAS_MAX:
-            errores.append(f"«{nombre}» tiene {len(vinetas)} viñetas (máximo {VINETAS_MAX}).")
+            errores.append(f"«{nombre}» tiene {len(vinetas)} líneas (máximo {VINETAS_MAX}).")
         elif 0 < len(vinetas) < VINETAS_MIN:
             sugerencias.append(
-                f"«{nombre}» tiene {len(vinetas)} viñeta; suelen ser entre {VINETAS_MIN} y {VINETAS_MAX}."
+                f"«{nombre}» tiene {len(vinetas)} línea; suelen ser entre {VINETAS_MIN} y {VINETAS_MAX}."
             )
         for v in vinetas:
             if (k := len(palabras(v))) > VINETA_PALABRAS_MAX:
                 errores.append(
-                    f"Una viñeta de «{nombre}» tiene {k} palabras (máximo {VINETA_PALABRAS_MAX}): «{v[:50]}…»"
+                    f"Una línea de «{nombre}» tiene {k} palabras (máximo {VINETA_PALABRAS_MAX}): «{v[:50]}…»"
                 )
         verbos: dict[str, int] = {}
         for v in vinetas:
             if p := palabras(v):
                 verbos[p[0]] = verbos.get(p[0], 0) + 1
         errores += [
-            f"«{nombre}» empieza {c} viñetas con «{w}» (máximo {VERBO_REPETIDO_MAX}); varía el verbo."
+            f"«{nombre}» empieza {c} líneas con «{w}» (máximo {VERBO_REPETIDO_MAX}); varía el verbo."
             for w, c in verbos.items()
             if c > VERBO_REPETIDO_MAX
         ]

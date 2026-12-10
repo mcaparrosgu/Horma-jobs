@@ -116,14 +116,11 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
 ### D · Explicación fiable (PRD RF-007)
 - **RF-12.17** Junto a la nota, Horma DEBERÁ enseñar un veredicto en palabras, puesto por código (F7-D5, S5):
   70-100 «Muy compatible», 50-69 «Compatible», 30-49 «Poco compatible» y 0-29 «No te la recomendamos».
-- **RF-12.18** (D-080, D-087) La explicación DEBERÁ empezar por la frase de su franja, puesta por código con la nota ya
-  acotada (RF-12.35): 70-100, por qué te la recomendamos; 50-69, por qué tienes opciones; 30-49, por qué no te la
-  recomendamos, aunque puedes intentarlo; 0-29, por qué no te la recomendamos. El `matcher` DEBERÁ escribir solo
-  2 o 3 motivos de hechos, sin la frase de franja: uno por línea, cada uno una frase de unas 15 palabras como
-  mucho (D-133). La pantalla DEBERÁ enseñarlos en lista, bajo la frase de franja. Las explicaciones anteriores se
-  ven como párrafo hasta que se vuelvan a puntuar.
-  Frases: «Te la recomendamos por esto.», «Tienes opciones por esto.», «No te la recomendamos, aunque puedes
-  intentarlo.» y «No te la recomendamos.». Una explicación retirada queda sin frase delante.
+- **RF-12.18** (D-080, D-087; cambiado el 10-dic, lote D de la 013) El `matcher` DEBERÁ escribir solo 2 o 3
+  motivos de hechos: uno por línea, cada uno una frase de unas 15 palabras como mucho (D-133). La pantalla DEBERÁ
+  enseñarlos en lista bajo el título «Por qué te la recomendamos», sin frase de franja delante; la de las
+  explicaciones guardadas antes se quita al enseñarlas. Las anteriores en un párrafo se ven como párrafo hasta que
+  se vuelvan a puntuar.
 - **RF-12.19** `cita_perfil` y `cita_oferta` DEBERÁN ser fragmentos literales, y un verificador en código DEBERÁ
   comprobar que existen en la copia del perfil (RF-12.30) y en la oferta; lo que vaya en «/a» se enseña con
   `en_genero`. SI alguna no existe, ENTONCES se piden otra vez, una sola vez, solo esas ofertas. SI vuelve a

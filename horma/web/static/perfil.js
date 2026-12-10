@@ -501,7 +501,7 @@ async function mostrarIdeas(caja, indice) {
   caja.append(espera);
   const r = await api("/api/perfil/ideas-logros", { metodo: "POST", cuerpo: { cargo: x.puesto, descripcion: x.descripcion || "" } });
   espera.remove();
-  if (r.ok && r.datos.del_puesto.length) caja.append(lista(TEXTOS.ideasDelPuesto, r.datos.del_puesto));
+  if (r.ok && r.datos.del_puesto.length) caja.append(lista(TEXTOS.ideasDelPuesto(x.empresa), r.datos.del_puesto));
   else caja.append(nodo("p", r.ok ? TEXTOS.ideasSinPuesto : r.motivo, "suave"));
   anadir();
 }
@@ -1015,7 +1015,7 @@ const PERSONAS = { primera: "primera persona", impersonal: "impersonal" };
 // Resumen de la guía (RF-7.5c): una frase de tono y dos líneas, «Usas» y «Evitas», con 5 rasgos como máximo.
 function resumirEstilo(g) {
   const cont = nodo("div", null, "estilo-resumen");
-  const vinetas = g.vinetas ? `; viñetas: ${g.vinetas.replace(/[.\s]+$/, "")}` : "";
+  const vinetas = g.vinetas ? `; en cada puesto: ${g.vinetas.replace(/[.\s]+$/, "")}` : "";
   cont.append(nodo("p", `Escribes en registro ${g.registro}, en ${PERSONAS[g.persona] || g.persona}, con frases ${g.longitud_frase}s${vinetas}.`));
   // Un rasgo por viñeta (RF-10.14l); «Evitas» vacío lo dice en lugar de dejar un guion.
   const lista = (titulo, rasgos, vacio) => {
@@ -1057,7 +1057,7 @@ function editorGuia(g) {
     l.append(t);
     return l;
   };
-  const vin = nodo("label", "Forma de tus viñetas");
+  const vin = nodo("label", "Cómo escribes lo que hiciste");
   const vi = nodo("input");
   vi.id = "e-vinetas";
   vi.maxLength = 200;

@@ -33,6 +33,7 @@ from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_traz
 from horma.web import checkpointer
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo
+from horma.web.repositories import entrevista as repo_entrevista
 from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
@@ -208,6 +209,7 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         if f is None:
             raise ErrorCandidatura(404, "No existe esa candidatura")
         eventos = repo.eventos(s, candidatura_id)
+        releyendo = tareas.sin_terminar(s, "releer", candidatura_id)
         perfil = perfiles.por_version(s, f["perfil_version"]) if f.get("perfil_version") else None
         oferta = repo_ofertas.completas(s, [f["oferta_id"]]).get(f["oferta_id"])
         parcial = _texto_parcial(repo_ofertas.para_original(s, f["oferta_id"]))
@@ -222,6 +224,7 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
             "respuestas_nuevas": bool(f["respuestas_nuevas"]),
             "eliminatorios": elim, "texto_parcial": parcial,
             "como_lo_leeran": _como_lo_leeran(f, f["oferta_titulo"], contacto, nombre, maestro),
+            "releyendo": releyendo,
             "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
             "oferta": {"id": f["oferta_id"], "titulo": f["oferta_titulo"], "empresa": f["oferta_empresa"]},
             "cv_base": ({"id": f["cv_base_id"], "nombre": f["cv_base_nombre"],
@@ -272,7 +275,10 @@ def _avisos(s, c: dict, cv: str, carta: str) -> list[dict]:
     base = repo.contenido_cv_base(s, c["cv_base_id"])
     oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
     # La información que llevaba esta candidatura es una fuente más, como en el flujo (RF-10.15b).
-    fuentes_cv = [x for x in (maestro_con_informacion(maestro, c.get("informacion")), base) if x]
+    # Las mismas fuentes que al preparar (RF-13.19b): también sus respuestas y los resúmenes de sus otros CV.
+    fuentes_cv = [x for x in (maestro_con_informacion(maestro, c.get("informacion"),
+                                                      repo_entrevista.para_fuentes(s)), base,
+                              *(perfiles.otros_resumenes(perfil) if perfil else [])) if x]
     fuentes_carta = [*fuentes_cv, *([texto_oferta(oferta)] if oferta else [])]
     errores_cv = [f"Formato del CV para ATS: {x}" for x in errores_ats(cv)]
     errores_cv += verificar_trazabilidad(cv, c["cv_traza"], fuentes_cv or [""])
@@ -393,6 +399,23 @@ def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         tarea = presupuesto.encolar(s, usuaria_id, "candidatura", candidatura_id, a.tope_coste_candidatura,
                                a.tope_reintentos_tarea)
     checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)  # empieza de cero, sin la vuelta anterior
+    return {"id": candidatura_id, "tarea_id": tarea}
+
+
+def releer(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
+    """«Volver a leer» (D-314): la lectura de la IA y de la persona sobre el texto editado, solo al pulsarlo
+    y dentro del tope diario."""
+    a = ajustes()
+    with sesion_de(engine, usuaria_id) as s:
+        c = _cargar(s, candidatura_id)
+        _en_borrador(c)
+        _preparada(c)
+        if not c["editada"]:
+            raise ErrorCandidatura(409, "No has cambiado nada desde la última lectura.")
+        if tareas.sin_terminar(s, "releer", candidatura_id):
+            raise ErrorCandidatura(409, "Ya se está volviendo a leer.")
+        tarea = presupuesto.encolar(s, usuaria_id, "releer", candidatura_id, a.tope_coste_releer,
+                                    a.tope_reintentos_tarea)
     return {"id": candidatura_id, "tarea_id": tarea}
 
 

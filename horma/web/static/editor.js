@@ -1,5 +1,6 @@
 // Editor con formato para el CV y la carta (RF-13.28). Por dentro se guarda el mismo Markdown de siempre; ella no lo ve.
-// CV: negrita, lista y título. Carta: solo párrafos. Lo pegado entra siempre como texto sin formato.
+// Sin botones de formato (D-313): el CV conserva los títulos, listas y negritas que ya trae; la carta, solo párrafos.
+// Lo pegado entra siempre como texto sin formato.
 // La parte de «bloques» no toca el DOM: convierte entre Markdown y una lista de bloques, y se prueba en node.
 
 // --- Markdown <-> bloques --------------------------------------------------------------------------------
@@ -92,7 +93,7 @@ function domDeBloques(raiz, bloques) {
   }
 }
 
-// El editor: devuelve { caja, valor() }. `tipo` es "cv" o "carta"; la carta no ofrece negrita, lista ni título.
+// El editor: devuelve { caja, area, valor() }. `tipo` es "cv" o "carta".
 function editorConFormato(md, tipo, etiqueta) {
   const caja = document.createElement("div");
   caja.className = "editor-formato";
@@ -103,38 +104,14 @@ function editorConFormato(md, tipo, etiqueta) {
   area.setAttribute("aria-multiline", "true");
   area.setAttribute("aria-label", etiqueta);
   domDeBloques(area, mdABloques(md, tipo));
-  if (tipo !== "carta") {
-    const barra = document.createElement("div");
-    barra.className = "fila editor-barra";
-    barra.setAttribute("role", "toolbar");
-    barra.setAttribute("aria-label", "Formato");
-    const orden = (texto, alPulsar) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "secundario";
-      b.textContent = texto;
-      b.addEventListener("mousedown", (e) => e.preventDefault());   // el foco y la selección se quedan en el texto
-      b.addEventListener("click", () => { area.focus(); alPulsar(); });
-      barra.append(b);
-    };
-    orden("Negrita", () => document.execCommand("bold"));
-    orden("Lista", () => document.execCommand("insertUnorderedList"));
-    orden("Título", () => {
-      const sel = window.getSelection();
-      const actual = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement)?.closest("h2");
-      document.execCommand("formatBlock", false, actual ? "p" : "h2");
-    });
-    caja.append(barra);
-  }
-  // Lo pegado entra como texto sin formato; sin negrita ni cursiva con el teclado donde no se ofrecen.
+  // Lo pegado entra como texto sin formato; sin negrita ni cursiva con el teclado.
   area.addEventListener("paste", (e) => {
     e.preventDefault();
     document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
   });
   area.addEventListener("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;
-    const k = e.key.toLowerCase();
-    if (k === "i" || k === "u" || (k === "b" && tipo === "carta")) e.preventDefault();
+    if (["b", "i", "u"].includes(e.key.toLowerCase())) e.preventDefault();
   });
   caja.append(area);
   return { caja, area, valor: () => bloquesAMd(bloquesDeDom(area, tipo), tipo) };

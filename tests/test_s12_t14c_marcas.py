@@ -5,7 +5,7 @@ from horma.agents.matcher.agent import Matcher
 from horma.agents.matcher.schemas import SalidaMatcher
 from horma.flows.recomendar import crear
 from horma.llm.simulado import ProveedorSimulado
-from horma.schemas.match import SIN_COMPROBAR, sin_frase_de_franja
+from horma.schemas.match import SIN_COMPROBAR
 from horma.schemas.preferencias import Preferencias
 
 PERFIL = {"experiencias": [{"puesto": "Camarera", "empresa": "Bar Sol",
@@ -59,21 +59,15 @@ def test_un_rasgo_personal_sale_no_aplica_lo_marque_como_lo_marque_el_modelo():
     assert r["relacion"] == "mismo_puesto"
 
 
-@pytest.mark.parametrize("nota, frase", [
-    (100, "Te la recomendamos por esto."), (70, "Te la recomendamos por esto."),
-    (69, "Tienes opciones por esto."), (50, "Tienes opciones por esto."),
-    (49, "No te la recomendamos, aunque puedes intentarlo."),
-    (30, "No te la recomendamos, aunque puedes intentarlo."),
-    (29, "No te la recomendamos."), (0, "No te la recomendamos.")])
-def test_la_frase_de_franja_la_pone_el_codigo(nota, frase):
+@pytest.mark.parametrize("nota", [100, 70, 69, 50, 49, 30, 29, 0])
+def test_la_explicacion_no_lleva_frase_de_franja(nota):
     [r] = _recomendar(_match(nota=nota))
-    assert r["explicacion"] == f"{frase}\n{MOTIVOS}"
-    assert sin_frase_de_franja(r["explicacion"]) == MOTIVOS
+    assert r["explicacion"] == MOTIVOS
 
 
-def test_si_el_modelo_escribe_una_frase_de_franja_no_se_repite():
+def test_si_el_modelo_escribe_una_frase_de_franja_se_quita():
     [r] = _recomendar(_match(explicacion=f"Tienes opciones por esto. {EXPLICACION}"))
-    assert r["explicacion"] == f"Te la recomendamos por esto.\n{MOTIVOS}"
+    assert r["explicacion"] == MOTIVOS
 
 
 def test_una_explicacion_retirada_queda_sin_frase_delante():
