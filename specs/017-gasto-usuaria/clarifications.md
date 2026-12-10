@@ -177,7 +177,7 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
 - **El periodo se calcula en la base** (`periodo_usuaria`), para que el margen, el canje y los agregados de Admin usen
   el mismo.
 - **Una oferta sin texto completo guardada sin margen** se prepara con el texto que hay, con su aviso: sin margen no
-  se puede leer la original.
+  se puede leer la original. Aceptado por Mar el 10-dic, 15:52 (D-316).
 - **Una candidatura ya preparada que se rehace y empieza sin margen** se queda como estaba, no en espera: «Quitar» la
   borraría.
 - **`activar_pase` no se escribe todavía:** el único modo de activar un pase es el código, y `canjear_codigo` lo hace
