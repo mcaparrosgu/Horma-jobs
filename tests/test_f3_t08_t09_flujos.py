@@ -176,18 +176,26 @@ def test_un_error_de_comprobar_en_la_carta_llega_al_redactor_como_problema():
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (1, 2) and e["preparacion"] == "lista"
 
 
-def test_solo_palabras_ats_con_origen_y_juez_aprobado_usan_la_vuelta():
+def test_solo_palabras_ats_con_origen_y_juez_aprobado_no_pagan_la_vuelta():
+    """D-331, F8: la palabra queda como sugerencia."""
+    oferta = {**OFERTA, "requisitos": ["atención al cliente"]}
+    estado = _estado(oferta=oferta, cv_maestro=MAESTRO + "Atención al cliente en sala\n")
+    e, prov = _correr([_cv(), CARTA, APROBADO], estado=estado)
+    assert len(prov.llamadas) == 3 and e["vuelta_hecha"] is False
+    assert any("atención al cliente" in x for x in e["sugerencias_cv"]) and e["preparacion"] == "lista"
+
+
+def test_las_palabras_con_origen_viajan_en_la_vuelta_si_la_hay():
     oferta = {**OFERTA, "requisitos": ["atención al cliente"]}
     estado = _estado(oferta=oferta, cv_maestro=MAESTRO + "Atención al cliente en sala\n")
     con_palabra = _cv("## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV\n"
                       "Atención al cliente en sala",
                       traza=_cv()["traza"] + [{"frase": "Atención al cliente en sala",
                                               "fragmento": "Atención al cliente en sala"}])
-    e, prov = _correr([_cv(), CARTA, APROBADO, con_palabra, CARTA_2, APROBADO], estado=estado)
-    assert len(prov.llamadas) == 6 and e["vuelta_hecha"] is True
-    assert "Atención al cliente" in prov.llamadas[3]["usuario"]
+    e, prov = _correr([CV_MALO, CARTA, APROBADO, con_palabra, CARTA_2, APROBADO], estado=estado)
     assert "palabras_sugeridas" in prov.llamadas[3]["usuario"]
-    assert e["cobertura_ats"] == pytest.approx(1.0) and e["preparacion"] == "lista"
+    assert "atención al cliente" in prov.llamadas[3]["usuario"].lower()
+    assert not any("atención al cliente" in x for x in e["sugerencias_cv"])
 
 
 def test_las_palabras_sin_origen_van_a_huecos_y_no_piden_vuelta():

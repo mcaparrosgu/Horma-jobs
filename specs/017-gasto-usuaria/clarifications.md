@@ -176,3 +176,8 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   USD al día para puntuar sola se queda corto.
 - El coste de una alta gratuita (~0,13 USD) y cuántas pasan a pagar: estimaciones de F8, sin dato público.
 - Los valores definitivos: con el coste medido, dos semanas de uso real (E5) y las cinco personas del paso 9.
+
+## Segunda vuelta de la carta (11-dic)
+- **D-320:** los topes se quedan; se ataca la segunda vuelta.
+- **D-331** (informe F24): se arreglan los 8 desajustes entre prompts y código; la vuelta y sus comprobaciones no
+  cambian. El sobre del paso pasa de 1 a 4,5 USD.

@@ -15,23 +15,23 @@ PARRAFOS_MIN, PARRAFOS_MAX = 3, 4
 PARRAFO_MAX = 90
 FRASE_MEDIA_MAX = 25
 
-# K12: fórmulas rancias y de autoalabanza (sin tildes ni mayúsculas)
+# K12: fórmulas rancias y de autoalabanza. El prompt del redactor sale de aquí (D-331, F4).
 LISTA_NEGRA: tuple[str, ...] = (
     "me dirijo a usted",
     "me dirijo a ustedes",
     "me es grato",
     "a la espera de sus noticias",
     "se despide atentamente",
-    "quedo a su disposicion",
-    "quedo a tu disposicion",
+    "quedo a su disposición",
+    "quedo a tu disposición",
     "espero tener la oportunidad",
     "profesional proactiv",
-    "empresa lider",
+    "empresa líder",
     "mi perfil encaja perfectamente",
-    "mis habilidades encajarian",
-    "pasion",
+    "mis habilidades encajarían",
+    "pasión",
     "entusiasmo",
-    "mi mejor carta de presentacion",
+    "mi mejor carta de presentación",
 )
 _USTED = re.compile(r"\b(usted|ustedes|su disposicion|le agradezco|quedo a su)\b")
 _TU = re.compile(r"\b(tu|tus|te|ti|vuestra|vuestro|vuestras|vuestros|vosotros|vosotras|os)\b")
@@ -41,6 +41,22 @@ _CONDICIONES = re.compile(
     r"\b(horario|horarios|sueldo|salario|euros|jornada|vacaciones|incorporacion inmediata)\b"
 )
 _FRASES = re.compile(r"(?<=[.!?])\s+")
+_SEGMENTOS = re.compile(r"[·|—–]| - ")
+_MAYUSCULA = r"[A-ZÁÉÍÓÚÜÑ][\wÁÉÍÓÚÜÑáéíóúüñ]*"
+# Nombre propio: palabras con mayúscula que no abren línea ni frase.
+_PROPIO = re.compile(rf"(?<=[\wáéíóúüñ,;] ){_MAYUSCULA}(?: {_MAYUSCULA})*")
+_ANIO = re.compile(r"\b(?:19|20)\d{2}\b")
+
+
+def datos_propios(cv: str) -> tuple[str, ...]:
+    """Cargos, empresas, nombres propios y años del CV: nombrarlos no es copiarlo (D-331, F2)."""
+    datos: list[str] = []
+    for linea in cv.splitlines():
+        texto = linea.replace("**", "").lstrip("#-*+• ").strip()
+        if _SEGMENTOS.search(texto):
+            datos += [x.strip() for x in _SEGMENTOS.split(texto)]
+        datos += _PROPIO.findall(texto) + _ANIO.findall(texto)
+    return tuple(dict.fromkeys(x for x in datos if x))
 
 
 def partes_de_la_carta(contenido: str) -> tuple[str, list[str], str]:
@@ -75,6 +91,7 @@ def comprobar_carta(
     empresa: str = "",
     lineas_del_cv: tuple[str, ...] = (),
     saludo_esperado: str | None = None,
+    datos_del_cv: tuple[str, ...] = (),
 ) -> list[str]:
     errores: list[str] = []
     saludo, parrafos, despedida = partes_de_la_carta(contenido)
@@ -97,7 +114,8 @@ def comprobar_carta(
     if titulo and _plano(titulo) not in plano:
         errores.append(f"La carta no nombra el puesto «{titulo}».")
     cuerpo = "\n".join(parrafos)
-    if copia := copia_literal(cuerpo, "\n".join([oferta, *lineas_del_cv]), COPIA_PALABRAS, (titulo, empresa)):
+    propios = (titulo, empresa, *datos_del_cv)
+    if copia := copia_literal(cuerpo, "\n".join([oferta, *lineas_del_cv]), COPIA_PALABRAS, propios):
         errores.append(f"Copia palabras seguidas de la oferta o del CV: «{copia}».")
     errores += tratamientos_mezclados(contenido)
     inicios = [palabras(p)[:2] for p in parrafos if palabras(p)]
@@ -109,7 +127,7 @@ def comprobar_carta(
         or (parrafos and _CONDICIONES.search(_plano(parrafos[-1])))
     ):
         errores.append("El cierre habla de horarios, sueldo o condiciones: pide solo la entrevista.")
-    errores += [f"Frase de la lista negra: «{x}»." for x in LISTA_NEGRA if x in plano]
+    errores += [f"Frase de la lista negra: «{x}»." for x in LISTA_NEGRA if _plano(x) in plano]
     return errores
 
 

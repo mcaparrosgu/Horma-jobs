@@ -40,9 +40,8 @@ def copia_literal(
 
     def trocear(t: str) -> list[list[str]]:
         plano = _plano(t.replace("**", ""))
-        for x in excluir:
-            if x and x.strip():
-                plano = plano.replace(_plano(x), " | ")
+        for x in sorted((x for x in excluir if x and x.strip()), key=len, reverse=True):
+            plano = re.sub(rf"(?<!\w){re.escape(_plano(x.strip()))}(?!\w)", " | ", plano)
         return [_PALABRA.findall(p) for p in plano.split("|")]
 
     en_fuente = set()
