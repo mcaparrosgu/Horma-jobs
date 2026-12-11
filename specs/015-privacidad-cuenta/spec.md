@@ -46,7 +46,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   nacionalidad, y DNI, NIE o pasaporte. El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
   (`quitar_sensibles`) DEBERÁ seguir como segunda barrera. En un CV, «baja por …» no quita la línea: antes del
   filtro, el código cambia la expresión por «Periodo cubierto» y apunta sus fechas como periodo cubierto (RF-9.1d,
-  D-322); el motivo no se guarda.
+  D-322); el motivo no se guarda. Lo mismo con «estar de baja» sin motivo, contado en primera persona (D-333).
 - **RF-15.6** CUANDO el filtro quite líneas de un CV, Perfil DEBERÁ mostrar, plegado, «Hemos quitado estas líneas
   antes de leer tu CV», con cada línea, y «Si alguna hace falta (p. ej., un voluntariado), escríbela en tu perfil sin
   el dato delicado».
