@@ -144,3 +144,22 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 
 - **D-322 (Mar, 19:34):** «Cambiar el motivo (Recomendado)». Al subir el CV, «baja por …» pasa a «Periodo cubierto», con
   las fechas y el resto de la línea (RF-15.5 y RF-9.1d). No limpia los CV ya subidos.
+
+## Bloque N · Correo con tus ofertas nuevas (D-324, (2); 11-dic)
+**Decisiones:** D-324 (el correo entra antes de usuarias, en el carril A, tras el paso 7), D-274 (tope de lo que
+Horma puntúa sola, 0,10 USD al día con pase), D-287 (el gratuito no puntúa solo) y D-180 (correo con SES en Irlanda).
+Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; Jobhook avisa en su app).
+
+**Supuestos (D-262):**
+- **Con consentimiento** (`correo_ofertas`), no por interés legítimo: es un correo periódico que ella no pide en cada
+  caso; con consentimiento, la baja es retirarlo (RF-15.18) y vale igual cobrando.
+- **Al correo de contacto** de Perfil (RF-13.24), el mismo de las copias del envío (RF-11.2c), no al de Google.
+- **Hora fija:** lunes a las 8:00 o cada día a las 8:00 (Madrid). Descartado elegir día y hora: un ajuste más que
+  nadie ha pedido.
+- **Hasta 10 ofertas, de nota 50 o más** (Compatible o Muy compatible): una lista corta que se lee en el móvil; las
+  peores no traen a nadie de vuelta.
+- **«Sin repetir» por fecha:** entran las que llegaron desde el correo anterior; la fecha del último se guarda en los
+  ajustes de la usuaria. Descartada una tabla de ofertas enviadas: con la fecha basta, y una oferta llega una sola vez.
+- **Sin modelo al escribirlo:** texto fijo y los datos de cada oferta; puntuar es lo único que gasta, dentro de un
+  tope que ya existe.
+- **Rebote o queja → se apaga:** cuidar la reputación del remitente que comparten todos los correos de Horma.
