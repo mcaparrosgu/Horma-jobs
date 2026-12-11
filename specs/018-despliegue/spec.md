@@ -89,7 +89,10 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
   WireGuard propia: el puerto 22 se cierra al público y Caddy no sirve `/admin` fuera de ella. GitHub Actions DEBERÁ
   entrar en esa red, con una clave fija limitada a publicar. La consola de OVH DEBERÁ quedar de respaldo: SI WireGuard
   falla, ENTONCES esa consola DEBERÁ bastar para volver a abrir el 22.
-- **RF-18.18** Los secretos de producción DEBERÁN ser distintos de los de local y vivir solo en el servidor; en GitHub,
+- **RF-18.18** *(D-336: `HORMA_CLAVE_DATOS` la guarda además Mar aparte, fuera del servidor, como las privadas de las
+  copias: sin ella, los originales de una copia restaurada no se abren. D-344: en la mudanza, producción estrena la
+  suya y lo cifrado con la del PC se borra.)* Los secretos de producción DEBERÁN ser
+  distintos de los de local y vivir solo en el servidor; en GitHub,
   solo los de publicar. Ninguno DEBERÁ pasar por el chat. La clave de ingesta DEBERÁ poder cambiarse sin parar la
   ingesta. La cuenta del proveedor del modelo DEBERÁ tener un límite de gasto mensual.
 - **RF-18.19** DEBERÁ haber dos copias: la automática de OVH (diaria, 7 días, mismo centro de datos) y la de RF-18.14

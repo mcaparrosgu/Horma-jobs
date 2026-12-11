@@ -178,7 +178,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T26 — Periódica `correo_ofertas` (RF-15.30, 15.31, 15.34).
   - **Test (reloj falso, correo y modelo simulados):** el lunes a las 8:00 sale uno con las nuevas desde el anterior;
     ninguna oferta repetida; sin ofertas, ningún correo; con pase, solo nota 50 o más y hasta 10; al acabarse el tope,
-    las que faltan van sin nota; en el gratuito, sin puntuar; lanzada dos veces, un solo correo.
+    las que faltan van sin nota; en el gratuito, sin puntuar; lanzada dos veces, un solo correo; con `HORMA_ENVIO_MODO`
+    en `prueba`, sale a su correo de contacto con el consentimiento vigente, y a otra dirección o sin él, no (RT-20).
 - [ ] T27 — Plantilla y baja (RF-15.32, 15.33).
   - **Test:** una oferta con HTML o instrucciones en el título sale escapada; sin datos del CV; el enlace de baja sin
     sesión retira el consentimiento y enseña su texto; `List-Unsubscribe-Post` hace lo mismo; un token cambiado no vale.
@@ -190,22 +191,23 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### O · `cv-original` (RF-15.36 a 15.42; D-336) — carril A, ~2 días, 0 USD
 Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página.
 
-- [ ] T31 — Migración (`huella`, `clave_envuelta`, `ruta` nulo) y cifrado por archivo.
+- [ ] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
   - **Test:** cifrar y descifrar devuelve los mismos bytes; dos archivos iguales dan claves y cifrados distintos; sin
     la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
 - [ ] T32 — Subida: huella, casilla y consentimiento (RF-15.36 a 15.38).
   - **Test:** sin casilla no queda archivo en disco y sí texto y huella; con ella, el archivo no contiene los bytes
     originales y hay un consentimiento `cv_original` con su texto; el repetido se detecta sin archivo; repetido con
-    casilla añade el original sin crear documento ni encolar `perfilar`; sin clave maestra, se lee y no se guarda.
+    casilla añade el original sin crear documento ni encolar `perfilar`, con su aviso; sin clave maestra, se lee, no se
+    guarda y lo avisa; la casilla sigue en la segunda subida tras «CV o carta».
 - [ ] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
   - **Test:** sin original, `/archivo` da 404 y «Ver» da el texto con su aviso; con él, PDF y páginas salen
-    descifrados; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
+    descifrados y con `no-store`; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
     llega a nada; el ZIP lleva solo los guardados, sin `clave_envuelta`; borrar documento y cuenta no deja archivos.
 - [ ] T34 — Pantallas, textos y política (RF-15.20, 15.37, 15.39, 15.42).
-  - **Test:** casilla sin marcar en las dos subidas; sin «Descargar» donde no hay original; versión nueva de la
-    política; capturas a 1280 y 390 px, en claro y en oscuro.
+  - **Test:** casilla sin marcar en las dos subidas; sin «Descargar» donde no hay original; la política lo explica
+    (versión única del paso 7 o nueva, D-311); capturas a 1280 y 390 px, en claro y en oscuro.
 - [ ] T35 — Purga de los originales de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
-  - **Test:** el comando anota la huella, borra el archivo y repetido no falla; la copia de prueba no contiene la
-    clave maestra.
+  - **Test:** el comando anota la huella, borra el archivo y repetido no falla; antes de él, un original de antes
+    cuenta como sin original; la copia de prueba no contiene la clave maestra.
 - [ ] T36 — 🛑 Cierre: Mar prueba en local (subir sin y con casilla, ver, borrar un original, retirar) y autoriza la
-  purga de sus originales; suite en verde, `specs/index.md` y PR.
+  purga de sus originales, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.
