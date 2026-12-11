@@ -12,6 +12,7 @@ remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale 
 RF-12.25, D-120). Ninguna de las dos toca la nota."""
 from typing import Literal
 
+from horma.schemas.filtros import JORNADAS
 from horma.schemas.oferta import Oferta
 from horma.schemas.preferencias import Preferencias
 from horma.tools.normalizar_oferta import normalizar_oferta, por_hora
@@ -21,7 +22,7 @@ Nivel = Literal["bajo", "medio", "alto"]
 
 _CONTRATOS = {"indefinido": "Contrato indefinido", "temporal": "Contrato temporal",
               "jornada_completa": "Jornada completa", "media_jornada": "Media jornada",
-              "practicas": "Contrato en prácticas", "freelance": "Contrato de autónomo",
+              "practicas": "Contrato en prácticas", "freelance": "Autónoma o freelance",
               "otro": "Otro tipo de contrato"}
 _EN_PAIS = {
     "ES": "España", "PT": "Portugal", "FR": "Francia", "DE": "Alemania", "IT": "Italia", "NL": "Países Bajos",
@@ -52,7 +53,7 @@ def _comprobar(oferta: Oferta, prefs: Preferencias, frase: str = "") -> list[tup
     r: list[tuple[bool | None, str]] = []
 
     if prefs.contratos:
-        if n.tipo_contrato is None:
+        if n.tipo_contrato is None or n.tipo_contrato in JORNADAS:
             r.append((None, "No dice el contrato"))
         else:
             r.append((n.tipo_contrato in prefs.contratos, _CONTRATOS[n.tipo_contrato]))

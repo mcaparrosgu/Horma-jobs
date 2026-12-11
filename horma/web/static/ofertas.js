@@ -595,6 +595,7 @@ function filaOferta(o) {
       if (o.correccion?.comentario) comp.append(nodo("p", o.correccion.comentario, "linea-compat"));
     }
   }
+  if (o.cuenta_propia) comp.append(nodo("p", TEXTOS.cuentaPropia, "linea-compat"));   // D-323
   tr.append(comp);
 
   tr.append(celda("Salario", "c-salario", nodo("span", o.salario || "No publicado", o.salario ? "" : "suave")));
