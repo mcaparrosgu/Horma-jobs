@@ -107,7 +107,7 @@ function vistaEnCurso(e) {
   c.append(nodo("p", `${TE.partes[p.parte] || ""} · ${TE.avance(n, e.preguntas.length)}`, "etiqueta-mono"));
   const ideas = nodo("div", null, "ideas-medir");
   const guardar = nodo("button", TE.guardarSeguir, "primario");
-  const campo = respuestaConDictado({ etiqueta: p.texto, alEnviar: () => guardar.click() });
+  const campo = respuestaConDictado({ etiqueta: p.texto, oculta: true, alEnviar: () => guardar.click() });
   const fila = nodo("div", null, "fila");
   guardar.type = "button";
   guardar.addEventListener("click", async () => {
@@ -136,7 +136,7 @@ function vistaEnCurso(e) {
   terminar.type = "button";
   terminar.addEventListener("click", terminarEntrevista);
   if (e.estado === "en_curso") fila.append(terminar);
-  c.append(campo.caja, fila, sugerencia, ideas);
+  c.append(nodo("h3", p.texto, "pregunta-entrevista"), campo.caja, fila, sugerencia, ideas);
   return c;
 }
 

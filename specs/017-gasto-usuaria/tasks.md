@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: gasto por usuaria — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas —, cada tarea con su test, sin agente nuevo, un sobre de 4,5 USD y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
+description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~9,2 USD (D-331, D-337 y D-338; 4,70 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
 tags: [tareas, gasto, topes, planes, avisos]
 status: active
 sources: [./plan.md]
@@ -21,8 +21,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `/costes`, `static/ofertas.js`, `candidaturas.js` y `textos.js` (013, 015, 016, 011 y 018). La migración se numera al
   fusionar, tras la última de `main`.
 - **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑.
-- **Gasto:** sobre del paso, 4,5 USD (D-262, ampliado por D-331): ~0,2 en T08b (candidatura de ejemplo), ~3,4 en
-  T11b (diagnóstico y eval `cv`) y el resto en T12. Lo demás, con el
+- **Gasto:** sobre del paso, ~9,2 USD (D-262; 1 USD, ampliado por D-331 a 4,5, por D-337 a ~8,4 y por D-338 a ~9,2):
+  gastados 4,70 (T08b y la medida de D-331, T11b); ~3,7 para medir el bloque V (T18) y ≤ 0,8 en T12. Lo demás, con el
   proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Desde T03 el tope del día sale de la tabla `planes`:
   `PRESUPUESTO_DIARIO_USD` deja de usarse.
@@ -125,4 +125,41 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   pasarlo.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
-  fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
+  fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR. *Tras el bloque
+  V.*
+
+### V · `segunda-vuelta` (RF-17.29 a 17.38; D-337) — carril A, 3-4 días; ~3,7 USD, solo en T18
+Firmado por Mar el 11-dic, 17:35 (D-338). En la rama de #150 (D-331), con `main` traído: #150 pasa a ser el PR del
+bloque y se fusiona entero tras T18.
+- [ ] T13 — Tabla única (RF-17.29): `tools/comprobaciones.py` con `Comprobacion`, `COMPROBACIONES` (la tabla del plan) y
+  `Fallo`; las comprobaciones de código devuelven `Fallo` con su clave y su trozo; los avisos, con el texto de hoy.
+  - **Test:** cada clave que emite una comprobación tiene fila y cada fila tiene gravedad, alcance y remedio; ninguna de
+    veracidad tiene remedio `aviso`; con las mismas entradas, los textos de aviso y de la recomprobación al editar
+    (RF-13.19) son los de hoy.
+- [ ] T14 — Ajustes (RF-17.33, 17.34 y el saludo de RF-17.30): copia frente al CV solo por línea entera; E2 sin cifra en
+  las fuentes, a «Cómo lo leerán»; el saludo, por código.
+  - **Test:** «en un bar de 40 plazas» → «en un local con 40 plazas» no es copia; una línea entera de 6 o más palabras
+    sí; «Inglés B2» copiado no; 6 palabras de la oferta siguen siendo copia; E2 sin cifra en las fuentes no llega al
+    retocador y sale en «Cómo lo leerán»; con cifra, sí llega; un saludo distinto se cambia sin llamar al modelo.
+- [ ] T15 — Agente `retocador` (RF-17.31) y su eval `retoque`: prompt, esquemas, `run()`, casos de las 11 trazas de
+  F24b y umbrales (veracidad 1,00; arreglados 0,80). Simulado, 0 USD.
+  - **Test:** recibe solo los trozos, sus vecinas, sus citas y su regla; devuelve traza literal (hasta tres fragmentos);
+    sin fuentes, el trozo igual y `sin_arreglo`; una instrucción embebida en el trozo o en las fuentes no tiene efecto
+    (NFR-03); el eval corre en simulado y con respuestas grabadas.
+- [ ] T16 — Flujo (RF-17.30, 17.32, 17.35, 17.37): paso `retocar`, `decidir_vuelta`, empalme y la frase de las
+  preguntas del juez; plain y LangGraph.
+  - **Test (proveedor simulado):** todo aprobado, 0 llamadas más; una frase con copia, una llamada al retocador y
+    ninguna a los redactores; E2 sin cifra (25-ana), ninguna llamada; 7 trozos en la carta, se rehace la carta; CV sin
+    Experiencia, se rehacen CV y carta; problema del juez con una frase que no está, se rehace; un retoque que rompe
+    la veracidad no se empalma y sale el aviso del original; pregunta en «no» sin frase, su trozo fijo; nunca hay
+    segunda vuelta; lo que queda sale como aviso y deja `pendiente_de_ti`.
+- [ ] T17 — Relectura (RF-17.36): `relectura` en la entrada del juez y lector IA tras tocar el CV.
+  - **Test:** en la relectura el juez recibe solo los trozos tocados y sus fragmentos; un problema fuera de ellos se
+    descarta; las preguntas no repetidas quedan como en el primer juicio; si se tocó el CV, el lector lo vuelve a leer;
+    si no, no.
+- [ ] T18 — 🛑 Medida (RF-17.38), con la suite en verde y el «adelante» de la coordinadora: las 11 candidaturas de F24b
+  clasificadas con la tabla (0 USD); `diagnostico_segunda_vuelta.py` hasta el final, 6 casos (`--tope 1.0`); eval
+  `retoque` real (~0,1); eval `cv` real con `tope_coste` = lo que quede de los ~3,7 USD. Anotado aquí y en el PRD, paso
+  8. Si no llega (≤ 0,24 USD, 0 inventadas o infladas, `cv` sin bajar), se para y decide Mar.
+- [ ] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
+  fusionado.

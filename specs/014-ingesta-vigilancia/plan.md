@@ -125,6 +125,51 @@ Cada fuente entra con su calificación apta, su fixture y su test (RF-14.23). [L
 Fuera: Clece por `canaldeempleo.es` (D-155), Murcia mientras redirija a captcha, Careerjet, Empléate (D-146), RemoteOK y
 los portales «con permiso» hasta que contesten que sí.
 
+## Bloque I · Datos de la oferta (D-324, (1); paso 5b)
+Sin agente nuevo: un mapa por fuente en código, una columna y un campo más en `analizador-oferta`.
+
+**Piezas:**
+- `ingesta/datos_oferta.py` (nuevo): `traducir(fuente, campos) -> {contrato, jornada, modalidad}` con el mapa de abajo;
+  lo que no está en el mapa, vacío. Cada conector le pasa sus campos; hoy ponen una línea de texto («Contrato: X»,
+  `tools/normalizar.py`), que se queda para el analizador.
+- `POST /ofertas` y `/ofertas/lote`: aceptan los tres datos. Al guardar, lo de la fuente gana; al actualizar sin cambio
+  de contenido, se cambian los datos sin analizar (RF-14.39).
+- `analizador-oferta`: campo `jornada` en su esquema y su prompt (hoy el contrato va «sin jornada»); el código lo
+  normaliza (`tools/normalizar_oferta.py`: la jornada sale de `_CONTRATOS` a su propia lista). `con_origen` acepta
+  «fuente» como origen.
+- Búsqueda (`tools/buscar_ofertas.py`, `schemas/filtros.py`): `jornadas` y las dos casillas «solo las que lo dicen»
+  en las preferencias de «Qué buscas»; sin ellas, `IS NULL OR …` como hoy; con ellas, sin `IS NULL`.
+- `tools/evaluar_condiciones.py`: la jornada como el contrato.
+- Panel de ingesta: los tres datos por fuente, con su origen.
+
+**Datos (una migración):** `ofertas.jornada text CHECK (jornada IN ('completa','parcial'))`; las ofertas con
+`tipo_contrato` en `jornada_completa` o `media_jornada` pasan a `jornada` y su `tipo_contrato` queda vacío; los dos
+valores salen del CHECK y del `Literal` de `Contrato`. Las preferencias guardadas con esos contratos pasan a `jornadas`.
+
+**Mapa de datos por fuente** (valor de la fuente → dato; lo demás, vacío):
+
+| Fuente | Campo | Contrato | Jornada | Modalidad |
+|---|---|---|---|---|
+| Jobicy | `jobType` | internship → prácticas | full-time → completa; part-time → parcial | (toda remota: ya lo dice hoy) |
+| Himalayas | `employmentType` | Contractor → freelance; Temporary → temporal; Intern → prácticas | Full Time → completa; Part Time → parcial | (toda remota) |
+| Adzuna (inactiva) | `contract_type`, `contract_time` | permanent → indefinido | full_time → completa; part_time → parcial | — |
+| Arbeitnow | `job_types`, `remote` | internship → prácticas | full time → completa; part time → parcial | `remote: true` → remoto |
+| Teamtailor | `remoteStatus` | — | — | fully → remoto; hybrid → híbrido; none → presencial |
+| Manfred | `remote` (%) | — | — | 100 → remoto; 1-99 → híbrido; 0 → presencial |
+| Lever (a permiso) | `workplaceType`, `commitment` | Intern → prácticas | Full-time → completa; Part-time → parcial | remote, hybrid, on-site |
+| Ashby (por probar) | `employmentType`, `workplaceType` | Contract → freelance; Temporary → temporal; Intern → prácticas | FullTime → completa; PartTime → parcial | Remote, Hybrid, OnSite |
+| Personio (por probar) | `employmentType`, `schedule` | permanent → indefinido; temporary → temporal; intern o trainee → prácticas; freelance → freelance | full-time → completa; part-time → parcial | — |
+| Recruitee (por probar) | `employment_type_code`, `remote`, `hybrid`, `on_site` | su parte de contrato (`…_permanent`, `…_temporary`, `freelance`, `internship`) | su parte de jornada (`fulltime_…`, `parttime_…`) | según la casilla marcada |
+| Workable (por probar) | `type`, `workplace` | contract → vacío; temporary → temporal | full → completa; part → parcial | remote, hybrid, on_site |
+| `JobPosting` (por probar) | `employmentType`, `jobLocationType` | CONTRACTOR → freelance; TEMPORARY → temporal; INTERN → prácticas | FULL_TIME → completa; PART_TIME → parcial | TELECOMMUTE → remoto |
+| InfoJobs, API (por probar) | `contractType`, `workingDay`, `teleworking` | Indefinido; De duración determinada → temporal; Formativo → prácticas; Autónomo → freelance; los demás → otro | Completa → completa; Parcial (cualquiera) → parcial | Solo teletrabajo → remoto; Híbrido → híbrido; Presencial → presencial |
+| SAE y Castilla-La Mancha (por probar) | «Jornada» en la ficha; columna «Tipo de jornada» | — | Completa; Parcial | — |
+| Greenhouse, empleo público y Apify | — | nada: lo lee el analizador | | |
+
+**Coste:** construir, 0 USD (modelo simulado). 🛑 Set `ofertas` con los casos nuevos y una pasada entera: ~0,1-0,2 USD
+(medido en la 013); sobre del bloque, 0,3 USD. En uso, el campo `jornada` añade unos tokens de salida por oferta, dentro
+del tope de la ingesta (RF-14.17). La primera pasada con datos, 0 USD.
+
 ## La puerta
 La cuenta de 7 días empieza al fusionar `ingesta-b` (tanda 1 en marcha). Mientras siguen las ramas `ingesta-c` y
 `ingesta-d`, nadie reconstruye Docker durante la ventana de la pasada diaria; si una pasada se rompe por eso, la cuenta
@@ -147,4 +192,5 @@ gasto real, con su 🛑 y el OK de Mar.
 | 🛑 Fantastic.jobs y Hirebase | 0 USD (cuentas de prueba que crea Mar) |
 | Vigía | hasta 0,30 USD al día |
 
-Sin evals nuevos: no entra ningún agente ni cambia ningún prompt. La regla de D-104 va en código.
+Bloques A a D, sin evals nuevos: no entra ningún agente ni cambia ningún prompt. La regla de D-104 va en código.
+El bloque I cambia el prompt de `analizador-oferta`: su coste, en su apartado (0,3 USD).
