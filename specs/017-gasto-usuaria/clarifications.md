@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: gasto por usuaria — Aclaraciones
-description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19; D-286 a D-288, con F8) y los supuestos de Opus. Firmada el 7-dic; ajustada el 9-dic con F8.
+description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19; D-286 a D-288, con F8; D-320, D-331 y D-337, con F24 y F24b) y los supuestos de Opus. Firmada el 7-dic; ajustada el 9-dic con F8; bloque V (segunda vuelta por frase) el 11-dic.
 tags: [clarify, gasto, topes, planes, avisos]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
@@ -124,7 +124,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   funciones de la base. Sirven para E5.
 - **La alerta nueva es una al día** («Hoy 2 usuarias han llegado a su tope del día»), sin identificadores, por los
   canales de RF-4.7b. La de más de 5 USD al día no cambia (F1, 12.4).
-- **Sin agente nuevo y sin eval:** todo es código; los tests usan el proveedor simulado.
+- **Sin agente nuevo y sin eval:** todo es código; los tests usan el proveedor simulado. *(Salvo el bloque V, que
+  añade `retocador` con su eval: abajo.)*
 
 ### Del 9-dic, con F8 (D-286 a D-288)
 **Aceptados por Mar el 9-dic a las 10:25 (D-296),** por la coordinadora, a «un "sí" o un cambio a los siete
@@ -176,3 +177,67 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   USD al día para puntuar sola se queda corto.
 - El coste de una alta gratuita (~0,13 USD) y cuántas pasan a pagar: estimaciones de F8, sin dato público.
 - Los valores definitivos: con el coste medido, dos semanas de uso real (E5) y las cinco personas del paso 9.
+
+## Segunda vuelta de la carta (11-dic)
+- **D-320:** los topes se quedan; se ataca la segunda vuelta.
+- **D-331** (informe F24): se arreglan los 8 desajustes entre prompts y código (#150). *«La vuelta y sus
+  comprobaciones no cambian» y el sobre en 4,5 USD: sustituidos por D-337.*
+- **D-337** (informe F24b, `docs/investigacion/f24b-segunda-vuelta-raiz.md`, fuera del repo; 17:12): «A · Retoque por
+  frase (Recomendado)». Tabla única de comprobaciones con su gravedad y su remedio; lo que falla se retoca frase a
+  frase; rehacer entero, de reserva; ninguna comprobación de veracidad se quita ni se rebaja. Tres ajustes: la copia
+  frente al CV solo cuenta si es una línea entera; E2 sin alcance en las fuentes no va al redactor; el juez relee solo
+  lo tocado. Sobre de la 017: de 4,5 a ~8,4 USD (4,70 gastados; ~3,7 para medir el bloque). #150 se fusiona con él.
+  Descartadas: B, citas por número de línea (mejora, con el coste medido, D-286), y C, solo gravedad (pasa trabajo a
+  ella).
+
+### Inventario del bloque V (rama `segunda-vuelta`, #150)
+| Qué | En el código | Qué implica |
+|---|---|---|
+| Quién decide la vuelta | `flows/candidatura.py`, `_falla` y `juzgar`: cualquier error, problema del juez o pista del panel manda rehacer el documento | Pasa a decidirlo la tabla (RF-17.30) |
+| Errores como texto suelto | `verificar_trazabilidad`, `rubrica_cv`, `rubrica_carta`, `validar_cv`, `medir_ats`, `muletillas_ia`, `rasgos_personales`: devuelven frases de aviso | Cada una devuelve su clave y su trozo; el texto del aviso no cambia |
+| Panel | `tools/panel.py`: toda pregunta en «no» va al redactor, con «si no hay de dónde sacarlo, déjalo» | E2 sin cifra en las fuentes se queda en «Cómo lo leerán» (RF-17.34) |
+| Preguntas del juez | `PreguntaPersona` (`id`, `respuesta`, `motivo`): sin frase | Se añade la frase que falla, opcional (RF-17.35) |
+| Copia frente al CV | `rubrica_carta.comprobar_carta`, K5: 6 palabras frente a la oferta y a cada línea del CV | Frente al CV, solo la línea entera (RF-17.33) |
+| Relectura | `juzgar` con `vuelta_hecha`: el juez relee los documentos enteros | Solo los trozos tocados (RF-17.36) |
+| Diagnóstico | `scripts/diagnostico_segunda_vuelta.py` se para en el primer juicio | Se amplía hasta el final (RF-17.38) |
+
+### Supuestos de Opus del bloque V (sin pregunta; corrígelos al leer el resumen)
+Técnicos, con una sola salida razonable (D-262). Todos valen con usuarias y cobrando (D-221): bajan el coste de
+cada candidatura sin tocar lo que se comprueba.
+- **Un agente nuevo, `retocador`, para los dos documentos.** Descartado reutilizar los redactores: su salida es el
+  documento entero con su traza y el coste está en la salida (10 USD por millón frente a 2 de la entrada); devolver
+  solo los trozos es otra salida, es decir, otro agente. Modelo mayor, como los redactores (D-320: el modelo de la
+  carta no se toca). Una sola llamada con los trozos de los dos documentos.
+- **Su eval, `retoque`** (AGENTS.md: cada agente con su eval y su umbral): casos sacados de las 11 candidaturas
+  pagadas de F24b (personas inventadas), con dos medidas: veracidad (0 trozos sin origen o inflados; umbral 1,00) y
+  arreglados (el trozo pasa su regla; umbral 0,80). ~0,1 USD real, dentro del sobre.
+- **Tres gravedades, cuatro remedios y tres alcances** (RF-17.29), en `tools/comprobaciones.py`. La gravedad decide qué
+  no se empalma nunca (RF-17.32) y que la veracidad no puede quedar solo como aviso. La tabla de partida está en el
+  plan.
+- **Más de 6 trozos en un documento, a rehacer.** F24b no fija la cifra; en sus 6 casos los retoques son de 1 o 2
+  frases. Constante del código, no de Admin: no es un valor de gasto.
+- **El juez señala la frase de la pregunta en «no»**, opcional. Sin ella, cada pregunta tiene un trozo fijo en la tabla
+  (E1 y E5, resumen; E2, los dos puestos más recientes; E6, primera frase del cuerpo; E7, segundo párrafo; E9,
+  penúltimo párrafo; E8, primer párrafo; E10, las frases con el otro tratamiento) y E3 y E4 sin frase rehacen el documento.
+- **«Cifra en las fuentes» de E2, por código:** un número, en cifra o escrito, en las líneas del CV maestro de ese
+  puesto que no esté en las suyas del CV adaptado.
+- **«Línea entera» del CV:** una línea del CV adaptado de 6 o más palabras que aparece completa en una frase de la
+  carta, comparada sin tildes ni mayúsculas. Las más cortas («Inglés B2», «Manejo de TPV») nunca son copia.
+- **El saludo lo pone el código** cuando no es el de RF-13.10: ya lo calcula `saludo_de_la_carta`; 0 USD.
+- **Un criterio del lector con respaldo** se retoca en la línea del CV que cita la línea de las fuentes donde consta;
+  si ninguna la cita, en el resumen.
+- **La longitud de la carta (K1)** se retoca en un párrafo: el más largo si sobra y el más corto si falta. El número de
+  párrafos (3-4) rehace la carta.
+- **Si el retoque y rehacer la carta coinciden,** van en la misma vuelta: primero el retoque del CV y después la carta,
+  que se apoya en él.
+- **El lector IA relee el CV si se tocó** (modelo pequeño, ~0,002 USD [E]): sin eso, «Cómo lo leerán» hablaría de
+  líneas que ya no están (RF-13.17).
+- **Sin migración:** la vuelta hecha (`retoque` o `rehacer`) y los trozos van en el estado del flujo; el coste por
+  agente ya queda en `llm_llamadas` (sale `retocador`).
+- **#150 entra con el bloque:** el carril A lo construye en la rama de #150 (`segunda-vuelta`), con `main` traído, y
+  #150 pasa a ser el PR del bloque; se fusiona entero tras la medida (T18).
+
+### Sin comprobar
+- El coste del retoque (~0,16-0,19 USD por candidatura) sale de precios y tamaños, no de una medida [E] (F24b).
+- Que el trozo retocado no desentone con el resto: se mira en el diagnóstico y en el eval `cv`.
+- Cuánto rehace todavía la reserva: las trazas de F24b se paran antes de la vuelta.
