@@ -496,6 +496,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Puntuar sin botón: con pase, como RF-8.5, al abrir Ofertas, con un tope propio para lo que Horma hace sola, sin
     mensaje de bloqueo (E13, D-274); en el gratuito, solo sus 10 más parecidas, una vez. Sustituye a RF-8.5.
   - Se arreglan los avisos de presupuesto de la pasada del 22-nov (L2 y L3).
+  - La segunda vuelta de la candidatura, por frase (D-320, D-331 y D-337; informe F24b; spec 017, bloque V): una tabla
+    única de comprobaciones con su gravedad y su remedio; lo que falla se retoca frase a frase y el documento solo se
+    rehace de reserva. Ninguna comprobación de veracidad se quita ni se rebaja (NFR-01) y ella no ve nada nuevo.
+    Objetivo: de 0,348 a ~0,16-0,19 USD por candidatura [E], por debajo de los ~0,24 que admiten los topes.
   - Para la administradora: uso por usuaria solo en agregados, para medir dos semanas de uso real (E5), y una alerta
     diaria si alguna llega a su tope. La de más de 5 USD al día no cambia.
   - Margen estimado (F8, apartado 6) [E]: de un pase quedan 7,86 € tras IVA y cobro; un mes tipo cuesta ~3,5 USD
@@ -505,12 +509,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - El cobro (Stripe directo, pago único, solo España; D-286) y lo que pide la ley de consumo al pagar: paso 8b, spec
     019 (D-297). Hasta que se encienda, el pase llega por código y los botones de compra no se ven.
 - **Puerta de salida:** test del worker con tope bajo para cada tope y para el saldo del paquete (NFR-06); coste medio
-  de una candidatura tras el paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el
-  servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una candidatura en espera y una
-  guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017, «Puerta del paso 8»). Sobre del
-  paso: 1 USD (D-262).
+  de una candidatura tras el paso 3 y tras la segunda vuelta por frase, medido y con los valores de fábrica revisados;
+  lote de pruebas de Mar en el servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una
+  candidatura en espera y una guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017,
+  «Puerta del paso 8»). Sobre del paso: ~9,2 USD (D-262; ampliado por D-331, D-337 y D-338; 4,70 gastados).
 - **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277) y ajustada el 9-dic
-  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296).
+  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296). Bloque V (segunda vuelta por frase, D-337), firmado por
+  Mar el 11-dic (D-338).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
 
