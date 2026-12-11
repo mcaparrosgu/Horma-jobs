@@ -296,6 +296,18 @@ def test_el_eval_se_detiene_al_superar_el_tope_y_deja_constancia(tmp_path):
     assert guardado["detenido_por_coste"] is True and guardado["casos_ejecutados"] == r["casos_ejecutados"]
 
 
+def test_el_eval_no_lanza_el_caso_que_pasaria_el_tope(tmp_path):
+    shutil.copytree(RAIZ / "recomendacion", tmp_path / "recomendacion")
+    registro = tmp_path / "casos.jsonl"
+    correr_set("recomendacion", raiz=tmp_path, simulado=True, tope_coste=1e-9, registro=registro)
+    primero = json.loads(registro.read_text(encoding="utf-8"))["coste"]
+    registro.unlink()
+    tope = primero * 1.5  # el segundo caso, igual de caro que el primero, ya no cabe
+    r = correr_set("recomendacion", raiz=tmp_path, simulado=True, tope_coste=tope, registro=registro)
+    assert r["detenido_por_coste"] is True and r["casos_ejecutados"] == 1
+    assert len(registro.read_text(encoding="utf-8").splitlines()) == 1  # el segundo no se llegó a pagar
+
+
 @pytest.mark.usefixtures("limites_reales")
 def test_con_tope_holgado_corre_todo_y_anota_el_coste():
     r = correr_set("cv-base", raiz=RAIZ, simulado=True, tope_coste=1.0)
