@@ -120,6 +120,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   las 5 candidaturas inventadas siguen pagando la segunda vuelta (5 de 5; F24 estimaba 2). Eval `cv` real
   **incompleto**: 29 de 46 casos, cortado por coste; `datos` 0,93 (casos 11 y 25), el resto 1,00. Gasto del sobre:
   4,70 de 4,5 USD. Falta: los 17 casos restantes (~3,2 USD) antes de fusionar.
+  La 017, sin más gasto hasta el informe F24b. Guion: `scripts/diagnostico_segunda_vuelta.py`. El tope del eval ya
+  no lanza un caso que lo pasaría, estimado con el más caro visto: el primero más caro que los anteriores aún puede
+  pasarlo.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
