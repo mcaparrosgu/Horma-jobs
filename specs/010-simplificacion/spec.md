@@ -55,7 +55,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   existir como pantalla: redirige a `/`.
 - **RF-10.1b** «Cómo empezar» DEBERÁ tener tres pasos: «Entra con Google» · «Sube tu CV» · «Mira tus ofertas
   y prepara tu candidatura». No DEBERÁ mencionar el CV base.
-- **RF-10.1c** Las pestañas de la usuaria DEBERÁN ser tres: **Ofertas · Candidaturas · Perfil**, más «Admin»
+- **RF-10.1c** *(Spec 020, D-329: lo sustituye RF-20.23 (cuatro pestañas, con «Cuenta») al construirse su bloque C.)* Las pestañas de la usuaria DEBERÁN ser tres: **Ofertas · Candidaturas · Perfil**, más «Admin»
   para las administradoras (P3). En móvil, la rejilla se ajusta a tres (RF-6.3c).
 - **RF-10.1d** CUANDO alguien con sesión abra `/` o vuelva de Google, Horma DEBERÁ llevarla a Ofertas; SI aún
   no tiene perfil, a Perfil. La marca «Horma» lleva a Ofertas.
@@ -131,7 +131,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 ### Perfil en una pantalla (RF-10.5)
 - **RF-10.5** CUANDO la usuaria no tenga perfil, Perfil DEBERÁ mostrar solo «Sube tu CV» (entradilla y un
   botón de elegir archivo). Al elegir el archivo, DEBERÁ subirse sin otro clic, como CV de perfil.
-- **RF-10.5b** Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov; la spec 016, RF-16.29, añade «Tu entrevista» tras «Por resolver»)*:
+- **RF-10.5b** *(Spec 020, D-329: lo sustituye RF-20.6 a RF-20.16 (Perfil por vistas) al construirse su bloque M.)* Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov; la spec 016, RF-16.29, añade «Tu entrevista» tras «Por resolver»)*:
   - **Izquierda** (a 1280 px): **Tu perfil**, por secciones plegables con su número («Experiencia (4)») y «Añadir».
   - **Derecha**, en este orden: 1. **Subir archivo** (botón claro, clase CV o Carta; varios CV, uno por sector,
     se juntan en un solo perfil); 2. **Tu CV completo** (RF-10.4); 3. **Por resolver (n)**, abierto CUANDO haya
@@ -139,7 +139,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 
   A 1280 px, dos columnas de igual ancho; a 390 px, una columna: Subir archivo, Tu perfil, Tu CV completo,
   Por resolver, Documentos subidos, Cómo escribes (RF-6.4b).
-- **RF-10.5c** *(reescrito en S7)* «Por resolver» DEBERÁ reunir arriba las preguntas pendientes (RF-2.3), con
+- **RF-10.5c** *(Spec 020, D-329: lo sustituye RF-20.11 y RF-20.12 al construirse su bloque M.)* *(reescrito en S7)* «Por resolver» DEBERÁ reunir arriba las preguntas pendientes (RF-2.3), con
   «Responder», y debajo un desplegable **«Avisos (n)»** con los huecos (RF-9.1) y los avisos (RF-9.2), agrupados
   según RF-10.13. Cada aviso DEBERÁ tener dos acciones: la que lo resuelve («Corregir» o «Añadir») y «Dar por
   visto», como antes de la 010. Lo visto no vuelve mientras no cambie su causa (RF-9.2c).

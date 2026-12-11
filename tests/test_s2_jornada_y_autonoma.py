@@ -19,7 +19,7 @@ def test_la_jornada_no_se_puede_elegir_y_lo_guardado_se_ignora():
 
 def test_una_oferta_que_solo_dice_la_jornada_no_dice_el_contrato():
     prefs = Preferencias(contratos=["indefinido"])
-    assert faltas(_oferta("Media jornada"), prefs) == ["No dice el contrato"]
+    assert faltas(_oferta("Media jornada"), prefs) == ["No dice el tipo de contrato"]
     sql = buscar_ofertas(prefs, None).sql
     assert "jornada_completa" in sql and "media_jornada" in sql
 

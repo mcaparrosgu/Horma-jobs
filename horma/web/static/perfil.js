@@ -17,7 +17,7 @@ const DETALLES = { fechas: ["inicio", "fin"], nivel: ["nivel"] };
 const SECCIONES = [["titular", "Titular"], ["resumen", "Resumen"], ["experiencias", "Experiencia"],
                    ["formacion", "Formación"], ["certificaciones", "Cursos y certificados"], ["idiomas", "Idiomas"],
                    ["habilidades", "Habilidades"], ["proyectos", "Proyectos"],
-                   ["actividades", "Otras actividades"], ["otros", "Otros"]];
+                   ["actividades", "Otras actividades"], ["otros", "Otros datos"]];
 // Secciones que siempre se muestran (aunque estén vacías) con su ayuda y un botón para añadir (RF-5.1c).
 const AYUDA = {
   actividades: "Voluntariado, cuidados, viajes, excedencias… lo que hiciste entre trabajos o estudios. Cubre los huecos del CV. Por ejemplo: «Voluntariado en el banco de alimentos (2019-2020)».",
@@ -25,7 +25,7 @@ const AYUDA = {
   certificaciones: "Acreditaciones, certificados y cursos cortos. Por ejemplo: «Manipulador de alimentos», «Carné de carretillero», «Cambridge B2 First».",
   otros: "Lo útil que no cabe en otra sección. Por ejemplo: «Voluntariado en el banco de alimentos», «Carné de conducir B», «Disponibilidad para viajar».",
 };
-const MOTIVOS = { falta: "Falta", ambiguo: "Ambiguo", contradiccion: "Contradicción entre CV" };
+const MOTIVOS = { falta: "Falta", ambiguo: "Una duda", contradiccion: "Contradicción entre CV" };
 let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
@@ -681,7 +681,11 @@ async function cargarPerfil() {
   }
   if (perfil.taxonomia) {
     const t = perfil.taxonomia;
-    cont.append(nodo("p", `Clasificación: ${etiqueta(t.sector)} · ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"));
+    const fila = nodo("div", null, "fila fila-junta");
+    const cambiar = nodo("a", "Cambiar", "boton boton-texto");
+    cambiar.href = "/ofertas#que-buscas";
+    fila.append(nodo("p", `Horma te busca ofertas de: ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"), cambiar);
+    cont.append(fila);
   }
   let formacion = null;
   for (const [clave, titulo] of SECCIONES) {
