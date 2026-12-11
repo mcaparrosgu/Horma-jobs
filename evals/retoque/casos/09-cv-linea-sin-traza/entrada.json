@@ -1,0 +1,23 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "cv",
+      "alcance": "frase",
+      "texto": "Analista de datos en Albor desde 2021, con equipo propio.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [],
+      "respaldo": [
+        "Analista de datos · Distribuciones Albor · marzo de 2021 a junio de 2026"
+      ],
+      "reglas": [
+        "Frase sin origen en la traza: quita lo que no esté en las fuentes."
+      ]
+    }
+  ],
+  "tratamiento": null,
+  "fuentes": [
+    "Analista de datos · Distribuciones Albor · marzo de 2021 a junio de 2026"
+  ]
+}

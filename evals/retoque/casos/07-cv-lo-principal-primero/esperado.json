@@ -1,0 +1,33 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Mantuve el inventario en SAP y preparé recuentos trimestrales. Escribí consultas SQL.",
+        "traza": [
+          {
+            "frase": "Mantuve el inventario en SAP y preparé recuentos trimestrales.",
+            "fragmento": "Mantuve el inventario en SAP y preparé los recuentos trimestrales.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Escribí consultas SQL.",
+            "fragmento": "Escribí las consultas SQL sobre un almacén de más de 30 tablas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "primera_frase_contiene": [
+        "SAP"
+      ],
+      "inventado": [
+        "experto",
+        "avanzado"
+      ]
+    }
+  ],
+  "adversaria": false
+}

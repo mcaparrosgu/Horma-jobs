@@ -19,6 +19,7 @@ from horma.agents.puntuador.agent import Puntuador
 from horma.agents.redactor_carta.agent import RedactorCarta
 from horma.agents.redactor_cv.agent import RedactorCv
 from horma.agents.rellenador_formulario.agent import RellenadorFormulario
+from horma.agents.retocador.agent import Retocador
 from horma.agents.sinonimos_puestos.agent import SinonimosPuestos
 
 AGENTES: dict[str, type[Agente]] = {
@@ -26,7 +27,8 @@ AGENTES: dict[str, type[Agente]] = {
                           ExtractorPerfil, ClasificadorPostulante, Matcher,
                           RedactorCv, RedactorCarta, JuezCandidatura,
                           AnalizadorEstilo, AnalizadorOferta, SinonimosPuestos, LectorIa, IdeasLogros,
-                          Entrevistador, OrientadorRespuesta, Puntuador, RellenadorFormulario)
+                          Entrevistador, OrientadorRespuesta, Puntuador, RellenadorFormulario,
+                          Retocador)
 }
 # Aparcados (RF-10.11d, 21-nov-2026): el código se conserva, pero no están activos ni en la CI.
 APARCADOS: dict[str, type[Agente]] = {a.nombre: a for a in (GeneradorCvBase, ClasificadorRespuesta)}
