@@ -27,7 +27,7 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
 - **Pruebas manuales:** un lote al cerrar cada paso (D-262): el del paso 5 (T44) está hecho (9-dic); el 5b tendrá el suyo.
 - **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
   (D-246), T44, T56 y T50. **Pasan al paso 5b,** en el carril B tras desplegar (D-260): T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
-  T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
+  T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone; y el bloque I, datos de la oferta (T57 a T63, D-324).
 - **Lever y Ashby: no aptas hoy (Lever, a permiso; Ashby, sin condiciones halladas); 0,041 USD** (7-dic, `fuente calificar --local`).
   Siguen inactivas; aparcadas al paso 5b (D-268).
 
@@ -374,6 +374,31 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   reanalizar. Después, D-237: Teamtailor, «sin copiar» a mano y reactivada. `capturas.js` pasado, con `admin-ingesta-permiso` a 1280 y 390 px, claro y oscuro.)*
 - [x] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
   *(5-dic: E.1 a E.3, bien. 6-dic: E.4, bien con una oferta de Teamtailor (CONVOTIS Iberia): marca «Sin texto completo», «Léela en la web de <empresa>» con enlace y ningún texto ni extracto. Hecha con los puestos de la usuaria vaciados un rato, ya restaurados.)*
+
+### I · Datos de la oferta (rama `ingesta-datos`; RF-14.36 a 14.43; D-324, paso 5b)
+- [ ] T57 — Migración: `ofertas.jornada`; la jornada sale de `tipo_contrato` (ofertas y preferencias guardadas).
+  - **Test:** una oferta con `media_jornada` como contrato queda con jornada `parcial` y sin contrato; el CHECK no admite
+    `jornada_completa` como contrato; unas preferencias con `jornada_completa` pasan a `jornadas`.
+- [ ] T58 — Mapa de datos por fuente (`ingesta/datos_oferta.py`) y cada conector activo le pasa sus campos (RF-14.37).
+  - **Test:** por fuente activa, su fixture da los tres datos del plan; un valor fuera del mapa da vacío; «Contract» da
+    freelance en Himalayas y vacío en Jobicy. Las fuentes «por probar», cada una con una respuesta real como fixture al
+    activarse; si el campo no llega, se quita del mapa.
+- [ ] T59 — Guardar: la fuente gana y el analizador rellena lo vacío; actualizar datos sin reanalizar; `con_origen`
+  (RF-14.38, RF-14.39).
+  - **Test:** con contrato de la fuente y otro en el texto, queda el de la fuente; sin dato de la fuente, el del
+    analizador; una reentrega con la jornada cambiada no encola análisis; `con_origen` no descarta el dato de la fuente.
+- [ ] T60 — 🛑 `analizador-oferta` con la jornada aparte y el set `ofertas` con los casos nuevos (RF-14.40). Gasto: ~0,1-0,2
+  USD (sobre del bloque, 0,3 USD).
+  - **Test:** el set, con el modelo real, en su umbral (campos ≥ 0,90) y los casos nuevos en verde; con el simulado, el
+    esquema nuevo.
+- [ ] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
+  - **Test:** con la casilla apagada, una oferta sin jornada pasa; encendida, no; «Media jornada» no esconde una
+    «indefinido, parcial»; la línea dice «No dice la jornada»; la regla del envío copia los filtros nuevos; capturas a
+    1280 y 390 px, en claro y en oscuro.
+- [ ] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
+  - **Test:** con datos inventados, el panel da por fuente el porcentaje con dato y cuánto viene de la fuente.
+- [ ] T63 — Primera pasada completa con datos, en el servidor (0 USD), y medida antes y después en el panel (hoy, 69 % sin
+  contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
 
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
