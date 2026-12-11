@@ -681,7 +681,7 @@ async function cargarPerfil() {
   }
   if (perfil.taxonomia) {
     const t = perfil.taxonomia;
-    const fila = nodo("div", null, "fila");
+    const fila = nodo("div", null, "fila fila-junta");
     const cambiar = nodo("a", "Cambiar", "boton boton-texto");
     cambiar.href = "/ofertas#que-buscas";
     fila.append(nodo("p", `Horma te busca ofertas de: ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"), cambiar);

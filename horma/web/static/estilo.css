@@ -144,7 +144,7 @@ summary > .estado, legend > .estado{
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-width: 26px; height: 22px; padding: 0 6px; margin: 0; line-height: 1; font-variant-numeric: tabular-nums;
 }
-summary > .estado{ margin-left: auto; }
+summary > .estado{ margin-left: auto; white-space: nowrap; flex: none; }
 summary > .estado:empty{ display: none; }
 details > summary:has(> .estado:not(:empty))::after{ margin-left: 10px; }
 .estado.error{ color: var(--error); border-color: var(--error); }
@@ -586,7 +586,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
   dialog.ventana > header{ flex-wrap: nowrap; align-items: flex-start; margin-top: 0; }
   dialog.ventana > header > h3{ flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
   .fila:not([hidden]):not(header):not(:has(> :not(button, .boton))){ display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; }
-  .fila:not(header):not(:has(> :not(button, .boton))) > *{ justify-content: center; text-align: center; }
+  .fila:not(header):not(:has(> :not(button, .boton))) > *{ justify-content: center; text-align: center; padding-inline: 8px; }
   .fila > button.icono:last-child:nth-child(odd){ grid-column: 1 / -1; }
   .fila > :is(button, .boton).largo{ grid-column: 1 / -1; }   /* un botón largo, su fila (RF-20.5, 10) */
   .fila.acciones-fuente{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
@@ -669,3 +669,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 }
 .dictado > label{ font-family: var(--f-body); font-size: var(--fs); text-transform: none; letter-spacing: normal; color: var(--ink); }
 .ancho-propio{ justify-self: start; align-self: start; }
+/* «Añadir», con el ancho de un botón y separado de la sección siguiente (RF-20.5, 9). */
+#mi-perfil [data-anadir]{ justify-self: start; }
+#mi-perfil section + section, #mi-perfil section + details{ margin-top: 16px; }
+.fila.fila-junta{ row-gap: 0; margin-top: 0; }
