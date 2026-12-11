@@ -171,7 +171,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
   ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
   de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
-- [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
+- [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, a 1 USD al día: D-220 y D-231): carga inicial de la tanda 1. Empieza la
   cuenta de 7 días al fusionar la rama. *(Propuesta con lo medido en T30, 1-dic: unos 2,9 USD por cada 5.000 ofertas
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
@@ -211,7 +211,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     el BOE lee el texto completo por la URL que da su API abierta, aunque su `robots.txt` la vete a los buscadores.
     **Andalucía, sin activar** hasta que se vacíe la cola de análisis. Tope total de 5 USD para analizar las tres.
 - [ ] T36 — Muestras de extracto, por código y sin modelo (RF-14.26): SpainJobs.io y Jobgether (condiciones, origen,
-  España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
+  España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble. 🛑 Mar decide
   con el informe cuáles se activan. *(D-228)* El informe cuenta, por empresa, las ofertas de las fuentes a permiso
   (Adecco, Imán, Michael Page, Eurofirms, Grupo Crit, Santander y la segunda tanda).
   - 8-dic, 0 USD (informe en `Extra Horma jobs/muestras-extracto`): **Jobgether**, su API para agentes topa en 250 ofertas por consulta, sin
@@ -266,10 +266,14 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     0,40 USD y 24 min. Indeed: 1.000 de España, 749 nuevas, 20 ya estaban, 6 repetidas entre sí y 225 sin poder
     comparar; 0,08 USD y 1 min. Las diez ejecuciones de cada una llegaron al máximo (hay más). De fuentes a permiso:
     LinkedIn, Michael Page 7, Grupo Crit 2 y Lidl 1; Indeed, Imán 11 y Lidl 9. Sin activar ninguna.
-- [ ] T42 — 🛑 OK al gasto (~4 USD; Mar fijó un tope de 5 USD entre T41 y T42): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
+  - **11-dic (D-348):** Jooble ya: Mar pide la clave y sus condiciones comerciales por escrito (su web no da el límite de peticiones). Adzuna, después,
+    cuando haya muestra lista (14 días de prueba; licencia escrita para uso comercial). Jobgether y SpainJobs.io, descartadas.
+- [ ] T42 — 🛑 OK al gasto (~3 USD; Mar fijó un tope de 5 USD entre T41 y T42): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
   más estable y el otro, de reserva. El informe cuenta, por empresa, las ofertas de las fuentes a permiso (D-228).
   InfoJobs se activa con ingresos o si la muestra dice que aporta muchas ofertas nuevas (D-230).
   - **Decisión de Mar (6-dic): `infojobs-b` se mide en el paso 5b**, con el límite mensual de Apify renovado; T42 sigue abierta hasta entonces.
+  - **11-dic (D-346 y D-347):** se mide ya en el ciclo del 15-dic, con ~3 USD de los 5 del plan Free (D.5 de la 013 y su reserva de ~0,5 USD, primero).
+    Free para medir; Starter, solo si la medida lo pide. Indeed y LinkedIn, con D-255.
   - **A medias (6-dic; tope de 5 USD para T41 y T42; llevo ~1,2 USD):** `infojobs-a` (`shahidirfan~infojobs-scraper`),
     6 provincias × 100 pedidas: **162 ofertas** (unas 27 por búsqueda; ninguna ejecución llegó al máximo), 160 nuevas,
     2 repetidas entre sí, todas con texto, empresa, fecha y municipio; 0,11 USD y 1 min. Una de Imán. **Falta
@@ -280,6 +284,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
+  - **11-dic (D-349):** las dos, a prueba, cuando haya muestra: a Fantastic.jobs, sus condiciones por escrito antes; Hirebase, la gratuita.
+    Al comprar, mirar que Hirebase no deja revender.
 - [x] T44 — 🛑 Lote C de pruebas manuales (Mar). **Hecha el 9-dic.** C.3 y C.4 eran filas mal escritas del plan; CLM, fallo, en su línea nueva (cambios pequeños).
   *(8-dic: lote escrito, C.1 a C.7; solo lectura, sin gasto.)*
 
@@ -304,6 +310,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; Telegram y
   boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
+  - **11-dic (D-350):** se enciende con las semillas de SIGETT y T47; hasta entonces, apagado.
   - **Test:** con 25 candidatas, califica 10; al llegar al tope, para; ninguna fuente se activa sola.
   - 8-dic, código y tests sin gasto (`tests/test_s14_t46_candidatas.py`, sin migración): `config/candidatas.json` (solo URLs ya citadas en las
     decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
@@ -411,6 +418,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   por la excepción de D-280 si el 11-dic retoma desde el cursor. SAE, no completa: a las 18:49 saempleo.es
   devolvió una respuesta vacía (563); relanzada a las 19:28 (orden de Mar; 565 a 570 hechas) y a las 20:26 la página no
   respondió en 60 s (595). Corte de la fuente: contaría por D-280 solo si la pasada siguiente retoma.)*
+  *(Día 3, el 11-dic: BOE, 626 completa (0 errores, 29 nuevas, con las 20 pendientes del 10-dic). Himalayas, 635: retomó su cursor y
+  acabó el recorrido (11.534 recibidas, 0 nuevas; `completa` = f): cuenta por D-280. SAE, 638 a las 19:19: retomó desde su ciclo
+  guardado (517 descubiertas, 331 sin cambios, 16 retiradas) y cerró `completa`, tras el error de la 595.)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada

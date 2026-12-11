@@ -117,7 +117,7 @@ Cada fuente entra con su calificación apta, su fixture y su test (RF-14.23). [L
 | 2 | Michael Page (sin consultor), Adecco (fuera si la ficha pide captcha), Gi Group (D-148, D-154) | `html`, `sitemap` | hasta ~7.500 [L/T] |
 | 2 | Amavir, Grifols, Hospiten, Cofares, CUN; Telefónica y CaixaBank (SuccessFactors); Lever, Ashby; Manfred; lista LastRound | según plataforma | ~1.000 [E] |
 | 2 | Empleo público, aparte: BOE, Andalucía (API), sede de Madrid, BOA | `api` | ~4.000 convocatorias [L] |
-| 2 | Extracto tras muestra: SpainJobs.io, Jobgether (D-145), Adzuna (mientras dure su prueba), Jooble (100 peticiones al día) | `extracto` | [?] |
+| 2 | Extracto tras muestra: SpainJobs.io, Jobgether (D-145), Adzuna (mientras dure su prueba), Jooble | `extracto` | [?] |
 | 3 | SAE y Castilla-La Mancha (D-157): JSON de la página, si no, Playwright; ScrapingBee y Apify, medidos (D-139) | `navegador` | ~910 (T38) |
 | 4 | LinkedIn, Indeed e InfoJobs por Apify (D-140, D-143; dos conectores de InfoJobs, D-147); Fantastic.jobs y Hirebase, solo muestra (D-151) | `apify` | lo que quepa en el tope [E] |
 | 5 | Telegram público y boletines del buzón del robot (D-150) | `extracto` | [?] |
@@ -186,7 +186,7 @@ gasto real, con su 🛑 y el OK de Mar.
 | 🛑 Carga inicial de la tanda 1 (15.000-20.000 ofertas), en varios días bajo el tope | 8-11 USD |
 | Mantenimiento con lo gratis | ~8 USD al mes |
 | 🛑 Muestra de LinkedIn e Indeed (1.000 ofertas cada una) | ~0,5 USD de Apify |
-| 🛑 Muestra de InfoJobs, dos conectores (1.000 cada uno) | ~4 USD (D-147) |
+| 🛑 Muestra de InfoJobs, dos conectores (1.000 cada uno) | ~3 USD (D-147, D-347) |
 | 🛑 Muestra de ScrapingBee y Apify en SAE y Castilla-La Mancha | 0-1 USD [?] |
 | 🛑 Playwright en SAE y Castilla-La Mancha | 0 USD; mide minutos y memoria |
 | 🛑 Fantastic.jobs y Hirebase | 0 USD (cuentas de prueba que crea Mar) |
