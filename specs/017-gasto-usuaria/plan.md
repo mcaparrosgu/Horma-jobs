@@ -147,7 +147,8 @@ comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identifi
 | Coste medio de una candidatura (T11) | 0 USD: se lee de `llm_llamadas` |
 | Candidatura de ejemplo, una vez con el flujo real (T08b) | ~0,2 USD |
 | Pruebas de Mar en el servidor (unas pocas candidaturas reales con los topes bajados) | ≤ 0,8 USD |
-| **Sobre del paso** | **1 USD**, sin cambios; el agente para si va a pasarlo |
+| Diagnóstico de la segunda vuelta repetido y eval `cv` real (D-331) | ~3,4 USD |
+| **Sobre del paso** | **4,5 USD** (D-331; eran 1); el agente para si va a pasarlo |
 
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin

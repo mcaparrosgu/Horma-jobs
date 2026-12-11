@@ -167,19 +167,47 @@ def _sin_saludo_ni_despedida(carta: str) -> str:
     return "\n".join(lineas)
 
 
-def _unidades(contenido: str, por_frase: bool) -> list[str]:
+def citas_del_cv_adaptado(traza: Sequence, cv_traza: Sequence, cv: str,
+                          fuentes: Sequence[str]) -> list[dict]:
+    """La carta puede citar el CV adaptado (D-331, F1): esa cita se cambia por las de su línea en la traza
+    del CV, que llevan al maestro. Una cita que no está en ninguna fuente ni en una línea trazada se queda
+    y `verificar_trazabilidad` la rechaza."""
+    claves = [_clave(f) for f in fuentes]
+    texto_cv = _clave(cv)
+    lineas = [(_clave(_campo(t, "frase")), _citas(t)) for t in cv_traza]
+    lineas = [(frase, citas) for frase, citas in lineas if frase and frase in texto_cv]
+
+    def del_maestro(cita: str) -> list[str]:
+        clave = _clave(cita)
+        if not clave or any(clave in f for f in claves):
+            return [cita]
+        return next((citas for frase, citas in lineas if clave in frase), [cita])
+
+    salida = []
+    for t in traza:
+        citas = list(dict.fromkeys(x for c in _citas(t) for x in del_maestro(c)))[:3]
+        salida.append({"frase": _campo(t, "frase"), "fragmento": citas[0],
+                       "fragmentos": citas if len(citas) > 1 else []})
+    return salida
+
+
+def _unidades(contenido: str, por_frase: bool, trazadas: Mapping = {}) -> list[str]:
     """Lo que necesita traza: las líneas (las del resumen, por frases) o, en la carta, cada frase."""
     if por_frase:
         cuerpo = _sin_saludo_ni_despedida(contenido)
         return [f for linea in frases(cuerpo) for f in _FIN_DE_FRASE.split(linea) if f.strip()]
     # En el CV, el resumen puede ir en una línea con varias frases: cada frase lleva su traza.
+    # Lo anterior al primer encabezado también es resumen (D-331, F6), salvo que la línea ya tenga su traza.
     unidades, en_resumen = [], False
+    previo = any(x.lstrip().startswith("##") for x in contenido.splitlines())   # solo si hay secciones
     for linea in contenido.splitlines():
         if _TITULO.match(linea):
             en_resumen = _clave(_TITULO.sub("", linea)) == "resumen"
+            previo = previo and not linea.lstrip().startswith("##")
             continue
         for f in frases(linea):
-            unidades.extend([x for x in _FIN_DE_FRASE.split(f) if x.strip()] if en_resumen else [f])
+            partir = en_resumen or (previo and not _SEPARADOR.search(f) and _clave(f) not in trazadas)
+            unidades.extend([x for x in _FIN_DE_FRASE.split(f) if x.strip()] if partir else [f])
     return unidades
 
 
@@ -203,7 +231,7 @@ def verificar_trazabilidad(contenido: str, traza: Sequence, fuentes: str | Seque
         if fecha not in fechas_fuentes:
             errores.append(f"Fecha que no está en {nombre}: {fecha}")
 
-    for frase in _unidades(contenido, por_frase):
+    for frase in _unidades(contenido, por_frase, traza_por_frase):
         if _clave(frase) in exentas:
             continue
         citas = traza_por_frase.get(_clave(frase))

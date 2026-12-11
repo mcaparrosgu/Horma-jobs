@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: gasto por usuaria — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas —, cada tarea con su test, sin agente nuevo, un sobre de 1 USD y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
+description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas —, cada tarea con su test, sin agente nuevo, un sobre de 4,5 USD y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
 tags: [tareas, gasto, topes, planes, avisos]
 status: active
 sources: [./plan.md]
@@ -21,7 +21,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `/costes`, `static/ofertas.js`, `candidaturas.js` y `textos.js` (013, 015, 016, 011 y 018). La migración se numera al
   fusionar, tras la última de `main`.
 - **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑.
-- **Gasto:** sobre del paso, 1 USD (D-262): ~0,2 en T08b (candidatura de ejemplo) y el resto en T12. Lo demás, con el
+- **Gasto:** sobre del paso, 4,5 USD (D-262, ampliado por D-331): ~0,2 en T08b (candidatura de ejemplo), ~3,4 en
+  T11b (diagnóstico y eval `cv`) y el resto en T12. Lo demás, con el
   proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Desde T03 el tope del día sale de la tabla `planes`:
   `PRESUPUESTO_DIARIO_USD` deja de usarse.
@@ -114,6 +115,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   landing revisada.
 - [ ] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
   comparado con los valores de fábrica. 🛑 Si no caben (RF-17.25), Mar decide los nuevos valores antes de T12.
+- [ ] T11b — Segunda vuelta de la carta (D-320, D-331; informe F24): se arreglan los 8 desajustes entre prompts y
+  código; la vuelta y sus comprobaciones no cambian. **Test:** `tests/test_s17_segunda_vuelta.py`. Falta la medida:
+  diagnóstico de las 5 candidaturas inventadas y eval `cv` real.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.

@@ -60,12 +60,17 @@ from horma.tools.lector_ia import criterios_comprobados
 from horma.tools.medir_ats import medir_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
-from horma.tools.rubrica_carta import comprobar_carta
+from horma.tools.rubrica_carta import comprobar_carta, datos_propios
 from horma.tools.rubrica_cv import comprobar_cv
 from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.tratamiento import pide_carta, tratamiento_de_la_carta
 from horma.tools.validar_cv import validar_cv
-from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
+from horma.tools.verificar_trazabilidad import (
+    FORMULAS_CORTESIA,
+    citas_del_cv_adaptado,
+    frases,
+    verificar_trazabilidad,
+)
 
 PROPUESTA_HUECO = ("La oferta lo pide y no aparece en tu perfil: si lo tienes, añádelo tú a tu CV "
                    "maestro y vuelve a preparar la candidatura.")
@@ -267,6 +272,9 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                                                           oferta.titulo or "", oferta.empresa or "")
         e["errores_cv"] += [f"Rúbrica del CV: {x}" for x in errores_rubrica_cv]
         e["sugerencias_cv"] = sugerencias_cv
+        if not e.get("sin_carta"):
+            e["carta_traza"] = citas_del_cv_adaptado(e["carta_traza"], e["cv_traza"], e["cv_contenido"],
+                                                     [*fuentes_cv, texto_oferta(oferta)])
         e["errores_carta"] = [] if e.get("sin_carta") else [
             *verificar_trazabilidad(e["carta_contenido"], e["carta_traza"],
                                     [*fuentes_cv, texto_oferta(oferta)],
@@ -276,7 +284,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
             *errores_muletillas("carta", e["carta_contenido"]),
             *[f"Rúbrica de la carta: {x}" for x in comprobar_carta(
                 e["carta_contenido"], texto_oferta(oferta), oferta.titulo or "", oferta.empresa or "",
-                tuple(frases(e["cv_contenido"])), saludo_de_la_carta(oferta))]]
+                tuple(frases(e["cv_contenido"])), saludo_de_la_carta(oferta),
+                datos_propios(e["cv_contenido"]))]]
         m = medir_ats(e["cv_contenido"], oferta, fuentes_cv)
         e["sugerencias_cv"] = [*sugerencias_cv, *m["sugerencias"]]
         e.update(cobertura_ats=m["cobertura"],
@@ -299,7 +308,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         return [x for x in (_maestro(e), e["cv_base_contenido"]) if x]
 
     def _falla(e: dict, documento: str) -> bool:
-        errores = (e["errores_cv"] + e["errores_formato"] + e["palabras_sugeridas"]
+        errores = (e["errores_cv"] + e["errores_formato"]
                    if documento == "cv" else e["errores_carta"])
         return bool(errores) or any(p["documento"] == documento for p in e["problemas_juez"]) or bool(
             e["panel_" + documento])
@@ -330,7 +339,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         pistas = panel.pistas(e["lectura_ia"], preguntas, _fuentes(e))
         e["panel_cv"], e["panel_carta"] = pistas["cv"], pistas["carta"]
         # Si el CV falla se rehace el CV y, después, la carta (que se apoya en él); si solo falla la carta,
-        # solo ella. Las palabras ATS con origen entran en esta misma vuelta (P13).
+        # solo ella. Las palabras ATS con origen viajan si el CV se rehace, pero no provocan la vuelta
+        # (D-331, F8).
         e["rehacer"] = "cv" if _falla(e, "cv") else "carta" if _falla(e, "carta") else None
         e["vuelta_hecha"] = e["rehacer"] is not None
         return e
@@ -339,6 +349,9 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         """Avisos en llano sobre el texto final: errores de `comprobar` y problemas del juez vigentes."""
         validar(e)
         e["huecos"] = combinar_huecos(e["huecos_redactor"], e["ausentes_sin_origen"])
+        e["sugerencias_cv"] = [*e["sugerencias_cv"], *(
+            f"La oferta pide «{p}» y tu perfil lo respalda: escríbelo con esas palabras."
+            for p in e["palabras_sugeridas"])]
         errores_del_cv = [*e["errores_formato"], *e["errores_cv"]]
         de_la_oferta = aviso_de_oferta(Oferta.model_validate(e["oferta"]))
         motivo = TEXTO_SIN_CARTA_PEDIDA if e.get("sin_carta_pedida") else TEXTO_SIN_CARTA
