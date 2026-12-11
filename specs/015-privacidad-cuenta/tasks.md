@@ -161,5 +161,28 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (11-dic):** `cubrir_bajas` (`horma/tools/datos_delicados.py`) al subir, antes del filtro; `perfilar` apunta
     las fechas como periodo cubierto. Tests: `tests/test_s15_t23_baja_en_cv.py`. Eval `perfil` con el caso 20: 20 de
     20, 0,4141 USD. Los CV ya subidos hay que volver a subirlos.
+- [x] T30 — **Fallo (11-dic, D-333):** «he estado de baja», sin motivo, pasaba al modelo. Ahora sale como en T23: en la
+  entrevista se quita la línea (RF-16.15) y en el CV pasa a «Periodo cubierto». Solo código, 0 USD.
+  - **Test:** `tests/test_s15_t30_baja_sin_motivo.py`. Lo ya guardado no se vuelve a filtrar: el CV se vuelve a subir y
+    la respuesta de la entrevista se edita.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
+
+### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril A; 0 USD
+- [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
+  `correo_ofertas`.
+  - **Test:** `nunca` de fábrica; en el registro de tablas con dueña; «Descargar mis datos» lo incluye.
+- [ ] T25 — Apartado en «Cuenta» (RF-15.29).
+  - **Test:** encender pide el consentimiento con su texto y marca «Cada semana»; sin correo de contacto, el aviso y el
+    enlace a «Tu perfil»; apagar lo retira; capturas a 1280 y 390 px, en claro y en oscuro.
+- [ ] T26 — Periódica `correo_ofertas` (RF-15.30, 15.31, 15.34).
+  - **Test (reloj falso, correo y modelo simulados):** el lunes a las 8:00 sale uno con las nuevas desde el anterior;
+    ninguna oferta repetida; sin ofertas, ningún correo; con pase, solo nota 50 o más y hasta 10; al acabarse el tope,
+    las que faltan van sin nota; en el gratuito, sin puntuar; lanzada dos veces, un solo correo.
+- [ ] T27 — Plantilla y baja (RF-15.32, 15.33).
+  - **Test:** una oferta con HTML o instrucciones en el título sale escapada; sin datos del CV; el enlace de baja sin
+    sesión retira el consentimiento y enseña su texto; `List-Unsubscribe-Post` hace lo mismo; un token cambiado no vale.
+- [ ] T28 — Rebotes y quejas (RF-15.34) y política nueva (RF-15.35).
+  - **Test:** un rebote simulado apaga el correo de esa usuaria y lo dice en «Cuenta»; la política sube de versión y la
+    explica.
+- [ ] T29 — 🛑 En la puerta del paso 7: Mar recibe un correo real, lo lee en el móvil y se da de baja desde él.

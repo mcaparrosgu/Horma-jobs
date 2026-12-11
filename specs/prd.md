@@ -87,7 +87,7 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8, 12 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
 
 | Paso | Qué | Spec | Historia | Carril |
@@ -101,8 +101,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 11 (parte 2) | Despliegue en OVH: contratar y desplegar (desde el 12-dic) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
-| 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
+| 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-007, US-009 | A; el B hace G, alertas y F |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
+| 12 | Perfil por vistas, la entrevista y «Cuenta» (auditoría F23) | 020 | — | A |
 | 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
 | 9 | Salida a usuarias | sin spec propia | — | B, lo técnico; después, las personas |
 | 10 | Envío real | 011 (parte 3) | US-001 | — |
@@ -289,7 +290,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, Telegram y boletines, lector genérico de
   `JobPosting`, Cornerstone, Personio completo y Gi Group); índices para un catálogo grande; y probar el
   razonamiento limitado del analizador antes de abrir Indeed y LinkedIn.
-- **Puerta de salida:** cada fuente nueva, calificada y con su embudo medido; ningún día por encima de los topes.
+  - Datos de la oferta (D-324, RF-020; spec 014, bloque I): contrato, jornada y modalidad tomados por código de los
+    campos de las fuentes que los traen, con un mapa por fuente; la jornada, como dato propio; el analizador solo
+    rellena lo que la fuente no da; en «Qué buscas», «Jornada» aparte y «Solo las que lo dicen». Sin volver a analizar
+    el catálogo; sobre de 0,3 USD para el eval `ofertas`.
+- **Puerta de salida:** cada fuente nueva, calificada y con su embudo medido; ningún día por encima de los topes; los
+  tres datos de la oferta medidos por fuente antes y después, con el set `ofertas` en su umbral.
 - **Depende de:** el paso 5 y el paso 11, parte 2 (Horma desplegada). Cada gasto, con el OK de Mar.
 
 ### Paso 4 · Privacidad y cuenta (spec 015)
@@ -319,7 +325,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo, con las líneas quitadas a su vista (D-265); plazos y limpieza de registros;
     `exportar` y `--traza` sin datos reales; Anthropic y Google en `revision-lineas-rojas.md`.
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
-    ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas.
+    ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas. Desde el paso 12 se
+    llama «Cuenta» y es la cuarta pestaña (D-329).
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
@@ -391,7 +398,18 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Historia — US-007 [SHOULD HAVE / Riesgo Medio]: Horma sigue las respuestas.**
   Como candidata, quiero que Horma lea las respuestas de las empresas y actualice mis candidaturas, para no
   anotarlas a mano.
-- **Qué incluye** (RF-002 a RF-005). Parte 2 de la spec 011, especificada por adelantado el 1-dic (D-178) y
+- **Historia — US-009 [SHOULD HAVE / Riesgo Bajo]: Mis ofertas nuevas, en mi correo.** *(D-324; antes de usuarias.)*
+  Como candidata, quiero recibir por correo mis ofertas nuevas más compatibles, cada semana o cada día, para no
+  perderme ninguna aunque no entre en Horma.
+
+  Scenario: Correo semanal
+  Given he activado «Correo con tus ofertas nuevas» cada semana
+  And desde el último correo han llegado ofertas que cumplen «Qué buscas»
+  When llega el lunes a las 8:00
+  Then recibo un correo con las más compatibles, ninguna recibida antes
+  And «Darme de baja» funciona en un toque, sin entrar en Horma
+
+- **Qué incluye** (RF-002 a RF-005 y RF-021). Parte 2 de la spec 011, especificada por adelantado el 1-dic (D-178) y
   construida en su orden. Insumos: el informe F3 y la spec del 23-nov, archivada, cuyas decisiones (P1-P14) siguen
   valiendo.
   - Regla de envío, ajustes del envío en «Configuración» y puestos de envío, que se activan, desactivan y
@@ -415,8 +433,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     web y navegador en su propio contenedor, que pide el trabajo a la API (D-256).
   - Pasan a otros pasos: Configuración y consentimientos (paso 4), programador de tareas y «la oferta sigue
     abierta» (paso 5), tabla de respuestas (paso 6).
+  - Correo con tus ofertas nuevas (D-324, US-009, RF-021; spec 015, bloque N), tras lo demás del paso 7, que trae el
+    correo saliente: con consentimiento, en «Cuenta», cada semana o cada día; hasta 10 ofertas nuevas que cumplen «Qué
+    buscas», ninguna repetida; puntuar cabe en el tope de lo que Horma hace sola (D-274); baja en un toque. 0 USD de
+    construir; SES, céntimos.
 - **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
-  y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05).
+  y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05); Mar recibe el correo de
+  ofertas nuevas en su buzón y se da de baja desde él (spec 015, T29).
 - **Depende de:** los pasos 1 a 6, el paso 11 (periódicas que no se repiten con varios `worker` y Horma ya en el
   servidor, D-261: la tanda la lanza el `worker`, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
   B → C → D → H → F en el A y G → alertas en el B (D-312). Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
@@ -473,6 +496,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Puntuar sin botón: con pase, como RF-8.5, al abrir Ofertas, con un tope propio para lo que Horma hace sola, sin
     mensaje de bloqueo (E13, D-274); en el gratuito, solo sus 10 más parecidas, una vez. Sustituye a RF-8.5.
   - Se arreglan los avisos de presupuesto de la pasada del 22-nov (L2 y L3).
+  - La segunda vuelta de la candidatura, por frase (D-320, D-331 y D-337; informe F24b; spec 017, bloque V): una tabla
+    única de comprobaciones con su gravedad y su remedio; lo que falla se retoca frase a frase y el documento solo se
+    rehace de reserva. Ninguna comprobación de veracidad se quita ni se rebaja (NFR-01) y ella no ve nada nuevo.
+    Objetivo: de 0,348 a ~0,16-0,19 USD por candidatura [E], por debajo de los ~0,24 que admiten los topes.
   - Para la administradora: uso por usuaria solo en agregados, para medir dos semanas de uso real (E5), y una alerta
     diaria si alguna llega a su tope. La de más de 5 USD al día no cambia.
   - Margen estimado (F8, apartado 6) [E]: de un pase quedan 7,86 € tras IVA y cobro; un mes tipo cuesta ~3,5 USD
@@ -482,19 +509,44 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - El cobro (Stripe directo, pago único, solo España; D-286) y lo que pide la ley de consumo al pagar: paso 8b, spec
     019 (D-297). Hasta que se encienda, el pase llega por código y los botones de compra no se ven.
 - **Puerta de salida:** test del worker con tope bajo para cada tope y para el saldo del paquete (NFR-06); coste medio
-  de una candidatura tras el paso 3, medido y con los valores de fábrica revisados; lote de pruebas de Mar en el
-  servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una candidatura en espera y una
-  guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017, «Puerta del paso 8»). Sobre del
-  paso: 1 USD (D-262).
+  de una candidatura tras el paso 3 y tras la segunda vuelta por frase, medido y con los valores de fábrica revisados;
+  lote de pruebas de Mar en el servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una
+  candidatura en espera y una guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017,
+  «Puerta del paso 8»). Sobre del paso: ~9,2 USD (D-262; ampliado por D-331, D-337 y D-338; 4,70 gastados).
 - **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277) y ajustada el 9-dic
-  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296).
+  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296). Bloque V (segunda vuelta por frase, D-337), firmado por
+  Mar el 11-dic (D-338).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
+
+### Paso 12 · Perfil por vistas, la entrevista y «Cuenta» (spec 020)
+
+- **Por qué va ahí:** la auditoría de UX F23 encontró Perfil sin primer paso, la entrevista encajada en un plegable y
+  Configuración escondida tras el nombre. Una usuaria nueva lo ve el primer día: se arregla antes de usuarias, en las
+  semanas 3 y 4 del carril A (21-dic a 3-ene), antes de construir el cobro (D-329, D-330). Las mejoras rápidas, ya.
+- **Historia:** ninguna nueva; mejora cómo se ven US-003 (la cuenta) y US-008 (la entrevista).
+- **Qué incluye** (RF-022; RF-012 y RF-014 cambian de sitio, no de función):
+  - Las once mejoras rápidas de F23 (textos, botones, orden en el móvil, foco); la 2 (la pregunta de la entrevista en
+    el texto del cuerpo) y la 8 («Reutilizar respuestas», una sola elección con «Nunca reutilizar» de fábrica) cambian
+    un RF.
+  - Perfil con un menú de cinco vistas, cada una con su dirección: Por hacer, Tu perfil, Tu CV y documentos, Cómo
+    escribes y Tu entrevista, con contadores. En el móvil, «Por hacer» y la lista de apartados, con «← Perfil».
+  - La entrevista, vista de Perfil con una pregunta por pantalla, un primario, un secundario y el resto de texto;
+    «Terminar por hoy» guarda, rehace «Cómo escribes» si hay respuestas nuevas y deja la entrevista en curso (D-332).
+  - Cuarta pestaña, «Cuenta»: sustituye a Configuración en toda Horma (`/configuracion` lleva a `/cuenta`) y lleva el
+    tema y «Salir»; la cabecera queda con la marca y las pestañas, en dos filas en el móvil. Admin, igual.
+  - Sin agente, sin migración y sin gasto. Las medianas 14 a 17 y «Candidaturas en una sola lista», tras la prueba
+    con las cinco personas (D-330).
+- **Puerta de salida:** capturas de cada vista, la entrevista y «Cuenta» a 1280 y 390 px, en claro y en oscuro;
+  auditoría de accesibilidad sin fallos nuevos; lote de pruebas de Mar en el servidor (spec 020, «Puerta del paso
+  12»). Sobre del paso: 0 USD.
+- **Spec:** `specs/020-perfil-cuenta/`, escrita y firmada el 11-dic (D-262, D-329, D-330 y D-332).
+- **Depende de:** el paso 6 (la entrevista) y el paso 7 (su parte de Configuración), en `main`.
 
 ### Paso 8b · Cobro y condiciones de uso (spec 019)
 
 - **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal, que llega hacia mediados de enero. Se
-  construye tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
+  construye del 7 al 14-ene, antes de usuarias (D-330), tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
   como el canal del portal del paso 10 (D-297, F17). Las condiciones de uso hacen falta desde la primera usuaria del
   paso 9, aunque aún no se cobre.
 - **Historia:** ninguna nueva; completa US-006 (el paquete y el pase, comprados).
@@ -507,8 +559,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     desistir en 14 días.», la casilla «Quiero empezar ya», sin marcar, y el botón «Pagar 9,99 €». Después, un correo
     con lo comprado, el precio y cómo desistir; y tres días antes de acabar el pase, otro: «Tu pase acaba el 7 de
     enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
-  - «Desistir de esta compra», en Configuración (Directiva (UE) 2023/2673).
-  - Condiciones de uso, publicadas sin sesión y enlazadas desde la portada y Configuración, con el aviso de D-284 en
+  - «Desistir de esta compra», en «Cuenta» (Directiva (UE) 2023/2673).
+  - Condiciones de uso, publicadas sin sesión y enlazadas desde la portada y «Cuenta», con el aviso de D-284 en
     condicional: «Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar
     una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.». Se publican desde el paso 9; la parte del pago, al
     encender el cobro.
@@ -524,7 +576,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
 - **Por qué va ahí:** es la comprobación de que todo lo construido aguanta a personas reales.
-- **Historia:** ninguna nueva; valida las ocho.
+- **Historia:** ninguna nueva; valida las nueve.
 - **Qué incluye:**
   - Punto 6 · `evals-reales` otra vez en la CI para los PR a `main`, como check obligatorio. Con él, punto 9:
     la medición final de la fase 5 (~1,8 USD), solo si Mar la pide.
@@ -541,6 +593,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
+  - Mejoras de pantalla de la auditoría F23 (D-329, D-330): las rápidas, Perfil con menú de vistas, la entrevista como
+    vista y la pestaña «Cuenta», en el paso 12 (spec 020), antes de usuarias; las medianas 14 a 17 y «Candidaturas en
+    una sola lista» (19), tras la prueba con las cinco personas.
   - Límites de ritmo (NFR-07): con un solo proceso de API en el servidor valen en memoria (D-264); si la API pasa a
     varios procesos, se cuentan en Postgres (D-257).
   - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
@@ -550,7 +605,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     B (D-260): el paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su mínimo (NFR-03, D-294); prueba con
   cinco personas hecha; evaluación de impacto hecha.
-- **Depende de:** los pasos 2 a 8, las condiciones de uso del paso 8b (D-284, D-297), el paso 11 (Horma desplegada),
+- **Depende de:** los pasos 2 a 8, el cobro y las condiciones de uso del paso 8b, construidos (D-284, D-297, D-330), el paso 12 (Perfil y «Cuenta» de F23, D-330), el paso 11 (Horma desplegada),
   DEP-03, DEP-04 y DEP-08. No espera a cobrar: las cinco personas entran con códigos de pase (D-287).
 
 ### Paso 10 · Envío real (spec 011, parte 3)
@@ -610,7 +665,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-009 | avisar de los requisitos eliminatorios que no constan en el perfil | 013 | 3 |
 | RF-010 | ingerir ofertas de forma programada, sin la administradora, y solo de fuentes calificadas como aptas, cumpliendo RT-15 a RT-19 | 014 | 5 |
 | RF-011 | comprobar que una oferta sigue abierta antes de puntuarla, redactar o enviar | 014 | 5 |
-| RF-012 | ofrecer una pantalla «Configuración» con los ajustes de la usuaria, sus consentimientos, borrar la cuenta y descargar sus datos | 015 | 4 |
+| RF-012 | ofrecer una pantalla «Cuenta» (antes «Configuración», paso 12) con los ajustes de la usuaria, sus consentimientos, borrar la cuenta y descargar sus datos | 015 | 4 |
 | RF-013 | mostrar los textos legales y pedir cada consentimiento antes de tratar el dato | 015 | 4 |
 | RF-014 | hacer una entrevista por texto, con dictado en el dispositivo, y usar las respuestas como fuente con origen | 016 | 6 |
 | RF-015 | enseñar a la usuaria su consumo en unidades que entienda y avisarla antes del límite | 017 | 8 |
@@ -618,6 +673,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-017 | buscar ofertas por lugar: municipio, comarca, provincia, comunidad autónoma, país o remoto, varios a la vez | 014 | 5 |
 | RF-018 | cobrar el pase y el paquete con un pago único, con el precio con IVA a la vista, confirmación y desistimiento, y solo en modo real con el «sí» legal | 019 | 8b |
 | RF-019 | publicar las condiciones de uso, con el aviso de que Horma redacta con IA (D-284) | 019 | 8b |
+| RF-020 | guardar contrato, jornada y modalidad por separado, tomados por código de los campos de las fuentes cuando los traen, y dejar pedir «solo las que lo dicen» | 014 | 5b |
+| RF-021 | enviar a quien lo pida, con su consentimiento, sus ofertas nuevas por correo cada semana o cada día, sin repetir ninguna y con baja en un toque | 015 | 7 |
+| RF-022 | ordenar Perfil en vistas con un menú que empieza por lo que falta, llevar la entrevista a una vista propia y dar a la cuenta su pestaña, «Cuenta», con el tema y «Salir» | 020 | 12 |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
 
@@ -739,6 +797,6 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-10: cuenta de Stripe de Mar: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con el alta
   de autónoma, para encenderlo (D-297).
 
-**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-019, NFR-01 a NFR-10, RES-01 a RES-09 y las
-historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
+**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-022, NFR-01 a NFR-10, RES-01 a RES-09 y las
+historias US-001 a US-009. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
 las que cambiaron están en `docs/decisiones.md` (documento de trabajo).

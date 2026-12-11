@@ -106,3 +106,23 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
   - El estado de una fuente admite más de 64 KB (tope del cierre de pasada).
   - Jobicy (D-304, 9-dic): su API no pagina y sirve como mucho 50 ofertas; llegar al tope cuenta como pasada completa
     (`tope_api: entero` en su mapeo; migración 0057). Las demás fuentes con tope siguen sin ser completas al llegar a él.
+
+## Bloque I · Datos de la oferta (D-324, (1); 11-dic)
+**Decisiones:** D-324 (contrato, jornada y modalidad desde los campos de las fuentes, por código, y «solo las que lo
+dicen»; carril B, con el 5b), D-325 (la jornada sale de «Tipo de contrato» hasta ser un dato propio) y D-323 (la
+etiqueta «Autónoma o freelance»). Evidencia: informe F22, apartados 2 y 3.3 (documento de trabajo).
+
+**Supuestos (D-262):**
+- **Jornada de dos valores,** completa o parcial. «Intensiva», «indiferente» u «otra» quedan vacías: no dicen las horas.
+- **«Contract»** es «autónoma o freelance» solo donde la fuente distingue además «temporary» (Ashby, Himalayas,
+  `JobPosting`); en las demás (Jobicy, Adzuna), vacío y lo lee el analizador. Descartado leerlo siempre de una forma:
+  en una u otra fuente sería falso.
+- **Sin columna de origen:** cada entrega de la fuente trae sus datos y el analizador rellena los vacíos (RF-14.38).
+  El panel cuenta el origen comparando lo entregado con lo guardado. Descartada una columna por dato: no la lee nadie más.
+- **Sin volver a analizar el catálogo** (~7,4 USD, F22): la primera pasada completa entrega los datos de la fuente a
+  0 USD; lo que no los tenga se queda como está hasta caducar.
+- **«Solo las que lo dicen», una casilla por filtro** (contrato y jornada), no una para todo: quien pide solo media
+  jornada no tiene por qué exigir además que diga el contrato.
+- **Sin filtro de modalidad nuevo:** «Solo remoto» ya es estricto; uno de híbrido o presencial no lo ha pedido nadie.
+- **Mapa de una fuente sin probar** (Ashby, Personio, Recruitee, Workable, `JobPosting`, InfoJobs, SAE y Castilla-La
+  Mancha): entra solo con una respuesta real como fixture; si el campo no llega, se quita del mapa.

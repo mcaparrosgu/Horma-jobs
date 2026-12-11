@@ -66,7 +66,31 @@ const abrirEntrevista = async (p) => {
   await p.waitForTimeout(800);
 };
 
+// Lo que faltaba (spec 020, T01): Perfil sin CV, las esperas con barra de avance y los errores, en la respuesta.
+const responde = (ruta, json, status = 200) => async (ctx) => {
+  await ctx.route(ruta, (r) => (r.request().method() === 'GET' ? r.fulfill({ status, json }) : r.abort()));
+};
+const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null, cv_maestro: null, creado_en: null };
+const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
+
 const pantallas = (candidatura) => [
+  ['perfil-sin-cv', '/perfil', { preparar: responde('**/api/perfil', SIN_CV) }],
+  ['perfil-leyendo', '/perfil', { preparar: responde('**/api/perfil', { ...SIN_CV, construyendo: true }) }],
+  ['perfil-error-lectura', '/perfil', { preparar: responde('**/api/perfil', { ...SIN_CV, error: 'el archivo no tiene texto' }) }],
+  ['perfil-error', '/perfil', { preparar: responde('**/api/perfil', FALLO, 500) }],
+  ['ofertas-error', '/ofertas', { preparar: responde('**/api/recomendaciones', FALLO, 500) }],
+  ['ofertas-calculando', '/ofertas', { preparar: async (ctx) => {
+    await ctx.route('**/api/recomendar', (r) => r.fulfill({ json: { tarea_id: 1, motivo: null } }));
+    await ctx.route('**/api/tareas/1', (r) => r.fulfill({ json: { estado: 'en_curso', progreso: 40 } }));
+  } }],
+  ['ofertas-vacia-con-candidatura', '/ofertas', { preparar: async (ctx) => {
+    await ctx.route('**/api/recomendaciones', async (r) => {   // solo quedan las que tienen candidatura
+      const respuesta = await r.fetch();
+      const datos = await respuesta.json();
+      datos.recomendaciones = datos.recomendaciones.filter((o) => o.candidatura);
+      await r.fulfill({ response: respuesta, json: datos });
+    });
+  } }],
   ['entrevista-sin-empezar', '/perfil', { accion: abrirEntrevista }],
   ['entrevista-en-curso', '/perfil', { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
   ['entrevista-sugerencia', '/perfil', { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver respuesta sugerida")')(p); } }],
@@ -96,6 +120,7 @@ const pantallas = (candidatura) => [
   ['candidatura', `/candidaturas/${candidatura}`],
   ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
   ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
+  ['candidatura-borrar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Borrar esta")') }],
   ['configuracion', '/configuracion'],
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
@@ -171,7 +196,7 @@ const pantallas = (candidatura) => [
             const datos = await respuesta.json();
             for (const o of datos.recomendaciones) {
               o.pide_menos = true;
-              o.faltas = ['No dice el contrato', 'Sueldo que no se puede comparar: 12 EUR por hora'];
+              o.faltas = ['No dice el tipo de contrato', '12 EUR por hora: no podemos compararlo con tu sueldo mínimo'];
               o.salario = '12 EUR por hora';
             }
             const primera = datos.recomendaciones.filter((o) => !o.sin_puntuar && !o.candidatura && !o.descartada)
