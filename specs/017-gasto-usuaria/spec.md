@@ -15,7 +15,7 @@ stale_after: null
 **PRD:** paso 8 · US-006 · RF-015 · NFR-06, NFR-09, NFR-10. Sustituye a RF-8.5 (spec 008) y RF-10.9d; amplía
 RF-10.9, 10.9b, 10.9c, 10.9e, 10.6d y 10.18g (spec 010) y RF-18.10 (spec 018). Decisiones: F1-E1 a E5 y E13 a E15,
 F8 (D-286 a D-288), F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-274 y D-277
-([clarifications.md](./clarifications.md)). **Bloque V** (segunda vuelta por frase; D-320, D-331 y D-337, informe F24b):
+([clarifications.md](./clarifications.md)). **Bloque V** (segunda vuelta por frase; D-320, D-331 y D-337, informe F24b; firmado el 11-dic, D-338):
 US-004, US-006 · RF-008, RF-015 · NFR-01, NFR-03, NFR-06. Cambia la vuelta única de RF-3.1 (spec 003) y RF-13.11,
 13.16 y 13.17 (spec 013).
 

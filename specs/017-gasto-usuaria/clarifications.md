@@ -187,6 +187,8 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   frase; rehacer entero, de reserva; ninguna comprobación de veracidad se quita ni se rebaja. Tres ajustes: la copia
   frente al CV solo cuenta si es una línea entera; E2 sin alcance en las fuentes no va al redactor; el juez relee solo
   lo tocado. Sobre de la 017: de 4,5 a ~8,4 USD (4,70 gastados; ~3,7 para medir el bloque). #150 se fusiona con él.
+- **D-338** (11-dic, ~17:35): «Firmo y sumo T12 (Recomendado)». Bloque V firmado tal cual, con los supuestos de abajo;
+  el sobre pasa a ~9,2 USD, con T12 (hasta 0,8 USD) dentro.
   Descartadas: B, citas por número de línea (mejora, con el coste medido, D-286), y C, solo gravedad (pasa trabajo a
   ella).
 
