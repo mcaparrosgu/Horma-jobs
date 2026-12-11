@@ -1,7 +1,7 @@
 ---
 type: plan
 title: gasto por usuaria — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). Sin agente nuevo, 0 € al mes y un sobre de 1 USD. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8.
+description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD; firmado el 11-dic (D-338). Sobre del paso, ~9,2 USD (D-331, D-337 y D-338).
 tags: [plan, gasto, topes, planes, avisos]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md, ../018-despliegue/plan.md]
@@ -138,6 +138,89 @@ comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identifi
 - **Documentación:** `specs/system.md` (tablas nuevas y presupuesto por plan), README (la línea del 1 USD al día),
   RF-8.5 y RF-10.9d marcados como sustituidos, y la landing, si habla de límites.
 
+## Bloque V · Segunda vuelta: retoque por frase (RF-17.29 a 17.38; D-337)
+Rutas de la rama `segunda-vuelta` (#150, D-331), sobre la que se construye. Sin migración ni pantalla.
+
+**Simple primero. Descartado:** reutilizar los redactores para el retoque (devuelven el documento entero: el coste no
+baja), arreglar las frases solo con código (no sabe reescribir sin inventar), rebajar comprobaciones (D-337: ninguna de
+veracidad), citas por número de línea (B, mejora) y dar la forma como sugerencia (C). Lo nuevo: una tabla, un agente
+pequeño en salida, un paso del flujo y una entrada opcional del juez.
+
+```
+redactar_cv → redactar_carta → comprobar → leer → juzgar
+juzgar ─> decidir_vuelta(fallos, COMPROBACIONES) por documento:
+   nada ─────────────> componer
+   retoque ──────────> retocar: código (saludo) + retocador(trozos de los dos) → empalmar → comprobar
+                        → leer (si se tocó el CV) → juzgar(relectura: solo lo tocado) → componer
+   rehacer ──────────> redactar_cv → redactar_carta (o solo la carta, con el retoque del CV antes) → como hoy
+```
+
+**Piezas:**
+- **`horma/tools/comprobaciones.py` (nuevo):** `Comprobacion` (`clave`, `documento`, `origen`, `gravedad`, `alcance`,
+  `remedio`, `instruccion` para el retocador y `trozo_fijo` para las preguntas sin frase), `COMPROBACIONES` (la tabla de
+  abajo), `Fallo` (`clave`, `documento`, `trozo`, `motivo`: el texto del aviso de hoy), `localizar(fallos, cv, carta)` y
+  `decidir_vuelta(...)` → `{"cv": None | "retoque" | "rehacer", "carta": …}` con los trozos (RF-17.30, 17.35). Un test
+  recorre todas las claves que emiten las comprobaciones y exige su fila.
+- **Comprobaciones existentes:** devuelven `Fallo` en lugar de texto; quien hoy espera texto (componer, la recomprobación
+  al editar de RF-13.19) usa `motivo`, igual que ahora. `rubrica_carta`: la copia frente al CV pasa a «línea entera de 6
+  o más palabras» (RF-17.33). `panel.pistas`: E2 sin cifra en las fuentes va a «Cómo lo leerán» y no al retoque
+  (RF-17.34).
+- **`horma/agents/retocador/` (nuevo; RT-01):** `prompt.md` (reglas de veracidad de los redactores, citar literal, una
+  idea por frase, no cambiar lo que no se pide, mismo registro que las frases vecinas; sin rúbricas enteras: cada trozo
+  trae la suya), `schemas.py` (`EntradaRetocador`: `trozos` [{`id`, `documento`, `alcance`, `texto`, `anterior`,
+  `siguiente`, `citas`, `respaldo`, `reglas`}], `tratamiento`, `guia_estilo`; `SalidaRetocador`: `trozos` [{`id`,
+  `texto`, `traza`, `sin_arreglo`}], `instrucciones_embebidas`), `agent.py` (`modelo = "mayor"`).
+- **`horma/agents/juez_candidatura/`:** `PreguntaPersona.frase` opcional (RF-17.35) y `EntradaJuezCandidatura.relectura`
+  opcional: con ella, `cv` y `carta` llevan solo los trozos tocados, `cv_maestro` solo sus fragmentos citados y
+  `preguntas` las que se repiten (RF-17.36). El código descarta lo que llegue fuera de eso.
+- **`horma/flows/candidatura.py`:** paso `retocar` (código, `retocador`, empalme con RF-17.32 y `comprobar`);
+  `juzgar` usa `decidir_vuelta`; `tras_juzgar` → `retocar` | `redactar_cv` | `redactar_carta` | `componer`;
+  `tras_comprobar` → `leer` si cambió el CV. `vuelta` (`retoque` o `rehacer`) y `trozos`, claves internas del estado.
+  Plain y LangGraph comparten la definición (RT-12).
+- **Evals:** `evals/retoque/` (casos de las 11 trazas pagadas de F24b, personas inventadas) con `veracidad` ≥ 1,00 y
+  `arreglados` ≥ 0,80 en `evals/umbrales.json`. En `cv`, el proveedor simulado responde también al `retocador`.
+- **`scripts/diagnostico_segunda_vuelta.py`:** hasta `componer`; por caso, coste por agente, vuelta, trozos y lo que
+  queda; para antes de pasar de `--tope`.
+- **Documentación, al cerrar:** `specs/system.md` (el agente y la vuelta), PRD paso 8 (coste medido) y
+  `specs/index.md`.
+
+**Tabla de partida** (`COMPROBACIONES`; se ajusta con la clasificación de las 11 candidaturas, T18):
+
+| Comprobación | Doc. | Gravedad | Alcance (trozo) | Remedio |
+|---|---|---|---|---|
+| Trazabilidad (RT-08): frase sin cita, fragmento que no está, término sin respaldo, fecha que no está | los dos | veracidad | frase | retoque |
+| Rasgo personal (RT-09) | los dos | veracidad | frase | retoque |
+| Muletilla de IA (RF-5.4) | los dos | forma | frase | retoque |
+| Resumen de más de 80 palabras (RF-13.5) | CV | forma | bloque: resumen | retoque |
+| Más de 5 líneas o verbo inicial repetido en un puesto (RF-13.5) | CV | forma | bloque: puesto | retoque |
+| Línea de más de 30 palabras; 6 palabras copiadas de la oferta (RF-13.5) | CV | forma | frase | retoque |
+| Fecha imposible o periodo al revés (`validar_cv`) | CV | veracidad | frase | retoque |
+| CV largo o corto, falta Experiencia o Formación (`validar_cv`); formato para programas (`medir_ats`) | CV | forma | documento | rehacer |
+| Palabra de la oferta con origen (RF-3.5, D-331) | CV | aviso | — | aviso (sugerencia) |
+| Requisito sin origen (RF-3.5) | CV | aviso | — | aviso (hueco) |
+| Saludo distinto del de RF-13.10 | carta | forma | frase: saludo | código |
+| Longitud fuera de 120-250 (K1) | carta | forma | bloque: párrafo más largo o más corto | retoque |
+| Párrafos fuera de 3-4 (K1) | carta | forma | documento | rehacer |
+| Párrafo de más de 90 (K2) | carta | forma | bloque: ese párrafo | retoque |
+| Frase media de 25 o más (K2) | carta | forma | frase: las de más de 25 | retoque |
+| No nombra la empresa o el puesto (K3) | carta | forma | bloque: primer párrafo | retoque |
+| Copia de la oferta (K5) o de una línea entera del CV (RF-17.33) | carta | forma | frase | retoque |
+| Tratamientos mezclados (K7) | carta | forma | frase: las del otro tratamiento | retoque |
+| Todos los párrafos empiezan igual (K9) | carta | forma | frase: primeras de los párrafos 2.º y siguientes | retoque |
+| Cierre con condiciones (K10) | carta | forma | bloque: último párrafo | retoque |
+| Lista negra (K12) | carta | forma | frase | retoque |
+| Criterio del lector con respaldo (RF-13.16) | CV | forma | frase: la línea que cita su respaldo, o el resumen | retoque |
+| E1 · E5 | CV | forma | frase del juez, o resumen (E5, con el titular) | retoque |
+| E2 (RF-17.34) | CV | forma | frase del juez, o los dos puestos más recientes | retoque con cifra en las fuentes; si no, aviso |
+| E3 · E4 | CV | forma | frase del juez; sin ella, documento | retoque o rehacer |
+| E6 · E7 · E8 · E9 | carta | forma | frase del juez, o primera frase, 2.º párrafo, primer párrafo y penúltimo párrafo | retoque |
+| E10 | carta | forma | frase: las del otro tratamiento | retoque |
+| Juez: `sin_origen`, `inflado`, `promesa`, `incoherente`, `rasgo_personal` | los dos | veracidad | frase del juez | retoque |
+| Juez: `repite_cv`, `suena_a_ia` | carta; los dos | forma | frase del juez | retoque |
+
+Reglas comunes (RF-17.30): más de 6 trozos en un documento o un trozo que no se localiza, a rehacer; CV rehecho, carta
+rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy (NFR-03).
+
 ## Costes
 | Qué | Cuánto |
 |---|---|
@@ -146,8 +229,11 @@ comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identifi
 | Tests | 0 USD: proveedor simulado |
 | Coste medio de una candidatura (T11) | 0 USD: se lee de `llm_llamadas` |
 | Candidatura de ejemplo, una vez con el flujo real (T08b) | ~0,2 USD |
-| Pruebas de Mar en el servidor (unas pocas candidaturas reales con los topes bajados) | ≤ 0,8 USD |
-| **Sobre del paso** | **1 USD**, sin cambios; el agente para si va a pasarlo |
+| Pruebas de Mar en el servidor (unas pocas candidaturas reales con los topes bajados) | ≤ 0,8 USD (T12; dentro del sobre por D-338) |
+| Diagnóstico de la segunda vuelta repetido y eval `cv` real, incompleto (D-331, T11b) | Gastado: el sobre lleva 4,70 USD |
+| Medida del bloque V (T18): diagnóstico hasta el final (~1), eval `retoque` (~0,1) y eval `cv` real (≤ 2,6) | ~3,7 USD |
+| Por candidatura, con el bloque V | De 0,348 a ~0,16-0,19 USD [E] (F24b); límite de los topes, ~0,24 |
+| **Sobre del paso** | **~9,2 USD** (D-338: los ~8,4 de D-337 más T12; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
 
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin
@@ -156,3 +242,5 @@ comprobar_alertas ─> «Hoy N usuarias han llegado a su tope…» (sin identifi
 3. Cruces: `web/queue/worker.py` (018, 015, 016, 011), `web/services/presupuesto.py` (018),
    `web/services/candidaturas.py` (013, 016), `static/ofertas.js`, `candidaturas.js` y `textos.js` (013, 015, 016,
    011), `web/alertas.py` y `/costes` (015). La segunda en fusionar trae `main`; la migración se numera al fusionar.
+4. Bloque V: carril A, 3-4 días, en la rama de #150 (`segunda-vuelta`) con `main` traído; no cruza con `gasto-topes` ni
+   `gasto-pantallas` (toca `flows/`, `tools/`, `agents/` y `evals/`). Se fusiona tras su medida (T18), antes de T12.
