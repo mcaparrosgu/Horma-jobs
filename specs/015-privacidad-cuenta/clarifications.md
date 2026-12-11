@@ -173,3 +173,23 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
 - Solo la baja contada en primera persona: «sustituí a quien estaba de baja», «las solicitudes de baja» o «di de baja a
   un cliente» son trabajo y no se tocan.
 - En el CV, la línea se queda y la expresión pasa a «Periodo cubierto», como en D-322.
+
+## Bloque O · El archivo original del CV (D-336; 11-dic)
+**Decisión de Mar (16:27, por la coordinadora):** «B reforzada (Recomendado)»: se borra al leerlo y solo se guarda,
+cifrado, con una casilla aparte y sin marcar. Evidencia: informe F25, apartado 2.2 bis.
+
+**D-339 (18:16):** «A · Mantenerla con excepción (Recomendado)»: la copia automática de OVH se mantiene aunque lleve
+la clave; «fuera de las copias» son las de la base y los documentos.
+
+**Supuestos (D-262):**
+- **La casilla, en cada subida y sin marcar;** el consentimiento se registra una vez y se retira en «Cuenta». Vale
+  para los archivos de la subida en que se marca.
+- **Cartas incluidas:** también pueden llevar datos delicados.
+- **Volver a subir el mismo archivo con la casilla** añade el original al documento que ya está: sin esto no habría
+  forma de guardarlo después sin borrar y rehacer el perfil.
+- **La clave de cada archivo, envuelta, en una columna de `cv_archivos`;** el archivo cifrado, en el volumen de hoy.
+  Con Fernet, que ya se usa (`web/cifrado.py`). Descartado un gestor de claves externo: ~1 día más (F25, 2.2 bis).
+- **«Al cerrar la cuenta» = al borrarla del todo** (30 días, RF-15.11): recuperar la cuenta devuelve todo como estaba.
+- **Los originales de hoy se borran, no se cifran:** nadie ha consentido guardarlos. Mar puede volver a subirlos.
+- **La huella** es dato suyo: va en «Descargar mis datos» y se borra con el documento.
+- **Sin modelo y sin gasto:** 0 USD.
