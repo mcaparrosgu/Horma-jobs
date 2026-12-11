@@ -116,8 +116,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
   comparado con los valores de fábrica. 🛑 Si no caben (RF-17.25), Mar decide los nuevos valores antes de T12.
 - [ ] T11b — Segunda vuelta de la carta (D-320, D-331; informe F24): se arreglan los 8 desajustes entre prompts y
-  código; la vuelta y sus comprobaciones no cambian. **Test:** `tests/test_s17_segunda_vuelta.py`. Falta la medida:
-  diagnóstico de las 5 candidaturas inventadas y eval `cv` real.
+  código; la vuelta y sus comprobaciones no cambian. **Test:** `tests/test_s17_segunda_vuelta.py`. Medida el 11-dic:
+  las 5 candidaturas inventadas siguen pagando la segunda vuelta (5 de 5; F24 estimaba 2). Eval `cv` real
+  **incompleto**: 29 de 46 casos, cortado por coste; `datos` 0,93 (casos 11 y 25), el resto 1,00. Gasto del sobre:
+  4,70 de 4,5 USD. Falta: los 17 casos restantes (~3,2 USD) antes de fusionar.
 - [ ] T12 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,8 USD; sección en `docs/plan-pruebas-manuales.md`), con
   un código de pase creado y canjeado, una cuenta de prueba en el gratuito y los topes bajados en Admin y devueltos a
   fábrica al acabar; puerta del paso 8 y cierre: suite en verde, `specs/index.md` y PRD al día, y PR.
