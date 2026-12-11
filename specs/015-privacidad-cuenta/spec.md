@@ -94,7 +94,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   lo pediremos antes de usar un dato que lo necesite».
 
 ### D · Textos legales (RF-013; hallazgo 1)
-- **RF-15.19** Bajo «Entrar con Google» DEBERÁ decir: «Al entrar aceptas la política de privacidad y confirmas que
+- **RF-15.19** *(Spec 019: lo cambia RF-19.23, que añade las condiciones de uso.)* Bajo «Entrar con Google» DEBERÁ decir: «Al entrar aceptas la política de privacidad y confirmas que
   tienes 16 años o más. De Google solo tomamos un identificador, y tu nombre y tu correo para rellenar tu contacto:
   puedes cambiarlos.»
 - **RF-15.20** «Sube tu CV» DEBERÁ decir, antes de subir: «Horma lee tu CV con un modelo de IA (Claude, de
@@ -102,7 +102,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos
   cuáles. No hace falta que los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo.
   Puedes borrar tu CV cuando quieras.»
-- **RF-15.21** Horma DEBERÁ publicar, sin sesión y enlazadas desde la portada y Configuración: la política de
+- **RF-15.21** *(Spec 019: RF-19.20 y RF-19.24 añaden las condiciones de uso, el punto de contacto y Stripe.)* Horma DEBERÁ publicar, sin sesión y enlazadas desde la portada y Configuración: la política de
   privacidad (primera capa de F9, apartado 11, y segunda capa completa: responsable, finalidades, bases, plazos
   —también los 30 días de gracia y los 14 de las copias—, derechos, reclamación ante la AEPD, uso de IA y edad
   mínima), la lista de proveedores que tratan datos (quién, para qué y en qué país) y el aviso legal (LSSI, art. 10).
