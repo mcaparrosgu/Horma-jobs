@@ -1,7 +1,8 @@
-"""Por qué la primera versión de una candidatura no se da por buena (spec 017, D-320). GASTA saldo.
+"""Qué pasa con cada candidatura, de principio a fin (spec 017, RF-17.38). GASTA saldo.
 
-Corre el flujo hasta el primer juicio (sin pagar la vuelta) con personas y ofertas inventadas y apunta qué
-la dispara: comprobaciones de código, palabras ATS, panel o juez. Se para antes de pasar de `--tope` USD.
+Corre el flujo hasta `componer` con personas y ofertas inventadas y apunta, por caso: qué dispara la vuelta,
+si retoca o rehace, cuántos trozos, qué queda sin arreglar y el coste por agente. Se para antes de pasar de
+`--tope` USD.
 
     uv run python scripts/diagnostico_segunda_vuelta.py --salida diagnostico.json [--simulado]
 """
@@ -107,20 +108,26 @@ def casos() -> list[tuple[str, dict]]:
     return salida
 
 
-def hasta_el_juicio(estado: dict, proveedor) -> dict:
+def hasta_el_final(estado: dict, proveedor) -> dict:
+    """El flujo entero salvo los PDF. `primera` guarda lo que se decidió tras el primer juicio."""
     d = definicion(proveedor)
-    paso = d.inicio
+    paso, primera = d.inicio, None
     while True:
         estado = d.pasos[paso](estado)
-        if paso == "juzgar":
-            return estado
+        if paso == "juzgar" and primera is None:
+            primera = {"vuelta": estado["vuelta"], "problemas_juez": list(estado["problemas_juez"]),
+                       **{k: list(estado[k]) for k in MOTIVOS}}
+        if paso == "componer":
+            return {**estado, "primera": primera}
         destino = d.aristas[paso]
         paso = destino if isinstance(destino, str) else destino(estado)
 
 
 def resumen(e: dict) -> dict:
-    return {"rehacer": e["rehacer"], **{k: e[k] for k in MOTIVOS}, "problemas_juez": e["problemas_juez"],
-            "cv": e["cv_contenido"], "carta": e["carta_contenido"]}
+    plan = e["primera"]["vuelta"]
+    return {**e["primera"], "vuelta": {k: plan[k] for k in ("cv", "carta", "saludo")},
+            "trozos": plan["trozos"], "cambios": e["cambios"], "preparacion": e["preparacion"],
+            "avisos": e["avisos"], "cv": e["cv_contenido"], "carta": e["carta_contenido"]}
 
 
 def _simulado(entrada: dict) -> ProveedorSimulado:
@@ -133,7 +140,7 @@ def _simulado(entrada: dict) -> ProveedorSimulado:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--salida", required=True, type=Path)
-    p.add_argument("--tope", type=float, default=0.65)
+    p.add_argument("--tope", type=float, default=1.0)
     p.add_argument("--simulado", action="store_true")
     a = p.parse_args()
     total, caro, filas, cuenta = 0.0, 0.0, [], Counter()
@@ -145,19 +152,26 @@ def main() -> None:
         llamadas: list = []
         try:
             with metricas.capturar() as llamadas:
-                fila = {"caso": nombre, **resumen(hasta_el_juicio(_estado_candidatura(entrada), proveedor))}
+                fila = {"caso": nombre, **resumen(hasta_el_final(_estado_candidatura(entrada), proveedor))}
         except Exception as e:  # noqa: BLE001 - un caso que falla no tira los ya pagados
             fila = {"caso": nombre, "error": f"{type(e).__name__}: {e}"[:300]}
         coste = sum(x.coste for x in llamadas)
         total, caro = total + coste, max(caro, coste)
-        fila["coste"] = {x.agente: round(x.coste, 4) for x in llamadas}
+        por_agente: Counter = Counter()
+        for x in llamadas:
+            por_agente[x.agente] += x.coste
+        fila["coste"] = {k: round(v, 4) for k, v in por_agente.items()}
         filas.append(fila)
         disparan = [k for k in MOTIVOS if fila.get(k)]
         disparan += sorted({f"juez:{x['documento']}:{x['tipo']}" for x in fila.get("problemas_juez", [])})
         cuenta.update(disparan)
         a.salida.write_text(json.dumps(filas, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"{nombre}: rehacer={fila.get('rehacer', fila.get('error'))} {coste:.4f} USD {disparan}")
-    print(f"Total {total:.4f} USD en {len(filas)} casos. Disparadores: {dict(cuenta.most_common())}")
+        que = (f"{fila['vuelta']} trozos={len(fila['trozos'])} {fila['preparacion']}"
+               if "vuelta" in fila else fila.get("error"))
+        print(f"{nombre}: {que} {coste:.4f} USD {disparan}")
+    media = total / len(filas) if filas else 0.0
+    print(f"Total {total:.4f} USD en {len(filas)} casos (media {media:.4f}). "
+          f"Disparadores: {dict(cuenta.most_common())}")
 
 
 if __name__ == "__main__":
