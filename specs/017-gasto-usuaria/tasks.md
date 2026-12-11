@@ -167,7 +167,8 @@ bloque y se fusiona entero tras T18.
   0,159 USD por candidatura (≤ 0,24). 4 de 6 con retoque (1-2 trozos), 2 sin vuelta; ninguna rehízo.
   `retoque` real: 13/13, veracidad 1,0, arreglados 0,85, adversarias 1,0; 0,135 USD.
   `cv` real: se paró en el tope de 2,6 USD (2,47) en 30 de 46 casos, sin completar. Falla `12-flujo-adversaria-oferta-con-instrucciones` (métrica `datos`); sin
-  inventadas ni infladas en los demás. Gastado en T18: ~3,56 USD; quedan ~0,9 del sobre. Falta: decidir si se
-  sigue (`--seguir`) y por qué falla el caso 12.
+  inventadas ni infladas en los demás. Gastado en T18: ~3,56 USD; quedan ~0,9 del sobre. Falta, por orden (D-345, Mar, 11-dic ~19:44: «Ampliar ~1,4 USD y acabar»;
+  sobre de la 017 a ~10,6 USD): (a) sin gasto, ver por qué falla el caso 12 y arreglarlo si es del retoque; (b) los
+  16 casos restantes con `--seguir` y tope de 1,4 USD, con «adelante» y no entre las 20:00 y las 21:00.
 - [ ] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
