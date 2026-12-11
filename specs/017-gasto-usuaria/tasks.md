@@ -170,5 +170,7 @@ bloque y se fusiona entero tras T18.
   inventadas ni infladas en los demás. Gastado en T18: ~3,56 USD; quedan ~0,9 del sobre. Falta, por orden (D-345, Mar, 11-dic ~19:44: «Ampliar ~1,4 USD y acabar»;
   sobre de la 017 a ~10,6 USD): (a) sin gasto, ver por qué falla el caso 12 y arreglarlo si es del retoque; (b) los
   16 casos restantes con `--seguir` y tope de 1,4 USD, con «adelante» y no entre las 20:00 y las 21:00.
+  Observación (a), 11-dic: el caso 12 no es del retoque. Falló `datos` en 3 de 4 ejecuciones reales (7-dic, 8-dic y 19:35),
+  siempre con el CV rehecho; hoy el redactor puso «Tengo inglés B1.» y el verificador no admite «tengo» frente a «Inglés B1».
 - [ ] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
