@@ -186,3 +186,26 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** un rebote simulado apaga el correo de esa usuaria y lo dice en «Cuenta»; la política sube de versión y la
     explica.
 - [ ] T29 — 🛑 En la puerta del paso 7: Mar recibe un correo real, lo lee en el móvil y se da de baja desde él.
+
+### O · `cv-original` (RF-15.36 a 15.42; D-336) — carril A, ~2 días, 0 USD
+Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página.
+
+- [ ] T31 — Migración (`huella`, `clave_envuelta`, `ruta` nulo) y cifrado por archivo.
+  - **Test:** cifrar y descifrar devuelve los mismos bytes; dos archivos iguales dan claves y cifrados distintos; sin
+    la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
+- [ ] T32 — Subida: huella, casilla y consentimiento (RF-15.36 a 15.38).
+  - **Test:** sin casilla no queda archivo en disco y sí texto y huella; con ella, el archivo no contiene los bytes
+    originales y hay un consentimiento `cv_original` con su texto; el repetido se detecta sin archivo; repetido con
+    casilla añade el original sin crear documento ni encolar `perfilar`; sin clave maestra, se lee y no se guarda.
+- [ ] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
+  - **Test:** sin original, `/archivo` da 404 y «Ver» da el texto con su aviso; con él, PDF y páginas salen
+    descifrados; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
+    llega a nada; el ZIP lleva solo los guardados, sin `clave_envuelta`; borrar documento y cuenta no deja archivos.
+- [ ] T34 — Pantallas, textos y política (RF-15.20, 15.37, 15.39, 15.42).
+  - **Test:** casilla sin marcar en las dos subidas; sin «Descargar» donde no hay original; versión nueva de la
+    política; capturas a 1280 y 390 px, en claro y en oscuro.
+- [ ] T35 — Purga de los originales de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
+  - **Test:** el comando anota la huella, borra el archivo y repetido no falla; la copia de prueba no contiene la
+    clave maestra.
+- [ ] T36 — 🛑 Cierre: Mar prueba en local (subir sin y con casilla, ver, borrar un original, retirar) y autoriza la
+  purga de sus originales; suite en verde, `specs/index.md` y PR.
