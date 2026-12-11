@@ -535,7 +535,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Puerta de salida:** capturas de cada vista, la entrevista y «Cuenta» a 1280 y 390 px, en claro y en oscuro;
   auditoría de accesibilidad sin fallos nuevos; lote de pruebas de Mar en el servidor (spec 020, «Puerta del paso
   12»). Sobre del paso: 0 USD.
-- **Spec:** `specs/020-perfil-cuenta/` [pendiente: firma de Mar por su resumen de una página, D-262].
+- **Spec:** `specs/020-perfil-cuenta/`, escrita y firmada el 11-dic (D-262, D-329, D-330 y D-332).
 - **Depende de:** el paso 6 (la entrevista) y el paso 7 (su parte de Configuración), en `main`.
 
 ### Paso 8b · Cobro y condiciones de uso (spec 019)

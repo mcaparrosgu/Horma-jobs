@@ -3,10 +3,10 @@ type: clarifications
 title: Perfil por vistas, la entrevista y Cuenta — Aclaraciones
 description: Decisiones que sostienen la spec 020 (paso 12 del PRD) — D-329 (menú en Perfil, la entrevista como vista y la pestaña «Cuenta»), D-330 (cuándo: las rápidas, ya; lo demás, semanas 3 y 4 del carril A) y D-332 («Terminar por hoy») —, el informe F23 como evidencia y los supuestos de Opus para lo técnico con una sola salida razonable (D-262).
 tags: [clarify, frontend, perfil, entrevista, cuenta]
-status: draft
+status: active
 sources: [../prd.md, ../006-rediseno-2c/spec.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../015-privacidad-cuenta/spec.md, ../016-entrevista/spec.md]
 generated: { at: 2026-12-11 }
-verified: null
+verified: { by: human, at: 2026-12-11 }
 stale_after: null
 ---
 
