@@ -313,6 +313,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   (en las copias de seguridad, 14 días después)
   And mi nombre, correo y teléfono nunca han llegado al modelo
 
+  Scenario: El archivo de mi CV
+  Given subo mi CV sin marcar la casilla para guardar el original
+  When Horma lo ha leído
+  Then el archivo ya no existe, «Ver» me enseña el texto leído y no hay «Descargar»
+  And si marco la casilla, se guarda cifrado y puedo verlo, descargarlo y borrarlo cuando quiera
+
 - **Qué incluye** (RF-012, RF-013; informe F9):
   - Entrada cerrada hasta el paso 9: solo administradoras y cuentas de prueba.
   - Quitar nombre, correo, teléfono, dirección y enlaces antes del modelo, en la puerta única (RT-21); el nombre se
@@ -327,6 +333,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas. Desde el paso 12 se
     llama «Cuenta» y es la cuarta pestaña (D-329).
+  - El archivo original del CV (D-336; US-003, RF-012, RF-013, NFR-04; 015, bloque O): se borra al leerlo; solo se
+    guarda, cifrado y con una clave que no está en la base ni en sus copias, con una casilla aparte y sin marcar
+    (art. 9.2 a), retirable. Carril A, ~2 días, 0 €. Sin construir.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).

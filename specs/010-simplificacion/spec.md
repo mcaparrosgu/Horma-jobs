@@ -280,7 +280,7 @@ spec 016; su texto está en el historial de git (commit 85b95a5).
   secciones y fechas; una carta, saludo, párrafos y despedida. SI duda, DEBERÁ preguntarlo. Junto al
   documento subido DEBERÁ ofrecer «¿No es un CV? Cámbialo» (o «¿No es una carta?»). Sustituye a la elección de
   clase de RF-10.5e.
-- **RF-10.14c** Un DOCX subido DEBERÁ tener «Ver», que enseña su texto con el aviso «Así se lee tu documento; el
+- **RF-10.14c** *(D-336, 015 RF-15.39: vale con original guardado; sin él, todo documento se ve como texto y sin «Descargar».)* Un DOCX subido DEBERÁ tener «Ver», que enseña su texto con el aviso «Así se lee tu documento; el
   diseño original del Word no se puede mostrar aquí.», y «Descargar original».
 - **RF-10.14d** El perfil DEBERÁ guardar el resumen y el titular de **cada** CV, tal como están escritos y con su
   origen. Ninguno se pierde al juntar CV. El redactor del CV DEBERÁ elegir el que más encaje con la oferta y
@@ -391,7 +391,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - **RF-10.18c** SI un archivo del lote falla, Horma DEBERÁ subir los válidos y avisar de cada fallido con su nombre
   y su motivo: «formato no admitido», «pesa más de N MB» o «no se ha podido leer». Un fallo NO DEBERÁ impedir los
   demás.
-- **RF-10.18d** Un archivo idéntico (mismo contenido) a otro del lote o a uno ya subido DEBERÁ ignorarse, con el
+- **RF-10.18d** *(D-336, 015 RF-15.36: se compara la huella, no el archivo.)* Un archivo idéntico (mismo contenido) a otro del lote o a uno ya subido DEBERÁ ignorarse, con el
   aviso «nombre.pdf ya estaba subido». No se guarda dos veces ni rehace el perfil.
 - **RF-10.18e** Horma DEBERÁ decidir si cada archivo es CV o carta con RF-10.14b. SI duda de alguno, DEBERÁ
   preguntar **al final y una sola vez**: la lista de los dudosos, con un selector «CV / Carta» por cada uno y un

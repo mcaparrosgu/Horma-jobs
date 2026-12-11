@@ -139,3 +139,27 @@ Tras el resto del paso 7, en el carril A: usa su correo saliente (SES, D-180) y 
 1. `entrada-cerrada`, en cuanto se firme: antes de desplegar (018, semana 2).
 2. `privacidad-modelo` y `privacidad-seguridad`, en paralelo si hay dos carriles libres; si no, en este orden.
 3. `privacidad-cuenta`, la última: usa el registro y cierra con el lote de pruebas de Mar en el servidor.
+
+## Rama `cv-original` (bloque O; RF-15.36 a 15.42; D-336) — carril A, ~2 días, 0 USD
+Rutas relativas a `horma/web/`.
+
+- **Datos (una migración):** `cv_archivos` gana `huella text` y `clave_envuelta bytea`; `ruta` pasa a admitir nulo
+  (sin original). Sin tabla nueva: el registro de tablas con dueña no cambia.
+- **Cifrado (`cifrado.py`):** `cifrar_archivo(bytes)` → (cifrado, clave envuelta) y `descifrar_archivo`. Clave Fernet
+  nueva por archivo, envuelta con `HORMA_CLAVE_DATOS`.
+- **Subida (`services/cv.py`, `routers/cv.py`):** campo `guardar_original` en `/api/cv` y `/api/cv/lote`; huella
+  siempre (sustituye a `rutas_de_igual_tamano` y a leer los archivos para comparar); se escribe archivo solo con el
+  campo, ya cifrado; consentimiento con `cuenta.dar_consentimiento`.
+- **Lectura:** `servicio.archivo` devuelve bytes descifrados en memoria; `/archivo`, `/ver`, `/paginas` y
+  `paginas_pdf` pasan de ruta a bytes. Nunca se escribe en claro en disco. `/api/cv` da `tiene_original`.
+- **Borrado:** `DELETE /api/cv/{id}/original`; retirar `cv_original` (`cuenta.retirar_consentimiento`) borra todos.
+- **Descarga (`services/cuenta.py`):** descifra los que haya; `clave_envuelta` y `ruta`, internas.
+- **Pantallas:** casilla en «Sube tu CV» y en «Subir archivos»; «Ver», «Descargar» y «Borrar el original» según
+  `tiene_original` (`static/perfil.js`, `textos.js`); aviso de RF-15.20; política (`legal.py`, versión nueva) y
+  `LEEME.txt`.
+- **Originales de antes:** comando `horma cv purgar-originales` (anota la huella y borra el archivo; se puede
+  repetir), 🛑 con el OK de Mar antes de lanzarlo en local y, si llegan allí, en la mudanza (018, T18).
+- **Copias (018):** `copia.sh` ya no lleva `.env.produccion`; un test lo fija.
+
+Descartado: cifrar los originales de hoy (sin consentimiento); borrado a los 30 días (opción 2 de F25-D1);
+descifrar a un archivo temporal.

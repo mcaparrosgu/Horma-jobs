@@ -106,7 +106,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   no pasa por el chat). Dominio del paso 7
   (D-180) apuntando al servidor, Google con su dirección de vuelta y límite de gasto mensual en la cuenta del modelo.
   Mar rellena su `.env.produccion` y el agente lo copia al servidor sin leerlo. Mar crea sus dos claves de las copias
-  (el agente le da los comandos) y guarda cada privada en un sitio distinto; al servidor solo van las públicas.
+  (el agente le da los comandos) y guarda cada privada en un sitio distinto; al servidor solo van las públicas. Guarda
+  también aparte, fuera del servidor, la `HORMA_CLAVE_DATOS` de producción (D-336).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
@@ -118,7 +119,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar; y una restauración de la copia automática de OVH en el
   propio servidor. Una línea aquí con lo que tarda cada una.
 - [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
-  de lo inventado); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
+  de lo inventado), sin archivos originales sin consentimiento (015, RF-15.42); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
 - [ ] T19 — Puerta de la parte 2: 🛑 recorrido completo de Mar en producción. `specs/index.md`, PRD y `system.md` al
   día; PR.
 
