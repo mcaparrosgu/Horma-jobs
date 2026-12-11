@@ -161,5 +161,7 @@ bloque y se fusiona entero tras T18.
   clasificadas con la tabla (0 USD); `diagnostico_segunda_vuelta.py` hasta el final, 6 casos (`--tope 1.0`); eval
   `retoque` real (~0,1); eval `cv` real con `tope_coste` = lo que quede de los ~3,7 USD. Anotado aquí y en el PRD, paso
   8. Si no llega (≤ 0,24 USD, 0 inventadas o infladas, `cv` sin bajar), se para y decide Mar.
+  Hecho (a), 0 USD: de las 11 candidaturas de F24b, 7 irían a retoque, 1 a nada y 3 a rehacer (CV corto, y
+  E4 dos veces porque las trazas antiguas no traen la frase del juez). Falta lo que gasta.
 - [ ] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
