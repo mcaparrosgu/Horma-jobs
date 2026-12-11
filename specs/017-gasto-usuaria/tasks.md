@@ -136,7 +136,7 @@ bloque y se fusiona entero tras T18.
   - **Test:** cada clave que emite una comprobación tiene fila y cada fila tiene gravedad, alcance y remedio; ninguna de
     veracidad tiene remedio `aviso`; con las mismas entradas, los textos de aviso y de la recomprobación al editar
     (RF-13.19) son los de hoy.
-- [ ] T14 — Ajustes (RF-17.33, 17.34 y el saludo de RF-17.30): copia frente al CV solo por línea entera; E2 sin cifra en
+- [x] T14 — Ajustes (RF-17.33, 17.34 y el saludo de RF-17.30): copia frente al CV solo por línea entera; E2 sin cifra en
   las fuentes, a «Cómo lo leerán»; el saludo, por código.
   - **Test:** «en un bar de 40 plazas» → «en un local con 40 plazas» no es copia; una línea entera de 6 o más palabras
     sí; «Inglés B2» copiado no; 6 palabras de la oferta siguen siendo copia; E2 sin cifra en las fuentes no llega al
@@ -146,14 +146,14 @@ bloque y se fusiona entero tras T18.
   - **Test:** recibe solo los trozos, sus vecinas, sus citas y su regla; devuelve traza literal (hasta tres fragmentos);
     sin fuentes, el trozo igual y `sin_arreglo`; una instrucción embebida en el trozo o en las fuentes no tiene efecto
     (NFR-03); el eval corre en simulado y con respuestas grabadas.
-- [ ] T16 — Flujo (RF-17.30, 17.32, 17.35, 17.37): paso `retocar`, `decidir_vuelta`, empalme y la frase de las
+- [x] T16 — Flujo (RF-17.30, 17.32, 17.35, 17.37): paso `retocar`, `decidir_vuelta`, empalme y la frase de las
   preguntas del juez; plain y LangGraph.
   - **Test (proveedor simulado):** todo aprobado, 0 llamadas más; una frase con copia, una llamada al retocador y
     ninguna a los redactores; E2 sin cifra (25-ana), ninguna llamada; 7 trozos en la carta, se rehace la carta; CV sin
     Experiencia, se rehacen CV y carta; problema del juez con una frase que no está, se rehace; un retoque que rompe
     la veracidad no se empalma y sale el aviso del original; pregunta en «no» sin frase, su trozo fijo; nunca hay
     segunda vuelta; lo que queda sale como aviso y deja `pendiente_de_ti`.
-- [ ] T17 — Relectura (RF-17.36): `relectura` en la entrada del juez y lector IA tras tocar el CV.
+- [x] T17 — Relectura (RF-17.36): `relectura` en la entrada del juez y lector IA tras tocar el CV.
   - **Test:** en la relectura el juez recibe solo los trozos tocados y sus fragmentos; un problema fuera de ellos se
     descarta; las preguntas no repetidas quedan como en el primer juicio; si se tocó el CV, el lector lo vuelve a leer;
     si no, no.

@@ -238,6 +238,10 @@ cada candidatura sin tocar lo que se comprueba.
   agente ya queda en `llm_llamadas` (sale `retocador`).
 - **El `Fallo` es el propio texto del aviso** (T13): lleva además su clave, documento y trozo, así que quien
   leía texto (avisos, recomprobación al editar, CV base y evals) no cambia.
+- **Al construir (T16 y T17):** el reparto de trozos y el empalme van en `tools/retoque.py` (no en
+  `comprobaciones.py`, que es solo la tabla). El saludo se cambia dentro de la vuelta, no al comprobar: al
+  comprobar taparía el fallo «la carta no nombra la empresa». Los trozos se cuentan antes de juntar los que caen
+  dentro de un mismo párrafo. Si el `retocador` no cambia nada, no hay relectura.
 - **#150 entra con el bloque:** el carril A lo construye en la rama de #150 (`segunda-vuelta`), con `main` traído, y
   #150 pasa a ser el PR del bloque; se fusiona entero tras la medida (T18).
 
