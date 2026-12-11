@@ -33,6 +33,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### R · `f23-rapidas` (RF-20.1 a RF-20.5) · ya
 Las nueve que corrigen lo especificado, primero y sin esperar; la 2 y la 8 (cambian un RF), al final, con la
 spec firmada.
+
+**11-dic:** T01 a T06 con código y tests (`tests/test_s20_t02_rapidas.py`; suite de s6, s10 a s17 y s20, 1571 en verde).
+Siguen sin marcar: las capturas se cortaron por falta de memoria (139) y falta repetirlas con los arreglos (T07).
 - [ ] T01 — Capturas que faltan (F23, apartado 4; ½ h): Perfil sin CV, las esperas con barra de avance y los
   errores, en `tests/capturas.js` y `tests/capturas_datos.py`.
   - **Test:** el script genera las nuevas a 1280 y 390 px, en claro y en oscuro; revisadas, lo que falle se anota
