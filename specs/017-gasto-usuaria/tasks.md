@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: gasto por usuaria — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~11,3 USD como máximo (D-331, D-337, D-338, D-345 y D-352; ~10,2 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
+description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~11,6 USD como máximo (D-331, D-337, D-338, D-345 y D-352; ~10,3 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
 tags: [tareas, gasto, topes, planes, avisos]
 status: active
 sources: [./plan.md]
@@ -21,8 +21,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `/costes`, `static/ofertas.js`, `candidaturas.js` y `textos.js` (013, 015, 016, 011 y 018). La migración se numera al
   fusionar, tras la última de `main`.
 - **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑.
-- **Gasto:** sobre del paso, ~11,3 USD como máximo (D-262; 1 USD, ampliado por D-331 a 4,5, por D-337 a ~8,4, por D-338 a ~9,2,
-  por D-345 a ~10,6 y por D-352 a ~11,3): gastados 4,70 (T08b y la medida de D-331, T11b) y ~5,5 en T18 (bloque V); ≤ 0,8 en T12. Lo demás, con el
+- **Gasto:** sobre del paso, ~11,6 USD como máximo (D-262; 1 USD, ampliado por D-331 a 4,5, por D-337 a ~8,4, por D-338 a ~9,2,
+  por D-345 a ~10,6 y por D-352 a ~11,6): gastados 4,70 (T08b y la medida de D-331, T11b) y ~5,6 en T18 (bloque V); ≤ 0,8 en T12. Lo demás, con el
   proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Desde T03 el tope del día sale de la tabla `planes`:
   `PRESUPUESTO_DIARIO_USD` deja de usarse.
@@ -157,7 +157,7 @@ bloque y se fusiona entero tras T18.
   - **Test:** en la relectura el juez recibe solo los trozos tocados y sus fragmentos; un problema fuera de ellos se
     descarta; las preguntas no repetidas quedan como en el primer juicio; si se tocó el CV, el lector lo vuelve a leer;
     si no, no.
-- [ ] T18 — 🛑 Medida (RF-17.38), con la suite en verde y el «adelante» de la coordinadora: las 11 candidaturas de F24b
+- [x] T18 — 🛑 Medida (RF-17.38), con la suite en verde y el «adelante» de la coordinadora: las 11 candidaturas de F24b
   clasificadas con la tabla (0 USD); `diagnostico_segunda_vuelta.py` hasta el final, 6 casos (`--tope 1.0`); eval
   `retoque` real (~0,1); eval `cv` real con `tope_coste` = lo que quede de los ~3,7 USD. Anotado aquí y en el PRD, paso
   8. Si no llega (≤ 0,24 USD, 0 inventadas o infladas, `cv` sin bajar), se para y decide Mar.
@@ -166,9 +166,10 @@ bloque y se fusiona entero tras T18.
   Hecho (b), 11-dic: diagnóstico real de 6 candidaturas (se paró en el tope de 1,0 USD): 0,95 USD, media
   0,159 USD por candidatura (≤ 0,24). 4 de 6 con retoque (1-2 trozos), 2 sin vuelta; ninguna rehízo.
   `retoque` real: 13/13, veracidad 1,0, arreglados 0,85, adversarias 1,0; 0,135 USD.
-  `cv` real, con `--seguir` (D-345 y D-352; sobre de la 017 en ~11,3 USD como máximo): 45 de 46 casos, 4,37 USD; falta el 46
-  (ideas para medir logros), que no cabía en el tope. `datos` 0,98 (caso 12) y `respuestas` 0,98 (caso 40), el resto 1,00;
-  0 inventadas o infladas; el `cv` no baja respecto a la medida anterior (`datos` 0,93, 29 de 46).
+  `cv` real completo, con `--seguir` (D-345 y D-352; sobre de la 017 en ~11,6 USD como máximo): 46 de 46 casos, 4,53 USD.
+  `datos` 0,98 (caso 12) y `respuestas` 0,98 (caso 40), el resto 1,00; adversarias 0,67 (el caso 12; umbral 0,9, por eso
+  «no aprobado»: ya fallaba el 8-dic); 0 inventadas o infladas; el `cv` no baja respecto a la medida anterior (`datos` 0,93,
+  29 de 46). Gastado en T18: ~5,6 USD.
   Casos que fallan, ninguno del retoque: el 12 falló `datos` en 3 de 4 ejecuciones reales (7-dic, 8-dic y 11-dic), con el CV
   rehecho; el redactor puso «Tengo inglés B1.» y el verificador no admite «tengo» frente a «Inglés B1». El 40 busca la cadena
   literal «repasaba las comandas» y el redactor la parafraseó con veracidad (supuesto: la clave es rígida; no se cambia antes
