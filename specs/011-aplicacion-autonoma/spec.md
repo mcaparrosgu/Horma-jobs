@@ -120,7 +120,8 @@ Empresa ──correo──▶ dirección de Horma (SES) ──┬─▶ copia al
 Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar (D-181). Textos ya aprobados por Mar
 (F3-D10, F9-D3) o que salen de esta parte. Las palabras de RF-10.2 se añaden al construir la pantalla (T16).
 
-- **Línea roja de datos personales** (sustituye a «Nunca se infiere ni se guarda la edad…»; F9-D3):
+- **Línea roja de datos personales** (sustituye a «Nunca se infiere ni se guarda la edad…»; F9-D3; D-343, 11-dic, le
+  añade la excepción del archivo original que ella pide guardar, spec 015, bloque O):
   > Nunca se infiere la edad, la nacionalidad ni las categorías del art. 9 del RGPD; las del art. 9 nunca se
   > guardan. La fecha de nacimiento, la nacionalidad y el tipo de permiso de trabajo los escribe la usuaria solo
   > cuando un formulario los exige. Por defecto se usan en ese envío y se borran; solo se guardan para otros
@@ -128,7 +129,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   > puede borrarlos cuando quiera. El permiso de trabajo solo se guarda si lo escribe la usuaria, con su
   > consentimiento, como sí o no por país.
 - **Stack:** se añade «correo de la dirección de Horma con Amazon SES en Irlanda (spec 011, D-180)».
-- **RT-09:** «El sistema NO DEBERÁ inferir edad, nacionalidad ni categorías del art. 9 RGPD, ni mencionarlas en
+- **RT-09** *(D-343 le añade la misma excepción)*: «El sistema NO DEBERÁ inferir edad, nacionalidad ni categorías del art. 9 RGPD, ni mencionarlas en
   explicaciones, ni almacenar las del art. 9. La fecha de nacimiento, la nacionalidad y el tipo de permiso solo
   DEBERÁN almacenarse si la usuaria lo ha activado, cifrados, y NO DEBERÁN llegar al modelo.» Verificación: la
   actual, más un test de que ninguna entrada de agente los contiene.

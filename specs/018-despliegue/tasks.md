@@ -107,7 +107,9 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   (D-180) apuntando al servidor, Google con su dirección de vuelta y límite de gasto mensual en la cuenta del modelo.
   Mar rellena su `.env.produccion` y el agente lo copia al servidor sin leerlo. Mar crea sus dos claves de las copias
   (el agente le da los comandos) y guarda cada privada en un sitio distinto; al servidor solo van las públicas. Guarda
-  también aparte, fuera del servidor, la `HORMA_CLAVE_DATOS` de producción (D-336).
+  también aparte, fuera del servidor, la `HORMA_CLAVE_DATOS` de producción (D-336): una nueva, no la de su PC (D-344).
+  Antes, `.env.produccion.example` gana `HORMA_CLAVE_DATOS`, vacía y con su aviso (hoy falta; test en
+  `tests/test_f4_t18_perfil_produccion.py`).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
@@ -119,7 +121,9 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar; y una restauración de la copia automática de OVH en el
   propio servidor. Una línea aquí con lo que tarda cada una.
 - [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
-  de lo inventado), sin archivos originales sin consentimiento (015, RF-15.42); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
+  de lo inventado); los originales de sus CV se mudan tal cual y se purgan al desplegar el bloque O de la 015, con su
+  OK (RF-15.42, T36); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con la
+  casilla) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
 - [ ] T19 — Puerta de la parte 2: 🛑 recorrido completo de Mar en producción. `specs/index.md`, PRD y `system.md` al
   día; PR.
 
