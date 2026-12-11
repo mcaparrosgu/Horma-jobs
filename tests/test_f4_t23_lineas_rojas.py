@@ -12,8 +12,8 @@ PROMPTS = {n: (Path(__import__(a.__module__, fromlist=["x"]).__file__).parent / 
            .read_text(encoding="utf-8") for n, a in {**AGENTES, **APARCADOS}.items()}
 
 
-def test_estan_los_19_agentes_activos_y_los_2_aparcados():
-    assert len(AGENTES) == 19 and len(APARCADOS) == 2 and len(PROMPTS) == 21  # S11 +1, S12 +1, S13 +2, S16 +3
+def test_estan_los_20_agentes_activos_y_los_2_aparcados():
+    assert len(AGENTES) == 20 and len(APARCADOS) == 2 and len(PROMPTS) == 22  # S13 +2, S16 +3, S17 +1
 
 
 @pytest.mark.parametrize("nombre", sorted(PROMPTS))
