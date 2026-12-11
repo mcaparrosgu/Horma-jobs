@@ -494,7 +494,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 8b · Cobro y condiciones de uso (spec 019)
 
 - **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal, que llega hacia mediados de enero. Se
-  construye tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
+  construye del 7 al 14-ene, antes de usuarias (D-330), tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
   como el canal del portal del paso 10 (D-297, F17). Las condiciones de uso hacen falta desde la primera usuaria del
   paso 9, aunque aún no se cobre.
 - **Historia:** ninguna nueva; completa US-006 (el paquete y el pase, comprados).
@@ -541,6 +541,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Prueba con cinco personas y repaso de Mar a 390 px.
+  - Mejoras de pantalla de la auditoría F23 (D-329, D-330): las rápidas, ya, en el carril A (la 2 y la 8 cambian un
+    RF y pasan antes por la spec); Perfil con menú de vistas, la entrevista como vista de Perfil y la pestaña «Cuenta»
+    (mejoras 12, 18 y 13), en las semanas 3 y 4 del carril A, antes de usuarias [pendiente: spec de Opus]; las medianas
+    14 a 17 y «Candidaturas en una sola lista» (19), tras la prueba con las cinco personas.
   - Límites de ritmo (NFR-07): con un solo proceso de API en el servidor valen en memoria (D-264); si la API pasa a
     varios procesos, se cuentan en Postgres (D-257).
   - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
@@ -550,7 +554,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     B (D-260): el paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su mínimo (NFR-03, D-294); prueba con
   cinco personas hecha; evaluación de impacto hecha.
-- **Depende de:** los pasos 2 a 8, las condiciones de uso del paso 8b (D-284, D-297), el paso 11 (Horma desplegada),
+- **Depende de:** los pasos 2 a 8, el cobro y las condiciones de uso del paso 8b, construidos (D-284, D-297, D-330), Perfil y «Cuenta» de F23 (D-330), el paso 11 (Horma desplegada),
   DEP-03, DEP-04 y DEP-08. No espera a cobrar: las cinco personas entran con códigos de pase (D-287).
 
 ### Paso 10 · Envío real (spec 011, parte 3)
