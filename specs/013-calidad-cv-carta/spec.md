@@ -98,7 +98,8 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   de la persona lo saca `analizador-oferta` y el código comprueba que está tal cual en la oferta (S19).
 - **RF-13.11** El código DEBERÁ comprobar la carta y mandar a la vuelta lo que falle: longitud (K1), párrafo de más
   de 90 palabras o frase media de 25 o más (K2), nombre de la empresa y del puesto (K3), copia de 6 o más palabras de
-  la oferta o de una línea del CV (K5), tratamientos mezclados (K7), todos los párrafos empezando igual (K9), un
+  la oferta o de una línea del CV (K5; no cuentan el puesto, la empresa, las fechas ni los nombres propios de
+  ella, D-331), tratamientos mezclados (K7), todos los párrafos empezando igual (K9), un
   cierre con horarios, sueldo o condiciones (K10) y una frase de la lista negra de las guías (K12, D-056).
 - **RF-13.12** SI la oferta dice que no quiere carta, Horma NO DEBERÁ redactarla (una llamada menos) y la candidatura
   DEBERÁ decir «Esta oferta no pide carta».
