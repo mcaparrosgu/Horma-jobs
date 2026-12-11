@@ -98,7 +98,9 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   de la persona lo saca `analizador-oferta` y el código comprueba que está tal cual en la oferta (S19).
 - **RF-13.11** El código DEBERÁ comprobar la carta y mandar a la vuelta lo que falle: longitud (K1), párrafo de más
   de 90 palabras o frase media de 25 o más (K2), nombre de la empresa y del puesto (K3), copia de 6 o más palabras de
-  la oferta o de una línea del CV (K5), tratamientos mezclados (K7), todos los párrafos empezando igual (K9), un
+  la oferta o de una línea entera del CV de 6 o más palabras (K5; no cuentan el puesto, la empresa, las fechas ni los
+  nombres propios de ella, D-331; la línea entera, cambiado por la spec 017, RF-17.33, D-337), tratamientos
+  mezclados (K7), todos los párrafos empezando igual (K9), un
   cierre con horarios, sueldo o condiciones (K10) y una frase de la lista negra de las guías (K12, D-056).
 - **RF-13.12** SI la oferta dice que no quiere carta, Horma NO DEBERÁ redactarla (una llamada menos) y la candidatura
   DEBERÁ decir «Esta oferta no pide carta».
@@ -118,10 +120,13 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   nota. Sus entradas son no fiables: las instrucciones embebidas no tienen efecto (NFR-03).
 - **RF-13.15** **Persona de selección:** `juez-candidatura` DEBERÁ responder además, con sí o no y un motivo de una
   línea, las preguntas E1-E5 del CV y E6-E10 de la carta (F2). No cambian su veredicto de veracidad.
-- **RF-13.16** Lo que encuentra el panel y respaldan las fuentes DEBERÁ ir al redactor en la vuelta única: un
+- **RF-13.16** *(Cambiado por la spec 017, RF-17.30 y 17.34: va al retoque por frase; E2 sin cifra en las fuentes se
+  queda en «Cómo lo leerán»; D-337.)* Lo que encuentra el panel y respaldan las fuentes DEBERÁ ir al redactor en la
+  vuelta única: un
   criterio sin prueba en el CV pero con respaldo, una pregunta de la persona que se arregla sin datos nuevos y lo que
   falla en RF-13.5 y RF-13.11. Lo que las fuentes no respaldan NUNCA DEBERÁ añadirse: es un hueco.
-- **RF-13.17** *(Cambia P12 de la spec 003, S8.)* Tras la vuelta, el lector IA y el juez DEBERÁN volver a leer solo el
+- **RF-13.17** *(Cambia P12 de la spec 003, S8. Tras un retoque, el juez relee solo los trozos tocados: spec 017,
+  RF-17.36, D-337.)* Tras la vuelta, el lector IA y el juez DEBERÁN volver a leer solo el
   documento rehecho. Lo que ella ve es siempre del texto final.
 - **RF-13.18** *(D-042)* La candidatura DEBERÁ enseñar el bloque «Cómo lo leerán», con tres líneas:
   - «Programas de selección»: «Leen bien tu CV» o qué falla y cómo arreglarlo;

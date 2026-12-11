@@ -30,7 +30,8 @@ requisitos transversales (RT-xx) están en [system.md](../system.md) y las respu
 ## Requisitos (EARS)
 
 ### Flujo `candidatura`
-- **RF-3.1** El flujo `candidatura` DEBERÁ tener un estado tipado (`EstadoCandidatura`) y pasos con
+- **RF-3.1** *(Vuelta única cambiada por la spec 017, RF-17.30 a 17.36: retoque por frase y rehacer entero de reserva;
+  D-337.)* El flujo `candidatura` DEBERÁ tener un estado tipado (`EstadoCandidatura`) y pasos con
   nombre: `elegir_cv_base` → `redactar_cv` → `redactar_carta` → `comprobar` → `juzgar` →
   (vuelta única si hace falta) → `componer`. La vuelta única DEBERÁ volver a redactar solo lo que
   falla: si el CV tiene algo que corregir, `redactar_cv` y después `redactar_carta`; si solo la
