@@ -81,7 +81,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   SI no entra en el mes siguiente, borrarla como en RF-15.11. SI no tiene correo, ENTONCES se borra a los 13 meses.
 
 ### C · Configuración y consentimientos (RF-012)
-- **RF-15.17** Su nombre, en la cabecera de todas las pantallas («Tu cuenta» si aún no lo ha puesto), DEBERÁ abrir
+- **RF-15.17** *(Spec 020, D-329: lo sustituye RF-20.24 y RF-20.25 (pestaña «Cuenta», que sustituye a Configuración; el nombre sale de la cabecera) al construirse su bloque C.)* Su nombre, en la cabecera de todas las pantallas («Tu cuenta» si aún no lo ha puesto), DEBERÁ abrir
   «Configuración», con tres apartados: «Tus consentimientos», «Tus datos» (descargar y borrar) y enlaces a la
   política de privacidad, a la lista de proveedores y al aviso legal. Configuración solo DEBERÁ tener preferencias de
   comodidad y consentimientos, NUNCA salvaguardas (los ajustes del envío llegan en el paso 7).
