@@ -54,6 +54,7 @@ from horma.schemas.oferta import Oferta
 from horma.tools import panel
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.catalogo_entrevista import es_situacional
+from horma.tools.comprobaciones import Fallo
 from horma.tools.elegir_cv_base import elegir_cv_base
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, generar_pdf
 from horma.tools.lector_ia import criterios_comprobados
@@ -175,7 +176,7 @@ def _como_problemas(errores: list[str]) -> list[Problema]:
 # lo que deja `entregar`; `estado` (de la candidatura) es entrada opcional que el flujo nunca modifica.
 # LangGraphFlow las declara todas en su estado (RF-4.1).
 CLAVES_INTERNAS = frozenset({
-    "errores_cv", "errores_carta", "errores_formato", "palabras_sugeridas", "ausentes_sin_origen",
+    "errores_cv", "errores_carta", "errores_formato", "fallos", "palabras_sugeridas", "ausentes_sin_origen",
     "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
     "otros_resumenes", "informacion_usuaria", "respuestas_entrevista", "contacto", "nombre_usuaria",
@@ -206,7 +207,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         # Sin CV base el flujo parte del maestro (RF-10.3); con respaldo (RF-10.3d) elige uno por código.
         elegido, motivo = (elegir_cv_base(e["oferta"], e["cvs_base"], e["usuaria_id"])
                            if e.get("cvs_base") else ({"id": None, "contenido": None}, None))
-        e.update(avisos=[], problemas_juez=[], errores_cv=[], errores_carta=[], errores_formato=[],
+        e.update(avisos=[], problemas_juez=[], errores_cv=[], errores_carta=[], errores_formato=[], fallos=[],
                  palabras_sugeridas=[], ausentes_sin_origen=[], huecos=[], huecos_redactor=[],
                  instrucciones_embebidas=[], sin_carta=False, sugerencias_cv=[], vuelta_hecha=False,
                  rehacer=None, lectura_ia=[], preguntas_persona=[], panel_cv=[], panel_carta=[],
@@ -256,6 +257,12 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         e.update(carta_contenido=r.contenido, carta_traza=[t.model_dump(mode="json") for t in r.traza])
         return e
 
+    def _rasgos(documento: str, texto: str, prefijo: str) -> list[Fallo]:
+        lineas = [x.strip() for x in texto.splitlines() if x.strip()]
+        return [Fallo(f"{prefijo}{r}", "rasgo_personal",
+                      next((x for x in lineas if r in rasgos_personales(x)), None), documento)
+                for r in rasgos_personales(texto)]
+
     def comprobar(e: dict) -> dict:
         """Todo con código: trazabilidad, rasgos personales y muletillas de IA de los dos documentos, y
         longitud, secciones, fechas y ATS del CV."""
@@ -263,35 +270,40 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         oferta = Oferta.model_validate(e["oferta"])
         fuentes_cv = [x for x in (_maestro(e), e["cv_base_contenido"], *(e.get("otros_resumenes") or []))
                       if x]
-        e["errores_cv"] = [
+        errores_cv = [
             *verificar_trazabilidad(e["cv_contenido"], e["cv_traza"], fuentes_cv),
-            *[f"Rasgo personal en el CV: {r}" for r in rasgos_personales(e["cv_contenido"])],
+            *_rasgos("cv", e["cv_contenido"], "Rasgo personal en el CV: "),
             *errores_muletillas("cv", e["cv_contenido"])]
         sugerencias_cv: list[str] = []
         errores_rubrica_cv, sugerencias_cv = comprobar_cv(e["cv_contenido"], texto_oferta(oferta),
                                                           oferta.titulo or "", oferta.empresa or "")
-        e["errores_cv"] += [f"Rúbrica del CV: {x}" for x in errores_rubrica_cv]
+        errores_cv += [x.con_prefijo("Rúbrica del CV: ") for x in errores_rubrica_cv]
         e["sugerencias_cv"] = sugerencias_cv
         if not e.get("sin_carta"):
             e["carta_traza"] = citas_del_cv_adaptado(e["carta_traza"], e["cv_traza"], e["cv_contenido"],
                                                      [*fuentes_cv, texto_oferta(oferta)])
-        e["errores_carta"] = [] if e.get("sin_carta") else [
+        errores_carta = [] if e.get("sin_carta") else [
             *verificar_trazabilidad(e["carta_contenido"], e["carta_traza"],
                                     [*fuentes_cv, texto_oferta(oferta)],
                                     formulas_cortesia=[*FORMULAS_CORTESIA, saludo_de_la_carta(oferta)],
                                     por_frase=True),
-            *[f"Rasgo personal en la carta: {r}" for r in rasgos_personales(e["carta_contenido"])],
+            *_rasgos("carta", e["carta_contenido"], "Rasgo personal en la carta: "),
             *errores_muletillas("carta", e["carta_contenido"]),
-            *[f"Rúbrica de la carta: {x}" for x in comprobar_carta(
+            *[x.con_prefijo("Rúbrica de la carta: ") for x in comprobar_carta(
                 e["carta_contenido"], texto_oferta(oferta), oferta.titulo or "", oferta.empresa or "",
                 tuple(frases(e["cv_contenido"])), saludo_de_la_carta(oferta),
                 datos_propios(e["cv_contenido"]))]]
         m = medir_ats(e["cv_contenido"], oferta, fuentes_cv)
         e["sugerencias_cv"] = [*sugerencias_cv, *m["sugerencias"]]
+        formato = [*[x.con_prefijo("Estructura del CV: ")
+                     for x in validar_cv(e["cv_contenido"], e["cv_maestro"])],
+                   *[x.con_prefijo("Formato del CV para ATS: ") for x in m["errores_formato"]]]
+        # El estado se guarda como datos planos: los textos de siempre y, aparte, cada fallo con su fila.
+        e["fallos"] = [*(x.con_prefijo("", "cv").datos() for x in [*errores_cv, *formato]),
+                       *(x.con_prefijo("", "carta").datos() for x in errores_carta)]
+        e.update(errores_cv=[str(x) for x in errores_cv], errores_carta=[str(x) for x in errores_carta])
         e.update(cobertura_ats=m["cobertura"],
-                 errores_formato=[*[f"Estructura del CV: {x}"
-                                     for x in validar_cv(e["cv_contenido"], e["cv_maestro"])],
-                                  *[f"Formato del CV para ATS: {x}" for x in m["errores_formato"]]],
+                 errores_formato=[str(x) for x in formato],
                  palabras_sugeridas=m["ausentes_con_origen"], ausentes_sin_origen=m["ausentes_sin_origen"])
         return e
 

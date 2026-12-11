@@ -131,7 +131,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### V · `segunda-vuelta` (RF-17.29 a 17.38; D-337) — carril A, 3-4 días; ~3,7 USD, solo en T18
 Firmado por Mar el 11-dic, 17:35 (D-338). En la rama de #150 (D-331), con `main` traído: #150 pasa a ser el PR del
 bloque y se fusiona entero tras T18.
-- [ ] T13 — Tabla única (RF-17.29): `tools/comprobaciones.py` con `Comprobacion`, `COMPROBACIONES` (la tabla del plan) y
+- [x] T13 — Tabla única (RF-17.29): `tools/comprobaciones.py` con `Comprobacion`, `COMPROBACIONES` (la tabla del plan) y
   `Fallo`; las comprobaciones de código devuelven `Fallo` con su clave y su trozo; los avisos, con el texto de hoy.
   - **Test:** cada clave que emite una comprobación tiene fila y cada fila tiene gravedad, alcance y remedio; ninguna de
     veracidad tiene remedio `aviso`; con las mismas entradas, los textos de aviso y de la recomprobación al editar

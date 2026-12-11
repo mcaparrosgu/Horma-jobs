@@ -7,6 +7,7 @@ rancias de los modelos en español)."""
 
 import re
 
+from horma.tools.comprobaciones import Fallo
 from horma.tools.rubrica_cv import COPIA_PALABRAS, _plano, copia_literal, palabras
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, _clave
 
@@ -95,49 +96,67 @@ def comprobar_carta(
 ) -> list[str]:
     errores: list[str] = []
     saludo, parrafos, despedida = partes_de_la_carta(contenido)
+
+    def fallo(motivo: str, clave: str, trozo: str | None = None) -> None:
+        errores.append(Fallo(motivo, clave, trozo))
+
     if saludo_esperado and _clave_saludo(saludo) != _clave_saludo(saludo_esperado):
-        errores.append(f"El saludo debe ser «{saludo_esperado}», con el nombre tal cual está en la oferta.")
+        fallo(f"El saludo debe ser «{saludo_esperado}», con el nombre tal cual está en la oferta.",
+              "carta_saludo", saludo)
     n = sum(len(palabras(p)) for p in parrafos)
     if n < PALABRAS_MIN or n > PALABRAS_MAX:
-        errores.append(f"La carta tiene {n} palabras (entre {PALABRAS_MIN} y {PALABRAS_MAX}).")
+        fallo(f"La carta tiene {n} palabras (entre {PALABRAS_MIN} y {PALABRAS_MAX}).", "carta_longitud")
     if not PARRAFOS_MIN <= len(parrafos) <= PARRAFOS_MAX:
-        errores.append(f"La carta tiene {len(parrafos)} párrafos (entre {PARRAFOS_MIN} y {PARRAFOS_MAX}).")
+        fallo(f"La carta tiene {len(parrafos)} párrafos (entre {PARRAFOS_MIN} y {PARRAFOS_MAX}).",
+              "carta_parrafos")
     for p in parrafos:
         if (k := len(palabras(p))) > PARRAFO_MAX:
-            errores.append(f"Un párrafo tiene {k} palabras (máximo {PARRAFO_MAX}): «{p[:40]}…»")
+            fallo(f"Un párrafo tiene {k} palabras (máximo {PARRAFO_MAX}): «{p[:40]}…»",
+                  "carta_parrafo_largo", p)
     frases = [f for p in parrafos for f in _FRASES.split(p) if palabras(f)]
     if frases and (media := n / len(frases)) >= FRASE_MEDIA_MAX:
-        errores.append(f"Las frases son largas (media de {media:.0f} palabras): usa frases más cortas.")
+        fallo(f"Las frases son largas (media de {media:.0f} palabras): usa frases más cortas.",
+              "carta_frases_largas")
     plano = _plano(contenido)
     if empresa and _plano(empresa) not in plano:
-        errores.append(f"La carta no nombra la empresa «{empresa}».")
+        fallo(f"La carta no nombra la empresa «{empresa}».", "carta_no_nombra")
     if titulo and _plano(titulo) not in plano:
-        errores.append(f"La carta no nombra el puesto «{titulo}».")
+        fallo(f"La carta no nombra el puesto «{titulo}».", "carta_no_nombra")
     cuerpo = "\n".join(parrafos)
     propios = (titulo, empresa, *datos_del_cv)
-    if copia := copia_literal(cuerpo, "\n".join([oferta, *lineas_del_cv]), COPIA_PALABRAS, propios):
-        errores.append(f"Copia palabras seguidas de la oferta o del CV: «{copia}».")
+    fuente = "\n".join([oferta, *lineas_del_cv])
+    if copia := copia_literal(cuerpo, fuente, COPIA_PALABRAS, propios):
+        fallo(f"Copia palabras seguidas de la oferta o del CV: «{copia}».", "carta_copia",
+              _frase_con(frases, lambda f: copia_literal(f, fuente, COPIA_PALABRAS, propios)))
     errores += tratamientos_mezclados(contenido)
     inicios = [palabras(p)[:2] for p in parrafos if palabras(p)]
     if len(inicios) >= 3 and all(i == inicios[0] for i in inicios):
-        errores.append("Todos los párrafos empiezan igual.")
+        fallo("Todos los párrafos empiezan igual.", "carta_inicios_iguales")
     if (
         despedida
         and _CONDICIONES.search(_plano(despedida))
         or (parrafos and _CONDICIONES.search(_plano(parrafos[-1])))
     ):
-        errores.append("El cierre habla de horarios, sueldo o condiciones: pide solo la entrevista.")
-    errores += [f"Frase de la lista negra: «{x}»." for x in LISTA_NEGRA if _plano(x) in plano]
+        fallo("El cierre habla de horarios, sueldo o condiciones: pide solo la entrevista.", "carta_cierre",
+              parrafos[-1] if parrafos and _CONDICIONES.search(_plano(parrafos[-1])) else despedida)
+    for x in LISTA_NEGRA:
+        if _plano(x) in plano:
+            fallo(f"Frase de la lista negra: «{x}».", "carta_lista_negra",
+                  _frase_con([*frases, saludo, despedida], lambda f, x=x: _plano(x) in _plano(f)))
     return errores
+
+
+def _frase_con(frases: list[str], cumple) -> str | None:
+    return next((f for f in frases if cumple(f)), None)
 
 
 def tratamientos_mezclados(contenido: str) -> list[str]:
     """«Vosotros» y «ustedes» no se mezclan; tampoco «tú» y «usted» (S6)."""
     plano = _plano(contenido)
     if _VOSOTROS.search(plano) and _USTEDES.search(plano):
-        return ["La carta mezcla «vosotros» y «ustedes»."]
+        return [Fallo("La carta mezcla «vosotros» y «ustedes».", "carta_tratamientos")]
     if re.search(r"\b(usted|ustedes)\b", plano) and re.search(
         r"\b(tu|tus|te|ti|contigo|vuestra|vuestro|vuestras|vuestros)\b", plano
     ):
-        return ["La carta mezcla el tuteo y el trato de usted."]
+        return [Fallo("La carta mezcla el tuteo y el trato de usted.", "carta_tratamientos")]
     return []
