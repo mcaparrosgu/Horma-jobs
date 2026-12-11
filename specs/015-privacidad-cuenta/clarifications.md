@@ -167,3 +167,9 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
 - **Sin modelo al escribirlo:** texto fijo y los datos de cada oferta; puntuar es lo único que gasta, dentro de un
   tope que ya existe.
 - **Rebote o queja → se apaga:** cuidar la reputación del remitente que comparten todos los correos de Horma.
+
+## T30: «estar de baja» sin motivo (D-333, 11-dic)
+**Supuestos (D-262):**
+- Solo la baja contada en primera persona: «sustituí a quien estaba de baja», «las solicitudes de baja» o «di de baja a
+  un cliente» son trabajo y no se tocan.
+- En el CV, la línea se queda y la expresión pasa a «Periodo cubierto», como en D-322.

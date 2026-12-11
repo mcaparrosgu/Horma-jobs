@@ -86,7 +86,8 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   completo». La usuaria DEBERÁ poder editarlas y borrarlas cuando quiera. *(Es la tabla que usa el envío: RF-11.5,
   11.7 y 11.8b, que añade el origen «formulario».)*
 - **RF-16.15** Antes de guardar, el filtro de datos delicados (RF-15.5) DEBERÁ quitar las líneas con datos del art.
-  9, edad, nacionalidad o documentos de identidad; esas líneas NO DEBERÁN guardarse. Horma DEBERÁ enseñarle en ese
+  9, edad, nacionalidad o documentos de identidad, y las que cuentan una baja propia, con motivo o sin él (D-333); esas
+  líneas NO DEBERÁN guardarse. Horma DEBERÁ enseñarle en ese
   momento qué ha quitado: «Hemos quitado esto porque Horma no guarda datos delicados. Si hace falta, escríbelo sin el
   dato delicado.».
 - **RF-16.16** Las respuestas son texto no fiable: las instrucciones que contengan DEBERÁN registrarse y no
