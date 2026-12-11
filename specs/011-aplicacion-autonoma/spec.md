@@ -152,7 +152,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   «Enviar candidaturas por mí», apagado de fábrica.
 - **RF-11.2c** La primera vez que la usuaria use cualquiera de los dos, Horma DEBERÁ pedir confirmación en una ventana
   con: las ofertas que entrarían hoy («Ver cuáles»); la compatibilidad mínima (75) y el tope diario (3, máximo 10);
-  los puestos de envío (RF-11.4); cómo reutilizar respuestas, sin nada marcado; su dirección de Horma y el correo
+  los puestos de envío (RF-11.4); cómo reutilizar respuestas, con «Nunca reutilizar» marcada (RF-20.3); su dirección de Horma y el correo
   donde recibirá copias y avisos (el de Perfil, RF-13.24); «Un envío no se puede deshacer»; los tres riesgos de la
   dirección de Horma (F3, apartado 6); y la autorización para marcar casillas que solo son un acuse (F9-D2). Botones:
   «Cancelar» y «Activar».
@@ -180,9 +180,8 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   (activar, desactivar, eliminar); permiso de trabajo («puedo trabajar» y «necesito patrocinio», sí o no por país);
   «Guardar para otros envíos» de nacionalidad, fecha de nacimiento y tipo de permiso, apagado de fábrica; su
   dirección de Horma, con «Copiar»; y sus respuestas guardadas (ver, editar y borrar).
-- **RF-11.5b** «Reutilizar respuestas» DEBERÁ ofrecer «Misma pregunta» y «Pregunta parecida», que se pueden marcar
-  juntas, y «Nunca reutilizar», que al marcarse desmarca las otras dos (P12). Sin nada marcado, Horma DEBERÁ
-  comportarse como «Nunca reutilizar». Con solo «Pregunta parecida», también reutiliza la idéntica.
+- **RF-11.5b** — Sustituido por RF-20.3 (spec 020, D-330): una sola elección entre «Nunca reutilizar» (de fábrica),
+  «Solo la misma pregunta» y «La misma o una parecida».
 - **RF-11.5c** Activar «Guardar para otros envíos» DEBERÁ pedir su propio consentimiento (`guardar_datos_envio`).
   CUANDO la usuaria lo apague, el sistema DEBERÁ borrar esos datos en el acto.
 
@@ -193,7 +192,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   y contacto» de Perfil (RF-13.24). El correo DEBERÁ ser la dirección de Horma de la usuaria (F3-D6). Los PDF, los que
   aprobó la puerta.
 - **RF-11.7** El agente `rellenador-formulario` (modelo pequeño) DEBERÁ responder solo las preguntas propias de la
-  empresa que el código no resuelve, con el perfil con origen y, si «Pregunta parecida» está marcada, las respuestas
+  empresa que el código no resuelve, con el perfil con origen y, con «La misma o una parecida» (RF-20.3), las respuestas
   guardadas. DEBERÁ devolver cada respuesta con su `origen` o «sin respuesta». NO DEBERÁ recibir contacto
   (spec 015), contraseñas ni los datos de RF-11.9, ni navegar. Las instrucciones del formulario se registran y no se
   ejecutan (RT-07).
@@ -212,8 +211,8 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   | Nacionalidad, fecha de nacimiento o tipo de permiso, obligatorios | RF-11.9 |
 
 - **RF-11.8b** Una respuesta nueva de la usuaria DEBERÁ guardarse en la tabla de respuestas (spec 016) solo con su OK.
-  Horma DEBERÁ reutilizarla según RF-11.5b: «misma pregunta» la decide el código (mismo texto, normalizado);
-  «pregunta parecida», el agente.
+  Horma DEBERÁ reutilizarla según RF-20.3 (spec 020): «la misma pregunta» la decide el código (mismo texto,
+  normalizado); «una parecida», el agente.
 - **RF-11.9** CUANDO un formulario exija nacionalidad, fecha de nacimiento o tipo de permiso, Horma DEBERÁ pedírselos en
   «Pendientes de ti», escribirlos con código y borrarlos al terminar ese envío, salvo que ella tenga activado «Guardar
   para otros envíos»; entonces se guardan cifrados (F9-D3).
