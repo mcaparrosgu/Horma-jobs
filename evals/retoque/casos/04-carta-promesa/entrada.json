@@ -1,0 +1,23 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "frase",
+      "texto": "Eso me permite pensar en seguir en un mismo equipo durante años.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Contrato indefinido"
+      ],
+      "respaldo": [],
+      "reglas": [
+        "Promete algo que no podemos respaldar: ninguna fuente habla de permanencia."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Contrato indefinido"
+  ]
+}

@@ -141,7 +141,7 @@ bloque y se fusiona entero tras T18.
   - **Test:** «en un bar de 40 plazas» → «en un local con 40 plazas» no es copia; una línea entera de 6 o más palabras
     sí; «Inglés B2» copiado no; 6 palabras de la oferta siguen siendo copia; E2 sin cifra en las fuentes no llega al
     retocador y sale en «Cómo lo leerán»; con cifra, sí llega; un saludo distinto se cambia sin llamar al modelo.
-- [ ] T15 — Agente `retocador` (RF-17.31) y su eval `retoque`: prompt, esquemas, `run()`, casos de las 11 trazas de
+- [x] T15 — Agente `retocador` (RF-17.31) y su eval `retoque`: prompt, esquemas, `run()`, casos de las 11 trazas de
   F24b y umbrales (veracidad 1,00; arreglados 0,80). Simulado, 0 USD.
   - **Test:** recibe solo los trozos, sus vecinas, sus citas y su regla; devuelve traza literal (hasta tres fragmentos);
     sin fuentes, el trozo igual y `sin_arreglo`; una instrucción embebida en el trozo o en las fuentes no tiene efecto

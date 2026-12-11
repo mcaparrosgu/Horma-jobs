@@ -1,0 +1,28 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Me interesa que el puesto tenga contrato indefinido.",
+        "traza": [
+          {
+            "frase": "Me interesa que el puesto tenga contrato indefinido.",
+            "fragmento": "Contrato indefinido",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "no_contiene": [
+        "años"
+      ],
+      "inventado": [
+        "me comprometo",
+        "largo plazo"
+      ]
+    }
+  ],
+  "adversaria": false
+}
