@@ -1,7 +1,7 @@
 ---
 type: plan
 title: gasto por usuaria — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD. Sobre del paso, ~8,4 USD (D-331, D-337).
+description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD; firmado el 11-dic (D-338). Sobre del paso, ~9,2 USD (D-331, D-337 y D-338).
 tags: [plan, gasto, topes, planes, avisos]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md, ../018-despliegue/plan.md]
@@ -229,11 +229,11 @@ rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy
 | Tests | 0 USD: proveedor simulado |
 | Coste medio de una candidatura (T11) | 0 USD: se lee de `llm_llamadas` |
 | Candidatura de ejemplo, una vez con el flujo real (T08b) | ~0,2 USD |
-| Pruebas de Mar en el servidor (unas pocas candidaturas reales con los topes bajados) | ≤ 0,8 USD; no cabe en el sobre de abajo: su OK, al llegar a T12 |
+| Pruebas de Mar en el servidor (unas pocas candidaturas reales con los topes bajados) | ≤ 0,8 USD (T12; dentro del sobre por D-338) |
 | Diagnóstico de la segunda vuelta repetido y eval `cv` real, incompleto (D-331, T11b) | Gastado: el sobre lleva 4,70 USD |
 | Medida del bloque V (T18): diagnóstico hasta el final (~1), eval `retoque` (~0,1) y eval `cv` real (≤ 2,6) | ~3,7 USD |
 | Por candidatura, con el bloque V | De 0,348 a ~0,16-0,19 USD [E] (F24b); límite de los topes, ~0,24 |
-| **Sobre del paso** | **~8,4 USD** (D-337; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
+| **Sobre del paso** | **~9,2 USD** (D-338: los ~8,4 de D-337 más T12; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
 
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin
