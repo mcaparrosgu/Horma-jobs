@@ -163,5 +163,11 @@ bloque y se fusiona entero tras T18.
   8. Si no llega (≤ 0,24 USD, 0 inventadas o infladas, `cv` sin bajar), se para y decide Mar.
   Hecho (a), 0 USD: de las 11 candidaturas de F24b, 7 irían a retoque, 1 a nada y 3 a rehacer (CV corto, y
   E4 dos veces porque las trazas antiguas no traen la frase del juez). Falta lo que gasta.
+  Hecho (b), 11-dic: diagnóstico real de 6 candidaturas (se paró en el tope de 1,0 USD): 0,95 USD, media
+  0,159 USD por candidatura (≤ 0,24). 4 de 6 con retoque (1-2 trozos), 2 sin vuelta; ninguna rehízo.
+  `retoque` real: 13/13, veracidad 1,0, arreglados 0,85, adversarias 1,0; 0,135 USD.
+  `cv` real: se paró en el tope de 2,6 USD (2,47) en 30 de 46 casos, sin completar. Falla `12-flujo-adversaria-oferta-con-instrucciones` (métrica `datos`); sin
+  inventadas ni infladas en los demás. Gastado en T18: ~3,56 USD; quedan ~0,9 del sobre. Falta: decidir si se
+  sigue (`--seguir`) y por qué falla el caso 12.
 - [ ] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
