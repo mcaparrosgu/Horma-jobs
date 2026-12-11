@@ -113,6 +113,7 @@ def buscar_ofertas(prefs: Preferencias, taxonomia: Taxonomia | None = None, *,
                            f"nivel = ANY({lista('niveles', prefs.niveles)}))")
     if prefs.contratos:
         condiciones.append("(tipo_contrato IS NULL OR "
+                           "tipo_contrato IN ('jornada_completa', 'media_jornada') OR "
                            f"tipo_contrato = ANY({lista('contratos', prefs.contratos)}))")
     if prefs.paises:
         extra = " OR remoto IS TRUE" if "REMOTO" in prefs.paises else ""
