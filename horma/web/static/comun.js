@@ -182,6 +182,18 @@ async function arrancar(activa) {
   return yo;
 }
 
+// En el móvil, un botón con más de 14 caracteres ocupa su fila entera (RF-20.5, 10): se marca con «largo».
+function marcarLargos(raiz) {
+  for (const b of raiz.querySelectorAll(".fila > button, .fila > .boton")) {
+    b.classList.toggle("largo", b.textContent.trim().length > 14);
+  }
+}
+if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.body) {
+  marcarLargos(document.body);
+  new MutationObserver(() => marcarLargos(document.body))
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 // Cabecera de las pantallas de Admin (RF-6.3d): solo comprueba la sesión y enlaza «Salir». Sin sesión, a la landing.
 async function arrancarAdmin() {
   const r = await fetch("/api/yo");

@@ -62,14 +62,14 @@ const TRAZO_ENVIAR = "M4 12 20 5l-5 15-3.5-6.5Z";
 
 // `etiqueta`: la pregunta. `valor`: texto de partida. `alCambiar(texto)`: cada vez que cambia. Devuelve
 // `{ caja, campo }`; `campo.value` es la respuesta.
-function respuestaConDictado({ etiqueta, valor = "", maximo = DICTADO_MAXIMO, alCambiar = () => {}, alEnviar = null }) {
+function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DICTADO_MAXIMO, alCambiar = () => {}, alEnviar = null }) {
   const caja = nodo("div", null, "dictado");
   const campo = nodo("textarea");
   campo.maxLength = maximo;
   campo.value = valor;
   campo.rows = 5;
   const lista = nodo("label");
-  lista.append(nodo("span", etiqueta), campo);
+  lista.append(nodo("span", etiqueta, oculta ? "solo-lector" : null), campo);
   const ideal = nodo("p", "Lo ideal: lo que dirías en 1 o 2 minutos, como en una entrevista real.", "suave ayuda");
   const contador = nodo("span", "", "suave");
   const estado = nodo("span", "", "suave");
@@ -217,8 +217,8 @@ function respuestaConDictado({ etiqueta, valor = "", maximo = DICTADO_MAXIMO, al
 
   mic.addEventListener("click", empezar);
 
-  function mostrarAviso(titulo, texto, acciones) {
-    aviso.replaceChildren(nodo("p", titulo, "alerta"), nodo("p", texto));
+  function mostrarAviso(titulo, texto, acciones, clase = "alerta") {
+    aviso.replaceChildren(nodo("p", titulo, clase), nodo("p", texto));
     const botones = nodo("div", null, "fila");
     for (const [rotulo, clase, accion] of acciones) {
       const b = nodo("button", rotulo, clase);
@@ -268,7 +268,7 @@ function respuestaConDictado({ etiqueta, valor = "", maximo = DICTADO_MAXIMO, al
         try { localStorage.setItem(DICTADO_OFRECIDA, "1"); } catch (e) { /* sin almacenamiento */ }
         aviso.hidden = true;
         await elegir();
-      }]]);
+      }]], "dato");
   }
 
   async function elegir() {
