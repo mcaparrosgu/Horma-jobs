@@ -1,7 +1,7 @@
 ---
 type: plan
 title: gasto por usuaria — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD; firmado el 11-dic (D-338). Sobre del paso, ~11,3 USD como máximo (D-331, D-337, D-338, D-345 y D-352).
+description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD; firmado el 11-dic (D-338). Sobre del paso, ~11,6 USD como máximo (D-331, D-337, D-338, D-345 y D-352).
 tags: [plan, gasto, topes, planes, avisos]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md, ../018-despliegue/plan.md]
@@ -233,7 +233,7 @@ rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy
 | Diagnóstico de la segunda vuelta repetido y eval `cv` real, incompleto (D-331, T11b) | Gastado: el sobre lleva 4,70 USD |
 | Medida del bloque V (T18): diagnóstico hasta el final (~1), eval `retoque` (~0,1) y eval `cv` real (≤ 2,6) | ~3,7 USD |
 | Por candidatura, con el bloque V | De 0,348 a ~0,16-0,19 USD [E] (F24b); límite de los topes, ~0,24 |
-| **Sobre del paso** | **~11,3 USD como máximo** (D-352; D-338 lo dejó en ~9,2 con T12, D-345 en ~10,6; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
+| **Sobre del paso** | **~11,6 USD como máximo** (D-352; D-338 lo dejó en ~9,2 con T12, D-345 en ~10,6; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
 
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin
