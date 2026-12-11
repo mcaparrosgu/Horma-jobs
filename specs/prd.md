@@ -560,25 +560,33 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   paso 9, aunque aún no se cobre.
 - **Historia:** ninguna nueva; completa US-006 (el paquete y el pase, comprados).
 - **Qué incluye** (RF-018 y RF-019; F8, apartados 7 y 8):
-  - Pago único con Stripe Checkout, con tarjeta y Bizum, solo en España (D-286). Activa el pase o suma el paquete al
-    confirmarlo Stripe; nunca un cargo automático ni una renovación (ley de consumo, art. 60 bis).
+  - Pago único con Stripe Checkout, con tarjeta y Bizum (cuando Stripe lo apruebe), solo en España (D-286). Activa el
+    pase o suma el paquete al confirmarlo Stripe; nunca un cargo automático ni una renovación (ley de consumo, art. 60
+    bis). Tres modos: apagado (de fábrica), prueba (solo administradoras) y real.
   - Los botones de compra que la spec 017 deja ocultos, con el precio con IVA a la vista: «Pase de 30 días · 9,99 €» y
     «5 candidaturas · 3,99 €» (D-286, D-288). Los precios, cambiables en Admin.
   - Antes de pagar, «Pase de 30 días: 20 candidaturas. 9,99 €, IVA incluido. Un solo pago: no se renueva. Puedes
-    desistir en 14 días.», la casilla «Quiero empezar ya», sin marcar, y el botón «Pagar 9,99 €». Después, un correo
-    con lo comprado, el precio y cómo desistir; y tres días antes de acabar el pase, otro: «Tu pase acaba el 7 de
-    enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
-  - «Desistir de esta compra», en «Cuenta» (Directiva (UE) 2023/2673).
+    desistir en 14 días.» y dos casillas sin marcar, obligatorias para pagar (D-341; F25, 2.4, corrige la casilla única
+    «Quiero empezar ya» que decía este PRD): «Quiero empezar a usarlo ahora, sin esperar 14 días.» y «Sé que, si
+    desisto, pago las candidaturas que ya haya preparado, y que no hay devolución de un paquete gastado entero.». El
+    botón «Pagar 9,99 €» es el último, el de Stripe (art. 98.2). Después, un correo con lo comprado, el precio, cómo
+    desistir y el modelo de desistimiento, y la factura simplificada de Stripe; y tres días antes de acabar el pase,
+    otro: «Tu pase acaba el 7 de enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
+  - «Tus compras», en «Cuenta», con «Desistir del contrato aquí» durante 14 días (Real Decreto-ley 44/2026, art. 106
+    bis, desde el 25-ene-2027; F25 corrige a F8, que daba la Directiva (UE) 2023/2673 sin transponer): devuelve lo no
+    usado, proporcional (9,99 € × sin usar ÷ 20; 0,80 € por candidatura de paquete), al momento y por Stripe.
   - Condiciones de uso, publicadas sin sesión y enlazadas desde la portada y «Cuenta», con el aviso de D-284 en
     condicional: «Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar
-    una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.». Se publican desde el paso 9; la parte del pago, al
-    encender el cobro.
-- **Puerta de salida:** construido, con los tests en modo de prueba de Stripe en verde y las condiciones publicadas.
-  Encender el cobro (modo real) es aparte: con el «sí» del abogado (DEP-04), el alta de Mar y su cuenta de Stripe
-  verificada (DEP-10), y lo decide Mar. ⚠️ Un cobro real no se deshace solo: se devuelve.
-- **Coste:** 0 € mientras esté apagado. Encendido, 1,5 % + 0,25 € por pago (0,40 € en un pase) y lo que cuesta estar
-  dada de alta (~110-160 € al mes con gestoría, F8, apartado 6) [E]. ~3-4 días de construcción.
-- **Spec:** `specs/019-cobro/`, [pendiente: la escribe Opus en la semana 2 o 3; D-297].
+    una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.» y «No uses Horma ni otras herramientas para quitar esa
+    marca.» (F25). Se publican desde el paso 9; la parte del pago, al encender el cobro.
+- **Puerta de salida:** construido, con los tests en modo de prueba de Stripe en verde y las condiciones publicadas;
+  lote de pruebas de Mar en el servidor con el cobro en prueba (spec 019, «Puerta del paso 8b»). Encender el cobro
+  (modo real) es aparte: con el «sí» del abogado (DEP-04), el alta de Mar, su cuenta de Stripe verificada y la factura
+  confirmada con la gestoría (DEP-10), y lo decide Mar. ⚠️ Un cobro real no se deshace solo: se devuelve.
+- **Coste:** 0 € mientras esté apagado; sobre del paso, 0 USD. Encendido, 1,5 % + 0,25 € por pago (0,40 € en un pase),
+  0,4 % por factura (0,04 €) y lo que cuesta estar dada de alta (~110-160 € al mes con gestoría, F8, apartado 6)
+  [E]. ~4 días de construcción.
+- **Spec:** `specs/019-cobro/`, escrita y firmada el 11-dic (D-262, D-341 y D-342).
 - **Depende de:** el paso 8 (planes, paquete y el hueco de los botones de compra), el paso 7 (correo saliente) y DEP-10
   (cuenta de Stripe en modo de prueba). Para encender: DEP-04 y DEP-10.
 
