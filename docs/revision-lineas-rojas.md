@@ -126,3 +126,7 @@ La revisión es mía; la responsabilidad de darla por buena es de Mar.
 - [x] Tabla de proveedores (spec 015, RF-15.28): lo que recibe cada uno, firmado por Mar (fecha: 8-dic-2026). **Condición:** la columna «Por leer» se cierra antes del paso 9.
 
 **Alcance de la firma:** vale para las líneas rojas **vigentes** de `specs/constitution.md` a 22-nov-2026 (envío solo con aprobación; nunca inferir ni guardar edad, nacionalidad ni art. 9). No fija esas reglas: si cambian, se revisa de nuevo y se firma otra vez. Los hallazgos 3 y 4 siguen abiertos.
+
+**D-343 (11-dic):** la línea roja del art. 9 gana una excepción: el archivo original de un documento que ella pide
+guardar, cifrado y con consentimiento explícito (art. 9.2 a), que nunca llega al modelo (spec 015, bloque O). Esta
+revisión se rehace y se firma otra vez en el paso 9, con el resto.
