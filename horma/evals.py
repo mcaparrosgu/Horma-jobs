@@ -76,6 +76,7 @@ from horma import (
     evals_lector_ia,
     evals_orientador,
     evals_puestos,
+    evals_retoque,
     evals_sinonimos,
 )
 from horma.agents.juez_candidatura.agent import JuezCandidatura
@@ -1070,6 +1071,12 @@ NUEVOS: dict[str, SetEval] = {
         entrada=evals_lector_ia.entrada, correr=evals_lector_ia.correr, simuladas=evals_lector_ia.simuladas,
         comparar=evals_lector_ia.comparar, exigidos=frozenset({"citas"}), medir=evals_lector_ia.medir,
         cumple=evals_lector_ia.cumple,
+    ),
+    "retoque": SetEval(
+        esperado=evals_retoque.EsperadoRetoque, campos=evals_retoque.CAMPOS,
+        entrada=evals_retoque.entrada, correr=evals_retoque.correr, simuladas=evals_retoque.simuladas,
+        comparar=evals_retoque.comparar, exigidos=frozenset({"veracidad"}), medir=evals_retoque.medir,
+        cumple=evals_retoque.cumple,
     ),
     "sinonimos-puestos": SetEval(
         esperado=evals_sinonimos.EsperadoSinonimos, campos=evals_sinonimos.CAMPOS,

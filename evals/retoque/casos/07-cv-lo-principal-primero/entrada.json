@@ -1,0 +1,25 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "cv",
+      "alcance": "bloque",
+      "texto": "Escribí las consultas SQL sobre un almacén de más de 30 tablas. Mantuve el inventario en SAP y preparé los recuentos trimestrales.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Escribí las consultas SQL sobre un almacén de más de 30 tablas.",
+        "Mantuve el inventario en SAP y preparé los recuentos trimestrales."
+      ],
+      "respaldo": [],
+      "reglas": [
+        "Lo primero que se lee responde a lo principal que pide la oferta: inventario con SAP."
+      ]
+    }
+  ],
+  "tratamiento": null,
+  "fuentes": [
+    "Escribí las consultas SQL sobre un almacén de más de 30 tablas.",
+    "Mantuve el inventario en SAP y preparé los recuentos trimestrales."
+  ]
+}
