@@ -161,6 +161,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (11-dic):** `cubrir_bajas` (`horma/tools/datos_delicados.py`) al subir, antes del filtro; `perfilar` apunta
     las fechas como periodo cubierto. Tests: `tests/test_s15_t23_baja_en_cv.py`. Eval `perfil` con el caso 20: 20 de
     20, 0,4141 USD. Los CV ya subidos hay que volver a subirlos.
+- [x] T30 — **Fallo (11-dic, D-333):** «he estado de baja», sin motivo, pasaba al modelo. Ahora sale como en T23: en la
+  entrevista se quita la línea (RF-16.15) y en el CV pasa a «Periodo cubierto». Solo código, 0 USD.
+  - **Test:** `tests/test_s15_t30_baja_sin_motivo.py`. Lo ya guardado no se vuelve a filtrar: el CV se vuelve a subir y
+    la respuesta de la entrevista se edita.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
 
