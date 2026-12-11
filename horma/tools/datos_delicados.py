@@ -39,6 +39,18 @@ _BAJA_CONTADA = re.compile(
     r"(?:ansiedad|depresion|estres|enfermedad|salud|accidente|operacion|cirugia|incapacidad)")
 
 
+# «Estar de baja» sin motivo (D-333). Entre el verbo y «de baja» solo caben expresiones de tiempo, para no
+# tocar «estuve revisando las solicitudes de baja»; y «que estaba de baja» habla de otra persona.
+_TIEMPO = (r"(?: (?:casi|algo|mas|más|de|un|una|unos|unas|varios|medio|dos|tres|cuatro|cinco|seis|\d+"
+           r"|y|tiempo|año|años|ano|anos|mes|meses|semanas?|temporada)){0,4}?")
+_NO_ES_BAJA = r"(?!\s+(?:temporada|calidad|tensi[oó]n|cota))"
+_BAJA_SIN_MOTIVO = re.compile(
+    r"\b(?:(?:estoy|estuve|estando|permaneci|sigo|segui|he estado|(?<!que )(?<!quien )(?:estaba|habia estado)"
+    rf"|(?:tuve que|al|por|tras|despues de) estar){_TIEMPO} de baja"
+    rf"|(?:cogi|pedi|tuve|he cogido|he pedido|he tenido){_TIEMPO} (?:la|una) baja"
+    rf"|me dieron la baja|volvi de (?:la|una|mi) baja)\b{_NO_ES_BAJA}")
+
+
 # «Baja por…» en un CV (RF-15.5, D-322): explica un periodo sin trabajar, así que se quita la expresión y se
 # queda la línea. Al empezar una frase vale cualquier motivo; a media frase, solo los de salud, para no tocar
 # funciones del puesto («gestión de bajas por…», «tasa de baja por impago»).
@@ -48,6 +60,16 @@ _SALUD = (r"(?:ansiedad|depresi[oó]n|estr[eé]s|enfermedad|salud|accidente|oper
           r"|c[aá]ncer|maternidad|paternidad|embarazo|lesi[oó]n|tratamiento)")
 _ADJETIVOS = r"(?:\s+(?:laboral|m[eé]dica|temporal))*"
 _BAJA_EN_CV = (
+    # Primera persona, con o sin motivo (D-333).
+    re.compile(
+        r"(?P<antes>)\b(?:estuve|estoy|estando|he estado|permanec[ií]|cog[ií] la|tuve una)"
+        rf"{_TIEMPO} (?:de )?baja(?:{_ADJETIVOS})\b{_NO_ES_BAJA}"
+        rf"(?: (?:por|a causa de|debido a) [^\n,;.:()\[\]|–—\-/\d]+?{_FIN_MOTIVO})?",
+        re.IGNORECASE),
+    # «De baja» o «Periodo de baja» abriendo una frase (D-333).
+    re.compile(
+        r"(?P<antes>(?:^|[,;:.(|•·*–—-])[ \t]*)(?:periodo )?de baja(?: laboral| temporal)?" + _FIN_MOTIVO,
+        re.IGNORECASE | re.MULTILINE),
     re.compile(
         r"(?P<antes>(?:^|[,;:.(|•·*–—-])[ \t]*)"
         r"(?:(?:estuve|estado|estando|permanec[ií]) )?(?:(?:de|en) )?(?:periodo de )?"
@@ -76,7 +98,8 @@ def _plano(texto: str) -> str:
 
 def tiene_dato_delicado(linea: str, contado: bool = False) -> bool:
     plano = _plano(linea)
-    return any(p.search(plano) for p in _COMPILADOS) or (contado and bool(_BAJA_CONTADA.search(plano)))
+    return any(p.search(plano) for p in _COMPILADOS) or (
+        contado and any(p.search(plano) for p in (_BAJA_CONTADA, _BAJA_SIN_MOTIVO)))
 
 
 def filtrar(texto: str, contado: bool = False) -> tuple[str, list[str]]:
