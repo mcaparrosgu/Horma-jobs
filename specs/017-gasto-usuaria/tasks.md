@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: gasto por usuaria — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~8,4 USD (D-331, D-337; 4,70 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
+description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~9,2 USD (D-331, D-337 y D-338; 4,70 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo).
 tags: [tareas, gasto, topes, planes, avisos]
 status: active
 sources: [./plan.md]
@@ -21,9 +21,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `/costes`, `static/ofertas.js`, `candidaturas.js` y `textos.js` (013, 015, 016, 011 y 018). La migración se numera al
   fusionar, tras la última de `main`.
 - **Ramas:** dos, un PR cada una, construidas enteras sin parar, salvo en las 🛑.
-- **Gasto:** sobre del paso, ~8,4 USD (D-262; 1 USD, ampliado por D-331 a 4,5 y por D-337 a ~8,4): gastados 4,70
-  (T08b y la medida de D-331, T11b); ~3,7 para medir el bloque V (T18). T12 (≤ 0,8) no cabe: su OK, al llegar. Lo
-  demás, con el proveedor simulado.
+- **Gasto:** sobre del paso, ~9,2 USD (D-262; 1 USD, ampliado por D-331 a 4,5, por D-337 a ~8,4 y por D-338 a ~9,2):
+  gastados 4,70 (T08b y la medida de D-331, T11b); ~3,7 para medir el bloque V (T18) y ≤ 0,8 en T12. Lo demás, con el
+  proveedor simulado.
 - **Tests:** `$env:UV_NO_SYNC=1; uv run pytest`. Desde T03 el tope del día sale de la tabla `planes`:
   `PRESUPUESTO_DIARIO_USD` deja de usarse.
 - **Pruebas manuales (D-262):** un solo lote, en T12, en el servidor. La primera rama cierra con la suite en verde y
@@ -121,7 +121,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   V.*
 
 ### V · `segunda-vuelta` (RF-17.29 a 17.38; D-337) — carril A, 3-4 días; ~3,7 USD, solo en T18
-En la rama de #150 (D-331), con `main` traído: #150 pasa a ser el PR del bloque y se fusiona entero tras T18.
+Firmado por Mar el 11-dic, 17:35 (D-338). En la rama de #150 (D-331), con `main` traído: #150 pasa a ser el PR del
+bloque y se fusiona entero tras T18.
 - [ ] T13 — Tabla única (RF-17.29): `tools/comprobaciones.py` con `Comprobacion`, `COMPROBACIONES` (la tabla del plan) y
   `Fallo`; las comprobaciones de código devuelven `Fallo` con su clave y su trozo; los avisos, con el texto de hoy.
   - **Test:** cada clave que emite una comprobación tiene fila y cada fila tiene gravedad, alcance y remedio; ninguna de

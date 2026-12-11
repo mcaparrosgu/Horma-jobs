@@ -512,10 +512,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   de una candidatura tras el paso 3 y tras la segunda vuelta por frase, medido y con los valores de fábrica revisados;
   lote de pruebas de Mar en el servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una
   candidatura en espera y una guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017,
-  «Puerta del paso 8»). Sobre del paso: ~8,4 USD (D-262; ampliado por D-331 y D-337; 4,70 gastados).
+  «Puerta del paso 8»). Sobre del paso: ~9,2 USD (D-262; ampliado por D-331, D-337 y D-338; 4,70 gastados).
 - **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277) y ajustada el 9-dic
-  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296). Bloque V (segunda vuelta por frase, D-337), escrito el
-  11-dic.
+  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296). Bloque V (segunda vuelta por frase, D-337), firmado por
+  Mar el 11-dic (D-338).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
 
