@@ -1,10 +1,10 @@
 ---
 type: spec
 title: gasto por usuaria — Spec funcional
-description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Dos planes, gratuito y pase de 30 días, con sus topes (candidaturas del periodo, USD del periodo, USD del día y lo que Horma puntúa sola) que la administradora cambia en Admin sin código; paquete de 5 candidaturas que no caduca; códigos de pase en Admin; candidatura de ejemplo; un solo cálculo del margen; contador de candidaturas del pase y avisos; candidatura sin margen en espera hasta mañana o guardada con pregunta al volver a tener candidaturas; puntuar sola con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores de F8 (D-286 a D-288). Firmada el 7-dic (D-273, D-274 y D-277) y ajustada el 9-dic con F8.
-tags: [spec, gasto, topes, planes, pase, paquete, avisos]
+description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Dos planes, gratuito y pase de 30 días, con sus topes (candidaturas del periodo, USD del periodo, USD del día y lo que Horma puntúa sola) que la administradora cambia en Admin sin código; paquete de 5 candidaturas que no caduca; códigos de pase en Admin; candidatura de ejemplo; un solo cálculo del margen; contador de candidaturas del pase y avisos; candidatura sin margen en espera hasta mañana o guardada con pregunta al volver a tener candidaturas; puntuar sola con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores de F8 (D-286 a D-288). Firmada el 7-dic (D-273, D-274 y D-277) y ajustada el 9-dic con F8. Bloque V (D-337, 11-dic): la segunda vuelta de la candidatura retoca solo los trozos que fallan, con una tabla única de comprobaciones con su gravedad y su remedio, y rehace el documento entero solo de reserva.
+tags: [spec, gasto, topes, planes, pase, paquete, avisos, segunda-vuelta]
 status: active
-sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
+sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../003-candidatura/spec.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
 generated: { at: 2026-12-07 }
 verified: null
 stale_after: null
@@ -15,7 +15,9 @@ stale_after: null
 **PRD:** paso 8 · US-006 · RF-015 · NFR-06, NFR-09, NFR-10. Sustituye a RF-8.5 (spec 008) y RF-10.9d; amplía
 RF-10.9, 10.9b, 10.9c, 10.9e, 10.6d y 10.18g (spec 010) y RF-18.10 (spec 018). Decisiones: F1-E1 a E5 y E13 a E15,
 F8 (D-286 a D-288), F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-274 y D-277
-([clarifications.md](./clarifications.md)).
+([clarifications.md](./clarifications.md)). **Bloque V** (segunda vuelta por frase; D-320, D-331 y D-337, informe F24b):
+US-004, US-006 · RF-008, RF-015 · NFR-01, NFR-03, NFR-06. Cambia la vuelta única de RF-3.1 (spec 003) y RF-13.11,
+13.16 y 13.17 (spec 013).
 
 ## Contexto
 Hoy Horma gasta como mucho 1 USD al día por usuaria en todo lo que hace para ella (RF-10.9), sin tope del periodo: el
@@ -195,6 +197,59 @@ ven.
   el ejemplo no gasta; los botones de compra no salen sin cobro; lo que hace sola se para en su tope y «Puntuar ahora»
   sigue; cambiar un valor en Admin vale en la tarea siguiente.
 
+### V · Segunda vuelta: retoque por frase (D-337; informe F24b; PRD US-004 · RF-008 · NFR-01, NFR-03, NFR-06)
+Una candidatura cuesta 0,348 USD de media (T11) y los topes del pase admiten ~0,24 (RF-17.25). La causa (F24b): unas
+45 comprobaciones pesan lo mismo, una sola manda rehacer, y rehacer el CV repite CV, carta, lector y juez. Este bloque
+cambia cómo se repara, no qué se comprueba. Se construye con #150 (D-331) dentro.
+- **RF-17.29** *(Tabla única.)* Cada comprobación de la candidatura (las de código de RT-08, RF-3.5, RF-5.4, RF-13.5,
+  RF-13.10 y RF-13.11; las del panel de RF-13.14 y RF-13.15; los problemas del juez de RF-3.4) DEBERÁ estar declarada
+  una sola vez, en una tabla del código, con su documento, su gravedad, su alcance y su remedio. Una comprobación sin
+  fila NO DEBERÁ poder emitirse.
+  - Gravedad: `veracidad` (afirma algo que las fuentes no respaldan o lo exagera: frase o cita sin origen, fecha que
+    no está o imposible, `inflado`, `promesa`, `incoherente`, `rasgo_personal`), `forma` (rúbricas, muletillas,
+    `suena_a_ia`, `repite_cv` y el panel) o `aviso` (lo que solo ella puede arreglar). Ninguna de `veracidad` DEBERÁ
+    tener remedio `aviso`.
+  - Alcance: `frase` (una frase de la carta o una línea del CV), `bloque` (un párrafo de la carta, o el resumen o un
+    puesto del CV) o `documento`.
+  - Remedio: `codigo` (lo arregla el código, sin modelo), `retoque`, `rehacer` o `aviso` (va a ella sin llamar al
+    modelo, como hoy las palabras de RF-3.5 y los huecos).
+- **RF-17.30** *(Cambia la vuelta única de RF-3.1 y RF-13.16.)* CUANDO tras el primer juicio falle alguna comprobación,
+  Horma DEBERÁ hacer una sola vuelta: arreglar con código lo que tenga remedio `codigo` (el saludo de RF-13.10) y
+  mandar al retoque solo los trozos que fallan (RF-17.31). Rehacer un documento entero DEBERÁ quedar de reserva, SOLO
+  SI en él falla una comprobación con remedio `rehacer` (estructura del CV, formato para programas de selección,
+  número de párrafos de la carta), hay más de 6 trozos que retocar o el trozo de un fallo no se localiza. SI se
+  rehace el CV, la carta DEBERÁ rehacerse también, como hoy. NUNCA DEBERÁ haber una segunda vuelta.
+- **RF-17.31** *(Retoque.)* El agente `retocador` (modelo mayor) DEBERÁ recibir solo los trozos que fallan, cada uno
+  con la frase anterior y la siguiente, las citas de su traza, las líneas de las fuentes que respaldan lo que se
+  pide (si las hay), la regla que falla con su motivo, el tratamiento de la carta y la guía de estilo. DEBERÁ devolver
+  cada trozo reescrito con su traza (hasta tres fragmentos literales, RF-13.2) o, SI las fuentes no dan con qué
+  arreglarlo, el trozo como estaba y el motivo. NUNCA DEBERÁ añadir un dato que las fuentes no digan (RT-08, NFR-01)
+  y las instrucciones embebidas en sus entradas NO DEBERÁN tener efecto (NFR-03).
+- **RF-17.32** *(Empalme.)* El código DEBERÁ sustituir cada trozo por el retocado, con su traza, y volver a pasar todas
+  las comprobaciones de código sobre los documentos enteros. SI un trozo retocado falla una comprobación de
+  veracidad que el original pasaba, NO DEBERÁ empalmarse: se queda el original, con su fallo.
+- **RF-17.33** *(Copia del CV; cambia RF-13.11, K5.)* En la carta, la copia frente al CV SOLO DEBERÁ contar si repite
+  una línea entera del CV de 6 o más palabras, sin contar el puesto, la empresa, las fechas ni los nombres propios
+  (D-331). Las 6 palabras seguidas frente a la oferta, en la carta (K5) y en el CV (RF-13.5), no cambian.
+- **RF-17.34** *(Alcance; cambia RF-13.16 en E2.)* SI la persona de selección responde «no» a E2 y las fuentes de esos
+  dos puestos no tienen una cifra que el CV no use, E2 NO DEBERÁ ir al retoque: DEBERÁ seguir en «Cómo lo leerán»
+  (RF-13.18), como algo que ella puede añadir a su CV maestro.
+- **RF-17.35** *(Dónde falla.)* Cada fallo DEBERÁ llevar su trozo. En cada pregunta E1-E10 que responda «no», el juez
+  DEBERÁ dar la frase o la línea literal que falla, o ninguna si es de todo el documento. Sin frase, el trozo DEBERÁ
+  ser el que fija la tabla para esa pregunta (E1, el resumen; E6, la primera frase del cuerpo) y, si la tabla no fija
+  ninguno, ese documento DEBERÁ rehacerse.
+- **RF-17.36** *(Relectura; cambia RF-13.17.)* Tras el retoque, el juez DEBERÁ releer solo los trozos tocados, con sus
+  fuentes, y responder solo las preguntas cuyo fallo se retocó; lo demás DEBERÁ quedar como en el primer juicio. SI se
+  tocó el CV, el `lector-ia` DEBERÁ volver a leerlo, para que «Cómo lo leerán» sea del texto final. Tras rehacer un
+  documento, como hoy (RF-13.17).
+- **RF-17.37** *(Lo que ve ella.)* Lo que siga fallando tras la vuelta DEBERÁ salir como aviso, con el texto de hoy, y
+  la candidatura DEBERÁ quedar `pendiente_de_ti` (RF-3.1). NO DEBERÁ cambiar ninguna pantalla ni ningún texto.
+- **RF-17.38** *(Medida; antes de fusionar.)* El bloque DEBERÁ medirse dentro de ~3,7 USD: las 11 candidaturas pagadas
+  de F24b, clasificadas con la tabla (0 USD); el guion de diagnóstico hasta el final, con sus 6 casos (~1 USD); el
+  eval `retoque` (~0,1 USD) y el eval `cv` real, una vez (≤ 2,6 USD). DEBERÁ darse por bueno SI el coste medio queda
+  en 0,24 USD o menos por candidatura, hay 0 frases inventadas o infladas y el eval `cv` pasa sus umbrales sin bajar
+  en los 29 casos medidos el 11-dic. SI no, Mar decide con el coste medido (D-286).
+
 ## Fuera de alcance
 - El cobro: Stripe con pago único, el botón «Pagar 9,99 €», los precios y su cambio en Admin, la confirmación, el
   desistimiento, la factura y el correo de tres días antes de acabar el pase (F8, apartados 7 y 8): spec 019, paso 8b
@@ -206,11 +261,13 @@ ven.
 - Ahorros del modelo (`matcher` en el modelo pequeño, F1-E6; caché; lotes): no cambian el mecanismo, solo lo que cabe
   en cada tope.
 - El tope de la ingesta (D-231) y los de cada tipo de tarea (RT-14), que siguen como están.
+- Bloque V: citas por número de línea (F24b, opción B; en `mejoras-futuras.md`, se decide con el coste medido en la
+  revisión de precio, D-286), cambiar el modelo de la carta (D-320) y una tercera vuelta.
 
 ## Puerta del paso 8
 1. Tests de RF-17.28 y suite en verde.
-2. Coste medio de una candidatura tras el paso 3, medido en `llm_llamadas` y anotado en el PRD; valores de fábrica
-   revisados con él (si hay que cambiarlos, con el OK de Mar).
+2. Coste medio de una candidatura tras el paso 3 y tras el bloque V (RF-17.38), medido en `llm_llamadas` y anotado en
+   el PRD; valores de fábrica revisados con él (si hay que cambiarlos, con el OK de Mar).
 3. Lote de pruebas de Mar en el servidor, con los topes bajados en Admin: crear y canjear un código de pase; contador y
    aviso de «te quedan»; una candidatura en espera que sale sola al subir el tope; una guardada y «Quitar»; Ofertas
    sin bloqueo al acabarse lo que hace sola; con una cuenta de prueba en el gratuito, sus 10 ofertas puntuadas,
