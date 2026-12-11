@@ -290,7 +290,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, Telegram y boletines, lector genérico de
   `JobPosting`, Cornerstone, Personio completo y Gi Group); índices para un catálogo grande; y probar el
   razonamiento limitado del analizador antes de abrir Indeed y LinkedIn.
-- **Puerta de salida:** cada fuente nueva, calificada y con su embudo medido; ningún día por encima de los topes.
+  - Datos de la oferta (D-324, RF-020; spec 014, bloque I): contrato, jornada y modalidad tomados por código de los
+    campos de las fuentes que los traen, con un mapa por fuente; la jornada, como dato propio; el analizador solo
+    rellena lo que la fuente no da; en «Qué buscas», «Jornada» aparte y «Solo las que lo dicen». Sin volver a analizar
+    el catálogo; sobre de 0,3 USD para el eval `ofertas`.
+- **Puerta de salida:** cada fuente nueva, calificada y con su embudo medido; ningún día por encima de los topes; los
+  tres datos de la oferta medidos por fuente antes y después, con el set `ofertas` en su umbral.
 - **Depende de:** el paso 5 y el paso 11, parte 2 (Horma desplegada). Cada gasto, con el OK de Mar.
 
 ### Paso 4 · Privacidad y cuenta (spec 015)
@@ -647,6 +652,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-017 | buscar ofertas por lugar: municipio, comarca, provincia, comunidad autónoma, país o remoto, varios a la vez | 014 | 5 |
 | RF-018 | cobrar el pase y el paquete con un pago único, con el precio con IVA a la vista, confirmación y desistimiento, y solo en modo real con el «sí» legal | 019 | 8b |
 | RF-019 | publicar las condiciones de uso, con el aviso de que Horma redacta con IA (D-284) | 019 | 8b |
+| RF-020 | guardar contrato, jornada y modalidad por separado, tomados por código de los campos de las fuentes cuando los traen, y dejar pedir «solo las que lo dicen» | 014 | 5b |
 | RF-022 | ordenar Perfil en vistas con un menú que empieza por lo que falta, llevar la entrevista a una vista propia y dar a la cuenta su pestaña, «Cuenta», con el tema y «Salir» | 020 | 12 |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
