@@ -69,7 +69,9 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 - **RF-18.13** Una migración solo añade: lo que se quita va en una versión posterior. La versión anterior DEBERÁ
   funcionar con el esquema nuevo. Volver atrás a mano es publicar el identificador anterior, sin reconstruir ni tocar
   la base.
-- **RF-18.14** Cada día DEBERÁ hacerse una copia de la base y de los documentos subidos, cifrada para dos claves de
+- **RF-18.14** *(D-336: la clave maestra de los datos cifrados, `HORMA_CLAVE_DATOS`, NO DEBERÁ ir en la copia; Mar
+  la guarda aparte, fuera del servidor. D-339: la copia automática de
+  OVH (RF-18.19), imagen del servidor entero, sí la lleva.)* Cada día DEBERÁ hacerse una copia de la base y de los documentos subidos, cifrada para dos claves de
   Mar (cualquiera de las dos la abre) cuyo secreto no está en el servidor, y guardarse en un almacén de otra región
   durante 14 días. Cada copia buena DEBERÁ
   dar un latido al servicio de aviso (RF-18.20). SI el disco pasa del 80 %, ENTONCES la copia avisa.
@@ -152,5 +154,7 @@ usuaria (spec 017).
 | Con muchas usuarias, las tareas esperan turno | 5 `worker` (NFR-07); después, un servidor mayor (VPS-3, 12 GB) o más `worker`, sin tocar código |
 | El disco se llena (imágenes, base) | Las imágenes se construyen en la CI; aviso al 80 % (RF-18.14) |
 | El puerto 587 no sale del servidor | Se comprueba en T16; si no, las alertas, por la API de SES (paso 7) |
+| Si se pierde `HORMA_CLAVE_DATOS`, se pierden los CV originales guardados (no el texto leído) y los datos cifrados del envío (D-336) | Mar la guarda aparte, fuera del servidor y de las copias (T15) |
+| La copia automática de OVH es una imagen del servidor: lleva la clave junto a los CV cifrados (D-339) | Aceptado: quien entre en la cuenta de OVH ya llega al servidor en marcha. Nuestras copias, las que salen a otra región, no la llevan |
 | Los datos borrados siguen en las copias | 14 días como máximo; escrito en el registro del RGPD (spec 015) |
 | Mar pierde la clave que abre las copias | Dos claves en dos sitios distintos (basta una) y probadas en cada restauración. La copia automática de OVH no la necesita. Con el servidor vivo, se crea otra y solo las copias viejas quedan sin abrir |
