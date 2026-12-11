@@ -1,7 +1,7 @@
 ---
 type: spec
 title: privacidad y cuenta — Spec funcional
-description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque.
+description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque. Bloque O (11-dic, D-336): el archivo original del CV se borra al leerlo y solo se guarda, cifrado, con una casilla aparte.
 tags: [spec, rgpd, privacidad, cuenta, configuracion]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md]
@@ -12,7 +12,7 @@ stale_after: null
 
 # privacidad y cuenta — Especificación
 
-**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
+**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Bloque O (D-336): US-003 · RF-012, RF-013 · NFR-04, NFR-09. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
 Mar del 7-dic ([clarifications.md](./clarifications.md)).
 
 ## Contexto
@@ -46,7 +46,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   nacionalidad, y DNI, NIE o pasaporte. El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
   (`quitar_sensibles`) DEBERÁ seguir como segunda barrera. En un CV, «baja por …» no quita la línea: antes del
   filtro, el código cambia la expresión por «Periodo cubierto» y apunta sus fechas como periodo cubierto (RF-9.1d,
-  D-322); el motivo no se guarda. Lo mismo con «estar de baja» sin motivo, contado en primera persona (D-333).
+  D-322); el motivo no se guarda. Lo mismo con «estar de baja» sin motivo, contado en primera persona (D-333). *(D-336)* El filtro actúa sobre el texto, no sobre el archivo, que puede llevar esos datos: por eso no se guarda sin consentimiento (RF-15.36).
 - **RF-15.6** CUANDO el filtro quite líneas de un CV, Perfil DEBERÁ mostrar, plegado, «Hemos quitado estas líneas
   antes de leer tu CV», con cada línea, y «Si alguna hace falta (p. ej., un voluntariado), escríbela en tu perfil sin
   el dato delicado».
@@ -56,8 +56,9 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 
 ### B · Borrar y descargar (US-003; hallazgos 2 y 3)
 - **RF-15.8** Configuración DEBERÁ tener «Descargar mis datos». CUANDO la usuaria lo pulse, DEBERÁ recibir al momento
-  un ZIP con todo lo suyo: los datos de cada tabla con dueña (también notas, explicaciones e inferencias), sus CV
-  originales y un `LEEME.txt` que explica cada parte. NUNCA DEBERÁ llevar datos de otras usuarias ni secretos.
+  un ZIP con todo lo suyo: los datos de cada tabla con dueña (también notas, explicaciones e inferencias), los
+  archivos originales que haya pedido guardar (RF-15.37), descifrados, y un `LEEME.txt` que explica cada parte y dice
+  que, de los demás, Horma solo tiene el texto leído. NUNCA DEBERÁ llevar datos de otras usuarias ni secretos.
 - **RF-15.9** Configuración DEBERÁ tener «Borrar mi cuenta». La confirmación DEBERÁ decir qué se borra y cuándo
   («Tu cuenta se cierra ahora y se borra del todo en 30 días. Si entras antes, puedes recuperarla. Después no se
   puede deshacer»), ofrecer «Descargar mis datos» antes y pedir que escriba «borrar».
@@ -99,7 +100,8 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 - **RF-15.20** «Sube tu CV» DEBERÁ decir, antes de subir: «Horma lee tu CV con un modelo de IA (Claude, de
   Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre, tu contacto y tu dirección, y las
   líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos
-  cuáles. No hace falta que los incluyas. Puedes borrar tu CV cuando quieras.»
+  cuáles. No hace falta que los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo.
+  Puedes borrar tu CV cuando quieras.»
 - **RF-15.21** Horma DEBERÁ publicar, sin sesión y enlazadas desde la portada y Configuración: la política de
   privacidad (primera capa de F9, apartado 11, y segunda capa completa: responsable, finalidades, bases, plazos
   —también los 30 días de gracia y los 14 de las copias—, derechos, reclamación ante la AEPD, uso de IA y edad
@@ -152,6 +154,40 @@ Se construye tras el resto del paso 7, que trae el correo saliente (SES) y las t
   proveedor y cómo darse de baja), con versión nueva (RF-15.22). Lo nuevo que se guarde DEBERÁ estar en el registro de
   tablas con dueña (RF-15.15).
 
+### O · El archivo original del CV (D-336; PRD US-003 · RF-012, RF-013 · NFR-04, NFR-09)
+Vale para todo documento subido (CV y cartas).
+
+- **RF-15.36** CUANDO Horma haya leído un documento, NO DEBERÁ conservar el archivo, salvo lo dicho en RF-15.37. Se
+  quedan el texto filtrado (RF-15.5), las líneas quitadas y una huella del archivo (SHA-256). Un documento es
+  repetido (RF-10.18d) SI su huella coincide con la de otro suyo.
+- **RF-15.37** «Sube tu CV» y «Subir archivos» DEBERÁN tener una casilla aparte, sin marcar en cada subida: «Quiero
+  que Horma guarde también el archivo original, cifrado, para verlo y descargarlo aquí. Puede llevar datos delicados
+  (salud, discapacidad…): consiento que se guarde. Puedo borrarlo cuando quiera.» Solo con ella marcada se guardan
+  los archivos de esa subida, y se registra el consentimiento `cv_original` con la versión y el texto (RF-15.18;
+  art. 9.2 a). SI el archivo es repetido de un documento sin original, ENTONCES se le añade, sin crear otro. ⚖️ El
+  texto, con el dosier de la consulta (D-334).
+- **RF-15.38** El archivo guardado DEBERÁ ir cifrado con una clave propia, envuelta con la clave maestra
+  (`HORMA_CLAVE_DATOS`), que NUNCA DEBERÁ estar en la base ni en las copias de la base y de los documentos
+  (RF-18.14; la copia automática de OVH, imagen del servidor entero, sí la lleva, D-339). Solo se descifra en memoria, para su dueña. SI falta la clave maestra o no abre el archivo, ENTONCES
+  NO se guarda nada en claro, la subida lee el documento y dice que el original no se ha guardado, y «Ver» enseña el
+  texto leído.
+- **RF-15.39** Con original, «Ver» y «Descargar» DEBERÁN funcionar como hoy (RF-2.1c, RF-10.14c). Sin él, «Ver»
+  DEBERÁ enseñar el texto leído, con «Esto es el texto que Horma ha leído; no guardamos tu archivo.», y NO DEBERÁ
+  haber «Descargar».
+- **RF-15.40** Cada documento con original DEBERÁ tener «Borrar el original», con confirmación («Borramos el archivo.
+  El texto que Horma ha leído se queda»). El archivo y su clave se borran también al borrar el documento
+  (RF-15.13), al borrar la cuenta (RF-15.11, a los 30 días) y por inactividad (RF-15.16).
+- **RF-15.41** CUANDO la usuaria retire `cv_original` en «Tus consentimientos», Horma DEBERÁ borrar al momento todos
+  sus originales. «Borrar el original» del último que quede NO retira el consentimiento: la casilla sigue sin marcar
+  en cada subida.
+- **RF-15.42** Al desplegar, los originales guardados antes de este bloque DEBERÁN borrarse, guardando antes su
+  huella: no tienen consentimiento. La política de privacidad DEBERÁ decir qué se guarda, cómo y cuánto, con versión
+  nueva (RF-15.22).
+
+Límites escritos (D-336): el cifrado no protege si alguien toma el control del servidor en marcha; si se pierde la
+clave maestra, se pierden los originales, no el texto; quien entre en la cuenta de OVH puede abrirlos (D-339); las copias anteriores a un borrado lo conservan, cifrado,
+hasta 14 días.
+
 ## Fuera de alcance
 - Ajustes de comodidad en Configuración (tú o usted, nombre en las cartas, género de los puestos, avisos, consumo):
   siguen en `mejoras-futuras.md`. El de la entrevista, «Incluir preguntas difíciles», llega en el paso 6 (spec 016,
@@ -169,6 +205,9 @@ Se construye tras el resto del paso 7, que trae el correo saliente (SES) y las t
 4. Mar prueba en el servidor, con una cuenta de prueba: subir un CV con datos delicados y verlos quitados, descargar
    sus datos, borrar un CV, borrar una candidatura, borrar la cuenta, recuperarla y borrarla del todo (la tarea de RF-15.11 se lanza a
    mano con la fecha adelantada, solo sobre la cuenta de prueba).
+
+**Bloque O:** tests de RF-15.36 a RF-15.42; capturas a 1280 y 390 px, en claro y en oscuro; y Mar, en local, sube un
+CV sin la casilla y otro con ella, los ve, borra un original y retira el consentimiento.
 
 **Bloque N (en la puerta del paso 7):** tests de RF-15.30 a RF-15.34 con el reloj falso y el correo simulado (sin
 repetir ofertas, sin correo vacío, baja en un toque y dos lanzamientos con un solo correo); y Mar recibe uno real en su
