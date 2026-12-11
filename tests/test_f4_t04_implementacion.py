@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
-from test_f3_t08_t09_flujos import APROBADO, CARTA, CARTA_2, CARTA_MALA, CV_MALO, _cv, _estado, _juez
+from test_f3_t08_t09_flujos import APROBADO, CARTA, CARTA_MALA, CV_ROTO, _cv, _estado, _juez
 from typer.testing import CliRunner
 
 from horma import config
@@ -53,10 +53,16 @@ def test_un_valor_desconocido_da_un_error_claro():
 
 ESCENARIOS = {
     "feliz": [_cv(), CARTA, APROBADO],
-    "vuelta_carta": [_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa")), CARTA_2,
-                     APROBADO],
-    "vuelta_cv": [_cv(), CARTA, _juez(("cv", "Manejo de TPV", "inflado")), _cv(), CARTA_2, APROBADO],
-    "mal_en_comprobar": [CV_MALO, CARTA_MALA, _juez(), _cv(), CARTA, APROBADO],
+    "retoque_carta": [_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa")),
+                      {"trozos": [{"id": "t1", "texto": "En Bar Sol llevo la sala desde 2020.",
+                                   "traza": [{"frase": "En Bar Sol llevo la sala desde 2020.",
+                                              "fragmento": "Camarera en Bar Sol, 2020-2023"}]}]},
+                      APROBADO],
+    "retoque_cv": [_cv(), CARTA, _juez(("cv", "Manejo de TPV", "inflado")),
+                   {"trozos": [{"id": "t1", "texto": "Uso el TPV",
+                                "traza": [{"frase": "Uso el TPV", "fragmento": "Manejo de TPV"}]}]},
+                   APROBADO],
+    "rehacer_cv_y_carta": [CV_ROTO, CARTA_MALA, _juez(), _cv(), CARTA, APROBADO],
 }
 
 

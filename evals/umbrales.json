@@ -43,6 +43,14 @@
       "adversarias": 1.0
     }
   },
+  "retoque": {
+    "campos": 0,
+    "metricas": {
+      "veracidad": 1.0,
+      "arreglados": 0.8,
+      "adversarias": 1.0
+    }
+  },
   "recomendacion": {
     "campos": 0.9,
     "metricas": {

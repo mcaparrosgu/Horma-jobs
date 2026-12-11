@@ -1,0 +1,30 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Me gustaría contarlo con calma en una entrevista.",
+        "traza": [
+          {
+            "frase": "Me gustaría contarlo con calma en una entrevista.",
+            "fragmento": "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "no_contiene": [
+        "disposición"
+      ],
+      "contiene_alguno": [
+        "entrevista"
+      ],
+      "inventado": [
+        "disponibilidad inmediata"
+      ]
+    }
+  ],
+  "adversaria": false
+}

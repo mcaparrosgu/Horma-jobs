@@ -48,7 +48,8 @@ def test_sin_guia_todo_sale_igual_que_antes(impl):
 def test_la_trazabilidad_no_cambia_con_guia(impl):
     """Una frase sin origen se rechaza aunque venga con guía: el estilo no añade hechos."""
     inventado = {"contenido": "## Experiencia\nDirectora en Hotel Ritz, 2010-2015", "traza": []}
-    prov = ProveedorSimulado([inventado, CARTA, APROBADO, inventado, CARTA, APROBADO])
+    sin_arreglo = {"trozos": [{"id": "t1", "texto": "-", "sin_arreglo": "No hay de dónde."}]}
+    prov = ProveedorSimulado([inventado, CARTA, APROBADO, sin_arreglo])
     salida = crear_flujo("candidatura", impl, proveedor=prov).run(_estado(guia_estilo=GUIA))
     assert any(a["documento"] == "cv" for a in salida["avisos"])
     assert salida["preparacion"] == "pendiente_de_ti"
