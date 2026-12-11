@@ -348,7 +348,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         if releyendo:
             e["rehacer"] = None
             return e
-        pistas = panel.pistas(e["lectura_ia"], preguntas, _fuentes(e))
+        pistas = panel.pistas(e["lectura_ia"], preguntas, _fuentes(e), cv=e["cv_contenido"],
+                              maestro=e["cv_maestro"])
         e["panel_cv"], e["panel_carta"] = pistas["cv"], pistas["carta"]
         # Si el CV falla se rehace el CV y, después, la carta (que se apoya en él); si solo falla la carta,
         # solo ella. Las palabras ATS con origen viajan si el CV se rehace, pero no provocan la vuelta

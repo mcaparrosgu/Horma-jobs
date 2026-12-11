@@ -1,8 +1,8 @@
 """Rúbrica de la carta en código (RF-13.8, RF-13.11; K1 a K12, S5 y S6). Código puro.
 `comprobar_carta` devuelve los errores que van a la vuelta: longitud (120 a 250 palabras en 3 o 4
 párrafos), párrafo de más de 90 palabras o frase media de 25 o más, nombre de la empresa y del puesto,
-copia de 6 o más palabras de la oferta o de una línea del CV, tratamientos mezclados, todos los párrafos
-empezando igual, un cierre con horarios, sueldo o condiciones, y una frase de la lista negra (fórmulas
+copia de 6 o más palabras de la oferta o de una línea entera del CV, tratamientos mezclados, párrafos que
+empiezan todos igual, un cierre con horarios, sueldo o condiciones, y una frase de la lista negra (fórmulas
 rancias de los modelos en español)."""
 
 import re
@@ -124,10 +124,13 @@ def comprobar_carta(
         fallo(f"La carta no nombra el puesto «{titulo}».", "carta_no_nombra")
     cuerpo = "\n".join(parrafos)
     propios = (titulo, empresa, *datos_del_cv)
-    fuente = "\n".join([oferta, *lineas_del_cv])
-    if copia := copia_literal(cuerpo, fuente, COPIA_PALABRAS, propios):
+    def copiado(texto: str) -> str | None:
+        return (copia_literal(texto, oferta, COPIA_PALABRAS, propios)
+                or _linea_entera(texto, lineas_del_cv, propios))
+
+    if copia := copiado(cuerpo):
         fallo(f"Copia palabras seguidas de la oferta o del CV: «{copia}».", "carta_copia",
-              _frase_con(frases, lambda f: copia_literal(f, fuente, COPIA_PALABRAS, propios)))
+              _frase_con(frases, copiado))
     errores += tratamientos_mezclados(contenido)
     inicios = [palabras(p)[:2] for p in parrafos if palabras(p)]
     if len(inicios) >= 3 and all(i == inicios[0] for i in inicios):
@@ -144,6 +147,34 @@ def comprobar_carta(
             fallo(f"Frase de la lista negra: «{x}».", "carta_lista_negra",
                   _frase_con([*frases, saludo, despedida], lambda f, x=x: _plano(x) in _plano(f)))
     return errores
+
+
+def _tokens(texto: str, excluir: tuple[str, ...]) -> list[str]:
+    """Las palabras sin tildes ni mayúsculas; cada dato propio (puesto, empresa, fechas…) queda como «|»."""
+    plano = _plano(texto.replace("**", ""))
+    for x in sorted((x for x in excluir if x and x.strip()), key=len, reverse=True):
+        plano = re.sub(rf"(?<!\w){re.escape(_plano(x.strip()))}(?!\w)", " | ", plano)
+    return re.findall(r"\||[^\W_]+", plano)
+
+
+def _linea_entera(texto: str, lineas: tuple[str, ...], excluir: tuple[str, ...]) -> str | None:
+    """La primera línea del CV de 6 o más palabras que está completa en `texto` (RF-17.33)."""
+    dentro = f" {' '.join(_tokens(texto, excluir))} "
+    for linea in lineas:
+        tokens = _tokens(linea, excluir)
+        if len([t for t in tokens if t != "|"]) >= COPIA_PALABRAS and f" {' '.join(tokens)} " in dentro:
+            return " ".join(t for t in tokens if t != "|")
+    return None
+
+
+def poner_saludo(contenido: str, saludo: str) -> str:
+    """La carta con el saludo de RF-13.10 (RF-17.30: lo arregla el código, sin modelo)."""
+    actual = partes_de_la_carta(contenido)[0]
+    if not actual:
+        return f"{saludo}\n{contenido}"
+    if _clave_saludo(actual) == _clave_saludo(saludo):
+        return contenido
+    return contenido.replace(actual, saludo, 1)
 
 
 def _frase_con(frases: list[str], cumple) -> str | None:
