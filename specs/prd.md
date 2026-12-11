@@ -101,7 +101,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 11 (parte 2) | Despliegue en OVH: contratar y desplegar (desde el 12-dic) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
-| 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
+| 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-007, US-009 | A; el B hace G, alertas y F |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
 | 12 | Perfil por vistas, la entrevista y «Cuenta» (auditoría F23) | 020 | — | A |
 | 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
@@ -398,7 +398,18 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Historia — US-007 [SHOULD HAVE / Riesgo Medio]: Horma sigue las respuestas.**
   Como candidata, quiero que Horma lea las respuestas de las empresas y actualice mis candidaturas, para no
   anotarlas a mano.
-- **Qué incluye** (RF-002 a RF-005). Parte 2 de la spec 011, especificada por adelantado el 1-dic (D-178) y
+- **Historia — US-009 [SHOULD HAVE / Riesgo Bajo]: Mis ofertas nuevas, en mi correo.** *(D-324; antes de usuarias.)*
+  Como candidata, quiero recibir por correo mis ofertas nuevas más compatibles, cada semana o cada día, para no
+  perderme ninguna aunque no entre en Horma.
+
+  Scenario: Correo semanal
+  Given he activado «Correo con tus ofertas nuevas» cada semana
+  And desde el último correo han llegado ofertas que cumplen «Qué buscas»
+  When llega el lunes a las 8:00
+  Then recibo un correo con las más compatibles, ninguna recibida antes
+  And «Darme de baja» funciona en un toque, sin entrar en Horma
+
+- **Qué incluye** (RF-002 a RF-005 y RF-021). Parte 2 de la spec 011, especificada por adelantado el 1-dic (D-178) y
   construida en su orden. Insumos: el informe F3 y la spec del 23-nov, archivada, cuyas decisiones (P1-P14) siguen
   valiendo.
   - Regla de envío, ajustes del envío en «Configuración» y puestos de envío, que se activan, desactivan y
@@ -422,8 +433,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     web y navegador en su propio contenedor, que pide el trabajo a la API (D-256).
   - Pasan a otros pasos: Configuración y consentimientos (paso 4), programador de tareas y «la oferta sigue
     abierta» (paso 5), tabla de respuestas (paso 6).
+  - Correo con tus ofertas nuevas (D-324, US-009, RF-021; spec 015, bloque N), tras lo demás del paso 7, que trae el
+    correo saliente: con consentimiento, en «Cuenta», cada semana o cada día; hasta 10 ofertas nuevas que cumplen «Qué
+    buscas», ninguna repetida; puntuar cabe en el tope de lo que Horma hace sola (D-274); baja en un toque. 0 USD de
+    construir; SES, céntimos.
 - **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
-  y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05).
+  y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05); Mar recibe el correo de
+  ofertas nuevas en su buzón y se da de baja desde él (spec 015, T29).
 - **Depende de:** los pasos 1 a 6, el paso 11 (periódicas que no se repiten con varios `worker` y Horma ya en el
   servidor, D-261: la tanda la lanza el `worker`, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
   B → C → D → H → F en el A y G → alertas en el B (D-312). Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
@@ -555,7 +571,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
 - **Por qué va ahí:** es la comprobación de que todo lo construido aguanta a personas reales.
-- **Historia:** ninguna nueva; valida las ocho.
+- **Historia:** ninguna nueva; valida las nueve.
 - **Qué incluye:**
   - Punto 6 · `evals-reales` otra vez en la CI para los PR a `main`, como check obligatorio. Con él, punto 9:
     la medición final de la fase 5 (~1,8 USD), solo si Mar la pide.
@@ -653,6 +669,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-018 | cobrar el pase y el paquete con un pago único, con el precio con IVA a la vista, confirmación y desistimiento, y solo en modo real con el «sí» legal | 019 | 8b |
 | RF-019 | publicar las condiciones de uso, con el aviso de que Horma redacta con IA (D-284) | 019 | 8b |
 | RF-020 | guardar contrato, jornada y modalidad por separado, tomados por código de los campos de las fuentes cuando los traen, y dejar pedir «solo las que lo dicen» | 014 | 5b |
+| RF-021 | enviar a quien lo pida, con su consentimiento, sus ofertas nuevas por correo cada semana o cada día, sin repetir ninguna y con baja en un toque | 015 | 7 |
 | RF-022 | ordenar Perfil en vistas con un menú que empieza por lo que falta, llevar la entrevista a una vista propia y dar a la cuenta su pestaña, «Cuenta», con el tema y «Salir» | 020 | 12 |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
@@ -775,6 +792,6 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-10: cuenta de Stripe de Mar: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con el alta
   de autónoma, para encenderlo (D-297).
 
-**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-019, NFR-01 a NFR-10, RES-01 a RES-09 y las
-historias US-001 a US-008. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
+**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-022, NFR-01 a NFR-10, RES-01 a RES-09 y las
+historias US-001 a US-009. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
 las que cambiaron están en `docs/decisiones.md` (documento de trabajo).

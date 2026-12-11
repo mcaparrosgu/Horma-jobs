@@ -1,7 +1,7 @@
 ---
 type: spec
 title: privacidad y cuenta — Spec funcional
-description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic.
+description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque.
 tags: [spec, rgpd, privacidad, cuenta, configuracion]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md]
@@ -12,7 +12,7 @@ stale_after: null
 
 # privacidad y cuenta — Especificación
 
-**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
+**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
 Mar del 7-dic ([clarifications.md](./clarifications.md)).
 
 ## Contexto
@@ -122,6 +122,34 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 - **RF-15.28** `docs/revision-lineas-rojas.md` DEBERÁ listar a cada proveedor que recibe datos de usuarias, con qué
   recibe y dónde: Anthropic, Google, Apify, OVH, Sentry y el servicio de aviso (y SES al llegar el paso 7).
 
+### N · Correo con tus ofertas nuevas (D-324, (2); paso 7; PRD RF-021, US-009)
+Se construye tras el resto del paso 7, que trae el correo saliente (SES) y las tareas periódicas que no se repiten.
+- **RF-15.29** «Cuenta» (RF-20.24) DEBERÁ tener el apartado «Correo con tus ofertas nuevas», apagado de fábrica, con
+  «Cada semana» (marcada al encenderlo) o «Cada día». Encenderlo DEBERÁ pedir el consentimiento `correo_ofertas`
+  (RF-15.18) con este texto: «Te enviamos por correo tus ofertas nuevas que cumplen "Qué buscas", [cada semana / cada
+  día], a tu correo de contacto. Puedes darte de baja en un toque desde cada correo o aquí.». Sin correo de contacto
+  (RF-13.24), el apartado DEBERÁ decirlo y llevar a «Tu perfil» para añadirlo.
+- **RF-15.30** CUANDO toque (cada semana, los lunes a las 8:00 de Madrid; cada día, a las 8:00), Horma DEBERÁ preparar
+  el correo con las ofertas que han llegado desde el anterior, siguen vigentes (RF-14.20), cumplen «Qué buscas» y no
+  ha descartado. Una oferta NUNCA DEBERÁ salir en dos correos. SI no hay ninguna, NO DEBERÁ enviarse nada.
+- **RF-15.31** Con pase, el correo DEBERÁ llevar hasta 10 ofertas, de nota 50 o más, de más a menos compatible; lo
+  que falte por puntuar se puntúa antes, con el tope de lo que Horma hace sola (RF-17.12, D-274) y, si se acaba, esas
+  van detrás, sin nota y por parecido (RF-8.4d). En el gratuito, las 10 más parecidas, sin nota (no puntúa sola,
+  RF-17.11b).
+- **RF-15.32** Cada oferta DEBERÁ llevar su título, la empresa, el lugar y, si la tiene, la nota con su veredicto
+  (RF-12.25), con un enlace a esa oferta en Horma. Al final, «Ver todas en Horma» y, si hay más, «Y N más en Horma».
+  Los textos de la oferta DEBERÁN ir escapados: ninguna instrucción de una oferta tiene efecto (RT-07). Sin modelo al
+  escribirlo. Ni el CV ni el perfil DEBERÁN ir en el correo.
+- **RF-15.33** Cada correo DEBERÁ tener «Darme de baja», que funciona en un toque y sin entrar en Horma (enlace firmado
+  y la cabecera de baja en un clic de los buzones). Darse de baja DEBERÁ retirar el consentimiento al momento (RF-15.18)
+  y enseñar: «Ya no te enviamos ofertas por correo. Puedes volver a activarlo en Cuenta.».
+- **RF-15.34** El envío DEBERÁ poder lanzarse dos veces sin mandar dos correos (una vez por usuaria y periodo) y
+  quedar registrado sin el contenido: usuaria, fecha, número de ofertas y resultado. Un rebote o una queja del buzón
+  DEBERÁN apagar el correo de esa usuaria y avisarla en «Cuenta».
+- **RF-15.35** La política de privacidad DEBERÁ explicar este correo (qué se envía, a qué dirección, con qué
+  proveedor y cómo darse de baja), con versión nueva (RF-15.22). Lo nuevo que se guarde DEBERÁ estar en el registro de
+  tablas con dueña (RF-15.15).
+
 ## Fuera de alcance
 - Ajustes de comodidad en Configuración (tú o usted, nombre en las cartas, género de los puestos, avisos, consumo):
   siguen en `mejoras-futuras.md`. El de la entrevista, «Incluir preguntas difíciles», llega en el paso 6 (spec 016,
@@ -139,3 +167,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 4. Mar prueba en el servidor, con una cuenta de prueba: subir un CV con datos delicados y verlos quitados, descargar
    sus datos, borrar un CV, borrar una candidatura, borrar la cuenta, recuperarla y borrarla del todo (la tarea de RF-15.11 se lanza a
    mano con la fecha adelantada, solo sobre la cuenta de prueba).
+
+**Bloque N (en la puerta del paso 7):** tests de RF-15.30 a RF-15.34 con el reloj falso y el correo simulado (sin
+repetir ofertas, sin correo vacío, baja en un toque y dos lanzamientos con un solo correo); y Mar recibe uno real en su
+buzón, lo lee en el móvil y se da de baja desde él.
