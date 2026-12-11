@@ -1,6 +1,6 @@
-"""Flujo candidatura (RF-3.1, RF-10.3): elegir_cv_base → redactar_cv → redactar_carta → comprobar → juzgar →
-(vuelta única) → componer. Sin acceso a la base de datos ni a disco: el worker carga las entradas y guarda
-el resultado.
+"""Flujo candidatura (RF-3.1, RF-10.3): elegir_cv_base → redactar_cv → redactar_carta → comprobar → leer
+→ juzgar → (vuelta única: retocar o rehacer, RF-17.30) → componer.
+Sin acceso a la base de datos ni a disco: el worker carga las entradas y guarda el resultado.
 
 Estado de entrada: {"usuaria_id": int, "perfil_version": int, "oferta": Oferta, "cv_maestro": str,
 "otros_resumenes": [str] (opcional: los resúmenes de los demás CV, RF-10.14d),
@@ -13,12 +13,14 @@ que salen en el PDF, RF-13.25; ningún agente los recibe)}
 Sin CV base (lo normal desde la simplificación, RF-10.3) el flujo parte del CV maestro. Si el worker pasa
 CV base (respaldo, RF-10.3d), el código elige uno y descarta los rechazados y los de otras usuarias.
 Estado de salida: además, lo de `EstadoCandidatura` (cv_base_id, cv_base_motivo, cv_contenido, cv_traza,
-carta_contenido, carta_traza, huecos, avisos, problemas_juez, cobertura_ats, vuelta_hecha,
+carta_contenido, carta_traza, huecos, avisos, problemas_juez, cobertura_ats,
+vuelta_hecha, vuelta, cambios,
 redacciones_cv, redacciones_carta, instrucciones_embebidas) y `preparacion` = `lista` o `pendiente_de_ti`.
 
 De 3 a 5 llamadas al modelo: redactor del CV, redactor de la carta y un único juez; si algo falla,
-una sola vuelta que rehace solo lo que falla (P12). Tras la vuelta se vuelve a comprobar con código,
-pero no se vuelve a juzgar. El flujo nunca cambia `estado`: la candidatura sigue en `borrador` (P4).
+una sola vuelta que retoca las frases que fallan (`retocador`) o, de reserva, rehace el documento. Tras la
+vuelta se vuelve a comprobar con código y el juez relee solo lo tocado.
+El flujo nunca cambia `estado`: la candidatura sigue en `borrador` (P4).
 
 Fase 4: tras `componer` el flujo se para (pausa antes de `entregar`); al aprobar la usuaria se reanuda y
 `entregar` deja los dos PDF con el texto aprobado."""
@@ -27,13 +29,20 @@ import unicodedata
 from dataclasses import dataclass
 
 from horma.agents.juez_candidatura.agent import JuezCandidatura
-from horma.agents.juez_candidatura.schemas import EntradaJuezCandidatura
+from horma.agents.juez_candidatura.schemas import (
+    PREGUNTAS_CARTA,
+    PREGUNTAS_CV,
+    TEXTO_PREGUNTA,
+    EntradaJuezCandidatura,
+)
 from horma.agents.lector_ia.agent import LectorIa
 from horma.agents.lector_ia.schemas import EntradaLectorIa
 from horma.agents.redactor_carta.agent import RedactorCarta
 from horma.agents.redactor_carta.schemas import EntradaRedactorCarta
 from horma.agents.redactor_cv.agent import RedactorCv
 from horma.agents.redactor_cv.schemas import EntradaRedactorCv
+from horma.agents.retocador.agent import Retocador
+from horma.agents.retocador.schemas import EntradaRetocador, TrozoARetocar
 from horma.flows.base import Decision, Paso
 from horma.flows.grafo import LangGraphFlow
 from horma.flows.plain import PlainFlow
@@ -54,14 +63,15 @@ from horma.schemas.oferta import Oferta
 from horma.tools import panel
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.catalogo_entrevista import es_situacional
-from horma.tools.comprobaciones import Fallo
+from horma.tools.comprobaciones import COMPROBACIONES, Fallo
 from horma.tools.elegir_cv_base import elegir_cv_base
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, generar_pdf
 from horma.tools.lector_ia import criterios_comprobados
 from horma.tools.medir_ats import medir_ats
 from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
-from horma.tools.rubrica_carta import comprobar_carta, datos_propios
+from horma.tools.retoque import decidir_vuelta, empalmar, fallos_del_juicio
+from horma.tools.rubrica_carta import comprobar_carta, datos_propios, poner_saludo
 from horma.tools.rubrica_cv import comprobar_cv
 from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.tratamiento import pide_carta, tratamiento_de_la_carta
@@ -153,10 +163,6 @@ def aviso_de_oferta(oferta: Oferta) -> Aviso | None:
     return None
 
 
-def _doc_de(id_pregunta: str) -> str:
-    return "cv" if id_pregunta in ("E1", "E2", "E3", "E4", "E5") else "carta"
-
-
 def _guia(e: dict) -> GuiaEstilo | None:
     """La guía de estilo de la usuaria, si la hay (RF-5.6e). Sin ella, todo se redacta como siempre."""
     return GuiaEstilo.model_validate(e["guia_estilo"]) if e.get("guia_estilo") else None
@@ -176,8 +182,10 @@ def _como_problemas(errores: list[str]) -> list[Problema]:
 # lo que deja `entregar`; `estado` (de la candidatura) es entrada opcional que el flujo nunca modifica.
 # LangGraphFlow las declara todas en su estado (RF-4.1).
 CLAVES_INTERNAS = frozenset({
-    "errores_cv", "errores_carta", "errores_formato", "fallos", "palabras_sugeridas", "ausentes_sin_origen",
-    "huecos_redactor", "rehacer", "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
+    "errores_cv", "errores_carta", "errores_formato", "fallos", "palabras_sugeridas",
+    "ausentes_sin_origen",
+    "huecos_redactor", "vuelta", "cambios",
+    "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
     "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
     "otros_resumenes", "informacion_usuaria", "respuestas_entrevista", "contacto", "nombre_usuaria",
     "sugerencias_cv", "sin_carta", "sin_carta_pedida", "panel_cv", "panel_carta"})
@@ -209,8 +217,10 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                            if e.get("cvs_base") else ({"id": None, "contenido": None}, None))
         e.update(avisos=[], problemas_juez=[], errores_cv=[], errores_carta=[], errores_formato=[], fallos=[],
                  palabras_sugeridas=[], ausentes_sin_origen=[], huecos=[], huecos_redactor=[],
-                 instrucciones_embebidas=[], sin_carta=False, sugerencias_cv=[], vuelta_hecha=False,
-                 rehacer=None, lectura_ia=[], preguntas_persona=[], panel_cv=[], panel_carta=[],
+                 instrucciones_embebidas=[], sin_carta=False, sugerencias_cv=[],
+                 vuelta_hecha=False,
+                 vuelta={"cv": None, "carta": None, "saludo": False, "trozos": []},
+                 cambios=[], lectura_ia=[], preguntas_persona=[], panel_cv=[], panel_carta=[],
                  redacciones_cv=0, redacciones_carta=0, cobertura_ats=None, preparacion="en_curso",
                  cv_base_id=elegido["id"], cv_base_motivo=motivo, cv_base_contenido=elegido["contenido"])
         return e
@@ -319,43 +329,131 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
     def _fuentes(e: dict) -> list[str]:
         return [x for x in (_maestro(e), e["cv_base_contenido"]) if x]
 
-    def _falla(e: dict, documento: str) -> bool:
-        errores = (e["errores_cv"] + e["errores_formato"]
-                   if documento == "cv" else e["errores_carta"])
-        return bool(errores) or any(p["documento"] == documento for p in e["problemas_juez"]) or bool(
-            e["panel_" + documento])
+    def _fuentes_de(e: dict) -> tuple[list[str], list[str]]:
+        """Las fuentes del CV y las de la carta, las mismas con las que se comprueba."""
+        cv = [x for x in (_maestro(e), e["cv_base_contenido"], *(e.get("otros_resumenes") or [])) if x]
+        return cv, [*cv, texto_oferta(Oferta.model_validate(e["oferta"]))]
 
-    def juzgar(e: dict) -> dict:
-        """Un solo juicio y, tras la vuelta única, la relectura de lo rehecho (RF-13.17). Decide también qué
-        se rehace en la vuelta (solo lo que falla), con lo que respalda el panel (RF-13.16)."""
-        validar(e)
-        releyendo = e["vuelta_hecha"]
-        r = JuezCandidatura.run(EntradaJuezCandidatura(
-            cv=e["cv_contenido"], cv_traza=e["cv_traza"], carta=e["carta_contenido"],
-            carta_traza=e["carta_traza"], cv_maestro=_maestro(e),
-            cv_base=e["cv_base_contenido"] or "", oferta=Oferta.model_validate(e["oferta"]),
-            guia_estilo=_guia(e)), proveedor=proveedor)
-        _sumar(e, r.instrucciones_embebidas)
-        problemas = [p.model_dump(mode="json") for p in r.problemas]
-        preguntas = [p.model_dump(mode="json") for p in r.preguntas]
-        if releyendo:   # solo vale lo del documento rehecho; lo del otro se queda como estaba
-            rehechos = {"cv", "carta"} if e["redacciones_cv"] > 1 else {"carta"}
-            problemas = ([p for p in problemas if p["documento"] in rehechos]
-                         + [p for p in e["problemas_juez"] if p["documento"] not in rehechos])
-            preguntas = ([p for p in preguntas if _doc_de(p["id"]) in rehechos]
-                         + [p for p in e["preguntas_persona"] if _doc_de(p["id"]) not in rehechos])
-        e["problemas_juez"], e["preguntas_persona"] = problemas, preguntas
-        if releyendo:
-            e["rehacer"] = None
-            return e
-        pistas = panel.pistas(e["lectura_ia"], preguntas, _fuentes(e), cv=e["cv_contenido"],
+    def _tratamiento(e: dict) -> str:
+        oferta = Oferta.model_validate(e["oferta"])
+        return tratamiento_de_la_carta(texto_oferta(oferta), oferta.taxonomia.sector,
+                                       getattr(_guia(e), "registro", None))
+
+    def _cv_cambiado(e: dict) -> bool:
+        return e["redacciones_cv"] > 1 or any(c["documento"] == "cv" for c in e["cambios"])
+
+    def _decidir(e: dict) -> None:
+        """Qué se hace en la vuelta única (RF-17.30): nada, retocar trozos o rehacer un documento."""
+        fuentes, fuentes_carta = _fuentes_de(e)
+        fallos = [*e["fallos"], *fallos_del_juicio(
+            e["problemas_juez"], e["preguntas_persona"], e["lectura_ia"], _fuentes(e), e["cv_contenido"],
+            e["cv_traza"], e["cv_maestro"], bool(e.get("sin_carta")))]
+        plan = decidir_vuelta(
+            fallos, cv=e["cv_contenido"], carta=e["carta_contenido"], cv_traza=e["cv_traza"],
+            carta_traza=e["carta_traza"], fuentes=fuentes, fuentes_carta=fuentes_carta,
+            tratamiento=_tratamiento(e), cv_maestro=e["cv_maestro"])
+        e["vuelta"] = plan
+        e["vuelta_hecha"] = bool(plan["cv"] or plan["carta"] or plan["saludo"])
+        # Para el redactor, si algo se rehace (RF-13.16).
+        pistas = panel.pistas(e["lectura_ia"], e["preguntas_persona"], _fuentes(e), cv=e["cv_contenido"],
                               maestro=e["cv_maestro"])
         e["panel_cv"], e["panel_carta"] = pistas["cv"], pistas["carta"]
-        # Si el CV falla se rehace el CV y, después, la carta (que se apoya en él); si solo falla la carta,
-        # solo ella. Las palabras ATS con origen viajan si el CV se rehace, pero no provocan la vuelta
-        # (D-331, F8).
-        e["rehacer"] = "cv" if _falla(e, "cv") else "carta" if _falla(e, "carta") else None
-        e["vuelta_hecha"] = e["rehacer"] is not None
+
+    def _juzgar(e: dict, entrada: EntradaJuezCandidatura) -> tuple[list[dict], list[dict]]:
+        r = JuezCandidatura.run(entrada, proveedor=proveedor)
+        _sumar(e, r.instrucciones_embebidas)
+        return ([p.model_dump(mode="json") for p in r.problemas],
+                [p.model_dump(mode="json") for p in r.preguntas])
+
+    def _entrada_juez(e: dict, **cambios) -> EntradaJuezCandidatura:
+        datos = {"cv": e["cv_contenido"], "cv_traza": e["cv_traza"], "carta": e["carta_contenido"],
+                 "carta_traza": e["carta_traza"], "cv_maestro": _maestro(e),
+                 "cv_base": e["cv_base_contenido"] or "", "oferta": Oferta.model_validate(e["oferta"]),
+                 "guia_estilo": _guia(e), **cambios}
+        return EntradaJuezCandidatura(**datos)
+
+    def _releer(e: dict) -> None:
+        """Tras la vuelta, solo se vuelve a juzgar lo tocado (RF-13.17 y 17.36)."""
+        rehechos = {d for d, n in (("cv", e["redacciones_cv"]), ("carta", e["redacciones_carta"])) if n > 1}
+        cambios = [c for c in e["cambios"] if c["documento"] not in rehechos]
+        repetidas = {p for c in cambios for p in c["claves"] if p in TEXTO_PREGUNTA}
+        repetidas |= {p for d in rehechos for p in (PREGUNTAS_CV if d == "cv" else PREGUNTAS_CARTA)}
+        recorte = {}
+        if not rehechos:   # solo hubo retoque: el juez recibe los trozos y sus citas
+            textos = {d: "\n".join(c["despues"] for c in cambios if c["documento"] == d)
+                      for d in ("cv", "carta")}
+            trazas = {d: [t for t in e[f"{d}_traza"] if t["frase"] in textos[d]] for d in ("cv", "carta")}
+            citas = dict.fromkeys(c for d in trazas for t in trazas[d]
+                                  for c in [t["fragmento"], *t.get("fragmentos", [])])
+            recorte = {"relectura": True, "preguntas": sorted(repetidas), "cv": textos["cv"],
+                       "carta": textos["carta"], "cv_traza": trazas["cv"], "carta_traza": trazas["carta"],
+                       "cv_maestro": "\n".join(citas), "cv_base": ""}
+        problemas, preguntas = _juzgar(e, _entrada_juez(e, **recorte))
+
+        def toca(frase: str, textos: list[str]) -> bool:
+            return bool(frase) and any(frase in t or t in frase for t in textos)
+
+        nuevos = [p for p in problemas if p["documento"] in rehechos or toca(
+            p["frase"], [c["despues"] for c in cambios if c["documento"] == p["documento"]])]
+        antiguos = [p for p in e["problemas_juez"] if p["documento"] not in rehechos and not toca(
+            p["frase"], [c["antes"] for c in cambios if c["documento"] == p["documento"]])]
+        e["problemas_juez"] = [*nuevos, *antiguos]
+        e["preguntas_persona"] = (
+            [p for p in preguntas if p["id"] in repetidas]
+            + [p for p in e["preguntas_persona"] if p["id"] not in {x["id"] for x in preguntas} & repetidas])
+
+    def juzgar(e: dict) -> dict:
+        """Un solo juicio y, tras la vuelta única, la relectura de lo tocado (RF-17.36). El primero decide
+        qué se retoca o se rehace (RF-17.30)."""
+        validar(e)
+        if e["vuelta_hecha"]:
+            _releer(e)
+            e["vuelta"] = {"cv": None, "carta": None, "saludo": False, "trozos": []}
+            return e
+        e["problemas_juez"], e["preguntas_persona"] = _juzgar(e, _entrada_juez(e))
+        _decidir(e)
+        return e
+
+    def retocar(e: dict) -> dict:
+        """El saludo, con código; las frases que fallan, con el `retocador`; y empalmar (RF-17.31 y 17.32)."""
+        validar(e)
+        plan = e["vuelta"]
+        if plan["saludo"] and not e.get("sin_carta"):
+            e["carta_contenido"] = poner_saludo(
+                e["carta_contenido"], saludo_de_la_carta(Oferta.model_validate(e["oferta"])))
+        if not plan["trozos"]:
+            comprobar(e)
+            return e
+        r = Retocador.run(EntradaRetocador(
+            trozos=[TrozoARetocar(**{k: t[k] for k in TrozoARetocar.model_fields if k in t})
+                    for t in plan["trozos"]],
+            tratamiento=_tratamiento(e), guia_estilo=_guia(e)), proveedor=proveedor)
+        _sumar(e, r.instrucciones_embebidas)
+        salida = {t.id: t for t in r.trozos}
+        cambios = [{"documento": t["documento"], "antes": t["texto"], "despues": n.texto,
+                    "claves": t["claves"], "traza": [x.model_dump(mode="json") for x in n.traza]}
+                   for t in plan["trozos"]
+                   if (n := salida.get(t["id"])) and not n.sin_arreglo and n.texto != t["texto"]]
+        antes = {k: e[k] for k in ("cv_contenido", "cv_traza", "carta_contenido", "carta_traza")}
+
+        def aplicar(lista: list[dict]) -> None:
+            e.update(antes)
+            for d in ("cv", "carta"):
+                e[f"{d}_contenido"], e[f"{d}_traza"] = empalmar(
+                    antes[f"{d}_contenido"], antes[f"{d}_traza"],
+                    [(c["antes"], c["despues"], c["traza"]) for c in lista if c["documento"] == d])
+            comprobar(e)
+
+        aplicar(cambios)
+        # RF-17.32: si el retoque rompe una comprobación de veracidad que el original pasaba, no se empalma.
+        valen = [c for c in cambios if not any(
+            f["documento"] == c["documento"] and f["trozo"] and (f["trozo"] in c["despues"]
+                                                                or c["despues"] in f["trozo"])
+            and COMPROBACIONES[f["clave"]].gravedad == "veracidad" and f["clave"] not in c["claves"]
+            for f in e["fallos"])]
+        if len(valen) < len(cambios):
+            aplicar(valen)
+        e["cambios"] = valen
         return e
 
     def componer(e: dict) -> dict:
@@ -381,17 +479,30 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         return e
 
     def tras_comprobar(e: dict) -> str:
-        # Tras la vuelta, el lector IA solo vuelve a leer el CV si se rehízo; el juez relee siempre.
-        if e["vuelta_hecha"] and e["redacciones_cv"] < 2:
+        # Tras la vuelta, el lector IA solo vuelve a leer el CV si cambió; el juez relee siempre.
+        if e["vuelta_hecha"] and not _cv_cambiado(e):
             return "juzgar"
         return "leer"
 
     def tras_juzgar(e: dict) -> str:
-        return {"cv": "redactar_cv", "carta": "redactar_carta"}.get(e["rehacer"], "componer")
+        plan = e["vuelta"]
+        if plan["trozos"] or plan["saludo"]:
+            return "retocar"
+        if plan["cv"] == "rehacer":
+            return "redactar_cv"
+        return "redactar_carta" if plan["carta"] == "rehacer" else "componer"
+
+    def tras_retocar(e: dict) -> str:
+        if e["vuelta"]["carta"] == "rehacer":
+            return "redactar_carta"
+        if _cv_cambiado(e):
+            return "leer"
+        return "juzgar" if e["cambios"] else "componer"
 
     # Destinos posibles de cada decisión (los usa LangGraphFlow para dibujar las aristas condicionales).
     tras_comprobar.destinos = ("leer", "juzgar")
-    tras_juzgar.destinos = ("redactar_cv", "redactar_carta", "componer")
+    tras_juzgar.destinos = ("retocar", "redactar_cv", "redactar_carta", "componer")
+    tras_retocar.destinos = ("redactar_carta", "leer", "juzgar", "componer")
 
     def entregar(e: dict) -> dict:
         """Código puro, sin modelo: los dos PDF con el texto que haya en el estado (el aprobado). No cambia
@@ -409,11 +520,12 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         return e
 
     pasos = {"elegir_cv_base": elegir, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,
-             "comprobar": comprobar, "leer": leer, "juzgar": juzgar, "componer": componer,
+             "comprobar": comprobar, "leer": leer, "juzgar": juzgar, "retocar": retocar,
+             "componer": componer,
              "entregar": entregar}
     aristas = {"elegir_cv_base": "redactar_cv", "redactar_cv": "redactar_carta",
                "redactar_carta": "comprobar", "comprobar": tras_comprobar, "leer": "juzgar",
-               "juzgar": tras_juzgar,
+               "juzgar": tras_juzgar, "retocar": tras_retocar,
                "componer": "entregar"}
     return Definicion(pasos, aristas, "elegir_cv_base", frozenset({"entregar"}), frozenset({"entregar"}))
 
