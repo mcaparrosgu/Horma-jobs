@@ -98,7 +98,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
 | 11 (parte 1) | Despliegue en OVH: preparar, en local | 018 | — | B |
 | 4 | Privacidad y cuenta | 015 | US-003 | A |
-| 11 (parte 2) | Despliegue en OVH: contratar y desplegar (semana 2) | 018 | — | B |
+| 11 (parte 2) | Despliegue en OVH: contratar y desplegar (desde el 12-dic) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2) | US-001, US-007 | A; el B hace G, alertas y F |
@@ -324,7 +324,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
 - **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
-  desplegar (018, semana 2). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+  desplegar (018, desde el 12-dic). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -568,7 +568,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 11 · Despliegue en un servidor de OVH (spec 018)
 
 - **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3, y
-  no cambia nada a la vista. La parte 2 va en la semana 2 (14 a 20-dic, D-261), solo con la cuenta de Mar: los pasos
+  no cambia nada a la vista. La parte 2 empieza el 12-dic (D-326), solo con la cuenta de Mar: los pasos
   4, 6 y 7 se prueban ya allí, y desde ese día se paga (~10-11 € al mes con IVA, D-264).
 - **Historia:** ninguna nueva.
 - **Qué incluye** (evidencia: comparativa del 7-dic en `specs/018-despliegue/clarifications.md`; D-264):
@@ -584,13 +584,13 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     - Guiones del servidor (`deploy/`), probados en local, con imágenes privadas y token de solo lectura (D-269): puesta en marcha endurecida; publicar desde `main`, con vuelta atrás
       sola si la versión no arranca; copia diaria cifrada y su restauración.
   - Parte 2 · Desplegar: el servidor y su copia automática, el almacén de copias en otra región, un servicio de aviso
-    gratuito y Sentry; SSH y las páginas de administración solo por la red privada de Tailscale, con el 22 cerrado al
-    público (D-299); comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
+    gratuito y Sentry; SSH y las páginas de administración solo por una red WireGuard propia, con el 22 cerrado al
+    público (D-299, D-328); comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
     y probadas (D-261). El navegador del envío, cuando exista, en su contenedor (D-256). El entorno de pruebas, en el
     paso 9.
 - **Puerta de salida:** parte 1, la suite en verde, Horma funcionando igual en local y un lote de pruebas de Mar;
   parte 2, recorrido completo de Mar en producción y una restauración de la copia hecha.
-- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de OVH, aviso, Sentry y Tailscale); mudar los
+- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de OVH, aviso y Sentry); mudar los
   datos de Mar, la puerta del paso 5 (T50).
 
 ## 5. Requisitos del Sistema (FR & NFR)
@@ -648,7 +648,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): por usuaria, con pase, 2 USD al día y 8 USD por pase; en el gratuito, 0,30 USD al mes y al día (D-286 y D-287; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; semana 2, D-261), y desde entonces el mismo Compose en un servidor de OVH (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; desde el 12-dic, D-326), y desde entonces el mismo Compose en un servidor de OVH (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
@@ -735,7 +735,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
-- DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso, Sentry y Tailscale (Mar; ~10-11 € al mes con IVA, D-264; antes de abrir la de Tailscale, comprobar que su plan gratuito admite uso comercial, D-299); desbloquean el paso 11, parte 2.
+- DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264 y D-327); desbloquean el paso 11, parte 2.
 - DEP-10: cuenta de Stripe de Mar: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con el alta
   de autónoma, para encenderlo (D-297).
 

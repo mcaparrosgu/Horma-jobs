@@ -1,7 +1,7 @@
 ---
 type: plan
 title: despliegue — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1 ya, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2 en la semana 2, una rama de producción más las cuentas de Mar, por ~10-11 € al mes con IVA.
+description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1 ya, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2 desde el 12-dic, una rama de producción más las cuentas de Mar, por ~10-11 € al mes con IVA.
 tags: [plan, ovh, despliegue, cola, copias]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
@@ -99,17 +99,14 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 
 ## Parte 2 · Rama `despliegue-produccion` y cuentas (RF-18.16 a 18.23)
 - **Cuentas, en este orden (cada una con 🛑):** servidor de OVH (VPS-2 con su copia automática); almacén de objetos
-  de OVH en otra región; servicio de aviso; Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
+  de OVH en otra región; servicio de aviso (UptimeRobot y Healthchecks.io); Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
   Google con su dirección de vuelta y límite de gasto en la cuenta del modelo.
-- **Tailscale (D-299):** cuenta de Tailscale de Mar (plan gratuito, comprobado antes de abrirla que admite uso
-  comercial). `deploy/cerrar-22.sh` (se puede repetir): instala Tailscale en el servidor, lo une a la red de Mar con una
-  clave de un solo uso (la teclea Mar, no pasa por el chat), comprueba que se entra por SSH por la red privada con la
-  clave de siempre y, solo entonces, cambia `ufw` a 80 y 443 abiertos y 22 solo por la interfaz `tailscale0`. Caddy
-  sirve `/admin` solo a las direcciones de Tailscale y devuelve 404 por el dominio público; Mar entra por el
-  nombre del servidor en su red. `desplegar.yml` usa la acción oficial de Tailscale con una credencial OAuth efímera
-  (etiqueta `tag:ci`, solo con permiso para el 22 del servidor) antes del paso SSH; secretos nuevos del entorno
-  `produccion`: `TS_OAUTH_CLIENT_ID` y `TS_OAUTH_SECRET`. Respaldo: la consola de OVH (acceso por navegador) para volver
-  a abrir el 22 si Tailscale falla. Primera vez: el 22 sigue abierto hasta que T16 prueba el acceso por Tailscale.
+- **WireGuard (D-328):** `deploy/cerrar-22.sh` (se puede repetir): instala WireGuard en el servidor, da de alta las claves
+  públicas del PC de Mar y de la CI, abre su puerto UDP, comprueba que se entra por SSH por la red privada con la clave de
+  siempre y, solo entonces, cambia `ufw` a 80, 443 y el UDP abiertos y 22 solo por `wg0`. La CI queda limitada al 22.
+  Caddy sirve `/admin` solo a la red de WireGuard y devuelve 404 al resto. `desplegar.yml` levanta el túnel con
+  `WG_CI_CONF` (secreto del entorno `produccion`) antes del paso SSH. Respaldo: la consola de OVH (acceso por navegador)
+  para volver a abrir el 22. Primera vez: el 22 sigue abierto hasta que T16 prueba el acceso por WireGuard.
 - **Secretos:** Mar rellena `.env.produccion` en su PC (ignorado por git, nunca por el chat) con las claves de fuera
   (modelo, Google, correo, almacén, Sentry). El agente lo copia al servidor con `scp` sin leerlo; los internos se
   generan allí (`preparar-servidor.sh`).
@@ -127,18 +124,17 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 | Concepto | Coste |
 |---|---|
 | Parte 1 | 0 USD: sin modelo (tests simulados) y sin cuentas |
-| Servidor OVH VPS-2 | 7,21 € al mes + IVA [L, 7-dic]; se confirma al contratar si ese precio exige permanencia |
-| Copia automática de OVH | 1,10 € al mes + IVA [L, 7-dic] |
+| Servidor OVH VPS-2, sin compromiso, con copia diaria básica | 8,49 € al mes + IVA [L, 11-dic; D-327] |
 | Almacén de objetos (copias de 14 días) | Céntimos al mes: unos pocos GB [E] |
-| Servicio de aviso, Sentry, Tailscale y GHCR | 0 (planes gratuitos; imágenes privadas con token de solo lectura, D-269) |
+| Servicio de aviso, Sentry, WireGuard y GHCR | 0 (planes gratuitos; imágenes privadas con token de solo lectura, D-269) |
 | Comprobaciones en producción (T16) | Sobre de 1 USD de modelo [E]: unas candidaturas y una recomendación con datos inventados |
-| **Total desde la semana 2** | **~10-11 € al mes con IVA** (antes, con Vercel, ~40-55 USD) |
+| **Total desde el 12-dic** | **~10-11 € al mes con IVA** (antes, con Vercel, ~40-55 USD) |
 | Entorno de pruebas, en el paso 9 | 0 (otro proyecto en el mismo servidor) o ~4,6 € al mes con IVA (VPS-1); se elige entonces |
 
 El dominio y el correo de SES son del paso 7 (D-180) y no cambian.
 
 ## Orden
 Parte 1, ya, en el carril B (D-260), a la vez que el paso 3: `despliegue-tareas` → `despliegue-servidor`, un PR cada
-una. Primero las tareas, que tocan la cola y el gasto; después los guiones, que no tocan `horma/`. Parte 2, en la
-semana 2 (14 a 20-dic, D-261): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
+una. Primero las tareas, que tocan la cola y el gasto; después los guiones, que no tocan `horma/`. Parte 2, desde
+el 12-dic (D-326): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
 cerrar T50 (15-dic). Estimación: 1 día la parte 1 y 1-1,5 la parte 2 [E]; con Vercel eran 3 y 2.
