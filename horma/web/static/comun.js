@@ -588,6 +588,8 @@ const ETIQUETAS = {
   practicas: "Prácticas", junior: "Junior", intermedio: "Intermedio", senior: "Senior",
   direccion: "Dirección", sin_especificar: "Sin especificar",
   otros: "Otros",
+  // contrato (D-323)
+  freelance: "Autónoma o freelance",
 };
 
 function etiqueta(valor) {

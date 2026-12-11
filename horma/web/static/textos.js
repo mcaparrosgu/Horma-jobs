@@ -38,6 +38,7 @@ const TEXTOS = {
   compatibilidad: "Número de 0 a 100 de lo bien que encajan tu experiencia y formación con lo que pide la oferta. Orienta, no decide. Despliega la fila para ver por qué.",
   sinCompatibilidad: "Sin compatibilidad",
   pideMenos: "Pide menos de lo que tienes",
+  cuentaPropia: "Es trabajo por cuenta propia: facturas tú y tienes que estar de alta como autónoma.",
   sinPerfil: "Sube tu CV para ver qué ofertas encajan contigo",
   sinPerfilBoton: "Subir mi CV",
   // Al quitar un dato personal (RF-11.25): sale junto a lo que ella ve, sin ventana emergente.
