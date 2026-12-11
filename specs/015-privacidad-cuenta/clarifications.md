@@ -26,7 +26,7 @@ del repo. Aquí solo se citan.
 | D-221 | Todo vale con usuarias reales y cobrando |
 | D-261 | El paso 4 se prueba ya en producción, en el servidor |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado |
-| D-264 | Horma en un servidor de OVH (Francia); copias cifradas 14 días en otra región; los CV siguen en disco |
+| D-264 | Horma en un servidor de OVH (Alemania, D-327); copias cifradas 14 días en otra región; los CV siguen en disco |
 | F17, apartado 5 | Borrar y descargar recorren por código todas las tablas con dueña, con un test que falla si una tabla nueva no está cubierta. La 011 (T11), la 016 y la 017 no llevan tarea propia de borrar |
 
 ## Decisiones de Mar del 7-dic (con AskUserQuestion)
@@ -121,8 +121,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **«Exportar» y `--traza`:** solo administradoras y solo con sus datos; escriben en `.local/` (ignorada por git) con
   una marca «datos reales»; la CI falla si un archivo con esa marca entra en el repo.
 - **Sentry y el servicio de aviso** (018) entran en la página de subencargados y en `revision-lineas-rojas.md`.
-- **Tailscale** (018, D-299) no entra: solo coordina la red privada del administrador y no ve datos de usuarias (aceptado
-  por Mar el 9-dic, D-305). La herramienta de la traza por candidatura (paso 9, D-298) sí entrará si es un
+- **WireGuard** (018, D-328) no añade subencargado: es software propio en el servidor, sin tercero que coordine la red
+  (sustituye a Tailscale y a D-305). La herramienta de la traza por candidatura (paso 9, D-298) sí entrará si es un
   servicio de fuera.
 - **Datos de la responsable (T02, 7-dic):** son cuatro ajustes (`HORMA_RESPONSABLE_NOMBRE`, `_NIF`, `_DOMICILIO`, `_CORREO`);
   la entrada solo se abre con `HORMA_ENTRADA=abierta` y los cuatro rellenos. La lista de pruebas son correos verificados
