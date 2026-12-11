@@ -333,9 +333,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas. Desde el paso 12 se
     llama «Cuenta» y es la cuarta pestaña (D-329).
-  - El archivo original del CV (D-336; US-003, RF-012, RF-013, NFR-04; 015, bloque O): se borra al leerlo; solo se
+  - El archivo original del CV (D-336; US-003, RF-012, RF-013, NFR-04, NFR-09; 015, bloque O): se borra al leerlo; solo se
     guarda, cifrado y con una clave que no está en la base ni en sus copias, con una casilla aparte y sin marcar
-    (art. 9.2 a), retirable. Carril A, ~2 días, 0 €. Sin construir.
+    (art. 9.2 a), retirable. Firmado el 11-dic (D-340). Carril A, ~2 días, 0 €. Sin construir.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
@@ -609,6 +609,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     o con un subencargado, y qué datos personales entran; si hay subencargado, entra en la spec 015].
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
+  - Revisión de líneas rojas otra vez, firmada por Mar (D-343: excepción del archivo original del CV, spec 015).
   - Prueba con cinco personas y repaso de Mar a 390 px.
   - Mejoras de pantalla de la auditoría F23 (D-329, D-330): las rápidas, Perfil con menú de vistas, la entrevista como
     vista y la pestaña «Cuenta», en el paso 12 (spec 020), antes de usuarias; las medianas 14 a 17 y «Candidaturas en

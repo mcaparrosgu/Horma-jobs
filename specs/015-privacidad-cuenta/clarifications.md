@@ -85,7 +85,8 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - **El filtro del art. 9 es una lista de palabras y patrones, por líneas**, en un módulo propio y con tests. Se aplica
   al CV y a los textos libres que ella escribe y van al modelo. Si quita una línea útil, ella la reescribe sin el dato
   delicado (lo que escribe pasa por el mismo filtro).
-- **El archivo original del CV se conserva** (ella lo ve y lo borra cuando quiera); su texto guardado y todo lo
+- *(Cambiado por D-336 y D-343, bloque O: el archivo se borra al leerlo y solo se guarda, cifrado, con su
+  consentimiento explícito; la línea roja lleva esa excepción.)* **El archivo original del CV se conserva** (ella lo ve y lo borra cuando quiera); su texto guardado y todo lo
   derivado van sin esas líneas. Por eso el aviso dice «no los usamos» y no «no los guardamos». **Tensión con la línea
   roja** («las del art. 9 nunca se guardan»): va a la asesoría como ampliación de la pregunta 7 de F9.
 - **30 días de gracia:** al pedir el borrado, la sesión se cierra, se cancelan sus tareas pendientes y Horma deja de
@@ -95,7 +96,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   línea sin datos personales («cuenta n.º X borrada el día Y») para demostrar que se cumplió. Va a la asesoría
   (pregunta 13 de F9).
 - **Descarga en un ZIP, al momento:** `datos.json` con cada tabla con dueña (también notas, explicaciones e
-  inferencias, art. 15), sus CV originales y un `LEEME.txt`. Sin los puntos de control de LangGraph (copia técnica de
+  inferencias, art. 15), sus CV originales (D-336: solo los que pidió guardar, RF-15.8) y un `LEEME.txt`. Sin los puntos de control de LangGraph (copia técnica de
   lo que ya está en sus candidaturas) ni los PDF: cada uno se descarga desde su candidatura.
 - **Inactividad (F9-D8):** 12 meses sin entrar → aviso al correo de su contacto → si no entra en un mes, se borra.
   El aviso sale por el canal de correo del paso 7 (SES, spec 011, bloque G); hasta entonces la tarea solo anota a
@@ -167,6 +168,10 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
 - **Sin modelo al escribirlo:** texto fijo y los datos de cada oferta; puntuar es lo único que gasta, dentro de un
   tope que ya existe.
 - **Rebote o queja → se apaga:** cuidar la reputación del remitente que comparten todos los correos de Horma.
+- **Sale aunque el envío siga en prueba (RF-15.34; matiza RT-20, como S20 de la 019):** RT-20 protege a las empresas
+  y a terceras, no a ella. Con `HORMA_ENVIO_MODO` en `prueba`, como seguirá en el paso 9 hasta el «sí» del abogado
+  (D-334), el correo no llegaría a las cinco personas. Regla propia en el guardia: solo su correo de contacto y solo
+  con el consentimiento vigente. Descartado meterlas en la lista de pruebas: solo vale mientras dure la prueba (D-221).
 
 ## T30: «estar de baja» sin motivo (D-333, 11-dic)
 **Supuestos (D-262):**
@@ -181,6 +186,10 @@ cifrado, con una casilla aparte y sin marcar. Evidencia: informe F25, apartado 2
 **D-339 (18:16):** «A · Mantenerla con excepción (Recomendado)»: la copia automática de OVH se mantiene aunque lleve
 la clave; «fuera de las copias» son las de la base y los documentos.
 
+**D-343 (19:29):** «A · Anotar la excepción (Recomendado)»: la constitución y RT-09 dicen que las del art. 9 nunca se
+guardan, salvo el archivo original que ella pide guardar, cifrado y con consentimiento explícito (art. 9.2 a), que
+nunca llega al modelo. La revisión de líneas rojas se rehace y se firma en el paso 9.
+
 **Supuestos (D-262):**
 - **La casilla, en cada subida y sin marcar;** el consentimiento se registra una vez y se retira en «Cuenta». Vale
   para los archivos de la subida en que se marca.
@@ -193,3 +202,20 @@ la clave; «fuera de las copias» son las de la base y los documentos.
 - **Los originales de hoy se borran, no se cifran:** nadie ha consentido guardarlos. Mar puede volver a subirlos.
 - **La huella** es dato suyo: va en «Descargar mis datos» y se borra con el documento.
 - **Sin modelo y sin gasto:** 0 USD.
+
+**Supuestos de la revisión (11-dic, D-262):**
+- **`ruta` sigue sin nulos (RF-18.13):** sin original lleva un nombre que no existe en disco; si se vuelve a la
+  versión anterior, «Ver» da 404 en vez de fallar. `tiene_original` es «hay `clave_envuelta`». Que admita nulo, en una
+  versión posterior.
+- **Hasta la purga, los originales de antes cuentan como «sin original»:** no se sirven en claro; Mar ve su texto,
+  como verá después. La purga va donde estén: su Horma local o, si el bloque llega tras la mudanza (018, T18),
+  producción.
+- **Los textos nuevos:** «nombre.pdf ya estaba subido; hemos guardado el original», «No hemos podido guardar el
+  archivo original; tu documento se ha leído bien.» y, en «Tus consentimientos», «Guardar el archivo original de tus
+  documentos».
+- **La política, de una vez:** si el paso 7 no ha cerrado, el bloque O entra en su versión única (D-311, como D-321);
+  si no, versión nueva.
+- **`HORMA_CLAVE_DATOS`, en `.env.produccion.example`:** hoy falta; sin ella, producción leería los CV y no guardaría
+  ningún original. Se añade en la 018 (T15), con clave nueva en producción (D-344). `copia.sh` no la lleva (hoy
+  tampoco); un test lo fija.
+- **Sin caché:** los originales descifrados salen con `Cache-Control: private, no-store`, como las páginas en imagen.
