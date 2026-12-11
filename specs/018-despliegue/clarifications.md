@@ -118,6 +118,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   de precios). Better Stack gratuito queda descartado: solo uso personal.
 - **Secretos:** las claves de fuera las escribe Mar en su `.env.produccion` y el agente lo copia sin leerlo; las de
   dentro se generan en el servidor.
+- **`HORMA_CLAVE_DATOS` (D-344, 11-dic, 19:31):** «A · Clave nueva y reescribes (Recomendado)». Producción estrena la
+  suya (RF-18.18); Mar la guarda además aparte (D-336). En la mudanza, lo cifrado con la del PC (`datos_envio` y, si
+  los hubiera, originales guardados con la casilla) se borra, y Mar vuelve a escribir sus datos del envío cuando un
+  formulario los pida. Descartadas: la misma clave que en local (quedaría en los `.env` de trabajo) y recifrar en la
+  mudanza (~medio día de código).
 - **WireGuard (D-328, 11-dic; supuestos técnicos, D-262):** (1) el servidor escucha en un puerto UDP (51820), que no
   contesta a quien no tenga una clave dada de alta; (2) `ufw` deja abiertos 80, 443 y ese UDP, y el 22 solo por `wg0`, y
   no antes de comprobar que se entra por la red privada; (3) «páginas de administración» es `/admin` de Horma: Caddy lo
