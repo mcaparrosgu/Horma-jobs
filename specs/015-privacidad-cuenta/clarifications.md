@@ -144,6 +144,10 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 
 - **D-322 (Mar, 19:34):** «Cambiar el motivo (Recomendado)». Al subir el CV, «baja por …» pasa a «Periodo cubierto», con
   las fechas y el resto de la línea (RF-15.5 y RF-9.1d). No limpia los CV ya subidos.
+- **Supuestos (11-dic, al construir):** al empezar una frase vale cualquier motivo; a media frase, solo los de salud,
+  para no cambiar funciones del puesto («gestión de bajas por enfermedad», «tasa de baja por impago»). Entran
+  también «baja médica» y «baja de maternidad o paternidad», que antes quitaban la línea con sus fechas. Si las
+  fechas van en otra línea, solo cuenta el periodo que el modelo dé como actividad «Periodo cubierto».
 
 ## Bloque N · Correo con tus ofertas nuevas (D-324, (2); 11-dic)
 **Decisiones:** D-324 (el correo entra antes de usuarias, en el carril A, tras el paso 7), D-274 (tope de lo que

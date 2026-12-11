@@ -33,11 +33,40 @@ _PATRONES: dict[str, str] = {
     "pasaporte": r"\bpasaporte\b",
 }
 _COMPILADOS = [re.compile(p) for p in _PATRONES.values()]
-# Solo para lo contado en la entrevista (RF-16.15): en un CV, «baja por…» sigue como estaba, porque explica
-# un periodo sin trabajar.
+# Solo para lo contado en la entrevista (RF-16.15): en un CV, «baja por…» la cambia antes `cubrir_bajas`.
 _BAJA_CONTADA = re.compile(
     r"\bbaja (?:laboral )?(?:por|a causa de) (?:una? |la |el )?"
     r"(?:ansiedad|depresion|estres|enfermedad|salud|accidente|operacion|cirugia|incapacidad)")
+
+
+# «Baja por…» en un CV (RF-15.5, D-322): explica un periodo sin trabajar, así que se quita la expresión y se
+# queda la línea. Al empezar una frase vale cualquier motivo; a media frase, solo los de salud, para no tocar
+# funciones del puesto («gestión de bajas por…», «tasa de baja por impago»).
+PERIODO_CUBIERTO = "Periodo cubierto"
+_FIN_MOTIVO = r"(?=\s*(?:[,;.:()\[\]|–—\-/\d]|$|\b(?:en|desde|entre|durante|hasta|de (?=(?:\w+ de )?\d))\b))"
+_SALUD = (r"(?:ansiedad|depresi[oó]n|estr[eé]s|enfermedad|salud|accidente|operaci[oó]n|cirug[ií]a|incapacidad"
+          r"|c[aá]ncer|maternidad|paternidad|embarazo|lesi[oó]n|tratamiento)")
+_ADJETIVOS = r"(?:\s+(?:laboral|m[eé]dica|temporal))*"
+_BAJA_EN_CV = (
+    re.compile(
+        r"(?P<antes>(?:^|[,;:.(|•·*–—-])[ \t]*)"
+        r"(?:(?:estuve|estado|estando|permanec[ií]) )?(?:(?:de|en) )?(?:periodo de )?"
+        rf"\bbaja(?:(?:{_ADJETIVOS} (?:por|a causa de|debido a) [^\n,;.:()\[\]|–—\-/\d]+?)"
+        rf"|(?: (?:de )?(?:maternidad|paternidad))|(?: (?:laboral )?m[eé]dica)){_FIN_MOTIVO}",
+        re.IGNORECASE | re.MULTILINE),
+    re.compile(
+        r"(?P<antes>)"
+        rf"\bbaja{_ADJETIVOS} (?:por|a causa de|debido a) (?:una? |la |el )?{_SALUD}"
+        rf"(?: (?:de|en) (?:el |la )?[a-záéíóúñ]+)?{_FIN_MOTIVO}",
+        re.IGNORECASE),
+)
+
+
+def cubrir_bajas(texto: str) -> str:
+    """El texto de un CV con cada «baja por …» cambiada por «Periodo cubierto»: el motivo no sale de aquí."""
+    for patron in _BAJA_EN_CV:
+        texto = patron.sub(lambda m: m["antes"] + PERIODO_CUBIERTO, texto)
+    return texto
 
 
 def _plano(texto: str) -> str:

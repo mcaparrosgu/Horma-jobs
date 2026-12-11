@@ -82,7 +82,7 @@ const pantallas = (candidatura) => [
   ['perfil-ver-cv', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
   ['ofertas', '/ofertas'],
   ['ofertas-aviso', '/ofertas', { aviso: true }],
-  ['ofertas-corregir', '/ofertas', { aviso: true, accion: pulsar('button:has-text("Corregir explicación")') }],
+  ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
   ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#que-buscas > summary') }],
@@ -134,6 +134,8 @@ const pantallas = (candidatura) => [
           // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' || r.request().url().endsWith('/api/envio/direccion')
             ? r.continue() : r.abort()));
+          // Al abrir «Ofertas», la pantalla pide puntuar (POST): se contesta aquí, sin encolar nada ni salir el aviso de red.
+          await ctx.route('**/api/recomendar', (r) => r.fulfill({ json: { motivo: 'sin_pendientes', tarea_id: null } }));
           if (!anonima) await ctx.addCookies([{ name: 'horma_sesion', value: cookie, url: BASE }]);
           // «Pide menos de lo que tienes», las condiciones que faltan y «Mi valoración» (RF-12.25, 12.26 y 12.36) se
           // fuerzan en la respuesta: el catálogo no se toca.
