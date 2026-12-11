@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: despliegue — Aclaraciones
-description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262, D-264 (Horma entera en un servidor de OVH, 7-dic) y D-299 (Tailscale, 9-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
+description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262, D-264 (Horma entera en un servidor de OVH, 7-dic), D-299 y D-326 a D-328 (red privada con WireGuard y contratación, 11-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
 tags: [clarify, ovh, despliegue, cola, copias]
 status: active
 sources: [../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -23,8 +23,11 @@ del repo. Aquí solo se citan.
 | D-260 | Dos carriles de construcción; la 018 va en el B, a la vez que el paso 3 |
 | D-261 | Se despliega en la semana 2 (14 a 20-dic), solo con la cuenta de Mar; comprobaciones en producción con datos inventados y copia restaurada en el Postgres local; el entorno de pruebas, en la puerta del paso 9 |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado; un lote de pruebas al cerrar cada paso; un sobre de gasto por paso |
-| **D-264** | **Horma entera en un servidor de OVH en la UE** (VPS-2: 4 núcleos, 8 GB, 75 GB; 7,21 € al mes + IVA, más 1,10 € de copia automática), con el Docker Compose de producción de hoy. Copia diaria cifrada en otra región y aviso externo gratuito. ~10-11 € al mes con IVA en vez de ~40-55 USD. Riesgo aceptado: una sola máquina y la base a nuestro cargo. El profesor recomendó Vercel; Mar elige OVH por coste (7-dic) |
-| D-299 | **Tailscale** (9-dic, 12:34; Mar, por la coordinadora: «4. mete tailscale en la parte 2»): el puerto 22 se cierra al público; SSH y las páginas de administración, solo por la red privada. GitHub Actions entra a la red para publicar; la consola de OVH, de respaldo. Mar comprueba al abrir la cuenta que el plan gratuito admite uso comercial |
+| **D-264** | **Horma entera en un servidor de OVH en la UE** (VPS-2: 4 núcleos, 8 GB, 75 GB; en Alemania, Limburgo; sin compromiso, 8,49 € al mes + IVA con la copia diaria básica, D-327), con el Docker Compose de producción de hoy. Copia diaria cifrada en otra región y aviso externo gratuito. ~10-11 € al mes con IVA en vez de ~40-55 USD. Riesgo aceptado: una sola máquina y la base a nuestro cargo. El profesor recomendó Vercel; Mar elige OVH por coste (7-dic) |
+| D-299 | **Red privada para administrar** (9-dic): el puerto 22 se cierra al público; SSH y las páginas de administración, solo por la red privada; la consola de OVH, de respaldo. Iba a ser con Tailscale; cambiada por D-328 |
+| D-326 | El VPS-2 se contrata el **sábado 12-dic** (11-dic, ~13:40; Mar: «Sábado 12 (Recomendado)»): la parte 2 empieza con datos inventados mientras corre T50 |
+| D-327 | **Sin compromiso** (11-dic, ~13:46; Mar: «Sin compromiso (Recomendado)»): 8,49 € al mes + IVA |
+| D-328 | **WireGuard propio** en vez de Tailscale, cuyo plan gratuito no admite uso comercial (11-dic, 13:47; Mar: «WireGuard propio (Recomendado)»). Cambia D-299: el 22 y `/admin` quedan solo por WireGuard; GitHub Actions entra con una clave fija limitada a publicar |
 
 **Cambiadas por D-264:** D-232 y D-248 (servidor de ingesta aparte), D-233 (Postgres gestionado), D-250 y D-263
 (tareas en funciones de Vercel, crons y empujón), D-251 (CV en Postgres: siguen en disco, dentro de la copia), D-252
@@ -82,7 +85,7 @@ Sobre `main` del 7-dic (01cff9f). Rutas relativas a `horma/`.
 
 ## Supuestos de Opus (sin pregunta; corrígelos al firmar)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen valiendo con usuarias y cobrando (D-221).
-- **Centro de datos:** Francia (Gravelines o Roubaix); las copias, en otra región de OVH (Estrasburgo o Fráncfort). Se
+- **Centro de datos:** Alemania (Limburgo); en Europa el VPS-2 solo está allí o en Reino Unido (comprobado el 11-dic). Las copias, en otra región de OVH, que se
   fija al contratar.
 - **Cinco `worker`:** NFR-07 pide cinco usuarias a la vez. Con ~300 MB cada uno caben de sobra en 8 GB, junto a
   Postgres, el navegador y Caddy, porque las imágenes se construyen en la CI.
@@ -110,27 +113,25 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   dejar el cifrado al almacén de OVH: quien entrara en la cuenta leería los CV.
 - **14 días de copias:** cubre dos semanas de un fallo sin ver. Lo que una usuaria borra desaparece de las copias en
   14 días; se escribe en el registro del RGPD (spec 015).
-- **Servicio de aviso:** uno gratuito con comprobaciones web y latidos (candidato: Better Stack). Se confirma en T15
-  que su plan gratuito admite uso comercial; si no, otro equivalente.
+- **Servicio de aviso:** uno gratuito con comprobaciones web y latidos (supuesto del 11-dic, D-262): UptimeRobot
+  gratuito (web cada 5 min; admite uso comercial) y Healthchecks.io gratuito (latidos; 20, sin límite comercial en su página
+  de precios). Better Stack gratuito queda descartado: solo uso personal.
 - **Secretos:** las claves de fuera las escribe Mar en su `.env.produccion` y el agente lo copia sin leerlo; las de
   dentro se generan en el servidor.
-- **Tailscale (D-299, 9-dic; supuestos técnicos, D-262):** (1) el servidor se une a la red de Mar con una clave de un solo uso
-  que teclea ella; (2) `ufw` pasa a 80 y 443 abiertos y 22 solo por `tailscale0`, y no antes de comprobar que se entra por
-  la red privada; (3) «páginas de administración» es `/admin` de Horma: Caddy lo sirve solo a las direcciones de Tailscale
-  y da 404 por el dominio público; (4) la CI entra con una credencial OAuth efímera de etiqueta `tag:ci`, con permiso solo
-  para el 22 del servidor; secretos nuevos `TS_OAUTH_CLIENT_ID` y `TS_OAUTH_SECRET` en el entorno `produccion`;
-  (5) **no es subencargado del RGPD**: solo coordina la conexión y no ve datos de usuarias ni de Horma (el tráfico va
-  cifrado de punto a punto); por eso no entra en la 015 (aceptado por Mar el 9-dic, D-305); (6) si Tailscale cae, se reabre el 22 desde la consola de OVH.
+- **WireGuard (D-328, 11-dic; supuestos técnicos, D-262):** (1) el servidor escucha en un puerto UDP (51820), que no
+  contesta a quien no tenga una clave dada de alta; (2) `ufw` deja abiertos 80, 443 y ese UDP, y el 22 solo por `wg0`, y
+  no antes de comprobar que se entra por la red privada; (3) «páginas de administración» es `/admin` de Horma: Caddy lo
+  sirve solo a la red de WireGuard y da 404 al resto; en el PC de Mar, la IP del servidor va por el túnel (se comprueba en
+  T16); (4) la clave privada de cada equipo se genera en él y no pasa por el chat; la de la CI es fija, vive como secreto
+  `WG_CI_CONF` del entorno `produccion` y el cortafuegos solo la deja llegar al 22, donde la clave SSH solo publica;
+  (5) no hay tercero que coordine la red: nada nuevo que anotar en la 015; (6) si WireGuard falla, se reabre el 22 desde
+  la consola de OVH.
 - **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
 - **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
 
 ## Sin comprobar (se mide al contratar o en producción con datos inventados)
-- Que el plan gratuito de Tailscale admita uso comercial (D-299; lo comprueba Mar al abrir la cuenta).
-- Si el precio de 7,21 € exige permanencia de 12 o 24 meses (la página dice «desde»).
-- En qué centros de datos se puede contratar el VPS-2 y en qué regiones está el almacén de objetos.
 - Que el puerto 587 salga del servidor.
 - Cuánto tarda restaurar la copia automática de OVH y la de la otra región (T17).
-- Que el plan gratuito del servicio de aviso admita uso comercial.
 - **`publicar.sh` comprueba «SHA de main»** con `git merge-base --is-ancestor` sobre un clon del repositorio en `/srv/horma`
   y hace `git checkout` del SHA: así el servidor tiene el Compose y los guiones de esa versión (7-dic, T11).
 - **Latido de fallo:** la misma URL del servicio de aviso con `/fail` (convención de Healthchecks); si el servicio elegido
