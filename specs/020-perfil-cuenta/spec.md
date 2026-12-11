@@ -153,7 +153,7 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
   Perfil · Cuenta**, más «Admin» para las administradoras.
 - **RF-20.24** «Configuración» DEBERÁ llamarse «Cuenta» en toda Horma, en la dirección `/cuenta`. `/configuracion`
   DEBERÁ redirigir a `/cuenta` (como RF-10.1e). Donde una spec anterior diga «Configuración», se entiende «Cuenta».
-- **RF-20.25** *(Cambia RF-15.17.)* «Cuenta» DEBERÁ empezar por el apartado «Esta sesión», con el botón de tema
+- **RF-20.25** *(Cambia RF-15.17. La spec 019 añade «Tus compras» tras «Esta sesión», RF-19.14.)* «Cuenta» DEBERÁ empezar por el apartado «Esta sesión», con el botón de tema
   (rápida 4) y «Salir», los dos secundarios. Debajo, lo de Configuración de hoy, en su orden: «Horma envía por ti»
   (RF-11.5), «Tu entrevista» (RF-16.7b), «Tus consentimientos», «Tus datos» y los enlaces legales (RF-15.17).
 - **RF-20.26** *(Cambia RF-6.3.)* La cabecera de la usuaria DEBERÁ llevar solo la marca y las pestañas: sin nombre,

@@ -253,7 +253,8 @@ cambia cómo se repara, no qué se comprueba. Se construye con #150 (D-331) dent
 ## Fuera de alcance
 - El cobro: Stripe con pago único, el botón «Pagar 9,99 €», los precios y su cambio en Admin, la confirmación, el
   desistimiento, la factura y el correo de tres días antes de acabar el pase (F8, apartados 7 y 8): spec 019, paso 8b
-  del PRD (D-297). Hasta que se encienda, el pase solo llega por código y los botones de compra no se ven.
+  del PRD (D-297), especificado en `specs/019-cobro/` (RF-19.1 a 19.19). Hasta que se encienda, el pase solo llega
+  por código y los botones de compra no se ven.
 - Revisar precio, cupo y topes: con el coste medido (T11), dos semanas de uso real (F1-E5) y las cinco personas del
   paso 9 (D-286). Suscripción que se renueva, pase de 90 días y casilla «renovar cada mes»: más adelante, con datos
   (F8, apartado 8).
