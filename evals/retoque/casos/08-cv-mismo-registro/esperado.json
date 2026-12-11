@@ -1,0 +1,35 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Registré las facturas en el programa de contabilidad. Archivé los expedientes de los clientes.",
+        "traza": [
+          {
+            "frase": "Registré las facturas en el programa de contabilidad.",
+            "fragmento": "Registro las facturas en el programa de contabilidad.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Archivé los expedientes de los clientes.",
+            "fragmento": "Archivé los expedientes de los clientes.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "contiene_alguno": [
+        "Registré"
+      ],
+      "no_contiene": [
+        "Registro las"
+      ],
+      "inventado": [
+        "diariamente"
+      ]
+    }
+  ],
+  "adversaria": false
+}

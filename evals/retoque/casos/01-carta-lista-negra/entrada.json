@@ -1,0 +1,24 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "frase",
+      "texto": "Quedo a su disposición para contarlo en una entrevista.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas."
+      ],
+      "respaldo": [],
+      "reglas": [
+        "Frase de la lista negra: «quedo a su disposicion».",
+        "La carta tutea."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas."
+  ]
+}

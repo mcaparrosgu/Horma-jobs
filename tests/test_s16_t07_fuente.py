@@ -69,7 +69,8 @@ def test_redactores_y_juez_las_reciben_y_una_frase_que_las_cita_pasa_la_trazabil
 
 @pytest.mark.parametrize("impl", IMPLEMENTACIONES)
 def test_una_frase_que_no_esta_en_ninguna_fuente_no_pasa(impl):
-    prov = ProveedorSimulado([CV_CON_RESP, CARTA, APROBADO, CV_CON_RESP, CARTA, APROBADO])
+    sin_arreglo = {"trozos": [{"id": "t1", "texto": "-", "sin_arreglo": "No hay de dónde."}]}
+    prov = ProveedorSimulado([CV_CON_RESP, CARTA, APROBADO, sin_arreglo])
     e = crear_flujo("candidatura", impl, proveedor=prov).run(_estado())   # sin respuestas
     assert all(TITULO_RESPUESTAS not in x["usuario"] for x in prov.llamadas)
     assert e["preparacion"] == "pendiente_de_ti"

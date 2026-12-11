@@ -11,6 +11,8 @@ import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
+from horma.tools.comprobaciones import Fallo
+
 RUTA = Path(__file__).resolve().parent.parent / "assets" / "muletillas_ia.json"
 _HUECO = r"[^.\n]{1,80}?"
 
@@ -42,5 +44,6 @@ def errores_muletillas(documento: str, texto: str) -> list[str]:
     articulo = "el CV" if documento == "cv" else "la carta"
     errores = []
     for linea in (x.strip() for x in texto.splitlines() if x.strip()):
-        errores += [f"Muletilla de IA en {articulo}: {m} (frase «{linea}»)" for m in muletillas_ia(linea)]
+        errores += [Fallo(f"Muletilla de IA en {articulo}: {m} (frase «{linea}»)", "muletilla", linea,
+                          documento) for m in muletillas_ia(linea)]
     return errores
