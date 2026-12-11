@@ -10,6 +10,8 @@ Código puro. Devuelve los errores en llano (vacío si no hay ninguno):
 import re
 import unicodedata
 
+from horma.tools.comprobaciones import Fallo
+
 CV_PALABRAS_MIN = 250
 CV_PALABRAS_MAX = 1000
 FRACCION_MAESTRO = 0.6
@@ -44,21 +46,31 @@ def palabras_minimas(maestro: str | None = None) -> int:
     return min(CV_PALABRAS_MIN, int(len(maestro.split()) * FRACCION_MAESTRO))
 
 
+def _linea_con(texto: str, *fechas: str) -> str | None:
+    return next((x.strip() for x in texto.splitlines() if all(f in x for f in fechas)), None)
+
+
 def validar_cv(texto: str, maestro: str | None = None) -> list[str]:
     errores: list[str] = []
     palabras = len(texto.split())
     minimo = palabras_minimas(maestro)
     if palabras > CV_PALABRAS_MAX:
         maximo = f"{CV_PALABRAS_MAX:,}".replace(",", ".")
-        errores.append(f"El CV es demasiado largo: {palabras} palabras (máximo {maximo}).")
+        errores.append(Fallo(f"El CV es demasiado largo: {palabras} palabras (máximo {maximo}).",
+                             "cv_largo"))
     elif palabras < minimo:
-        errores.append(f"El CV es demasiado corto: {palabras} palabras (mínimo {minimo}).")
+        errores.append(Fallo(f"El CV es demasiado corto: {palabras} palabras (mínimo {minimo}).",
+                             "cv_corto"))
     if not _SECCION.search(_sin_acentos(texto)):
-        errores.append("Al CV le falta la sección Experiencia o la sección Formación.")
+        errores.append(Fallo("Al CV le falta la sección Experiencia o la sección Formación.",
+                             "cv_sin_secciones"))
     for inicio, fin in dict.fromkeys(_PERIODO.findall(texto)):
         for f in (inicio, fin):
             if f[0].isdigit() and not _mes_valido(f):
-                errores.append(f"Fecha con un mes que no existe: {f}.")
+                errores.append(Fallo(f"Fecha con un mes que no existe: {f}.", "cv_fecha_imposible",
+                                     _linea_con(texto, f)))
         if fin[0].isdigit() and _mes_valido(inicio) and _mes_valido(fin) and _clave(fin) < _clave(inicio):
-            errores.append(f"El periodo {inicio}-{fin} acaba antes de empezar (fin anterior al inicio).")
+            motivo = f"El periodo {inicio}-{fin} acaba antes de empezar (fin anterior al inicio)."
+            errores.append(Fallo(motivo,
+                                 "cv_periodo_reves", _linea_con(texto, inicio, fin)))
     return errores
