@@ -40,7 +40,7 @@ stale_after: null
   respuesta ni elude una protección de un portal.
 - La usuaria puede pararlo todo al instante. Cada envío queda registrado y a su vista.
 - Nunca se infiere la edad, la nacionalidad ni las categorías del art. 9 del RGPD; las del art. 9 nunca se
-  guardan. La fecha de nacimiento, la nacionalidad y el tipo de permiso de trabajo los escribe la usuaria solo
+  guardan, salvo el archivo original de un documento suyo que ella pide guardar, cifrado y con consentimiento explícito (art. 9.2 a); ese archivo nunca llega al modelo (D-343). La fecha de nacimiento, la nacionalidad y el tipo de permiso de trabajo los escribe la usuaria solo
   cuando un formulario los exige. Por defecto se usan en ese envío y se borran; solo se guardan para otros
   envíos si ella lo activa en Configuración. Nunca se deducen, nunca llegan al modelo ni entran en la nota, y
   puede borrarlos cuando quiera. El permiso de trabajo solo se guarda si lo escribe la usuaria, con su

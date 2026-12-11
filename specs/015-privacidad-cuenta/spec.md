@@ -149,12 +149,14 @@ Se construye tras el resto del paso 7, que trae el correo saliente (SES) y las t
   y enseñar: «Ya no te enviamos ofertas por correo. Puedes volver a activarlo en Cuenta.».
 - **RF-15.34** El envío DEBERÁ poder lanzarse dos veces sin mandar dos correos (una vez por usuaria y periodo) y
   quedar registrado sin el contenido: usuaria, fecha, número de ofertas y resultado. Un rebote o una queja del buzón
-  DEBERÁN apagar el correo de esa usuaria y avisarla en «Cuenta».
+  DEBERÁN apagar el correo de esa usuaria y avisarla en «Cuenta». *(Matiza RT-20, como RF-19.13.)* El correo va a la
+  propia usuaria, no a una empresa: DEBERÁ salir aunque `HORMA_ENVIO_MODO` siga en `prueba`, solo a su correo de
+  contacto y solo con `correo_ofertas` vigente. Ninguna otra dirección se salta el guardia.
 - **RF-15.35** La política de privacidad DEBERÁ explicar este correo (qué se envía, a qué dirección, con qué
   proveedor y cómo darse de baja), con versión nueva (RF-15.22). Lo nuevo que se guarde DEBERÁ estar en el registro de
   tablas con dueña (RF-15.15).
 
-### O · El archivo original del CV (D-336; PRD US-003 · RF-012, RF-013 · NFR-04, NFR-09)
+### O · El archivo original del CV (D-336, D-343; PRD US-003 · RF-012, RF-013 · NFR-04, NFR-09)
 Vale para todo documento subido (CV y cartas).
 
 - **RF-15.36** CUANDO Horma haya leído un documento, NO DEBERÁ conservar el archivo, salvo lo dicho en RF-15.37. Se
@@ -164,13 +166,14 @@ Vale para todo documento subido (CV y cartas).
   que Horma guarde también el archivo original, cifrado, para verlo y descargarlo aquí. Puede llevar datos delicados
   (salud, discapacidad…): consiento que se guarde. Puedo borrarlo cuando quiera.» Solo con ella marcada se guardan
   los archivos de esa subida, y se registra el consentimiento `cv_original` con la versión y el texto (RF-15.18;
-  art. 9.2 a). SI el archivo es repetido de un documento sin original, ENTONCES se le añade, sin crear otro. ⚖️ El
-  texto, con el dosier de la consulta (D-334).
+  art. 9.2 a). SI el archivo es repetido de un documento sin original, ENTONCES se le añade, sin crear otro, con
+  el aviso «nombre.pdf ya estaba subido; hemos guardado el original». ⚖️ El texto de la casilla, con el dosier de la
+  consulta (D-334).
 - **RF-15.38** El archivo guardado DEBERÁ ir cifrado con una clave propia, envuelta con la clave maestra
   (`HORMA_CLAVE_DATOS`), que NUNCA DEBERÁ estar en la base ni en las copias de la base y de los documentos
   (RF-18.14; la copia automática de OVH, imagen del servidor entero, sí la lleva, D-339). Solo se descifra en memoria, para su dueña. SI falta la clave maestra o no abre el archivo, ENTONCES
-  NO se guarda nada en claro, la subida lee el documento y dice que el original no se ha guardado, y «Ver» enseña el
-  texto leído.
+  NO se guarda nada en claro, la subida lee el documento y avisa «No hemos podido guardar el archivo original; tu
+  documento se ha leído bien.», y «Ver» enseña el texto leído.
 - **RF-15.39** Con original, «Ver» y «Descargar» DEBERÁN funcionar como hoy (RF-2.1c, RF-10.14c). Sin él, «Ver»
   DEBERÁ enseñar el texto leído, con «Esto es el texto que Horma ha leído; no guardamos tu archivo.», y NO DEBERÁ
   haber «Descargar».
@@ -180,9 +183,11 @@ Vale para todo documento subido (CV y cartas).
 - **RF-15.41** CUANDO la usuaria retire `cv_original` en «Tus consentimientos», Horma DEBERÁ borrar al momento todos
   sus originales. «Borrar el original» del último que quede NO retira el consentimiento: la casilla sigue sin marcar
   en cada subida.
-- **RF-15.42** Al desplegar, los originales guardados antes de este bloque DEBERÁN borrarse, guardando antes su
-  huella: no tienen consentimiento. La política de privacidad DEBERÁ decir qué se guarda, cómo y cuánto, con versión
-  nueva (RF-15.22).
+- **RF-15.42** Al desplegar, con el OK de Mar (D-340, T36), los originales guardados antes de este bloque DEBERÁN
+  borrarse donde estén (su Horma local o, tras la mudanza, producción), guardando antes su huella: no tienen
+  consentimiento. Hasta entonces DEBERÁN contar como «sin original» (RF-15.39). La política de privacidad DEBERÁ decir
+  qué se guarda, cómo y cuánto: en la versión única del paso 7 si aún no ha salido (D-311, como D-321); si no, con
+  versión nueva (RF-15.22).
 
 Límites escritos (D-336): el cifrado no protege si alguien toma el control del servidor en marcha; si se pierde la
 clave maestra, se pierden los originales, no el texto; quien entre en la cuenta de OVH puede abrirlos (D-339); las copias anteriores a un borrado lo conservan, cifrado,

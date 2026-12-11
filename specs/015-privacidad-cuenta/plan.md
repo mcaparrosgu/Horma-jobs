@@ -123,6 +123,9 @@ Tras el resto del paso 7, en el carril A: usa su correo saliente (SES, D-180) y 
 - **Baja:** enlace con un token firmado (sin sesión) y la cabecera `List-Unsubscribe` con `List-Unsubscribe-Post`;
   las dos retiran el consentimiento. Rebotes y quejas, por el aviso de SES a un aviso web, como el correo entrante del paso 7 (D-256).
 - **Cuenta:** el apartado, con el interruptor y la frecuencia; sin correo de contacto, el aviso con el enlace.
+- **Guardia (matiza RT-20, RF-15.34):** regla propia en `canales/guardia.py`, como la del cobro (019, S20): este correo
+  sale aunque `HORMA_ENVIO_MODO` siga en `prueba`, solo a su correo de contacto y con `correo_ofertas` vigente.
+  `system.md` (RT-20 matizado), al cerrar.
 - **Política:** versión nueva con la finalidad, el proveedor (SES) y la baja.
 - **Coste:** 0 USD de construir (correo y modelo simulados). En uso, SES ~0,10 USD por 1.000 correos y la puntuación
   dentro de los 0,10 USD al día de lo que Horma hace sola: no sube ningún tope.
@@ -143,23 +146,30 @@ Tras el resto del paso 7, en el carril A: usa su correo saliente (SES, D-180) y 
 ## Rama `cv-original` (bloque O; RF-15.36 a 15.42; D-336) — carril A, ~2 días, 0 USD
 Rutas relativas a `horma/web/`.
 
-- **Datos (una migración):** `cv_archivos` gana `huella text` y `clave_envuelta bytea`; `ruta` pasa a admitir nulo
-  (sin original). Sin tabla nueva: el registro de tablas con dueña no cambia.
+- **Datos (una migración):** `cv_archivos` gana `huella text` y `clave_envuelta bytea`. `ruta` sigue sin nulos
+  (RF-18.13): sin original lleva un nombre que no se escribe en disco; `tiene_original` es «hay `clave_envuelta`». Sin
+  tabla nueva: el registro de tablas con dueña no cambia.
 - **Cifrado (`cifrado.py`):** `cifrar_archivo(bytes)` → (cifrado, clave envuelta) y `descifrar_archivo`. Clave Fernet
   nueva por archivo, envuelta con `HORMA_CLAVE_DATOS`.
 - **Subida (`services/cv.py`, `routers/cv.py`):** campo `guardar_original` en `/api/cv` y `/api/cv/lote`; huella
   siempre (sustituye a `rutas_de_igual_tamano` y a leer los archivos para comparar); se escribe archivo solo con el
-  campo, ya cifrado; consentimiento con `cuenta.dar_consentimiento`.
+  campo, ya cifrado; consentimiento con `cuenta.dar_consentimiento`. El campo viaja también en la segunda subida tras
+  la pregunta «CV o carta» (RF-10.14b, RF-10.18e).
 - **Lectura:** `servicio.archivo` devuelve bytes descifrados en memoria; `/archivo`, `/ver`, `/paginas` y
-  `paginas_pdf` pasan de ruta a bytes. Nunca se escribe en claro en disco. `/api/cv` da `tiene_original`.
+  `paginas_pdf` pasan de ruta a bytes, con `Cache-Control: private, no-store`. Nunca se escribe en claro en disco.
+  `/api/cv` da `tiene_original`.
 - **Borrado:** `DELETE /api/cv/{id}/original`; retirar `cv_original` (`cuenta.retirar_consentimiento`) borra todos.
 - **Descarga (`services/cuenta.py`):** descifra los que haya; `clave_envuelta` y `ruta`, internas.
 - **Pantallas:** casilla en «Sube tu CV» y en «Subir archivos»; «Ver», «Descargar» y «Borrar el original» según
-  `tiene_original` (`static/perfil.js`, `textos.js`); aviso de RF-15.20; política (`legal.py`, versión nueva) y
-  `LEEME.txt`.
+  `tiene_original` (`static/perfil.js`, `textos.js`); aviso de RF-15.20; política (`legal.py`: en la versión única
+  del paso 7 si aún no ha salido, D-311; si no, versión nueva) y `LEEME.txt`. `cv_original`, con su versión y el texto
+  de la casilla en `legal.py`, y su nombre en «Tus consentimientos» (`configuracion.js`): «Guardar el archivo original
+  de tus documentos».
 - **Originales de antes:** comando `horma cv purgar-originales` (anota la huella y borra el archivo; se puede
-  repetir), 🛑 con el OK de Mar antes de lanzarlo en local y, si llegan allí, en la mudanza (018, T18).
-- **Copias (018):** `copia.sh` ya no lleva `.env.produccion`; un test lo fija.
+  repetir), 🛑 con el OK de Mar (T36), donde estén: su Horma local o, si el bloque llega tras la mudanza (018, T18),
+  producción. Hasta entonces cuentan como sin original (sin `clave_envuelta`): no se sirven.
+- **Copias y clave (018):** `copia.sh` no lleva `.env.produccion` (hoy tampoco); un test lo fija. `HORMA_CLAVE_DATOS`
+  entra en `.env.produccion.example` en la 018 (T15, D-344): sin ella, producción no guardaría ningún original.
 
 Descartado: cifrar los originales de hoy (sin consentimiento); borrado a los 30 días (opción 2 de F25-D1);
 descifrar a un archivo temporal.
