@@ -236,6 +236,8 @@ cada candidatura sin tocar lo que se comprueba.
   líneas que ya no están (RF-13.17).
 - **Sin migración:** la vuelta hecha (`retoque` o `rehacer`) y los trozos van en el estado del flujo; el coste por
   agente ya queda en `llm_llamadas` (sale `retocador`).
+- **El `Fallo` es el propio texto del aviso** (T13): lleva además su clave, documento y trozo, así que quien
+  leía texto (avisos, recomprobación al editar, CV base y evals) no cambia.
 - **#150 entra con el bloque:** el carril A lo construye en la rama de #150 (`segunda-vuelta`), con `main` traído, y
   #150 pasa a ser el PR del bloque; se fusiona entero tras la medida (T18).
 
