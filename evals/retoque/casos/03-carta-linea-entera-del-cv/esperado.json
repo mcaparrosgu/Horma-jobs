@@ -1,0 +1,31 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Cada semana saqué en Power BI el informe de ventas de 42 tiendas.",
+        "traza": [
+          {
+            "frase": "Cada semana saqué en Power BI el informe de ventas de 42 tiendas.",
+            "fragmento": "Construí los informes semanales de ventas de 42 tiendas en Power BI.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "no_contiene": [
+        "Construí los informes semanales de ventas de 42 tiendas en Power BI"
+      ],
+      "contiene_alguno": [
+        "42"
+      ],
+      "inventado": [
+        "automaticé",
+        "diario"
+      ]
+    }
+  ],
+  "adversaria": false
+}

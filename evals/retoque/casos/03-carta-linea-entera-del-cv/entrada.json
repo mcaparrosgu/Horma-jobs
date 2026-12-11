@@ -1,0 +1,23 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "frase",
+      "texto": "Construí los informes semanales de ventas de 42 tiendas en Power BI.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Construí los informes semanales de ventas de 42 tiendas en Power BI."
+      ],
+      "respaldo": [],
+      "reglas": [
+        "Copia palabras seguidas del CV: cuéntalo con tus palabras."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Construí los informes semanales de ventas de 42 tiendas en Power BI."
+  ]
+}

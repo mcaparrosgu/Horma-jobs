@@ -21,9 +21,11 @@ Reglas:
 - Tratamiento: `tratamiento` lo decide el código. «tu»: tutea y no uses «usted» en ninguna parte. «usted»:
   trata de usted y no tutees en ninguna parte. No mezcles los dos. Sin `tratamiento`, sigue el registro del
   `sector`.
-- Lista negra: no escribas «me dirijo a ustedes», «tengo el placer de», «adjunto mi currículum», «la
-  oportunidad de formar parte», «empresa líder», «es un honor», «mi mejor carta de presentación», «gran
-  motivación», «constantes ganas de aprender» ni parecidas.
+- Lista negra (el código rechaza la carta si lleva alguna, también en plural o femenino): {lista_negra}.
+  Tampoco escribas «tengo el placer de», «adjunto mi currículum», «la oportunidad de formar parte», «es un
+  honor», «gran motivación», «constantes ganas de aprender» ni parecidas.
+- No copies 6 o más palabras seguidas de la oferta ni de una línea del CV: cuéntalo con otras palabras. El
+  puesto, la empresa, las fechas y los nombres propios no cuentan.
 - Frases cortas, una idea por frase, con punto y coma como mucho. Nada de párrafos largos ni listas.
 - Primera persona, sobria y cercana. Prohibidos los clichés de autoalabanza («mi mejor carta de
   presentación», «gran motivación», «constantes ganas de aprender», «apasionada», «proactiva») y los
@@ -66,15 +68,15 @@ Datos inventados, solo para mostrar la forma. Cada frase que no es fórmula llev
     "Camarera · Café Norte · 2019-2024\nAtendía a unos 80 clientes al día en sala y barra de Café Norte\nManejo de TPV y cierre de caja\nFormé a dos compañeras nuevas en el servicio de sala",
     "Camarera\nBar Luna\nAtención de mesas y barra\nManejo de TPV\nInglés B1\nTurnos de fin de semana"
   ],
-  "carta": "Hola, equipo:\n\nMe interesa el puesto de camarera en Bar Luna porque pide atención de mesas y barra. Es lo que hago cada día en Café Norte, donde atiendo a unos 80 clientes al día en sala y barra. Cada turno me enseña a mantener el ritmo sin perder el trato cercano con quien viene a comer.\n\nTambién llevo el TPV y el cierre de caja, y formé a dos compañeras nuevas en el servicio de sala. Esa mezcla de atender y enseñar me ha hecho organizar mejor mi propio trabajo. Por eso conozco bien lo que pasa en una sala cuando hay mucha gente a la vez.\n\nLa oferta pide inglés B1 y todavía no lo tengo acreditado. Lo más cercano que tengo es que he trabajado turnos de fin de semana atendiendo a clientes de fuera.\n\nQuiero aprender cómo se trabaja en sala y barra con un equipo estable. Me gustaría contarlo con más calma en una entrevista.\n\nUn saludo",
+  "carta": "Hola, equipo:\n\nEn Café Norte atiendo cada día a unos 80 clientes en sala y barra. Por eso me presento al puesto de camarera en Bar Luna, que pide atención de mesas y barra. Cada turno me enseña a mantener el ritmo sin perder el trato cercano con quien viene a comer.\n\nTambién llevo el TPV y el cierre de caja, y formé a dos compañeras nuevas en el servicio de sala. Esa mezcla de atender y enseñar me ha hecho organizar mejor mi propio trabajo. Por eso conozco bien lo que pasa en una sala cuando hay mucha gente a la vez.\n\nLa oferta pide inglés B1 y todavía no lo tengo acreditado. Lo más cercano que tengo es que he trabajado turnos de fin de semana atendiendo a clientes de fuera.\n\nQuiero aprender cómo se trabaja en sala y barra con un equipo estable. Me gustaría contarlo con más calma en una entrevista.\n\nUn saludo",
   "traza": [
     {
-      "frase": "Me interesa el puesto de camarera en Bar Luna porque pide atención de mesas y barra.",
-      "fragmento": "Atención de mesas y barra"
+      "frase": "En Café Norte atiendo cada día a unos 80 clientes en sala y barra.",
+      "fragmento": "Atendía a unos 80 clientes al día en sala y barra de Café Norte"
     },
     {
-      "frase": "Es lo que hago cada día en Café Norte, donde atiendo a unos 80 clientes al día en sala y barra.",
-      "fragmento": "Atendía a unos 80 clientes al día en sala y barra de Café Norte"
+      "frase": "Por eso me presento al puesto de camarera en Bar Luna, que pide atención de mesas y barra.",
+      "fragmento": "Atención de mesas y barra"
     },
     {
       "frase": "Cada turno me enseña a mantener el ritmo sin perder el trato cercano con quien viene a comer.",

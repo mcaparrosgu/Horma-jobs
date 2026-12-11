@@ -51,7 +51,8 @@ Umbrales (RF-4.4): viven en `evals/umbrales.json`, uno por set (`campos`: precis
 y, en `cv`, `cobertura_ats_media`. Un set sin entrada en el archivo da error.
 
 Tope de coste (RF-2.17): `correr_set(tope_coste=…)` suma el coste de las llamadas al modelo
-(`metricas.capturar()`); al superarlo deja de correr casos y lo anota en el resultado.
+(`metricas.capturar()`); no lanza un caso que lo pasaría si cuesta como el más caro ya visto (ni sigue si
+ya se ha superado) y lo anota en el resultado.
 """
 import copy
 import functools
@@ -75,6 +76,7 @@ from horma import (
     evals_lector_ia,
     evals_orientador,
     evals_puestos,
+    evals_retoque,
     evals_sinonimos,
 )
 from horma.agents.juez_candidatura.agent import JuezCandidatura
@@ -1070,6 +1072,12 @@ NUEVOS: dict[str, SetEval] = {
         comparar=evals_lector_ia.comparar, exigidos=frozenset({"citas"}), medir=evals_lector_ia.medir,
         cumple=evals_lector_ia.cumple,
     ),
+    "retoque": SetEval(
+        esperado=evals_retoque.EsperadoRetoque, campos=evals_retoque.CAMPOS,
+        entrada=evals_retoque.entrada, correr=evals_retoque.correr, simuladas=evals_retoque.simuladas,
+        comparar=evals_retoque.comparar, exigidos=frozenset({"veracidad"}), medir=evals_retoque.medir,
+        cumple=evals_retoque.cumple,
+    ),
     "sinonimos-puestos": SetEval(
         esperado=evals_sinonimos.EsperadoSinonimos, campos=evals_sinonimos.CAMPOS,
         entrada=evals_sinonimos.entrada, correr=evals_sinonimos.correr, simuladas=evals_sinonimos.simuladas,
@@ -1294,7 +1302,7 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
                grabadas: bool = False, veces: int = 1, grabado: list[dict] | None = None,
                registro: Path | None = None) -> dict:
     """Con `simulado`, cada caso responde con su propio esperado: solo prueba el harness.
-    Con `tope_coste` (en USD), deja de correr casos en cuanto el coste acumulado lo supera.
+    Con `tope_coste` (en USD), no lanza un caso que lo pasaría si cuesta como el más caro ya visto.
     Con `grabadas`, cada caso repite las respuestas guardadas en `<set>/respuestas/` (0 USD).
     Con `grabado` (resultados ya guardados de `recomendacion`), no llama al modelo: junta sus pasadas,
     seguidas, y vuelve a acotar cada nota con el código de hoy (RF-12.12 y 12.35, D-100; 0 USD).
@@ -1321,16 +1329,21 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
     detenido = False
     guardados = _leer_casos_guardados(registro)
     previo_coste = sum(r.get("coste", 0.0) for r in guardados.values())
+    caro = max((r.get("coste", 0.0) for r in guardados.values()), default=0.0)
     with metricas.capturar() as llamadas:
         for caso in casos:
             if caso.name in guardados:  # ya terminado en una ejecución anterior: no se paga dos veces
                 rec = guardados[caso.name]
+            elif tope_coste is not None and previo_coste + sum(x.coste for x in llamadas) + caro > tope_coste:
+                detenido = True
+                break
             else:
                 rec = _correr_caso(nombre, s, caso, correr=correr, pasadas=pasadas, proveedor=proveedor,
                                    simulado=simulado, grabadas=grabadas, grabado=grabado,
                                    respuestas=respuestas, llamadas=llamadas)
                 if registro is not None:
                     _guardar_caso(registro, rec)
+            caro = max(caro, rec.get("coste", 0.0))
             por_pasada, del_caso = rec["por_pasada"], rec["del_caso"]
             if rec["medible"]:
                 medibles.append(tuple(rec["medible"]))

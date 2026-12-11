@@ -19,6 +19,8 @@ import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 
+from horma.tools.comprobaciones import Fallo
+
 _SEPARADOR = re.compile(r"[·|—–]| - ")
 _TITULO = re.compile(r"^\s*#{1,6}\s")
 _VINETA = re.compile(r"^\s*(?:[-*+•>]+|\d+[.)])\s+")
@@ -167,19 +169,47 @@ def _sin_saludo_ni_despedida(carta: str) -> str:
     return "\n".join(lineas)
 
 
-def _unidades(contenido: str, por_frase: bool) -> list[str]:
+def citas_del_cv_adaptado(traza: Sequence, cv_traza: Sequence, cv: str,
+                          fuentes: Sequence[str]) -> list[dict]:
+    """La carta puede citar el CV adaptado (D-331, F1): esa cita se cambia por las de su línea en la traza
+    del CV, que llevan al maestro. Una cita que no está en ninguna fuente ni en una línea trazada se queda
+    y `verificar_trazabilidad` la rechaza."""
+    claves = [_clave(f) for f in fuentes]
+    texto_cv = _clave(cv)
+    lineas = [(_clave(_campo(t, "frase")), _citas(t)) for t in cv_traza]
+    lineas = [(frase, citas) for frase, citas in lineas if frase and frase in texto_cv]
+
+    def del_maestro(cita: str) -> list[str]:
+        clave = _clave(cita)
+        if not clave or any(clave in f for f in claves):
+            return [cita]
+        return next((citas for frase, citas in lineas if clave in frase), [cita])
+
+    salida = []
+    for t in traza:
+        citas = list(dict.fromkeys(x for c in _citas(t) for x in del_maestro(c)))[:3]
+        salida.append({"frase": _campo(t, "frase"), "fragmento": citas[0],
+                       "fragmentos": citas if len(citas) > 1 else []})
+    return salida
+
+
+def _unidades(contenido: str, por_frase: bool, trazadas: Mapping = {}) -> list[str]:
     """Lo que necesita traza: las líneas (las del resumen, por frases) o, en la carta, cada frase."""
     if por_frase:
         cuerpo = _sin_saludo_ni_despedida(contenido)
         return [f for linea in frases(cuerpo) for f in _FIN_DE_FRASE.split(linea) if f.strip()]
     # En el CV, el resumen puede ir en una línea con varias frases: cada frase lleva su traza.
+    # Lo anterior al primer encabezado también es resumen (D-331, F6), salvo que la línea ya tenga su traza.
     unidades, en_resumen = [], False
+    previo = any(x.lstrip().startswith("##") for x in contenido.splitlines())   # solo si hay secciones
     for linea in contenido.splitlines():
         if _TITULO.match(linea):
             en_resumen = _clave(_TITULO.sub("", linea)) == "resumen"
+            previo = previo and not linea.lstrip().startswith("##")
             continue
         for f in frases(linea):
-            unidades.extend([x for x in _FIN_DE_FRASE.split(f) if x.strip()] if en_resumen else [f])
+            partir = en_resumen or (previo and not _SEPARADOR.search(f) and _clave(f) not in trazadas)
+            unidades.extend([x for x in _FIN_DE_FRASE.split(f) if x.strip()] if partir else [f])
     return unidades
 
 
@@ -197,24 +227,29 @@ def verificar_trazabilidad(contenido: str, traza: Sequence, fuentes: str | Seque
     traza_por_frase = {_clave(_campo(t, "frase")): _citas(t) for t in traza}
     exentas = {_clave(f) for f in formulas_cortesia}
 
+    unidades = _unidades(contenido, por_frase, traza_por_frase)
+
     # 3. fechas: ninguna puede faltar en las fuentes
     fechas_fuentes = {f for fuente in lista for f in _FECHA.findall(_limpiar(fuente))}
     for fecha in dict.fromkeys(_FECHA.findall(_limpiar(contenido))):
         if fecha not in fechas_fuentes:
-            errores.append(f"Fecha que no está en {nombre}: {fecha}")
+            errores.append(Fallo(f"Fecha que no está en {nombre}: {fecha}", "trazabilidad_fecha",
+                                 next((u for u in unidades if fecha in _limpiar(u)), None)))
 
-    for frase in _unidades(contenido, por_frase):
+    for frase in unidades:
         if _clave(frase) in exentas:
             continue
         citas = traza_por_frase.get(_clave(frase))
         # 1. toda frase tiene traza
         if not citas:
-            errores.append(f"Frase sin origen en la traza: «{frase}»")
+            errores.append(Fallo(f"Frase sin origen en la traza: «{frase}»", "trazabilidad_sin_traza",
+                                 frase))
             continue
         # 2. cada cita está en alguna fuente
         ausente = next((c for c in citas if not any(_clave(c) in f for f in claves_fuentes)), None)
         if ausente is not None:
-            errores.append(f"El fragmento no está en {nombre}: «{ausente}» (frase «{frase}»)")
+            errores.append(Fallo(f"El fragmento no está en {nombre}: «{ausente}» (frase «{frase}»)",
+                                 "trazabilidad_fragmento", frase))
             continue
         # 4. la frase no añade datos a su fragmento. En la carta, una frase puede juntar datos de varias
         # líneas del CV: vale cualquier palabra que esté en alguna fuente (lo inventado sigue sin valer).
@@ -225,5 +260,7 @@ def verificar_trazabilidad(contenido: str, traza: Sequence, fuentes: str | Seque
         raices = {_raiz(p) for p in en_fragmento}
         for termino in _terminos_a_comprobar(frase, cabeceras=not por_frase):
             if termino not in en_fragmento and _raiz(termino) not in raices:
-                errores.append(f"«{termino}» no aparece en el fragmento de origen de la frase «{frase}»")
+                errores.append(Fallo(
+                    f"«{termino}» no aparece en el fragmento de origen de la frase «{frase}»",
+                    "trazabilidad_termino", frase))
     return errores

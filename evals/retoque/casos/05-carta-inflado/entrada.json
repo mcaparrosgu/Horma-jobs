@@ -1,0 +1,26 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "frase",
+      "texto": "La oferta es de coordinar auxiliares, el mismo trabajo que hacía en Los Olmos.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas."
+      ],
+      "respaldo": [
+        "Jefa de turno · Residencial Los Olmos · abril de 2022 a octubre de 2026"
+      ],
+      "reglas": [
+        "Suena más grande de lo que consta: no digas que es el mismo trabajo."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+    "Jefa de turno · Residencial Los Olmos · abril de 2022 a octubre de 2026"
+  ]
+}

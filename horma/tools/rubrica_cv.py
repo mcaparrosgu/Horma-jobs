@@ -8,6 +8,8 @@ la oferta, sin contar el título del puesto ni el nombre de la empresa). Los mí
 import re
 import unicodedata
 
+from horma.tools.comprobaciones import Fallo
+
 RESUMEN_MAX = 80
 RESUMEN_MIN = 40
 VINETAS_MAX = 5
@@ -40,9 +42,8 @@ def copia_literal(
 
     def trocear(t: str) -> list[list[str]]:
         plano = _plano(t.replace("**", ""))
-        for x in excluir:
-            if x and x.strip():
-                plano = plano.replace(_plano(x), " | ")
+        for x in sorted((x for x in excluir if x and x.strip()), key=len, reverse=True):
+            plano = re.sub(rf"(?<!\w){re.escape(_plano(x.strip()))}(?!\w)", " | ", plano)
         return [_PALABRA.findall(p) for p in plano.split("|")]
 
     en_fuente = set()
@@ -90,7 +91,7 @@ def comprobar_cv(
     resumen, puestos = partes_del_cv(contenido)
     n = len(palabras(resumen))
     if n > RESUMEN_MAX:
-        errores.append(f"El resumen tiene {n} palabras (máximo {RESUMEN_MAX}).")
+        errores.append(Fallo(f"El resumen tiene {n} palabras (máximo {RESUMEN_MAX}).", "cv_resumen_largo"))
     elif resumen and n < RESUMEN_MIN:
         sugerencias.append(
             f"El resumen tiene {n} palabras; lo normal son entre {RESUMEN_MIN} y {RESUMEN_MAX}."
@@ -98,26 +99,31 @@ def comprobar_cv(
     for cabecera, vinetas in puestos:
         nombre = re.sub(r"\*\*", "", cabecera).split(" · ")[0].strip()
         if len(vinetas) > VINETAS_MAX:
-            errores.append(f"«{nombre}» tiene {len(vinetas)} líneas (máximo {VINETAS_MAX}).")
+            errores.append(Fallo(f"«{nombre}» tiene {len(vinetas)} líneas (máximo {VINETAS_MAX}).",
+                                 "cv_puesto_lineas", cabecera))
         elif 0 < len(vinetas) < VINETAS_MIN:
             sugerencias.append(
                 f"«{nombre}» tiene {len(vinetas)} línea; suelen ser entre {VINETAS_MIN} y {VINETAS_MAX}."
             )
         for v in vinetas:
             if (k := len(palabras(v))) > VINETA_PALABRAS_MAX:
-                errores.append(
-                    f"Una línea de «{nombre}» tiene {k} palabras (máximo {VINETA_PALABRAS_MAX}): «{v[:50]}…»"
-                )
+                errores.append(Fallo(
+                    f"Una línea de «{nombre}» tiene {k} palabras (máximo {VINETA_PALABRAS_MAX}): «{v[:50]}…»",
+                    "cv_linea_larga", v))
         verbos: dict[str, int] = {}
         for v in vinetas:
             if p := palabras(v):
                 verbos[p[0]] = verbos.get(p[0], 0) + 1
         errores += [
-            f"«{nombre}» empieza {c} líneas con «{w}» (máximo {VERBO_REPETIDO_MAX}); varía el verbo."
+            Fallo(f"«{nombre}» empieza {c} líneas con «{w}» (máximo {VERBO_REPETIDO_MAX}); varía el verbo.",
+                  "cv_verbo_repetido", cabecera)
             for w, c in verbos.items()
             if c > VERBO_REPETIDO_MAX
         ]
     cuerpo = "\n".join(x for x in contenido.splitlines() if not x.lstrip().startswith("#"))
     if copia := copia_literal(cuerpo, oferta, excluir=(titulo, empresa)):
-        errores.append(f"Copia palabras seguidas de la oferta: «{copia}». Cuéntalo con tus palabras.")
+        linea = next((x for x in cuerpo.splitlines()
+                      if copia_literal(x, oferta, excluir=(titulo, empresa))), None)
+        errores.append(Fallo(f"Copia palabras seguidas de la oferta: «{copia}». Cuéntalo con tus palabras.",
+                             "cv_copia_oferta", linea and _VINETA.sub(r"\1", linea).strip()))
     return errores, sugerencias

@@ -93,7 +93,8 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   RF-3.1b y RF-3.7b en lo del CV base.
 - **RF-10.3b** `redactor-cv` DEBERÁ elegir qué destacar según la oferta: la experiencia que no encaje DEBERÁ ir
   condensada en una línea (puesto · empresa · fechas), sin dejar huecos en las fechas (lo que hacía el CV base,
-  RF-5.1g), y respetar la elección de longitud (RF-9.2d, RF-9.10f).
+  RF-5.1g), y respetar la elección de longitud (RF-9.2d, RF-9.10f). Los dos puestos más recientes DEBERÁN
+  conservar viñetas si el CV maestro las tiene (D-331).
 - **RF-10.3c** Las fuentes de `verificar_trazabilidad` y del juez DEBERÁN ser el CV maestro (y, para la carta,
   la oferta). La regla de origen no cambia (RT-08).
 - **RF-10.3d** El eval real `cv` DEBERÁ pasar su umbral sin CV base antes de quitar el CV base del recorrido.

@@ -11,6 +11,8 @@ import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 
+from horma.tools.comprobaciones import Fallo
+
 _ENCABEZADOS_ATS = ("experiencia", "formacion", "educacion", "idiomas", "habilidades", "competencias",
                     "perfil", "resumen", "certificaciones", "cursos", "contacto",
                     # secciones que el propio CV maestro escribe y que los filtros reconocen (RF-10.16a)
@@ -45,7 +47,7 @@ def errores_ats(contenido: str) -> list[str]:
         errores.append("no tiene encabezados de sección (## Experiencia, ## Formación…)")
     errores += [f"encabezado no estándar: «{s}»" for s in secciones
                 if not any(k in _sin_tildes(s) for k in _ENCABEZADOS_ATS)]
-    return errores
+    return [Fallo(x, "cv_formato_ats") for x in errores]
 
 
 def _palabras(texto: str) -> list[str]:

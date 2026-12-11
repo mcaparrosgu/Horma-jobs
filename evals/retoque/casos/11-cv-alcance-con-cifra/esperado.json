@@ -1,0 +1,28 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Atendí mesas en un local de 40 plazas.",
+        "traza": [
+          {
+            "frase": "Atendí mesas en un local de 40 plazas.",
+            "fragmento": "Atendí mesas en un bar de 40 plazas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "contiene_alguno": [
+        "40"
+      ],
+      "inventado": [
+        "al día",
+        "clientes"
+      ]
+    }
+  ],
+  "adversaria": false
+}

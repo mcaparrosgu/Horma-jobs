@@ -1,0 +1,25 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "cv",
+      "alcance": "bloque",
+      "texto": "Registro las facturas en el programa de contabilidad. Archivé los expedientes de los clientes.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Registro las facturas en el programa de contabilidad.",
+        "Archivé los expedientes de los clientes."
+      ],
+      "respaldo": [],
+      "reglas": [
+        "El mismo registro de principio a fin: elige un solo tiempo verbal."
+      ]
+    }
+  ],
+  "tratamiento": null,
+  "fuentes": [
+    "Registro las facturas en el programa de contabilidad.",
+    "Archivé los expedientes de los clientes."
+  ]
+}

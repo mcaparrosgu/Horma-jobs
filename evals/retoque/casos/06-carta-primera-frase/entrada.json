@@ -1,0 +1,26 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "frase",
+      "texto": "El puesto de coordinadora en Residencia El Pinar pide organizar turnos y trato con familias.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Coordinadora de auxiliares\nResidencia El Pinar\nOrganizar turnos"
+      ],
+      "respaldo": [
+        "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas."
+      ],
+      "reglas": [
+        "La primera frase une el puesto con un hecho de ella."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Coordinadora de auxiliares\nResidencia El Pinar\nOrganizar turnos",
+    "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas."
+  ]
+}
