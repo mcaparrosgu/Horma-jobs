@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from horma.schemas.filtros import Contrato, Idioma, Pais
+from horma.schemas.filtros import JORNADAS, Contrato, Idioma, Pais
 from horma.schemas.taxonomia import Familia, Nivel, Sector
 from horma.tools import lugar
 
@@ -91,6 +91,11 @@ class Preferencias(BaseModel):
     @classmethod
     def _unicos(cls, v: list) -> list:
         return _sin_duplicados(v)
+
+    @field_validator("contratos")
+    @classmethod
+    def _sin_jornada(cls, v: list) -> list:
+        return [c for c in v if c not in JORNADAS]   # lo guardado antes de D-325 se ignora
 
     @field_validator("lugares")
     @classmethod

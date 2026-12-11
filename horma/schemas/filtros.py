@@ -24,6 +24,10 @@ Idioma = Literal[
 PAISES: tuple[str, ...] = get_args(Pais)
 CONTRATOS: tuple[str, ...] = get_args(Contrato)
 IDIOMAS: tuple[str, ...] = get_args(Idioma)
+# La jornada no es un contrato (D-325): hasta que sea un dato propio (D-324), no se puede elegir y la oferta
+# que solo la dice cuenta como «sin dato».
+JORNADAS: tuple[str, ...] = ("jornada_completa", "media_jornada")
+CONTRATOS_ELEGIBLES: tuple[str, ...] = tuple(c for c in CONTRATOS if c not in JORNADAS)
 
 
 class NormalizacionOferta(BaseModel):
