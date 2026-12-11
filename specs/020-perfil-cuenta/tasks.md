@@ -3,10 +3,10 @@ type: tasks
 title: Perfil por vistas, la entrevista y Cuenta — Desglose de tareas
 description: Tareas pequeñas y comprobables de la spec 020 (paso 12 del PRD), en tres ramas — las once rápidas de F23 (ya); Perfil por vistas y la entrevista como vista; «Cuenta» y la cabecera —, cada tarea con su test, sin modelo nuevo, sin migración, sin gasto de evals y un solo lote de pruebas de Mar en el servidor (D-262, D-329, D-330, D-332).
 tags: [tareas, frontend, perfil, entrevista, cuenta]
-status: draft
+status: active
 sources: [./plan.md]
 generated: { at: 2026-12-11 }
-verified: null
+verified: { by: human, at: 2026-12-11 }
 stale_after: null
 ---
 
@@ -27,7 +27,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Pruebas manuales (D-262):** un solo lote, en T21.
 
 ### Spec
-- [ ] T00 — 🛑 Aclaraciones, spec, plan y tareas: Mar las firma por su resumen de una página (D-262).
+- [x] T00 — 🛑 Aclaraciones, spec, plan y tareas, firmadas por Mar el 11-dic (15:36), por su resumen de una página:
+  «firmo» (D-262). Con ellas, el bloque I de la 014 y el N de la 015.
 
 ### R · `f23-rapidas` (RF-20.1 a RF-20.5) · ya
 Las nueve que corrigen lo especificado, primero y sin esperar; la 2 y la 8 (cambian un RF), al final, con la

@@ -3,10 +3,10 @@ type: spec
 title: Perfil por vistas, la entrevista y Cuenta — Spec funcional
 description: Requisitos en notación EARS de la spec 020 (paso 12 del PRD), salida de la auditoría de UX F23. Las once mejoras rápidas (la 2, pregunta de la entrevista en texto del cuerpo, y la 8, «Reutilizar respuestas» de una sola elección, cambian un RF); Perfil con un menú de cinco vistas y su dirección cada una (sustituye RF-10.5b y RF-10.5c); la entrevista como vista de Perfil, con «Terminar por hoy» (sustituye RF-16.29 y cambia RF-16.17, RF-16.21 y RF-16.28); y la pestaña «Cuenta», que sustituye a Configuración, con el tema y «Salir» dentro y la cabecera del móvil en dos filas (sustituye RF-10.1c y cambia RF-6.3, RF-6.3c y RF-15.17). D-329, D-330 y D-332. Sin modelo nuevo, sin migración y sin gasto.
 tags: [spec, frontend, perfil, entrevista, cuenta, navegacion, accesibilidad]
-status: draft
+status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../006-rediseno-2c/spec.md, ../010-simplificacion/spec.md, ../011-aplicacion-autonoma/spec.md, ../015-privacidad-cuenta/spec.md, ../016-entrevista/spec.md]
 generated: { at: 2026-12-11 }
-verified: null
+verified: { by: human, at: 2026-12-11 }
 stale_after: null
 ---
 

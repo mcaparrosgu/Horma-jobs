@@ -3,10 +3,10 @@ type: plan
 title: Perfil por vistas, la entrevista y Cuenta — Plan
 description: Piezas, archivos, ramas y costes de la spec 020 (paso 12 del PRD). Solo frontend y dos cambios pequeños de servicio («Terminar por hoy» y las rutas); sin agente, sin migración, 0 € al mes y 0 USD de evals. Tres ramas: rápidas, Perfil con la entrevista, y Cuenta.
 tags: [plan, frontend, perfil, entrevista, cuenta]
-status: draft
+status: active
 sources: [./spec.md, ./clarifications.md, ../006-rediseno-2c/spec.md, ../016-entrevista/plan.md]
 generated: { at: 2026-12-11 }
-verified: null
+verified: { by: human, at: 2026-12-11 }
 stale_after: null
 ---
 
