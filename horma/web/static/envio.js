@@ -1,7 +1,10 @@
 // «Horma envía por ti» (spec 011, RF-11.2 a 11.5c): la ventana de activación, común a Ofertas y Configuración.
 // Los textos que ella acepta los da el servidor (se guardan tal cual con su consentimiento).
 
-const REUTILIZAR = [["misma", TEXTOS.envio.misma], ["parecida", TEXTOS.envio.parecida], ["nunca", TEXTOS.envio.nunca]];
+// Cada opción y lo que guarda (RF-20.3): una sola elección, siempre con una marcada.
+const REUTILIZAR = [["nunca", TEXTOS.envio.nunca, []], ["misma", TEXTOS.envio.misma, ["misma"]],
+                    ["parecida", TEXTOS.envio.parecida, ["misma", "parecida"]]];
+let gruposReutilizar = 0;
 
 function casilla(texto, marcada, alCambiar) {
   const l = nodo("label", null, "casilla");
@@ -13,21 +16,29 @@ function casilla(texto, marcada, alCambiar) {
   return l;
 }
 
-// Las tres casillas de «Reutilizar respuestas»: «Nunca reutilizar» desmarca las otras dos y al revés (RF-11.5b).
+// «Reutilizar respuestas»: tres opciones de una sola elección (RF-20.3).
 function grupoReutilizar(marcadas, alCambiar) {
   const caja = nodo("fieldset", null, "grupo");
   caja.append(nodo("legend", TEXTOS.envio.reutilizar));
-  const casillas = REUTILIZAR.map(([valor, texto]) => {
-    const l = casilla(texto, marcadas.includes(valor), (si) => {
-      if (si) {
-        for (const [v, , c] of casillas) if ((v === "nunca") !== (valor === "nunca")) c.checked = false;
-      }
+  const nombre = `reutilizar-${++gruposReutilizar}`;
+  const actual = ["parecida", "misma"].find((v) => marcadas.includes(v)) || "nunca";
+  let elegidas = [];
+  for (const [valor, texto, guarda] of REUTILIZAR) {
+    const l = nodo("label", null, "casilla");
+    const i = nodo("input");
+    i.type = "radio";
+    i.name = nombre;
+    i.value = valor;
+    i.checked = valor === actual;
+    if (i.checked) elegidas = guarda;
+    i.addEventListener("change", () => {
+      elegidas = guarda;
       if (alCambiar) alCambiar(caja.valor());
     });
-    return [valor, l, l.firstChild];
-  });
-  caja.append(...casillas.map(([, l]) => l));
-  caja.valor = () => casillas.filter(([, , c]) => c.checked).map(([v]) => v);
+    l.append(i, nodo("span", texto));
+    caja.append(l);
+  }
+  caja.valor = () => [...elegidas];
   return caja;
 }
 
