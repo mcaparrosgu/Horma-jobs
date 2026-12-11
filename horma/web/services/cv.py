@@ -77,7 +77,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
         texto = convertir_cv(contenido, tipo)
     except ArchivoNoValido as e:
         raise ArchivoRechazado(422, str(e)) from e
-    texto, quitadas = filtrar(cubrir_bajas(texto)) if texto else (texto, [])   # RF-15.5: lo delicado no se guarda
+    texto, quitadas = filtrar(cubrir_bajas(texto)) if texto else (texto, [])   # RF-15.5
     if clase is None:
         detectada = clasificar_documento(texto or "")
         if detectada == "duda":
