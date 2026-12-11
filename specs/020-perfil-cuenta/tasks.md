@@ -80,7 +80,8 @@ pendiente).
   - **Test:** «Sin cifras» sale bajo su experiencia con su acción, «Dar por visto» e «Ideas para medirlo»; dar por
     visto lo quita también de «Por hacer».
 - [ ] T12 — «Tu CV y documentos» (RF-20.13).
-  - **Test:** el orden de RF-20.13; «Cambiar diseño» plegado; por documento, «Ver» y «Más» con sus cuatro acciones;
+  - **Test:** el orden de RF-20.13; «Cambiar diseño» plegado; por documento, «Ver» y «Más» con sus acciones
+    («Descargar» y «Borrar el original», solo si hay original; D-336);
     el aviso de CV largo, solo aquí (RF-10.5d).
 - [ ] T13 — «Cómo escribes», en su vista (RF-20.14).
 - [ ] T14 — La entrevista como vista (RF-20.17, RF-20.18, RF-20.20 a RF-20.22).
