@@ -112,6 +112,21 @@ Pequeña y aparte para fusionarla antes de desplegar (018, semana 2): sin ella, 
   «Sube tu CV», los avisos de RF-15.19 y 15.20. Versión de la política en `config.py`; al entrar con una versión
   vieja, la ve antes de seguir.
 
+## Bloque N · Correo con tus ofertas nuevas (RF-15.29 a 15.35; D-324, paso 7)
+Tras el resto del paso 7, en el carril A: usa su correo saliente (SES, D-180) y sus tareas periódicas.
+
+- **Datos (una migración pequeña):** en los ajustes de la usuaria, `correo_ofertas` (`nunca`, `semanal` o `diario`;
+  `nunca` de fábrica) y `correo_ofertas_ultimo` (fecha del último enviado). El consentimiento, con el de siempre.
+- **Periódica `correo_ofertas`** (en el `worker`, con cerrojo y clave por usuaria y periodo, como las del paso 11):
+  busca con `buscar_ofertas` y la copia de «Qué buscas», puntúa lo que falte con el tope de lo que Horma hace sola
+  (spec 017) y monta el correo con una plantilla fija (HTML y texto), con los textos escapados.
+- **Baja:** enlace con un token firmado (sin sesión) y la cabecera `List-Unsubscribe` con `List-Unsubscribe-Post`;
+  las dos retiran el consentimiento. Rebotes y quejas, por el aviso de SES a un aviso web, como el correo entrante del paso 7 (D-256).
+- **Cuenta:** el apartado, con el interruptor y la frecuencia; sin correo de contacto, el aviso con el enlace.
+- **Política:** versión nueva con la finalidad, el proveedor (SES) y la baja.
+- **Coste:** 0 USD de construir (correo y modelo simulados). En uso, SES ~0,10 USD por 1.000 correos y la puntuación
+  dentro de los 0,10 USD al día de lo que Horma hace sola: no sube ningún tope.
+
 ## Costes
 | Qué | Cuánto |
 |---|---|
