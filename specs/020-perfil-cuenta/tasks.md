@@ -33,32 +33,36 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### R · `f23-rapidas` (RF-20.1 a RF-20.5) · ya
 Las nueve que corrigen lo especificado, primero y sin esperar; la 2 y la 8 (cambian un RF), al final, con la
 spec firmada.
-- [ ] T01 — Capturas que faltan (F23, apartado 4; ½ h): Perfil sin CV, las esperas con barra de avance y los
+
+**Hecho el 11-dic:** `tests/test_s20_t02_rapidas.py`; suite de s6, s10 a s17 y s20, 1571 en verde; capturas a 390 y
+1280 px, en claro y en oscuro: 194 bien y 2 sin sacar (`candidaturas-parar` a 1280 px: el envío de prueba ya no estaba
+pendiente).
+- [x] T01 — Capturas que faltan (F23, apartado 4; ½ h): Perfil sin CV, las esperas con barra de avance y los
   errores, en `tests/capturas.js` y `tests/capturas_datos.py`.
   - **Test:** el script genera las nuevas a 1280 y 390 px, en claro y en oscuro; revisadas, lo que falle se anota
     aquí como tarea.
-- [ ] T02 — Rápida 6: textos (RF-20.4).
+- [x] T02 — Rápida 6: textos (RF-20.4).
   - **Test:** los textos nuevos están y ninguno de los viejos queda en `static/` ni en `tools/evaluar_condiciones.py`;
     el sueldo no comparable dice lo escrito en la oferta y «: no podemos compararlo con tu sueldo mínimo».
-- [ ] T03 — Rápidas 1, 3, 4, 5, 9, 10 y 11 (RF-20.5).
+- [x] T03 — Rápidas 1, 3, 4, 5, 9, 10 y 11 (RF-20.5).
   - **Test:** el botón de tema dice «Tema claro» con el oscuro puesto y «Tema oscuro» con el claro, con
     `aria-pressed`; «Parar todo» lleva la clase de secundario en los dos sitios; `scroll-padding-top` en `html`;
     capturas: «Tu entrevista» tras «Por resolver» en el móvil, chevrones alineados, botones del móvil sin partir y
     primario primero en la oferta desplegada.
-- [ ] T04 — Rápida 7: lista vacía de Ofertas con salida (RF-20.5, 7).
+- [x] T04 — Rápida 7: lista vacía de Ofertas con salida (RF-20.5, 7).
   - **Test:** con la vista de «Mostrar» vacía y 4 ofertas con candidatura, sale «No hay ofertas nuevas. Tienes 4 con
     candidatura» y «Verlas» cambia «Mostrar» a esas.
-- [ ] T05 — 🛑 Tras la firma (T00). Rápida 2: pregunta de la entrevista en el texto del cuerpo (RF-20.1) y el mono solo en etiquetas cortas
+- [x] T05 — 🛑 Tras la firma (T00). Rápida 2: pregunta de la entrevista en el texto del cuerpo (RF-20.1) y el mono solo en etiquetas cortas
   (RF-20.2), con «Incluir preguntas difíciles» en el texto del cuerpo.
   - **Test:** la pregunta en curso es un encabezado con la clase de la pregunta (21 px, peso 600, sin
     `text-transform`) en `estilo.css`; ninguna casilla lleva la clase de etiqueta mono; capturas de la entrevista en
     curso.
-- [ ] T06 — 🛑 Tras la firma (T00). Rápida 8: «Reutilizar respuestas», de una sola elección (RF-20.3), en Configuración y en la ventana de
+- [x] T06 — 🛑 Tras la firma (T00). Rápida 8: «Reutilizar respuestas», de una sola elección (RF-20.3), en Configuración y en la ventana de
   activación.
   - **Test:** tres radios en un `fieldset` con `legend`, «Nunca reutilizar» marcada de fábrica; guardar cada opción
     da `[]`, `["misma"]` y `["misma", "parecida"]`; lo guardado como `["parecida"]` marca la tercera; sin migración;
     `responder_formulario` y `guardadas_visibles` siguen igual (sus tests, en verde).
-- [ ] T07 — Cierre del bloque: suite en verde, capturas revisadas y PR.
+- [x] T07 — Cierre del bloque: suite en verde, capturas revisadas y PR.
 
 ### M y E · `perfil-vistas` (RF-20.6 a RF-20.22) · semanas 3 y 4
 - [ ] T08 — Direcciones de las vistas (RF-20.7, RF-20.15): `/perfil/<vista>` sirve Perfil; una desconocida, a
