@@ -190,11 +190,29 @@ la clave; «fuera de las copias» son las de la base y los documentos.
 guardan, salvo el archivo original que ella pide guardar, cifrado y con consentimiento explícito (art. 9.2 a), que
 nunca llega al modelo. La revisión de líneas rojas se rehace y se firma en el paso 9.
 
+**D-353 (12-dic; cambia D-336 y D-340):** la casilla pasa a ser una pregunta tras leer el documento, con alerta si hay
+datos delicados, y las líneas quitadas dejan de guardarse. Motivo de Mar: borrar sin más es «poco práctico, porque la
+gente querrá consultar a ver qué currículums ha subido». La lista de documentos, con su nombre, su fecha y su texto, se queda
+siempre, guarde o no el original.
+- **Se pregunta siempre, no solo si se detecta algo:** el filtro falla a veces (T23 y T30) y no ve fotos ni escaneos; el
+  consentimiento hace falta en cualquier variante que guarde el archivo (F25, 2.2 bis, conclusión 3).
+- **«No llega a la IA», no «no llega al servidor»:** el archivo se lee en el servidor. El filtro es código, no un
+  agente: un agente tendría que mandar esos datos al proveedor del modelo.
+- **Se elige sobre el archivo entero:** quitar una línea de un PDF no es fiable (F25, 2.2 bis, conclusión 6). Del texto,
+  esas líneas se quitan siempre.
+- **Las líneas quitadas se guardaban en claro** (`cv_archivos.lineas_quitadas`, migración 0051, T05), contra la línea roja
+  del art. 9: se dejan de escribir y se vacían (T35). La entrevista ya lo hacía bien (016, plan).
+
 **Supuestos (D-262):**
-- **La casilla, en cada subida y sin marcar;** el consentimiento se registra una vez y se retira en «Cuenta». Vale
-  para los archivos de la subida en que se marca.
+- **La pregunta, en cada subida;** el consentimiento se registra una vez y se retira en «Cuenta». Vale para los archivos
+  de la subida en que se contesta. Con varios, una sola respuesta para todos: el que no quiera, «Borrar el original».
+- **El archivo espera en el navegador, no en el servidor:** al decir que sí, la página lo vuelve a mandar y Horma
+  comprueba con la huella que es el mismo. Sin copia temporal no hay nada que limpiar si ella se va.
+- **Orden:** si Horma duda entre CV y carta (RF-10.18e), primero esa pregunta; la del original, al final.
+- **La columna `lineas_quitadas` se queda, vacía,** para poder volver a la versión anterior (RF-18.13); se quita en una
+  posterior.
 - **Cartas incluidas:** también pueden llevar datos delicados.
-- **Volver a subir el mismo archivo con la casilla** añade el original al documento que ya está: sin esto no habría
+- **Volver a subir el mismo archivo y decir que sí** añade el original al documento que ya está: sin esto no habría
   forma de guardarlo después sin borrar y rehacer el perfil.
 - **La clave de cada archivo, envuelta, en una columna de `cv_archivos`;** el archivo cifrado, en el volumen de hoy.
   Con Fernet, que ya se usa (`web/cifrado.py`). Descartado un gestor de claves externo: ~1 día más (F25, 2.2 bis).
@@ -210,7 +228,7 @@ nunca llega al modelo. La revisión de líneas rojas se rehace y se firma en el 
 - **Hasta la purga, los originales de antes cuentan como «sin original»:** no se sirven en claro; Mar ve su texto,
   como verá después. La purga va donde estén: su Horma local o, si el bloque llega tras la mudanza (018, T18),
   producción.
-- **Los textos nuevos:** «nombre.pdf ya estaba subido; hemos guardado el original», «No hemos podido guardar el
+- **Los textos nuevos:** los de la pregunta (RF-15.37), «No hemos podido guardar el
   archivo original; tu documento se ha leído bien.» y, en «Tus consentimientos», «Guardar el archivo original de tus
   documentos».
 - **La política, de una vez:** si el paso 7 no ha cerrado, el bloque O entra en su versión única (D-311, como D-321);

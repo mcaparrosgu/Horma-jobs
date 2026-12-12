@@ -392,8 +392,8 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - **RF-10.18c** SI un archivo del lote falla, Horma DEBERÁ subir los válidos y avisar de cada fallido con su nombre
   y su motivo: «formato no admitido», «pesa más de N MB» o «no se ha podido leer». Un fallo NO DEBERÁ impedir los
   demás.
-- **RF-10.18d** *(D-336, 015 RF-15.36 y 15.37: se compara la huella, no el archivo; repetido con la casilla de
-  guardar el original, de un documento sin él, se le añade.)* Un archivo idéntico (mismo contenido) a otro del lote o a uno ya subido DEBERÁ ignorarse, con el
+- **RF-10.18d** *(D-336 y D-353, 015 RF-15.36 y 15.37: se compara la huella, no el archivo; si el que ya está no tiene
+  original, Horma pregunta si lo guarda y se le añade.)* Un archivo idéntico (mismo contenido) a otro del lote o a uno ya subido DEBERÁ ignorarse, con el
   aviso «nombre.pdf ya estaba subido». No se guarda dos veces ni rehace el perfil.
 - **RF-10.18e** Horma DEBERÁ decidir si cada archivo es CV o carta con RF-10.14b. SI duda de alguno, DEBERÁ
   preguntar **al final y una sola vez**: la lista de los dudosos, con un selector «CV / Carta» por cada uno y un

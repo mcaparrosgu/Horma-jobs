@@ -314,10 +314,11 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   And mi nombre, correo y teléfono nunca han llegado al modelo
 
   Scenario: El archivo de mi CV
-  Given subo mi CV sin marcar la casilla para guardar el original
+  Given subo mi CV
   When Horma lo ha leído
-  Then el archivo ya no existe, «Ver» me enseña el texto leído y no hay «Descargar»
-  And si marco la casilla, se guarda cifrado y puedo verlo, descargarlo y borrarlo cuando quiera
+  Then me pregunta «¿Guardamos tu archivo original?», con un aviso y las líneas si ha visto datos delicados
+  And si digo que no o no contesto, el archivo ya no existe, «Ver» me enseña el texto leído y no hay «Descargar»
+  And si digo que sí, se guarda cifrado y puedo verlo, descargarlo y borrarlo cuando quiera
 
 - **Qué incluye** (RF-012, RF-013; informe F9):
   - Entrada cerrada hasta el paso 9: solo administradoras y cuentas de prueba.
@@ -328,14 +329,15 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Borrar la cuenta (con 30 días para recuperarla, D-265), borrar una candidatura, descargar los datos y plazos
     de conservación (F9-D8). Borrar y descargar recorren por código las tablas con dueña (RT-22).
   - Arreglos de F9 (apartado 3): borrar un CV borra lo derivado (RF-10.14); RLS en los puntos de control de
-    LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo, con las líneas quitadas a su vista (D-265); plazos y limpieza de registros;
+    LangGraph y en `llm_llamadas`; filtro del art. 9 antes del modelo, con las líneas quitadas a su vista al subir, sin guardarlas (D-265 y D-353); plazos y limpieza de registros;
     `exportar` y `--traza` sin datos reales; Anthropic y Google en `revision-lineas-rojas.md`.
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas. Desde el paso 12 se
     llama «Cuenta» y es la cuarta pestaña (D-329).
-  - El archivo original del CV (D-336; US-003, RF-012, RF-013, NFR-04, NFR-09; 015, bloque O): se borra al leerlo; solo se
-    guarda, cifrado y con una clave que no está en la base ni en sus copias, con una casilla aparte y sin marcar
-    (art. 9.2 a), retirable. Firmado el 11-dic (D-340). Carril A, ~2 días, 0 €. Sin construir.
+  - El archivo original del CV (D-336 y D-353; US-003, RF-012, RF-013, NFR-04, NFR-09; 015, bloque O): se borra al leerlo; solo se
+    guarda, cifrado y con una clave que no está en la base ni en sus copias, si ella dice que sí cuando Horma se lo
+    pregunta tras leerlo, con alerta si ve datos delicados (art. 9.2 a); retirable. Firmado el 11-dic (D-340) y cambiado,
+    con su firma, el 12-dic (D-353). Carril A, ~2,5 días, 0 €. Sin construir.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).

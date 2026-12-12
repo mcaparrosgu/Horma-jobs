@@ -174,5 +174,5 @@ bloque y se fusiona entero tras T18.
   rehecho; el redactor puso «Tengo inglés B1.» y el verificador no admite «tengo» frente a «Inglés B1». El 40 busca la cadena
   literal «repasaba las comandas» y el redactor la parafraseó con veracidad (supuesto: la clave es rígida; no se cambia antes
   de medir). El 31 marca `longitud`, que no es un campo del eval `cv` y no puntúa.
-- [ ] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
+- [x] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
