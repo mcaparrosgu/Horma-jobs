@@ -1,12 +1,12 @@
 ---
 type: tasks
 title: simplificacion — Desglose de tareas
-description: Tareas pequeñas y comprobables de la simplificación, por bloques S1-S11 (S11, propuesto el 12-dic y sin firmar). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la simplificación, por bloques S1-S11 (S11, firmado el 12-dic). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, simplificacion, frontend, flujos, costes, arquitectura]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-21 }
+verified: { by: human, at: 2026-12-12 }
 stale_after: null
 ---
 
@@ -249,14 +249,13 @@ Tests en `tests/test_s9_t51_t53_informacion_nueva.py`.
   y PR.
 
 ### S11 · Lo que sobra (RF-10.19 a 10.23; F26, D-354 y D-356)
-**Propuesta del 12-dic, pendiente de la firma de Mar.** Construye Sonnet en cuanto se firme. Cinco ramas, un PR cada una,
+**Firmado por Mar el 12-dic** (D-358). Construye Sonnet. Cinco ramas, un PR cada una,
 enteras y sin parar salvo en las 🛑; de dónde sale cada una y cuándo se fusiona, en el plan, «Ramas, orden y cruces»:
 lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR lleva su parte de la tabla
 «Documentación» del [plan](./plan.md). 0 USD: todo con el proveedor simulado.
 
-- [ ] T76 — 🛑 Mar firma S11 por su resumen de una página: constitución y RT-12, borrar las cuatro tablas (no se
-  deshace), rehacer los PDF aprobados y el calendario. Al firmar: `specs/index.md`, la línea del PRD (plan,
-  «Documentación»), los `verified` y fuera los avisos de «propuesta».
+- [x] T76 — 🛑 Mar firma S11 por su resumen de una página: constitución y RT-12, borrar las cuatro tablas (no se
+  deshace) y rehacer los PDF aprobados. *(Firmado el 12-dic, D-358; el calendario, orden de trabajo, en el plan.)*
 
 #### `previas-s11` (desde ya; se fusiona al acabar)
 - [ ] T80 — «Descargar mis datos» con los PDF que falten (RF-10.19e).
