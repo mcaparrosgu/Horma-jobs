@@ -73,7 +73,8 @@ def test_con_datos_vacia_los_pdf_y_respeta_los_envios_que_salieron(bd_migrada, m
                            "values ('candidatura-1', 'cv_contenido', '1', 'msgpack', :b)"), {"b": b"mi CV"})
             usuaria = c.execute(text("insert into usuarias (google_sub) values ('p') returning id")
                                 ).scalar_one()
-            for estado in ("en_tanda", "pendiente_de_ti", "enviada", "sin_confirmar"):
+            for estado in ("preparando", "en_tanda", "pendiente_de_ti", "enviala_tu", "cancelada", "fallida",
+                           "enviada", "sin_confirmar"):
                 _candidatura_con_envio(c, usuaria, estado)
     finally:
         command.upgrade(cfg, "head")
@@ -82,7 +83,7 @@ def test_con_datos_vacia_los_pdf_y_respeta_los_envios_que_salieron(bd_migrada, m
         assert c.execute(text("select count(*) from candidaturas where cv_pdf is not null "
                               "or carta_pdf is not null")).scalar_one() == 0
         assert c.execute(text("select count(*) from candidaturas where entregada_en is not null")
-                         ).scalar_one() == 4   # siguen aprobadas y entregadas: solo se rehace el archivo
+                         ).scalar_one() == 8   # siguen aprobadas y entregadas: solo se rehace el archivo
         con_copia = c.execute(text("select estado from envios where cv_pdf is not null "
                                    "and carta_pdf is not null")).scalars()
         assert sorted(con_copia) == ["enviada", "sin_confirmar"]

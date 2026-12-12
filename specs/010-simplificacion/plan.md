@@ -39,7 +39,7 @@ está en la [spec](./spec.md); las decisiones de diseño de S9 y S10, en sus apa
 
 ### Datos (el número, al fusionar; detrás de la 0064)
 - **`s11_sin_langgraph`:** `DROP TABLE` de las cuatro tablas; `cv_pdf` y `carta_pdf` a nulo en `candidaturas` y en los
-  `envios` en `en_tanda` o `pendiente_de_ti`. El `downgrade` recrea las tablas vacías, con sus
+  `envios` que no han salido (todos menos `enviando`, `enviada` y `sin_confirmar`; RF-10.19d). El `downgrade` recrea las tablas vacías, con sus
   permisos y la política `por_hilo`; **lo borrado no vuelve.**
 - **La 0008** crea las tablas con SQL fijo (el final de la librería), sin importarla. La 0054 no se toca.
 - **`s11_cola`:** la función nueva; el `downgrade`, la de la 0046.
