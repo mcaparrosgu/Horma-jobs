@@ -22,6 +22,11 @@ TEXTO_CV_ORIGINAL = (
     "datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar el original», "
     "consientes que los guardemos con él. Puedes borrarlo cuando quieras."
 )
+TEXTO_CV_ORIGINAL_VARIOS = (  # el mismo, cuando sube varios documentos a la vez
+    "¿Guardamos tus archivos originales? Irán cifrados, para que puedas verlos y descargarlos aquí. Pueden "
+    "llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar los originales», "
+    "consientes que los guardemos con ellos. Puedes borrarlos cuando quieras."
+)
 
 # El envío (spec 011, RF-11.2c y 11.2d): ella ve estos textos y se guardan tal cual con su consentimiento.
 VERSION_ENVIO = "2026-12-09"

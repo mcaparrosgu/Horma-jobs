@@ -118,11 +118,12 @@ def eliminar(cv_id: int, request: Request, usuaria_id: int = Depends(usuaria_act
 
 @router.put("/api/cv/{cv_id}/original", dependencies=[Depends(exigir_csrf), Depends(limite_original_cv)])
 def guardar_original(cv_id: int, request: Request, archivo: Annotated[UploadFile, File()],
-                     usuaria_id: int = Depends(usuaria_actual)):
-    """«Guardar el original» (spec 015, RF-15.37): el navegador vuelve a mandar el archivo."""
+                     varios: bool = Form(default=False), usuaria_id: int = Depends(usuaria_actual)):
+    """«Guardar el original» (spec 015, RF-15.37): el navegador vuelve a mandar el archivo. `varios`: la
+    pregunta que vio era la de varios documentos, y ese es el texto que se anota."""
     contenido = archivo.file.read(ajustes().max_cv_bytes + 1)
     try:
-        if not servicio.guardar_original(request.app.state.engine, usuaria_id, cv_id, contenido):
+        if not servicio.guardar_original(request.app.state.engine, usuaria_id, cv_id, contenido, varios):
             raise HTTPException(status_code=404, detail="No existe ese CV")
     except servicio.ArchivoRechazado as e:
         raise HTTPException(status_code=e.estado, detail=e.motivo) from e

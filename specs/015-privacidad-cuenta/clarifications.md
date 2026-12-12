@@ -250,3 +250,6 @@ siempre, guarde o no el original.
   «Descargar»), «Ver» enseña el texto con «Esto es el texto que Horma ha leído.» (sin decir que no se guardó) y se
   puede borrar. `/api/cv` lo distingue: `tiene_original` y `original_legible`.
 - **Retirar `cv_original`** retira también el dado con otra versión del texto: no quedan originales que amparar.
+- **Con varios archivos, la pregunta va en plural** («¿Guardamos tus archivos originales?…») y ese es el texto que se
+  anota: el singular con el botón «Guardar los originales» haría consentir un texto que no casa.
+- **La ventana se titula «Tu archivo original»**, con «Cerrar»; la alerta va antes de la pregunta.

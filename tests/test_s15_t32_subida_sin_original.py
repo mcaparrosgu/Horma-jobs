@@ -115,7 +115,7 @@ def test_el_repetido_se_detecta_sin_archivo_y_se_le_puede_anadir_el_original(app
     hecho = _lote(c, h, ("otra copia.md", CV))
     assert hecho["subidos"] == []
     assert hecho["repetidos"] == [{"nombre": "otra copia.md", "motivo": "ya estaba subido", "id": cv_id,
-                                   "tiene_original": False, "lineas_quitadas": TOCADAS}]
+                                   "tiene_original": False, "indice": 0, "lineas_quitadas": TOCADAS}]
     assert _guardar(c, h, cv_id).status_code == 200
     assert _lote(c, h, ("otra copia.md", CV))["repetidos"][0]["tiene_original"] is True
     assert _uno("select count(*) from cv_archivos")[0] == 1
