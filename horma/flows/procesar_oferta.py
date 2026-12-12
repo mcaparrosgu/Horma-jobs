@@ -45,7 +45,7 @@ def crear(proveedor: Proveedor | None = None,
 
     def analizar(e: dict) -> dict:
         r = AnalizadorOferta.run(TextoOferta(texto=e["texto"], fuente=e.get("fuente"),
-                                                 url=e.get("url")), proveedor=proveedor)
+                                                url=e.get("url")), proveedor=proveedor)
         e["extraida_bruta"] = r.oferta.model_dump(mode="json")
         e["taxonomia_modelo"] = r.taxonomia.model_dump(mode="json")
         e["auditoria_modelo"] = {
