@@ -7,10 +7,12 @@ analizar → verificar_origen → comprobar_empresa → componer.
 Estado de entrada: {"texto": str, "fuente"?: str, "url"?: str, "repetida"?: bool}.
 Estado de salida: además, "oferta" (Oferta completa) y "origenes" ([[campo, línea], ...]).
 """
+from pydantic import BaseModel, Field
+
 from horma.agents.analizador_oferta.agent import AnalizadorOferta
 from horma.agents.analizador_oferta.schemas import TextoOferta as TextoAnalizador
 from horma.agents.auditor_oferta.agent import AuditorOferta
-from horma.agents.auditor_oferta.schemas import EntradaAuditor, SalidaAuditor
+from horma.agents.auditor_oferta.schemas import EntradaAuditor
 from horma.agents.clasificador_oferta.agent import ClasificadorOferta
 from horma.agents.clasificador_oferta.schemas import EntradaClasificador
 from horma.agents.extractor_oferta.agent import ExtractorOferta
@@ -22,6 +24,16 @@ from horma.schemas.oferta import Auditoria, Oferta, OfertaExtraida
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools import dominio, origen_oferta
 from horma.tools.dominio import Resolvedor
+
+
+class SalidaAuditor(BaseModel):
+    """Contrato interno de `componer`: lo que juzga el modelo de la oferta."""
+
+    generica: bool
+    fraude: bool
+    senales_fraude: list[str] = Field(default_factory=list)
+    dominio_empresa: str | None = None
+    instrucciones_embebidas: list[str] = Field(default_factory=list)
 
 
 def _numero(n: float) -> str:

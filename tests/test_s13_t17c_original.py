@@ -2,6 +2,7 @@
 original por la vía de «Por URL». Sin modelo real: `ProveedorSimulado` y lector falso."""
 # ruff: noqa: F401, F811  (fixtures importadas de otro módulo)
 import pytest
+from conftest import respuesta_analizador
 from sqlalchemy import text
 from test_f3_t14_t17_api import _perfil, app, archivos, entrar
 
@@ -48,7 +49,7 @@ def test_se_prepara_sobre_la_copia_privada_con_el_texto_entero(app, motor_app):
     leida = c.get(f"/ofertas/url/{r.json()['leer']['importacion_id']}").json()
     assert leida["estado"] == "leida" and leida["oferta_id"] != catalogo
     copia = leida["oferta_id"]
-    analisis = ProveedorSimulado([EXTRACCION, AUDITOR, TAX])
+    analisis = ProveedorSimulado([respuesta_analizador(EXTRACCION, AUDITOR, TAX)])
     assert worker.procesar_una(motor_app, analisis, resolver=None) == "hecha"
     with sesion_sistema(motor_app) as s:
         f = s.execute(text("select usuaria_id, url, sin_texto_completo, texto_crudo "
@@ -70,7 +71,8 @@ def test_con_la_copia_ya_hecha_no_se_vuelve_a_leer(app, motor_app):
     catalogo = _catalogo(motor_app)
     c.post("/api/candidaturas", headers=h, json={"oferta_id": catalogo})
     worker.procesar_una(motor_app, lector=lambda url: PAGINA)
-    worker.procesar_una(motor_app, ProveedorSimulado([EXTRACCION, AUDITOR, TAX]), resolver=None)
+    analisis = ProveedorSimulado([respuesta_analizador(EXTRACCION, AUDITOR, TAX)])
+    worker.procesar_una(motor_app, analisis, resolver=None)
     lecturas = _cuenta(motor_app, "importaciones")
     r = c.post("/api/candidaturas", headers=h, json={"oferta_id": catalogo})
     assert r.status_code == 202 and "id" in r.json() and _cuenta(motor_app, "importaciones") == lecturas

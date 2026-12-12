@@ -87,6 +87,8 @@ def test_donde_se_enseñaba_remoto_se_enseña_la_modalidad():
 
 # --- T05 · ofertas propias sin fecha ---------------------------------------------------------------
 def _flujo(propia: bool):
+    from conftest import respuesta_analizador
+
     from horma.flows.procesar_oferta import crear
     from horma.llm.simulado import ProveedorSimulado
     from horma.schemas.oferta import Oferta
@@ -94,8 +96,8 @@ def _flujo(propia: bool):
     extraida = {"titulo": "Camarera de sala", "empresa": "Hotel Mar"}
     tax = {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion",
            "nivel": "sin_especificar", "stack": []}
-    flujo = crear(proveedor=ProveedorSimulado([extraida, {"generica": False, "fraude": False}, tax]),
-                  resolver=None)
+    respuesta = respuesta_analizador(extraida, {"generica": False, "fraude": False}, tax)
+    flujo = crear(proveedor=ProveedorSimulado([respuesta]), resolver=None)
     return Oferta.model_validate(flujo.run({"texto": texto, "propia": propia})["oferta"])
 
 

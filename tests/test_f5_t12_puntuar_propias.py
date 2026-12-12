@@ -1,5 +1,6 @@
 """Fase 5 · T12: las ofertas propias se puntúan solas (RF-5.3d), con la puerta simulada."""
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -72,7 +73,7 @@ def _pegar(c, h, motor, n=1):
 
 def _procesar_ofertas(motor, n):
     for _ in range(n):
-        assert worker.procesar_una(motor, ProveedorSimulado([EXTRACCION, AUDITOR, TAX]),
+        assert worker.procesar_una(motor, ProveedorSimulado([respuesta_analizador(EXTRACCION, AUDITOR, TAX)]),
                                    resolver=None) == "hecha"
 
 
