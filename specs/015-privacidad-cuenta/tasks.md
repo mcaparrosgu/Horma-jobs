@@ -192,9 +192,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página. El 12-dic Mar cambia la casilla por una pregunta
 y firma esta versión (D-353).
 
-- [ ] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
+- [x] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
   - **Test:** cifrar y descifrar devuelve los mismos bytes; dos archivos iguales dan claves y cifrados distintos; sin
     la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
+  - **Hecho (12-dic; `tests/test_s15_t31_cifrado_archivo.py`):** migración `0063`; `cifrar_archivo` y
+    `descifrar_archivo` en `horma/web/cifrado.py`.
 - [ ] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
   - **Test:** tras subir no queda archivo en disco y sí texto y huella; la respuesta trae las líneas quitadas y las
     bajas cambiadas, y ni la base ni el registro las tienen; con `PUT`, el archivo no contiene los bytes originales y hay
