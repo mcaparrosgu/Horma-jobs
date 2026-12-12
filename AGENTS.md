@@ -42,7 +42,9 @@ están en `specs/system.md`.
   documento. La brevedad no oculta riesgos, costes ni cosas irreversibles: se avisan siempre.
 - Encargos de investigación (`docs/investigacion/encargos.md`): al entregar el informe, el encargo queda en una
   línea, «(HECHA) título → ruta del informe», y su texto completo pasa a `Horma-archivo` (D-167).
-- Decisiones de Mar: se numeran D-NNN y viven en `docs/decisiones.md` (documento de trabajo). Se consultan por número.
+- Decisiones de Mar: se numeran D-NNN y viven en `docs/decisiones.md` (documento de trabajo). Van por temas: antes de
+  preguntar algo a Mar, busca ahí el tema; si ya está decidido, no se vuelve a preguntar. Una decisión nueva, una
+  línea en su tema; la que sustituye pasa a «Sustituidas» el mismo día.
 
 ## Reglas de arquitectura del producto (de specs/system.md)
 - Los agentes del producto son módulos Python: `prompt.md` + esquemas Pydantic de entrada y
