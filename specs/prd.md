@@ -314,10 +314,11 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   And mi nombre, correo y teléfono nunca han llegado al modelo
 
   Scenario: El archivo de mi CV
-  Given subo mi CV sin marcar la casilla para guardar el original
+  Given subo mi CV
   When Horma lo ha leído
-  Then el archivo ya no existe, «Ver» me enseña el texto leído y no hay «Descargar»
-  And si marco la casilla, se guarda cifrado y puedo verlo, descargarlo y borrarlo cuando quiera
+  Then me pregunta «¿Guardamos tu archivo original?», con un aviso y las líneas si ha visto datos delicados
+  And si digo que no o no contesto, el archivo ya no existe, «Ver» me enseña el texto leído y no hay «Descargar»
+  And si digo que sí, se guarda cifrado y puedo verlo, descargarlo y borrarlo cuando quiera
 
 - **Qué incluye** (RF-012, RF-013; informe F9):
   - Entrada cerrada hasta el paso 9: solo administradoras y cuentas de prueba.
