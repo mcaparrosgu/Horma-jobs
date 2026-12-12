@@ -6,7 +6,7 @@ tags: [plan, simplificacion, arquitectura]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../constitution.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-21 }
+verified: { by: human, at: 2026-12-12 }
 stale_after: null
 ---
 
@@ -16,7 +16,7 @@ stale_after: null
 está en la [spec](./spec.md); las decisiones de diseño de S9 y S10, en sus apartados «Decisiones de diseño».
 
 ## S11 · Lo que sobra (F26)
-**Propuesta del 12-dic, pendiente de la firma de Mar** (T76). Rutas relativas a `horma/`, de `4840768`. Las tareas, en
+**Firmado por Mar el 12-dic** (D-358). Rutas relativas a `horma/`, de `4840768`. Las tareas, en
 [tasks.md](./tasks.md).
 
 ### Piezas
@@ -59,22 +59,22 @@ pasada), para que no llegue a la Horma de Mar antes de tiempo. Construir, sí.
 
 `sin-langgraph` va cuanto antes: arregla el PDF y borra copias del CV **antes de mudar datos a OVH** (018, T18).
 
-### Cuándo (lo decide Mar; aquí, la propuesta)
+### Cuándo (orden de trabajo del 12-dic)
 El carril A queda libre el 12-dic (bloque O, #163), no el 16. Días estimados, sin medir: de 5,5 a 6,5, entre el 13 y el
 19-dic.
 
 | Fechas | Carril A | Carril B |
 |---|---|---|
-| 12 y 13-dic | #138 y #139 al día, sin fusionar; con la firma, `previas-s11` (0,5) | Bloque G de la 011 |
-| 13 a 15-dic | `un-agente-oferta` (1-1,5) y empezar `sin-langgraph` (1-1,5) | `matcher`, con las tandas de 10 (hallazgo 3; 2 días): el hueco entre el bloque G y el cierre de T50 |
+| 12 y 13-dic | #138 y #139 al día, sin fusionar; `previas-s11` (0,5) | Bloque G de la 011 |
+| 13 a 15-dic | `un-agente-oferta` (1-1,5) y empezar `sin-langgraph` (1-1,5) | `matcher` (2 días): el hueco entre el bloque G y el cierre de T50 |
 | 16-dic | Cerrada T50: fusionar #138 → #139 → `un-agente-oferta` → `sin-langgraph` (0,5) | Cierre de T50 |
 | 17 a 19-dic | `esperas` (1,5), `sin-cv-base` (1) y cierre (T91, T92) | 5b |
 | 20-dic | Margen; si sobra, la 020 empieza un día antes | |
 | 21-dic | **020: no se mueve** | |
 
-Si el `matcher` no cabe en B, va detrás de la 020 y antes de las cinco personas. Aviso: los ~12 días de la 020 no caben
-en los 10 que hay hasta el 3-ene (24, 25 y 31-dic y 1-ene, libres): acabaría hacia el 5-ene, y el correo de ofertas (015,
-bloque N, 2 días) iría justo antes del cobro (7-ene).
+**Pendiente de Mar:** los ~12 días de la 020 no caben en los 10 que hay hasta el 3-ene (24, 25 y 31-dic y 1-ene, libres):
+acabaría hacia el 5-ene, y el correo de ofertas (015, bloque N, 2 días) iría justo antes del cobro (7-ene). Y si el
+`matcher` no cabe en B, dónde va (recomendado: detrás de la 020 y antes de las cinco personas).
 
 ### Documentación: qué dice cada sitio al construirlo
 Se cambia en el mismo PR que quita la pieza, no antes: hasta entonces describen el código de verdad.
@@ -84,7 +84,7 @@ Se cambia en el mismo PR que quita la pieza, no antes: hasta entonces describen 
 | `constitution.md`, «Stack» | «LangGraph (fase 4)» → «flujos propios en Python, sin motor externo (`PlainFlow`; D-356)» |
 | `system.md`, RT-12 | «Los flujos DEBERÁN depender de la interfaz `Flow` y no de su implementación (`PlainFlow`). La interfaz admite pausas: el flujo se para antes de un paso y `reanudar` lo continúa con el estado que se le pasa (en `candidatura`, antes de `entregar`). \| Suite de flujos» |
 | `system.md`, resto | Líneas de `LangGraphFlow`, checkpointer, flujo en línea, lista y cuenta de agentes |
-| `prd.md`, sección 4 | Al firmar (T76): una línea en el paso 12, que el bloque S11 de la spec 010 va antes. Al construir: la mención de los puntos de control (paso 4) |
+| `prd.md`, sección 4 | Hecho al firmar (T76): una línea en el paso 12, que el bloque S11 de la spec 010 va antes. Al construir: la mención de los puntos de control (paso 4) |
 | 004 (RF-4.1 a 4.3e), 015 (RF-15.8, 15.14 y 15.23), 018 (conexiones) | «Sustituido por RF-10.19»; el resto del texto, como historial |
 | 000, 001, 002, 003, 005 y 007 | «Sustituido por RF-10.20» donde un requisito pida un agente borrado |
 | README, `.env.example`, `.env.produccion.example` | Fuera LangGraph, `HORMA_FLOW_IMPL`, `HORMA_FLUJO_EN_LINEA`, `HORMA_OFERTA_UN_AGENTE` y los del CV base |

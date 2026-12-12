@@ -1,12 +1,12 @@
 ---
 type: clarifications
 title: simplificacion — Aclaraciones
-description: Las 12 decisiones de la simplificación de Horma (S0), tomadas con Mar a partir de una auditoría externa de producto, UX y arquitectura, antes de escribir la spec 010, y los supuestos del bloque S11 (F26), propuesto el 12-dic.
+description: Las 12 decisiones de la simplificación de Horma (S0), tomadas con Mar a partir de una auditoría externa de producto, UX y arquitectura, antes de escribir la spec 010, y los supuestos del bloque S11 (F26), firmado el 12-dic.
 tags: [clarify, simplificacion, ux, costes, arquitectura]
 status: active
 sources: [../system.md, ../constitution.md, ../002-perfil-recomendacion/spec.md, ../003-candidatura/spec.md, ../005-correcciones-profesor/spec.md, ../008-portada-ofertas/spec.md, ../009-cv-maestro-entrevista/spec.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-21 }
+verified: { by: human, at: 2026-12-12 }
 stale_after: null
 ---
 
@@ -74,7 +74,7 @@ etiqueta; quitar los textos internos; arreglar Ofertas en blanco sin perfil; cac
 sobreviva a ediciones menores; precios oficiales del modelo; «solo los servicios encolan»; `textos.js`.
 
 ## S11 · Lo que sobra (F26)
-**Propuesta del 12-dic, pendiente de la firma de Mar** (T76). Sale del informe F26 (documento de trabajo, fuera del
+**Firmado por Mar el 12-dic** (D-358). Sale del informe F26 (documento de trabajo, fuera del
 repo). Aquí, y no en una spec nueva, porque deshace cuatro requisitos de esta: RF-10.3d, 10.10b, 10.11b y 10.11d.
 
 ### Decisiones ya tomadas (no se repreguntan)
@@ -84,6 +84,7 @@ repo). Aquí, y no en una spec nueva, porque deshace cuatro requisitos de esta: 
 | D-356 | Se quita LangGraph: `candidatura` corre con `PlainFlow` (cambia P6). Fuera sus dependencias, `HORMA_FLOW_IMPL` y sus tablas |
 | Encargo de Mar, 12-dic | Entran los hallazgos 1 (cola), 2 (solo Ofertas; Perfil va en la 020), 7 (`worker`) y 10 (cliente de Anthropic) |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado |
+| D-358 | Mar firma el bloque S11 con sus supuestos (12-dic, ~13:01). Cambia D-356 en dos puntos: las tablas que se borran son cuatro, y los PDF ya aprobados se vacían y se rehacen |
 
 ### Comprobado en el código (12-dic, `4840768`)
 - **El motor de hoy guarda mal el PDF al aprobar.** `LangGraphFlow.reanudar` no usa el estado que le pasa el
