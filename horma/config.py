@@ -95,10 +95,6 @@ class Ajustes(BaseSettings):
     # Simplificación S2 (RF-10.3d): con `true` se usa un CV base si existe; por defecto se parte del maestro
     horma_cv_base_respaldo: bool = False
 
-    # Simplificación S5 (RF-10.10): una sola llamada (`analizador-oferta`) en vez de tres por oferta.
-    # Evals reales del 21-nov con el agente nuevo: `ofertas` 8 de 8 pasadas y `red-teaming` sin fallos nuevos.
-    # `false` vuelve a las tres llamadas de antes (RF-10.10b).
-    horma_oferta_un_agente: bool = True
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True
 
