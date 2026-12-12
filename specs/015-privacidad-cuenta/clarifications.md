@@ -237,3 +237,13 @@ siempre, guarde o no el original.
   ningún original. Se añade en la 018 (T15), con clave nueva en producción (D-344). `copia.sh` no la lleva (hoy
   tampoco); un test lo fija.
 - **Sin caché:** los originales descifrados salen con `Cache-Control: private, no-store`, como las páginas en imagen.
+
+**Supuestos de la construcción (12-dic, D-262):**
+- **Frases partidas (T37):** un salto de línea seguido de minúscula, o tras «por», «de» o «debido a», es la misma
+  frase. Puede quitar de más si la línea siguiente no lleva puntuación; nunca de menos por ese motivo.
+- **Guardar los originales tiene su propio límite de ritmo:** hasta 5 peticiones seguidas no gastan el de subir.
+- **Hasta la purga, los documentos de antes no tienen huella:** volver a subir uno no sale como repetido, sino como
+  nombre ya usado.
+- **`PUT` repetido no rehace el archivo:** solo asegura el consentimiento.
+- **Sin clave maestra o mal puesta,** `PUT` responde 503 con el aviso de RF-15.38 y no anota el consentimiento.
+
