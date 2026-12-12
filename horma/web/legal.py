@@ -14,6 +14,15 @@ POLITICA = {
 VERSION_DICTADO_NUBE = "2026-12-09"
 CONSENTIMIENTOS = {"dictado_nube": VERSION_DICTADO_NUBE}
 
+# El archivo original de sus documentos (spec 015, RF-15.37): se da al pulsar «Guardar el original» en la
+# pregunta, con este texto, que se guarda tal cual. No está en `CONSENTIMIENTOS`: solo se da al guardar uno.
+VERSION_CV_ORIGINAL = "2026-12-12"
+TEXTO_CV_ORIGINAL = (
+    "¿Guardamos tu archivo original? Irá cifrado, para que puedas verlo y descargarlo aquí. Puede llevar "
+    "datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar el original», "
+    "consientes que los guardemos con él. Puedes borrarlo cuando quieras."
+)
+
 # El envío (spec 011, RF-11.2c y 11.2d): ella ve estos textos y se guardan tal cual con su consentimiento.
 VERSION_ENVIO = "2026-12-09"
 TEXTOS_ENVIO = {

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from horma.config import ajustes
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
-from horma.web.limites import limite_subida_cv
+from horma.web.limites import limite_original_cv, limite_subida_cv
 from horma.web.services import cv as servicio
 from horma.web.services import paginas_pdf
 
@@ -114,6 +114,19 @@ def eliminar(cv_id: int, request: Request, usuaria_id: int = Depends(usuaria_act
     if not servicio.eliminar(request.app.state.engine, usuaria_id, cv_id):
         raise HTTPException(status_code=404, detail="No existe ese CV")
     return {"id": cv_id}
+
+
+@router.put("/api/cv/{cv_id}/original", dependencies=[Depends(exigir_csrf), Depends(limite_original_cv)])
+def guardar_original(cv_id: int, request: Request, archivo: Annotated[UploadFile, File()],
+                     usuaria_id: int = Depends(usuaria_actual)):
+    """«Guardar el original» (spec 015, RF-15.37): el navegador vuelve a mandar el archivo."""
+    contenido = archivo.file.read(ajustes().max_cv_bytes + 1)
+    try:
+        if not servicio.guardar_original(request.app.state.engine, usuaria_id, cv_id, contenido):
+            raise HTTPException(status_code=404, detail="No existe ese CV")
+    except servicio.ArchivoRechazado as e:
+        raise HTTPException(status_code=e.estado, detail=e.motivo) from e
+    return {"id": cv_id, "tiene_original": True}
 
 
 @router.get("/api/cv/{cv_id}/archivo")

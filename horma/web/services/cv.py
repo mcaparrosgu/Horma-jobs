@@ -1,5 +1,6 @@
-"""Servicio de CV: comprueba el archivo, lo guarda con nombre aleatorio y, si es fuente, encola
-`perfilar` (RF-2.1, RF-2.1b, RF-2.10). El archivo vive en un volumen que solo monta la API."""
+"""Servicio de CV: comprueba el archivo, guarda su texto filtrado y, si es fuente, encola `perfilar`
+(RF-2.1, RF-2.1b, RF-2.10). El archivo no se guarda al subirlo (spec 015, RF-15.36): solo si ella lo pide,
+cifrado, en un volumen que solo monta la API."""
 import hashlib
 import uuid
 from pathlib import Path
@@ -11,11 +12,13 @@ from horma.config import ajustes
 from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
-from horma.tools.datos_delicados import cubrir_bajas, filtrar
+from horma.tools.datos_delicados import limpiar
+from horma.web import cifrado, legal
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import cv as repo
 from horma.web.repositories import perfiles
 from horma.web.services import contacto as servicio_contacto
+from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import presupuesto
 
@@ -23,6 +26,9 @@ EXTENSIONES = {"pdf": "pdf", "docx": "docx", "md": "md", "markdown": "md"}
 MEDIA = {"pdf": "application/pdf", "md": "text/markdown; charset=utf-8",
          "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 CLASES = ("fuente", "carta")   # «estetico» se retiró (RF-10.5e); los ya subidos se conservan
+
+
+SIN_ORIGINAL = "No hemos podido guardar el archivo original; tu documento se ha leído bien."
 
 
 class ArchivoRechazado(Exception):
@@ -77,7 +83,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
         texto = convertir_cv(contenido, tipo)
     except ArchivoNoValido as e:
         raise ArchivoRechazado(422, str(e)) from e
-    texto, quitadas = filtrar(cubrir_bajas(texto)) if texto else (texto, [])   # RF-15.5
+    texto, quitadas = limpiar(texto) if texto else (texto, [])   # RF-15.5
     if clase is None:
         detectada = clasificar_documento(texto or "")
         if detectada == "duda":
@@ -86,18 +92,13 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
     nombre = (nombre or "").strip() or Path(nombre_original).stem[:80] or "CV"
 
     ruta = f"{uuid.uuid4().hex}.{tipo}"
-    destino = carpeta() / ruta
-    escrito = False
     try:
         with sesion_de(engine, usuaria_id) as s:
             if repo.nombre_en_uso(s, nombre):
                 raise NombreRepetido(nombre)
-            carpeta().mkdir(parents=True, exist_ok=True)
-            destino.write_bytes(contenido)
-            escrito = True
             cv_id = repo.crear(s, usuaria_id, nombre=nombre, nombre_original=nombre_original[:200],
                                ruta=ruta, tipo=tipo, clase=clase, tamano=len(contenido), texto=texto,
-                               escrito_por_ella=escrito_por_ella, lineas_quitadas=quitadas)
+                               huella=_huella(contenido), escrito_por_ella=escrito_por_ella)
             perfil_id = None
             if clase == "fuente":
                 perfil_id, _ = perfiles.nueva_version(s, usuaria_id)
@@ -106,12 +107,9 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
             elif clase == "carta":  # solo si aún no hay guía: después, solo con el botón (RF-5.6d)
                 servicio_estilo.encolar_si_no_hay_guia(s, usuaria_id)
     except IntegrityError as e:
-        _borrar(destino, escrito)
         raise NombreRepetido(nombre) from e
-    except BaseException:
-        _borrar(destino, escrito)
-        raise
-    return {"id": cv_id, "nombre": nombre, "tipo": tipo, "clase": clase, "perfil_id": perfil_id}
+    return {"id": cv_id, "nombre": nombre, "tipo": tipo, "clase": clase, "perfil_id": perfil_id,
+            "lineas_quitadas": quitadas}
 
 
 MAX_LOTE = 5
@@ -137,15 +135,8 @@ def _comprobar(nombre_original: str, contenido: bytes) -> tuple[str, str | None]
         raise ArchivoRechazado(422, "no se ha podido leer") from e
 
 
-def _ya_subido(s, contenido: bytes) -> bool:
-    """Un archivo con el mismo contenido que otro ya subido (RF-10.18d): solo se leen los de igual tamaño."""
-    for ruta in repo.rutas_de_igual_tamano(s, len(contenido)):
-        try:
-            if (carpeta() / ruta).read_bytes() == contenido:
-                return True
-        except OSError:
-            continue
-    return False
+def _huella(contenido: bytes) -> str:
+    return hashlib.sha256(contenido).hexdigest()
 
 
 def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, bytes]],
@@ -170,61 +161,55 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
     repetidos: list[dict] = []
     dudosos: list[dict] = []
     listos: list[dict] = []
-    escritos: list[Path] = []
     subidos: list[dict] = []
-    try:
-        with sesion_de(engine, usuaria_id) as s:
-            huellas: set[str] = set()
-            nombres: set[str] = set()
-            for i, (nombre_original, contenido) in enumerate(archivos):
-                try:
-                    tipo, texto = _comprobar(nombre_original, contenido)
-                    texto, quitadas = filtrar(cubrir_bajas(texto)) if texto else (texto, [])
-                except ArchivoRechazado as e:
-                    fallidos.append({"nombre": nombre_original, "motivo": e.motivo})
+    with sesion_de(engine, usuaria_id) as s:
+        huellas: set[str] = set()
+        nombres: set[str] = set()
+        for i, (nombre_original, contenido) in enumerate(archivos):
+            try:
+                tipo, texto = _comprobar(nombre_original, contenido)
+                texto, quitadas = limpiar(texto) if texto else (texto, [])
+            except ArchivoRechazado as e:
+                fallidos.append({"nombre": nombre_original, "motivo": e.motivo})
+                continue
+            huella = _huella(contenido)
+            ya = repo.de_huella(s, huella)
+            if ya or huella in huellas:
+                # con su `id`, la pantalla puede ofrecerle guardar el original que no tiene (RF-15.37)
+                repetidos.append({"nombre": nombre_original, "motivo": "ya estaba subido",
+                                  **({**ya, "lineas_quitadas": quitadas} if ya else {})})
+                continue
+            clase = elegidas[i]
+            if clase is None:
+                detectada = clasificar_documento(texto or "")
+                if detectada == "duda":
+                    dudosos.append({"indice": i, "nombre": nombre_original})
                     continue
-                huella = hashlib.sha256(contenido).hexdigest()
-                if huella in huellas or _ya_subido(s, contenido):
-                    repetidos.append({"nombre": nombre_original, "motivo": "ya estaba subido"})
-                    continue
-                clase = elegidas[i]
-                if clase is None:
-                    detectada = clasificar_documento(texto or "")
-                    if detectada == "duda":
-                        dudosos.append({"indice": i, "nombre": nombre_original})
-                        continue
-                    clase = "fuente" if detectada == "cv" else "carta"
-                nombre = Path(nombre_original).stem[:80] or "CV"
-                if nombre.lower() in nombres or repo.nombre_en_uso(s, nombre):
-                    fallidos.append({"nombre": nombre_original,
-                                     "motivo": "ya tienes un documento con ese nombre"})
-                    continue
-                huellas.add(huella)
-                nombres.add(nombre.lower())
-                listos.append({"nombre_original": nombre_original, "contenido": contenido, "tipo": tipo,
-                               "texto": texto, "clase": clase, "nombre": nombre, "quitadas": quitadas})
-            if listos:
-                carpeta().mkdir(parents=True, exist_ok=True)
-            for x in listos:
-                ruta = f"{uuid.uuid4().hex}.{x['tipo']}"
-                try:
-                    with s.begin_nested():
-                        cv_id = repo.crear(
-                            s, usuaria_id, nombre=x["nombre"], nombre_original=x["nombre_original"][:200],
-                            ruta=ruta, tipo=x["tipo"], clase=x["clase"], tamano=len(x["contenido"]),
-                            texto=x["texto"], lineas_quitadas=x["quitadas"])
-                except IntegrityError:   # dos peticiones a la vez: el índice de nombres manda
-                    fallidos.append({"nombre": x["nombre_original"],
-                                     "motivo": "ya tienes un documento con ese nombre"})
-                    continue
-                (carpeta() / ruta).write_bytes(x["contenido"])
-                escritos.append(carpeta() / ruta)
-                subidos.append({"id": cv_id, "nombre": x["nombre"], "tipo": x["tipo"], "clase": x["clase"]})
-            perfil = _rehacer_una_vez(s, usuaria_id, subidos, bool(dudosos))
-    except BaseException:
-        for destino in escritos:
-            destino.unlink(missing_ok=True)
-        raise
+                clase = "fuente" if detectada == "cv" else "carta"
+            nombre = Path(nombre_original).stem[:80] or "CV"
+            if nombre.lower() in nombres or repo.nombre_en_uso(s, nombre):
+                fallidos.append({"nombre": nombre_original,
+                                 "motivo": "ya tienes un documento con ese nombre"})
+                continue
+            huellas.add(huella)
+            nombres.add(nombre.lower())
+            listos.append({"nombre_original": nombre_original, "tamano": len(contenido), "huella": huella,
+                           "tipo": tipo, "texto": texto, "clase": clase, "nombre": nombre,
+                           "quitadas": quitadas})
+        for x in listos:
+            try:
+                with s.begin_nested():
+                    cv_id = repo.crear(
+                        s, usuaria_id, nombre=x["nombre"], nombre_original=x["nombre_original"][:200],
+                        ruta=f"{uuid.uuid4().hex}.{x['tipo']}", tipo=x["tipo"], clase=x["clase"],
+                        tamano=x["tamano"], texto=x["texto"], huella=x["huella"])
+            except IntegrityError:   # dos peticiones a la vez: el índice de nombres manda
+                fallidos.append({"nombre": x["nombre_original"],
+                                 "motivo": "ya tienes un documento con ese nombre"})
+                continue
+            subidos.append({"id": cv_id, "nombre": x["nombre"], "tipo": x["tipo"], "clase": x["clase"],
+                            "lineas_quitadas": x["quitadas"]})
+        perfil = _rehacer_una_vez(s, usuaria_id, subidos, bool(dudosos))
     return {"subidos": subidos, "repetidos": repetidos, "fallidos": fallidos, "dudosos": dudosos,
             "perfil": perfil}
 
@@ -333,9 +318,36 @@ def rehacer_aplazados(engine: Engine) -> int:
     return n
 
 
-def _borrar(destino: Path, escrito: bool) -> None:
-    if escrito:
-        destino.unlink(missing_ok=True)
+def guardar_original(engine: Engine, usuaria_id: int, cv_id: int, contenido: bytes) -> bool:
+    """«Guardar el original» (RF-15.37 y 15.38): su navegador manda el archivo otra vez; si es el mismo, se
+    cifra, se escribe y queda el consentimiento, todo o nada. False si ese documento no es suyo."""
+    maximo = ajustes().max_cv_bytes
+    if len(contenido) > maximo:
+        raise ArchivoRechazado(413, f"El archivo supera el máximo de {maximo // (1024 * 1024)} MB.")
+    escrito: Path | None = None
+    try:
+        with sesion_de(engine, usuaria_id) as s:
+            cv = repo.para_guardar_original(s, cv_id)
+            if cv is None:
+                return False
+            if cv["huella"] != _huella(contenido):
+                raise ArchivoRechazado(409, "Ese no es el archivo que subiste.")
+            servicio_cuenta.anotar_consentimiento(s, usuaria_id, "cv_original", legal.VERSION_CV_ORIGINAL,
+                                                  legal.TEXTO_CV_ORIGINAL)
+            if cv["clave_envuelta"] is None:
+                try:
+                    cifrado_, envuelta = cifrado.cifrar_archivo(contenido)
+                except (cifrado.SinClave, ValueError) as e:   # sin clave o mal puesta: nada en claro
+                    raise ArchivoRechazado(503, SIN_ORIGINAL) from e
+                repo.poner_clave(s, cv_id, envuelta)
+                carpeta().mkdir(parents=True, exist_ok=True)
+                escrito = carpeta() / cv["ruta"]
+                escrito.write_bytes(cifrado_)
+    except BaseException:
+        if escrito:
+            escrito.unlink(missing_ok=True)
+        raise
+    return True
 
 
 def listar(engine: Engine, usuaria_id: int) -> list[dict]:
