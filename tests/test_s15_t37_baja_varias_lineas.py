@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import text
 from test_f2_t15_t19_api import _propietario, admin, app, archivos, entrar  # noqa: F401
 
-from horma.tools.datos_delicados import PERIODO_CUBIERTO, cubrir_bajas, filtrar
+from horma.tools.datos_delicados import PERIODO_CUBIERTO, cubrir_bajas, filtrar, limpiar
 
 ANTES = "Ana Pérez\nCamarera en Bar Sol, 2018-2019"
 DESPUES = "Cocinera en La Plaza, 2021-2023\nInglés B2"
@@ -34,6 +34,12 @@ def test_el_motivo_partido_entre_dos_lineas(partida, salto):
     for motivo in ("ansiedad", "espalda", "depresi", "lesi", "COVID", "problema"):
         assert motivo not in limpio
     assert "Camarera" in limpio and "Cocinera en La Plaza, 2021-2023" in limpio and "Inglés B2" in limpio
+    # lo que usan las dos subidas (015, T32) da el mismo texto, y enseña las líneas tal como estaban
+    entero = f"{ANTES}\n{partida}\n{DESPUES}".replace("\n", salto)
+    guardado, tocadas = limpiar(entero)
+    assert guardado == limpio
+    assert tocadas and all(x in entero for x in tocadas)
+    assert not {x.strip() for x in f"{ANTES}\n{DESPUES}".split("\n")} & set(tocadas)
 
 
 @pytest.mark.parametrize("posicion", ["en medio", "al final", "al principio"])
