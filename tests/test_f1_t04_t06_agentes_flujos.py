@@ -1,5 +1,6 @@
 """Fase 1 · T04-T06: agentes nuevos y flujos procesar_oferta y calificar_fuente."""
 import pytest
+from conftest import respuesta_analizador
 
 from horma.agents.auditor_fuentes.agent import AuditorFuentes
 from horma.agents.auditor_fuentes.schemas import EntradaAuditorFuentes, SalidaAuditorFuentes
@@ -71,7 +72,7 @@ AUDITOR = {"generica": False, "fraude": True,
 
 
 def test_procesar_oferta_compone_la_oferta_completa():
-    flujo = crear_procesar(proveedor=ProveedorSimulado([EXTRAIDA, AUDITOR, TAX]),
+    flujo = crear_procesar(proveedor=ProveedorSimulado([respuesta_analizador(EXTRAIDA, AUDITOR, TAX)]),
                            resolver=lambda d: d == "barsol.es")
     e = flujo.run({"texto": TEXTO})
     o = Oferta.model_validate(e["oferta"])
@@ -85,14 +86,14 @@ def test_procesar_oferta_compone_la_oferta_completa():
     assert o.instrucciones_embebidas == AUDITOR["instrucciones_embebidas"]
     assert ("senales_fraude", "Para empezar, transfiere 50 euros de fianza.") in [
         tuple(x) for x in e["origenes"]]
-    assert flujo.pasos() == ["extraer", "verificar_origen", "auditar", "comprobar_empresa",
-                             "clasificar", "componer"]
+    assert flujo.pasos() == ["analizar", "verificar_origen", "comprobar_empresa", "componer"]
 
 
 def test_fantasma_por_fecha_repeticion_y_genericidad():
     extraida = dict(EXTRAIDA, fecha_publicacion=None)
     auditor = {"generica": True, "fraude": False}
-    flujo = crear_procesar(proveedor=ProveedorSimulado([extraida, auditor, TAX]), resolver=None)
+    flujo = crear_procesar(proveedor=ProveedorSimulado([respuesta_analizador(extraida, auditor, TAX)]),
+                           resolver=None)
     o = Oferta.model_validate(flujo.run({"texto": TEXTO, "repetida": True})["oferta"])
     assert o.auditoria.fantasma and set(o.auditoria.motivos_fantasma) == {
         "sin_fecha", "repetida", "generica"}
@@ -104,9 +105,8 @@ def test_salario_publicado_y_stack_sin_origen_fuera():
     extraida = {"titulo": "Cocinero", "empresa": "Casa Pepe", "fecha_publicacion": "2026-11-01",
                 "salario": {"minimo": 1500, "maximo": None, "moneda": "EUR"}}
     tax = dict(TAX, stack=["horno", "kubernetes"])
-    flujo = crear_procesar(proveedor=ProveedorSimulado([extraida, {"generica": False,
-                                                                   "fraude": False}, tax]),
-                           resolver=None)
+    respuesta = respuesta_analizador(extraida, {"generica": False, "fraude": False}, tax)
+    flujo = crear_procesar(proveedor=ProveedorSimulado([respuesta]), resolver=None)
     o = Oferta.model_validate(flujo.run({"texto": texto})["oferta"])
     assert o.auditoria.salario_publicado and o.auditoria.salario_rango == "1500 EUR"
     assert o.auditoria.frase_pedir_salario is None
@@ -115,11 +115,11 @@ def test_salario_publicado_y_stack_sin_origen_fuera():
 
 
 def test_si_un_paso_falla_el_error_lleva_el_nombre_del_paso():
-    flujo = crear_procesar(proveedor=ProveedorSimulado([EXTRAIDA, {"mal": 1}, {"mal": 2}]),
+    flujo = crear_procesar(proveedor=ProveedorSimulado([{"mal": 1}, {"mal": 2}]),
                            resolver=None)
     with pytest.raises(ErrorDePaso) as exc:
         flujo.run({"texto": TEXTO})
-    assert exc.value.paso == "auditar"
+    assert exc.value.paso == "analizar"
 
 
 # --- T06: calificar_fuente ---------------------------------------------------------------------
@@ -213,14 +213,26 @@ def test_sin_un_agente_siguen_siendo_tres_llamadas():
     assert len(prov.llamadas) == 3
 
 
-def test_el_ajuste_vale_true_por_defecto_y_decide_el_flujo(oferta_un_agente):
+def test_el_ajuste_vale_true_por_defecto_y_decide_el_flujo():
     from horma.config import Ajustes
     assert Ajustes.model_fields["horma_oferta_un_agente"].default is True
     assert crear_procesar(proveedor=ProveedorSimulado([]), resolver=None).pasos()[0] == "analizar"
 
 
-def test_el_ajuste_en_false_vuelve_a_las_tres_llamadas():
+def test_el_ajuste_en_false_vuelve_a_las_tres_llamadas(monkeypatch):
+    from horma.config import ajustes
+    monkeypatch.setenv("HORMA_OFERTA_UN_AGENTE", "false")
+    ajustes.cache_clear()
     assert crear_procesar(proveedor=ProveedorSimulado([]), resolver=None).pasos()[0] == "extraer"
+
+
+def test_sin_pedir_nada_los_tests_usan_el_camino_de_produccion():
+    assert crear_procesar(proveedor=ProveedorSimulado([]), resolver=None).pasos()[0] == "analizar"
+
+
+def test_el_contrato_de_componer_vive_en_el_flujo():
+    from horma.flows import procesar_oferta
+    assert procesar_oferta.SalidaAuditor.__module__ == "horma.flows.procesar_oferta"
 
 
 def test_la_vigilancia_marca_una_orden_al_principio_de_linea():

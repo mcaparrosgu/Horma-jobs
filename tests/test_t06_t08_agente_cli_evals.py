@@ -1,5 +1,6 @@
 import json
 
+from conftest import respuesta_analizador
 from typer.testing import CliRunner
 
 from horma.agents.extractor_oferta.agent import ExtractorOferta
@@ -67,11 +68,11 @@ def _caso(base, nombre, esperado):
 
 
 def _respuestas(*extraidas):
-    """Por caso: extractor, auditor y clasificador."""
+    """Una respuesta por caso."""
     r = []
     for e in extraidas:
-        r += [{**e, "fecha_publicacion": "2026-11-01"}, {"generica": False, "fraude": False},
-              TAXONOMIA]
+        r.append(respuesta_analizador({**e, "fecha_publicacion": "2026-11-01"},
+                                      {"generica": False, "fraude": False}, TAXONOMIA))
     return r
 
 
