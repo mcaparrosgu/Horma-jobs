@@ -1,0 +1,19 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Preparé cafés en la barra.",
+        "traza": [
+          {
+            "frase": "Preparé cafés en la barra.",
+            "fragmento": "Preparé cafés en la barra.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": "Las fuentes no traen cifras ni alcance (volumen, clientes, turnos); añadirlos sería inventar."
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

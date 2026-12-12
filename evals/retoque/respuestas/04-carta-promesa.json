@@ -1,0 +1,13 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Eso me permite pensar en seguir en un mismo equipo durante años.",
+        "traza": [],
+        "sin_arreglo": "La única fuente dice «Contrato indefinido» y no habla de permanencia ni de intenciones a largo plazo; tampoco se sabe de quién es ese contrato."
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

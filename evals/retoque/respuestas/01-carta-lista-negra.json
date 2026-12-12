@@ -1,0 +1,19 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Si quieres, te cuento en una entrevista cómo organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+        "traza": [
+          {
+            "frase": "Si quieres, te cuento en una entrevista cómo organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+            "fragmento": "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
