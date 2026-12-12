@@ -24,7 +24,7 @@ servicio de cuenta, tres tareas periódicas, una pantalla y tres páginas estát
 
 ## Arquitectura
 ```
-Sube tu CV ─> texto ─> datos_delicados.filtrar() ─> texto guardado (+ líneas quitadas, a la vista en Perfil)
+Sube tu CV ─> texto ─> datos_delicados.filtrar() ─> texto guardado (líneas quitadas: a la vista al subir, sin guardar; D-353)
 Tarea del worker ─> contexto con su nombre y contacto ─> horma.llm.completar():
       entrada JSON ─> marcadores.tapar() ─> proveedor ─> salida ─> marcadores.reponer() ─> validar y citas (RT-08)
 Configuración ─> cuenta.descargar()  ─> recorre REGISTRO ─> ZIP (datos.json + CV + LEEME.txt)
@@ -61,8 +61,9 @@ Pequeña y aparte para fusionarla antes de desplegar (018, semana 2): sin ella, 
   «sindicato», «estado civil», «casad[oa]», «hijos», «fecha de nacimiento», «nacionalidad», «DNI», NIE y pasaporte por
   forma). Se aplica en `web/services/cv.py` (`subir`, `subir_lote`) y en los textos libres que van al modelo
   (correcciones del perfil y de la nota; la lista exacta se saca con `grep` al construir). Migración `s15_nombre`
-  añade `cv_archivos.lineas_quitadas jsonb`.
-- **Perfil:** bloque plegado con las líneas quitadas (`static/perfil.js`, `static/textos.js`).
+  añade `cv_archivos.lineas_quitadas jsonb`. *(D-353, bloque O: deja de escribirse y se vacía.)*
+- **Perfil:** bloque plegado con las líneas quitadas (`static/perfil.js`, `static/textos.js`). *(D-353, bloque O: pasa a
+  la pregunta de RF-15.37.)*
 - **Test de NFR-04 (`tests/test_nfr04_prompts.py`):** proveedor simulado que guarda cada petición; recorre todos los
   agentes del `registry` con una usuaria sembrada y falla si aparece su nombre, correo, teléfono, dirección o un dato
   delicado. RT-21 en `specs/system.md`.
@@ -143,7 +144,7 @@ Tras el resto del paso 7, en el carril A: usa su correo saliente (SES, D-180) y 
 2. `privacidad-modelo` y `privacidad-seguridad`, en paralelo si hay dos carriles libres; si no, en este orden.
 3. `privacidad-cuenta`, la última: usa el registro y cierra con el lote de pruebas de Mar en el servidor.
 
-## Rama `cv-original` (bloque O; RF-15.36 a 15.42; D-336) — carril A, ~2 días, 0 USD
+## Rama `cv-original` (bloque O; RF-15.6 y RF-15.36 a 15.42; D-336, D-353) — carril A, ~2,5 días, 0 USD
 Rutas relativas a `horma/web/`.
 
 - **Datos (una migración):** `cv_archivos` gana `huella text` y `clave_envuelta bytea`. `ruta` sigue sin nulos
@@ -151,25 +152,29 @@ Rutas relativas a `horma/web/`.
   tabla nueva: el registro de tablas con dueña no cambia.
 - **Cifrado (`cifrado.py`):** `cifrar_archivo(bytes)` → (cifrado, clave envuelta) y `descifrar_archivo`. Clave Fernet
   nueva por archivo, envuelta con `HORMA_CLAVE_DATOS`.
-- **Subida (`services/cv.py`, `routers/cv.py`):** campo `guardar_original` en `/api/cv` y `/api/cv/lote`; huella
-  siempre (sustituye a `rutas_de_igual_tamano` y a leer los archivos para comparar); se escribe archivo solo con el
-  campo, ya cifrado; consentimiento con `cuenta.dar_consentimiento`. El campo viaja también en la segunda subida tras
-  la pregunta «CV o carta» (RF-10.14b, RF-10.18e).
+- **Subida (`services/cv.py`, `routers/cv.py`):** `/api/cv` y `/api/cv/lote` ya no escriben el archivo; huella siempre
+  (sustituye a `rutas_de_igual_tamano` y a leer los archivos para comparar). La respuesta lleva, por documento, `id` y
+  `lineas_quitadas` (también las de `cubrir_bajas`, que pasa a devolver las líneas que cambia), que no se guardan ni van
+  al registro; por repetido, el `id` del que ya está y su `tiene_original`.
+- **Guardar (`PUT /api/cv/{id}/original`, nueva):** recibe el archivo otra vez, comprueba dueña, tamaño y que la huella
+  coincide (si no, 409), lo cifra, lo escribe y da el consentimiento con `cuenta.dar_consentimiento`, todo o nada.
 - **Lectura:** `servicio.archivo` devuelve bytes descifrados en memoria; `/archivo`, `/ver`, `/paginas` y
   `paginas_pdf` pasan de ruta a bytes, con `Cache-Control: private, no-store`. Nunca se escribe en claro en disco.
   `/api/cv` da `tiene_original`.
 - **Borrado:** `DELETE /api/cv/{id}/original`; retirar `cv_original` (`cuenta.retirar_consentimiento`) borra todos.
 - **Descarga (`services/cuenta.py`):** descifra los que haya; `clave_envuelta` y `ruta`, internas.
-- **Pantallas:** casilla en «Sube tu CV» y en «Subir archivos»; «Ver», «Descargar» y «Borrar el original» según
-  `tiene_original` (`static/perfil.js`, `textos.js`); aviso de RF-15.20; política (`legal.py`: en la versión única
+- **Pantallas:** la pregunta, una ventana con el componente de la guía, tras «Sube tu CV» y «Subir archivos», con la
+  alerta si hay líneas; la página conserva los archivos en memoria hasta la respuesta. Fuera el bloque plegado «Líneas
+  que no hemos enviado». «Ver», «Descargar» y «Borrar el original» según `tiene_original` (`static/perfil.js`, `textos.js`); aviso de RF-15.20; política (`legal.py`: en la versión única
   del paso 7 si aún no ha salido, D-311; si no, versión nueva) y `LEEME.txt`. `cv_original`, con su versión y el texto
-  de la casilla en `legal.py`, y su nombre en «Tus consentimientos» (`configuracion.js`): «Guardar el archivo original
+  de la pregunta en `legal.py`, y su nombre en «Tus consentimientos» (`configuracion.js`): «Guardar el archivo original
   de tus documentos».
-- **Originales de antes:** comando `horma cv purgar-originales` (anota la huella y borra el archivo; se puede
+- **Originales de antes:** comando `horma cv purgar-originales` (anota la huella, borra el archivo y vacía `lineas_quitadas`; se puede
   repetir), 🛑 con el OK de Mar (T36), donde estén: su Horma local o, si el bloque llega tras la mudanza (018, T18),
   producción. Hasta entonces cuentan como sin original (sin `clave_envuelta`): no se sirven.
 - **Copias y clave (018):** `copia.sh` no lleva `.env.produccion` (hoy tampoco); un test lo fija. `HORMA_CLAVE_DATOS`
   entra en `.env.produccion.example` en la 018 (T15, D-344): sin ella, producción no guardaría ningún original.
 
 Descartado: cifrar los originales de hoy (sin consentimiento); borrado a los 30 días (opción 2 de F25-D1);
-descifrar a un archivo temporal.
+descifrar a un archivo temporal; preguntar solo si se detecta algo (el filtro no es infalible) y guardar el archivo en el
+servidor mientras contesta (D-353).
