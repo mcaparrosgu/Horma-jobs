@@ -6,7 +6,9 @@ de filtros. Todavía no se envía nada.
 Medición (RF-11.1): a qué portal lleva cada oferta del catálogo y cuántas exigen cuenta.
 Solo lee direcciones y sigue redirecciones con `GET`: no envía nada ni llama al modelo (RF-11.1c).
 Se calcula al pedirla; no se guarda en ninguna tabla."""
+import re
 import secrets
+import unicodedata
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -21,7 +23,6 @@ from horma.tools import eliminatorios as elim
 from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.normalizar import normalizar_pregunta
-from horma.tools.normalizar_titulo import normalizar_titulo
 from horma.tools.regla_envio import (
     COMPATIBILIDAD_DE_FABRICA,
     TOPE_DE_FABRICA,
@@ -189,7 +190,7 @@ def estado(engine: Engine, usuaria_id: int) -> dict:
         _sembrar_puestos(s, usuaria_id, prefs)
         fila = repo_envios.ver(s) or {}
         hora = fila.get("hora", time(8, 30))
-        direccion = fila.get("direccion")
+        direccion = repo_envios.direccion(s)
         activo = fila.get("activo", False)
         return {
             "modo": ajustes().horma_envio_modo,
@@ -213,21 +214,20 @@ def estado(engine: Engine, usuaria_id: int) -> dict:
 
 
 def _direccion(s, usuaria_id: int) -> str:
-    """Su nombre y un sufijo al azar; no cambia nunca (aclaraciones de la parte 2)."""
-    fila = repo_envios.ver(s)
-    if fila and fila["direccion"]:
-        return fila["direccion"]
+    """Su nombre y un sufijo al azar; se crea la primera vez y no cambia nunca (aclaraciones, parte 2)."""
     nombre = repo_contacto.ver(s).nombre or s.execute(text("select nombre from usuarias")).scalar_one()
-    base = ".".join(normalizar_titulo(nombre or "").split()[:3])[:40] or "candidatura"
-    sufijo = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(4))
-    return f"{base}.{sufijo}"
+    llano = unicodedata.normalize("NFKD", nombre or "").encode("ascii", "ignore").decode().lower()
+    base = ".".join(re.findall(r"[a-z0-9]+", llano)[:3])[:40] or "candidatura"
+    while not (parte := repo_envios.direccion(s)):
+        sufijo = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(4))
+        repo_envios.crear_direccion(s, usuaria_id, f"{base}.{sufijo}")
+    return parte
 
 
 def direccion(engine: Engine, usuaria_id: int) -> str:
-    """La que enseña la ventana de activación: se crea la primera vez y ya no cambia."""
+    """La que enseña la ventana de activación."""
     with sesion_de(engine, usuaria_id) as s:
         parte = _direccion(s, usuaria_id)
-        repo_envios.guardar(s, usuaria_id, direccion=parte)
     return f"{parte}@{ajustes().horma_dominio_correo}"
 
 
@@ -247,7 +247,8 @@ def activar(engine: Engine, usuaria_id: int, *, version: str, encender: bool, co
         for p in repo_envios.puestos(s):
             repo_envios.fijar_puesto(s, p["puesto"], p["puesto"] in puestos)
         campos = {"compatibilidad_minima": compatibilidad_minima, "tope_diario": tope_diario,
-                  "reutilizar": _reutilizar(reutilizar), "direccion": _direccion(s, usuaria_id)}
+                  "reutilizar": _reutilizar(reutilizar)}
+        _direccion(s, usuaria_id)
         if encender:
             campos |= {"activo": True, "pausado": False, "filtros": _filtros(prefs)}
         repo_envios.guardar(s, usuaria_id, **campos)
@@ -266,7 +267,8 @@ def interruptor(engine: Engine, usuaria_id: int, activo: bool) -> None:
             raise FaltaConsentimiento
         if not repo_contacto.ver(s).correo:
             raise FaltaCorreo
-        repo_envios.guardar(s, usuaria_id, activo=True, pausado=False, direccion=_direccion(s, usuaria_id),
+        _direccion(s, usuaria_id)
+        repo_envios.guardar(s, usuaria_id, activo=True, pausado=False,
                             filtros=_filtros(perfiles.preferencias(s)))
 
 

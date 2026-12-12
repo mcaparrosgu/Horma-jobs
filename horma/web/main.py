@@ -20,6 +20,7 @@ from horma.web.routers import (
     auth,
     candidaturas,
     contacto,
+    correo,
     costes,
     cuenta,
     cv,
@@ -49,6 +50,7 @@ PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=
 MAX_CUERPO = 64 * 1024  # RF-1.3: límite de tamaño de cualquier petición
 MAX_CIERRE_INGESTA = 16 * 1024 * 1024  # el cierre de una pasada lleva todas las URL vistas (sitemaps grandes)
 MAX_LOTE_OFERTAS = 4_500_000  # tope de una petición de ofertas: lotes de ~100 (D-264)
+MAX_AVISO_CORREO = 256 * 1024  # un aviso de SNS con las cabeceras del correo
 MARGEN_MULTIPART = 64 * 1024  # cabeceras y campos del formulario que acompañan al archivo
 
 
@@ -96,7 +98,8 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
                                                   or ruta.startswith("/_portal-prueba/"))
         maximo = a.max_cv_bytes * archivos_max + MARGEN_MULTIPART if subida or navegador else (
             MAX_CIERRE_INGESTA if cierre or estado_fuente else
-            MAX_LOTE_OFERTAS if lote_ofertas else MAX_CUERPO)
+            MAX_LOTE_OFERTAS if lote_ofertas else
+            MAX_AVISO_CORREO if ruta == correo.RUTA else MAX_CUERPO)
         if not longitud.isdigit() or int(longitud) > maximo:
             r = JSONResponse({"detail": "Petición demasiado grande"}, status_code=413)
         else:
@@ -128,6 +131,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(envios.router)
     app.include_router(portal_de_mentira.router)
     app.include_router(navegador_envio.router)
+    app.include_router(correo.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
               candidaturas, paginas):
