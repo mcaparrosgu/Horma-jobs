@@ -1,10 +1,8 @@
 """Simplificación S2 · T09: la candidatura se prepara sin CV base (RF-10.3, RF-10.3b, RF-10.3c, RF-10.3d)."""
 from pathlib import Path
 
-import pytest
-
 from horma.config import Ajustes
-from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
+from horma.flows.registry import crear_flujo
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.candidatura import EstadoCandidatura
 from tests.test_f3_t08_t09_flujos import (
@@ -24,37 +22,32 @@ def _estado(**extra):
     return {"usuaria_id": 7, "perfil_version": 2, "oferta": OFERTA, "cv_maestro": MAESTRO, **extra}
 
 
-@pytest.fixture(params=IMPLEMENTACIONES)
-def impl(request):
-    return request.param
-
-
-def _correr(impl, respuestas, estado):
+def _correr(respuestas, estado):
     prov = ProveedorSimulado(respuestas)
-    return crear_flujo("candidatura", impl, proveedor=prov).run(estado), prov
+    return crear_flujo("candidatura", proveedor=prov).run(estado), prov
 
 
-def test_sin_cv_base_el_flujo_redacta_con_solo_el_maestro(impl):
-    e, prov = _correr(impl, [_cv(), CARTA, APROBADO], _estado())
+def test_sin_cv_base_el_flujo_redacta_con_solo_el_maestro():
+    e, prov = _correr([_cv(), CARTA, APROBADO], _estado())
     assert len(prov.llamadas) == 3
     assert e["cv_base_id"] is None and e["cv_base_motivo"] is None
     assert e["preparacion"] == "lista" and e["avisos"] == []
     assert EstadoCandidatura.model_validate(e).cv_base_id is None
 
 
-def test_una_lista_vacia_de_cv_base_es_lo_mismo_que_no_pasarla(impl):
-    e, _ = _correr(impl, [_cv(), CARTA, APROBADO], _estado(cvs_base=[]))
+def test_una_lista_vacia_de_cv_base_es_lo_mismo_que_no_pasarla():
+    e, _ = _correr([_cv(), CARTA, APROBADO], _estado(cvs_base=[]))
     assert e["cv_base_id"] is None and e["preparacion"] == "lista"
 
 
-def test_el_redactor_y_el_juez_no_reciben_cv_base_si_no_hay(impl):
-    _, prov = _correr(impl, [_cv(), CARTA, APROBADO], _estado())
+def test_el_redactor_y_el_juez_no_reciben_cv_base_si_no_hay():
+    _, prov = _correr([_cv(), CARTA, APROBADO], _estado())
     assert '"cv_base":null' in prov.llamadas[0]["usuario"]
     assert "Ana Pérez" in prov.llamadas[0]["usuario"]  # el maestro sigue llegando
 
 
-def test_comprobar_acepta_frases_del_maestro_y_rechaza_una_inventada(impl):
-    flujo = crear_flujo("candidatura", impl, proveedor=ProveedorSimulado([]))
+def test_comprobar_acepta_frases_del_maestro_y_rechaza_una_inventada():
+    flujo = crear_flujo("candidatura", proveedor=ProveedorSimulado([]))
     base = {**_estado(), "cv_contenido": _cv()["contenido"], "cv_traza": _cv()["traza"],
             "carta_contenido": CARTA["contenido"], "carta_traza": CARTA["traza"]}
     ok = flujo.run_step("elegir_cv_base", dict(_estado()))
@@ -67,21 +60,21 @@ def test_comprobar_acepta_frases_del_maestro_y_rechaza_una_inventada(impl):
     assert flujo.run_step("comprobar", inventada)["errores_cv"]
 
 
-def test_la_longitud_elegida_llega_al_redactor(impl):
-    _, prov = _correr(impl, [_cv(), CARTA, APROBADO], _estado(longitud_cv="sintetizar"))
+def test_la_longitud_elegida_llega_al_redactor():
+    _, prov = _correr([_cv(), CARTA, APROBADO], _estado(longitud_cv="sintetizar"))
     assert "sintetizar" in prov.llamadas[0]["usuario"]
-    _, prov = _correr(impl, [_cv(), CARTA, APROBADO], _estado())
+    _, prov = _correr([_cv(), CARTA, APROBADO], _estado())
     assert "sintetizar" not in prov.llamadas[0]["usuario"]
 
 
-def test_el_respaldo_usa_un_cv_base_si_se_le_pasa(impl):
-    e, _ = _correr(impl, [_cv(), CARTA, APROBADO], _estado(cvs_base=[_cv_base()]))
+def test_el_respaldo_usa_un_cv_base_si_se_le_pasa():
+    e, _ = _correr([_cv(), CARTA, APROBADO], _estado(cvs_base=[_cv_base()]))
     assert e["cv_base_id"] == 1
 
 
-def test_el_juez_sigue_pudiendo_corregir_sin_cv_base(impl):
+def test_el_juez_sigue_pudiendo_corregir_sin_cv_base():
     sin_arreglo = {"trozos": [{"id": "t1", "texto": "-", "sin_arreglo": "No hay de dónde."}]}
-    e, _ = _correr(impl, [_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "inflado")),
+    e, _ = _correr([_cv(), CARTA, _juez(("carta", "Trabajé en Bar Sol desde 2020.", "inflado")),
                           sin_arreglo], _estado())
     assert e["vuelta_hecha"] is True
 

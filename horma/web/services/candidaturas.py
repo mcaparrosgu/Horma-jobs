@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from horma.config import ajustes
 from horma.flows.candidatura import aviso_de_oferta, maestro_con_informacion, texto_oferta
+from horma.flows.registry import crear_flujo
 from horma.schemas.candidatura import (
     ESTADOS,
     TransicionInvalida,
@@ -30,7 +31,6 @@ from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.validar_cv import validar_cv
 from horma.tools.validar_url import url_canonica, validar_url
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
-from horma.web import checkpointer
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo
 from horma.web.repositories import entrevista as repo_entrevista
@@ -476,8 +476,7 @@ def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre
         estado = {**textos, "oferta": oferta.model_dump(mode="json") if oferta else {},
                   "en_pausa": "entregar", "contacto": contacto.linea() or None, "nombre_usuaria": nombre,
                   "diseno": diseno}
-        with checkpointer.flujo_candidatura(engine, usuaria_id) as flujo:
-            r = flujo.reanudar(checkpointer.hilo_de(cid), textos, estado=estado)
+        r = crear_flujo("candidatura").reanudar(textos, estado=estado)
         with sesion_de(engine, usuaria_id) as s:
             repo.guardar_pdfs(s, cid, r["cv_pdf"], r["carta_pdf"])
     except Exception as e:  # noqa: BLE001 - la aprobación ya está guardada
@@ -485,8 +484,6 @@ def _entregar(engine: Engine, usuaria_id: int, c: dict, oferta, contacto, nombre
         causa = getattr(e, "causa", e)
         log.warning("candidatura %s: falló la entrega en el paso %s (%s); los PDF se generan al descargar",
                     cid, paso, type(causa).__name__)
-    finally:
-        checkpointer.borrar_hilo(engine, usuaria_id, cid)
 
 
 def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
@@ -505,7 +502,6 @@ def reintentar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         repo.reiniciar_preparacion(s, candidatura_id)
         tarea = presupuesto.encolar(s, usuaria_id, "candidatura", candidatura_id, a.tope_coste_candidatura,
                                a.tope_reintentos_tarea)
-    checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)  # empieza de cero, sin la vuelta anterior
     return {"id": candidatura_id, "tarea_id": tarea}
 
 
@@ -527,13 +523,12 @@ def releer(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
 
 
 def borrar(engine: Engine, usuaria_id: int, candidatura_id: int) -> None:
-    """RF-15.14: borra la candidatura con sus eventos, sus tareas y su hilo de LangGraph. Sin deshacer."""
+    """RF-15.14: borra la candidatura con sus eventos y sus tareas. Sin deshacer."""
     with sesion_de(engine, usuaria_id) as s:
         _cargar(s, candidatura_id)   # 404 si no existe o es de otra
         s.execute(text("delete from tareas where tipo = 'candidatura' and entidad_id = :i"),
                   {"i": candidatura_id})
         s.execute(text("delete from candidaturas where id = :i"), {"i": candidatura_id})
-    checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)
 
 
 def marcar_enviada(engine: Engine, usuaria_id: int, candidatura_id: int, fecha: date | None,
@@ -560,7 +555,6 @@ def cerrar(engine: Engine, usuaria_id: int, candidatura_id: int, motivo: str) ->
         c = _cargar(s, candidatura_id)
         _transicionar(s, usuaria_id, c, "cerrada", motivo=motivo)
         repo.cambiar_estado(s, candidatura_id, "cerrada", motivo)
-    checkpointer.borrar_hilo(engine, usuaria_id, candidatura_id)
     return {"id": candidatura_id, "estado": "cerrada", "motivo_cierre": motivo}
 
 

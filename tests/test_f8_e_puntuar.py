@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from horma import config
-from horma.flows.grafo import LangGraphFlow
 from horma.flows.plain import PlainFlow
 from horma.flows.recomendar import TANDA
 from horma.flows.recomendar import crear as crear_recomendar
@@ -27,16 +26,9 @@ def _lineal(clase, **kw):
                  aristas={"a": "b"}, inicio="a", finales={"b"}, **kw)
 
 
-def test_al_paso_se_llama_una_vez_por_paso_en_plain():
+def test_al_paso_se_llama_una_vez_por_paso():
     vistos = []
     _lineal(PlainFlow, al_paso=vistos.append).run({})
-    assert vistos == ["a", "b"]
-
-
-def test_al_paso_se_llama_una_vez_por_paso_en_langgraph():
-    vistos = []
-    f = _lineal(LangGraphFlow, claves={"a", "b"}, al_paso=vistos.append)
-    f.run({})
     assert vistos == ["a", "b"]
 
 
