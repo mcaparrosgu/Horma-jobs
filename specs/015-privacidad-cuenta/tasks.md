@@ -196,25 +196,38 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página. El 12-dic Mar cambia la casilla por una pregunta
 y firma esta versión (D-353).
 
-- [ ] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
+- [x] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
   - **Test:** cifrar y descifrar devuelve los mismos bytes; dos archivos iguales dan claves y cifrados distintos; sin
     la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
-- [ ] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
+  - **Hecho (12-dic; `tests/test_s15_t31_cifrado_archivo.py`):** migración `0063`; `cifrar_archivo` y
+    `descifrar_archivo` en `horma/web/cifrado.py`.
+- [x] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
   - **Test:** tras subir no queda archivo en disco y sí texto y huella; la respuesta trae las líneas quitadas y las
     bajas cambiadas, y ni la base ni el registro las tienen; con `PUT`, el archivo no contiene los bytes originales y hay
     un consentimiento `cv_original` con su texto; otro archivo da 409, y el documento de otra usuaria, 404; el repetido se
     detecta sin archivo y con `PUT` gana el original sin crear documento ni encolar `perfilar`; sin clave maestra, el
     documento queda leído, no se guarda el archivo y lo avisa.
-- [ ] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
+  - **Hecho (12-dic; `tests/test_s15_t32_subida_sin_original.py`):** `/api/cv` y `/api/cv/lote` ya no escriben el archivo y
+    `PUT /api/cv/{id}/original` lo guarda cifrado con su consentimiento. Los tests de antes, al día.
+- [x] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
   - **Test:** sin original, `/archivo` da 404 y «Ver» da el texto con su aviso; con él, PDF y páginas salen
     descifrados y con `no-store`; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
     llega a nada; el ZIP lleva solo los guardados, sin `clave_envuelta`; borrar documento y cuenta no deja archivos.
-- [ ] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
+  - **Hecho (12-dic; `tests/test_s15_t33_original.py`):** `horma/web/originales.py` (leer y borrar);
+    `DELETE /api/cv/{id}/original`; `/archivo`, `/ver` y las páginas, descifrados en memoria; `/api/cv` da
+    `tiene_original` y `original_legible`.
+- [x] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
   - **Test:** la pregunta sale en las dos subidas, con alerta y sin ella; cerrar con Esc, con la X o recargar no guarda;
     sin alerta, nunca dice que no haya datos delicados; con varios archivos, una sola; tras «CV o carta», al final; sin «Descargar» donde no hay original; la política lo explica
     (versión única del paso 7 o nueva, D-311); capturas a 1280 y 390 px, en claro y en oscuro.
-- [ ] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
+  - **Hecho (12-dic; `tests/test_s15_t34_pregunta.py`):** la pregunta (`preguntarOriginales` en `perfil.js`), la
+    ficha, los avisos, «Tus consentimientos» y la política (sin versión nueva, D-311). Capturas a 1280 y 390 px,
+    en claro y en oscuro, miradas.
+- [x] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
   - **Test:** el comando anota la huella, borra el archivo, vacía `lineas_quitadas` y repetido no falla; antes de él, un original de antes
     cuenta como sin original; la copia de prueba no contiene la clave maestra.
+  - **Hecho (12-dic; `tests/test_s15_t35_purga.py`):** `python -m horma.web.services.purgar_originales` (sin `--borrar` solo cuenta),
+    dentro del contenedor `api`. La clave fuera de las copias, en `tests/test_s18_servidor_docker.py` (la corre la CI).
+    **Sin ejecutar con `--borrar` en ninguna Horma real:** espera el OK de Mar (T36).
 - [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
   retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.

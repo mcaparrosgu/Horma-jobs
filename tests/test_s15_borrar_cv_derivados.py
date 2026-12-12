@@ -31,7 +31,7 @@ def _perfil(experiencias: list[tuple[str, dict]]) -> Perfil:
 
 def _cv(s, u, nombre):
     return repo_cv.crear(s, u, nombre=nombre, nombre_original=f"{nombre}.pdf", ruta=f"{nombre}.pdf",
-                         tipo="pdf", clase="fuente", tamano=10, texto=f"texto de {nombre}",
+                         tipo="pdf", clase="fuente", tamano=10, texto=f"texto de {nombre}", huella=nombre,
                          escrito_por_ella=False)
 
 

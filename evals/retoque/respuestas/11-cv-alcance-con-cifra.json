@@ -1,0 +1,19 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Atendí mesas en un bar de 40 plazas.",
+        "traza": [
+          {
+            "frase": "Atendí mesas en un bar de 40 plazas.",
+            "fragmento": "Atendí mesas en un bar de 40 plazas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
