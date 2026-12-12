@@ -169,7 +169,7 @@ Rutas relativas a `horma/web/`.
   del paso 7 si aún no ha salido, D-311; si no, versión nueva) y `LEEME.txt`. `cv_original`, con su versión y el texto
   de la pregunta en `legal.py`, y su nombre en «Tus consentimientos» (`configuracion.js`): «Guardar el archivo original
   de tus documentos».
-- **Originales de antes:** comando `horma cv purgar-originales` (anota la huella, borra el archivo y vacía `lineas_quitadas`; se puede
+- **Originales de antes:** comando `python -m horma.web.services.purgar_originales` (anota la huella, borra el archivo y vacía `lineas_quitadas`; se puede
   repetir), 🛑 con el OK de Mar (T36), donde estén: su Horma local o, si el bloque llega tras la mudanza (018, T18),
   producción. Hasta entonces cuentan como sin original (sin `clave_envuelta`): no se sirven.
 - **Copias y clave (018):** `copia.sh` no lleva `.env.produccion` (hoy tampoco); un test lo fija. `HORMA_CLAVE_DATOS`

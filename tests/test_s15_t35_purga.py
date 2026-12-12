@@ -5,11 +5,10 @@ import hashlib
 import pytest
 from sqlalchemy import text
 from test_f2_t15_t19_api import MD, _propietario, admin, app, archivos, entrar, guardar, subir  # noqa: F401
-from typer.testing import CliRunner
 
 from horma import config
-from horma.cli import app as consola
 from horma.web.services import cv as servicio_cv
+from horma.web.services import purgar_originales as comando
 
 pytestmark = pytest.mark.bd
 
@@ -71,12 +70,11 @@ def test_la_purga_anota_la_huella_borra_el_archivo_y_vacia_las_lineas(app, motor
     assert _fila().huella == hashlib.sha256(VIEJO).hexdigest()
 
 
-def test_el_comando_sin_borrar_no_toca_nada(app, monkeypatch, motor_migrador):  # noqa: F811
+def test_el_comando_sin_borrar_no_toca_nada(app, monkeypatch, motor_migrador, capsys):  # noqa: F811
     entrar(app)
     _de_antes(_primera())
     monkeypatch.setenv("DATABASE_URL_MIGRACIONES", motor_migrador.url.render_as_string(hide_password=False))
     config.ajustes.cache_clear()
-    r = CliRunner().invoke(consola, ["cv", "purgar-originales"])
-    assert r.exit_code == 0, r.output
-    assert "Originales que se borrarían: 1" in r.output
+    comando.main([])
+    assert "Originales que se borrarían: 1" in capsys.readouterr().out
     assert (servicio_cv.carpeta() / "viejo.md").is_file()
