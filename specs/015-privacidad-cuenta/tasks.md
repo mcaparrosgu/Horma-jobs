@@ -165,6 +165,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   entrevista se quita la línea (RF-16.15) y en el CV pasa a «Periodo cubierto». Solo código, 0 USD.
   - **Test:** `tests/test_s15_t30_baja_sin_motivo.py`. Lo ya guardado no se vuelve a filtrar: el CV se vuelve a subir y
     la respuesta de la entrevista se edita.
+- [x] T37 — **Fallo (12-dic):** en un CV de varias líneas, «estuve de baja por ansiedad» se quedaba en «Periodo cubierto por
+  ansiedad» y el motivo llegaba al texto guardado y al modelo: dos patrones de `cubrir_bajas` solo cerraban el motivo en la
+  última línea. Tampoco veía el motivo partido en dos líneas, como lo deja un PDF. Arreglado
+  (`tests/test_s15_t23_baja_en_cv.py` y `test_s15_t37_baja_varias_lineas.py`). No limpia los CV ya subidos.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
 
