@@ -247,8 +247,8 @@ de AWS que solo lea ese cubo y envíe por SES; la lista de supresión de rebotes
 mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_CORREO` y `HORMA_SNS_TEMA`.)*
 - [x] T34 — Migración `correos_entrantes` y `direcciones_horma` (dirección por usuaria, aparte del envío: RF-11.36i).
   - **Test:** dos usuarias con el mismo nombre reciben direcciones distintas; la dirección no cambia.
-  - **Hecho (12-dic; `tests/test_s11_envio_g_direcciones.py`):** migración 0065 (apunta a la 0062; la que se fusione
-    después de la 0063 o la 0064 cambia su `down_revision`, y la restricción de `alertas` conserva sus tipos).
+  - **Hecho (12-dic; `tests/test_s11_envio_g_direcciones.py`):** migración 0065 (apunta a la 0063; la 0064, al
+    fusionarse después, apunta a la 0065 y conserva sus tipos en la restricción de `alertas`).
 - [x] T35 — `Buzon`: local y SES; copia con «Responder a» el remitente original; límite por dirección y hora.
   - **Test:** todo correo se copia, también las alertas de empleo (hasta el bloque I); por encima del límite se corta y alerta; un aviso de SNS con firma falsa se rechaza.
   - **Hecho (12-dic; `tests/test_s11_envio_g_buzon.py`):** `web/buzon/`, con SES probado con dobles. Falta probarlo
@@ -263,8 +263,8 @@ mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_COR
   - **Hecho (12-dic; en el mismo archivo de pruebas).**
 - [ ] T40 — Cierre de G: política de privacidad (RF-15.21), versión única del paso 7 (D-311 y D-321; plan, bloque G);
   suite en verde y PR. Lo de Mar (escribir a su dirección de Horma y recibir la copia) va en el lote de T47.
-  - **Falta:** todo. Espera a que se fusione el bloque O de la 015 (el carril A cambia la política). Con él, `main` al
-    día, ajustar la migración 0065, suite en verde y PR.
+  - **Hecho (12-dic; `tests/test_s11_envio_g_politica.py`):** versión 2026-12-12 de la política y Amazon en
+    proveedores. **Falta:** verlas en el navegador (1280 y 390 px), la suite en verde (CI) y fusionar el PR.
   - **Test:** la política sube de versión una sola vez y nombra el envío, la dirección de Horma, su copia, los 30 días y
     los signos del dictado; a quien ya entró se le enseña la nueva.
 
