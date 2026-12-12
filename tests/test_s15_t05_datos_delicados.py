@@ -90,8 +90,3 @@ def test_la_nota_pierde_las_lineas_delicadas(app):  # noqa: F811
 
     n = Correccion(comentario="No encaja el sueldo\nSoy católica practicante", informacion="Hablo inglés\nTengo dos hijos")
     assert n.comentario == "No encaja el sueldo" and n.informacion == "Hablo inglés"
-
-
-def test_la_pantalla_enseña_las_lineas_quitadas_en_un_bloque_plegado():
-    js = Path("horma/web/static/perfil.js").read_text(encoding="utf-8")
-    assert "lineas_quitadas" in js and "Líneas que no hemos enviado" in js and "details" in js

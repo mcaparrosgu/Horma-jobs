@@ -174,7 +174,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
             if ya or huella in huellas:
                 # con su `id`, la pantalla puede ofrecerle guardar el original que no tiene (RF-15.37)
                 repetidos.append({"nombre": nombre_original, "motivo": "ya estaba subido",
-                                  **({**ya, "lineas_quitadas": quitadas} if ya else {})})
+                                  **({**ya, "indice": i, "lineas_quitadas": quitadas} if ya else {})})
                 continue
             clase = elegidas[i]
             if clase is None:
@@ -192,7 +192,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
             nombres.add(nombre.lower())
             listos.append({"nombre_original": nombre_original, "tamano": len(contenido), "huella": huella,
                            "tipo": tipo, "texto": texto, "clase": clase, "nombre": nombre,
-                           "quitadas": quitadas})
+                           "quitadas": quitadas, "indice": i})
         for x in listos:
             try:
                 with s.begin_nested():
@@ -205,7 +205,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
                                  "motivo": "ya tienes un documento con ese nombre"})
                 continue
             subidos.append({"id": cv_id, "nombre": x["nombre"], "tipo": x["tipo"], "clase": x["clase"],
-                            "lineas_quitadas": x["quitadas"]})
+                            "indice": x["indice"], "lineas_quitadas": x["quitadas"]})
         perfil = _rehacer_una_vez(s, usuaria_id, subidos, bool(dudosos))
     return {"subidos": subidos, "repetidos": repetidos, "fallidos": fallidos, "dudosos": dudosos,
             "perfil": perfil}
@@ -315,7 +315,8 @@ def rehacer_aplazados(engine: Engine) -> int:
     return n
 
 
-def guardar_original(engine: Engine, usuaria_id: int, cv_id: int, contenido: bytes) -> bool:
+def guardar_original(engine: Engine, usuaria_id: int, cv_id: int, contenido: bytes,
+                     varios: bool = False) -> bool:
     """«Guardar el original» (RF-15.37 y 15.38): su navegador manda el archivo otra vez; si es el mismo, se
     cifra, se escribe y queda el consentimiento, todo o nada. False si ese documento no es suyo."""
     maximo = ajustes().max_cv_bytes
@@ -330,7 +331,8 @@ def guardar_original(engine: Engine, usuaria_id: int, cv_id: int, contenido: byt
             if cv["huella"] != _huella(contenido):
                 raise ArchivoRechazado(409, "Ese no es el archivo que subiste.")
             servicio_cuenta.anotar_consentimiento(s, usuaria_id, "cv_original", legal.VERSION_CV_ORIGINAL,
-                                                  legal.TEXTO_CV_ORIGINAL)
+                                                  legal.TEXTO_CV_ORIGINAL_VARIOS if varios
+                                                  else legal.TEXTO_CV_ORIGINAL)
             if cv["clave_envuelta"] is None:
                 try:
                     cifrado_, envuelta = cifrado.cifrar_archivo(contenido)

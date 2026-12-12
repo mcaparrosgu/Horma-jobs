@@ -2,7 +2,7 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-COLUMNAS = "id, nombre, nombre_original, tipo, clase, tamano, creado_en, escrito_por_ella, lineas_quitadas"
+COLUMNAS = "id, nombre, nombre_original, tipo, clase, tamano, creado_en, escrito_por_ella"
 
 
 def listar(s: Session) -> list[dict]:

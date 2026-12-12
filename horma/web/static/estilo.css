@@ -186,7 +186,9 @@ details > summary:has(> .estado:not(:empty))::after{ margin-left: 10px; }
 .panel-desplegado, .leer, .columna-cerrada{ background: var(--surface); border: var(--bw) solid var(--line); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }
-details.quitadas summary{ display: flex; align-items: center; min-height: var(--tap); font-weight: 600; cursor: pointer; }
+.datos-delicados{ border: var(--bw) solid var(--error); border-radius: var(--radius); padding: 8px 12px; overflow-wrap: anywhere; }
+.datos-delicados p{ margin: 0; font-weight: 600; }
+.datos-delicados ul{ margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .leer ul{ margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .lista, .lista-editorial{ list-style: none; padding: 0; margin: 0; display: block; }
 .lista > li, .lista-editorial > li, .tarjeta{

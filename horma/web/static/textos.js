@@ -71,6 +71,25 @@ const TEXTOS = {
   ejemplosCifras: "Un logro medible no tiene por qué ser de ventas: mesas o cubiertos por servicio, aforo, caja diaria, personas formadas, temporadas repetidas, ascensos, idiomas con los que atendías.",   // RF-10.14k
   preguntaTipoHueco: "¿Fue un empleo u otra cosa?",   // RF-10.14i
   resumenesPorCv: "Horma guarda el resumen de cada CV. Tu CV completo usa el del más reciente; al redactar un CV para una oferta, elige el que mejor encaja.",   // RF-10.14d
+  // El archivo original (spec 015, RF-15.37 y 15.40). `pregunta` y `preguntaVarios` son el texto del
+  // consentimiento: iguales que en `web/legal.py`.
+  original: {
+    titulo: "Tu archivo original",
+    tituloVarios: "Tus archivos originales",
+    alerta: (nombre) => `Hemos visto datos delicados en «${nombre}»`,
+    quitados: "Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta (p. ej., un voluntariado), escríbela en tu perfil sin el dato delicado.",
+    pregunta: "¿Guardamos tu archivo original? Irá cifrado, para que puedas verlo y descargarlo aquí. Puede llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar el original», consientes que los guardemos con él. Puedes borrarlo cuando quieras.",
+    preguntaVarios: "¿Guardamos tus archivos originales? Irán cifrados, para que puedas verlos y descargarlos aquí. Pueden llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar los originales», consientes que los guardemos con ellos. Puedes borrarlos cuando quieras.",
+    guardar: "Guardar el original",
+    guardarVarios: "Guardar los originales",
+    noGuardar: "No guardarlo",
+    noGuardarVarios: "No guardarlos",
+    guardado: "Original guardado.",
+    guardados: "Originales guardados.",
+    borrar: "Borrar el original",
+    confirmarBorrar: "Borramos el archivo. El texto que Horma ha leído se queda.",
+    borrado: "Original borrado.",
+  },
   maxLote: "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos.",   // RF-10.18b
   actualizandoPerfil: "Actualizando tu perfil con los CV que quedan",   // tras borrar un CV (RF-10.14)
   leyendoArchivos: (n) => `Leyendo ${n} archivos`,   // RF-10.18h
