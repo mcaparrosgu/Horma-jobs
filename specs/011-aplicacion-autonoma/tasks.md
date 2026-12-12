@@ -256,7 +256,7 @@ mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_COR
 - [x] T36 — `emparejar_correo` y `procesar_correo`, desde el aviso web y desde S3.
   - **Test:** un correo que no casa no se guarda ni llega al modelo, pero se copia; uno que casa crea un evento con
     origen `correo`; el mismo correo por las dos entradas se procesa una vez.
-  - **Hecho (12-dic; `tests/test_s11_envio_g_procesar.py`).** El historial con un correo, sin comprobar en el navegador.
+  - **Hecho (12-dic; `tests/test_s11_envio_g_procesar.py`).** El historial con un correo, comprobado en el navegador a 1280 y 390 px, claro y oscuro (`candidatura-historial` en `tests/capturas.js`).
 - [x] T39 — Limpieza a los 30 días y buzón callado.
   - **Test:** a los 30 días de llegar, de un correo quedan solo fecha y remitente (y la etiqueta, desde T37); con el buzón
     varios días callado, aviso a la administradora (RF-11.23b), sin datos personales.
