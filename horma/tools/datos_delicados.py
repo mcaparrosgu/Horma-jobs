@@ -65,7 +65,7 @@ _BAJA_EN_CV = (
         r"(?P<antes>)\b(?:estuve|estoy|estando|he estado|permanec[ií]|cog[ií] la|tuve una)"
         rf"{_TIEMPO} (?:de )?baja(?:{_ADJETIVOS})\b{_NO_ES_BAJA}"
         rf"(?: (?:por|a causa de|debido a) [^\n,;.:()\[\]|–—\-/\d]+?{_FIN_MOTIVO})?",
-        re.IGNORECASE),
+        re.IGNORECASE | re.MULTILINE),
     # «De baja» o «Periodo de baja» abriendo una frase (D-333).
     re.compile(
         r"(?P<antes>(?:^|[,;:.(|•·*–—-])[ \t]*)(?:periodo )?de baja(?: laboral| temporal)?" + _FIN_MOTIVO,
@@ -80,7 +80,7 @@ _BAJA_EN_CV = (
         r"(?P<antes>)"
         rf"\bbaja{_ADJETIVOS} (?:por|a causa de|debido a) (?:una? |la |el )?{_SALUD}"
         rf"(?: (?:de|en) (?:el |la )?[a-záéíóúñ]+)?{_FIN_MOTIVO}",
-        re.IGNORECASE),
+        re.IGNORECASE | re.MULTILINE),
 )
 
 

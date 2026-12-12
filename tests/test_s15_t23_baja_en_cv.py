@@ -35,3 +35,12 @@ def test_perfilar_apunta_las_fechas_como_periodo_cubierto():
     assert _periodos_del_texto(texto) == [
         {"inicio": "2019", "fin": "2020"}, {"inicio": "2021-03", "fin": "2022-06"},
         {"inicio": "2023", "fin": "actual"}]
+
+
+@pytest.mark.parametrize("linea", ["Estuve de baja por ansiedad", "Baja por depresión",
+                                   "He estado de baja por un problema de espalda"])
+def test_el_motivo_sale_tambien_cuando_siguen_mas_lineas(linea):
+    """En un CV entero la línea no es la última: el final de línea también cierra el motivo."""
+    solo = cubrir_bajas(linea)
+    for salto in ("\n", "\r\n"):
+        assert cubrir_bajas(f"{linea}{salto}Camarera en Bar Sol") == f"{solo}{salto}Camarera en Bar Sol"
