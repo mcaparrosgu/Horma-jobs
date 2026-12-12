@@ -23,6 +23,7 @@ flujo = typer.Typer(help="Ejecutar flujos, también paso a paso.", no_args_is_he
 evals = typer.Typer(help="Correr sets de evals.", no_args_is_help=True)
 fuente = typer.Typer(help="Calificar fuentes de ofertas.", no_args_is_help=True)
 envios = typer.Typer(help="Envío de candidaturas (solo mide, no envía).", no_args_is_help=True)
+cv = typer.Typer(help="Documentos subidos por las usuarias.", no_args_is_help=True)
 
 
 @app.callback()
@@ -38,6 +39,47 @@ app.add_typer(flujo, name="flujo")
 app.add_typer(evals, name="eval")
 app.add_typer(fuente, name="fuente")
 app.add_typer(envios, name="envios")
+app.add_typer(cv, name="cv")
+
+
+# --- cv ----------------------------------------------------------------------------------------
+def _motor_propietario():
+    """El propietario de la base (ve a todas las usuarias), en el mismo servidor que la app: dentro de
+    Docker, `DATABASE_URL_MIGRACIONES` del `.env` puede apuntar al puerto de fuera."""
+    import os
+
+    from dotenv import dotenv_values
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine import make_url
+
+    propietario = os.environ.get("DATABASE_URL_MIGRACIONES") or dotenv_values(".env").get(
+        "DATABASE_URL_MIGRACIONES")
+    if not propietario:
+        typer.echo("Falta DATABASE_URL_MIGRACIONES.", err=True)
+        raise typer.Exit(2)
+    url = make_url(propietario)
+    if ajustes().database_url:
+        app_ = make_url(ajustes().database_url)
+        url = url.set(host=app_.host, port=app_.port)
+    return create_engine(url)
+
+
+@cv.command("purgar-originales")
+def purgar_originales(
+    borrar: bool = typer.Option(False, "--borrar", help="Borrar de verdad. NO SE DESHACE."),
+) -> None:
+    """Borra los originales y las líneas quitadas guardados antes de la spec 015, bloque O (RF-15.42). Sin
+    `--borrar`, solo dice qué borraría. Dentro del contenedor `api`, que es quien tiene los archivos."""
+    from horma.web.services import cv as servicio
+
+    r = servicio.purgar_originales(_motor_propietario(), borrar=borrar)
+    typer.echo(f"Originales {'borrados' if borrar else 'que se borrarían'}: {r['archivos']}")
+    typer.echo(f"Documentos con líneas quitadas {'vaciadas' if borrar else 'que se vaciarían'}: "
+               f"{r['con_lineas']}")
+    if r["sin_archivo"]:
+        typer.echo(f"Documentos de antes sin archivo en esta carpeta: {r['sin_archivo']}")
+    if r["sueltos"]:
+        typer.echo(f"Archivos sin documento en la carpeta (no se tocan): {r['sueltos']}")
 
 
 def _sin_clave_de_anthropic() -> None:
