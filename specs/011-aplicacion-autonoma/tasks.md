@@ -240,18 +240,31 @@ está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendien
 
 ### G · Dirección de Horma y respuestas (rama `envio-g`; RF-11.18 a 11.20c y 11.35c) 🔒 paso 3 (correo de Perfil para las copias)
 🛑 Antes (DEP-06, D-180): Mar compra el dominio y abre la cuenta de AWS; se configura SES en Irlanda (plan, bloque G).
-- [ ] T34 — Migración `correos_entrantes` y `direcciones_horma` (dirección por usuaria, aparte del envío: RF-11.36i).
+*(12-dic: construido en local, con dobles y correos inventados. **Falta con la cuenta de AWS y el servidor,** antes del
+lote de T47: el dominio en SES (hecho, con el acceso de producción pedido); el registro MX hacia SES; la regla de
+recepción que guarda en un cubo S3 (cifrado, borrado a 30 días) y avisa por SNS a `/api/correo/entrante`; un usuario
+de AWS que solo lea ese cubo y envíe por SES; la lista de supresión de rebotes y quejas, encendida, con sus avisos al
+mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_CORREO` y `HORMA_SNS_TEMA`.)*
+- [x] T34 — Migración `correos_entrantes` y `direcciones_horma` (dirección por usuaria, aparte del envío: RF-11.36i).
   - **Test:** dos usuarias con el mismo nombre reciben direcciones distintas; la dirección no cambia.
-- [ ] T35 — `Buzon`: local y SES; copia con «Responder a» el remitente original; límite por dirección y hora.
+  - **Hecho (12-dic; `tests/test_s11_envio_g_direcciones.py`):** migración 0065 (apunta a la 0063; la 0064, al
+    fusionarse después, apunta a la 0065 y conserva sus tipos en la restricción de `alertas`).
+- [x] T35 — `Buzon`: local y SES; copia con «Responder a» el remitente original; límite por dirección y hora.
   - **Test:** todo correo se copia, también las alertas de empleo (hasta el bloque I); por encima del límite se corta y alerta; un aviso de SNS con firma falsa se rechaza.
-- [ ] T36 — `emparejar_correo` y `procesar_correo`, desde el aviso web y desde S3.
+  - **Hecho (12-dic; `tests/test_s11_envio_g_buzon.py`):** `web/buzon/`, con SES probado con dobles. Falta probarlo
+    contra AWS (arriba).
+- [x] T36 — `emparejar_correo` y `procesar_correo`, desde el aviso web y desde S3.
   - **Test:** un correo que no casa no se guarda ni llega al modelo, pero se copia; uno que casa crea un evento con
     origen `correo`; el mismo correo por las dos entradas se procesa una vez.
-- [ ] T39 — Limpieza a los 30 días y buzón callado.
+  - **Hecho (12-dic; `tests/test_s11_envio_g_procesar.py`).** El historial con un correo, comprobado en el navegador a 1280 y 390 px, claro y oscuro (`candidatura-historial` en `tests/capturas.js`).
+- [x] T39 — Limpieza a los 30 días y buzón callado.
   - **Test:** a los 30 días de llegar, de un correo quedan solo fecha y remitente (y la etiqueta, desde T37); con el buzón
     varios días callado, aviso a la administradora (RF-11.23b), sin datos personales.
-- [ ] T40 — Cierre de G: política de privacidad (RF-15.21), versión única del paso 7 (D-311 y D-321; plan, bloque G);
+  - **Hecho (12-dic; en el mismo archivo de pruebas).**
+- [x] T40 — Cierre de G: política de privacidad (RF-15.21), versión única del paso 7 (D-311 y D-321; plan, bloque G);
   suite en verde y PR. Lo de Mar (escribir a su dirección de Horma y recibir la copia) va en el lote de T47.
+  - **Hecho (12-dic; `tests/test_s11_envio_g_politica.py`):** versión 2026-12-12 de la política y Amazon en
+    proveedores. Vistas en el navegador a 1280 y 390 px, claro y oscuro; suite en verde en la CI (#164).
   - **Test:** la política sube de versión una sola vez y nombra el envío, la dirección de Horma, su copia, los 30 días y
     los signos del dictado; a quien ya entró se le enseña la nueva.
 

@@ -108,7 +108,7 @@ def cargar(s: Session, envio_id: int) -> dict:
     perfil = perfil or {}
     regla = repo.ver(s) or {}
     contacto = repo_contacto.ver(s)
-    direccion = regla.get("direccion")
+    direccion = repo.direccion(s)
     vigencia = repo_ofertas.vigencia_para_redactar(s, c["oferta_id"])
     return {
         "omitir": False, "envio": envio, "candidatura": c, "oferta": oferta, "contacto": contacto,

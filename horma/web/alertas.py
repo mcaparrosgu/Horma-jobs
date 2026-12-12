@@ -32,6 +32,12 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "Un portal de envío en pausa", f"{valor:.0f} fallo(s) al comprobarlo o al enviar"
     if tipo == "envio_tanda":
         return "La tanda de envíos no ha salido", f"{valor:.0f} tanda(s) con fallo"
+    if tipo == "envio_buzon":
+        return "El buzón de Horma lleva días callado", f"{valor:.0f} días sin correos"
+    if tipo == "envio_limite":
+        return "Demasiadas copias de correo", f"{valor:.0f} en una hora (tope {umbral:.0f})"
+    if tipo == "envio_rebote":
+        return "Un correo rebotado o marcado como no deseado", "mira la lista de supresión de SES"
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     return "Tasa de errores", f"{valor * 100:.1f} % (umbral {umbral * 100:.1f} %)"
