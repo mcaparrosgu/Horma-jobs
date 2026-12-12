@@ -5,6 +5,7 @@ import json
 import zipfile
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from test_f3_t14_t17_api import (
@@ -17,6 +18,8 @@ from test_f3_t14_t17_api import (
     entrar,
 )
 
+from horma import config
+from horma.web import cifrado
 from horma.web.db import sesion_de
 from horma.web.main import crear_app
 from horma.web.privacidad.registro import TABLAS
@@ -25,18 +28,21 @@ pytestmark = pytest.mark.bd
 
 
 @pytest.fixture
-def app(motor_app, bd_limpia, archivos):  # noqa: F811
+def app(motor_app, bd_limpia, archivos, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("HORMA_CLAVE_DATOS", Fernet.generate_key().decode())
+    config.ajustes.cache_clear()
     return crear_app(engine=motor_app, identidad=IdentidadFalsa())
 
 
 def _cv_subido(motor, u, destino, nombre, contenido: bytes):
     destino.mkdir(parents=True, exist_ok=True)
     ruta = f"{nombre}-secreto.pdf"
-    (destino / ruta).write_bytes(contenido)
+    cifrado_, envuelta = cifrado.cifrar_archivo(contenido)  # el original que ella pidió guardar
+    (destino / ruta).write_bytes(cifrado_)
     with sesion_de(motor, u) as s:
         s.execute(text("insert into cv_archivos (usuaria_id, nombre, nombre_original, ruta, tipo, clase, "
-                       "tamano) values (:u, :n, :n, :r, 'pdf', 'fuente', :t)"),
-                  {"u": u, "n": nombre, "r": ruta, "t": len(contenido)})
+                       "tamano, clave_envuelta) values (:u, :n, :n, :r, 'pdf', 'fuente', :t, :k)"),
+                  {"u": u, "n": nombre, "r": ruta, "t": len(contenido), "k": envuelta})
 
 
 def _zip(c):

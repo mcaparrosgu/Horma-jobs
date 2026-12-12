@@ -66,6 +66,20 @@ const abrirEntrevista = async (p) => {
   await p.waitForTimeout(800);
 };
 
+// La pregunta tras leer una subida (spec 015, RF-15.37): la respuesta se fuerza y nada se sube ni se guarda.
+const LINEAS = ['Estado civil: soltera', 'Voluntaria en la parroquia de mi barrio desde 2018, acompañando a personas mayores que viven solas'];
+const pregunta = (n, lineas) => ({
+  preparar: (ctx) => ctx.route('**/api/cv/lote', (r) => r.fulfill({ json: { repetidos: [], fallidos: [], dudosos: [], perfil: null,
+    subidos: Array.from({ length: n }, (_, i) => ({ id: i + 1, nombre: `cv-${i}`, clase: 'fuente', indice: i, lineas_quitadas: i ? [] : lineas })) } })),
+  accion: async (p) => {
+    await p.locator('#archivo-doc').setInputFiles(Array.from({ length: n }, (_, i) => ({
+      name: `curriculum-ana-prueba-hosteleria-${2026 - i}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from('%PDF') })));
+    await p.waitForSelector('#guardar-original');
+    await p.waitForTimeout(500);
+  },
+  ventana: true,
+});
+
 // Lo que faltaba (spec 020, T01): Perfil sin CV, las esperas con barra de avance y los errores, en la respuesta.
 const responde = (ruta, json, status = 200) => async (ctx) => {
   await ctx.route(ruta, (r) => (r.request().method() === 'GET' ? r.fulfill({ status, json }) : r.abort()));
@@ -104,6 +118,16 @@ const pantallas = (candidatura) => [
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
   ['perfil-ver-cv', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
+  ['perfil-pregunta-original', '/perfil', pregunta(1, [])],
+  ['perfil-pregunta-alerta', '/perfil', pregunta(1, LINEAS)],
+  ['perfil-pregunta-varios', '/perfil', pregunta(2, LINEAS)],
+  ['perfil-borrar-original', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Borrar el original")') }],
+  ['perfil-ver-sin-original', '/perfil', { preparar: async (ctx) => {
+    await ctx.route('**/api/cv', (r) => r.fulfill({ json: [{ id: 1, nombre: 'Currículum sin archivo', nombre_original: 'cv.pdf', tipo: 'pdf', clase: 'fuente',
+      tamano: 24000, creado_en: '2026-12-12T10:00:00', escrito_por_ella: false, tiene_original: false, original_legible: false }] }));
+    await ctx.route('**/api/cv/1/texto', (r) => r.fulfill({ json: { aviso: 'Esto es el texto que Horma ha leído; no guardamos tu archivo.',
+      texto: '## Experiencia\nCamarera de sala y barra en Bar Sol, 2020-2023' } }));
+  }, accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
   ['ofertas', '/ofertas'],
   ['ofertas-aviso', '/ofertas', { aviso: true }],
   ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
