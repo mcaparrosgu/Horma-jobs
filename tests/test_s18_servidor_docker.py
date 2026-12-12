@@ -75,6 +75,7 @@ mkdir -p /stubs; printf '#!/bin/sh\necho "curl $*" >> /tmp/latidos.log\n' > /stu
 # una copia vieja (20 días) que debe borrarse
 echo viejo > /tmp/viejo; touch -d '20 days ago' /tmp/viejo; rclone copyto /tmp/viejo almacen:copias-prueba/copias/horma-viejo.tar.age
 
+echo 'HORMA_CLAVE_DATOS=clave-maestra-de-prueba' > /srv/horma/.env.produccion
 bash /deploy/copia.sh 2>/dev/null; echo "COPIA_RC $?"
 echo "LATIDOS $(tr '\n' ',' < /tmp/latidos.log)"
 echo "LISTA $(rclone lsf almacen:copias-prueba/copias | tr '\n' ' ')"
@@ -84,6 +85,8 @@ for k in k1 k2 k3; do age -d -i /$k -o /dev/null /tmp/copia.age 2>/dev/null && e
 age -d -o /dev/null /tmp/copia.age </dev/null 2>/dev/null && echo "ABRE sin-clave" || echo "NOABRE sin-clave"
 bash /deploy/restaurar.sh --clave /k2 "$copia" restaurada --documentos /tmp/docs-restaurados 2>&1 | sed 's/^/R: /'
 echo "RESTAURAR_RC ${PIPESTATUS[0]}"
+# la clave maestra del .env.produccion no viaja en la copia (spec 015, RF-15.38)
+echo "CLAVE $(age -d -i /k1 /tmp/copia.age | tar -xOf - | grep -ac clave-maestra-de-prueba || true)"
 echo "FILAS $(psql -At -d restaurada -c 'select (select count(*) from cv), (select count(*) from ofertas)')"
 rc=0; bash /deploy/restaurar.sh --clave /k1 "$copia" horma >/dev/null 2>&1 || rc=$?; echo "PROD_RC $rc"
 # disco al 85 %
@@ -107,6 +110,7 @@ def test_copia_cifrada_con_dos_claves_restaura_y_se_niega_con_produccion():
     assert "LATIDOS curl -fsS -m 10 --retry 2 -o /dev/null http://aviso.test/x," in s  # latido bueno, no de fallo
     assert "horma-viejo" not in s.split("LISTA ")[1].splitlines()[0], "la de 20 días debía borrarse"
     assert "ABRE k1" in s and "ABRE k2" in s and "NOABRE k3" in s and "NOABRE sin-clave" in s
+    assert "CLAVE 0" in s.splitlines()
     assert "RESTAURAR_RC 0" in s and "filas por tabla: iguales" in s and "huellas de documentos: iguales (2 archivos)" in s
     assert "FILAS 50|200" in s
     assert "PROD_RC 3" in s

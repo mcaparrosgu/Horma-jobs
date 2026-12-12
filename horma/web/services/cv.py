@@ -7,6 +7,7 @@ from pathlib import Path
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from horma.config import ajustes
 from horma.schemas.contacto import Contacto
@@ -347,6 +348,29 @@ def guardar_original(engine: Engine, usuaria_id: int, cv_id: int, contenido: byt
             escrito.unlink(missing_ok=True)
         raise
     return True
+
+
+def purgar_originales(engine: Engine, borrar: bool = False) -> dict:
+    """RF-15.42: los originales guardados antes de este bloque no tienen consentimiento. Anota la huella de
+    cada uno, borra el archivo y vacía las líneas quitadas que se guardaban. `engine`: el del propietario
+    de la base (ve a todas). Sin `borrar`, solo cuenta. Se puede repetir; NO SE DESHACE."""
+    with Session(engine) as s, s.begin():
+        de_antes = repo.de_antes(s)
+        con_archivo = [f for f in de_antes if (carpeta() / f["ruta"]).is_file()]
+        hecho = {"archivos": len(con_archivo), "con_lineas": repo.lineas_guardadas(s),
+                 # sin huella y sin archivo: o no es la carpeta de los originales, o ya se perdió
+                 "sin_archivo": sum(1 for f in de_antes if f["huella"] is None and f not in con_archivo)}
+        conocidas = repo.rutas_conocidas(s)
+        hecho["sueltos"] = sum(1 for a in carpeta().iterdir()
+                               if a.is_file() and a.name not in conocidas) if carpeta().is_dir() else 0
+        if not borrar:
+            return hecho
+        for f in con_archivo:
+            if f["huella"] is None:
+                repo.poner_huella(s, f["id"], _huella((carpeta() / f["ruta"]).read_bytes()))
+        repo.vaciar_lineas(s)
+    originales.borrar_archivos([f["ruta"] for f in con_archivo])   # con la huella ya guardada
+    return hecho
 
 
 def listar(engine: Engine, usuaria_id: int) -> list[dict]:
