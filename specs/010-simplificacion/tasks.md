@@ -1,12 +1,12 @@
 ---
 type: tasks
 title: simplificacion — Desglose de tareas
-description: Tareas pequeñas y comprobables de la simplificación, por bloques S1-S10. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la simplificación, por bloques S1-S11 (S11, firmado el 12-dic). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, simplificacion, frontend, flujos, costes, arquitectura]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-21 }
+verified: { by: human, at: 2026-12-12 }
 stale_after: null
 ---
 
@@ -247,3 +247,75 @@ Tests en `tests/test_s9_t51_t53_informacion_nueva.py`.
     oscuro, mirando alineación del selector y de la pregunta (RF-6.4b). Si no se puede comprobar, se dice.
 - [x] T75 — Cierre de S10: prueba de Mar (un lote con CV, carta, repetido y fallido), suite verde, `index.md` al día
   y PR.
+
+### S11 · Lo que sobra (RF-10.19 a 10.23; F26, D-354 y D-356)
+**Firmado por Mar el 12-dic** (D-358). Construye Sonnet. Cinco ramas, un PR cada una,
+enteras y sin parar salvo en las 🛑; de dónde sale cada una y cuándo se fusiona, en el plan, «Ramas, orden y cruces»:
+lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR lleva su parte de la tabla
+«Documentación» del [plan](./plan.md). 0 USD: todo con el proveedor simulado.
+
+- [x] T76 — 🛑 Mar firma S11 por su resumen de una página: constitución y RT-12, borrar las cuatro tablas (no se
+  deshace) y rehacer los PDF aprobados. *(Firmado el 12-dic, D-358; el calendario, orden de trabajo, en el plan.)*
+
+#### `previas-s11` (desde ya; se fusiona al acabar)
+- [ ] T80 — «Descargar mis datos» con los PDF que falten (RF-10.19e).
+  - **Test:** una aprobada sin PDF guardado da `cv.pdf` y `carta.pdf` en el ZIP, con su nombre; sin carta, solo el CV;
+    una sin aprobar, ninguno.
+- [ ] T85 — El fallo del caso 12 del eval `cv`, en un test sin modelo (RF-10.20f, S11-9).
+  - **Test:** «Tengo inglés B1» con «Inglés B1» en el maestro. Si el arreglo del verificador es de pocas líneas, entra
+    con la suite en verde; si no, el test queda como fallo conocido y se dice aquí.
+
+#### `un-agente-oferta` (desde ya; se fusiona tras T50)
+- [ ] T89 — `SalidaAuditor` sale de `auditor-oferta`, y la simulación de los tests pasa a una sola respuesta, con una
+  función común en `tests/conftest.py` (RF-10.20).
+  - **Test:** los ~28 archivos, en verde con el camino de producción y sin cambiar lo que comprueban; `oferta_un_agente`
+    y el interruptor de `conftest.py`, fuera.
+- [ ] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
+  - **Test:** `procesar_oferta` hace una llamada; los sets `ofertas` y `red-teaming`, simulados, en verde;
+    `agente correr extractor-oferta` dice que ya no existe y cuál lo sustituye.
+- [ ] T84 — Un cliente de Anthropic por clave (RF-10.23b).
+  - **Test:** dos llamadas seguidas crean un cliente; con otra clave, otro; el tiempo máximo y los reintentos no cambian.
+
+#### `sin-langgraph` (desde ya, sobre `gasto-pantallas`; se fusiona tras T50)
+- [ ] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
+  - **Test:** con una candidatura preparada, editada y con diseño, aprobar guarda un PDF en el que se leen el texto
+    editado, el nombre y el contacto, con el diseño elegido. **Falla hoy** con `langgraph` (es el fallo real). Sin
+    aprobar, no hay PDF. Con la oferta borrada, se aprueba y el título es «oferta».
+- [ ] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
+  dependencias; PyYAML, declarada (RF-10.19, 10.19f).
+  - **Test:** T77 en verde; `git grep langgraph` solo da migraciones y specs; import-linter en verde; `uv sync` en una
+    carpeta limpia y la suite pasan; una preparación cortada empieza en el primer paso al reintentar. Se borran los
+    tests de f4 que prueban el grafo y los puntos de control; los de la pausa se quedan con `PlainFlow`.
+- [ ] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
+  - **Test:** una base de cero llega al final sin la librería instalada y sin tablas `checkpoint*`; bajar a la 0053 y
+    volver a subir funciona; con datos, se vacían los PDF de candidaturas y de envíos sin salir, y no los de los que
+    salieron; el registro de privacidad no las cita y su test pasa.
+
+#### `esperas` (tras T50)
+- [ ] T81 — Migración `s11_cola` (RF-10.21 a 10.21c).
+  - **Test:** los dos órdenes del criterio de aceptación; dos dueñas a la vez no se bloquean; los tests de la cola de
+    la 018, sin cambios. Al cerrar, una línea aquí con los segundos de «subir el CV» a «primeras notas», antes y
+    después, de una subida de Mar.
+- [ ] T82 — Ofertas: carga a la vez y lista que solo se repinta con una tanda nueva (RF-10.22 a 10.22c).
+  - **Test:** en el navegador, `/api/perfil` se pide una vez al abrir y `/api/recomendaciones` no se repite mientras no
+    entra una tanda; una petición que falla se ve como hoy. Capturas de `tests/capturas.js` a 1280 y 390 px, en claro y
+    en oscuro, iguales a las de antes. Una línea aquí con los segundos de carga, antes y después.
+- [ ] T83 — La lista de tareas periódicas del `worker` (RF-10.23).
+  - **Test:** cada una corre a su tiempo con reloj simulado; si una falla, las demás siguen y se reintenta en su
+    siguiente turno; con dos `worker`, solo corre en uno.
+
+#### `sin-cv-base` (tras T50)
+- [ ] T86 — Fuera el CV base: agente, flujo, herramientas, set, ajustes y funciones sin llamador; el primer paso pasa a
+  `empezar` (RF-10.20b, 10.20c, 10.20e).
+  - **Test:** una candidatura antigua con CV base se ve, se edita y se descarga; las tablas siguen ahí; los prompts en
+    uso no cambian ni una letra (`git diff`); `clasificador-respuesta`, el único aparcado.
+- [ ] T87 — Eval `cv` de 46 a 41 casos: fuera 10 a 14; 22 y 40 a 46, desde el CV maestro (RF-10.20f, S11-8).
+  - **Test:** `cv --simulado` en verde con 41; ninguna entrada lleva CV base. La última medida real queda anotada como
+    «de 46 casos, antes de S11».
+- [ ] T88 — Fuera `HORMA_FLUJO_EN_LINEA` (RF-10.20d).
+  - **Test:** recibir una oferta por las dos rutas la deja en la cola y responde como hoy.
+
+#### Cierre
+- [ ] T91 — `specs/index.md`, PRD, `system.md`, README y Workbook al día; `grep` de cada nombre borrado en todo el repo.
+- [ ] T92 — 🛑 Prueba de Mar, en su Horma, con la copia de la base hecha: abrir Ofertas, aprobar una candidatura que ya
+  tuviera preparada, descargar el CV y «Descargar mis datos», y ver su nombre y su diseño en los dos.

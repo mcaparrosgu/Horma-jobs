@@ -1,12 +1,12 @@
 ---
 type: spec
 title: simplificacion — Spec funcional
-description: Requisitos de la simplificación de Horma en notación EARS — recorrido de 4 pantallas y 4 clics, diez conceptos, tres pestañas, candidatura sin CV base, «Tu CV completo» en PDF, bandeja «Por resolver», un agente por oferta, caché de la compatibilidad, presupuesto diario único, orden interno y las correcciones tras la prueba (S7: avance en su pantalla, avisos agrupados, carta, PDF del CV, simetría y el repaso del 22-nov; S8: correcciones de la pasada del 22-nov; S10: subir varios documentos a la vez) — y la lista de requisitos anteriores que sustituye.
+description: Requisitos de la simplificación de Horma en notación EARS — recorrido de 4 pantallas y 4 clics, diez conceptos, tres pestañas, candidatura sin CV base, «Tu CV completo» en PDF, bandeja «Por resolver», un agente por oferta, caché de la compatibilidad, presupuesto diario único, orden interno y las correcciones tras la prueba (S7: avance en su pantalla, avisos agrupados, carta, PDF del CV, simetría y el repaso del 22-nov; S8: correcciones de la pasada del 22-nov; S10: subir varios documentos a la vez; S11: quitar LangGraph y el código de reserva, la cola por lo que ella espera y Ofertas sin esperas en fila) — y la lista de requisitos anteriores que sustituye.
 tags: [spec, simplificacion, ux, frontend, costes, arquitectura, agentes]
 status: active
 sources: [./clarifications.md, ../system.md, ../constitution.md, ../002-perfil-recomendacion/spec.md, ../003-candidatura/spec.md, ../005-correcciones-profesor/spec.md, ../006-rediseno-2c/spec.md, ../007-ajustes-pantalla/spec.md, ../008-portada-ofertas/spec.md, ../009-cv-maestro-entrevista/spec.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-23 }
+verified: { by: human, at: 2026-12-12 }
 stale_after: null
 ---
 
@@ -99,6 +99,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   la oferta). La regla de origen no cambia (RT-08).
 - **RF-10.3d** El eval real `cv` DEBERÁ pasar su umbral sin CV base antes de quitar el CV base del recorrido.
   SI no lo pasa, el CV base DEBERÁ volver como respaldo: se usa si existe y, si no, el CV maestro.
+  *(El respaldo se borra al construir S11: RF-10.20b, D-354.)*
 - **RF-10.3e** La pantalla y la pestaña del CV base DEBERÁN desaparecer. Las tablas `cv_base` y
   `cv_base_versiones` dejan de escribirse; NO DEBERÁ borrarse ningún dato.
 - **RF-10.3f** Las candidaturas ya preparadas con un CV base DEBERÁN seguir viéndose, editándose y
@@ -227,7 +228,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   código (fecha, repetición, salario, dominio) siguen en código.
 - **RF-10.10b** `analizador-oferta` DEBERÁ pasar los evals reales `ofertas` y `red-teaming` con los umbrales de
   hoy (precisión ≥ 0,9 por campo; adversarias 100 %). SI no los pasa, `procesar_oferta` DEBERÁ volver a las
-  tres llamadas de hoy.
+  tres llamadas de hoy. *(Los pasa; las tres llamadas se borran al construir S11: RF-10.20, D-354.)*
 - **RF-10.10c** La compatibilidad guardada DEBERÁ reutilizarse mientras no cambie nada del perfil que la afecte
   (experiencia, formación, habilidades, idiomas, titular). Corregir una errata en otra parte NO DEBERÁ obligar
   a volver a puntuar.
@@ -238,11 +239,12 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 - **RF-10.11** Solo los servicios DEBERÁN encolar tareas; los routers DEBERÁN llamar solo a servicios, nunca a
   repositorios. Qué tarea lanza a cuál DEBERÁ estar en una sola tabla del worker.
 - **RF-10.11b** `HORMA_FLOW_IMPL` DEBERÁ valer `langgraph` por defecto en el código (P6). `PlainFlow` se queda
-  como referencia en la suite (RT-12).
+  como referencia en la suite (RT-12). *(Lo sustituye RF-10.19 al construir S11: se quita LangGraph, D-356.)*
 - **RF-10.11c** Los precios del modelo de la configuración DEBERÁN ser los oficiales, con la fecha de consulta.
 - **RF-10.11d** DEBERÁN aparcarse, con su código conservado y fuera de los evals de la CI:
   `clasificador-respuesta` (y su eval `respuestas`) y `generador-cv-base` (y su eval `cv-base`) (P12). La
   tarea `extraer_oferta`, sin uso, DEBERÁ borrarse. Lo aparcado no se puede encolar desde la web.
+  *(Al construir S11, `generador-cv-base` se borra; `clasificador-respuesta` sigue aparcado: RF-10.20b, D-354.)*
 - **RF-10.11e** `system.md` DEBERÁ ponerse al día con lo que hace el código (anexo de la auditoría): agentes
   activos, `langgraph` por defecto, número de esquemas, herramientas que usan la red y umbrales de las
   alertas.
@@ -420,6 +422,59 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - El `perfilar` de un lote con dudosos reserva su versión con la marca `esperando_respuesta`, y `rehacer_aplazados`
   espera 15 minutos antes de rehacerla. Sin migración.
 
+### Lo que sobra (RF-10.19 a RF-10.23, S11)
+**Firmado por Mar el 12-dic** (D-358). Decisiones, comprobaciones y supuestos, en
+[clarifications.md](./clarifications.md), «S11»; piezas y textos nuevos de la documentación, en [plan.md](./plan.md).
+
+#### Un solo motor (D-356)
+- **RF-10.19** `candidatura` DEBERÁ correr con `PlainFlow`, como los demás flujos: sin LangGraph, sin ajuste para
+  elegir motor y sin puntos de control en la base. Cambian la constitución («Stack») y RT-12.
+- **RF-10.19b** Ninguna candidatura DEBERÁ entregar sus PDF sin que ella pulse «Aprobar»: el flujo se sigue parando
+  antes de `entregar`.
+- **RF-10.19c** CUANDO ella apruebe, el PDF guardado DEBERÁ llevar el texto con sus cambios, su nombre, su línea de
+  contacto y el diseño elegido. También en una candidatura preparada antes del cambio.
+- **RF-10.19d** Los PDF guardados al aprobar antes del cambio DEBERÁN vaciarse, igual que sus copias en los envíos que
+  aún no han salido, y componerse otra vez del mismo texto cuando hagan falta. Las copias de los envíos que ya
+  salieron, en modo prueba, DEBERÁN quedarse como registro.
+- **RF-10.19e** «Descargar mis datos» DEBERÁ llevar el CV y la carta en PDF de toda candidatura aprobada. SI no hay
+  PDF guardado, ENTONCES DEBERÁ componerlo en ese momento.
+- **RF-10.19f** SI la preparación de una candidatura se corta, ENTONCES el siguiente intento DEBERÁ empezar de cero,
+  dentro del tope de coste de la tarea.
+- **RF-10.19g** Las cuatro tablas de puntos de control DEBERÁN borrarse, con la copia del CV y de la carta que guardan.
+  Una base nueva DEBERÁ crearse sin la librería y acabar igual que una antigua.
+
+#### Nada de reserva (D-354)
+- **RF-10.20** Cada oferta DEBERÁ leerla solo `analizador-oferta`. DEBERÁN borrarse `extractor-oferta`,
+  `clasificador-oferta`, `auditor-oferta` y `HORMA_OFERTA_UN_AGENTE`.
+- **RF-10.20b** DEBERÁ borrarse el CV base como camino: `generador-cv-base`, su flujo, `elegir_cv_base`,
+  `cv_base_afectado`, el set `cv-base`, `HORMA_CV_BASE_RESPALDO` y su tope de coste.
+- **RF-10.20c** Las tablas `cv_base` y `cv_base_versiones` NO DEBERÁN borrarse sin otro OK de Mar, y las candidaturas
+  hechas con un CV base DEBERÁN seguir viéndose (RF-10.3f).
+- **RF-10.20d** Toda oferta recibida DEBERÁ ir a la cola. DEBERÁ borrarse `HORMA_FLUJO_EN_LINEA`.
+- **RF-10.20e** Ningún prompt en uso DEBERÁ cambiar en este bloque.
+- **RF-10.20f** El eval `cv` DEBERÁ medir solo el camino de producción, sin CV base. Ningún caso que hoy falla DEBERÁ
+  salir del set sin un test que conserve su fallo.
+
+#### La cola sabe qué espera ella (hallazgo 1)
+- **RF-10.21** El `worker` DEBERÁ coger antes las tareas con dueña que las del sistema (ofertas del catálogo y
+  fuentes). En cada grupo, por orden de llegada.
+- **RF-10.21b** «Cómo escribes» DEBERÁ ir detrás de las demás tareas con dueña, SALVO QUE esa dueña tenga una
+  candidatura pendiente: entonces conserva su turno, para que el CV y la carta salgan con su guía de estilo.
+- **RF-10.21c** Lo demás de la cola NO DEBERÁ cambiar: una tarea a la vez por dueña, latido y reintentos (RF-18.1 a
+  18.4).
+
+#### Ofertas sin esperas en fila (hallazgo 2)
+- **RF-10.22** Al abrir Ofertas, la pantalla DEBERÁ pedir a la vez lo que no depende entre sí, y cada dato una sola vez.
+- **RF-10.22b** MIENTRAS Horma puntúa, la barra DEBERÁ avanzar como hoy, y la lista solo DEBERÁ volver a pedirse y
+  pintarse cuando entre una tanda de notas o al terminar.
+- **RF-10.22c** Lo que se ve al terminar de cargar NO DEBERÁ cambiar, tampoco sin perfil, sin presupuesto o con un fallo
+  de red.
+
+#### Por dentro (hallazgos 7 y 10)
+- **RF-10.23** Las nueve tareas periódicas del `worker` DEBERÁN salir de una sola lista (nombre, cada cuánto y
+  función), con los mismos tiempos y cerrojos. Un fallo en una NO DEBERÁ parar las demás ni el `worker`.
+- **RF-10.23b** Las llamadas a Anthropic DEBERÁN reutilizar la conexión en vez de abrir una en cada llamada.
+
 ## Criterios de aceptación
 - Una usuaria nueva entra con Google, sube su CV y, sin pasar por ninguna otra pantalla, ve sus ofertas con
   compatibilidad y prepara y descarga una candidatura: 4 pantallas y 4 clics.
@@ -441,7 +496,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - Con 1 USD gastado hoy, no se encola ninguna tarea y se ve el aviso de RF-10.9c.
 - Una oferta nueva hace 1 llamada al modelo (Admin › Costes). Corregir una errata en el resumen del perfil no
   vuelve a puntuar.
-- Sin `HORMA_FLOW_IMPL` en el entorno, `candidatura` corre con LangGraph.
+- Sin `HORMA_FLOW_IMPL` en el entorno, `candidatura` corre con LangGraph. *(Hasta S11: RF-10.19.)*
 - Ningún router importa un repositorio ni encola (test de arquitectura).
 - *(S8)* Con dos CV, borrar uno deja el perfil sin sus datos y con las correcciones de ella; borrar el último
   devuelve a «Sube tu CV». Una carta subida se reconoce sola como carta. Con dos CV, el perfil conserva los dos
@@ -454,6 +509,12 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
   tarea en Admin › Costes). Con 6, no se sube ninguno. Con un dudoso, hay una sola pregunta y el perfil se rehace
   después de responderla. Sin presupuesto, los archivos quedan en «Documentos subidos» y el perfil se rehace al
   volver a haberlo. Funciona igual en «Sube tu CV» y en «Subir archivo».
+- *(S11)* Una candidatura preparada antes del cambio, editada y aprobada después, da un PDF con su texto, su nombre, su
+  contacto y su diseño, también en «Descargar mis datos». Ni el repo ni `uv.lock` citan `langgraph` fuera de las
+  migraciones y del historial de las specs, y una base creada de cero acaba sin tablas de puntos de control.
+- *(S11)* Con una oferta del catálogo, «Cómo escribes» y «puntuar» en la cola, en ese orden, el `worker` coge «puntuar»,
+  «Cómo escribes» y la oferta; con una candidatura suya pendiente, «Cómo escribes» va antes que «puntuar».
+- *(S11)* Ofertas pide `/api/perfil` una sola vez al abrirse y se ve igual que antes a 1280 y 390 px.
 - Todo comprobado a 1280 y 390 px, en claro y en oscuro (RF-6.4b).
 
 ## Requisitos que sustituye
@@ -462,6 +523,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 | 001 | RF-1.4, RF-1.5 y RF-1.6 | RF-10.10 |
 | 002 | RF-2.1b (nombres de CV base y estético), RF-2.4 (CV base desfasados), RF-2.9 a RF-2.9e, RF-2.10 | RF-10.3, RF-10.5e |
 | 003 | RF-3.1b, RF-3.2 y RF-3.3 (CV base como fuente), RF-3.7b (pedir CV base), RF-3.8 («Detalles» del CV base), RF-3.8d; RF-3.9b | RF-10.3; RF-10.11d |
+| 004 | RF-4.1 a RF-4.3e, en lo que toca a LangGraph, al checkpointer y al hilo; la pausa y los PDF se quedan *(al construir S11)* | RF-10.19 a 10.19g |
 | 005 | RF-5.1e, RF-5.1g, RF-5.3b (pestaña «Añadir oferta»), RF-5.4 y RF-5.4d-e (en lo del CV base); RF-5.3e; el texto de RF-5.1d | RF-10.3, RF-10.6b; RF-10.6g; RF-10.14m |
 | 006 | RF-6.3b (pestañas), RF-6.3e | RF-10.1c, RF-10.1 |
 | 007 | RF-7.1f, RF-7.5, RF-7.5b (texto de P4); en parte, RF-7.5c | RF-10.6g, RF-10.5b, RF-10.14m, RF-10.14l |
@@ -474,6 +536,9 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - Plantillas de CV para elegir y el CV estético (spec 013). El diseño sobrio único de RF-10.4d sí entra (S7).
 - Perfeccionar el `matcher` (spec 012, paso 2 del PRD): sigue siendo obligatorio antes de usuarias reales.
 - Otras formas de entrar además de Google (tocan la constitución).
+- *(S11)* Borrar las tablas `cv_base` y la lectura de candidaturas antiguas (otro OK de Mar); tandas de 10 en el
+  `matcher` (hallazgo 3); ordenar la documentación y cambiar las reglas de trabajo (hallazgo 6 y apartado 5 del
+  informe): pendientes de Mar, no son parte de la firma. La carga de Perfil va en la spec 020.
 
 ## Supuestos
 - Una candidatura cuesta del orden de céntimos y 1 USD al día cubre un día normal (perfil, puntuar y unas 10
