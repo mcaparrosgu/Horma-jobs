@@ -421,6 +421,13 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   *(Día 3, el 11-dic: BOE, 626 completa (0 errores, 29 nuevas, con las 20 pendientes del 10-dic). Himalayas, 635: retomó su cursor y
   acabó el recorrido (11.534 recibidas, 0 nuevas; `completa` = f): cuenta por D-280. SAE, 638 a las 19:19: retomó desde su ciclo
   guardado (517 descubiertas, 331 sin cambios, 16 retiradas) y cerró `completa`, tras el error de la 595.)*
+  *(Día 4, el 12-dic: **cuenta por las pasadas**. Todas las activas menos Himalayas tienen una pasada completa. SAE, 711 a las 19:02,
+  tras varios tramos (704 a 710). Jobicy, 663 y 703 completas; después la 705 falló porque `jobicy.com` rechazó la
+  conexión al leer su `robots.txt` (corte de la fuente, D-280). Teamtailor, 701. Himalayas, no completa: la 700 leyó lo
+  nuevo (538) y la 702 la cortó un 429 (pide esperar 42989 s); cuenta por D-280 solo si la pasada del 13-dic retoma
+  desde el cursor. Gasto de ingesta: 1,000048 USD con tope de 1,00 (9, 10 y 11-dic,
+  por debajo): 0,00005 USD por encima del tope; si invalida el día, lo decide Mar al cerrar la puerta. Sin cambios en las fechas: día 7,
+  el 15-dic; Himalayas, el 16.)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
