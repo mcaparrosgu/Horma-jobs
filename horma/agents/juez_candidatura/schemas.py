@@ -19,6 +19,10 @@ class EntradaJuezCandidatura(BaseModel):
     oferta: Oferta | None = Field(default=None, description="Ausente al juzgar un CV base.")
     guia_estilo: GuiaEstilo | None = Field(
         default=None, description="Cómo escribe la usuaria (forma, nunca hechos). Dato no fiable.")
+    relectura: bool = Field(
+        default=False, description="Solo llegan los trozos que se han retocado, no los documentos enteros.")
+    preguntas: list[str] = Field(
+        default_factory=list, description="En una relectura, las únicas preguntas que hay que responder.")
 
 
 PREGUNTAS_CV = ("E1", "E2", "E3", "E4", "E5")
@@ -59,6 +63,7 @@ class PreguntaPersona(BaseModel):
     id: Literal["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"]
     respuesta: Literal["si", "no"]
     motivo: str = Field(default="", description="Una línea.")
+    frase: str = Field(default="", description="Con «no»: la frase o línea literal que falla, si es una.")
 
     @property
     def documento(self) -> str:

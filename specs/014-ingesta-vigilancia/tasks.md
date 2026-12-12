@@ -27,7 +27,7 @@ pruebas y carga inicial #62 y #64, programador #67, permisos y feeds #68, regla 
 - **Pruebas manuales:** un lote al cerrar cada paso (D-262): el del paso 5 (T44) está hecho (9-dic); el 5b tendrá el suyo.
 - **Corte del paso 5 (D-253):** lo cierran T31, T40 y T41 y T42 con el primer conector (muestras de los grandes; el segundo, en 5b), T45, la pausa del navegador
   (D-246), T44, T56 y T50. **Pasan al paso 5b,** en el carril B tras desplegar (D-260): T26 (Personio), T27 (texto de Lanbide), T33 (Gi Group),
-  T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone.
+  T36, T39, T43, T46, T47, `web_empleo`, la búsqueda del vigía y Cornerstone; y el bloque I, datos de la oferta (T57 a T63, D-324).
 - **Lever y Ashby: no aptas hoy (Lever, a permiso; Ashby, sin condiciones halladas); 0,041 USD** (7-dic, `fuente calificar --local`).
   Siguen inactivas; aparcadas al paso 5b (D-268).
 
@@ -171,7 +171,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [x] T30 — 🛑 OK al gasto (~0,06 USD): primer lote real de 100 ofertas; coste por oferta medido. *(1-dic, D-182: 100
   ofertas por lotes, 0,058 USD, 0,00058 por oferta; el lote tardó 5 min. Las fuentes nuevas aportaron 63
   de España: ECyL 30, Vithas 20, McDonald's 10, Santander 2 y Roche 1.)*
-- [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, bajo el tope de 3 USD): carga inicial de la tanda 1. Empieza la
+- [ ] T31 — 🛑 OK al gasto (8-11 USD en varios días, a 1 USD al día: D-220 y D-231): carga inicial de la tanda 1. Empieza la
   cuenta de 7 días al fusionar la rama. *(Propuesta con lo medido en T30, 1-dic: unos 2,9 USD por cada 5.000 ofertas
   analizadas, de España o no. Arreglar antes los fallos de T30 y lanzarla con tope de 0,50 USD al día: unas 850 al
   día, 5.000 en 6 días.)* **Lanzada el 4-dic (D-213):** lectura previa gratis, 7.116 ofertas sin analizar (unos
@@ -211,7 +211,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     el BOE lee el texto completo por la URL que da su API abierta, aunque su `robots.txt` la vete a los buscadores.
     **Andalucía, sin activar** hasta que se vacíe la cola de análisis. Tope total de 5 USD para analizar las tres.
 - [ ] T36 — Muestras de extracto, por código y sin modelo (RF-14.26): SpainJobs.io y Jobgether (condiciones, origen,
-  España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble (100 peticiones al día). 🛑 Mar decide
+  España, nuevas; D-145), Adzuna (mientras dure su prueba de 14 días) y Jooble. 🛑 Mar decide
   con el informe cuáles se activan. *(D-228)* El informe cuenta, por empresa, las ofertas de las fuentes a permiso
   (Adecco, Imán, Michael Page, Eurofirms, Grupo Crit, Santander y la segunda tanda).
   - 8-dic, 0 USD (informe en `Extra Horma jobs/muestras-extracto`): **Jobgether**, su API para agentes topa en 250 ofertas por consulta, sin
@@ -266,10 +266,14 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     0,40 USD y 24 min. Indeed: 1.000 de España, 749 nuevas, 20 ya estaban, 6 repetidas entre sí y 225 sin poder
     comparar; 0,08 USD y 1 min. Las diez ejecuciones de cada una llegaron al máximo (hay más). De fuentes a permiso:
     LinkedIn, Michael Page 7, Grupo Crit 2 y Lidl 1; Indeed, Imán 11 y Lidl 9. Sin activar ninguna.
-- [ ] T42 — 🛑 OK al gasto (~4 USD; Mar fijó un tope de 5 USD entre T41 y T42): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
+  - **11-dic (D-348):** Jooble ya: Mar pide la clave y sus condiciones comerciales por escrito (su web no da el límite de peticiones). Adzuna, después,
+    cuando haya muestra lista (14 días de prueba; licencia escrita para uso comercial). Jobgether y SpainJobs.io, descartadas.
+- [ ] T42 — 🛑 OK al gasto (~3 USD; Mar fijó un tope de 5 USD entre T41 y T42): muestra de InfoJobs con dos conectores y las mismas búsquedas (D-147); se queda el
   más estable y el otro, de reserva. El informe cuenta, por empresa, las ofertas de las fuentes a permiso (D-228).
   InfoJobs se activa con ingresos o si la muestra dice que aporta muchas ofertas nuevas (D-230).
   - **Decisión de Mar (6-dic): `infojobs-b` se mide en el paso 5b**, con el límite mensual de Apify renovado; T42 sigue abierta hasta entonces.
+  - **11-dic (D-346 y D-347):** se mide ya en el ciclo del 15-dic, con ~3 USD de los 5 del plan Free (D.5 de la 013 y su reserva de ~0,5 USD, primero).
+    Free para medir; Starter, solo si la medida lo pide. Indeed y LinkedIn, con D-255.
   - **A medias (6-dic; tope de 5 USD para T41 y T42; llevo ~1,2 USD):** `infojobs-a` (`shahidirfan~infojobs-scraper`),
     6 provincias × 100 pedidas: **162 ofertas** (unas 27 por búsqueda; ninguna ejecución llegó al máximo), 160 nuevas,
     2 repetidas entre sí, todas con texto, empresa, fecha y municipio; 0,11 USD y 1 min. Una de Imán. **Falta
@@ -280,6 +284,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
+  - **11-dic (D-349):** las dos, a prueba, cuando haya muestra: a Fantastic.jobs, sus condiciones por escrito antes; Hirebase, la gratuita.
+    Al comprar, mirar que Hirebase no deja revender.
 - [x] T44 — 🛑 Lote C de pruebas manuales (Mar). **Hecha el 9-dic.** C.3 y C.4 eran filas mal escritas del plan; CLM, fallo, en su línea nueva (cambios pequeños).
   *(8-dic: lote escrito, C.1 a C.7; solo lectura, sin gasto.)*
 
@@ -304,6 +310,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; Telegram y
   boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
+  - **11-dic (D-350):** se enciende con las semillas de SIGETT y T47; hasta entonces, apagado.
   - **Test:** con 25 candidatas, califica 10; al llegar al tope, para; ninguna fuente se activa sola.
   - 8-dic, código y tests sin gasto (`tests/test_s14_t46_candidatas.py`, sin migración): `config/candidatas.json` (solo URLs ya citadas en las
     decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
@@ -375,15 +382,45 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [x] T56 — 🛑 Lote E de pruebas manuales (Mar): una fuente a permiso, «Anotar permiso» y una oferta «sin copiar».
   *(5-dic: E.1 a E.3, bien. 6-dic: E.4, bien con una oferta de Teamtailor (CONVOTIS Iberia): marca «Sin texto completo», «Léela en la web de <empresa>» con enlace y ningún texto ni extracto. Hecha con los puestos de la usuaria vaciados un rato, ya restaurados.)*
 
+### I · Datos de la oferta (rama `ingesta-datos`; RF-14.36 a 14.43; D-324, paso 5b)
+- [ ] T57 — Migración: `ofertas.jornada`; la jornada sale de `tipo_contrato` (ofertas y preferencias guardadas).
+  - **Test:** una oferta con `media_jornada` como contrato queda con jornada `parcial` y sin contrato; el CHECK no admite
+    `jornada_completa` como contrato; unas preferencias con `jornada_completa` pasan a `jornadas`.
+- [ ] T58 — Mapa de datos por fuente (`ingesta/datos_oferta.py`) y cada conector activo le pasa sus campos (RF-14.37).
+  - **Test:** por fuente activa, su fixture da los tres datos del plan; un valor fuera del mapa da vacío; «Contract» da
+    freelance en Himalayas y vacío en Jobicy. Las fuentes «por probar», cada una con una respuesta real como fixture al
+    activarse; si el campo no llega, se quita del mapa.
+- [ ] T59 — Guardar: la fuente gana y el analizador rellena lo vacío; actualizar datos sin reanalizar; `con_origen`
+  (RF-14.38, RF-14.39).
+  - **Test:** con contrato de la fuente y otro en el texto, queda el de la fuente; sin dato de la fuente, el del
+    analizador; una reentrega con la jornada cambiada no encola análisis; `con_origen` no descarta el dato de la fuente.
+- [ ] T60 — 🛑 `analizador-oferta` con la jornada aparte y el set `ofertas` con los casos nuevos (RF-14.40). Gasto: ~0,1-0,2
+  USD (sobre del bloque, 0,3 USD).
+  - **Test:** el set, con el modelo real, en su umbral (campos ≥ 0,90) y los casos nuevos en verde; con el simulado, el
+    esquema nuevo.
+- [ ] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
+  - **Test:** con la casilla apagada, una oferta sin jornada pasa; encendida, no; «Media jornada» no esconde una
+    «indefinido, parcial»; la línea dice «No dice la jornada»; la regla del envío copia los filtros nuevos; capturas a
+    1280 y 390 px, en claro y en oscuro.
+- [ ] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
+  - **Test:** con datos inventados, el panel da por fuente el porcentaje con dato y cuánto viene de la fuente.
+- [ ] T63 — Primera pasada completa con datos, en el servidor (0 USD), y medida antes y después en el panel (hoy, 69 % sin
+  contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
+
 ### Puerta
 - [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
   *(Día 1, el 9-dic: cuentan todas las activas menos Himalayas (429; su semana acaba el 16, D-280). SAE cerró `completa`
   a las 19:12 (ejecución 490), antes de apagar el PC. Jobicy cuenta por D-304 y BOE por D-303.)*
-  *(Día 2, el 10-dic, a las 12:10: completas las 24 de Greenhouse, Jobicy y las 9 de las 11:35 (540 a 548). BOE, 545:
-  20 sin entregar por el lote rechazado; arreglado, falta reconstruir y releer (no antes del 11-dic, 11:39). Faltan
-  por vencer Teamtailor (13:10), McDonald's (13:39), Himalayas y Castilla-La Mancha (13:54) y SAE (18:10): el PC,
-  encendido hasta ~19:30.)*
+  *(Día 2, el 10-dic: completas las 24 de Greenhouse, Jobicy, las 9 de las 11:35 (540 a 548), Teamtailor (550),
+  McDonald's (551) y Castilla-La Mancha (553). BOE, 545: 20 sin entregar por el lote rechazado; arreglado y reconstruido,
+  se relee el 11-dic desde las 11:39. Himalayas, no completa (429, pide esperar 38226 s; 552 cortada, 555 error): cuenta
+  por la excepción de D-280 si el 11-dic retoma desde el cursor. SAE, no completa: a las 18:49 saempleo.es
+  devolvió una respuesta vacía (563); relanzada a las 19:28 (orden de Mar; 565 a 570 hechas) y a las 20:26 la página no
+  respondió en 60 s (595). Corte de la fuente: contaría por D-280 solo si la pasada siguiente retoma.)*
+  *(Día 3, el 11-dic: BOE, 626 completa (0 errores, 29 nuevas, con las 20 pendientes del 10-dic). Himalayas, 635: retomó su cursor y
+  acabó el recorrido (11.534 recibidas, 0 nuevas; `completa` = f): cuenta por D-280. SAE, 638 a las 19:19: retomó desde su ciclo
+  guardado (517 descubiertas, 331 sin cambios, 16 retiradas) y cerró `completa`, tras el error de la 595.)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada

@@ -111,7 +111,7 @@ function tarjetaEnvio(envio, bloque) {
   h.append(titulo);
   li.append(h, nodo("p", envio.empresa || "Empresa sin indicar"),
     nodo("p", t.estados[envio.estado] + (envio.motivo ? `: ${envio.motivo}` : "")));
-  if (envio.modo === "prueba") li.append(nodo("p", t.prueba, "suave"));
+  if (envio.modo === "prueba" && !bloque?.mostrar) li.append(nodo("p", t.prueba, "suave"));
   if (envio.estado === "enviala_tu" && envio.url) li.append(enlaceNuevo(t.enlace, envio.url));
 
   const d = nodo("details");
@@ -201,13 +201,14 @@ function pintarBloque(b) {
   if (b.proxima && !b.apagado) {
     lineas.push(nodo("p", t.proxima(cuandoSale(b), b.hora), "suave"));
   }
+  if (b.modo === "prueba") lineas.push(nodo("p", TEXTOS.envio.registro.prueba, "suave"));
   const ver = nodo("a", t.ver, "boton secundario");
   ver.href = "/configuracion#ajustes-envio";
   const botones = [ver];
   if (b.activo) {
     botones.push(botonDePendiente(b.pausado ? t.reanudar : t.pausar, "secundario", () => ponerPausa(!b.pausado)));
   }
-  botones.push(botonDePendiente(t.pararTodo, "", async (boton) => {
+  botones.push(botonDePendiente(t.pararTodo, "secundario", async (boton) => {
     boton.disabled = true;
     const r = await api("/api/envio/parar", { metodo: "POST" });
     if (!r.ok) { boton.disabled = false; return avisar(r.motivo, true); }

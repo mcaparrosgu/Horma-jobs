@@ -182,6 +182,30 @@ async function arrancar(activa) {
   return yo;
 }
 
+// En el móvil, un botón con más de 14 caracteres ocupa su fila entera (RF-20.5, 10), y también el corto que se
+// queda sin pareja: se marcan con «largo».
+function marcarLargos(raiz) {
+  for (const fila of raiz.querySelectorAll(".fila")) {
+    let cortos = [];
+    const cerrar = () => {
+      if (cortos.length % 2) cortos[cortos.length - 1].classList.add("largo");
+      cortos = [];
+    };
+    for (const b of fila.children) {
+      if (b.hidden || !b.matches("button:not(.icono):not(.boton-icono), .boton")) { cerrar(); continue; }
+      const largo = b.textContent.trim().length > 14;
+      b.classList.toggle("largo", largo);
+      if (largo) cerrar(); else cortos.push(b);
+    }
+    cerrar();
+  }
+}
+if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.body) {
+  marcarLargos(document.body);
+  new MutationObserver(() => marcarLargos(document.body)).observe(document.body,
+    { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+}
+
 // Cabecera de las pantallas de Admin (RF-6.3d): solo comprueba la sesión y enlaza «Salir». Sin sesión, a la landing.
 async function arrancarAdmin() {
   const r = await fetch("/api/yo");
@@ -588,6 +612,8 @@ const ETIQUETAS = {
   practicas: "Prácticas", junior: "Junior", intermedio: "Intermedio", senior: "Senior",
   direccion: "Dirección", sin_especificar: "Sin especificar",
   otros: "Otros",
+  // contrato (D-323)
+  freelance: "Autónoma o freelance",
 };
 
 function etiqueta(valor) {

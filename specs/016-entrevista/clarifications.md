@@ -237,3 +237,18 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
 - La calidad del dictado en español en Safari y en el teclado del móvil.
 - Si el modelo pequeño elige y adapta bien las preguntas (T10).
 - El coste real por entrevista y lo que alargan las respuestas cada candidatura (se miden en T10 y T16).
+
+## Del 10-dic, al probar la puerta (T18)
+
+- **Micrófono (Mar, 17:17):** «en vez de dictar, un icono de microfono similar a como funciona el de whatsapp, que se ve
+  si estás hablando y luego enviar». Las barras se mueven con los avisos de voz del navegador, sin abrir el audio (Horma
+  sigue sin recibirlo). «Enviar» para el dictado y guarda la respuesta; «Descartar» deja el texto como estaba.
+- **Supuesto (D-262):** la regla nueva de «baja por…» solo se aplica a las respuestas de la entrevista. En los CV no
+  cambia nada: ahí la baja explica un periodo sin trabajar y el set `perfil` la espera.
+- **D-319 (Mar, 10-dic, 17:29), puntuación al dictar:** «Modelo pequeño (Recomendado)». ~0,001 USD por respuesta, dentro
+  del gasto del día; el código comprueba que no cambia ninguna palabra; prompt nuevo y eval pequeño (~0,05 USD).
+- **Supuestos de D-319 (D-262):** se puntúa solo lo dictado, no lo que ya había escrito; si tarda más de 15 s, se
+  queda sin signos; «palabra» es lo que va entre espacios sin los signos de los extremos, sin distinguir mayúsculas
+  (las tildes y «3,5» sí cuentan).
+- **D-321 (Mar, 10-dic, 18:40), la política:** «Juntarla con la del paso 7 (Recomendado)». Hoy no sube la versión; la
+  frase de los signos va en la versión única de D-311 (`specs/011-aplicacion-autonoma/plan.md`).

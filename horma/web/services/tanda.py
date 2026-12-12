@@ -8,6 +8,7 @@ from datetime import UTC, datetime, time
 
 from sqlalchemy import Engine, text
 
+from horma.config import ajustes
 from horma.tools.horario_tanda import local, proxima, toca_hoy, vispera
 from horma.tools.regla_envio import TOPE_DE_FABRICA, empresa_norm
 from horma.web import alertas, correo_usuaria, legal
@@ -170,6 +171,7 @@ def bloque(engine: Engine, usuaria_id: int, ahora: datetime | None = None) -> di
         dia = proxima(aqui, regla["dias"], lanzada)
         return {
             "nombre": repo_contacto.ver(s).nombre or "",
+            "modo": ajustes().horma_envio_modo,
             "mostrar": repo.consentido(s, "envio", legal.VERSION_ENVIO), "apagado": apagado,
             "activo": regla["activo"], "pausado": regla["pausado"],
             "enviadas_hoy": repo.enviados_hoy(s, regla["huso"]), "tope": regla["tope_diario"],

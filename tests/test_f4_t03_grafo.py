@@ -1,7 +1,7 @@
 """Fase 4 · T03: LangGraphFlow con los mismos pasos y aristas que PlainFlow (RF-4.1, RF-4.1b)."""
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
-from test_f3_t08_t09_flujos import APROBADO, CARTA, CARTA_2, _correr, _cv, _estado, _juez
+from test_f3_t08_t09_flujos import APROBADO, CARTA, _correr, _cv, _estado, _juez
 
 from horma.flows import candidatura
 from horma.flows.base import ErrorDePaso, Flow
@@ -23,7 +23,10 @@ def test_cumple_la_interfaz_y_tiene_los_mismos_pasos():
 def test_todas_las_claves_que_escriben_los_pasos_estan_declaradas():
     # Se corre el flujo plano con la vuelta única (todos los pasos) y se mira cada clave que quedó escrita.
     juez = _juez(("carta", "Trabajé en Bar Sol desde 2020.", "promesa"))
-    e, _ = _correr([_cv(), CARTA, juez, CARTA_2, APROBADO])
+    retoque = {"trozos": [{"id": "t1", "texto": "En Bar Sol llevo la sala desde 2020.",
+                           "traza": [{"frase": "En Bar Sol llevo la sala desde 2020.",
+                                      "fragmento": "Camarera en Bar Sol, 2020-2023"}]}]}
+    e, _ = _correr([_cv(), CARTA, juez, retoque, APROBADO])
     assert set(e) - {"en_pausa"} <= candidatura.CLAVES_ESTADO
 
 

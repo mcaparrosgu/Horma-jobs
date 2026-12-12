@@ -38,9 +38,9 @@ def _copiar(tmp_path, nombre, caso):
 
 
 # --- T11: fixtures de perfil -------------------------------------------------------------------
-def test_fixtures_de_perfil_son_19_validas_de_5_sectores_y_2_adversarias():
+def test_fixtures_de_perfil_son_20_validas_de_5_sectores_y_2_adversarias():
     casos = _casos("perfil")
-    assert len(casos) == 19  # 14 de la fase 2, 4 de la 9a (actividades y puestos) y 1 de la 013
+    assert len(casos) == 20  # 14 de la fase 2, 4 de la 9a, 1 de la 013 y 1 de la 015 (T23)
     sectores, adversarias, con_pendientes = set(), 0, 0
     for c in casos:
         p = Perfil.model_validate_json((c / "esperado.json").read_text(encoding="utf-8"))
@@ -72,7 +72,7 @@ def test_el_esperado_de_perfil_no_lleva_rasgos_personales_pero_alguna_entrada_si
 
 def test_eval_perfil_simulado_pasa_al_100(tmp_path):
     r = correr_set("perfil", raiz=RAIZ, simulado=True)
-    assert r["aprobado"] and r["casos"] == 19 and r["adversarias"] == 1.0
+    assert r["aprobado"] and r["casos"] == 20 and r["adversarias"] == 1.0
     assert set(r["campos"]) >= {"cargos", "empresas", "fechas", "titulaciones", "idiomas",
                                 "sector", "familia", "pendientes", "sin_sensibles"}
     assert all(v == 1.0 for v in r["campos"].values()), r["campos"]
@@ -294,6 +294,18 @@ def test_el_eval_se_detiene_al_superar_el_tope_y_deja_constancia(tmp_path):
     guardado = json.loads(next((raiz / "resultados").glob("*-recomendacion.json"))
                           .read_text(encoding="utf-8"))
     assert guardado["detenido_por_coste"] is True and guardado["casos_ejecutados"] == r["casos_ejecutados"]
+
+
+def test_el_eval_no_lanza_el_caso_que_pasaria_el_tope(tmp_path):
+    shutil.copytree(RAIZ / "recomendacion", tmp_path / "recomendacion")
+    registro = tmp_path / "casos.jsonl"
+    correr_set("recomendacion", raiz=tmp_path, simulado=True, tope_coste=1e-9, registro=registro)
+    primero = json.loads(registro.read_text(encoding="utf-8"))["coste"]
+    registro.unlink()
+    tope = primero * 1.5  # el segundo caso, igual de caro que el primero, ya no cabe
+    r = correr_set("recomendacion", raiz=tmp_path, simulado=True, tope_coste=tope, registro=registro)
+    assert r["detenido_por_coste"] is True and r["casos_ejecutados"] == 1
+    assert len(registro.read_text(encoding="utf-8").splitlines()) == 1  # el segundo no se llegó a pagar
 
 
 @pytest.mark.usefixtures("limites_reales")

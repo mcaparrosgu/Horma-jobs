@@ -1,4 +1,6 @@
 """017, T02 (RF-17.1, 17.3, 17.5, 17.27): tablas del gasto por usuaria. Base real."""
+import importlib
+
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -46,7 +48,7 @@ def test_la_cuenta_que_ya_existia_recibe_un_pase_y_su_candidatura_preparada_ya_c
                                                                                       bd_limpia, sin_pase_de_prueba):
     cfg = Config(str(RAIZ / "alembic.ini"))
     cfg.set_main_option("sqlalchemy.url", bd_migrada[1])
-    command.downgrade(cfg, "0062")
+    command.downgrade(cfg, "0063")
     try:
         ana = _usuaria(motor_migrador, "ana")
     finally:
@@ -108,3 +110,10 @@ def test_la_usuaria_lee_los_planes_pero_no_los_cambia_ni_ve_los_codigos(motor_ap
         assert s.execute(text("select count(*) from codigos_pase")).scalar_one() == 0
         assert s.execute(text("select valor from ajustes_sistema where clave = 'pase_dias'")).scalar_one() == 30
         assert s.execute(text("select count(*) from ajustes_sistema where clave = 'tope_ingesta_usd'")).scalar_one() == 0
+
+
+def test_la_0064_va_tras_la_0063_y_no_borra_los_tipos_de_alerta_del_buzon():
+    m = importlib.import_module("horma.web.migrations.versions.0064_s17_gasto")
+    assert (m.revision, m.down_revision) == ("0064", "0063")
+    for tipo in ("envio_buzon", "envio_limite", "envio_rebote"):
+        assert f"'{tipo}'" in m.ALERTAS

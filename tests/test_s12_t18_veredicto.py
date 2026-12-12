@@ -36,7 +36,7 @@ def test_sin_condiciones_marcadas_no_falta_nada():
 
 
 @pytest.mark.parametrize("cambios, prefs, esperado", [
-    ({"contrato": None}, {"contratos": ["indefinido"]}, ["No dice el contrato"]),
+    ({"contrato": None}, {"contratos": ["indefinido"]}, ["No dice el tipo de contrato"]),
     ({"contrato": "temporal"}, {"contratos": ["indefinido"]}, ["Contrato temporal"]),
     ({"contrato": "prácticas"}, {"contratos": ["indefinido"]}, ["Contrato en prácticas"]),
     ({"ubicacion": None, "remoto": None}, {"paises": ["ES"]}, ["No dice el país"]),
@@ -57,10 +57,12 @@ def test_un_sueldo_por_debajo_del_suyo():
 
 
 @pytest.mark.parametrize("salario, frase, esperado", [
-    ({"minimo": 12, "moneda": "EUR"}, "Pago: 12 €/h", "Sueldo que no se puede comparar: 12 EUR por hora"),
+    ({"minimo": 12, "moneda": "EUR"}, "Pago: 12 €/h",
+     "12 EUR por hora: no podemos compararlo con tu sueldo mínimo"),
     ({"minimo": 15, "maximo": 18, "moneda": "GBP"}, "£15-18 per hour",
-     "Sueldo que no se puede comparar: 15–18 GBP por hora"),
-    ({"minimo": 30000, "moneda": "GBP"}, "30,000 GBP per year", "Sueldo que no se puede comparar: 30000 GBP"),
+     "15–18 GBP por hora: no podemos compararlo con tu sueldo mínimo"),
+    ({"minimo": 30000, "moneda": "GBP"}, "30,000 GBP per year",
+     "30000 GBP: no podemos compararlo con tu sueldo mínimo"),
 ])
 def test_un_sueldo_que_no_se_puede_comparar_ensena_moneda_y_hora(salario, frase, esperado):
     assert faltas(oferta(salario=salario), Preferencias(sueldo_minimo=16000), frase) == [esperado]
