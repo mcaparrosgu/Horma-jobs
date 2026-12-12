@@ -5,13 +5,13 @@ lo que casa con un envío), `correos_vistos` (para no copiar ni procesar dos vec
 de candidatura con origen `correo` y los avisos del buzón.
 
 Revision ID: 0065
-Revises: 0062
+Revises: 0063
 """
 from alembic import op
 from sqlalchemy import text
 
 revision = "0065"
-down_revision = "0062"
+down_revision = "0063"
 branch_labels = None
 depends_on = None
 
