@@ -258,7 +258,7 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
   deshace) y rehacer los PDF aprobados. *(Firmado el 12-dic, D-358; el calendario, orden de trabajo, en el plan.)*
 
 #### `previas-s11` (desde ya; se fusiona al acabar)
-- [ ] T80 — «Descargar mis datos» con los PDF que falten (RF-10.19e).
+- [x] T80 — «Descargar mis datos» con los PDF que falten (RF-10.19e).
   - **Test:** una aprobada sin PDF guardado da `cv.pdf` y `carta.pdf` en el ZIP, con su nombre; sin carta, solo el CV;
     una sin aprobar, ninguno.
 - [ ] T85 — El fallo del caso 12 del eval `cv`, en un test sin modelo (RF-10.20f, S11-9).
