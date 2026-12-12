@@ -84,9 +84,35 @@ _BAJA_EN_CV = (
 )
 
 
+# Un PDF parte las frases donde le cabe: el salto sigue siendo la misma frase si la línea siguiente empieza
+# en minúscula o si la anterior acaba en «por», «de» o «debido a» («por\nCOVID»).
+_CORTE = (r"[ \t]*\r?\n[ \t]*(?=[a-záéíóúñü])"
+          r"|(?:(?<=\bpor)|(?<=\bde)|(?<=\bdebido a))[ \t]*\r?\n[ \t]*")
+_HUECO = re.compile(rf"{_CORTE}|[ \t]+")
+
+
+def _cubrir_unido(patron: re.Pattern, texto: str) -> str:
+    """Busca el patrón con cada hueco (cortes de frase y espacios repetidos) como un solo espacio, y cambia
+    el tramo correspondiente del texto original: lo demás queda como estaba."""
+    unido, sitios, hasta = [], [], 0   # sitios[i]: dónde está en `texto` el carácter i de lo unido
+    for hueco in _HUECO.finditer(texto):
+        unido.append(texto[hasta:hueco.start()] + " ")
+        sitios.extend(range(hasta, hueco.start() + 1))
+        hasta = hueco.end()
+    unido.append(texto[hasta:])
+    sitios.extend(range(hasta, len(texto) + 1))
+    for m in reversed(list(patron.finditer("".join(unido)))):
+        desde = sitios[m.end("antes")]
+        fin = sitios[m.end() - 1] + 1
+        texto = texto[:desde] + PERIODO_CUBIERTO + texto[fin:]
+    return texto
+
+
 def cubrir_bajas(texto: str) -> str:
     """El texto de un CV con cada «baja por …» cambiada por «Periodo cubierto»: el motivo no sale de aquí."""
-    for patron in _BAJA_EN_CV:
+    for patron in _BAJA_EN_CV:   # primero las frases partidas: si no, se cubriría solo su primera mitad
+        texto = _cubrir_unido(patron, texto)
+    for patron in _BAJA_EN_CV:   # y las que empiezan línea en minúscula, que al unir pierden el principio
         texto = patron.sub(lambda m: m["antes"] + PERIODO_CUBIERTO, texto)
     return texto
 
