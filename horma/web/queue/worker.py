@@ -73,6 +73,7 @@ from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
 from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import contacto as servicio_contacto
+from horma.web.services import correo as servicio_correo
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
 from horma.web.services import entrevista as servicio_entrevista
@@ -693,7 +694,7 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
 # Cerrojos de las periódicas (RF-18.4): con varios `worker`, cada una corre en uno solo y una vez por turno.
 CERROJOS = {"alertas": 1800103, "aplazadas": 1800104, "programadas": 1800105, "lotes": 1800106,
             "vigia": 1800107, "plazos": 1800108, "bajas": 1800109, "inactividad": 1800110,
-            "envios": 1800111}
+            "envios": 1800111, "buzon": 1800112, "correos_vencidos": 1800113}
 
 
 @contextmanager
@@ -850,6 +851,32 @@ def comprobar_envios(engine: Engine, ultima: float | None, ahora: float) -> floa
     return ahora
 
 
+def comprobar_buzon(engine: Engine, ultima: float | None, ahora: float) -> float | None:
+    """Cada cinco minutos, lo que haya en el buzón (sin aviso web, como en local; spec 011, bloque G)."""
+    if ultima is not None and ahora - ultima < 300:
+        return ultima
+    try:
+        with periodica(engine, "buzon") as libre:
+            if libre:
+                servicio_correo.recoger(engine)
+    except Exception as e:  # noqa: BLE001 - un fallo del buzón no para el worker
+        log.error("No se pudo leer el buzón (%s)", type(e).__name__)
+    return ahora
+
+
+def comprobar_correos_vencidos(engine: Engine, ultima: float | None, ahora: float) -> float | None:
+    """Una vez al día, vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
+    if ultima is not None and ahora - ultima < 86400:
+        return ultima
+    try:
+        with periodica(engine, "correos_vencidos") as libre:
+            if libre:
+                servicio_correo.limpiar(engine)
+    except Exception as e:  # noqa: BLE001 - un fallo no para el worker; se reintenta mañana
+        log.error("No se pudieron limpiar los correos (%s)", type(e).__name__)
+    return ahora
+
+
 def servir(engine: Engine, parar: threading.Event,
            procesar: Callable[[Engine], str | None] = procesar_una) -> None:
     """El bucle del `worker`. Con la orden de parar (RF-18.3) termina la tarea en curso, no reclama
@@ -863,6 +890,8 @@ def servir(engine: Engine, parar: threading.Event,
     ultima_bajas: float | None = None
     ultima_inact: float | None = None
     ultima_envios: float | None = None
+    ultima_buzon: float | None = None
+    ultima_vencidos: float | None = None
     while not parar.is_set():
         ultima_plazos = comprobar_plazos(engine, ultima_plazos, time.monotonic())
         ultima_bajas = comprobar_bajas(engine, ultima_bajas, time.monotonic())
@@ -873,6 +902,8 @@ def servir(engine: Engine, parar: threading.Event,
         ultima = comprobar_alertas(engine, ultima, time.monotonic())
         ultima_aplazadas = comprobar_aplazadas(engine, ultima_aplazadas, time.monotonic())
         ultima_envios = comprobar_envios(engine, ultima_envios, time.monotonic())
+        ultima_buzon = comprobar_buzon(engine, ultima_buzon, time.monotonic())
+        ultima_vencidos = comprobar_correos_vencidos(engine, ultima_vencidos, time.monotonic())
         if procesar(engine) is None:
             parar.wait(1.0)
 

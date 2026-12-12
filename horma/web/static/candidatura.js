@@ -324,7 +324,8 @@ function historial() {
   s.append(nodo("summary", "Historial"));
   const ul = nodo("ul");
   for (const e of c.eventos) {
-    const texto = `${NOMBRE_ESTADO[e.de] || "Inicio"} → ${NOMBRE_ESTADO[e.a] || e.a}${e.motivo ? ` (${e.motivo})` : ""}${e.canal ? ` · ${e.canal}` : ""}`;
+    const cambio = `${NOMBRE_ESTADO[e.de] || "Inicio"} → ${NOMBRE_ESTADO[e.a] || e.a}${e.motivo ? ` (${e.motivo})` : ""}${e.canal ? ` · ${e.canal}` : ""}`;
+    const texto = e.origen === "correo" ? e.motivo : cambio;   // un correo no cambia el estado
     ul.append(nodo("li", `${fecha(e.creado_en)} · ${texto}`));
   }
   if (!c.eventos.length) ul.append(nodo("li", "Sin movimientos todavía."));
