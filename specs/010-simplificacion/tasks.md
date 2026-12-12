@@ -267,14 +267,14 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
     **Hecho (12-dic):** «tengo» ya no se exige en las frases cortas; el dato sí. El eval real no se ha vuelto a medir.
 
 #### `un-agente-oferta` (desde ya; se fusiona tras T50)
-- [ ] T89 — `SalidaAuditor` sale de `auditor-oferta`, y la simulación de los tests pasa a una sola respuesta, con una
+- [x] T89 — `SalidaAuditor` sale de `auditor-oferta`, y la simulación de los tests pasa a una sola respuesta, con una
   función común en `tests/conftest.py` (RF-10.20).
   - **Test:** los ~28 archivos, en verde con el camino de producción y sin cambiar lo que comprueban; `oferta_un_agente`
     y el interruptor de `conftest.py`, fuera.
-- [ ] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
+- [x] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
   - **Test:** `procesar_oferta` hace una llamada; los sets `ofertas` y `red-teaming`, simulados, en verde;
     `agente correr extractor-oferta` dice que ya no existe y cuál lo sustituye.
-- [ ] T84 — Un cliente de Anthropic por clave (RF-10.23b).
+- [x] T84 — Un cliente de Anthropic por clave (RF-10.23b).
   - **Test:** dos llamadas seguidas crean un cliente; con otra clave, otro; el tiempo máximo y los reintentos no cambian.
 
 #### `sin-langgraph` (desde ya, sobre `gasto-pantallas`; se fusiona tras T50)

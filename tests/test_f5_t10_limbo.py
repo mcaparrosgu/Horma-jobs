@@ -7,6 +7,7 @@ Una oferta que la usuaria pega en la web debe llegar a Recomendadas YA puntuada,
 - sin fecha: el flujo marca `sin_fecha` → fantasma → no recomendable.
 Los tres casos fallaron hasta T12 (puntuar solo) y T13 (RF-5.3e, P17: todas las propias salen)."""
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -90,7 +91,7 @@ def _recomendadas(c):
 def _correr_el_worker(motor, ids, extraccion):
     """Deja correr la cola SIN que la usuaria pulse «Recomendar»: procesa cada oferta y, después, lo que
     el sistema haya encolado por su cuenta (puntuarlas), con las respuestas en el orden en que se piden."""
-    prov = ProveedorSimulado([extraccion, AUDITOR, TAX] * len(ids) + [_matches(ids)])
+    prov = ProveedorSimulado([respuesta_analizador(extraccion, AUDITOR, TAX)] * len(ids) + [_matches(ids)])
     while worker.procesar_una(motor, prov, resolver=None):
         pass
 

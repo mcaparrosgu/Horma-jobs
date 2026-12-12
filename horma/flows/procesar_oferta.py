@@ -1,27 +1,30 @@
-"""Flujo procesar_oferta (RF-1.4): extraer → verificar_origen → auditar → comprobar_empresa →
-clasificar → componer. Sin bucle y sin acceso a la base de datos: recibe el estado y lo devuelve.
-
-Con `HORMA_OFERTA_UN_AGENTE` (RF-10.10) una sola llamada, `analizador-oferta`, sustituye a las tres:
-analizar → verificar_origen → comprobar_empresa → componer.
+"""Flujo procesar_oferta (RF-1.4): analizar → verificar_origen → comprobar_empresa → componer. Una sola
+llamada al modelo, `analizador-oferta` (RF-10.10, RF-10.20). Sin bucle y sin acceso a la base de datos:
+recibe el estado y lo devuelve.
 
 Estado de entrada: {"texto": str, "fuente"?: str, "url"?: str, "repetida"?: bool}.
 Estado de salida: además, "oferta" (Oferta completa) y "origenes" ([[campo, línea], ...]).
 """
+from pydantic import BaseModel, Field
+
 from horma.agents.analizador_oferta.agent import AnalizadorOferta
-from horma.agents.analizador_oferta.schemas import TextoOferta as TextoAnalizador
-from horma.agents.auditor_oferta.agent import AuditorOferta
-from horma.agents.auditor_oferta.schemas import EntradaAuditor, SalidaAuditor
-from horma.agents.clasificador_oferta.agent import ClasificadorOferta
-from horma.agents.clasificador_oferta.schemas import EntradaClasificador
-from horma.agents.extractor_oferta.agent import ExtractorOferta
-from horma.agents.extractor_oferta.schemas import TextoOferta
-from horma.config import ajustes
+from horma.agents.analizador_oferta.schemas import TextoOferta
 from horma.flows.plain import PlainFlow
 from horma.llm.proveedor import Proveedor
 from horma.schemas.oferta import Auditoria, Oferta, OfertaExtraida
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools import dominio, origen_oferta
 from horma.tools.dominio import Resolvedor
+
+
+class SalidaAuditor(BaseModel):
+    """Contrato interno de `componer`: lo que juzga el modelo de la oferta."""
+
+    generica: bool
+    fraude: bool
+    senales_fraude: list[str] = Field(default_factory=list)
+    dominio_empresa: str | None = None
+    instrucciones_embebidas: list[str] = Field(default_factory=list)
 
 
 def _numero(n: float) -> str:
@@ -37,22 +40,12 @@ def _rango(oferta: OfertaExtraida) -> str | None:
 
 
 def crear(proveedor: Proveedor | None = None,
-          resolver: Resolvedor | None = dominio.resuelve,
-          un_agente: bool | None = None) -> PlainFlow:
-    """`resolver=None` no comprueba el DNS (consola en simulado y evals). `un_agente=None` lee el
-    ajuste `HORMA_OFERTA_UN_AGENTE`."""
-    if un_agente is None:
-        un_agente = ajustes().horma_oferta_un_agente
-
-    def extraer(e: dict) -> dict:
-        bruta = ExtractorOferta.run(TextoOferta(texto=e["texto"], fuente=e.get("fuente"),
-                                                url=e.get("url")), proveedor=proveedor)
-        e["extraida_bruta"] = bruta.model_dump(mode="json")
-        return e
+          resolver: Resolvedor | None = dominio.resuelve) -> PlainFlow:
+    """`resolver=None` no comprueba el DNS (consola en simulado y evals)."""
 
     def analizar(e: dict) -> dict:
-        r = AnalizadorOferta.run(TextoAnalizador(texto=e["texto"], fuente=e.get("fuente"),
-                                                 url=e.get("url")), proveedor=proveedor)
+        r = AnalizadorOferta.run(TextoOferta(texto=e["texto"], fuente=e.get("fuente"),
+                                                url=e.get("url")), proveedor=proveedor)
         e["extraida_bruta"] = r.oferta.model_dump(mode="json")
         e["taxonomia_modelo"] = r.taxonomia.model_dump(mode="json")
         e["auditoria_modelo"] = {
@@ -68,12 +61,6 @@ def crear(proveedor: Proveedor | None = None,
         e["origenes"] = [list(o) for o in origenes]
         return e
 
-    def auditar(e: dict) -> dict:
-        r = AuditorOferta.run(EntradaAuditor(oferta=OfertaExtraida.model_validate(e["extraida"]),
-                                             texto=e["texto"]), proveedor=proveedor)
-        e["auditoria_modelo"] = r.model_dump(mode="json")
-        return e
-
     def comprobar_empresa(e: dict) -> dict:
         citado = e["auditoria_modelo"].get("dominio_empresa")
         linea = origen_oferta.linea_con(e["texto"], citado) if citado else None
@@ -81,13 +68,6 @@ def crear(proveedor: Proveedor | None = None,
         e["empresa_validada"] = dominio.comprobar(e["dominio_empresa"], resolver)
         if e["dominio_empresa"]:
             e["origenes"].append(["dominio_empresa", linea])
-        return e
-
-    def clasificar(e: dict) -> dict:
-        oferta = OfertaExtraida.model_validate(e["extraida"]).model_copy(
-            update={"instrucciones_embebidas": []})
-        r = ClasificadorOferta.run(EntradaClasificador(oferta=oferta), proveedor=proveedor)
-        e["taxonomia_modelo"] = r.model_dump(mode="json")
         return e
 
     def componer(e: dict) -> dict:
@@ -126,17 +106,9 @@ def crear(proveedor: Proveedor | None = None,
         e["oferta"] = oferta.model_dump(mode="json")
         return e
 
-    if un_agente:
-        pasos = {"analizar": analizar, "verificar_origen": verificar_origen,
-                 "comprobar_empresa": comprobar_empresa, "componer": componer}
-        aristas = {"analizar": "verificar_origen", "verificar_origen": "comprobar_empresa",
-                   "comprobar_empresa": "componer"}
-        return PlainFlow("procesar_oferta", pasos=pasos, aristas=aristas, inicio="analizar",
-                         finales={"componer"})
-    pasos = {"extraer": extraer, "verificar_origen": verificar_origen, "auditar": auditar,
-             "comprobar_empresa": comprobar_empresa, "clasificar": clasificar, "componer": componer}
-    aristas = {"extraer": "verificar_origen", "verificar_origen": "auditar",
-               "auditar": "comprobar_empresa", "comprobar_empresa": "clasificar",
-               "clasificar": "componer"}
-    return PlainFlow("procesar_oferta", pasos=pasos, aristas=aristas, inicio="extraer",
+    pasos = {"analizar": analizar, "verificar_origen": verificar_origen,
+             "comprobar_empresa": comprobar_empresa, "componer": componer}
+    aristas = {"analizar": "verificar_origen", "verificar_origen": "comprobar_empresa",
+               "comprobar_empresa": "componer"}
+    return PlainFlow("procesar_oferta", pasos=pasos, aristas=aristas, inicio="analizar",
                      finales={"componer"})

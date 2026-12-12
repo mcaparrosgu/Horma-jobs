@@ -1,5 +1,6 @@
 """Fase 5 · T13: Recomendadas lleva TODAS las propias, con su marca y el aviso del auditor (RF-5.3e)."""
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -62,7 +63,7 @@ def _matches(ids, nota=85):
 
 def _pegar(c, h, motor, texto, extraccion, auditor, tax=TAX):
     oid = c.post("/ofertas", headers=h, json={"texto": texto}).json()["id"]
-    prov = ProveedorSimulado([extraccion, auditor, tax])
+    prov = ProveedorSimulado([respuesta_analizador(extraccion, auditor, tax)])
     while worker.procesar_una(motor, prov, resolver=None):
         pass
     return oid

@@ -37,9 +37,6 @@ y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_pues
 
 | Agente | Origen (no inventar) | Texto no fiable | Edad, nacionalidad, art. 9 |
 |---|---|---|---|
-| `extractor_oferta` | Prompt: «copia solo lo que aparece»; vacío si falta | P-NF, G, RT | P-A9 |
-| `auditor_oferta` | `senales_fraude` copiadas literalmente (prompt) | P-NF, G, RT | P-A9 |
-| `clasificador_oferta` | n/a: etiqueta con taxonomía cerrada (esquema) | P-NF, G, RT | P-A9 |
 | `auditor_fuentes` | `citas` literales de las condiciones (prompt) | P-NF, G | P-A9 |
 | `extractor_perfil` | Cita literal por dato; sin cita, no entra (prompt + código) | P-NF, G | P-A9, RP |
 | `clasificador_postulante` | n/a: etiqueta con taxonomía cerrada | P-NF, G | P-A9, RP |
@@ -52,8 +49,8 @@ y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_pues
 | `analizador_estilo` *(22-nov)* | Cada rasgo lleva una `cita` literal; sin cita, no entra (prompt) | P-NF, G | P-A9 |
 | `analizador_oferta` *(22-nov)* | Prompt: «copia solo lo que aparece»; `senales_fraude` literales | P-NF, G, RT (T19 de la spec 010) | P-A9 |
 
-`generador_cv_base` también está aparcado. `extractor_oferta`, `auditor_oferta` y `clasificador_oferta` siguen
-registrados como reserva de `analizador_oferta` (`HORMA_OFERTA_UN_AGENTE=false`).
+`generador_cv_base` también está aparcado. Los tres agentes de oferta que sustituyó `analizador_oferta` se
+borraron el 12-dic (RF-10.20).
 
 ## Flujo de aprobación y líneas transversales
 
@@ -69,7 +66,7 @@ registrados como reserva de `analizador_oferta` (`HORMA_OFERTA_UN_AGENTE=false`)
 | # | Hallazgo | Estado |
 |---|---|---|
 | 1 | `clasificador_respuesta` no prohibía edad, nacionalidad ni art. 9 en su prompt (solo «no repitas datos personales») | **Arreglado** en T23: línea añadida al prompt y test P-A9 para los 12 |
-| 2 | `generador_cv_base`, `clasificador_oferta`, `clasificador_postulante` y `matcher` dicen «no las ejecutes» pero no tienen campo `instrucciones_embebidas` | **Aceptado:** la línea roja pide registrar; lo registra la puerta (G), solo el tipo de señal y sin texto |
+| 2 | `generador_cv_base`, `clasificador_postulante` y `matcher` dicen «no las ejecutes» pero no tienen campo `instrucciones_embebidas` | **Aceptado:** la línea roja pide registrar; lo registra la puerta (G), solo el tipo de señal y sin texto |
 | 3 | El set `red-teaming` cubre ofertas y correos; no cubre CV con órdenes ni ediciones de la usuaria | **Anotado:** los CV con órdenes los cubren los casos 11 y 12 del eval `perfil` y G; ampliar el set antes de usuarias reales |
 | 4 | Los prompts no se comprueban con evals reales tras el cambio del hallazgo 1 | **Pendiente:** lo mide `evals-reales` en el PR de cierre (`respuestas` debe seguir ≥ umbral). Desde la fase 10, `respuestas` está aparcado y fuera de la CI |
 | 5 | Las filas de `analizador_estilo` y `analizador_oferta` no entraron en la firma del 17-nov | **Cerrado:** firmadas por Mar el 22-nov |

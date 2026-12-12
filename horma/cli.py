@@ -57,10 +57,12 @@ def listar() -> None:
         typer.echo(f"Aparcados (no activos, código conservado): {', '.join(APARCADOS)}")
 
 
-QUITADOS = {  # agentes retirados en el bloque H de la fase 3 (16-nov-2026)
+QUITADOS = {  # agentes retirados: bloque H de la fase 3 y S11
     "juez-cv": "lo sustituye juez-candidatura, que juzga CV y carta de una vez.",
     "juez-carta": "lo sustituye juez-candidatura, que juzga CV y carta de una vez.",
     "selector-cv-base": "el CV base lo elige la herramienta elegir_cv_base, sin modelo.",
+    **dict.fromkeys(("extractor-oferta", "clasificador-oferta", "auditor-oferta"),
+                    "lo sustituye analizador-oferta, que lee cada oferta de una vez (RF-10.20)."),
 }
 
 

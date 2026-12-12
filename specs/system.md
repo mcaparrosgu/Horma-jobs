@@ -114,7 +114,6 @@ Estado actual. La historia de cada fase está en su spec.
 **Agentes** (spec 010 y siguientes)
 - En uso por defecto, 14: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `retocador` (spec 017, bloque V: modelo mayor; reescribe solo las frases que fallan, con su traza, y el código empalma), `analizador-estilo`, `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas), `lector-ia` (modelo pequeño: cómo leería el CV un programa de selección) e `ideas-logros` (spec 013). `revisor-explicacion` solo corre en el eval `recomendacion`. **Spec 016:** `entrevistador` (modelo pequeño: elige de 100 preguntas del catálogo, `horma/assets/catalogo_entrevista.json`, las 10-12 de la entrevista inicial o 3-5 de seguimiento; el código comprueba y rellena; flujo `entrevista`, tarea `preparar_entrevista`, set de evals `entrevista`). `orientador-respuesta` (modelo pequeño: al pulsar «Ver respuesta sugerida», una orientación en condicional con su CV y sus respuestas, que no se guarda; el código la comprueba y, si falla, enseña una general; set de evals `orientador-respuesta`). `puntuador` (modelo pequeño: al terminar de dictar pone los signos; el código comprueba que no cambia ninguna palabra; set de evals `puntuacion`).
 - **Tablas de la spec 016** (con dueña y RLS, RT-22): `respuestas` (pregunta, respuesta ya sin líneas delicadas, origen entrevista/contado/formulario, única por usuaria y clave), `entrevistas` (tipo inicial/seguimiento, versión del catálogo, preguntas y lo ya preguntado, `terminada_en`) y el ajuste `entrevista_dificiles` en `ajustes_perfil`.
-- De reserva: `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, con `HORMA_OFERTA_UN_AGENTE=false`.
 - Del envío (spec 011, parte 2; en modo prueba): `rellenador-formulario` (modelo pequeño; eval `formulario`).
 - Aparcados (código conservado, sin uso ni evals en la CI): `generador-cv-base` y `clasificador-respuesta`, que vuelve
   con el paso 10, al seguir las respuestas de las empresas (D-355).
@@ -149,14 +148,14 @@ Estado actual. La historia de cada fase está en su spec.
 ## Fases
 | Fase | Feature | Agentes que entran | Puerta de salida |
 |---|---|---|---|
-| 0 | [`000-cimientos`](./000-cimientos/clarifications.md) | `extractor-oferta` | Eval en CI sobre 10 fixtures; RLS probada; métricas de cada llamada registradas |
-| 1 | `001-ofertas` | `auditor-oferta`, `clasificador-oferta`, `auditor-fuentes` | Precisión ≥ 0,9 por campo; adversarias 100 % |
+| 0 | [`000-cimientos`](./000-cimientos/clarifications.md) | `extractor-oferta` (sustituido por RF-10.20) | Eval en CI sobre 10 fixtures; RLS probada; métricas de cada llamada registradas |
+| 1 | `001-ofertas` | `auditor-oferta` y `clasificador-oferta` (sustituidos por RF-10.20), `auditor-fuentes` | Precisión ≥ 0,9 por campo; adversarias 100 % |
 | 2 | `002-perfil-recomendacion` | `extractor-perfil`, `clasificador-postulante`, `generador-cv-base`, `matcher` | Evals de perfil y recomendación en verde |
 | 3 | `003-candidatura` | `redactor-cv`, `redactor-carta`, `juez-candidatura`, `clasificador-respuesta` (retirados en el bloque H: `juez-cv`, `juez-carta`, `selector-cv-base`) | Errores sembrados rechazados al 100 %; flujo paso a paso en consola |
 | 4 | `004-langgraph-salida` | ninguno (cambia `clasificador-respuesta`: añade la línea de art. 9) | Misma suite en verde con `LangGraphFlow`; umbrales bloqueantes en CI (`evals-reales`, a mano desde la fase 5); red-teaming al 100 %; revisión de líneas rojas firmada |
 | 5 | `005-correcciones-profesor` | `analizador_estilo` (cambian `extractor-perfil`, `juez-candidatura`, `generador-cv-base` y los redactores) | Evals `perfil`, `cv`, `cv-base` y `estilo` en umbral |
 | 6-9 | `006` a `009` (rediseño, ajustes de pantalla, portada de ofertas, CV maestro y entrevista) | `analizador-estilo` sin cambios; ver [`index.md`](./index.md) | Ver cada spec |
-| 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres en el flujo); aparcados `clasificador-respuesta` y `generador-cv-base` | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |
+| 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres, borrados en S11); aparcados `clasificador-respuesta` y `generador-cv-base` | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |
 | 13 | `013-calidad-cv-carta` | `lector-ia` (modelo pequeño: lee el CV como un filtro automático) e `ideas-logros` (preguntas para medir un logro); cambian `juez-candidatura` (preguntas E1-E10), los redactores y `extractor-perfil` | Sets `lector-ia`, `ideas-logros`, `ofertas`, `perfil` y `cv` en umbral; 0 frases sin origen |
 
 Las fases no tienen fechas: se pasa de una a otra cuando se cumple su puerta. Si hace falta

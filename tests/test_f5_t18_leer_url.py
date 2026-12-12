@@ -4,6 +4,7 @@ import logging
 
 import httpx
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -177,7 +178,7 @@ def test_una_url_acaba_en_oferta_propia_con_su_url(app, motor_app, motor_migrado
         oferta = s.execute(text("select usuaria_id, url, texto_crudo from ofertas")).one()
     assert oferta.usuaria_id == fila["usuaria_id"] and oferta.url == URL and "Hotel Mar" in oferta.texto_crudo
     # sigue como una pegada: la oferta se procesa y es privada
-    prov = ProveedorSimulado([EXTRACCION, AUDITOR, TAX])
+    prov = ProveedorSimulado([respuesta_analizador(EXTRACCION, AUDITOR, TAX)])
     assert worker.procesar_una(motor_app, prov, resolver=None) == "hecha"
 
 

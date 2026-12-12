@@ -3,6 +3,7 @@ import dataclasses
 import pytest
 from pydantic import BaseModel
 
+from horma import config
 from horma.llm import completar, metricas
 from horma.llm.gateway import SalidaInvalida
 from horma.llm.simulado import ProveedorSimulado
@@ -65,3 +66,50 @@ def test_metricas_sin_texto():
             "resultado"} <= campos
     assert not any("texto" in c or "prompt" in c or "salida" == c for c in campos)
     assert m.agente == "prueba" and m.resultado == "ok" and m.tokens_entrada > 0
+
+
+# --- 010 T84 (RF-10.23b): un cliente de Anthropic por clave -------------------------------------
+@pytest.fixture
+def anthropic_falso(monkeypatch):
+    """Cuenta los clientes que se crean y lo que recibe cada llamada; sin red."""
+    from types import SimpleNamespace
+
+    from horma.llm import anthropic_proveedor
+
+    creados, llamadas = [], []
+
+    class Cliente:
+        def __init__(self, **kw):
+            creados.append(kw)
+            self.messages = SimpleNamespace(create=self._create, batches=object())
+
+        def _create(self, **kw):
+            llamadas.append(kw)
+            bloque = SimpleNamespace(type="tool_use", input={"titulo": "Camarera"})
+            return SimpleNamespace(stop_reason="tool_use", content=[bloque],
+                                   usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+
+    monkeypatch.setattr(anthropic_proveedor.anthropic, "Anthropic", Cliente)
+    anthropic_proveedor._cliente.cache_clear()
+    yield creados, llamadas
+    anthropic_proveedor._cliente.cache_clear()
+    config.ajustes.cache_clear()
+
+
+def test_las_llamadas_reutilizan_el_cliente_de_cada_clave(monkeypatch, anthropic_falso):
+    from horma.llm.anthropic_proveedor import LotesAnthropic
+
+    creados, llamadas = anthropic_falso
+
+    def llamar(clave):
+        monkeypatch.setenv("ANTHROPIC_API_KEY", clave)
+        config.ajustes.cache_clear()
+        _run(None)
+
+    llamar("clave-a")
+    llamar("clave-a")
+    LotesAnthropic("clave-a")   # los lotes usan el mismo
+    assert creados == [{"api_key": "clave-a"}]   # ni tiempo máximo ni reintentos nuevos en el cliente
+    assert [ll["timeout"] for ll in llamadas] == [config.ajustes().llm_timeout_s] * 2
+    llamar("clave-b")
+    assert creados == [{"api_key": "clave-a"}, {"api_key": "clave-b"}]
