@@ -9,7 +9,7 @@ from horma.schemas.perfil import Perfil
 from horma.web.db import sesion_de
 from horma.web.repositories import perfiles
 from horma.web.services import perfil as servicio_perfil
-from tests.test_f2_t15_t19_api import app, archivos, entrar  # noqa: F401  (fixtures y ayudante)
+from tests.test_f2_t15_t19_api import app, archivos, entrar, guardar  # noqa: F401  (fixtures y ayudante)
 
 pytestmark = pytest.mark.bd
 
@@ -25,19 +25,22 @@ def _docx() -> bytes:
     return b.getvalue()
 
 
-def _subir(c, h, nombre="cv.docx"):
-    return c.post("/api/cv", headers=h, files={"archivo": (nombre, _docx())}, data={"clase": "fuente"})
+def _subir(c, h, nombre="cv.docx", contenido=None):
+    return c.post("/api/cv", headers=h, files={"archivo": (nombre, contenido or _docx())},
+                  data={"clase": "fuente"})
 
 
 def test_ver_un_docx_da_su_texto_y_el_aviso_y_descargar_el_original(app):
     c, h, _ = entrar(app)
-    cv_id = _subir(c, h).json()["id"]
+    original = _docx()
+    cv_id = _subir(c, h, contenido=original).json()["id"]
+    assert guardar(c, h, cv_id, original).status_code == 200
     r = c.get(f"/api/cv/{cv_id}/texto")
     assert r.status_code == 200 and r.json()["aviso"] == AVISO
     assert "Jefa de sala en Hotel Mar, 2019-2023" in r.json()["texto"]
     d = c.get(f"/api/cv/{cv_id}/archivo")
     assert d.status_code == 200 and d.headers["content-type"].startswith("application/vnd.openxmlformats")
-    assert d.content[:2] == b"PK"   # el archivo original, sin tocar
+    assert d.content == original   # el archivo original, sin tocar
 
 
 def test_otra_usuaria_no_ve_el_texto_ni_descarga(app):

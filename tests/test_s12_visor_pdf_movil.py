@@ -11,6 +11,7 @@ from tests.test_f2_t15_t19_api import (  # noqa: F401 - fixtures
     app,
     archivos,
     entrar,
+    guardar,
     subir,
 )
 
@@ -23,6 +24,7 @@ def test_las_paginas_de_un_pdf_salen_como_imagen_solo_a_su_duena(app):  # noqa: 
     b, _, _ = entrar(app, "google-B")
     pdf = _pdf("Ana Perez camarera en Bar Sol")
     cv_id = subir(a, ha, contenido=pdf, nombre_archivo="cv.pdf").json()["id"]
+    assert guardar(a, ha, cv_id, pdf).status_code == 200
     assert a.get(f"/api/cv/{cv_id}/paginas").json() == {"paginas": 1}
     img = a.get(f"/api/cv/{cv_id}/paginas/1")
     assert img.status_code == 200 and img.content.startswith(b"\x89PNG")

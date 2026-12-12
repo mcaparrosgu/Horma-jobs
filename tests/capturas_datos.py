@@ -1,6 +1,7 @@
 """Datos inventados para `tests/capturas.js`. Corre dentro del contenedor `api`; no llama al modelo.
 Imprime «id cookie candidatura ruta_del_pdf». Los textos son largos a propósito, para ver si desbordan."""
 import base64
+import hashlib
 import json
 import os
 
@@ -11,7 +12,7 @@ from sqlalchemy import create_engine, text
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.buscar_ofertas import buscar_ofertas
-from horma.web import legal
+from horma.web import cifrado, legal
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
 from horma.web.services import cuenta
@@ -33,7 +34,9 @@ for hoja in (1, 2):
     pdf.multi_cell(0, 7, "Camarera de sala y barra en Bar Sol, 2020-2023. Manejo de TPV.\n" * 8)
 carpeta().mkdir(parents=True, exist_ok=True)
 fichero = carpeta() / f"capturas-{u}.pdf"
-fichero.write_bytes(bytes(pdf.output()))
+original = bytes(pdf.output())
+cifrado_, clave_envuelta = cifrado.cifrar_archivo(original)  # como si hubiera pedido guardarlo
+fichero.write_bytes(cifrado_)
 
 with sesion_de(motor, u) as s:
     # Con la política sin ver, todas las pantallas llevarían a /politica-nueva (RF-15.22).
@@ -41,8 +44,9 @@ with sesion_de(motor, u) as s:
               {"u": u, "v": legal.POLITICA["version"]})
     cv_id = cv.crear(s, u, nombre="Currículum de hostelería y atención al público 2026",
                      nombre_original="curriculum-ana-prueba-hosteleria-2026.pdf", ruta=fichero.name,
-                     tipo="pdf", clase="fuente", tamano=fichero.stat().st_size, texto=CV,
-                     escrito_por_ella=False)
+                     tipo="pdf", clase="fuente", tamano=len(original), texto=CV,
+                     huella=hashlib.sha256(original).hexdigest(), escrito_por_ella=False)
+    cv.poner_clave(s, cv_id, clave_envuelta)
     pid, version = perfiles.nueva_version(s, u)
     origen = {"fuente": "cv", "cv_id": cv_id, "fragmento": "Camarera de sala y barra en Bar Sol"}
     perfil = {
