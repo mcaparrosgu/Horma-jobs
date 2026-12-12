@@ -1,0 +1,24 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Mantuve el inventario en SAP y preparé los recuentos trimestrales. Escribí las consultas SQL sobre un almacén de más de 30 tablas.",
+        "traza": [
+          {
+            "frase": "Mantuve el inventario en SAP y preparé los recuentos trimestrales.",
+            "fragmento": "Mantuve el inventario en SAP y preparé los recuentos trimestrales.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Escribí las consultas SQL sobre un almacén de más de 30 tablas.",
+            "fragmento": "Escribí las consultas SQL sobre un almacén de más de 30 tablas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

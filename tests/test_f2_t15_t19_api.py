@@ -1,5 +1,6 @@
 """Fase 2 · T15-T19: API de CV, perfil, preferencias, CV base y recomendaciones (sin llamar al modelo)."""
 import pytest
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -31,6 +32,7 @@ class IdentidadFalsa:
 @pytest.fixture
 def archivos(tmp_path, monkeypatch):
     monkeypatch.setenv("RUTA_ARCHIVOS", str(tmp_path / "archivos"))
+    monkeypatch.setenv("HORMA_CLAVE_DATOS", Fernet.generate_key().decode())  # para guardar originales
     config.ajustes.cache_clear()
     yield tmp_path / "archivos"
     config.ajustes.cache_clear()
@@ -78,6 +80,11 @@ def subir(c, h, contenido=MD, nombre_archivo="cv.md", **datos):
                   data={"clase": "fuente", **datos})
 
 
+def guardar(c, h, cv_id, contenido=MD):
+    """«Guardar el original» (spec 015, RF-15.37): solo así queda el archivo."""
+    return c.put(f"/api/cv/{cv_id}/original", headers=h, files={"archivo": ("cv", contenido)})
+
+
 def _tareas(motor, tipo=None):
     with admin() as s:
         filas = s.execute(text("select tipo, usuaria_id, estado from tareas order by id")).all()
@@ -106,21 +113,19 @@ def test_sin_sesion_o_sin_csrf_no_se_sube_nada(app):
     assert subir(c, {}).status_code == 403
 
 
-def test_subir_un_cv_lo_guarda_con_nombre_aleatorio_y_encola_perfilar(app, motor_app, archivos):
+def test_subir_un_cv_guarda_su_texto_y_encola_perfilar_sin_guardar_el_archivo(app, motor_app, archivos):
     c, h, _ = entrar(app)
     r = subir(c, h, nombre="CV hostelería")
     assert r.status_code == 201, r.text
     cv = r.json()
     assert cv["nombre"] == "CV hostelería" and cv["clase"] == "fuente" and cv["perfil_id"]
-    guardados = list(archivos.iterdir())
-    assert len(guardados) == 1 and guardados[0].name != "cv.md" and guardados[0].suffix == ".md"
-    assert guardados[0].read_bytes() == MD
+    assert not archivos.exists() or not list(archivos.iterdir())            # RF-15.36
     t = _tareas(motor_app, "perfilar")
     assert len(t) == 1 and t[0].usuaria_id == _usuaria_id(motor_app, "google-A")
     with admin() as s:
         fila = s.execute(text("select texto, ruta from cv_archivos")).one()
         perfil = s.execute(text("select estado, version from perfiles")).one()
-    assert "Camarera" in fila.texto and fila.ruta == guardados[0].name
+    assert "Camarera" in fila.texto and fila.ruta != "cv.md" and fila.ruta.endswith(".md")
     assert tuple(perfil) == ("pendiente", 1)
 
 
@@ -157,7 +162,8 @@ def test_un_nombre_repetido_da_409_y_no_deja_archivo(app, archivos):
     c, h, _ = entrar(app)
     assert subir(c, h, nombre="Mi CV").status_code == 201
     assert subir(c, h, MD + b"otra linea\n", nombre="mi cv").status_code == 409
-    assert len(list(archivos.iterdir())) == 1
+    assert not archivos.exists() or not list(archivos.iterdir())
+    assert len(c.get("/api/cv").json()) == 1
 
 
 def test_el_mismo_nombre_vale_para_otra_cuenta(app):
@@ -171,6 +177,7 @@ def test_la_descarga_es_solo_de_su_duena(app):
     a, ha, _ = entrar(app, "google-A")
     b, _, _ = entrar(app, "google-B")
     cv_id = subir(a, ha).json()["id"]
+    assert guardar(a, ha, cv_id).status_code == 200
     r = a.get(f"/api/cv/{cv_id}/archivo")
     assert r.status_code == 200 and r.content == MD
     assert b.get(f"/api/cv/{cv_id}/archivo").status_code == 404
@@ -181,6 +188,7 @@ def test_ver_un_cv_lo_muestra_en_linea_solo_a_su_duena(app):
     a, ha, _ = entrar(app, "google-A")
     b, _, _ = entrar(app, "google-B")
     cv_id = subir(a, ha).json()["id"]
+    assert guardar(a, ha, cv_id).status_code == 200
     r = a.get(f"/api/cv/{cv_id}/ver")
     assert r.status_code == 200 and r.content == MD
     assert r.headers["content-type"].startswith("text/plain")
@@ -196,6 +204,7 @@ def test_ver_un_pdf_sale_como_pdf_en_linea(app):
     pdf = _pdf("Ana Perez camarera en Bar Sol")
     r = subir(a, ha, contenido=pdf, nombre_archivo="cv.pdf")
     assert r.status_code == 201, r.text
+    assert guardar(a, ha, r.json()["id"], pdf).status_code == 200
     v = a.get(f"/api/cv/{r.json()['id']}/ver")
     assert v.headers["content-type"] == "application/pdf"
     assert "attachment" not in v.headers.get("content-disposition", "")
@@ -204,6 +213,7 @@ def test_ver_un_pdf_sale_como_pdf_en_linea(app):
 def test_solo_la_ruta_de_ver_se_deja_enmarcar(app):
     a, ha, _ = entrar(app, "google-A")
     cv_id = subir(a, ha).json()["id"]
+    assert guardar(a, ha, cv_id).status_code == 200
     ver = a.get(f"/api/cv/{cv_id}/ver")
     assert "frame-ancestors 'self'" in ver.headers["content-security-policy"]
     assert ver.headers["x-frame-options"] == "SAMEORIGIN"
@@ -239,6 +249,7 @@ def test_listar_y_renombrar_un_cv(app):
 def test_eliminar_un_cv_quita_fila_y_archivo_y_solo_el_propio(app, motor_app):
     c, h, _ = entrar(app)
     a = subir(c, h, nombre="Uno").json()["id"]
+    assert guardar(c, h, a).status_code == 200
     from horma.web.services import cv as servicio_cv
     assert len(list(servicio_cv.carpeta().iterdir())) == 1
     assert c.delete(f"/api/cv/{a}", headers=h).status_code == 200

@@ -144,8 +144,9 @@ summary > .estado, legend > .estado{
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-width: 26px; height: 22px; padding: 0 6px; margin: 0; line-height: 1; font-variant-numeric: tabular-nums;
 }
-summary > .estado{ margin-left: auto; }
-details > summary:has(> .estado)::after{ margin-left: 10px; }
+summary > .estado{ margin-left: auto; white-space: nowrap; flex: none; }
+summary > .estado:empty{ display: none; }
+details > summary:has(> .estado:not(:empty))::after{ margin-left: 10px; }
 .estado.error{ color: var(--error); border-color: var(--error); }
 .estado.apagado{ color: var(--muted); border-color: var(--line); border-style: dashed; }
 .estado.bien{ color: var(--accent-text); border-color: var(--accent-text); }
@@ -185,7 +186,9 @@ details > summary:has(> .estado)::after{ margin-left: 10px; }
 .panel-desplegado, .leer, .columna-cerrada{ background: var(--surface); border: var(--bw) solid var(--line); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }
-details.quitadas summary{ display: flex; align-items: center; min-height: var(--tap); font-weight: 600; cursor: pointer; }
+.datos-delicados{ border: var(--bw) solid var(--error); border-radius: var(--radius); padding: 8px 12px; overflow-wrap: anywhere; }
+.datos-delicados p{ margin: 0; font-weight: 600; }
+.datos-delicados ul{ margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .leer ul{ margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .lista, .lista-editorial{ list-style: none; padding: 0; margin: 0; display: block; }
 .lista > li, .lista-editorial > li, .tarjeta{
@@ -438,11 +441,13 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .pantalla-perfil{ display: flex; flex-direction: column; }
   .pantalla-perfil{ align-items: stretch; }
   .pantalla-perfil > .col-izq, .pantalla-perfil > .col-der{ display: contents; }
-  #subir-otro{ order: 1; } #mi-perfil{ order: 2; } #maestro{ order: 3; } #pendientes{ order: 4; } #cvs-subidos{ order: 5; } #estilo{ order: 6; }
+  #subir-otro{ order: 1; } #mi-perfil{ order: 2; } #maestro{ order: 3; } #pendientes{ order: 4; }
+  #entrevista{ order: 5; } #cvs-subidos{ order: 6; } #estilo{ order: 7; }
 }
 
 /* ── Móvil (< 900 px): menú arriba y tarjetas ── */
 @media (max-width: 900px){
+  html{ scroll-padding-top: 160px; }   /* la cabecera va fija: el foco no queda debajo (RF-20.5, 5) */
   main{ padding: 0 var(--pad-page-m) 3rem; }
   .cabecera{ padding: 8px var(--pad-page-m) 0; min-height: 56px; }
   .cabecera{ position: sticky; top: 0; z-index: 30; background: var(--bg); flex-wrap: wrap; row-gap: 0; }
@@ -493,7 +498,8 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .detalle .porque-cuerpo{ flex: 0 0 auto; }
   input[type="file"]::file-selector-button{ padding: 0 12px; margin-right: 8px; font-size: 14px; }
   .detalle .acciones button, .detalle .acciones .boton{ min-height: 48px; width: 100%; }
-  .detalle .acciones :is(.primario-mov, .casilla-carta){ order: -1; }   /* la casilla, justo antes del botón */
+  .detalle .acciones :is(.primario-mov, .casilla-carta, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* la casilla, justo antes del botón */
+  .detalle .acciones .corregir{ order: 1; }
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
 }
 
@@ -582,8 +588,9 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
   dialog.ventana > header{ flex-wrap: nowrap; align-items: flex-start; margin-top: 0; }
   dialog.ventana > header > h3{ flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
   .fila:not([hidden]):not(header):not(:has(> :not(button, .boton))){ display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; }
-  .fila:not(header):not(:has(> :not(button, .boton))) > *{ justify-content: center; text-align: center; }
+  .fila:not(header):not(:has(> :not(button, .boton))) > *{ justify-content: center; text-align: center; padding-inline: 8px; }
   .fila > button.icono:last-child:nth-child(odd){ grid-column: 1 / -1; }
+  .fila > :is(button, .boton).largo{ grid-column: 1 / -1; }   /* un botón largo, su fila (RF-20.5, 10) */
   .fila.acciones-fuente{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .acciones-fuente > *{ grid-column: span 2; width: 100%; min-width: 0; padding-inline: 8px; justify-content: center; }
   .acciones-fuente > :nth-child(-n+2){ grid-column: span 3; }
@@ -613,6 +620,22 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
 .dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
 .dictado .panel{ margin-top: 0.75rem; }
+.boton-icono{ width: var(--tap); height: var(--tap); padding: 0; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
+.boton-icono[hidden], .grabando[hidden]{ display: none; }
+.boton-icono svg{ width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.grabando{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.5rem 0; }
+.grabando > button:first-child{ min-height: var(--tap); }
+.grabando .ondas{ flex: 1 1 5rem; display: flex; align-items: center; justify-content: center; gap: 3px; height: var(--tap); overflow: hidden; }
+.grabando .ondas i{ width: 3px; height: 4px; background: currentColor; }
+.grabando.hablando .ondas i{ height: 20px; }
+@media (prefers-reduced-motion: no-preference){
+  .grabando.hablando .ondas i{ animation: horma-onda 0.7s ease-in-out infinite alternate; }
+  .grabando.hablando .ondas i:nth-child(3n+2){ animation-delay: -0.45s; }
+  .grabando.hablando .ondas i:nth-child(3n){ animation-delay: -0.2s; }
+}
+@keyframes horma-onda{ from{ height: 6px; } to{ height: 28px; } }
+.grabando .reloj{ font-family: var(--f-mono); font-size: var(--fs-label); }
+.grabando > span[role="status"]{ flex: 1 1 100%; }
 /* Respuesta sugerida (spec 016, RF-16.38): el hueco se distingue por los corchetes, el subrayado y el peso. */
 /* Con textos que parten en dos líneas, los botones de una fila comparten alto (RF-6.4b). */
 .entrevista-pregunta .fila{ align-items: stretch; }
@@ -640,3 +663,15 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .registro-datos dd{ margin: 0; }
 .registro-enlaces{ display: flex; flex-wrap: wrap; gap: 0 16px; }
 .registro-enlaces a{ display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* ── Rápidas de la spec 020 (RF-20.1 y 20.2) ── */
+.pregunta-entrevista{
+  font-family: var(--f-body); font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: normal;
+  color: var(--ink); max-width: 62ch; margin: 0.5rem 0 0.75rem;
+}
+.dictado > label{ font-family: var(--f-body); font-size: var(--fs); text-transform: none; letter-spacing: normal; color: var(--ink); }
+.ancho-propio{ justify-self: start; align-self: start; }
+/* «Añadir», con el ancho de un botón y separado de la sección siguiente (RF-20.5, 9). */
+#mi-perfil [data-anadir]{ justify-self: start; }
+#mi-perfil section + section, #mi-perfil section + details{ margin-top: 16px; }
+.fila.fila-junta{ row-gap: 0; margin-top: 0; }

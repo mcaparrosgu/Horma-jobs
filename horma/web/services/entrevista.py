@@ -1,5 +1,6 @@
 """Respuestas de la entrevista (spec 016, RF-16.13 a 16.19). Lo delicado se quita antes de guardar (RF-15.5)
 y las líneas quitadas se devuelven para enseñárselas, no se guardan. Sin modelo."""
+import logging
 from datetime import date
 
 from sqlalchemy import Engine, text
@@ -7,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from horma.agents.orientador_respuesta.agent import OrientadorRespuesta
 from horma.agents.orientador_respuesta.schemas import EntradaOrientador, RespuestaPrevia
+from horma.agents.puntuador.agent import Puntuador
+from horma.agents.puntuador.schemas import EntradaPuntuador
 from horma.config import ajustes
 from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
@@ -17,6 +20,7 @@ from horma.tools.catalogo_entrevista import cargar
 from horma.tools.datos_delicados import filtrar
 from horma.tools.detectar_huecos import detectar_huecos
 from horma.tools.normalizar import normalizar_pregunta
+from horma.tools.puntuacion import mismas_palabras
 from horma.tools.visibilidad_cv import normalizar
 from horma.web.db import sesion_de
 from horma.web.repositories import entrevista as repo
@@ -95,7 +99,7 @@ def fijar_dificiles(engine: Engine, usuaria_id: int, valor: bool) -> None:
 
 
 def _limpiar(texto: str) -> tuple[str, list[str]]:
-    return filtrar(texto.strip())
+    return filtrar(texto.strip(), contado=True)
 
 
 def guardar(engine: Engine, usuaria_id: int, *, origen: str, clave: str | None, catalogo: int | None,
@@ -257,19 +261,39 @@ def sugerir(engine: Engine, usuaria_id: int, clave: str, proveedor: Proveedor | 
                 pregunta=pregunta["texto"], cv_completo=cv,
                 respuestas=[RespuestaPrevia(**v) for v in vistas]), proveedor=proveedor)
     finally:
-        _anotar_gasto(engine, usuaria_id, llamadas)
+        _anotar_gasto(engine, usuaria_id, "sugerir_respuesta", ajustes().tope_coste_sugerencia, llamadas)
     texto, general = ss.comprobar(r.sugerencia, r.citas, pregunta["texto"], cv, vistas)
     return {"sugerencia": texto, "general": general}
 
 
-def _anotar_gasto(engine: Engine, usuaria_id: int, llamadas: list) -> None:
+# --- Los signos al dictar (RF-16.24b; D-319): sin cola; ante cualquier duda, el texto tal como llegó ---
+def puntuar(engine: Engine, usuaria_id: int, dictado: str, proveedor: Proveedor | None = None) -> str:
+    if _limpiar(dictado)[1]:   # RF-15.5: con un dato delicado no va al modelo; al guardar se quita
+        return dictado
+    with sesion_de(engine, usuaria_id) as s:
+        if (s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one()
+                or presupuesto.restante_hoy(s, usuaria_id) < presupuesto.MIN_USD):
+            return dictado
+        de_la_usuaria = servicio_contacto.para_el_modelo(s)
+    llamadas: list = []
+    try:
+        with metricas.capturar() as llamadas, contexto.de_usuaria(de_la_usuaria):   # RF-15.4
+            r = Puntuador.run(EntradaPuntuador(texto=dictado), proveedor=proveedor)
+    except Exception:   # los signos son un extra: un fallo del modelo no le quita su respuesta
+        logging.getLogger(__name__).warning("No se pudo puntuar un dictado", exc_info=True)
+        return dictado
+    finally:
+        _anotar_gasto(engine, usuaria_id, "puntuar_dictado", ajustes().tope_coste_puntuacion, llamadas)
+    return r.texto if mismas_palabras(dictado, r.texto) else dictado
+
+
+def _anotar_gasto(engine: Engine, usuaria_id: int, tipo: str, tope: float, llamadas: list) -> None:
     """Cuenta el gasto en el del día y el periodo (RF-17.5): una tarea ya hecha, sin texto, con sus llamadas
     (agente, modelo, tokens y coste; RT-06)."""
     if not llamadas:
         return
     with sesion_de(engine, usuaria_id) as s:
-        tarea = tareas.encolar(s, usuaria_id, "sugerir_respuesta", usuaria_id,
-                                    ajustes().tope_coste_sugerencia, 0)
+        tarea = tareas.encolar(s, usuaria_id, tipo, usuaria_id, tope, 0)
         tareas.registrar_llamadas(s, tarea, llamadas)
         tareas.sumar_coste(s, tarea, sum(ll.coste for ll in llamadas))
         tareas.actualizar(s, tarea, "hecha")

@@ -39,7 +39,7 @@
           <input id="archivo" class="solo-lector" type="file" multiple accept=".pdf,.docx,.md,.markdown">
         </label>
       </form>
-      <p class="suave">Horma lee tu CV con un modelo de IA (Claude, de Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre, tu contacto y tu dirección, y las líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos cuáles. No hace falta que los incluyas. Puedes borrar tu CV cuando quieras.</p>
+      <p class="suave">Horma lee tu CV con un modelo de IA (Claude, de Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre, tu contacto y tu dirección, y las líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos cuáles. No hace falta que los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo. Puedes borrar tu CV cuando quieras.</p>
     </section>
 
     <div id="pantalla" class="pantalla-perfil" hidden>
@@ -58,7 +58,7 @@
         <p class="suave" data-explicacion="subir">¿Tienes un CV distinto para cada sector? Sube todos: Horma los junta en un solo perfil y adapta cada candidatura a su oferta. Las cartas le enseñan cómo escribes.</p>
         <p class="suave">Formatos admitidos: <strong>PDF, DOCX o Markdown (.md)</strong>. Hasta 5 archivos a la vez; máximo 5 MB por archivo.</p>
         <form id="subir-doc" class="fila">
-          <label class="archivo">Archivo
+          <label class="archivo"><span class="solo-lector">Archivo</span>
             <span class="selector-archivo">
               <span class="boton secundario" aria-hidden="true">Subir archivos</span>
             </span>

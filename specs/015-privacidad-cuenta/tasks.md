@@ -56,7 +56,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     si está vacío (supuesto, D-262: se guarda al entrar, como el correo). **Sin comprobar a 390 y 1280 px:** el
     carril no puede reconstruir Docker (`--build`) por falta de memoria; se hace con `capturas.js` al cerrar la rama.
 - [x] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
-  bloque plegado en Perfil.
+  bloque plegado en Perfil. *(D-353: el bloque O deja de guardarlas y las enseña al subir.)*
   - **Test:** un CV de prueba con una línea de cada categoría (salud, discapacidad, religión, sindicato, orientación,
     estado civil, hijos, fecha de nacimiento, nacionalidad, DNI, NIE, pasaporte) las pierde todas y Perfil las
     enseña; en los CV de `evals/perfil` no se quita ninguna línea útil (las que quite se listan para revisarlas);
@@ -151,5 +151,83 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     nueva, la usuaria la ve al entrar antes de seguir y queda registrada; el texto bajo el botón de Google es el de
     RF-15.19.
   - **Hecho (8-dic):** `/privacidad`, `/proveedores`, `/aviso-legal` (sin sesión; datos de la responsable de `GET /api/legal`, de los ajustes), texto de RF-15.19 bajo Google, versión en `web/legal.py`; `/api/yo` da `politica_pendiente` y `/politica-nueva` la muestra antes de seguir; `POST /api/cuenta/politica/vista` la registra. Tests: `tests/test_s15_textos_legales.py`. **Capturas (9-dic):** solo `/privacidad` a 390 px en claro, bien; el resto se repite tras reconstruir. `capturas.js` ya incluye las cinco pantallas nuevas. Textos: borradores de F9, a revisar por la asesoría (DEP-04) antes del paso 9.
+- [x] T23 — **Fallo (10-dic):** el filtro de datos delicados deja pasar al modelo, en un CV, «baja por ansiedad»,
+  «por depresión», «por una operación»… (RF-15.5). «Baja por enfermedad, 2019-2020» se conserva en el set `perfil`
+  porque la spec 009 (RF-9.1d) guarda las fechas de una baja como periodo cubierto, sin el motivo. Falta decidir cómo
+  cumplir las dos; sin tocar código.
+  - **Decidido (D-322):** al subir el CV, el código cambia solo la expresión («Baja por
+    enfermedad, 2019-2020» → «Periodo cubierto, 2019-2020») y apunta las fechas como periodo cubierto: el motivo no se
+    guarda ni llega al modelo. Sin migración ni agente; ~medio día; eval `perfil` ~0,40 USD.
+  - **Hecho (11-dic):** `cubrir_bajas` (`horma/tools/datos_delicados.py`) al subir, antes del filtro; `perfilar` apunta
+    las fechas como periodo cubierto. Tests: `tests/test_s15_t23_baja_en_cv.py`. Eval `perfil` con el caso 20: 20 de
+    20, 0,4141 USD. Los CV ya subidos hay que volver a subirlos.
+- [x] T30 — **Fallo (11-dic, D-333):** «he estado de baja», sin motivo, pasaba al modelo. Ahora sale como en T23: en la
+  entrevista se quita la línea (RF-16.15) y en el CV pasa a «Periodo cubierto». Solo código, 0 USD.
+  - **Test:** `tests/test_s15_t30_baja_sin_motivo.py`. Lo ya guardado no se vuelve a filtrar: el CV se vuelve a subir y
+    la respuesta de la entrevista se edita.
+- [x] T37 — **Fallo (12-dic):** en un CV de varias líneas, «estuve de baja por ansiedad» se quedaba en «Periodo cubierto por
+  ansiedad» y el motivo llegaba al texto guardado y al modelo: dos patrones de `cubrir_bajas` solo cerraban el motivo en la
+  última línea. Tampoco veía el motivo partido en dos líneas, como lo deja un PDF. Arreglado
+  (`tests/test_s15_t23_baja_en_cv.py` y `test_s15_t37_baja_varias_lineas.py`). No limpia los CV ya subidos.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
+
+### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril A; 0 USD
+- [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
+  `correo_ofertas`.
+  - **Test:** `nunca` de fábrica; en el registro de tablas con dueña; «Descargar mis datos» lo incluye.
+- [ ] T25 — Apartado en «Cuenta» (RF-15.29).
+  - **Test:** encender pide el consentimiento con su texto y marca «Cada semana»; sin correo de contacto, el aviso y el
+    enlace a «Tu perfil»; apagar lo retira; capturas a 1280 y 390 px, en claro y en oscuro.
+- [ ] T26 — Periódica `correo_ofertas` (RF-15.30, 15.31, 15.34).
+  - **Test (reloj falso, correo y modelo simulados):** el lunes a las 8:00 sale uno con las nuevas desde el anterior;
+    ninguna oferta repetida; sin ofertas, ningún correo; con pase, solo nota 50 o más y hasta 10; al acabarse el tope,
+    las que faltan van sin nota; en el gratuito, sin puntuar; lanzada dos veces, un solo correo; con `HORMA_ENVIO_MODO`
+    en `prueba`, sale a su correo de contacto con el consentimiento vigente, y a otra dirección o sin él, no (RT-20).
+- [ ] T27 — Plantilla y baja (RF-15.32, 15.33).
+  - **Test:** una oferta con HTML o instrucciones en el título sale escapada; sin datos del CV; el enlace de baja sin
+    sesión retira el consentimiento y enseña su texto; `List-Unsubscribe-Post` hace lo mismo; un token cambiado no vale.
+- [ ] T28 — Rebotes y quejas (RF-15.34) y política nueva (RF-15.35).
+  - **Test:** un rebote simulado apaga el correo de esa usuaria y lo dice en «Cuenta»; la política sube de versión y la
+    explica.
+- [ ] T29 — 🛑 En la puerta del paso 7: Mar recibe un correo real, lo lee en el móvil y se da de baja desde él.
+
+### O · `cv-original` (RF-15.6 y RF-15.36 a 15.42; D-336, D-353) — carril A, ~2,5 días, 0 USD
+Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página. El 12-dic Mar cambia la casilla por una pregunta
+y firma esta versión (D-353).
+
+- [x] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
+  - **Test:** cifrar y descifrar devuelve los mismos bytes; dos archivos iguales dan claves y cifrados distintos; sin
+    la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
+  - **Hecho (12-dic; `tests/test_s15_t31_cifrado_archivo.py`):** migración `0063`; `cifrar_archivo` y
+    `descifrar_archivo` en `horma/web/cifrado.py`.
+- [x] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
+  - **Test:** tras subir no queda archivo en disco y sí texto y huella; la respuesta trae las líneas quitadas y las
+    bajas cambiadas, y ni la base ni el registro las tienen; con `PUT`, el archivo no contiene los bytes originales y hay
+    un consentimiento `cv_original` con su texto; otro archivo da 409, y el documento de otra usuaria, 404; el repetido se
+    detecta sin archivo y con `PUT` gana el original sin crear documento ni encolar `perfilar`; sin clave maestra, el
+    documento queda leído, no se guarda el archivo y lo avisa.
+  - **Hecho (12-dic; `tests/test_s15_t32_subida_sin_original.py`):** `/api/cv` y `/api/cv/lote` ya no escriben el archivo y
+    `PUT /api/cv/{id}/original` lo guarda cifrado con su consentimiento. Los tests de antes, al día.
+- [x] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
+  - **Test:** sin original, `/archivo` da 404 y «Ver» da el texto con su aviso; con él, PDF y páginas salen
+    descifrados y con `no-store`; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
+    llega a nada; el ZIP lleva solo los guardados, sin `clave_envuelta`; borrar documento y cuenta no deja archivos.
+  - **Hecho (12-dic; `tests/test_s15_t33_original.py`):** `horma/web/originales.py` (leer y borrar);
+    `DELETE /api/cv/{id}/original`; `/archivo`, `/ver` y las páginas, descifrados en memoria; `/api/cv` da
+    `tiene_original` y `original_legible`.
+- [x] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
+  - **Test:** la pregunta sale en las dos subidas, con alerta y sin ella; cerrar con Esc, con la X o recargar no guarda;
+    sin alerta, nunca dice que no haya datos delicados; con varios archivos, una sola; tras «CV o carta», al final; sin «Descargar» donde no hay original; la política lo explica
+    (versión única del paso 7 o nueva, D-311); capturas a 1280 y 390 px, en claro y en oscuro.
+  - **Hecho (12-dic; `tests/test_s15_t34_pregunta.py`):** la pregunta (`preguntarOriginales` en `perfil.js`), la
+    ficha, los avisos, «Tus consentimientos» y la política (sin versión nueva, D-311). Capturas a 1280 y 390 px,
+    en claro y en oscuro, miradas.
+- [x] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
+  - **Test:** el comando anota la huella, borra el archivo, vacía `lineas_quitadas` y repetido no falla; antes de él, un original de antes
+    cuenta como sin original; la copia de prueba no contiene la clave maestra.
+  - **Hecho (12-dic; `tests/test_s15_t35_purga.py`):** `python -m horma.web.services.purgar_originales` (sin `--borrar` solo cuenta),
+    dentro del contenedor `api`. La clave fuera de las copias, en `tests/test_s18_servidor_docker.py` (la corre la CI).
+    **Sin ejecutar con `--borrar` en ninguna Horma real:** espera el OK de Mar (T36).
+- [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
+  retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.

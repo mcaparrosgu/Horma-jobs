@@ -1,0 +1,22 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Además revisé a diario los registros de medicación y de cambios posturales, y me ocupé de la acogida de las 9 personas que entraron en el equipo.",
+        "traza": [
+          {
+            "frase": "Además revisé a diario los registros de medicación y de cambios posturales, y me ocupé de la acogida de las 9 personas que entraron en el equipo.",
+            "fragmento": "Revisé a diario los registros de medicación y de cambios posturales.",
+            "fragmentos": [
+              "Revisé a diario los registros de medicación y de cambios posturales.",
+              "Hice la acogida de las 9 personas que entraron en el equipo."
+            ]
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

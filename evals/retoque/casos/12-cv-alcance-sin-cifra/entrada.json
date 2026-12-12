@@ -1,0 +1,23 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "cv",
+      "alcance": "frase",
+      "texto": "Preparé cafés en la barra.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Preparé cafés en la barra."
+      ],
+      "respaldo": [],
+      "reglas": [
+        "Di qué hizo y con qué alcance, solo con cifras de las fuentes."
+      ]
+    }
+  ],
+  "tratamiento": null,
+  "fuentes": [
+    "Preparé cafés en la barra."
+  ]
+}
