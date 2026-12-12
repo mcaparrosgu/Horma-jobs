@@ -122,8 +122,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   propio servidor. Una línea aquí con lo que tarda cada una.
 - [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); los originales de sus CV se mudan tal cual y se purgan al desplegar el bloque O de la 015, con su
-  OK (RF-15.42, T36); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con la
-  casilla) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
+  OK (RF-15.42, T36); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con su
+  consentimiento) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
 - [ ] T19 — Puerta de la parte 2: 🛑 recorrido completo de Mar en producción. `specs/index.md`, PRD y `system.md` al
   día; PR.
 

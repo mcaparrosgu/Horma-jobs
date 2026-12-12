@@ -111,8 +111,8 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
   - **Tus documentos**: por documento, su nombre, «Lo escribí yo» a la vista, «Ver» y el plegable «Más» con
     «Descargar» y «Borrar el original» (solo si hay original guardado; 015, RF-15.39 y 15.40, D-336), «Cambiar
     nombre», «Es una carta» (o «Es un CV») y «Borrar»;
-  - al pie, «Subir archivos» (botón de archivo secundario, RF-10.18), con la casilla de guardar el original
-    (015, RF-15.37).
+  - al pie, «Subir archivos» (botón de archivo secundario, RF-10.18), que al acabar pregunta si guarda el original
+    (015, RF-15.37; D-353).
 - **RF-20.14** «Cómo escribes» DEBERÁ ser la de hoy, en su vista.
 - **RF-20.15** Sin perfil, Perfil DEBERÁ seguir como RF-10.5: solo «Sube tu CV», sin menú. Las direcciones de las
   vistas DEBERÁN llevar a `/perfil`.
