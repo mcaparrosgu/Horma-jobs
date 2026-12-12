@@ -23,3 +23,15 @@ def cifrar(valor: str) -> bytes:
 
 def descifrar(valor: bytes) -> str:
     return _fernet().decrypt(bytes(valor)).decode()
+
+
+def cifrar_archivo(contenido: bytes) -> tuple[bytes, bytes]:
+    """(archivo cifrado, su clave envuelta con la maestra). Una clave nueva por archivo (spec 015,
+    RF-15.38)."""
+    maestra = _fernet()
+    clave = Fernet.generate_key()
+    return Fernet(clave).encrypt(contenido), maestra.encrypt(clave)
+
+
+def descifrar_archivo(cifrado: bytes, clave_envuelta: bytes) -> bytes:
+    return Fernet(_fernet().decrypt(bytes(clave_envuelta))).decrypt(cifrado)
