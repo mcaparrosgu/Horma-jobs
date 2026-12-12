@@ -1,5 +1,5 @@
-"""Spec 011, T40 (RF-15.21; D-311 y D-321): la versión única del paso 7 nombra el envío, la dirección de Horma,
-su copia, los 30 días y los signos del dictado."""
+"""Spec 011, T40 (RF-15.21; D-311 y D-321): la versión única del paso 7 nombra el envío, la dirección de
+Horma, su copia, los 30 días y los signos del dictado."""
 from pathlib import Path
 
 from horma.web import legal
