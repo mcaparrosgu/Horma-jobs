@@ -232,3 +232,25 @@ Los que cambian lo que ve Mar, con ◆.
 - **Imagen:** la del `ingestor-navegador` (014, T37), sin cambios; servicio aparte, sin base ni clave del modelo.
 - **Permiso para pulsar:** lo da el `worker` cuando ya ha pasado el envío a `enviando`; si ella lo para antes, no se
   pulsa. `confirmar` no es un paso aparte: la captura (PNG) vuelve con el de enviar.
+
+## Bloque G (12-dic): supuestos (D-262)
+Los que cambian lo que ve Mar, con ◆.
+
+- ◆ **Casar un correo:** la empresa tiene que salir en el remitente, el asunto o el dominio (o en el texto, si además
+  nombra el puesto). Con dos envíos posibles y sin puesto, no se guarda: la copia le llega igual.
+- ◆ **La copia** sale como «Nombre (vía Horma)» desde su dirección de Horma, con «Responder a» quien escribió y los
+  adjuntos tal cual. No se copia lo que SES marque con virus.
+- ◆ **Tope de copias:** 30 por dirección y hora (`LIMITE_COPIAS_HORA`); se cuenta en la base, no en `web/limites.py`,
+  porque lo tratan la API y el `worker`.
+- ◆ **Con la baja pedida** (015), se le sigue copiando, pero no se guarda nada.
+- ◆ **En el historial** de la candidatura, el correo sale como «Ha llegado un correo de la empresa», sin cambiar el
+  estado.
+- ◆ **Buzón callado:** con SES, 7 días sin ningún correo (`BUZON_CALLADO_DIAS`); como mucho un aviso al día.
+- ◆ **La dirección** usa su nombre sin recortar plurales: antes, «Ramos» quedaba «ramo». Las ya creadas no cambian.
+- **La dirección** pasa de `envio_usuaria` a `direcciones_horma` (migración 0065).
+- **SES:** dependencia nueva `boto3`. La ruta `/api/correo/entrante` solo existe con `HORMA_BUZON=ses` y
+  `HORMA_SNS_TEMA`, y solo acepta avisos de ese tema, firmados por Amazon.
+- **Rebotes y quejas** (compromiso al pedir el acceso de producción de SES): la lista de supresión de SES corta el
+  envío; Horma solo avisa a la administradora.
+- **Sin verificar, con un correo real** (T47): que SES ponga el destinatario en la cabecera `Received` del objeto de
+  S3 (el aviso web ya lo trae) y que las copias lleguen a Gmail y Outlook.
