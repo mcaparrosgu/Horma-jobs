@@ -7,11 +7,11 @@ COLUMNAS = "id, nombre, nombre_original, tipo, clase, tamano, creado_en, escrito
 
 def listar(s: Session) -> list[dict]:
     return [dict(f) for f in s.execute(text(
-        f"select {COLUMNAS} from cv_archivos order by id")).mappings().all()]
+        f"select {COLUMNAS}, clave_envuelta from cv_archivos order by id")).mappings().all()]
 
 
 def uno(s: Session, cv_id: int) -> dict | None:
-    fila = s.execute(text(f"select {COLUMNAS}, ruta, coalesce(texto, '') = '' as texto_vacio "
+    fila = s.execute(text(f"select {COLUMNAS}, ruta, clave_envuelta, coalesce(texto, '') = '' as texto_vacio "
                           "from cv_archivos where id = :i"),
                      {"i": cv_id}).mappings().first()
     return dict(fila) if fila else None
@@ -55,6 +55,13 @@ def para_guardar_original(s: Session, cv_id: int) -> dict | None:
 def poner_clave(s: Session, cv_id: int, clave_envuelta: bytes) -> None:
     s.execute(text("update cv_archivos set clave_envuelta = :k where id = :i"),
               {"k": clave_envuelta, "i": cv_id})
+
+
+def quitar_claves(s: Session, cv_id: int | None = None) -> list[str]:
+    """Olvida la clave del original de ese documento, o de todos; devuelve los archivos que hay que borrar."""
+    return list(s.execute(text(
+        "update cv_archivos set clave_envuelta = null where clave_envuelta is not null "
+        "and (cast(:i as bigint) is null or id = :i) returning ruta"), {"i": cv_id}).scalars())
 
 
 def eliminar(s: Session, cv_id: int) -> bool:

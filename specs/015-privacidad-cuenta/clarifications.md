@@ -246,4 +246,7 @@ siempre, guarde o no el original.
   nombre ya usado.
 - **`PUT` repetido no rehace el archivo:** solo asegura el consentimiento.
 - **Sin clave maestra o mal puesta,** `PUT` responde 503 con el aviso de RF-15.38 y no anota el consentimiento.
-
+- **Si la clave maestra no abre un original guardado,** se trata como sin archivo (no hay «Ver» del original ni
+  «Descargar»), «Ver» enseña el texto con «Esto es el texto que Horma ha leído.» (sin decir que no se guardó) y se
+  puede borrar. `/api/cv` lo distingue: `tiene_original` y `original_legible`.
+- **Retirar `cv_original`** retira también el dado con otra versión del texto: no quedan originales que amparar.

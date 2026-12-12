@@ -13,8 +13,9 @@ from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
 from horma.tools.datos_delicados import limpiar
-from horma.web import cifrado, legal
+from horma.web import cifrado, legal, originales
 from horma.web.db import sesion_de, sesion_sistema
+from horma.web.originales import carpeta
 from horma.web.repositories import cv as repo
 from horma.web.repositories import perfiles
 from horma.web.services import contacto as servicio_contacto
@@ -53,10 +54,6 @@ def exigir_nombre(engine: Engine, usuaria_id: int, tu_nombre: str | None = None)
             raise ArchivoRechazado(422, "Tu nombre es demasiado largo.") from e
     elif not contacto.nombre:
         raise ArchivoRechazado(422, "Escribe tu nombre antes de subir tu CV: sale en tus CV y cartas.")
-
-
-def carpeta() -> Path:
-    return Path(ajustes().ruta_archivos)
 
 
 def _tipo(nombre_original: str) -> str:
@@ -351,8 +348,14 @@ def guardar_original(engine: Engine, usuaria_id: int, cv_id: int, contenido: byt
 
 
 def listar(engine: Engine, usuaria_id: int) -> list[dict]:
+    """Con `tiene_original` (lo guardamos) y `original_legible` (se puede abrir: «Ver» y «Descargar»)."""
     with sesion_de(engine, usuaria_id) as s:
-        return repo.listar(s)
+        filas = repo.listar(s)
+    for f in filas:
+        clave = f.pop("clave_envuelta")
+        f["tiene_original"] = clave is not None
+        f["original_legible"] = originales.legible(clave)
+    return filas
 
 
 def renombrar(engine: Engine, usuaria_id: int, cv_id: int, nombre: str) -> bool:
@@ -372,21 +375,40 @@ def marcar_escrito_por_ella(engine: Engine, usuaria_id: int, cv_id: int, valor: 
 
 
 AVISO_DOCX = ("Así se lee tu documento; el diseño original del Word no se puede mostrar aquí.")
+AVISO_SIN_ORIGINAL = "Esto es el texto que Horma ha leído; no guardamos tu archivo."
+AVISO_ILEGIBLE = "Esto es el texto que Horma ha leído."
 
 
 def texto(engine: Engine, usuaria_id: int, cv_id: int) -> dict | None:
-    """El texto con el que Horma lee un documento, para «Ver» un DOCX (RF-10.14c). Solo la dueña (RLS)."""
+    """El texto con el que Horma lee un documento: «Ver» de un DOCX (RF-10.14c) y de cualquiera sin original
+    (RF-15.39). Solo la dueña (RLS)."""
     with sesion_de(engine, usuaria_id) as s:
-        if repo.uno(s, cv_id) is None:
+        cv = repo.uno(s, cv_id)
+        if cv is None:
             return None
-        return {"texto": repo.texto(s, cv_id) or "", "aviso": AVISO_DOCX}
+        leido = repo.texto(s, cv_id) or ""
+    if cv["clave_envuelta"] is None:
+        aviso = AVISO_SIN_ORIGINAL
+    else:
+        aviso = AVISO_DOCX if originales.legible(cv["clave_envuelta"]) else AVISO_ILEGIBLE
+    return {"texto": leido, "aviso": aviso}
 
 
-def archivo(engine: Engine, usuaria_id: int, cv_id: int) -> tuple[dict, Path] | None:
-    """El CV y la ruta de su archivo, si existe y es de la usuaria (RLS)."""
+def archivo(engine: Engine, usuaria_id: int, cv_id: int) -> tuple[dict, bytes] | None:
+    """El CV y su original descifrado en memoria, si es suyo (RLS) y lo guardamos (RF-15.39)."""
     with sesion_de(engine, usuaria_id) as s:
         cv = repo.uno(s, cv_id)
     if not cv:
         return None
-    ruta = carpeta() / cv["ruta"]
-    return (cv, ruta) if ruta.is_file() else None
+    contenido = originales.leer(cv["ruta"], cv["clave_envuelta"])
+    return None if contenido is None else (cv, contenido)
+
+
+def borrar_original(engine: Engine, usuaria_id: int, cv_id: int) -> bool:
+    """«Borrar el original» (RF-15.40): el texto se queda. False si ese documento no es suyo."""
+    with sesion_de(engine, usuaria_id) as s:
+        if repo.uno(s, cv_id) is None:
+            return False
+        rutas = repo.quitar_claves(s, cv_id)
+    originales.borrar_archivos(rutas)
+    return True
