@@ -6,12 +6,12 @@ El plan y su periodo se calculan en un solo sitio, `periodo_usuaria` (RF-17.4); 
 solo ve agregados (`uso_por_usuaria`, RF-15.24). Cada cuenta que ya existe recibe un pase de 30 días.
 
 Revision ID: 0064
-Revises: 0063
+Revises: 0065
 """
 from alembic import op
 
 revision = "0064"
-down_revision = "0063"
+down_revision = "0065"
 branch_labels = None
 depends_on = None
 

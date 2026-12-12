@@ -27,6 +27,7 @@ _VINETA = re.compile(r"^\s*(?:[-*+•>]+|\d+[.)])\s+")
 _PALABRA = re.compile(r"[^\W_]+(?:[.,][^\W_]+)*", re.UNICODE)
 _FECHA = re.compile(r"\b(?:\d{1,2}/)?(?:19|20)\d{2}\b")
 _CORTAS = 3  # las palabras de menos de 4 letras (de, en, la, un…) no cuentan en las cabeceras
+_ENLACE = {"tengo"}   # «Tengo inglés B1» es una frase corta, no un cargo: el verbo no añade ningún dato
 
 
 def _limpiar(texto: str) -> str:
@@ -108,7 +109,8 @@ def _terminos_a_comprobar(frase: str, cabeceras: bool = True) -> list[str]:
     palabras = _palabras(frase)
     if cabeceras and _es_cabecera(frase):
         return [p.casefold() for p in palabras
-                if len(p) > _CORTAS or p[0].isdigit() or _NIVEL_MCER.fullmatch(p)]
+                if p.casefold() not in _ENLACE
+                and (len(p) > _CORTAS or p[0].isdigit() or _NIVEL_MCER.fullmatch(p))]
     terminos = []
     for i, p in enumerate(palabras):
         es_cifra = any(c.isdigit() for c in p)
