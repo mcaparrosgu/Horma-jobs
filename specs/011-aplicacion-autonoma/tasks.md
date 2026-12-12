@@ -261,10 +261,10 @@ mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_COR
   - **Test:** a los 30 días de llegar, de un correo quedan solo fecha y remitente (y la etiqueta, desde T37); con el buzón
     varios días callado, aviso a la administradora (RF-11.23b), sin datos personales.
   - **Hecho (12-dic; en el mismo archivo de pruebas).**
-- [ ] T40 — Cierre de G: política de privacidad (RF-15.21), versión única del paso 7 (D-311 y D-321; plan, bloque G);
+- [x] T40 — Cierre de G: política de privacidad (RF-15.21), versión única del paso 7 (D-311 y D-321; plan, bloque G);
   suite en verde y PR. Lo de Mar (escribir a su dirección de Horma y recibir la copia) va en el lote de T47.
   - **Hecho (12-dic; `tests/test_s11_envio_g_politica.py`):** versión 2026-12-12 de la política y Amazon en
-    proveedores. **Falta:** verlas en el navegador (1280 y 390 px), la suite en verde (CI) y fusionar el PR.
+    proveedores. Vistas en el navegador a 1280 y 390 px, claro y oscuro; suite en verde en la CI (#164).
   - **Test:** la política sube de versión una sola vez y nombra el envío, la dirección de Horma, su copia, los 30 días y
     los signos del dictado; a quien ya entró se le enseña la nueva.
 
