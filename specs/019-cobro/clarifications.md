@@ -24,7 +24,7 @@ Están en `docs/decisiones.md` y en los informes F8 y F25 (documentos de trabajo
 | D-297 | Spec propia (019, paso 8b): Stripe con tarjeta y Bizum, solo España; condiciones con el aviso de D-284. Se construye con Stripe en modo de prueba y apagado; las condiciones se publican desde el paso 9; el cobro se enciende con el «sí» del abogado, el alta de Mar y su cuenta de Stripe verificada |
 | D-329, D-330 | «Cuenta» sustituye a Configuración (spec 020, bloque C, 21-dic a 3-ene); la 019 se construye después, del 7 al 14-ene, en el carril A, antes de usuarias |
 | D-334 | El informe F25 abre la salida a usuarias; encender el cobro, que no se deshace, pasa antes por una consulta con un abogado humano, con el dosier de F25 (apartado 4) |
-| D-336 | Patrón que se reutiliza: casilla aparte, sin marcar, con su texto y su versión registrados |
+| D-336 | Patrón que se reutiliza: casilla aparte, sin marcar, con su texto y su versión registrados (en el CV pasa a ser una pregunta, D-353; aquí siguen las casillas) |
 | D-221 | Todo vale con usuarias reales y cobrando: nada de esta spec se deshace al encender |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado; un sobre de gasto por paso |
 | D-341 | Las dos casillas de F25, obligatorias para pagar: «Ir al pago» se activa al marcar las dos; el pase empieza al momento y, al desistir en 14 días, se devuelve lo no usado (11-dic, ~18:52) |
