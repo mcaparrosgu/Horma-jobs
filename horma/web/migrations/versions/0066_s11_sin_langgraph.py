@@ -19,7 +19,7 @@ CON_HILO = ("checkpoints", "checkpoint_blobs", "checkpoint_writes")
 
 UPGRADE = f"""
 DROP TABLE {TABLAS};
-UPDATE envios SET cv_pdf = NULL, carta_pdf = NULL WHERE estado NOT IN ('enviando', 'enviada', 'sin_confirmar');  -- RF-10.19d: los que no han salido
+UPDATE envios SET cv_pdf = NULL, carta_pdf = NULL WHERE estado NOT IN ('enviando', 'enviada', 'sin_confirmar');
 UPDATE candidaturas SET cv_pdf = NULL, carta_pdf = NULL WHERE cv_pdf IS NOT NULL OR carta_pdf IS NOT NULL;
 """
 
