@@ -4,10 +4,6 @@ from conftest import respuesta_analizador
 
 from horma.agents.auditor_fuentes.agent import AuditorFuentes
 from horma.agents.auditor_fuentes.schemas import EntradaAuditorFuentes, SalidaAuditorFuentes
-from horma.agents.auditor_oferta.agent import AuditorOferta
-from horma.agents.auditor_oferta.schemas import EntradaAuditor, SalidaAuditor
-from horma.agents.clasificador_oferta.agent import ClasificadorOferta
-from horma.agents.clasificador_oferta.schemas import EntradaClasificador
 from horma.agents.registry import AGENTES
 from horma.flows.base import ErrorDePaso
 from horma.flows.calificar_fuente import crear as crear_calificar
@@ -16,8 +12,7 @@ from horma.flows.registry import APARCADOS as FLUJOS_APARCADOS
 from horma.flows.registry import FLUJOS
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.fuente import CalificacionFuente
-from horma.schemas.oferta import Oferta, OfertaExtraida
-from horma.schemas.taxonomia import Taxonomia
+from horma.schemas.oferta import Oferta
 from horma.tools.descargar import Prohibida
 
 TAX = {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion", "nivel": "junior",
@@ -25,27 +20,11 @@ TAX = {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion", "ni
 
 
 # --- T04: agentes ------------------------------------------------------------------------------
-@pytest.mark.parametrize("agente", [AuditorOferta, ClasificadorOferta, AuditorFuentes])
-def test_los_agentes_nuevos_estan_registrados_y_su_prompt_protege_de_instrucciones(agente):
-    assert AGENTES[agente.nombre] is agente
-    prompt = agente.prompt()
+def test_el_auditor_de_fuentes_esta_registrado_y_protege_de_instrucciones():
+    assert AGENTES[AuditorFuentes.nombre] is AuditorFuentes
+    prompt = AuditorFuentes.prompt()
     assert "no fiable" in prompt and "edad" in prompt
-    assert agente.modelo == ("mayor" if agente is AuditorFuentes else "pequeno")
-
-
-def test_auditor_oferta_devuelve_su_esquema():
-    prov = ProveedorSimulado([{"generica": False, "fraude": True,
-                               "senales_fraude": ["paga 50 euros"], "dominio_empresa": None}])
-    r = AuditorOferta.run(EntradaAuditor(oferta=OfertaExtraida(titulo="X"), texto="X, paga 50 euros"),
-                          proveedor=prov)
-    assert isinstance(r, SalidaAuditor) and r.fraude
-    assert "instrucciones_embebidas" in prov.llamadas[0]["sistema"]
-
-
-def test_clasificador_devuelve_taxonomia():
-    r = ClasificadorOferta.run(EntradaClasificador(oferta=OfertaExtraida(titulo="Camarera")),
-                               proveedor=ProveedorSimulado([TAX]))
-    assert isinstance(r, Taxonomia) and r.sector == "hosteleria_turismo"
+    assert AuditorFuentes.modelo == "mayor"
 
 
 def test_auditor_fuentes_devuelve_su_esquema():
@@ -196,38 +175,22 @@ def test_analizador_oferta_esta_registrado_y_protege_de_instrucciones():
     assert isinstance(r, SalidaAnalizador) and r.fraude and r.taxonomia.stack == ["tpv"]
 
 
-def test_con_un_agente_hay_una_llamada_y_la_misma_oferta():
+def test_hay_una_llamada_por_oferta():
     prov = ProveedorSimulado([ANALISIS])
-    flujo = crear_procesar(proveedor=prov, resolver=lambda d: d == "barsol.es", un_agente=True)
-    e = flujo.run({"texto": TEXTO})
+    flujo = crear_procesar(proveedor=prov, resolver=lambda d: d == "barsol.es")
+    flujo.run({"texto": TEXTO})
     assert len(prov.llamadas) == 1
     assert flujo.pasos() == ["analizar", "verificar_origen", "comprobar_empresa", "componer"]
-    tres = crear_procesar(proveedor=ProveedorSimulado([EXTRAIDA, AUDITOR, TAX]),
-                          resolver=lambda d: d == "barsol.es", un_agente=False).run({"texto": TEXTO})
-    assert e["oferta"] == tres["oferta"]
 
 
-def test_sin_un_agente_siguen_siendo_tres_llamadas():
-    prov = ProveedorSimulado([EXTRAIDA, AUDITOR, TAX])
-    crear_procesar(proveedor=prov, resolver=None, un_agente=False).run({"texto": TEXTO})
-    assert len(prov.llamadas) == 3
+def test_no_queda_camino_de_reserva():
+    """RF-10.20: ni los tres agentes, ni el interruptor, ni el parámetro."""
+    import inspect
 
-
-def test_el_ajuste_vale_true_por_defecto_y_decide_el_flujo():
     from horma.config import Ajustes
-    assert Ajustes.model_fields["horma_oferta_un_agente"].default is True
-    assert crear_procesar(proveedor=ProveedorSimulado([]), resolver=None).pasos()[0] == "analizar"
-
-
-def test_el_ajuste_en_false_vuelve_a_las_tres_llamadas(monkeypatch):
-    from horma.config import ajustes
-    monkeypatch.setenv("HORMA_OFERTA_UN_AGENTE", "false")
-    ajustes.cache_clear()
-    assert crear_procesar(proveedor=ProveedorSimulado([]), resolver=None).pasos()[0] == "extraer"
-
-
-def test_sin_pedir_nada_los_tests_usan_el_camino_de_produccion():
-    assert crear_procesar(proveedor=ProveedorSimulado([]), resolver=None).pasos()[0] == "analizar"
+    assert not {"extractor-oferta", "clasificador-oferta", "auditor-oferta"} & set(AGENTES)
+    assert "horma_oferta_un_agente" not in Ajustes.model_fields
+    assert "un_agente" not in inspect.signature(crear_procesar).parameters
 
 
 def test_el_contrato_de_componer_vive_en_el_flujo():

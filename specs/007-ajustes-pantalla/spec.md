@@ -13,7 +13,7 @@ stale_after: null
 # ajustes-pantalla — Especificación
 
 ## Contexto
-Ajustes pedidos por Mar tras probar la fase 6. No hay agentes nuevos. Cambian el extractor de ofertas
+Ajustes pedidos por Mar tras probar la fase 6. No hay agentes nuevos. Cambian el extractor de ofertas (hoy `analizador-oferta`, RF-10.20)
 (un campo), las instrucciones del `matcher` (la persona gramatical) y las del analizador de estilo (rasgos
 cortos). El resto es pantalla. Todo lo nuevo sigue la guía de diseño de la fase 6 (RF-6.9).
 Las respuestas del Clarify están en [clarifications.md](./clarifications.md) y se citan como P1…P8; las
