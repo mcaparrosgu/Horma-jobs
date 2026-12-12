@@ -216,13 +216,13 @@ y firma esta versión (D-353).
   - **Hecho (12-dic; `tests/test_s15_t33_original.py`):** `horma/web/originales.py` (leer y borrar);
     `DELETE /api/cv/{id}/original`; `/archivo`, `/ver` y las páginas, descifrados en memoria; `/api/cv` da
     `tiene_original` y `original_legible`.
-- [ ] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
+- [x] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
   - **Test:** la pregunta sale en las dos subidas, con alerta y sin ella; cerrar con Esc, con la X o recargar no guarda;
     sin alerta, nunca dice que no haya datos delicados; con varios archivos, una sola; tras «CV o carta», al final; sin «Descargar» donde no hay original; la política lo explica
     (versión única del paso 7 o nueva, D-311); capturas a 1280 y 390 px, en claro y en oscuro.
-  - **A medias (12-dic):** hecho, con `tests/test_s15_t34_pregunta.py`: la pregunta (`preguntarOriginales` en
-    `perfil.js`), la ficha, los avisos, «Tus consentimientos» y la política (sin versión nueva, D-311). Faltan las
-    capturas a 1280 y 390 px (ya en `tests/capturas.js`), tras un `--build`.
+  - **Hecho (12-dic; `tests/test_s15_t34_pregunta.py`):** la pregunta (`preguntarOriginales` en `perfil.js`), la
+    ficha, los avisos, «Tus consentimientos» y la política (sin versión nueva, D-311). Capturas a 1280 y 390 px,
+    en claro y en oscuro, miradas.
 - [x] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
   - **Test:** el comando anota la huella, borra el archivo, vacía `lineas_quitadas` y repetido no falla; antes de él, un original de antes
     cuenta como sin original; la copia de prueba no contiene la clave maestra.
