@@ -1,4 +1,4 @@
-"""Fase 4 · T05: migración 0008 (PDF, señales de entrada, alertas y puntos de control) (RF-4.7b)."""
+"""Fase 4 · T05: migración 0008 (PDF, señales de entrada y alertas) (RF-4.7b)."""
 from pathlib import Path
 
 import pytest
@@ -11,7 +11,6 @@ from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 
 pytestmark = pytest.mark.bd
 RAIZ = Path(__file__).resolve().parent.parent
-TABLAS_CHECKPOINT = {"checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations"}
 
 
 def _cfg(urls):
@@ -36,13 +35,12 @@ def test_0008_sube_y_baja_sin_errores(bd_migrada, motor_migrador):
     with motor_migrador.begin() as c:
         assert not {"cv_pdf", "carta_pdf", "entregada_en"} & _columnas(c, "candidaturas")
         assert "senales_entrada" not in _columnas(c, "llm_llamadas")
-        assert "alertas" not in _tablas(c) and not TABLAS_CHECKPOINT & _tablas(c)
+        assert "alertas" not in _tablas(c)
     command.upgrade(cfg, "head")
     with motor_migrador.begin() as c:
         assert {"cv_pdf", "carta_pdf", "entregada_en"} <= _columnas(c, "candidaturas")
         assert "senales_entrada" in _columnas(c, "llm_llamadas")
         assert {"id", "tipo", "valor", "umbral", "creada_en", "correo_enviado"} <= _columnas(c, "alertas")
-        assert TABLAS_CHECKPOINT <= _tablas(c)
 
 
 def _usuarias_y_candidatura(motor_app):

@@ -289,10 +289,13 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
     tests de f4 que prueban el grafo y los puntos de control; los de la pausa se quedan con `PlainFlow`.
     **Hecho (12-dic):** el SQL fijo de la 0008 (de T79) entró aquí, para que cada commit instale sin la librería.
     Comprobado en un entorno limpio (`UV_PROJECT_ENVIRONMENT` temporal) con los tests tocados, no con la suite entera.
-- [ ] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
+- [x] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
   - **Test:** una base de cero llega al final sin la librería instalada y sin tablas `checkpoint*`; bajar a la 0053 y
     volver a subir funciona; con datos, se vacían los PDF de candidaturas y de envíos sin salir, y no los de los que
     salieron; el registro de privacidad no las cita y su test pasa.
+    **Hecho (12-dic):** `0066_s11_sin_langgraph`, detrás de la 0064, probada solo en la base de tests. En los envíos
+    vacía `en_tanda` y `pendiente_de_ti`, como dice el plan; RF-10.19d habla de todos los que no han salido:
+    `preparando`, `enviala_tu`, `cancelada` y `fallida` conservan la copia (**por decidir antes de fusionar**).
 
 #### `esperas` (tras T50)
 - [ ] T81 — Migración `s11_cola` (RF-10.21 a 10.21c).
