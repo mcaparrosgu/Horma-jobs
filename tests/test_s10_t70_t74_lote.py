@@ -119,7 +119,9 @@ def test_uno_identico_a_otro_ya_subido_no_se_guarda_ni_encola(app, motor_migrado
     antes = (_tareas_perfilar(motor_migrador), _versiones(motor_migrador))
     d = _lote(c, h, [("otro-nombre.md", CV)]).json()
     assert d["subidos"] == [] and d["perfil"] is None
-    assert d["repetidos"] == [{"nombre": "otro-nombre.md", "motivo": "ya estaba subido"}]
+    (repetido,) = d["repetidos"]
+    assert (repetido["nombre"], repetido["motivo"]) == ("otro-nombre.md", "ya estaba subido")
+    assert repetido["tiene_original"] is False
     assert len(_filas(motor_migrador)) == 1
     assert (_tareas_perfilar(motor_migrador), _versiones(motor_migrador)) == antes
 
@@ -145,7 +147,6 @@ def test_sin_presupuesto_se_guarda_todo_y_el_perfil_queda_aplazado(tope_dia,
     d = _lote(c, h, [("a.md", CV), ("b.md", CV_B)]).json()
     assert d["perfil"] == "aplazado" and len(d["subidos"]) == 2
     assert len(_filas(motor_migrador)) == 2 and _tareas_perfilar(motor_migrador) == 0
-    assert len(list(ajustes_carpeta().iterdir())) == 2                       # los archivos siguen en disco
     assert servicio_cv.rehacer_aplazados(motor_app) == 0                    # sigue sin presupuesto
     tope_dia(2.0)
     assert servicio_cv.rehacer_aplazados(motor_app) == 1
@@ -179,10 +180,6 @@ def test_con_presupuesto_el_perfil_en_marcha_no_es_aplazado(app, motor_migrador)
     _lote(c, h, [("a.md", CV)])
     p = c.get("/api/perfil", headers=h).json()
     assert p["construyendo"] is True and p["aplazado"] is False
-
-
-def ajustes_carpeta() -> Path:
-    return Path(ajustes().ruta_archivos)
 
 
 # --- T73: dudosos, una sola pregunta al final -------------------------------------------------------

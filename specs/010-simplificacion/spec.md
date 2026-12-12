@@ -55,7 +55,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   existir como pantalla: redirige a `/`.
 - **RF-10.1b** «Cómo empezar» DEBERÁ tener tres pasos: «Entra con Google» · «Sube tu CV» · «Mira tus ofertas
   y prepara tu candidatura». No DEBERÁ mencionar el CV base.
-- **RF-10.1c** Las pestañas de la usuaria DEBERÁN ser tres: **Ofertas · Candidaturas · Perfil**, más «Admin»
+- **RF-10.1c** *(Spec 020, D-329: lo sustituye RF-20.23 (cuatro pestañas, con «Cuenta») al construirse su bloque C.)* Las pestañas de la usuaria DEBERÁN ser tres: **Ofertas · Candidaturas · Perfil**, más «Admin»
   para las administradoras (P3). En móvil, la rejilla se ajusta a tres (RF-6.3c).
 - **RF-10.1d** CUANDO alguien con sesión abra `/` o vuelva de Google, Horma DEBERÁ llevarla a Ofertas; SI aún
   no tiene perfil, a Perfil. La marca «Horma» lleva a Ofertas.
@@ -93,7 +93,8 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   RF-3.1b y RF-3.7b en lo del CV base.
 - **RF-10.3b** `redactor-cv` DEBERÁ elegir qué destacar según la oferta: la experiencia que no encaje DEBERÁ ir
   condensada en una línea (puesto · empresa · fechas), sin dejar huecos en las fechas (lo que hacía el CV base,
-  RF-5.1g), y respetar la elección de longitud (RF-9.2d, RF-9.10f).
+  RF-5.1g), y respetar la elección de longitud (RF-9.2d, RF-9.10f). Los dos puestos más recientes DEBERÁN
+  conservar viñetas si el CV maestro las tiene (D-331).
 - **RF-10.3c** Las fuentes de `verificar_trazabilidad` y del juez DEBERÁN ser el CV maestro (y, para la carta,
   la oferta). La regla de origen no cambia (RT-08).
 - **RF-10.3d** El eval real `cv` DEBERÁ pasar su umbral sin CV base antes de quitar el CV base del recorrido.
@@ -130,7 +131,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 ### Perfil en una pantalla (RF-10.5)
 - **RF-10.5** CUANDO la usuaria no tenga perfil, Perfil DEBERÁ mostrar solo «Sube tu CV» (entradilla y un
   botón de elegir archivo). Al elegir el archivo, DEBERÁ subirse sin otro clic, como CV de perfil.
-- **RF-10.5b** Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov; la spec 016, RF-16.29, añade «Tu entrevista» tras «Por resolver»)*:
+- **RF-10.5b** *(Spec 020, D-329: lo sustituye RF-20.6 a RF-20.16 (Perfil por vistas) al construirse su bloque M.)* Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov; la spec 016, RF-16.29, añade «Tu entrevista» tras «Por resolver»)*:
   - **Izquierda** (a 1280 px): **Tu perfil**, por secciones plegables con su número («Experiencia (4)») y «Añadir».
   - **Derecha**, en este orden: 1. **Subir archivo** (botón claro, clase CV o Carta; varios CV, uno por sector,
     se juntan en un solo perfil); 2. **Tu CV completo** (RF-10.4); 3. **Por resolver (n)**, abierto CUANDO haya
@@ -138,7 +139,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 
   A 1280 px, dos columnas de igual ancho; a 390 px, una columna: Subir archivo, Tu perfil, Tu CV completo,
   Por resolver, Documentos subidos, Cómo escribes (RF-6.4b).
-- **RF-10.5c** *(reescrito en S7)* «Por resolver» DEBERÁ reunir arriba las preguntas pendientes (RF-2.3), con
+- **RF-10.5c** *(Spec 020, D-329: lo sustituye RF-20.11 y RF-20.12 al construirse su bloque M.)* *(reescrito en S7)* «Por resolver» DEBERÁ reunir arriba las preguntas pendientes (RF-2.3), con
   «Responder», y debajo un desplegable **«Avisos (n)»** con los huecos (RF-9.1) y los avisos (RF-9.2), agrupados
   según RF-10.13. Cada aviso DEBERÁ tener dos acciones: la que lo resuelve («Corregir» o «Añadir») y «Dar por
   visto», como antes de la 010. Lo visto no vuelve mientras no cambie su causa (RF-9.2c).
@@ -280,7 +281,7 @@ spec 016; su texto está en el historial de git (commit 85b95a5).
   secciones y fechas; una carta, saludo, párrafos y despedida. SI duda, DEBERÁ preguntarlo. Junto al
   documento subido DEBERÁ ofrecer «¿No es un CV? Cámbialo» (o «¿No es una carta?»). Sustituye a la elección de
   clase de RF-10.5e.
-- **RF-10.14c** Un DOCX subido DEBERÁ tener «Ver», que enseña su texto con el aviso «Así se lee tu documento; el
+- **RF-10.14c** *(D-336, 015 RF-15.39: vale con original guardado; sin él, todo documento se ve como texto y sin «Descargar».)* Un DOCX subido DEBERÁ tener «Ver», que enseña su texto con el aviso «Así se lee tu documento; el
   diseño original del Word no se puede mostrar aquí.», y «Descargar original».
 - **RF-10.14d** El perfil DEBERÁ guardar el resumen y el titular de **cada** CV, tal como están escritos y con su
   origen. Ninguno se pierde al juntar CV. El redactor del CV DEBERÁ elegir el que más encaje con la oferta y
@@ -391,7 +392,8 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - **RF-10.18c** SI un archivo del lote falla, Horma DEBERÁ subir los válidos y avisar de cada fallido con su nombre
   y su motivo: «formato no admitido», «pesa más de N MB» o «no se ha podido leer». Un fallo NO DEBERÁ impedir los
   demás.
-- **RF-10.18d** Un archivo idéntico (mismo contenido) a otro del lote o a uno ya subido DEBERÁ ignorarse, con el
+- **RF-10.18d** *(D-336 y D-353, 015 RF-15.36 y 15.37: se compara la huella, no el archivo; si el que ya está no tiene
+  original, Horma pregunta si lo guarda y se le añade.)* Un archivo idéntico (mismo contenido) a otro del lote o a uno ya subido DEBERÁ ignorarse, con el
   aviso «nombre.pdf ya estaba subido». No se guarda dos veces ni rehace el perfil.
 - **RF-10.18e** Horma DEBERÁ decidir si cada archivo es CV o carta con RF-10.14b. SI duda de alguno, DEBERÁ
   preguntar **al final y una sola vez**: la lista de los dudosos, con un selector «CV / Carta» por cada uno y un

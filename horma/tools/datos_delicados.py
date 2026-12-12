@@ -7,6 +7,7 @@ hijos y embarazo, fecha de nacimiento, nacionalidad, DNI, NIE y pasaporte.
 Es conservador con lo ambiguo: «5 años de experiencia», «Cruz Roja», «Centro de Salud», «personas con
 discapacidad» (el trabajo, no la persona) o «Profesora de Religión» no se quitan. Lo que se escapa, lo cubren
 `rasgos_personales` en el flujo `perfilar` y los marcadores de la puerta única (RF-15.4)."""
+import difflib
 import re
 import unicodedata
 
@@ -33,6 +34,111 @@ _PATRONES: dict[str, str] = {
     "pasaporte": r"\bpasaporte\b",
 }
 _COMPILADOS = [re.compile(p) for p in _PATRONES.values()]
+# Solo para lo contado en la entrevista (RF-16.15): en un CV, «baja por…» la cambia antes `cubrir_bajas`.
+_BAJA_CONTADA = re.compile(
+    r"\bbaja (?:laboral )?(?:por|a causa de) (?:una? |la |el )?"
+    r"(?:ansiedad|depresion|estres|enfermedad|salud|accidente|operacion|cirugia|incapacidad)")
+
+
+# «Estar de baja» sin motivo (D-333). Entre el verbo y «de baja» solo caben expresiones de tiempo, para no
+# tocar «estuve revisando las solicitudes de baja»; y «que estaba de baja» habla de otra persona.
+_TIEMPO = (r"(?: (?:casi|algo|mas|más|de|un|una|unos|unas|varios|medio|dos|tres|cuatro|cinco|seis|\d+"
+           r"|y|tiempo|año|años|ano|anos|mes|meses|semanas?|temporada)){0,4}?")
+_NO_ES_BAJA = r"(?!\s+(?:temporada|calidad|tensi[oó]n|cota))"
+_BAJA_SIN_MOTIVO = re.compile(
+    r"\b(?:(?:estoy|estuve|estando|permaneci|sigo|segui|he estado|(?<!que )(?<!quien )(?:estaba|habia estado)"
+    rf"|(?:tuve que|al|por|tras|despues de) estar){_TIEMPO} de baja"
+    rf"|(?:cogi|pedi|tuve|he cogido|he pedido|he tenido){_TIEMPO} (?:la|una) baja"
+    rf"|me dieron la baja|volvi de (?:la|una|mi) baja)\b{_NO_ES_BAJA}")
+
+
+# «Baja por…» en un CV (RF-15.5, D-322): explica un periodo sin trabajar, así que se quita la expresión y se
+# queda la línea. Al empezar una frase vale cualquier motivo; a media frase, solo los de salud, para no tocar
+# funciones del puesto («gestión de bajas por…», «tasa de baja por impago»).
+PERIODO_CUBIERTO = "Periodo cubierto"
+_FIN_MOTIVO = r"(?=\s*(?:[,;.:()\[\]|–—\-/\d]|$|\b(?:en|desde|entre|durante|hasta|de (?=(?:\w+ de )?\d))\b))"
+_SALUD = (r"(?:ansiedad|depresi[oó]n|estr[eé]s|enfermedad|salud|accidente|operaci[oó]n|cirug[ií]a|incapacidad"
+          r"|c[aá]ncer|maternidad|paternidad|embarazo|lesi[oó]n|tratamiento)")
+_ADJETIVOS = r"(?:\s+(?:laboral|m[eé]dica|temporal))*"
+_BAJA_EN_CV = (
+    # Primera persona, con o sin motivo (D-333).
+    re.compile(
+        r"(?P<antes>)\b(?:estuve|estoy|estando|he estado|permanec[ií]|cog[ií] la|tuve una)"
+        rf"{_TIEMPO} (?:de )?baja(?:{_ADJETIVOS})\b{_NO_ES_BAJA}"
+        rf"(?: (?:por|a causa de|debido a) [^\n,;.:()\[\]|–—\-/\d]+?{_FIN_MOTIVO})?",
+        re.IGNORECASE | re.MULTILINE),
+    # «De baja» o «Periodo de baja» abriendo una frase (D-333).
+    re.compile(
+        r"(?P<antes>(?:^|[,;:.(|•·*–—-])[ \t]*)(?:periodo )?de baja(?: laboral| temporal)?" + _FIN_MOTIVO,
+        re.IGNORECASE | re.MULTILINE),
+    re.compile(
+        r"(?P<antes>(?:^|[,;:.(|•·*–—-])[ \t]*)"
+        r"(?:(?:estuve|estado|estando|permanec[ií]) )?(?:(?:de|en) )?(?:periodo de )?"
+        rf"\bbaja(?:(?:{_ADJETIVOS} (?:por|a causa de|debido a) [^\n,;.:()\[\]|–—\-/\d]+?)"
+        rf"|(?: (?:de )?(?:maternidad|paternidad))|(?: (?:laboral )?m[eé]dica)){_FIN_MOTIVO}",
+        re.IGNORECASE | re.MULTILINE),
+    re.compile(
+        r"(?P<antes>)"
+        rf"\bbaja{_ADJETIVOS} (?:por|a causa de|debido a) (?:una? |la |el )?{_SALUD}"
+        rf"(?: (?:de|en) (?:el |la )?[a-záéíóúñ]+)?{_FIN_MOTIVO}",
+        re.IGNORECASE | re.MULTILINE),
+)
+
+
+# Un PDF parte las frases donde le cabe: el salto sigue siendo la misma frase si la línea siguiente empieza
+# en minúscula o si la anterior acaba en «por», «de» o «debido a» («por\nCOVID»).
+_CORTE = (r"[ \t]*\r?\n[ \t]*(?=[a-záéíóúñü])"
+          r"|(?:(?<=\bpor)|(?<=\bde)|(?<=\bdebido a))[ \t]*\r?\n[ \t]*")
+_HUECO = re.compile(rf"{_CORTE}|[ \t]+")
+
+
+def _cubrir_unido(patron: re.Pattern, texto: str) -> str:
+    """Busca el patrón con cada hueco (cortes de frase y espacios repetidos) como un solo espacio, y cambia
+    el tramo correspondiente del texto original: lo demás queda como estaba."""
+    unido, sitios, hasta = [], [], 0   # sitios[i]: dónde está en `texto` el carácter i de lo unido
+    for hueco in _HUECO.finditer(texto):
+        unido.append(texto[hasta:hueco.start()] + " ")
+        sitios.extend(range(hasta, hueco.start() + 1))
+        hasta = hueco.end()
+    unido.append(texto[hasta:])
+    sitios.extend(range(hasta, len(texto) + 1))
+    for m in reversed(list(patron.finditer("".join(unido)))):
+        desde = sitios[m.end("antes")]
+        fin = sitios[m.end() - 1] + 1
+        texto = texto[:desde] + PERIODO_CUBIERTO + texto[fin:]
+    return texto
+
+
+def cubrir_bajas(texto: str) -> str:
+    """El texto de un CV con cada «baja por …» cambiada por «Periodo cubierto»: el motivo no sale de aquí."""
+    for patron in _BAJA_EN_CV:   # primero las frases partidas: si no, se cubriría solo su primera mitad
+        texto = _cubrir_unido(patron, texto)
+    for patron in _BAJA_EN_CV:   # y las que empiezan línea en minúscula, que al unir pierden el principio
+        texto = patron.sub(lambda m: m["antes"] + PERIODO_CUBIERTO, texto)
+    return texto
+
+
+def limpiar(texto: str) -> tuple[str, list[str]]:
+    """El texto de un documento subido sin datos delicados, y las líneas, tal como estaban, que se han quitado
+    o cambiado (RF-15.5 y 15.6). Esas líneas solo se le enseñan a ella: no se guardan.
+
+    Las bajas se cubren sobre el texto entero, nunca línea a línea: un PDF parte el motivo en dos (T37)."""
+    antes = texto.splitlines(keepends=True)
+    despues = cubrir_bajas(texto).splitlines(keepends=True)
+    quedan: list[str] = []
+    tocadas: set[int] = set()   # posiciones en `antes`
+    cambios = difflib.SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
+    for tipo, i1, i2, j1, j2 in cambios:
+        if tipo != "equal":
+            tocadas.update(range(i1, i2))
+        for k, linea in enumerate(despues[j1:j2]):
+            if not tiene_dato_delicado(linea):
+                quedan.append(linea)
+            elif tipo == "equal":
+                tocadas.add(i1 + k)
+    if not tocadas:
+        return texto, []
+    return "".join(quedan), [antes[i].strip() for i in sorted(tocadas) if antes[i].strip()]
 
 
 def _plano(texto: str) -> str:
@@ -40,17 +146,18 @@ def _plano(texto: str) -> str:
     return "".join(c for c in t if unicodedata.category(c) != "Mn").casefold()
 
 
-def tiene_dato_delicado(linea: str) -> bool:
+def tiene_dato_delicado(linea: str, contado: bool = False) -> bool:
     plano = _plano(linea)
-    return any(p.search(plano) for p in _COMPILADOS)
+    return any(p.search(plano) for p in _COMPILADOS) or (
+        contado and any(p.search(plano) for p in (_BAJA_CONTADA, _BAJA_SIN_MOTIVO)))
 
 
-def filtrar(texto: str) -> tuple[str, list[str]]:
+def filtrar(texto: str, contado: bool = False) -> tuple[str, list[str]]:
     """El texto sin las líneas con datos delicados y esas líneas (sin espacios en los bordes)."""
     quedan: list[str] = []
     quitadas: list[str] = []
     for linea in texto.splitlines(keepends=True):
-        if tiene_dato_delicado(linea):
+        if tiene_dato_delicado(linea, contado):
             quitadas.append(linea.strip())
         else:
             quedan.append(linea)

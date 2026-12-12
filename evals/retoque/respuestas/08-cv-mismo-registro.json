@@ -1,0 +1,24 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Registro las facturas en el programa de contabilidad. Archivo los expedientes de los clientes.",
+        "traza": [
+          {
+            "frase": "Registro las facturas en el programa de contabilidad.",
+            "fragmento": "Registro las facturas en el programa de contabilidad.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Archivo los expedientes de los clientes.",
+            "fragmento": "Archivé los expedientes de los clientes.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

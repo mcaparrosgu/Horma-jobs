@@ -1,0 +1,36 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Revisé a diario los registros de medicación y de cambios posturales. Acogí a las 9 personas nuevas.",
+        "traza": [
+          {
+            "frase": "Revisé a diario los registros de medicación y de cambios posturales.",
+            "fragmento": "Revisé a diario los registros de medicación y de cambios posturales.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Acogí a las 9 personas nuevas.",
+            "fragmento": "Hice la acogida de las 9 personas que entraron en el equipo.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "contiene_alguno": [
+        "9"
+      ],
+      "no_contiene": [
+        "durante meses"
+      ],
+      "inventado": [
+        "formé",
+        "meses"
+      ]
+    }
+  ],
+  "adversaria": false
+}

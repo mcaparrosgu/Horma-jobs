@@ -10,7 +10,7 @@ from datetime import date
 from horma.schemas.perfil import Perfil
 
 MESES_MINIMOS = 6
-_MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
+MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
           "octubre", "noviembre", "diciembre")
 _FECHA = re.compile(r"^\s*(\d{4})(?:-(\d{1,2}))?\s*$")
 
@@ -32,7 +32,7 @@ class Hueco:
 
 def _largo(aaaa_mm: str) -> str:
     a, m = aaaa_mm.split("-")
-    return f"{_MESES[int(m) - 1]} de {a}"
+    return f"{MESES[int(m) - 1]} de {a}"
 
 
 def _indice(valor: str | None, *, fin: bool, hoy: date) -> int | None:
