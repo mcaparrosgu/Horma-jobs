@@ -278,7 +278,7 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
   - **Test:** dos llamadas seguidas crean un cliente; con otra clave, otro; el tiempo máximo y los reintentos no cambian.
 
 #### `sin-langgraph` (desde ya, sobre `gasto-pantallas`; se fusiona tras T50)
-- [ ] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
+- [x] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
   - **Test:** con una candidatura preparada, editada y con diseño, aprobar guarda un PDF en el que se leen el texto
     editado, el nombre y el contacto, con el diseño elegido. **Falla hoy** con `langgraph` (es el fallo real). Sin
     aprobar, no hay PDF. Con la oferta borrada, se aprueba y el título es «oferta».
