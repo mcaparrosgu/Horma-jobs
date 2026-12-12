@@ -1,7 +1,7 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic; D-307 a D-309, 9-dic: sin analizador al llegar, cruce con el catálogo, sin copia de las alertas y reenvío guiado), tanda y vigilancia, preparada para producción. La parte 3 (envío real) se especifica por adelantado (F17).
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic; D-307 a D-309, 9-dic: sin analizador al llegar, cruce con el catálogo, sin copia de las alertas y reenvío guiado), tanda y vigilancia, preparada para producción. Las alertas y seguir las respuestas, después de la prueba con las cinco personas (D-355, 12-dic). La parte 3 (envío real) se especifica por adelantado (F17).
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -23,6 +23,10 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
 | 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 11 (parte 1), 4 y 6 |
 | 3 | 10 | Envío real | Se especifica por adelantado; su canal se prueba contra una copia grabada del portal (F17) |
+
+**Cuándo (D-355, 12-dic).** Dos trozos de la parte 2 se construyen después de la prueba con las cinco personas, sin
+cambiar sus requisitos: seguir las respuestas (RF-11.19b, 11.20 y 11.20b), junto al envío real (paso 10), y las alertas
+de empleo (bloque I, RF-11.36 a 11.36j). En el paso 7 quedan el buzón, la copia y la limpieza a los 30 días.
 
 La parte 1 no envía nada, no añade llamadas al modelo y no cambia la constitución ni los requisitos transversales.
 Sin aclaraciones propias: las decisiones son de Mar (23 y 25-nov) y se citan aquí. Las de la parte 2 están en
@@ -261,6 +265,9 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   PDF que aprobó la puerta y confirmar con la página de «gracias», de la que guarda una captura.
 
 ### G · Dirección de Horma y respuestas (PRD RF-005; F3-D6; D-180)
+*(D-355)* En el paso 7, RF-11.18 a 11.19, 11.19c, 11.19d y 11.20c: un correo que casa se guarda sin etiqueta y no llega a
+ningún modelo. Con el paso 10, RF-11.19b, 11.20 y 11.20b.
+
 - **RF-11.18** Al activar el envío, o antes si la pide para sus alertas (RF-11.36i), cada usuaria DEBERÁ recibir una dirección propia en el dominio de Horma, con su nombre y un
   sufijo al azar, que no cambia. Se ve y se copia en Configuración.
 - **RF-11.18b** Todo correo que llegue a esa dirección DEBERÁ copiarse a su correo en cuanto Horma lo reciba, con el
@@ -302,6 +309,9 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   avisan si la tanda no arranca o si el buzón lleva varios días callado.
 
 ### I · Alertas de empleo de la usuaria (D-214; añadido y **firmado el 4-dic**)
+*(D-355)* Se construye después de la prueba con las cinco personas. Hasta entonces, una alerta que llegue es un correo
+más: se copia (RF-11.18b) y no crea ofertas.
+
 - **RF-11.36** CUANDO llegue a la dirección de Horma de la usuaria un correo de alerta de un portal de la lista
   (InfoJobs, Indeed y, tras RF-11.36g, LinkedIn), el sistema DEBERÁ reconocerlo por código, por el dominio del
   remitente y su autenticación de correo (SPF o DKIM), antes de intentar casarlo con un envío. Lo que no la supere sigue
@@ -346,8 +356,8 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 - **RF-11.24c** La landing NO DEBERÁ prometer el envío hasta que exista el modo real (parte 3).
 
 ### V · Preparada para producción (`system.md`, Despliegue)
-- **RF-11.35** Cada tarea programada del envío (aviso de la víspera, tanda, vigilancia, buzón, aviso de 24 h y limpieza
-  a 30 días) DEBERÁ lanzarse desde el programador del worker (RF-14.8) y correr una sola vez aunque haya varios
+- **RF-11.35** Cada tarea programada del envío (aviso de la víspera, tanda, vigilancia, buzón, limpieza a 30 días y,
+  con el paso 10, aviso de 24 h) DEBERÁ lanzarse desde el programador del worker (RF-14.8) y correr una sola vez aunque haya varios
   `worker` (RF-18.5). Lanzarla dos veces NO DEBERÁ enviar dos veces.
 - **RF-11.35b** Los PDF exactos, las capturas y los correos DEBERÁN guardarse en Postgres, con RLS, no en disco.
 - **RF-11.35c** El correo entrante DEBERÁ procesarse con el mismo código si llega por el aviso web de SES (producción) o se
@@ -383,10 +393,14 @@ y el buzón local.
 - Un captcha en el portal de mentira deja «Envíala tú» con el enlace y los documentos, sin tocar el captcha.
 - Un resultado dudoso queda «sin confirmar» y no se reintenta.
 - «Parar todo» en mitad de una tanda corta el envío siguiente.
-- Un correo a la dirección de Horma llega copiado a su correo (una alerta con ofertas, no: D-308); si casa, cambia el
-  resultado con «Deshacer»; un correo con órdenes no desencadena nada.
-- Evals `formulario` (0 inventadas) y `respuestas` en umbral, con las adversarias al 100 %.
+- Un correo a la dirección de Horma llega copiado a su correo; si casa, queda junto a su envío y a los 30 días se borra
+  su cuerpo; un correo con órdenes no desencadena nada.
+- Eval `formulario` (0 inventadas) en umbral, con las adversarias al 100 %.
 - Cada tarea programada, lanzada dos veces, no envía dos veces.
+
+Después de la prueba con las cinco personas (D-355):
+- Un correo que casa cambia el resultado, con «Deshacer»; eval `respuestas` en umbral, con las adversarias al 100 %.
+- Una alerta con ofertas no se copia a su correo (D-308).
 - Una alerta inventada de cada portal activo deja sus ofertas solo en la cuenta de esa usuaria, sin ninguna petición a
   sus enlaces ni llamada al modelo para leerla; reenviada otra vez, no duplica; con el remitente falsificado, no crea
   ofertas; si la oferta ya está en el catálogo común, se ve la del catálogo, marcada como de su alerta (D-307); la
