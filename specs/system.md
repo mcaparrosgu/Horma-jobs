@@ -115,9 +115,9 @@ Estado actual. La historia de cada fase está en su spec.
 - En uso por defecto, 14: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `retocador` (spec 017, bloque V: modelo mayor; reescribe solo las frases que fallan, con su traza, y el código empalma), `analizador-estilo`, `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas), `lector-ia` (modelo pequeño: cómo leería el CV un programa de selección) e `ideas-logros` (spec 013). `revisor-explicacion` solo corre en el eval `recomendacion`. **Spec 016:** `entrevistador` (modelo pequeño: elige de 100 preguntas del catálogo, `horma/assets/catalogo_entrevista.json`, las 10-12 de la entrevista inicial o 3-5 de seguimiento; el código comprueba y rellena; flujo `entrevista`, tarea `preparar_entrevista`, set de evals `entrevista`). `orientador-respuesta` (modelo pequeño: al pulsar «Ver respuesta sugerida», una orientación en condicional con su CV y sus respuestas, que no se guarda; el código la comprueba y, si falla, enseña una general; set de evals `orientador-respuesta`). `puntuador` (modelo pequeño: al terminar de dictar pone los signos; el código comprueba que no cambia ninguna palabra; set de evals `puntuacion`).
 - **Tablas de la spec 016** (con dueña y RLS, RT-22): `respuestas` (pregunta, respuesta ya sin líneas delicadas, origen entrevista/contado/formulario, única por usuaria y clave), `entrevistas` (tipo inicial/seguimiento, versión del catálogo, preguntas y lo ya preguntado, `terminada_en`) y el ajuste `entrevista_dificiles` en `ajustes_perfil`.
 - De reserva: `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, con `HORMA_OFERTA_UN_AGENTE=false`.
-- Aparcados (código conservado, sin uso ni evals en la CI): `clasificador-respuesta` y `generador-cv-base`.
-- Previstos en la spec 011, parte 2 (sin construir): `rellenador-formulario` (nuevo, modelo pequeño) y
-  `clasificador-respuesta`, que deja de estar aparcado.
+- Del envío (spec 011, parte 2; en modo prueba): `rellenador-formulario` (modelo pequeño; eval `formulario`).
+- Aparcados (código conservado, sin uso ni evals en la CI): `generador-cv-base` y `clasificador-respuesta`, que vuelve
+  con el paso 10, al seguir las respuestas de las empresas (D-355).
 
 **Ofertas y fuentes**
 - **Catálogo común:** cualquier sesión lo lee; solo el modo sistema (la API al recibirlas y el worker al procesarlas) lo escribe, por RLS. `GET /api/catalogo` (clave `ingesta`) da a la consola las ofertas comunes sin datos personales.
@@ -135,8 +135,8 @@ Estado actual. La historia de cada fase está en su spec.
 - Parte del CV maestro, sin CV base (las tablas `cv_base` se conservan, sin escribirse). La guía de estilo de `analizador-estilo` se crea una vez (y con un botón) y la siguen los redactores.
 - LangGraph solo para `candidatura` (`flows/grafo.py`, único módulo que importa `langgraph`; `HORMA_FLOW_IMPL` elige `plain` o `langgraph`, este por defecto). El flujo se para antes de `entregar` con el estado en Postgres; al aprobar la usuaria se reanuda y los PDF quedan fijos.
 - Un solo juez (`juez-candidatura`) revisa CV y carta, con una vuelta como máximo (3-5 llamadas por candidatura): `tools/comprobaciones.py` clasifica cada fallo y decide si no se hace nada, se retoca la frase (`retocador`, sin tocar el resto; si el retoque rompe la veracidad, no se empalma) o se rehace el documento; tras la vuelta, el juez relee solo lo tocado; revisa también la coherencia y que no suene a IA. `validar_cv` y `muletillas_ia` son código, sin modelo.
-- La candidatura separa `estado` (la máquina, que solo cambia la usuaria; desde la spec 011, parte 2, también un envío
-  real confirmado o un correo de la empresa, con «Deshacer») y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
+- La candidatura separa `estado` (la máquina, que solo cambia la usuaria; desde el paso 10, también un envío
+  real confirmado o un correo de la empresa, con «Deshacer», D-355) y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
 - La respuesta de la empresa se marca con dos botones («Me han llamado», «Me han rechazado»).
 
 **Gasto, seguridad y vigilancia**
