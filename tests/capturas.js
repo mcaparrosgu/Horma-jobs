@@ -114,7 +114,11 @@ const pantallas = (candidatura) => [
   ['entrevista-dictando', '/perfil', { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
   ['entrevista-contar', '/perfil', { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
   ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
-  ['politica-nueva', '/politica-nueva'],
+  // La cuenta de prueba ya la vio y saltaría a Ofertas: se le dice que la tiene pendiente.
+  ['politica-nueva', '/politica-nueva', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
+    const resp = await r.fetch();
+    await r.fulfill({ response: resp, json: { ...(await resp.json()), politica_pendiente: true } });
+  }) }],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
   ['perfil-ver-cv', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
@@ -142,6 +146,8 @@ const pantallas = (candidatura) => [
   ['candidaturas-parar', '/candidaturas', { accion: pulsar('#para-lista summary:has-text("Parar")') }],
   ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#enviadas-lista summary:has-text("Retirar")') }],
   ['candidatura', `/candidaturas/${candidatura}`],
+  // La primera de las cuatro candidaturas: la enviada de prueba, con un correo de la empresa en su historial.
+  ['candidatura-historial', `/candidaturas/${candidatura - 3}`, { accion: pulsar('summary:has-text("Historial")') }],
   ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
   ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
   ['candidatura-borrar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Borrar esta")') }],

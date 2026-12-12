@@ -18,7 +18,7 @@ EtiquetaRespuesta = Literal["entrevista", "rechazo", "piden_informacion", "otro"
 TipoProblema = Literal["sin_origen", "inflado", "promesa", "rasgo_personal", "repite_cv", "incoherente",
                        "suena_a_ia"]
 TipoEvento = Literal["transicion", "nota"]
-OrigenEvento = Literal["usuaria"]
+OrigenEvento = Literal["usuaria", "correo"]
 DocumentoRevisado = Literal["cv", "carta"]
 DocumentoAviso = Literal["cv", "carta", "oferta"]  # «oferta»: aviso de texto manipulado (RF-4.5b)
 TipoAviso = Literal["no_consta", "revisa", "dudoso"]  # los tres grupos de «Revisa esto» (RF-10.13)

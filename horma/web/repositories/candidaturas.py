@@ -82,11 +82,12 @@ def eventos(s: Session, candidatura_id: int) -> list[dict]:
 
 def registrar_evento(s: Session, usuaria_id: int, candidatura_id: int, *, tipo: str = "transicion",
                      de: str | None = None, a: str | None = None, motivo: str | None = None,
-                     canal: str | None = None) -> None:
+                     canal: str | None = None, origen: str = "usuaria") -> None:
     s.execute(text(
-        "insert into candidatura_eventos (usuaria_id, candidatura_id, de, a, motivo, canal, tipo) "
-        "values (:u, :c, :de, :a, :m, :ca, :t)"),
-        {"u": usuaria_id, "c": candidatura_id, "de": de, "a": a, "m": motivo, "ca": canal, "t": tipo})
+        "insert into candidatura_eventos (usuaria_id, candidatura_id, de, a, motivo, canal, tipo, origen) "
+        "values (:u, :c, :de, :a, :m, :ca, :t, :o)"),
+        {"u": usuaria_id, "c": candidatura_id, "de": de, "a": a, "m": motivo, "ca": canal, "t": tipo,
+         "o": origen})
 
 
 def contenido_cv_base(s: Session, cv_base_id: int | None) -> str:
