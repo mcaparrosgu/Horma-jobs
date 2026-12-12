@@ -56,7 +56,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     si está vacío (supuesto, D-262: se guarda al entrar, como el correo). **Sin comprobar a 390 y 1280 px:** el
     carril no puede reconstruir Docker (`--build`) por falta de memoria; se hace con `capturas.js` al cerrar la rama.
 - [x] T05 — Datos delicados (`tools/datos_delicados.py`) en la subida y en los textos libres; `lineas_quitadas` y su
-  bloque plegado en Perfil.
+  bloque plegado en Perfil. *(D-353: el bloque O deja de guardarlas y las enseña al subir.)*
   - **Test:** un CV de prueba con una línea de cada categoría (salud, discapacidad, religión, sindicato, orientación,
     estado civil, hijos, fecha de nacimiento, nacionalidad, DNI, NIE, pasaporte) las pierde todas y Perfil las
     enseña; en los CV de `evals/perfil` no se quita ninguna línea útil (las que quite se listan para revisarlas);
@@ -188,26 +188,29 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     explica.
 - [ ] T29 — 🛑 En la puerta del paso 7: Mar recibe un correo real, lo lee en el móvil y se da de baja desde él.
 
-### O · `cv-original` (RF-15.36 a 15.42; D-336) — carril A, ~2 días, 0 USD
-Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página.
+### O · `cv-original` (RF-15.6 y RF-15.36 a 15.42; D-336, D-353) — carril A, ~2,5 días, 0 USD
+Firmado por Mar el 11-dic (18:17, D-340), por su resumen de una página. El 12-dic Mar cambia la casilla por una pregunta
+y firma esta versión (D-353).
 
 - [ ] T31 — Migración (`huella`, `clave_envuelta`; `ruta` sigue sin nulos, RF-18.13) y cifrado por archivo.
   - **Test:** cifrar y descifrar devuelve los mismos bytes; dos archivos iguales dan claves y cifrados distintos; sin
     la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
-- [ ] T32 — Subida: huella, casilla y consentimiento (RF-15.36 a 15.38).
-  - **Test:** sin casilla no queda archivo en disco y sí texto y huella; con ella, el archivo no contiene los bytes
-    originales y hay un consentimiento `cv_original` con su texto; el repetido se detecta sin archivo; repetido con
-    casilla añade el original sin crear documento ni encolar `perfilar`, con su aviso; sin clave maestra, se lee, no se
-    guarda y lo avisa; la casilla sigue en la segunda subida tras «CV o carta».
+- [ ] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
+  - **Test:** tras subir no queda archivo en disco y sí texto y huella; la respuesta trae las líneas quitadas y las
+    bajas cambiadas, y ni la base ni el registro las tienen; con `PUT`, el archivo no contiene los bytes originales y hay
+    un consentimiento `cv_original` con su texto; otro archivo da 409, y el documento de otra usuaria, 404; el repetido se
+    detecta sin archivo y con `PUT` gana el original sin crear documento ni encolar `perfilar`; sin clave maestra, el
+    documento queda leído, no se guarda el archivo y lo avisa.
 - [ ] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
   - **Test:** sin original, `/archivo` da 404 y «Ver» da el texto con su aviso; con él, PDF y páginas salen
     descifrados y con `no-store`; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
     llega a nada; el ZIP lleva solo los guardados, sin `clave_envuelta`; borrar documento y cuenta no deja archivos.
-- [ ] T34 — Pantallas, textos y política (RF-15.20, 15.37, 15.39, 15.42).
-  - **Test:** casilla sin marcar en las dos subidas; sin «Descargar» donde no hay original; la política lo explica
+- [ ] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
+  - **Test:** la pregunta sale en las dos subidas, con alerta y sin ella; cerrar con Esc, con la X o recargar no guarda;
+    sin alerta, nunca dice que no haya datos delicados; con varios archivos, una sola; tras «CV o carta», al final; sin «Descargar» donde no hay original; la política lo explica
     (versión única del paso 7 o nueva, D-311); capturas a 1280 y 390 px, en claro y en oscuro.
-- [ ] T35 — Purga de los originales de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
-  - **Test:** el comando anota la huella, borra el archivo y repetido no falla; antes de él, un original de antes
+- [ ] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
+  - **Test:** el comando anota la huella, borra el archivo, vacía `lineas_quitadas` y repetido no falla; antes de él, un original de antes
     cuenta como sin original; la copia de prueba no contiene la clave maestra.
-- [ ] T36 — 🛑 Cierre: Mar prueba en local (subir sin y con casilla, ver, borrar un original, retirar) y autoriza la
-  purga de sus originales, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.
+- [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
+  retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.
