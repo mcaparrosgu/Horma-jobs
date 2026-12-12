@@ -1,6 +1,6 @@
 """Spec 010 (RF-10.19d y 10.19g, D-356 y D-358): fuera las cuatro tablas de puntos de control, con la copia
 del CV y de la carta que guardaban, y los PDF guardados al aprobar (salían sin nombre, contacto ni diseño),
-con sus copias en los envíos que esperan. Se vuelven a componer del mismo texto cuando hacen falta.
+con sus copias en los envíos que no han salido. Se vuelven a componer del mismo texto cuando hacen falta.
 
 No se deshace: `downgrade` recrea las tablas vacías, con sus permisos y la RLS; lo borrado no vuelve.
 
@@ -19,7 +19,7 @@ CON_HILO = ("checkpoints", "checkpoint_blobs", "checkpoint_writes")
 
 UPGRADE = f"""
 DROP TABLE {TABLAS};
-UPDATE envios SET cv_pdf = NULL, carta_pdf = NULL WHERE estado IN ('en_tanda', 'pendiente_de_ti');
+UPDATE envios SET cv_pdf = NULL, carta_pdf = NULL WHERE estado NOT IN ('enviando', 'enviada', 'sin_confirmar');  -- RF-10.19d: los que no han salido
 UPDATE candidaturas SET cv_pdf = NULL, carta_pdf = NULL WHERE cv_pdf IS NOT NULL OR carta_pdf IS NOT NULL;
 """
 
