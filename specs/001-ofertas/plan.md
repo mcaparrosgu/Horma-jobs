@@ -41,7 +41,7 @@ evals/ofertas/ (25 casos) · evals/fuentes/ (5 casos)
 | `procesar_oferta` | `extraer` (extractor-oferta) → `verificar_origen` (código, RT-08) → `auditar` (auditor-oferta) → `comprobar_empresa` (DNS) → `clasificar` (clasificador-oferta) → `componer` (código) |
 | `calificar_fuente` | `regla_exclusion` (LinkedIn/Indeed → fin) → `descargar` (condiciones + robots.txt) → `auditar` (auditor-fuentes) → `robots` (urllib.robotparser) → `decidir` |
 
-Hoy, por defecto, `procesar_oferta` hace `analizar` (`analizador-oferta`, una llamada) → `verificar_origen` → `comprobar_empresa` → `componer` (RF-10.10); `extractor-oferta`, `auditor-oferta` y `clasificador-oferta` quedan de reserva (`HORMA_OFERTA_UN_AGENTE=false`).
+La tabla es la del diseño de la fase 1. Sustituido por RF-10.20: hoy `procesar_oferta` hace `analizar` (`analizador-oferta`, una llamada) → `verificar_origen` → `comprobar_empresa` → `componer`, y esos tres agentes ya no existen.
 
 `componer` decide lo determinista: fantasma = sin fecha ∨ repetida ∨ genérica; solo conserva señales de fraude, dominio y stack que aparecen literalmente en el texto; `salario_publicado`, rango y frase para pedirlo; `recomendable = ¬fantasma ∧ ¬fraude`.
 

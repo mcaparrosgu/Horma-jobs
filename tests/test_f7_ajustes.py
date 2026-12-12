@@ -48,8 +48,8 @@ def test_la_migracion_0019_encadena_con_la_0018():
 
 
 # --- T03 · extractor y origen --------------------------------------------------------------------
-def test_el_prompt_del_extractor_define_la_modalidad():
-    prompt = (RAIZ / "horma/agents/extractor_oferta/prompt.md").read_text(encoding="utf-8")
+def test_el_prompt_del_analizador_define_la_modalidad():
+    prompt = (RAIZ / "horma/agents/analizador_oferta/prompt.md").read_text(encoding="utf-8")
     assert "`modalidad`" in prompt and "hibrido" in prompt and "un día al mes" in prompt
     assert "residencia" in prompt
 

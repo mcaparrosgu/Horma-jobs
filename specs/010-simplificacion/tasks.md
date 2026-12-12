@@ -270,7 +270,7 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
   función común en `tests/conftest.py` (RF-10.20).
   - **Test:** los ~28 archivos, en verde con el camino de producción y sin cambiar lo que comprueban; `oferta_un_agente`
     y el interruptor de `conftest.py`, fuera.
-- [ ] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
+- [x] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
   - **Test:** `procesar_oferta` hace una llamada; los sets `ofertas` y `red-teaming`, simulados, en verde;
     `agente correr extractor-oferta` dice que ya no existe y cuál lo sustituye.
 - [ ] T84 — Un cliente de Anthropic por clave (RF-10.23b).
