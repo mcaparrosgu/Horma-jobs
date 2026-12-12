@@ -282,11 +282,13 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
   - **Test:** con una candidatura preparada, editada y con diseño, aprobar guarda un PDF en el que se leen el texto
     editado, el nombre y el contacto, con el diseño elegido. **Falla hoy** con `langgraph` (es el fallo real). Sin
     aprobar, no hay PDF. Con la oferta borrada, se aprueba y el título es «oferta».
-- [ ] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
+- [x] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
   dependencias; PyYAML, declarada (RF-10.19, 10.19f).
   - **Test:** T77 en verde; `git grep langgraph` solo da migraciones y specs; import-linter en verde; `uv sync` en una
     carpeta limpia y la suite pasan; una preparación cortada empieza en el primer paso al reintentar. Se borran los
     tests de f4 que prueban el grafo y los puntos de control; los de la pausa se quedan con `PlainFlow`.
+    **Hecho (12-dic):** el SQL fijo de la 0008 (de T79) entró aquí, para que cada commit instale sin la librería.
+    Comprobado en un entorno limpio (`UV_PROJECT_ENVIRONMENT` temporal) con los tests tocados, no con la suite entera.
 - [ ] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
   - **Test:** una base de cero llega al final sin la librería instalada y sin tablas `checkpoint*`; bajar a la 0053 y
     volver a subir funciona; con datos, se vacían los PDF de candidaturas y de envíos sin salir, y no los de los que

@@ -59,6 +59,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   un ZIP con todo lo suyo: los datos de cada tabla con dueña (también notas, explicaciones e inferencias), los
   archivos originales que haya pedido guardar (RF-15.37), descifrados, y un `LEEME.txt` que explica cada parte y dice
   que, de los demás, Horma solo tiene el texto leído. NUNCA DEBERÁ llevar datos de otras usuarias ni secretos.
+  *(Los puntos de control, fuera: sustituido por RF-10.19. Los PDF que falten, RF-10.19e.)*
 - **RF-15.9** Configuración DEBERÁ tener «Borrar mi cuenta». La confirmación DEBERÁ decir qué se borra y cuándo
   («Tu cuenta se cierra ahora y se borra del todo en 30 días. Si entras antes, puedes recuperarla. Después no se
   puede deshacer»), ofrecer «Descargar mis datos» antes y pedir que escriba «borrar».
@@ -77,6 +78,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   candidaturas ya hechas no se tocan (RF-10.14); se borran aparte (RF-15.14).
 - **RF-15.14** Cada candidatura DEBERÁ poder borrarse desde ella misma («Borrar esta candidatura. No se puede
   deshacer»), con sus eventos, sus versiones del CV y sus puntos de control.
+  *(Lo de los puntos de control, sustituido por RF-10.19; lo mismo en RF-15.11.)*
 - **RF-15.15** Las tablas con datos de una usuaria DEBERÁN estar en un registro de tablas con dueña, con cómo se
   llega a ella (columna `usuaria_id` o la tabla de la que cuelgan). Un test DEBERÁ fallar SI una tabla de la base con
   `usuaria_id`, o con una clave hacia una tabla con dueña, no está en el registro o no tiene RLS. *(RT-22 nuevo.)*
@@ -113,6 +115,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 ### S · Seguridad, plazos y registros (hallazgos 5 a 9)
 - **RF-15.23** Los puntos de control de LangGraph DEBERÁN tener RLS: cada conexión solo DEBERÁ leer y escribir los
   hilos de las candidaturas de su usuaria.
+  *(Sustituido por RF-10.19: no hay puntos de control.)*
 - **RF-15.24** La conexión de la app solo DEBERÁ poder añadir filas a `llm_llamadas`. `/costes` y las alertas DEBERÁN
   leer solo agregados sin identificadores de tareas ni de usuarias.
 - **RF-15.25** La cookie de sesión NO DEBERÁ llevar el identificador de Google; ser administradora se comprueba en la

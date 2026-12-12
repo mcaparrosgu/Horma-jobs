@@ -1,5 +1,4 @@
-"""Interfaz de los flujos (RT-12). PlainFlow ahora; LangGraphFlow en la fase 4 con los mismos
-pasos y aristas."""
+"""Interfaz de los flujos (RT-12). La implementa `PlainFlow`."""
 from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
@@ -23,9 +22,9 @@ class Flow(Protocol):
     inicio: str
     pausas: set[str]  # pasos antes de los que el flujo se para (vacío en los lineales)
 
-    def run(self, estado: dict, *, hilo: str | None = None) -> dict: ...
+    def run(self, estado: dict) -> dict: ...
 
-    def reanudar(self, hilo: str, cambios: dict, estado: dict | None = None) -> dict: ...
+    def reanudar(self, cambios: dict, estado: dict | None = None) -> dict: ...
 
     def run_step(self, paso: str, estado: dict) -> dict: ...
 

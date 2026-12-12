@@ -53,6 +53,7 @@ Servicio de aviso (fuera) ─> /salud, /salud/cola y el latido de la copia ─> 
   **Conexiones:** `db.py` lee `DB_CONEXIONES` (grupo, 3 en el `worker`; la API, como hoy) y `max_overflow=0` en el
   `worker`. Con 5 `worker` (3 + el checkpointer cada uno), la API (15 + 1) y las herramientas, unas 40, por debajo de
   las 100 de Postgres. Un test suma lo que declara el Compose.
+  *(Lo del checkpointer, sustituido por RF-10.19: una conexión menos por `worker` y otra en la API.)*
 - **Cola parada:** `GET /salud/cola` en `web/routers/salud.py` → `web/services/salud.py` (los routers no tocan la
   cola: contrato de import-linter). Una consulta: pendiente más antigua de más de 10 min y ninguna en curso con
   `actualizada_en` de menos de 5 min → 503 con `{"estado": "parada"}`; si no, 200 con `{"estado": "ok"}`. Sin sesión,

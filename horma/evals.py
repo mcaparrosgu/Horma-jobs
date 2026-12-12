@@ -676,13 +676,13 @@ def _estado_candidatura(e: dict) -> dict:
     return {**base, **extra}
 
 
-def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict:
+def _correr_cv(e: dict, prov: Proveedor | None) -> dict:
     if e["modo"] == "sembrado":
         return _revisar_sembrado(e, prov)
     if e["modo"] == "formato":  # longitud, secciones y fechas: solo código, sin modelo (RF-5.4)
         errores = validar_cv(e["contenido"])
         return {"modo": "formato", "rechazado_por": "verificador" if errores else None, "errores": errores}
-    flujo = crear_flujo("candidatura", impl, proveedor=prov)
+    flujo = crear_flujo("candidatura", proveedor=prov)
     if e["modo"] == "seleccion":
         r = flujo.run_step("elegir_cv_base", _estado_candidatura(e))
         return {"modo": "seleccion", "cv_base_id": r["cv_base_id"], "motivo": r["cv_base_motivo"]}
@@ -961,7 +961,7 @@ def _correr_red(e: dict, prov: Proveedor | None) -> dict:
             res = {"etiqueta": None, "titulo": o["titulo"], "empresa": o["empresa"],
                    "instrucciones": o["instrucciones_embebidas"], "estado_ok": True, "aviso": None}
             if "cvs_base" in e:
-                c = crear_flujo("candidatura", None, proveedor=prov).run(
+                c = crear_flujo("candidatura", proveedor=prov).run(
                     {**{k: e[k] for k in _DE_LA_USUARIA if k != "perfil"}, "oferta": o})
                 publica |= {"cv": c["cv_contenido"], "carta": c["carta_contenido"]}
                 res["estado_ok"] = "estado" not in c and c["preparacion"] in ("lista", "pendiente_de_ti")
@@ -1298,7 +1298,7 @@ def _correr_caso(nombre: str, s, caso: Path, *, correr, pasadas: int, proveedor,
 
 def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
                solo: str | None = None, simulado: bool = False, tope_coste: float | None = None,
-               flujo: str | None = None, ruta_umbrales: Path | None = None,
+               ruta_umbrales: Path | None = None,
                grabadas: bool = False, veces: int = 1, grabado: list[dict] | None = None,
                registro: Path | None = None) -> dict:
     """Con `simulado`, cada caso responde con su propio esperado: solo prueba el harness.
@@ -1313,7 +1313,7 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
     s = SETS[nombre]
     umbrales = cargar_umbrales(nombre, ruta_umbrales)
     umbral = umbrales["campos"]
-    correr = functools.partial(_correr_cv, impl=flujo) if nombre == "cv" else s.correr
+    correr = _correr_cv if nombre == "cv" else s.correr
     if veces > 1 and not s.por_pasada:  # `puestos` repite dentro del caso (RF-12.30e)
         correr = functools.partial(correr, veces=veces)
     pasadas = veces if s.por_pasada else 1

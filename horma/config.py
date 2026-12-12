@@ -108,9 +108,6 @@ class Ajustes(BaseSettings):
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True
 
-    # Fase 4: implementación del flujo `candidatura` ("plain" o "langgraph")
-    horma_flow_impl: str = "langgraph"
-
     # Fase 4 · Alertas (RF-4.7b). Sin `SMTP_HOST` solo hay pantalla y log.
     alerta_gasto_dia_usd: float = 5.0
     alerta_tasa_errores: float = 0.5  # fracción de llamadas con resultado distinto de «ok», última hora
