@@ -118,6 +118,8 @@ const pantallas = (candidatura) => [
   ['candidaturas-parar', '/candidaturas', { accion: pulsar('#para-lista summary:has-text("Parar")') }],
   ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#enviadas-lista summary:has-text("Retirar")') }],
   ['candidatura', `/candidaturas/${candidatura}`],
+  // La primera de las cuatro candidaturas: la enviada de prueba, con un correo de la empresa en su historial.
+  ['candidatura-historial', `/candidaturas/${candidatura - 3}`, { accion: pulsar('summary:has-text("Historial")') }],
   ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
   ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
   ['candidatura-borrar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Borrar esta")') }],
