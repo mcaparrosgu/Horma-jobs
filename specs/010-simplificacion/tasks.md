@@ -261,9 +261,10 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
 - [x] T80 — «Descargar mis datos» con los PDF que falten (RF-10.19e).
   - **Test:** una aprobada sin PDF guardado da `cv.pdf` y `carta.pdf` en el ZIP, con su nombre; sin carta, solo el CV;
     una sin aprobar, ninguno.
-- [ ] T85 — El fallo del caso 12 del eval `cv`, en un test sin modelo (RF-10.20f, S11-9).
+- [x] T85 — El fallo del caso 12 del eval `cv`, en un test sin modelo (RF-10.20f, S11-9).
   - **Test:** «Tengo inglés B1» con «Inglés B1» en el maestro. Si el arreglo del verificador es de pocas líneas, entra
     con la suite en verde; si no, el test queda como fallo conocido y se dice aquí.
+    **Hecho (12-dic):** «tengo» ya no se exige en las frases cortas; el dato sí. El eval real no se ha vuelto a medir.
 
 #### `un-agente-oferta` (desde ya; se fusiona tras T50)
 - [ ] T89 — `SalidaAuditor` sale de `auditor-oferta`, y la simulación de los tests pasa a una sola respuesta, con una
