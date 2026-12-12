@@ -272,7 +272,7 @@ def puntuar(engine: Engine, usuaria_id: int, dictado: str, proveedor: Proveedor 
         return dictado
     with sesion_de(engine, usuaria_id) as s:
         if (s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one()
-                or presupuesto.restante_hoy(s, usuaria_id) < presupuesto.MIN_USD):
+                or presupuesto.margen(s, usuaria_id, "puntuar_dictado").motivo):   # RF-17.5: día y periodo
             return dictado
         de_la_usuaria = servicio_contacto.para_el_modelo(s)
     llamadas: list = []
