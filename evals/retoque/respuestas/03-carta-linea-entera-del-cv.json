@@ -1,0 +1,19 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Preparé en Power BI los informes de ventas que cada semana recibían 42 tiendas.",
+        "traza": [
+          {
+            "frase": "Preparé en Power BI los informes de ventas que cada semana recibían 42 tiendas.",
+            "fragmento": "Construí los informes semanales de ventas de 42 tiendas en Power BI.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

@@ -7,6 +7,7 @@ hijos y embarazo, fecha de nacimiento, nacionalidad, DNI, NIE y pasaporte.
 Es conservador con lo ambiguo: «5 años de experiencia», «Cruz Roja», «Centro de Salud», «personas con
 discapacidad» (el trabajo, no la persona) o «Profesora de Religión» no se quitan. Lo que se escapa, lo cubren
 `rasgos_personales` en el flujo `perfilar` y los marcadores de la puerta única (RF-15.4)."""
+import difflib
 import re
 import unicodedata
 
@@ -115,6 +116,29 @@ def cubrir_bajas(texto: str) -> str:
     for patron in _BAJA_EN_CV:   # y las que empiezan línea en minúscula, que al unir pierden el principio
         texto = patron.sub(lambda m: m["antes"] + PERIODO_CUBIERTO, texto)
     return texto
+
+
+def limpiar(texto: str) -> tuple[str, list[str]]:
+    """El texto de un documento subido sin datos delicados, y las líneas, tal como estaban, que se han quitado
+    o cambiado (RF-15.5 y 15.6). Esas líneas solo se le enseñan a ella: no se guardan.
+
+    Las bajas se cubren sobre el texto entero, nunca línea a línea: un PDF parte el motivo en dos (T37)."""
+    antes = texto.splitlines(keepends=True)
+    despues = cubrir_bajas(texto).splitlines(keepends=True)
+    quedan: list[str] = []
+    tocadas: set[int] = set()   # posiciones en `antes`
+    cambios = difflib.SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
+    for tipo, i1, i2, j1, j2 in cambios:
+        if tipo != "equal":
+            tocadas.update(range(i1, i2))
+        for k, linea in enumerate(despues[j1:j2]):
+            if not tiene_dato_delicado(linea):
+                quedan.append(linea)
+            elif tipo == "equal":
+                tocadas.add(i1 + k)
+    if not tocadas:
+        return texto, []
+    return "".join(quedan), [antes[i].strip() for i in sorted(tocadas) if antes[i].strip()]
 
 
 def _plano(texto: str) -> str:

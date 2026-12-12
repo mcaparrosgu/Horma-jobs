@@ -237,3 +237,21 @@ siempre, guarde o no el original.
   ningún original. Se añade en la 018 (T15), con clave nueva en producción (D-344). `copia.sh` no la lleva (hoy
   tampoco); un test lo fija.
 - **Sin caché:** los originales descifrados salen con `Cache-Control: private, no-store`, como las páginas en imagen.
+
+**Supuestos de la construcción (12-dic, D-262):**
+- **Frases partidas (T37):** un salto de línea seguido de minúscula, o tras «por», «de» o «debido a», es la misma
+  frase. Puede quitar de más si la línea siguiente no lleva puntuación; nunca de menos por ese motivo.
+- **Guardar los originales tiene su propio límite de ritmo:** hasta 5 peticiones seguidas no gastan el de subir.
+- **Hasta la purga, los documentos de antes no tienen huella:** volver a subir uno no sale como repetido, sino como
+  nombre ya usado.
+- **`PUT` repetido no rehace el archivo:** solo asegura el consentimiento.
+- **Sin clave maestra o mal puesta,** `PUT` responde 503 con el aviso de RF-15.38 y no anota el consentimiento.
+- **Si la clave maestra no abre un original guardado,** se trata como sin archivo (no hay «Ver» del original ni
+  «Descargar»), «Ver» enseña el texto con «Esto es el texto que Horma ha leído.» (sin decir que no se guardó) y se
+  puede borrar. `/api/cv` lo distingue: `tiene_original` y `original_legible`.
+- **Retirar `cv_original`** retira también el dado con otra versión del texto: no quedan originales que amparar.
+- **Con varios archivos, la pregunta va en plural** («¿Guardamos tus archivos originales?…») y ese es el texto que se
+  anota: el singular con el botón «Guardar los originales» haría consentir un texto que no casa.
+- **La ventana se titula «Tu archivo original»**, con «Cerrar»; la alerta va antes de la pregunta.
+- **La purga, en dos pasos:** `python -m horma.web.services.purgar_originales` solo cuenta; con `--borrar`, borra. Los archivos sueltos de
+  la carpeta, sin documento, se cuentan y no se tocan. Usa el propietario de la base: la app no ve a todas (RLS).
