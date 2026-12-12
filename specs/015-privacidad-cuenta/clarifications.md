@@ -253,5 +253,5 @@ siempre, guarde o no el original.
 - **Con varios archivos, la pregunta va en plural** («¿Guardamos tus archivos originales?…») y ese es el texto que se
   anota: el singular con el botón «Guardar los originales» haría consentir un texto que no casa.
 - **La ventana se titula «Tu archivo original»**, con «Cerrar»; la alerta va antes de la pregunta.
-- **La purga, en dos pasos:** `horma cv purgar-originales` solo cuenta; con `--borrar`, borra. Los archivos sueltos de
+- **La purga, en dos pasos:** `python -m horma.web.services.purgar_originales` solo cuenta; con `--borrar`, borra. Los archivos sueltos de
   la carpeta, sin documento, se cuentan y no se tocan. Usa el propietario de la base: la app no ve a todas (RLS).
