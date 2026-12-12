@@ -17,6 +17,7 @@ from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
 from horma.web.repositories import cv as repo_cv
 from horma.web.repositories import envios as repo_envios
+from horma.web.services import candidaturas as servicio_candidaturas
 
 # Columnas internas que no salen en la descarga: rutas del servidor y claves de ingesta.
 INTERNAS = {"cv_archivos": {"ruta", "clave_envuelta"}, "ofertas": {"clave_id"}}
@@ -30,7 +31,7 @@ LEEME = """Tus datos en Horma
   ofertas que añadiste, etc.), con todas sus filas.
 - cv/: los archivos originales que has pedido guardar, tal como los subiste. De los demás documentos, Horma
   solo tiene el texto leído (datos/cv_archivos.json).
-- candidaturas/<n>/: el CV y la carta en PDF de cada candidatura.
+- candidaturas/<n>/: el CV y la carta en PDF de cada candidatura aprobada.
 - cuenta.json: los datos de tu cuenta.
 
 Generado el {fecha}.
@@ -65,6 +66,8 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
             filas = _filas(s, t, usuaria_id)
             limpias = []
             for f in filas:
+                if t.nombre == "candidaturas":
+                    f = {**f, **servicio_candidaturas.pdfs_sin_guardar(engine, usuaria_id, f["id"])}
                 if t.nombre in ("candidaturas", "envios"):
                     for col, nombre in FICHEROS.items():
                         if f.get(col):

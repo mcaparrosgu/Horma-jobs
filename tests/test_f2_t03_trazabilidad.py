@@ -134,3 +134,12 @@ def test_un_cv_base_sin_un_idioma_del_perfil_se_rechaza():
     perfil = Perfil(idiomas=[IdiomaPerfil(idioma="en", nivel="B1", origen=o)])
     assert verificar_idiomas("## Idiomas\nValenciano nativo", perfil)
     assert verificar_idiomas("## Idiomas\nInglés B1", perfil) == []
+
+
+def test_tengo_delante_del_dato_no_es_un_dato_nuevo():
+    """010, T85 (RF-10.20f): el fallo del caso 12 del eval `cv`."""
+    traza = [{"frase": "Tengo inglés B1.", "fragmento": "Inglés B1"}]
+    assert verificar_trazabilidad("Tengo inglés B1.", traza, "## Idiomas\nInglés B1") == []
+    # el dato sigue teniendo que estar en la cita
+    traza = [{"frase": "Tengo inglés C1.", "fragmento": "Inglés B1"}]
+    assert verificar_trazabilidad("Tengo inglés C1.", traza, "## Idiomas\nInglés B1")
