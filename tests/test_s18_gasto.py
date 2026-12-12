@@ -4,6 +4,7 @@ guardado, y el presupuesto del día lo ven todas las tareas de la dueña. Base r
 import json
 
 import pytest
+from conftest import respuesta_analizador
 from sqlalchemy import text
 
 from horma.config import ajustes
@@ -24,6 +25,7 @@ BUENA = {"titulo": "Camarera", "empresa": "Bar La Marina", "ubicacion": "Valenci
          "salario": {"minimo": 16000, "maximo": 18000, "moneda": "EUR"}, "idiomas": ["inglés"]}
 AUDITOR = {"generica": False, "fraude": False}
 TAX = {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion", "nivel": "sin_especificar"}
+ANALISIS = respuesta_analizador(BUENA, AUDITOR, TAX)
 
 
 def _oferta(motor, texto=TEXTO, usuaria_id=None):
@@ -54,11 +56,11 @@ def test_un_error_del_proveedor_que_no_es_de_tiempo_ni_de_conexion_queda_registr
 
 def test_si_se_corta_el_proceso_el_gasto_ya_hecho_queda_escrito(motor_app, motor_migrador, bd_limpia):
     _oferta(motor_app)
-    with pytest.raises(KeyboardInterrupt):
-        worker.procesar_una(motor_app, ProveedorSimulado([BUENA, AUDITOR, KeyboardInterrupt()]), resolver=None)
-    buenas = [c for r, c in _llamadas(motor_migrador) if r == "ok"]
+    with pytest.raises(KeyboardInterrupt):   # se corta en el reintento: el primer intento ya está pagado
+        worker.procesar_una(motor_app, ProveedorSimulado([{"mal": 1}, KeyboardInterrupt()]), resolver=None)
+    (resultado, pagado), = _llamadas(motor_migrador)
     (_, coste, _), = _tareas(motor_app)
-    assert len(buenas) == 2 and buenas[0] > 0 and float(coste) == pytest.approx(sum(float(c) for c in buenas))
+    assert resultado == "error" and pagado > 0 and float(coste) == pytest.approx(float(pagado))
 
 
 def test_un_fallo_al_guardar_deja_la_tarea_en_error_con_su_gasto_y_el_worker_sigue(monkeypatch, motor_app, motor_migrador, bd_limpia):
@@ -74,12 +76,12 @@ def test_un_fallo_al_guardar_deja_la_tarea_en_error_con_su_gasto_y_el_worker_sig
         return original(s, tarea, estado)
 
     monkeypatch.setattr(manejador, "guardar", guardar)
-    p = ProveedorSimulado([BUENA, AUDITOR, TAX, BUENA, AUDITOR, TAX])
+    p = ProveedorSimulado([ANALISIS, ANALISIS])
     assert worker.procesar_una(motor_app, p, resolver=None) == "error"
     assert worker.procesar_una(motor_app, p, resolver=None) == "hecha"
     (e1, c1, m1), (e2, _, _) = _tareas(motor_app)
     assert (e1, e2) == ("error", "hecha") and float(c1) > 0 and "guardar" in m1
-    assert len(_llamadas(motor_migrador)) == 6
+    assert len(_llamadas(motor_migrador)) == 2
 
 
 # --- presupuesto del día --------------------------------------------------------------------------------
@@ -100,14 +102,14 @@ def test_dos_tareas_seguidas_de_la_misma_usuaria_la_segunda_ve_lo_gastado_por_la
     ana = _usuaria(motor_migrador, "ana")
     _oferta(motor_app, usuaria_id=ana)
     _oferta(motor_app, TEXTO + " (otra)", usuaria_id=ana)
-    primero = Caro(0.02, [BUENA, AUDITOR, TAX])
-    assert worker.procesar_una(motor_app, primero, resolver=None) == "error"  # 0,02 + 0,02 + 0,02: pasa el tope por una llamada
-    segundo = Caro(0.02, [BUENA, AUDITOR, TAX])
+    primero = Caro(0.06, [ANALISIS])
+    assert worker.procesar_una(motor_app, primero, resolver=None) == "error"  # 0,06: pasa el tope por una llamada
+    segundo = Caro(0.06, [ANALISIS])
     assert worker.procesar_una(motor_app, segundo, resolver=None) == "error"
     assert segundo.llamadas == []  # sin presupuesto al empezar, ni se llama al modelo
     assert _tareas(motor_app)[1][2] == presupuesto.TEXTO
     gasto = sum(float(c) for _, c in _llamadas(motor_migrador))
-    assert 0.05 <= gasto <= 0.05 + 0.02 + 1e-6
+    assert 0.05 <= gasto <= 0.06 + 1e-6
 
 
 def test_cada_usuaria_con_su_tope_lo_de_una_no_frena_a_la_otra(monkeypatch, motor_app, motor_migrador, bd_limpia):
@@ -115,8 +117,8 @@ def test_cada_usuaria_con_su_tope_lo_de_una_no_frena_a_la_otra(monkeypatch, moto
     ana, eva = _usuaria(motor_migrador, "ana"), _usuaria(motor_migrador, "eva")
     _oferta(motor_app, usuaria_id=ana)
     _oferta(motor_app, TEXTO + " (de Eva)", usuaria_id=eva)
-    assert worker.procesar_una(motor_app, Caro(0.02, [BUENA, AUDITOR, TAX]), resolver=None) == "error"
-    barata = ProveedorSimulado([BUENA, AUDITOR, TAX])
+    assert worker.procesar_una(motor_app, Caro(0.06, [ANALISIS]), resolver=None) == "error"
+    barata = ProveedorSimulado([ANALISIS])
     assert worker.procesar_una(motor_app, barata, resolver=None) == "hecha"  # la de Eva sigue con todo su día
 
 
@@ -124,6 +126,6 @@ def test_sin_presupuesto_al_empezar_no_llama_al_modelo_y_termina_con_el_texto_de
     ana = _usuaria(motor_migrador, "ana")
     _oferta(motor_app, usuaria_id=ana)
     monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.0)
-    p = ProveedorSimulado([BUENA, AUDITOR, TAX])
+    p = ProveedorSimulado([ANALISIS])
     assert worker.procesar_una(motor_app, p, resolver=None) == "error"
     assert p.llamadas == [] and _tareas(motor_app)[0][2] == presupuesto.TEXTO

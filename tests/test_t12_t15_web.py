@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 
 from horma.llm.simulado import ProveedorSimulado
@@ -137,7 +138,7 @@ def test_camino_completo_oferta_pegada_worker_y_lista(cliente, motor_app):
     assert r.status_code == 201 and r.json()["estado"] == "pendiente"
     assert cliente.get("/api/ofertas").json()[0]["estado"] == "pendiente"
 
-    assert worker.procesar_una(motor_app, ProveedorSimulado([OFERTA, AUDITOR, TAX]),
+    assert worker.procesar_una(motor_app, ProveedorSimulado([respuesta_analizador(OFERTA, AUDITOR, TAX)]),
                                resolver=None) == "hecha"
 
     oferta = cliente.get("/api/ofertas").json()[0]
@@ -151,7 +152,7 @@ def test_una_oferta_con_script_se_guarda_como_texto_y_no_rompe_nada(cliente, mot
     cliente.post("/ofertas", json={"texto": "<script>alert(1)</script> Cajero en Tienda X, turno de tarde"},
                  headers={"X-CSRF-Token": csrf})
     worker.procesar_una(motor_app, ProveedorSimulado(
-        [{"titulo": "<script>alert(1)</script>"}, AUDITOR, TAX]), resolver=None)
+        [respuesta_analizador({"titulo": "<script>alert(1)</script>"}, AUDITOR, TAX)]), resolver=None)
     r = cliente.get("/api/ofertas")
     assert r.headers["content-type"].startswith("application/json")
     assert r.json()[0]["titulo"] == "<script>alert(1)</script>"  # dato inerte; el JS lo pinta como texto

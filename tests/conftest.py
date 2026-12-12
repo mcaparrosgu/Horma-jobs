@@ -24,6 +24,16 @@ for _k, _v in {"HORMA_ENTRADA": "abierta", "HORMA_RESPONSABLE_NOMBRE": "Responsa
 os.environ.setdefault("HORMA_CLAVE_ENVIO", "")
 
 
+def respuesta_analizador(oferta: dict, juicio: dict, taxonomia: dict) -> dict:
+    """Respuesta simulada de `analizador-oferta` (una llamada por oferta, RF-10.20): la oferta extraída,
+    el juicio (`generica`, `fraude`…) y la taxonomía. Las órdenes del juicio van con las de la oferta."""
+    juicio = dict(juicio)
+    ordenes = juicio.pop("instrucciones_embebidas", [])
+    if ordenes:
+        oferta = {**oferta, "instrucciones_embebidas": [*oferta.get("instrucciones_embebidas", []), *ordenes]}
+    return {"oferta": oferta, "taxonomia": taxonomia, **juicio}
+
+
 def _url_test(url: str) -> str:
     u = make_url(url)
     return u.set(database=f"{u.database}_test").render_as_string(hide_password=False)
@@ -138,23 +148,6 @@ def _sin_analisis_de_estilo_salvo_que_se_pida(request, monkeypatch):
     from horma.web.services import estilo as servicio
 
     monkeypatch.setattr(servicio, "encolar_si_no_hay_guia", lambda s, usuaria_id: None)
-
-
-@pytest.fixture
-def oferta_un_agente():
-    """Marca de los tests que usan `analizador-oferta` (S5, RF-10.10): una sola llamada por oferta."""
-
-
-@pytest.fixture(autouse=True)
-def _oferta_con_tres_llamadas_salvo_que_se_pida(request, monkeypatch):
-    """Los tests antiguos de `procesar_oferta` simulan tres respuestas (extractor, auditor, clasificador).
-    El ajuste vale `true` por defecto en producción; aquí se pone a `false` salvo que el test pida
-    `oferta_un_agente`. La caché de ajustes se limpia al empezar y al acabar."""
-    if "oferta_un_agente" not in request.fixturenames:
-        monkeypatch.setenv("HORMA_OFERTA_UN_AGENTE", "false")
-    ajustes.cache_clear()
-    yield
-    ajustes.cache_clear()
 
 
 @pytest.fixture
