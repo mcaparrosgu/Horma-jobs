@@ -99,7 +99,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   no lo alcanza; Admin avisa si el coste medio de una candidatura lo hace imposible (RF-17.25).
 - **Qué es «sola»:** solo la puntuación del catálogo al abrir Ofertas con pase (y las 10 del gratuito, que acota su
   número). Lo demás lo pide ella: guardar «Qué buscas», «Puntuar ahora», sus ofertas propias y las de sus alertas
-  (paso 7), perfil, estilo, URL, entrevista, candidatura y envío. Todo gasta de su día y su periodo; solo lo «sola»
+  (tras la prueba con las cinco personas, D-355), perfil, estilo, URL, entrevista, candidatura y envío. Todo gasta de su día y su periodo; solo lo «sola»
   con pase gasta además de su tope propio.
 - **Guardar «Qué buscas» con pase no gasta del tope de puntuar sola:** quien cambia su búsqueda espera ver notas al
   momento. Lo acota el tope del día.
