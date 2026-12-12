@@ -11,14 +11,15 @@ from pathlib import Path
 
 from sqlalchemy import Engine, text
 
+from horma.web import originales
 from horma.web.cifrado import descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
+from horma.web.repositories import cv as repo_cv
 from horma.web.repositories import envios as repo_envios
-from horma.web.services.cv import carpeta
 
 # Columnas internas que no salen en la descarga: rutas del servidor y claves de ingesta.
-INTERNAS = {"cv_archivos": {"ruta"}, "ofertas": {"clave_id"}}
+INTERNAS = {"cv_archivos": {"ruta", "clave_envuelta"}, "ofertas": {"clave_id"}}
 # PDF de las candidaturas: van como archivos, no como texto en el JSON.
 FICHEROS = {"cv_pdf": "cv.pdf", "carta_pdf": "carta.pdf", "captura": "captura.html"}
 
@@ -27,7 +28,8 @@ LEEME = """Tus datos en Horma
 
 - datos/<tabla>.json: una entrada por cada cosa que Horma guarda de ti (perfil, candidaturas, preferencias,
   ofertas que añadiste, etc.), con todas sus filas.
-- cv/: los archivos de CV que subiste, tal como los subiste.
+- cv/: los archivos originales que has pedido guardar, tal como los subiste. De los demás documentos, Horma
+  solo tiene el texto leído (datos/cv_archivos.json).
 - candidaturas/<n>/: el CV y la carta en PDF de cada candidatura.
 - cuenta.json: los datos de tu cuenta.
 
@@ -74,9 +76,9 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
             z.writestr(f"datos/{t.nombre}.json", json.dumps(limpias, ensure_ascii=False, indent=1))
             if t.nombre == "cv_archivos":
                 for f in filas:
-                    archivo = Path(carpeta()) / f["ruta"]
-                    if archivo.is_file():
-                        z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", archivo.read_bytes())
+                    original = originales.leer(f["ruta"], f["clave_envuelta"])
+                    if original is not None:
+                        z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
         cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en "
                                 "from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
         z.writestr("cuenta.json", json.dumps({k: _valor(v) for k, v in cuenta.items()}, ensure_ascii=False,
@@ -117,13 +119,19 @@ def anotar_consentimiento(s, usuaria_id: int, tipo: str, version: str, texto: st
 
 def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: int) -> bool:
     """Un clic, sin pedir motivo (art. 7.3): queda con fecha de retirada y lo que se basaba en él para."""
+    rutas: list[str] = []
     with sesion_de(engine, usuaria_id) as s:
         tipo = s.execute(text("update consentimientos set retirado_en = now() where id = :i "
                               "and retirado_en is null returning tipo"),
                          {"i": consentimiento_id}).scalar_one_or_none()
         if tipo:
             repo_envios.apagar(s, tipo)
-        return tipo is not None
+        if tipo == "cv_original":  # RF-15.41: se borran todos sus originales, ya
+            s.execute(text("update consentimientos set retirado_en = now() where tipo = :t "
+                           "and retirado_en is null"), {"t": tipo})
+            rutas = repo_cv.quitar_claves(s)
+    originales.borrar_archivos(rutas)
+    return tipo is not None
 
 
 def politica_vista(engine: Engine, usuaria_id: int) -> str | None:
@@ -171,8 +179,7 @@ def borrar(engine: Engine, usuaria_id: int) -> None:
                           {"u": usuaria_id})
             else:
                 s.execute(text(f"delete from {t.nombre} where usuaria_id = :u"), {"u": usuaria_id})
-    for ruta in rutas:
-        (Path(carpeta()) / ruta).unlink(missing_ok=True)
+    originales.borrar_archivos(rutas)
     with sesion_sistema(engine) as s:
         s.execute(text("select borrar_usuaria(:u)"), {"u": usuaria_id})
 
