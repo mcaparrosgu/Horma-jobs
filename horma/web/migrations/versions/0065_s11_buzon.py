@@ -98,6 +98,10 @@ def upgrade() -> None:
             USING (usuaria_id = app_usuaria()) WITH CHECK (usuaria_id = app_usuaria());
         GRANT SELECT, INSERT, UPDATE, DELETE ON {tabla} TO horma_app;
         """)
+    # La marca de «correo ya tratado» no es de nadie: la escribe y la lee el sistema.
+    op.execute("CREATE POLICY del_objeto ON correos_vistos FOR ALL "
+               "USING (usuaria_id IS NULL AND current_setting('app.sistema', true) = 'on') "
+               "WITH CHECK (usuaria_id IS NULL AND current_setting('app.sistema', true) = 'on')")
     op.execute("GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO horma_app")
     _alertas(ALERTAS)
 
