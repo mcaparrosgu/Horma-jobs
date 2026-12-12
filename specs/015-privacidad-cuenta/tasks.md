@@ -201,20 +201,21 @@ y firma esta versión (D-353).
     la clave maestra o con otra, no abre; ni la clave maestra ni la del archivo en claro aparecen en la base.
   - **Hecho (12-dic; `tests/test_s15_t31_cifrado_archivo.py`):** migración `0063`; `cifrar_archivo` y
     `descifrar_archivo` en `horma/web/cifrado.py`.
-- [ ] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
+- [x] T32 — Subida: huella, líneas quitadas sin guardar, `PUT …/original` y consentimiento (RF-15.6, RF-15.36 a 15.38).
   - **Test:** tras subir no queda archivo en disco y sí texto y huella; la respuesta trae las líneas quitadas y las
     bajas cambiadas, y ni la base ni el registro las tienen; con `PUT`, el archivo no contiene los bytes originales y hay
     un consentimiento `cv_original` con su texto; otro archivo da 409, y el documento de otra usuaria, 404; el repetido se
     detecta sin archivo y con `PUT` gana el original sin crear documento ni encolar `perfilar`; sin clave maestra, el
     documento queda leído, no se guarda el archivo y lo avisa.
-  - **A medias (12-dic):** hecho el código y `tests/test_s15_t32_subida_sin_original.py` en verde. Falta poner al día 8
-    tests que aún esperan el archivo en disco (6 de `test_f2_t15_t19_api.py`: subir, nombre repetido, descargar, «Ver»
-    ×2 y eliminar; 2 de `test_s10_t70_t74_lote.py`: idéntico ya subido y sin presupuesto). Los de descargar y «Ver»
-    necesitan el descifrado de T33. Con ellos en verde, se marca.
-- [ ] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
+  - **Hecho (12-dic; `tests/test_s15_t32_subida_sin_original.py`):** `/api/cv` y `/api/cv/lote` ya no escriben el archivo y
+    `PUT /api/cv/{id}/original` lo guarda cifrado con su consentimiento. Los tests de antes, al día.
+- [x] T33 — «Ver», «Descargar», «Borrar el original», retirada y ZIP (RF-15.39 a 15.41, RF-15.8).
   - **Test:** sin original, `/archivo` da 404 y «Ver» da el texto con su aviso; con él, PDF y páginas salen
     descifrados y con `no-store`; «Borrar el original» deja el texto; retirar el consentimiento borra todos al momento; otra usuaria no
     llega a nada; el ZIP lleva solo los guardados, sin `clave_envuelta`; borrar documento y cuenta no deja archivos.
+  - **Hecho (12-dic; `tests/test_s15_t33_original.py`):** `horma/web/originales.py` (leer y borrar);
+    `DELETE /api/cv/{id}/original`; `/archivo`, `/ver` y las páginas, descifrados en memoria; `/api/cv` da
+    `tiene_original` y `original_legible`.
 - [ ] T34 — La pregunta, pantallas, textos y política (RF-15.6, 15.20, 15.37, 15.39, 15.42).
   - **Test:** la pregunta sale en las dos subidas, con alerta y sin ella; cerrar con Esc, con la X o recargar no guarda;
     sin alerta, nunca dice que no haya datos delicados; con varios archivos, una sola; tras «CV o carta», al final; sin «Descargar» donde no hay original; la política lo explica

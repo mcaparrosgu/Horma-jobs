@@ -33,5 +33,9 @@ def cifrar_archivo(contenido: bytes) -> tuple[bytes, bytes]:
     return Fernet(clave).encrypt(contenido), maestra.encrypt(clave)
 
 
+def abrir_clave(clave_envuelta: bytes) -> bytes:
+    return _fernet().decrypt(bytes(clave_envuelta))
+
+
 def descifrar_archivo(cifrado: bytes, clave_envuelta: bytes) -> bytes:
-    return Fernet(_fernet().decrypt(bytes(clave_envuelta))).decrypt(cifrado)
+    return Fernet(abrir_clave(clave_envuelta)).decrypt(cifrado)
