@@ -46,6 +46,20 @@ const entrevista = (datos) => async (ctx) => {
   await ctx.route('**/api/entrevista', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: datos }) : r.abort()));
   await ctx.route('**/api/entrevista/sugerencia', (r) => r.fulfill({ json: SUGERIDA }));
 };
+// Terminada con preguntas pendientes, y a medias con algo ya contestado (016, T18).
+const PENDIENTES = { ...HECHA, sin_responder: 2, seguimiento: null, preguntas: EN_CURSO.preguntas };
+const A_MEDIAS = { ...EN_CURSO, respuestas: HECHA.respuestas };
+// Dictado de mentira: el navegador «oye» algo, sin micrófono.
+const dictando = (datos) => async (ctx) => {
+  await entrevista(datos)(ctx);
+  await ctx.route('**/api/cuenta/consentimientos', (r) => r.fulfill({ json: [{ tipo: 'dictado_nube' }] }));
+  await ctx.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() { setTimeout(() => { this.onspeechstart(); this.onresult({ results: [[{ transcript: 'aquel sábado la sala estaba llena y repartí las mesas' }]] }); }, 100); }
+      stop() { this.onend(); }
+    };
+  });
+};
 const abrirEntrevista = async (p) => {
   await p.locator('#entrevista').evaluate((d) => { d.open = true; });
   await p.locator('#entrevista').scrollIntoViewIfNeeded();
@@ -82,6 +96,27 @@ const ofertaSinCandidatura = (datos) => async (ctx) => {
 };
 const abrirCitas = async (p) => { await pulsar('summary:has-text("Ver las citas")')(p); };
 
+// La pregunta tras leer una subida (spec 015, RF-15.37): la respuesta se fuerza y nada se sube ni se guarda.
+const LINEAS = ['Estado civil: soltera', 'Voluntaria en la parroquia de mi barrio desde 2018, acompañando a personas mayores que viven solas'];
+const pregunta = (n, lineas) => ({
+  preparar: (ctx) => ctx.route('**/api/cv/lote', (r) => r.fulfill({ json: { repetidos: [], fallidos: [], dudosos: [], perfil: null,
+    subidos: Array.from({ length: n }, (_, i) => ({ id: i + 1, nombre: `cv-${i}`, clase: 'fuente', indice: i, lineas_quitadas: i ? [] : lineas })) } })),
+  accion: async (p) => {
+    await p.locator('#archivo-doc').setInputFiles(Array.from({ length: n }, (_, i) => ({
+      name: `curriculum-ana-prueba-hosteleria-${2026 - i}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from('%PDF') })));
+    await p.waitForSelector('#guardar-original');
+    await p.waitForTimeout(500);
+  },
+  ventana: true,
+});
+
+// Lo que faltaba (spec 020, T01): Perfil sin CV, las esperas con barra de avance y los errores, en la respuesta.
+const responde = (ruta, json, status = 200) => async (ctx) => {
+  await ctx.route(ruta, (r) => (r.request().method() === 'GET' ? r.fulfill({ status, json }) : r.abort()));
+};
+const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null, cv_maestro: null, creado_en: null };
+const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
+
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
@@ -96,19 +131,49 @@ const pantallas = (candidatura) => [
   ['uso-perfil-dia', '/perfil', { preparar: uso(DIA) }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],
+  ['perfil-sin-cv', '/perfil', { preparar: responde('**/api/perfil', SIN_CV) }],
+  ['perfil-leyendo', '/perfil', { preparar: responde('**/api/perfil', { ...SIN_CV, construyendo: true }) }],
+  ['perfil-error-lectura', '/perfil', { preparar: responde('**/api/perfil', { ...SIN_CV, error: 'el archivo no tiene texto' }) }],
+  ['perfil-error', '/perfil', { preparar: responde('**/api/perfil', FALLO, 500) }],
+  ['ofertas-error', '/ofertas', { preparar: responde('**/api/recomendaciones', FALLO, 500) }],
+  ['ofertas-calculando', '/ofertas', { preparar: async (ctx) => {
+    await ctx.route('**/api/recomendar', (r) => r.fulfill({ json: { tarea_id: 1, motivo: null } }));
+    await ctx.route('**/api/tareas/1', (r) => r.fulfill({ json: { estado: 'en_curso', progreso: 40 } }));
+  } }],
+  ['ofertas-vacia-con-candidatura', '/ofertas', { preparar: async (ctx) => {
+    await ctx.route('**/api/recomendaciones', async (r) => {   // solo quedan las que tienen candidatura
+      const respuesta = await r.fetch();
+      const datos = await respuesta.json();
+      datos.recomendaciones = datos.recomendaciones.filter((o) => o.candidatura);
+      await r.fulfill({ response: respuesta, json: datos });
+    });
+  } }],
   ['entrevista-sin-empezar', '/perfil', { accion: abrirEntrevista }],
   ['entrevista-en-curso', '/perfil', { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
   ['entrevista-sugerencia', '/perfil', { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver respuesta sugerida")')(p); } }],
   ['entrevista-hecha', '/perfil', { preparar: entrevista(HECHA), accion: abrirEntrevista }],
+  ['entrevista-pendientes', '/perfil', { preparar: entrevista(PENDIENTES), accion: abrirEntrevista }],
+  ['entrevista-a-medias', '/perfil', { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await pulsar('summary:has-text("Tus respuestas")')(p); } }],
+  ['entrevista-dictando', '/perfil', { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
   ['entrevista-contar', '/perfil', { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
   ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
   ['politica-nueva', '/politica-nueva'],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
   ['perfil-ver-cv', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
+  ['perfil-pregunta-original', '/perfil', pregunta(1, [])],
+  ['perfil-pregunta-alerta', '/perfil', pregunta(1, LINEAS)],
+  ['perfil-pregunta-varios', '/perfil', pregunta(2, LINEAS)],
+  ['perfil-borrar-original', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Borrar el original")') }],
+  ['perfil-ver-sin-original', '/perfil', { preparar: async (ctx) => {
+    await ctx.route('**/api/cv', (r) => r.fulfill({ json: [{ id: 1, nombre: 'Currículum sin archivo', nombre_original: 'cv.pdf', tipo: 'pdf', clase: 'fuente',
+      tamano: 24000, creado_en: '2026-12-12T10:00:00', escrito_por_ella: false, tiene_original: false, original_legible: false }] }));
+    await ctx.route('**/api/cv/1/texto', (r) => r.fulfill({ json: { aviso: 'Esto es el texto que Horma ha leído; no guardamos tu archivo.',
+      texto: '## Experiencia\nCamarera de sala y barra en Bar Sol, 2020-2023' } }));
+  }, accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
   ['ofertas', '/ofertas'],
   ['ofertas-aviso', '/ofertas', { aviso: true }],
-  ['ofertas-corregir', '/ofertas', { aviso: true, accion: pulsar('button:has-text("Corregir explicación")') }],
+  ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
   ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#que-buscas > summary') }],
@@ -122,6 +187,7 @@ const pantallas = (candidatura) => [
   ['candidatura', `/candidaturas/${candidatura}`],
   ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
   ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
+  ['candidatura-borrar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Borrar esta")') }],
   ['configuracion', '/configuracion'],
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
@@ -167,6 +233,8 @@ const pantallas = (candidatura) => [
           // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' || r.request().url().endsWith('/api/envio/direccion')
             ? r.continue() : r.abort()));
+          // Al abrir «Ofertas», la pantalla pide puntuar (POST): se contesta aquí, sin encolar nada ni salir el aviso de red.
+          await ctx.route('**/api/recomendar', (r) => r.fulfill({ json: { motivo: 'sin_pendientes', tarea_id: null } }));
           if (!anonima) await ctx.addCookies([{ name: 'horma_sesion', value: cookie, url: BASE }]);
           // «Pide menos de lo que tienes», las condiciones que faltan y «Mi valoración» (RF-12.25, 12.26 y 12.36) se
           // fuerzan en la respuesta: el catálogo no se toca.
@@ -202,7 +270,7 @@ const pantallas = (candidatura) => [
             const datos = await respuesta.json();
             for (const o of datos.recomendaciones) {
               o.pide_menos = true;
-              o.faltas = ['No dice el contrato', 'Sueldo que no se puede comparar: 12 EUR por hora'];
+              o.faltas = ['No dice el tipo de contrato', '12 EUR por hora: no podemos compararlo con tu sueldo mínimo'];
               o.salario = '12 EUR por hora';
             }
             const primera = datos.recomendaciones.filter((o) => !o.sin_puntuar && !o.candidatura && !o.descartada)

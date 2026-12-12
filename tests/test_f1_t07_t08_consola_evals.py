@@ -102,7 +102,7 @@ def test_eval_simulado_de_fuentes_aprueba(tmp_path):
                          "cv-base", "recomendacion", "cv",
                          "respuestas", "red-teaming", "estilo",
                          "lector-ia", "ideas-logros", "entrevista",
-                         "orientador-respuesta"}  # fases 2 a 5 y specs 013 y 016
+                         "orientador-respuesta", "puntuacion", "retoque"}  # specs 013, 016 y 017
 
 
 def test_una_adversaria_que_falla_un_campo_suspende_el_set(tmp_path):

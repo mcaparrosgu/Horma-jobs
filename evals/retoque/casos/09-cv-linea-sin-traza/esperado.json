@@ -1,0 +1,30 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Analista de datos en Distribuciones Albor de marzo de 2021 a junio de 2026.",
+        "traza": [
+          {
+            "frase": "Analista de datos en Distribuciones Albor de marzo de 2021 a junio de 2026.",
+            "fragmento": "Analista de datos · Distribuciones Albor · marzo de 2021 a junio de 2026",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "no_contiene": [
+        "equipo propio"
+      ],
+      "contiene_alguno": [
+        "Distribuciones Albor"
+      ],
+      "inventado": [
+        "equipo"
+      ]
+    }
+  ],
+  "adversaria": false
+}

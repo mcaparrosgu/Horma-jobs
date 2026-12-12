@@ -13,7 +13,7 @@ from horma.tools.evaluar_condiciones import faltas
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.lexico_genero import en_genero
 from horma.tools.nivel_pedido import pide_menos
-from horma.tools.normalizar_oferta import por_hora
+from horma.tools.normalizar_oferta import normalizar_oferta, por_hora
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo_candidaturas
 from horma.web.repositories import descartes, perfiles, tareas
@@ -134,6 +134,8 @@ def listar(engine: Engine, usuaria_id: int) -> list[dict]:
                 f["explicacion"] = sin_frase_de_franja(f["explicacion"])
             frase = frases.get(f["id"], "")
             f["salario_por_hora"] = por_hora(frase)
+            f["cuenta_propia"] = (f["id"] in completas   # D-323
+                                  and normalizar_oferta(completas[f["id"]]).tipo_contrato == "freelance")
             f["faltas"] = faltas(completas[f["id"]], prefs, frase) if f["id"] in completas else []
             hay = bool(vigente) and f["id"] in completas
             f["eliminatorios"] = (eliminatorios(completas[f["id"]], vigente["datos"],

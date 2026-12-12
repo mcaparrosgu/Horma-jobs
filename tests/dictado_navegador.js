@@ -63,18 +63,18 @@ async function escenario(navegador, { reco, consentimiento }) {
   try {
     // Sin reconocimiento de voz: ni botón ni nada pedido; sale la ayuda del teclado.
     let { ctx, p, peticiones } = await escenario(navegador, { reco: null });
-    assert.equal(await p.locator('.dictado button:has-text("Dictar")').isVisible(), false);
+    assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), false);
     assert.match(await p.locator('.dictado').innerText(), /micrófono de tu teclado/);
     await ctx.close();
 
     // En el dispositivo: lo dice y no pide nada (ni consentimiento).
     ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'available' }));
     assert.match(await p.locator('.dictado').innerText(), /no sale de él/);
-    assert.equal(await p.locator('.dictado button:has-text("Dictar")').isVisible(), true);
+    assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), true);
     assert.ok(!peticiones.some((x) => x.startsWith('POST')), peticiones.join());
-    // Dictar: se ve el texto, se puede corregir, y el botón dice su estado con texto.
-    await p.locator('button:has-text("Dictar")').click();
-    assert.match(await p.locator('.dictado').innerText(), /Dictando… Pulsa para parar/);
+    // Dictar: se ve el texto y se puede corregir; el estado se dice con texto.
+    await p.locator('button[aria-label="Dictar"]').click();
+    assert.match(await p.locator('.dictado').innerText(), /Escuchando…/);
     await p.evaluate(() => window.__reco.onresult({ results: [[{ transcript: 'Atendía mesas' }]] }));
     assert.equal(await p.locator('textarea').inputValue(), 'Atendía mesas');
     await p.locator('textarea').fill('Atendía mesas y cajas');
@@ -86,26 +86,51 @@ async function escenario(navegador, { reco, consentimiento }) {
     assert.equal(await p.evaluate(() => window.__paro), 1);
     await ctx.close();
 
+    // Al terminar, los signos: solo de lo dictado, detrás de lo que ya había escrito (RF-16.24b).
+    ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'available' }));
+    let pedido = null;
+    await ctx.route('**/api/entrevista/puntuar', async (r) => {
+      pedido = r.request().postDataJSON();
+      await r.fulfill({ json: { texto: 'Atendía mesas. Y cajas.' } });
+    });
+    await p.locator('textarea').fill('Ya escrito.');
+    await p.locator('button[aria-label="Dictar"]').click();
+    await p.evaluate(() => window.__reco.onresult({ results: [[{ transcript: 'atendía mesas y cajas' }]] }));
+    await p.locator('button[aria-label="Terminar de dictar"]').click();
+    await p.evaluate(() => window.__reco.onend());
+    await p.waitForTimeout(300);
+    assert.deepEqual(pedido, { texto: 'atendía mesas y cajas' });
+    assert.equal(await p.locator('textarea').inputValue(), 'Ya escrito. Atendía mesas. Y cajas.');
+    // «Descartar» no pide nada.
+    pedido = null;
+    await p.locator('button[aria-label="Dictar"]').click();
+    await p.evaluate(() => window.__reco.onresult({ results: [[{ transcript: 'no vale' }]] }));
+    await p.locator('button:has-text("Descartar")').click();
+    await p.evaluate(() => window.__reco.onend());
+    await p.waitForTimeout(300);
+    assert.equal(pedido, null);
+    await ctx.close();
+
     // Solo en la nube: aviso antes del primer uso; «Usar el dictado» registra el consentimiento.
     ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'unavailable', consentimiento: false }));
     assert.match(await p.locator('.dictado').innerText(), /tu voz se envía a su fabricante/);
-    assert.equal(await p.locator('button:has-text("Dictar")').isVisible(), false);
+    assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), false);
     await p.locator('button:has-text("Usar el dictado")').click();
     await p.waitForTimeout(300);
     assert.ok(peticiones.includes('POST /api/cuenta/consentimientos'));
-    assert.equal(await p.locator('button:has-text("Dictar")').isVisible(), true);
+    assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), true);
     await ctx.close();
 
     // «Prefiero escribir»: sin botón y sin consentimiento.
     ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'unavailable', consentimiento: false }));
     await p.locator('button:has-text("Prefiero escribir")').click();
-    assert.equal(await p.locator('button:has-text("Dictar")').isVisible(), false);
+    assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), false);
     assert.ok(!peticiones.some((x) => x.startsWith('POST')));
     await ctx.close();
 
     // Con el consentimiento ya dado no vuelve a preguntar; ninguna petición lleva audio (solo GET y el POST).
     ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'unavailable', consentimiento: true }));
-    assert.equal(await p.locator('button:has-text("Dictar")').isVisible(), true);
+    assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), true);
     assert.ok(peticiones.every((x) => x === 'GET /' || x === 'GET /api/cuenta/consentimientos'), peticiones.join());
     await ctx.close();
 

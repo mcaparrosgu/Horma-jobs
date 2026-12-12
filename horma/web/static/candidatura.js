@@ -310,7 +310,7 @@ function formularioCerrar() {
     o.value = valor;
     sel.append(o);
   }
-  f.append(campo("Motivo", sel), nodo("button", "Cerrar", "secundario"));
+  f.append(campo("Motivo", sel), nodo("button", "Dar por cerrada", "secundario ancho-propio"));
   f.addEventListener("submit", (e) => {
     e.preventDefault();
     accion(`/api/candidaturas/${ID}/cerrar`, { motivo: sel.value }, "Candidatura cerrada.");
@@ -372,7 +372,9 @@ function borrarEsta() {
     );
   }, "secundario");
   caja.append(abrir);
-  return caja;
+  const bloque = nodo("div");
+  bloque.append(caja, nodo("p", "Dar por cerrada la guarda en «Cerrada»; borrarla la quita de Horma.", "suave"));
+  return bloque;
 }
 
 // --- pintar -------------------------------------------------------------------------------------

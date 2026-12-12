@@ -1,7 +1,7 @@
 ---
 type: spec
 title: ingesta-vigilancia — Spec funcional
-description: Requisitos en notación EARS de la spec 014 (paso 5 del PRD) — ingesta programada que cumple RT-15 a RT-19, fuentes nuevas por tipo de web, embudo por código, vigencia, vigía diario y búsqueda por lugar. Firmada por Mar el 30-nov.
+description: Requisitos en notación EARS de la spec 014 (paso 5 del PRD) — ingesta programada que cumple RT-15 a RT-19, fuentes nuevas por tipo de web, embudo por código, vigencia, vigía diario y búsqueda por lugar. Firmada por Mar el 30-nov. Bloque I (paso 5b, D-324): contrato, jornada y modalidad desde los campos de las fuentes, por código, la jornada como dato propio y «Solo las que lo dicen»; añadido el 11-dic.
 tags: [spec, ingesta, fuentes, ritmo, vigia, lugar]
 status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../001-ofertas/spec.md, ../005-correcciones-profesor/spec.md]
@@ -12,7 +12,7 @@ stale_after: null
 
 # ingesta-vigilancia — Especificación
 
-**PRD:** US-005 · RF-010, RF-011, RF-017 · NFR-04, NFR-06, NFR-07 · RES-03.
+**PRD:** US-005 · RF-010, RF-011, RF-017, RF-020 (bloque I, paso 5b; D-324) · NFR-04, NFR-06, NFR-07 · RES-03.
 
 ## Contexto
 Hoy el catálogo tiene 30 ofertas vigentes de España (de 179). La prueba práctica (29-nov, fuera del repo, 0 USD)
@@ -188,6 +188,41 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   «Fuentes» del panel deja de enseñar «Intervalo: sin límite» en las fuentes sin `cada_horas`, como arbeitnow (con el
   programador, 24 h por defecto).
 
+### I · Datos de la oferta: contrato, jornada y modalidad (D-324, (1); paso 5b; PRD RF-020)
+Hoy el 69 % de las ofertas analizadas no dice el contrato y el 80 % no dice la modalidad (F22, 10-dic), la jornada va
+dentro del contrato y los campos que ya traen las fuentes se pierden: casi ningún filtro de «Qué buscas» aparta nada.
+- **RF-14.36** Cada oferta DEBERÁ guardar por separado tres datos, vacíos si no se conocen:
+  - **contrato:** indefinido, temporal, prácticas, autónoma o freelance, u otro;
+  - **jornada:** completa o parcial;
+  - **modalidad:** remoto, híbrido o presencial (la de hoy, 0019).
+
+  La jornada deja de ser un tipo de contrato: las ofertas guardadas con «jornada completa» o «media jornada» como
+  contrato DEBERÁN pasar esa jornada a su dato y quedarse sin contrato (completa D-325).
+- **RF-14.37** CUANDO una fuente traiga uno de esos datos en un campo propio, su conector DEBERÁ traducirlo con el mapa
+  de esa fuente ([plan](./plan.md), «Mapa de datos por fuente»), por código y sin modelo, y entregarlo con la oferta.
+  Un valor que no esté en el mapa NO DEBERÁ adivinarse: queda vacío y lo lee el analizador. «Contract» solo DEBERÁ
+  leerse como «autónoma o freelance» en una fuente cuyo vocabulario tiene además «temporary»; en las demás, queda
+  vacío (en inglés significa unas veces temporal y otras por cuenta propia).
+- **RF-14.38** El dato de la fuente DEBERÁ ganar al del analizador, que solo rellena lo que la fuente no da, en la
+  misma pasada y con el mismo tope (RF-14.17). `con_origen` DEBERÁ tomar el campo de la fuente como origen del dato.
+  CUANDO una oferta se vuelva a analizar (D-174), DEBERÁ partir de lo que entregue la fuente en ese momento.
+- **RF-14.39** CUANDO una fuente vuelva a entregar una oferta guardada con datos de la fuente distintos, Horma DEBERÁ
+  actualizarlos sin volver a analizarla: no cuenta como cambio de contenido (RF-14.17). La primera pasada completa de
+  cada fuente tras construir este bloque DEBERÁ entregar los datos de todas sus ofertas vigentes (0 USD). Las ya
+  analizadas NO DEBERÁN volver al analizador por esto (unos 7,4 USD, F22).
+- **RF-14.40** `analizador-oferta` DEBERÁ devolver la jornada aparte del contrato («completa», «parcial» o vacía si el
+  texto no la dice). El set `ofertas` DEBERÁ sumar casos de contrato y jornada juntos, solo jornada, «contract»
+  ambiguo, remoto con días en la oficina (híbrido) y sin ningún dato, y seguir en su umbral (campos ≥ 0,90).
+- **RF-14.41** *(Cambia RF-8.4; completa D-325.)* «Qué buscas» DEBERÁ tener «Tipo de contrato» (Indefinido, Temporal,
+  Prácticas, Autónoma o freelance) y, aparte, «Jornada» (Jornada completa, Media jornada), cada uno con la casilla
+  «Solo las que lo dicen», apagada de fábrica. Apagada, una oferta sin ese dato pasa, como hoy; encendida, solo pasan
+  las que lo dicen y cumplen. «Solo remoto» sigue como hoy. La regla del envío copia estos filtros como los demás
+  (RF-11.3).
+- **RF-14.42** La línea de condiciones (RF-12.25) DEBERÁ tratar la jornada como el contrato: «No dice la jornada» si
+  no consta y «Es de jornada completa» o «Es de media jornada» si no cumple. Sigue fuera de la nota (D-026).
+- **RF-14.43** El panel de ingesta DEBERÁ enseñar, por fuente, qué parte de sus ofertas vigentes tiene contrato,
+  jornada y modalidad, y cuánta viene de la fuente y cuánta del texto.
+
 ## Criterios de aceptación (puerta de salida del paso 5)
 - [ ] La ingesta corre sola 7 días seguidos, con una pasada completa cada día y sin la administradora (D-161).
 - [ ] 5.000 ofertas vigentes de España, de empleo privado y analizadas, en el catálogo (consulta de solo lectura).
@@ -196,11 +231,17 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - [ ] Ningún día pasa de 3 USD la ingesta ni de 0,30 USD el vigía.
 - [ ] «Buscar por lugar» comprobado en el navegador a 1280 y 390 px, en claro y en oscuro.
 
+**Bloque I (paso 5b):** tests de cada mapa con una respuesta real de la fuente como fixture; set `ofertas` en su
+umbral; el panel mide los tres datos por fuente antes y después; y, en el lote del paso 5b, Mar filtra por «Media
+jornada» con «Solo las que lo dicen» a 1280 y 390 px, en claro y en oscuro.
+
 ## Fuera de alcance
 - Servidor alquilado (D-161; es el de producción del paso 11, con toda la lectura, D-264), Common Crawl, búsqueda web del vigía y radio en km.
 - Firecrawl y Zyte, hasta que una fuente concreta los necesite (cambio pequeño).
 - Comprar un feed: aquí solo la muestra gratis (D-151); comprar es decisión de Mar.
 - Fuentes «con permiso» sin respuesta, Empléate (D-146), Careerjet, Clece por `canaldeempleo.es`, Remotive y RemoteOK.
+- Bloque I: un filtro de modalidad más allá de «Solo remoto», volver a analizar el catálogo ya analizado y la señal de
+  falso autónomo (F22, aparcada).
 
 ## Riesgos
 - **Legal:** LinkedIn, Indeed e InfoJobs prohíben la extracción; Mar asume el riesgo (D-140, D-143). Adevinta ganó en

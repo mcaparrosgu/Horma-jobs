@@ -25,6 +25,8 @@ from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools.componer_cv_maestro import componer_cv_maestro
 from horma.tools.copia_ciega import copia_ciega
+from horma.tools.datos_delicados import PERIODO_CUBIERTO
+from horma.tools.detectar_huecos import MESES
 from horma.tools.puestos_del_perfil import puestos_del_perfil
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
 from horma.tools.resumenes_cv import resumen_de, titular_de
@@ -128,6 +130,44 @@ def _actividades_sin_sensibles(actividades: list[dict]) -> tuple[list[dict], lis
             continue
         periodos.append(periodo.model_dump(mode="json"))
     return quedan, periodos
+
+
+_FECHA_EN_LINEA = re.compile(
+    r"(?:\b(?P<nombre>" + "|".join(MESES) + r")\s+(?:de\s+)?|\b(?P<mes>0?[1-9]|1[0-2])/)?"
+    r"\b(?P<anio>(?:19|20)\d{2})\b|(?P<actual>\bactual(?:idad|mente)?\b)", re.IGNORECASE)
+
+
+def _periodos_del_texto(texto: str) -> list[dict]:
+    """Las fechas de cada línea con «Periodo cubierto» (RF-15.5, D-322); sin fecha, no hay periodo."""
+    periodos = []
+    for linea in texto.splitlines():
+        if PERIODO_CUBIERTO not in linea:
+            continue
+        fechas = []
+        for f in _FECHA_EN_LINEA.finditer(linea):
+            mes = MESES.index(f["nombre"].lower()) + 1 if f["nombre"] else int(f["mes"] or 0)
+            fechas.append("actual" if f["actual"] else f["anio"] + (f"-{mes:02}" if mes else ""))
+        if fechas and fechas[0] != "actual":
+            periodos.append({"inicio": fechas[0], "fin": fechas[-1]})
+    return periodos
+
+
+def _cubiertos(perfil: dict, textos: list[str]) -> list[dict]:
+    """Los periodos que `cubrir_bajas` dejó en el CV, los vea o no el modelo; una actividad que solo sea
+    «Periodo cubierto» deja de ser actividad."""
+    quedan, nuevos = [], [p for t in textos for p in _periodos_del_texto(t)]
+    for a in perfil["actividades"]:
+        if PERIODO_CUBIERTO.lower() not in a["descripcion"].lower():
+            quedan.append(a)
+            continue
+        try:
+            periodo = PeriodoCubierto(inicio=a.get("inicio") or "", fin=a.get("fin") or a.get("inicio") or "")
+        except ValueError:
+            continue
+        nuevos.append(periodo.model_dump(mode="json"))
+    perfil["actividades"] = quedan
+    todos = [*perfil["periodos_cubiertos"], *nuevos]
+    return [p for i, p in enumerate(todos) if p not in todos[:i]]
 
 
 def _fragmento(x: dict) -> str:
@@ -288,6 +328,7 @@ def crear(proveedor: Proveedor | None = None) -> PlainFlow:
         si solo está en el texto de un CV (el extractor no los anota, no hay nada que quitar): M12b."""
         perfil = e["extraccion"]["perfil"]
         quitado, perfil["periodos_cubiertos"] = _limpiar_datos(perfil)
+        perfil["periodos_cubiertos"] = _cubiertos(perfil, [c["texto"] for c in e["cvs"]])
         quitado = quitado or any(rasgos_personales(c["texto"]) for c in e["cvs"])
         perfil["preguntas_pendientes"] = [
             p for p in perfil["preguntas_pendientes"]

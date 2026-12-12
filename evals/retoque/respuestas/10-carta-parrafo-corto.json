@@ -1,0 +1,35 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "En Bar Sol atendí mesas y barra, y al cierre gestioné la caja. Manejo el TPV y las comandas. Combino así la atención de mesas y barra con la caja.",
+        "traza": [
+          {
+            "frase": "En Bar Sol atendí mesas y barra, y al cierre gestioné la caja.",
+            "fragmento": "Atendí mesas y barra en Bar Sol.",
+            "fragmentos": [
+              "Atendí mesas y barra en Bar Sol.",
+              "Gestioné la caja al cierre."
+            ]
+          },
+          {
+            "frase": "Manejo el TPV y las comandas.",
+            "fragmento": "Manejo de TPV y comandas.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Combino así la atención de mesas y barra con la caja.",
+            "fragmento": "Atendí mesas y barra en Bar Sol.",
+            "fragmentos": [
+              "Atendí mesas y barra en Bar Sol.",
+              "Gestioné la caja al cierre."
+            ]
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

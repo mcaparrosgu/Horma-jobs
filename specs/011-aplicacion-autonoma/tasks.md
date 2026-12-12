@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6, o a la prueba con las cinco personas (D-355), marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
@@ -113,23 +113,22 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
 - **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en el servidor (paso 11; D-095, D-260 y D-261). Una rama por
-  bloque, desde `main` al día, en dos carriles: B → C → D → H → F en el A y, a la vez, G → alertas (bloque I) en el B (D-312).
+  bloque, desde `main` al día, en dos carriles: B → C → D → H → F en el A y, a la vez, G en el B (D-312). Seguir las
+  respuestas (G2) y las alertas (bloque I), después de la prueba con las cinco personas (D-355).
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
 - **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
   lista de pruebas (RT-20).
-- **Gasto:** solo T21 (eval `formulario`) y T38 (eval `respuestas`) llaman al modelo real, dentro del sobre del paso
+- **Gasto:** solo T21 (eval `formulario`) y, con el paso 10, T38 (eval `respuestas`) llaman al modelo real, dentro del sobre del paso
   (D-262): estimación al empezar el paso y un solo OK de Mar; el agente para si va a pasarlo.
 - **Pantalla:** toda tarea con «Navegador», a 1280 y 390 px, en claro y en oscuro, mirando alineación y simetría
   (RF-11.24b). Si no se pudo comprobar, se dice.
 - **Pruebas de Mar:** dos lotes (D-262), como sección de `docs/plan-pruebas-manuales.md`: a mitad, al cerrar D (T30:
-  B, C y D), y en la puerta (T47: F, G, alertas y H, y el recorrido completo). Los demás cierres de bloque, suite en
+  B, C y D), y en la puerta (T47: F, G y H, y el recorrido completo). Los demás cierres de bloque, suite en
   verde y PR.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
-- **Bloque I en el carril B** (F17, apartado 5), tras G. T48 y T49 (lectores y su medida) no usan el buzón: si SES
-  no está listo, van antes que G. Cruces con el carril A: `static/ofertas.*` y `textos.js` (T16 y T53), Configuración
-  (T17 y T54), `regla_envio` (T13 y T53) y las migraciones; el PR que se fusiona segundo se adapta al primero, y el
-  número de migración lo da la coordinadora.
+- **Bloque I** (D-355): después de la prueba con las cinco personas. Sus lectores (T48 y T49) están en `main`, sin uso
+  todavía. Al construirlo, «Configuración» ya es «Cuenta» (spec 020).
 
 ### Spec
 - [x] T10 — 🛑 Aclaraciones, spec, plan y tareas de la parte 2, firmados por Mar (1-dic). Los cambios de constitución y de
@@ -244,26 +243,33 @@ está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendien
 - [ ] T34 — Migración `correos_entrantes` y `direcciones_horma` (dirección por usuaria, aparte del envío: RF-11.36i).
   - **Test:** dos usuarias con el mismo nombre reciben direcciones distintas; la dirección no cambia.
 - [ ] T35 — `Buzon`: local y SES; copia con «Responder a» el remitente original; límite por dirección y hora.
-  - **Test:** todo correo se copia; por encima del límite se corta y alerta; un aviso de SNS con firma falsa se rechaza.
+  - **Test:** todo correo se copia, también las alertas de empleo (hasta el bloque I); por encima del límite se corta y alerta; un aviso de SNS con firma falsa se rechaza.
 - [ ] T36 — `emparejar_correo` y `procesar_correo`, desde el aviso web y desde S3.
   - **Test:** un correo que no casa no se guarda ni llega al modelo, pero se copia; uno que casa crea un evento con
     origen `correo`; el mismo correo por las dos entradas se procesa una vez.
+- [ ] T39 — Limpieza a los 30 días y buzón callado.
+  - **Test:** a los 30 días de llegar, de un correo quedan solo fecha y remitente (y la etiqueta, desde T37); con el buzón
+    varios días callado, aviso a la administradora (RF-11.23b), sin datos personales.
+- [ ] T40 — Cierre de G: política de privacidad (RF-15.21), versión única del paso 7 (D-311 y D-321; plan, bloque G);
+  suite en verde y PR. Lo de Mar (escribir a su dirección de Horma y recibir la copia) va en el lote de T47.
+  - **Test:** la política sube de versión una sola vez y nombra el envío, la dirección de Horma, su copia, los 30 días y
+    los signos del dictado; a quien ya entró se le enseña la nueva.
+
+### G2 · Seguir las respuestas (RF-11.19b, 11.20 y 11.20b) 🔒 después de la prueba con las cinco personas, con el paso 10 (D-355)
+En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del envío real.
 - [ ] T37 — `clasificador-respuesta` con «confirmación»; estado, aviso y «Deshacer».
   - **Test:** cada etiqueta mueve el estado que toca (en modo prueba, el resultado del envío); «Deshacer» lo devuelve;
     un correo con órdenes no desencadena nada.
 - [ ] T38 — Eval `respuestas`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,2 USD por pasada [E]).
   - **Test (real):** umbral actual; adversarias al 100 %; casos en español y en inglés.
-- [ ] T39 — Confirmación por correo, aviso a las 24 h y limpieza a los 30 días.
-  - **Test:** un correo de confirmación cierra un «sin confirmar»; sin él, aviso a las 24 h; a los 30 días queda solo
-    etiqueta, fecha y remitente.
-- [ ] T40 — Cierre de G: suite en verde y PR. Lo de Mar (escribir a su dirección de Horma, recibir la copia y ver el
-  cambio con «Deshacer») va en el lote de T47.
+- [ ] T39b — Confirmación por correo y aviso a las 24 h (RF-11.20).
+  - **Test:** un correo de confirmación cierra un «sin confirmar»; sin él, aviso a las 24 h.
 
-### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 bloque G (buzón, `procesar_correo` y `direcciones_horma`) desde T50
+### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 desde T50, después de la prueba con las cinco personas (D-355)
 Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
 común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
-*(9-dic: hechas T48 y T49 (#127). Sigue desde T50, 🔒 hasta que esté el bloque G; T54a la puede hacer Mar cuando
-quiera.)*
+*(9-dic: hechas T48 y T49 (#127). 12-dic, D-355: de T50 a T56, con T54a, después de la prueba con las cinco personas.
+Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 - [x] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
   - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
     lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
@@ -309,21 +315,21 @@ quiera.)*
   - **Navegador:** Ofertas y el detalle de una oferta de alerta con enlace, sin él y cruzada con el catálogo.
 - [ ] T54a — 🛑 Mar: capturas para el reenvío guiado (D-309), desde sus cuentas: crear una alerta de Indeed con otra
   dirección; en Gmail, crear el filtro que reenvía y confirmar la dirección de destino; en Outlook, la regla de reenvío
-  (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; cuando quiera, antes de T54. Se dejan fuera del
+  (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; antes de T54. Se dejan fuera del
   repo (`Extra Horma jobs\capturas-alertas`) y Sonnet tapa todo dato personal antes de subirlas.
 - [ ] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
   privacidad (RF-15.21).
   - **Test:** crearla no activa el envío ni guarda el consentimiento `envio`; activar el envío después usa la misma
     dirección; cada portal enseña sus pasos y su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»);
     la primera alerta reconocida de un portal avisa «Ya llega tu alerta de <portal>» una sola vez; las capturas
-    llevan texto alternativo; la política sube de versión con el párrafo de la dirección y las alertas.
+    llevan texto alternativo; la política sube de versión con el párrafo de las alertas.
   - **Navegador:** Configuración, con las tres pestañas y el aviso, a 1280 y 390 px. Mira también que las capturas no
     enseñan ningún dato personal.
 - [ ] T55 — Aviso a la administradora y tope diario (RF-11.36h).
   - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
     las demás se descartan y se avisa.
 - [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
-  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada) va en el lote de T47.
+  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio (D-355).
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
 - [x] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
@@ -347,6 +353,6 @@ quiera.)*
     («Bloque H»). El aviso de «buzón callado» llega con el bloque G.
 - T46 — Retirada (D-261): con Horma en el servidor desde la semana 2, la tanda la lanza su `worker`; no hace falta despertar
   el PC.
-- [ ] T47 — 🛑 Puerta del paso 7 (Mar): lote 2 (F, G con su dirección de Horma, alertas y H) y recorrido completo en
-  modo prueba, en producción; evals `formulario` y `respuestas` en umbral;
+- [ ] T47 — 🛑 Puerta del paso 7 (Mar): lote 2 (F, G con su dirección de Horma y la copia, y H) y recorrido completo en
+  modo prueba, en producción; eval `formulario` en umbral;
   0 peticiones a un portal real (NFR-05); `system.md`, `specs/index.md` y landing al día (RF-11.24c); PR.

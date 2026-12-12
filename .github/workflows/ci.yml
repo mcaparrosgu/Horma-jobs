@@ -62,7 +62,7 @@ jobs:
         run: uv run pytest -q
       - name: Evals en simulado (prueban el harness y los umbrales de evals/umbrales.json; NO miden el modelo)
         run: |
-          for set in ofertas fuentes perfil recomendacion red-teaming formulario; do
+          for set in ofertas fuentes perfil recomendacion red-teaming formulario retoque; do
             uv run horma eval correr "$set" --simulado
           done
           # `puestos` repite lo que contestó el modelo real: mide la puerta de hoy sin gasto (D-064).

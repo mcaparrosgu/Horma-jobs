@@ -72,6 +72,10 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
   | nota de compatibilidad | 28 px | DM Mono, peso 500 |
   | etiqueta (mono) | 11,5 px | DM Mono, mayúsculas, tracking 0,08 em, peso 600, apagado |
   | entradilla bajo el h1 | 17 px | apagado, máx. 62 caracteres de ancho |
+  | pregunta de la entrevista *(añadida por la spec 020, RF-20.1)* | 21 px | texto del cuerpo, peso 600, interlineado 1,3, sin tracking negativo, tinta, máx. 62 caracteres de ancho |
+
+  *(Añadido por la spec 020, RF-20.2.)* La etiqueta mono, en mayúsculas, solo para etiquetas de hasta cuatro palabras
+  (de campo, de cabecera de tabla y de título de bloque). Preguntas, frases y textos de casillas, en el texto del cuerpo.
 
 ### Cabecera y navegación (RF-6.3)
 - **RF-6.3** Todas las pantallas con sesión DEBERÁN llevar la misma cabecera, generada en un solo
@@ -81,14 +85,14 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
     - cada una mide al menos 44 px de alto;
     - la activa lleva `aria-current="page"`, fondo lima, texto tinta y peso 700;
     - el resto va en apagado y pasa a tinta al pasar el ratón.
-  - **A la derecha:** el nombre del perfil con su inicial en un círculo de 32 px, el botón de tema
+  - **A la derecha:** *(spec 020: para la usuaria, lo sustituye RF-20.26 al construirse su bloque C; admin, igual)* el nombre del perfil con su inicial en un círculo de 32 px, el botón de tema
     y «Salir».
   - SI el perfil no tiene nombre, no se muestran ni el nombre ni la inicial.
   - NUNCA DEBERÁ mostrarse una foto.
   - Las pantallas de admin DEBERÁN llevar la misma marca, tema y «Salir», sin las pestañas de usuaria. Sus
     enlaces entre ellas, en RF-8.2b (spec 008).
 - **RF-6.3b** — Sustituido por RF-10.1c (spec 010), que deja sin efecto P2. El aspecto de las pestañas sigue en RF-6.3.
-- **RF-6.3c** En móvil (< 900 px), la navegación DEBERÁ ir en una **barra superior**, bajo la marca y fija al
+- **RF-6.3c** *(Spec 020: dos filas, RF-20.27, al construirse su bloque C.)* En móvil (< 900 px), la navegación DEBERÁ ir en una **barra superior**, bajo la marca y fija al
   desplazarse:
   - las pestañas, en una sola fila con línea superior; si no caben, la fila se desplaza de lado y la activa
     queda centrada;
@@ -121,8 +125,8 @@ mientras uno de estos sirva (RF-6.9).
 | **Línea de compatibilidad** (añadida por la spec 012) | una frase corta bajo la barra, en texto de 14 px y color apagado, alineada con la barra; dice qué pasa sin depender del color («Pide menos de lo que tienes»). No cambia la nota. La primera es el veredicto («Muy compatible»), en tinta y peso 600; debajo van las condiciones que faltan, unidas con « · ». Con nota de la usuaria, la barra y el número son los suyos y se añade, al final, «Mi valoración: 40 · Horma: 75» y su motivo. Orden: veredicto, condiciones que faltan, «Pide menos de lo que tienes», la valoración y el motivo |
 | **Ayuda «?»** | botón de 44 × 44 px con un círculo de 20 px; abre una ayuda propia con foco o clic (no basta con `title`) y lleva `aria-label` «Qué significa …», `aria-expanded` y `aria-describedby`. Se cierra con Esc (el foco vuelve al «?»), con un clic fuera o al perder el foco |
 | **Explicación plegable** | la ayuda «?» junto al título de un bloque, con la explicación del bloque dentro (`montarExplicaciones()` en `comun.js`, sobre un párrafo marcado con `data-explicacion`). Sustituye a los párrafos explicativos sueltos (RF-10.14m) |
-| **Respuesta con dictado** (añadida por la spec 016) | cuadro de texto (el de la spec 011) con, debajo, el botón secundario «Dictar» de 44 px, el estado dicho con texto («Dictando… Pulsa para parar», con `aria-pressed`, no solo con color) y el contador «n de 5000». Si el navegador pide aviso o descarga, un panel con sus botones; sin reconocimiento de voz, no hay botón y la ayuda lo dice. Utilizable con teclado |
-| **Respuesta sugerida** (añadida por la spec 016) | bajo la pregunta en curso, el botón secundario «Ver respuesta sugerida» de 44 px; mientras escribe, una frase con `role="status"`. La sugerencia va en un panel con el título «Una orientación, no tu respuesta», el texto y la línea «Escríbela con tus palabras…». Cada hueco va entre corchetes, subrayado y en peso 600: se distingue sin color. Sin botón de copiar |
+| **Respuesta con dictado** (añadida por la spec 016) | cuadro de texto (el de la spec 011) con, debajo, un botón secundario de 44 px con el icono de un micrófono (`aria-label` «Dictar»); mientras dicta, «Descartar», unas barras que se mueven cuando oye, el tiempo, el botón primario de enviar y el estado dicho con texto («Te estamos oyendo» o «Escuchando… habla cuando quieras»); sin movimiento si el sistema pide reducirlo y el contador «n de 5000». Si el navegador pide aviso o descarga, un panel con sus botones; sin reconocimiento de voz, no hay botón y la ayuda lo dice. Utilizable con teclado |
+| **Respuesta sugerida** (añadida por la spec 016) | bajo la pregunta en curso, el botón secundario «Ver respuesta sugerida» de 44 px (en la entrevista como vista, el botón de texto «Ver una orientación», RF-20.18); mientras escribe, una frase con `role="status"`. La sugerencia va en un panel con el título «Una orientación, no tu respuesta», el texto y la línea «Escríbela con tus palabras…». Cada hueco va entre corchetes, subrayado y en peso 600: se distingue sin color. Sin botón de copiar |
 | **Aviso** | texto con `role="status"` (o `alert` si es un error), con el color de error y nunca solo con color: el texto dice qué pasó |
 | **Tabla de datos** (admin) | cabeceras mono, filas con línea inferior, desplazamiento horizontal dentro de su caja en móvil |
 | **Documento** (CV y carta) | hoja de superficie con borde de 1 px en línea, tipografía del cuerpo y anchura de lectura |
@@ -137,6 +141,7 @@ mientras uno de estos sirva (RF-6.9).
 | **Selector de diseño** (añadido por la spec 013) | campo de selección de 44 px con su etiqueta encima («Diseño del PDF», en mono), de ancho máximo 24 rem, y debajo una línea apagada que describe el diseño elegido. Va junto a «Aprobar y descargar», a «Descargar CV/carta» y a «Descargar PDF» de Perfil, y Horma recuerda el último |
 | **Indicador de avance** (añadido por la spec 010) | Retirado: la cabecera no muestra ningún indicador; el avance se ve solo en la pantalla de la tarea, con la barra de avance (RF-10.8, spec 010) |
 | **Barra de rango** (añadida por la spec 011) | un solo control para un mínimo y un máximo: pista de 6 px sin borde, tramo elegido en el color de relleno, dos tiradores con zona táctil de 44 px y sus dos números en mono a los lados. El mínimo no pasa del máximo. Se maneja con el teclado (flechas) y cada tirador lleva su `aria-label`. Etiqueta encima, como un campo |
+| **Menú de apartados** (añadido por la spec 020, RF-20.16) | un `<nav>` con `aria-label` para moverse entre las vistas de una pantalla. Desde 900 px, columna de unos 14 rem a la izquierda de la vista: un enlace por apartado de al menos 44 px de alto, en el texto del cuerpo, con su contador a la derecha (tamaño fijo, RF-6.4b; sin contador a 0; con su palabra para el lector de pantalla); el activo lleva `aria-current="page"`, una línea izquierda de 3 px en tinta (lima en oscuro) y peso 700. Por debajo de 900 px, una lista editorial con una fila por apartado, su contador y el chevrón; la vista abierta lleva el enlace «← Perfil» arriba |
 | **Botón de archivo** (añadido por la spec 011) | sigue la norma de los botones: primario si subir el archivo es la acción principal de la pantalla («Subir mi CV» en Ofertas, «Elegir archivos» en Perfil sin CV) y secundario si no («Subir archivos» en Perfil con CV) |
 
 Al pintar cualquier componente:
@@ -217,7 +222,7 @@ Mismo contenido y mismas acciones, con los componentes de RF-6.4:
 | Pantalla | Cómo queda |
 |---|---|
 | Landing (`/`, sin sesión) | Contenido: RF-8.1b y RF-10.1. Cabecera con la marca, el tema y «Continuar con Google»; «Qué hace Horma» como lista editorial y «Cómo empezar» como lista numerada |
-| Perfil | Contenido y orden: RF-10.5b (spec 010). Secciones del perfil con etiquetas mono y la descripción con ejemplos (RF-5.1c). Los documentos se ven en una ventana (RF-6.4) |
+| Perfil | Contenido y orden: RF-10.5b (spec 010); por vistas, RF-20.6 a RF-20.16 (spec 020). Secciones del perfil con etiquetas mono y la descripción con ejemplos (RF-5.1c). Los documentos se ven en una ventana (RF-6.4) |
 | Candidaturas | h1 «Candidaturas». Tablero con una columna por estado visible (RF-10.7), cabeceras mono con su contador, las candidaturas como filas con línea y «Cerrada» plegada; en móvil, las columnas se apilan |
 | Candidatura | h1 con el puesto y la empresa debajo en apagado. «Revisa esto» en un panel. Documentos CV y carta (RF-6.4). «Detalles» plegado. «Aprobar y descargar» como único primario. Cambios de estado como secundarios. Historial como lista |
 | Admin: Ingesta, Catálogo, Costes y Envíos | Cabecera de admin (RF-6.3). Tablas de datos (RF-6.4), editor JSON como campo de texto mono, y estados con texto |

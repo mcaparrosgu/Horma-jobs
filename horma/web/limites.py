@@ -59,6 +59,8 @@ def limitar(cubo: str, limite: Callable[[Ajustes], int], por: Literal["ip", "usu
 
 limite_login = limitar("login", lambda a: a.limite_login_por_minuto, "ip")
 limite_subida_cv = limitar("subida_cv", lambda a: a.limite_cv_por_minuto, "usuaria")
+# Guardar los originales de una subida (hasta 5 peticiones) no gasta el ritmo de subir (spec 015).
+limite_original_cv = limitar("original_cv", lambda a: a.limite_cv_por_minuto, "usuaria")
 limite_url = limitar("url", lambda a: a.limite_url_hora, "usuaria", ventana=3600,
                      mensaje="Has pedido demasiadas lecturas. Espera un rato o pega el texto de la oferta.")
 # Los códigos son de 10 caracteres: con este ritmo no se adivinan (RF-17.24c).

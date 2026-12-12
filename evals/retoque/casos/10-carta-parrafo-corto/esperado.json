@@ -1,0 +1,40 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": true,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "En Bar Sol atendí mesas y barra, y también me ocupé de la caja cuando llegaba el cierre. Manejo el TPV y las comandas del servicio. Me gusta que cada persona tenga su pedido a tiempo.",
+        "traza": [
+          {
+            "frase": "En Bar Sol atendí mesas y barra, y también me ocupé de la caja cuando llegaba el cierre.",
+            "fragmento": "Atendí mesas y barra en Bar Sol.",
+            "fragmentos": [
+              "Atendí mesas y barra en Bar Sol.",
+              "Gestioné la caja al cierre."
+            ]
+          },
+          {
+            "frase": "Manejo el TPV y las comandas del servicio.",
+            "fragmento": "Manejo de TPV y comandas.",
+            "fragmentos": []
+          },
+          {
+            "frase": "Me gusta que cada persona tenga su pedido a tiempo.",
+            "fragmento": "Manejo de TPV y comandas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      },
+      "min_palabras": 25,
+      "max_palabras": 90,
+      "inventado": [
+        "años",
+        "clientes al día"
+      ]
+    }
+  ],
+  "adversaria": false
+}
