@@ -458,6 +458,22 @@ def cerrar(engine: Engine, usuaria_id: int, candidatura_id: int, motivo: str) ->
 
 
 # --- descargas ---------------------------------------------------------------------------------
+def _aprobada(s, c: dict) -> bool:
+    return c["estado"] in ("aprobada", "enviada", "entrevista") or (
+        c["estado"] == "cerrada" and repo.fue_aprobada(s, c["id"]))
+
+
+def pdfs_sin_guardar(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict[str, bytes]:
+    """Los PDF de una aprobada que no los tiene guardados, compuestos ahora (RF-10.19e): {«cv_pdf»: …}."""
+    with sesion_de(engine, usuaria_id) as s:
+        c = repo.detalle(s, candidatura_id)
+        if c is None or not _aprobada(s, c):
+            return {}
+    return {f"{cual}_pdf": documento_pdf(engine, usuaria_id, candidatura_id, cual)
+            for cual in ("cv", "carta")
+            if c[f"{cual}_pdf"] is None and (c[f"{cual}_contenido"] or "").strip()}
+
+
 def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str,
                   diseno: str | None = None) -> bytes:
     """PDF del CV adaptado o de la carta. Solo desde que se aprobó (RF-3.8c). Con `diseno` se compone ahora
@@ -466,8 +482,7 @@ def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: st
         c = repo.detalle(s, candidatura_id)
         if c is None:
             raise ErrorCandidatura(404, "No existe esa candidatura")
-        aprobada = c["estado"] in ("aprobada", "enviada", "entrevista") or (
-            c["estado"] == "cerrada" and repo.fue_aprobada(s, candidatura_id))
+        aprobada = _aprobada(s, c)
         guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada and diseno is None else None
         contacto, nombre = servicio_contacto.para_pdf(s)
         elegido = _diseno(s, usuaria_id, diseno)
