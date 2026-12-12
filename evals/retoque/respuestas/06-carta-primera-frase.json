@@ -1,0 +1,24 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "El puesto de coordinadora de auxiliares en Residencia El Pinar pide organizar turnos. Yo organicé los turnos de 14 auxiliares en una residencia con 80 plazas.",
+        "traza": [
+          {
+            "frase": "El puesto de coordinadora de auxiliares en Residencia El Pinar pide organizar turnos.",
+            "fragmento": "Coordinadora de auxiliares\nResidencia El Pinar\nOrganizar turnos",
+            "fragmentos": []
+          },
+          {
+            "frase": "Yo organicé los turnos de 14 auxiliares en una residencia con 80 plazas.",
+            "fragmento": "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}
