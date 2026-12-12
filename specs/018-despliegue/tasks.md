@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: despliegue — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, desde el 12-dic, las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
+description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, cuando Mar contrate el VPS (D-357), las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
 tags: [tareas, ovh, despliegue, cola, copias]
 status: active
 sources: [./plan.md]
@@ -17,8 +17,8 @@ OVH (D-264): los números no siguen los del borrador para Vercel.
 
 ## Forma de trabajo
 - **Cuándo:** parte 1, ya, en el carril B (D-260), a la vez que el paso 3, en su worktree con su `.env`, su `.venv`,
-  su base y su puerto; la Horma de Mar (`main`, puerto 8000) no se toca. Parte 2, desde el 12-dic
-  (D-326), con la parte 1 fusionada.
+  su base y su puerto; la Horma de Mar (`main`, puerto 8000) no se toca. Parte 2, cuando Mar contrate el VPS
+  (D-357), con la parte 1 fusionada.
 - **Cruces con el carril A:** si el carril A fusiona una migración antes, la de `despliegue-tareas` se reapunta a ella
   antes de fusionar. Esta spec ya no toca `flows/grafo.py`. Las rutas del plan son del 7-dic: se comprueban antes de
   tocar.
@@ -96,7 +96,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   local, sin cambios a la vista. `specs/index.md`, PRD y `system.md` al día; PR.
   *(8-dic, 13:45: Mar pasó el lote: «T13 hecho y todo correcto». Parte 1 cerrada. 8-dic: «Desplegar» falla sin `SERVIDOR_HOST`; el paso SSH se salta hasta la parte 2.)*
 
-### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — desde el 12-dic
+### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — cuando Mar contrate el VPS (D-357)
 - [ ] T14 — 🛑 Gasto (~10 € al mes con IVA): Mar contrata en OVH el VPS-2 en la UE y su copia automática. Antes de
   pagar se confirman la permanencia que exige el precio y el centro de datos (Alemania, Limburgo; sin compromiso, D-327). Mar lee y acepta su
   contrato de encargo del RGPD; OVH, al registro (spec 015). El agente corre `preparar-servidor.sh` y apunta aquí una
