@@ -91,6 +91,21 @@ def cubrir_bajas(texto: str) -> str:
     return texto
 
 
+def limpiar(texto: str) -> tuple[str, list[str]]:
+    """El texto de un documento subido sin datos delicados, y las líneas, tal como estaban, que se han quitado
+    o cambiado (RF-15.5 y 15.6). Esas líneas solo se le enseñan a ella: no se guardan."""
+    quedan: list[str] = []
+    tocadas: list[str] = []
+    for linea in texto.splitlines(keepends=True):
+        cubierta = cubrir_bajas(linea)
+        fuera = tiene_dato_delicado(cubierta)
+        if fuera or cubierta != linea:
+            tocadas.append(linea.strip())
+        if not fuera:
+            quedan.append(cubierta)
+    return ("".join(quedan) if tocadas else texto), tocadas
+
+
 def _plano(texto: str) -> str:
     t = unicodedata.normalize("NFD", texto)
     return "".join(c for c in t if unicodedata.category(c) != "Mn").casefold()

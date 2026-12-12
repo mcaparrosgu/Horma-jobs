@@ -102,12 +102,17 @@ def dar_consentimiento(engine: Engine, usuaria_id: int, tipo: str, version: str,
                        texto: str | None = None) -> None:
     """Lo da en un clic (RF-15.18); si ya lo tenía vigente con esa versión, no duplica la fila."""
     with sesion_de(engine, usuaria_id) as s:
-        ya = s.execute(text("select 1 from consentimientos where tipo = :t and version = :v "
-                            "and retirado_en is null"), {"t": tipo, "v": version}).first()
-        if not ya:
-            s.execute(text("insert into consentimientos (usuaria_id, tipo, version, texto) "
-                           "values (:u, :t, :v, :x)"),
-                      {"u": usuaria_id, "t": tipo, "v": version, "x": texto})
+        anotar_consentimiento(s, usuaria_id, tipo, version, texto)
+
+
+def anotar_consentimiento(s, usuaria_id: int, tipo: str, version: str, texto: str | None = None) -> None:
+    """Lo mismo, dentro de una sesión ya abierta: para darlo a la vez que lo que se basa en él."""
+    ya = s.execute(text("select 1 from consentimientos where tipo = :t and version = :v "
+                        "and retirado_en is null"), {"t": tipo, "v": version}).first()
+    if not ya:
+        s.execute(text("insert into consentimientos (usuaria_id, tipo, version, texto) "
+                       "values (:u, :t, :v, :x)"),
+                  {"u": usuaria_id, "t": tipo, "v": version, "x": texto})
 
 
 def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: int) -> bool:
