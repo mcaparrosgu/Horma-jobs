@@ -27,8 +27,7 @@ def ideas(engine: Engine, usuaria_id: int, cargo: str, descripcion: str,
         if guardadas is not None:
             return {"generales": list(GENERALES), "guardadas": True,
                     "del_puesto": [sin_jerga(x) for x in guardadas]}
-        if presupuesto.restante_hoy(s, usuaria_id) <= 0:
-            raise SinPresupuesto("Hoy ya has usado todo el gasto del día.")
+        presupuesto.exigir(s, usuaria_id, "ideas_logros")
         vigente = perfiles.vigente(s)
         sector = vigente["sector"] if vigente and vigente["sector"] else "otros"
         de_la_usuaria = servicio_contacto.para_el_modelo(s)

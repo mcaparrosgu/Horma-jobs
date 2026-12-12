@@ -71,6 +71,7 @@ from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
+from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
 from horma.web.services import cuenta as servicio_cuenta
@@ -150,7 +151,8 @@ class _ProcesarOferta:
 def _encolar_puntuar_propias(s, usuaria_id: int) -> None:
     """Una sola tarea pendiente por usuaria: recoge todas las propias sin nota para su perfil vigente
     (RF-5.3d). La carga es el id de la usuaria porque el worker, en modo sistema, no ve su perfil."""
-    if not repo_tareas.pendiente(s, "puntuar_propias", usuaria_id):
+    if (presupuesto.puede_puntuar(s, usuaria_id)
+            and not repo_tareas.pendiente(s, "puntuar_propias", usuaria_id)):
         a = ajustes()
         try:
             presupuesto.encolar(s, usuaria_id, "puntuar_propias", usuaria_id, a.tope_coste_puntuar_propias,
@@ -287,8 +289,11 @@ class _Recomendar:
             update={"rango_min": 40, "rango_max": 100, "orden": "compatibles"})
         huella = huella_compatibilidad(perfil)
         ya = repo_matches.puntuadas(s, huella)
+        limite = recomendar.MAX_TANDAS * recomendar.TANDA
+        if tarea["sola"] and (las_10 := presupuesto.las_del_gratuito(s, tarea["usuaria_id"])) is not None:
+            limite = las_10   # RF-17.11b
         consulta = buscar_ofertas(prefs, perfil.taxonomia, excluir_ids=ya + repo_descartes.ids(s),  # RF-8.5d
-                                  limite=recomendar.MAX_TANDAS * recomendar.TANDA)
+                                  limite=limite)
         ids = repo_matches.ids_candidatas(s, consulta)
         ofertas = repo_ofertas.completas(s, ids)
         return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
@@ -310,7 +315,11 @@ class _Recomendar:
                              estado["_huella"])
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
-        """Sin fila propia: el motivo queda en la tarea."""
+        """Sin fila propia: el motivo queda en la tarea. Si las 10 del gratuito no llegaron a puntuarse, la
+        próxima vez se intenta otra vez."""
+        if tarea["sola"] and presupuesto.las_del_gratuito(s, tarea["usuaria_id"]) is not None:
+            s.execute(text("update usuarias set puntuadas_gratis_en = null where id = :u and not exists "
+                           "(select 1 from matches where usuaria_id = :u)"), {"u": tarea["usuaria_id"]})
 
 
 class _PuntuarPropias(_Recomendar):
@@ -406,6 +415,7 @@ class _Candidatura:
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_candidaturas.guardar_preparacion(s, tarea["entidad_id"], estado["perfil_version"], estado)
+        presupuesto.contar(s, tarea["usuaria_id"], tarea["entidad_id"])   # en la misma transacción (RF-17.9)
         _encadenar(s, "candidatura", tarea)
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
@@ -561,16 +571,18 @@ MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "analizar_estilo": _AnalizarEstilo(), "preparar_entrevista": _PrepararEntrevista()}
 
 
-def _restante_del_dia(engine: Engine, tarea: dict) -> float | None:
-    """Lo que queda hoy del presupuesto de la dueña de la tarea (RF-10.9, RF-18.7); None si no tiene dueña
-    (catálogo, fuentes). Como solo corre una tarea por dueña (RF-18.1) y cada llamada ya está sumada,
-    lo que ve es lo gastado por todas las anteriores."""
+def _margen_de_la_duena(engine: Engine, tarea: dict) -> presupuesto.Margen | None:
+    """El margen de la dueña de la tarea al empezarla (RF-17.6, RF-18.10); None si no tiene dueña (catálogo,
+    fuentes). Como solo corre una tarea por dueña (RF-18.1) y cada llamada ya está sumada, lo que ve es lo
+    gastado por todas las anteriores."""
     with sesion_sistema(engine) as s:
         datos = {"u": tarea["usuaria_id"], "t": tarea["tipo"], "e": tarea["entidad_id"]}
         duena = s.execute(text("select duena_de_tarea(:u, :t, :e)"), datos).scalar_one()
-        if duena is None:
-            return None
-        return max(0.0, round(ajustes().presupuesto_diario_usd - repo_tareas.gasto_hoy(s, duena), 6))
+    if duena is None:
+        return None
+    with sesion_de(engine, duena) as s:
+        return presupuesto.margen(s, duena, tarea["tipo"], tarea["sola"],
+                                  tarea["entidad_id"] if tarea["tipo"] == "candidatura" else None)
 
 
 def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
@@ -590,10 +602,9 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
     error: Exception | None = None
     estado = None
     restante = float(tarea["tope_coste"]) - float(tarea["coste_acumulado"])
-    del_dia = _restante_del_dia(engine, tarea)
-    sin_presupuesto = del_dia is not None and del_dia < presupuesto.MIN_USD
-    if del_dia is not None:
-        restante = min(restante, del_dia)
+    margen = _margen_de_la_duena(engine, tarea)
+    if margen is not None:
+        restante = min(restante, margen.usd)
     sin_guardar: list = []  # llamadas cuyo guardado al terminar falló: se reintentan al final
 
     def guardar_llamada(ll) -> None:
@@ -611,8 +622,8 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
         try:
             if manejador is None:
                 raise ValueError(f"tipo de tarea desconocido: {tarea['tipo']}")
-            if sin_presupuesto:
-                raise presupuesto.SinPresupuesto(presupuesto.TEXTO)
+            if margen is not None and margen.motivo:
+                raise presupuesto.SinPresupuesto(presupuesto.mensaje(margen), margen.motivo, margen.vuelve)
             with sesion() as s:
                 entrada = manejador.cargar(s, tarea)
                 de_la_usuaria = servicio_contacto.para_el_modelo(s) if usuaria else None
@@ -637,9 +648,23 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
 
 def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: float) -> str:
     motivo = None
+    # Llegar al tope de lo que hace sola no es un fallo ni se avisa: lo puntuado ya está guardado (RF-17.13).
+    # El flujo envuelve el corte en `ErrorDePaso`: se mira también lo gastado.
+    if tarea["sola"] and error is not None and (acumulado > float(tarea["tope_coste"])
+                                            or isinstance(error, metricas.TopeSuperado)):
+        with sesion() as s:
+            repo_tareas.actualizar(s, tarea["id"], "hecha")
+        return "hecha"
+    if (isinstance(error, presupuesto.SinPresupuesto) and tarea["tipo"] == "candidatura"
+            and not isinstance(error, presupuesto.CuentaCerrada)):
+        with sesion() as s:   # espera a mañana o guardada, sin error (RF-17.20)
+            servicio_candidaturas.aplazar(s, tarea["usuaria_id"], tarea["entidad_id"], error.motivo)
+            repo_tareas.actualizar(s, tarea["id"], "hecha")
+        return "hecha"
     if isinstance(error, presupuesto.SinPresupuesto):
-        motivo = presupuesto.TEXTO
-    elif isinstance(error, metricas.TopeSuperado) or acumulado > float(tarea["tope_coste"]):
+        motivo = str(error)
+    elif isinstance(error, metricas.TopeSuperado) or (acumulado > float(tarea["tope_coste"])
+                                                      and not tarea["sola"]):
         motivo = f"tope de coste superado ({acumulado:.6f} > {float(tarea['tope_coste']):.6f})"
     elif error is None:
         try:
@@ -712,6 +737,7 @@ def comprobar_aplazadas(engine: Engine, ultima: float | None, ahora: float) -> f
             if libre:
                 servicio_ofertas.encolar_propias_aplazadas(engine)
                 servicio_cv.rehacer_aplazados(engine)
+                servicio_candidaturas.preparar_en_espera(engine)
     except Exception as e:  # noqa: BLE001
         log.error("No se pudieron encolar las tareas aplazadas (%s)", type(e).__name__)
     return ahora

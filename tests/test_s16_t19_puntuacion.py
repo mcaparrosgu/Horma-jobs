@@ -88,7 +88,8 @@ def test_con_un_dato_delicado_no_se_llama_al_modelo(app, motor_app):
 @pytest.mark.bd
 def test_sin_presupuesto_no_se_llama_al_modelo(app, motor_app, monkeypatch):
     _, _, u = entrar(app, "ana")
-    monkeypatch.setattr(servicio.presupuesto, "restante_hoy", lambda s, usuaria: 0.0)
+    sin_margen = servicio.presupuesto.Margen(0.0, "pase", "dia")
+    monkeypatch.setattr(servicio.presupuesto, "margen", lambda *a: sin_margen)
     prov = ProveedorSimulado([{"texto": PUNTUADO}])
     assert servicio.puntuar(motor_app, u, DICTADO, proveedor=prov) == DICTADO
     assert _gasto(motor_app, u) == []

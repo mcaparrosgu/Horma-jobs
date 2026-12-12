@@ -40,7 +40,16 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "Un correo rebotado o marcado como no deseado", "mira la lista de supresión de SES"
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
+    if tipo == "tope_usuarias":
+        return "Usuarias en su tope", _en_tope(int(valor), int(umbral))
     return "Tasa de errores", f"{valor * 100:.1f} % (umbral {umbral * 100:.1f} %)"
+
+
+def _en_tope(dia: int, periodo: int) -> str:
+    """RF-17.26. En la alerta, `valor` son las del tope del día y `umbral`, las del periodo."""
+    n, cual = (dia, "día") if dia else (periodo, "periodo")
+    frase = f"Hoy {n} usuaria{'s han' if n != 1 else ' ha'} llegado a su tope del {cual}."
+    return f"{frase} Al del periodo, {periodo}." if dia and periodo else frase
 
 
 def _texto_correo(tipo: str, valor: float, umbral: float, a: Ajustes) -> tuple[str, str]:
@@ -133,6 +142,9 @@ def comprobar(engine: Engine, a: Ajustes, ahora: datetime | None = None,
         n, tasa = _errores_ultima_hora(s, ahora)
         if n >= a.alerta_min_llamadas and tasa > a.alerta_tasa_errores:
             candidatas.append(("tasa_errores", tasa, a.alerta_tasa_errores))
+        del_dia, del_periodo = s.execute(text("select * from usuarias_en_tope()")).one()
+        if del_dia or del_periodo:
+            candidatas.append(("tope_usuarias", del_dia, del_periodo))
         for tipo, valor, umbral in candidatas:
             if _ya_hay(s, tipo, dia):
                 continue

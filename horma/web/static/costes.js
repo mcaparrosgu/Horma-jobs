@@ -54,7 +54,7 @@ const CIFRAS = [
   { titulo: "Errores", clave: "tasa_errores", formato: porcentaje },
 ];
 
-const NOMBRE_ALERTA = { gasto_dia: "Gasto del día", tasa_errores: "Tasa de errores" };
+const NOMBRE_ALERTA = { gasto_dia: "Gasto del día", tasa_errores: "Tasa de errores", tope_usuarias: "Usuarias en su tope" };
 
 function pintar(r) {
   tabla("dias", [{ titulo: "Día", clave: "dia" }, ...CIFRAS], r.dias);
@@ -68,7 +68,10 @@ function pintar(r) {
     const valor = esGasto ? usd(a.valor) : porcentaje(a.valor);
     const umbral = esGasto ? usd(a.umbral) : porcentaje(a.umbral);
     const fecha = new Date(a.creada_en).toLocaleString("es-ES");
-    const li = nodo("li", `${NOMBRE_ALERTA[a.tipo] || a.tipo}: ${valor} (umbral ${umbral}) · ${fecha}` +
+    // En «tope_usuarias» son recuentos: del día y del periodo (RF-17.26).
+    const cifras = a.tipo === "tope_usuarias" ? `${a.valor} al del día y ${a.umbral} al del periodo`
+      : `${valor} (umbral ${umbral})`;
+    const li = nodo("li", `${NOMBRE_ALERTA[a.tipo] || a.tipo}: ${cifras} · ${fecha}` +
       (a.correo_enviado ? " · correo enviado" : " · sin correo"), "tarjeta alerta");
     alertas.append(li);
   });

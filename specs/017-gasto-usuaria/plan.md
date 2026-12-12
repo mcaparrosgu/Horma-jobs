@@ -238,7 +238,7 @@ rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin
    identificadores) y la 018, parte 1 (ya fusionada, #82).
-2. `gasto-topes` primero; `gasto-pantallas`, con la primera fusionada.
+2. `gasto-topes` primero; `gasto-pantallas` se construye sobre ella y se fusiona después (10-dic).
 3. Cruces: `web/queue/worker.py` (018, 015, 016, 011), `web/services/presupuesto.py` (018),
    `web/services/candidaturas.py` (013, 016), `static/ofertas.js`, `candidaturas.js` y `textos.js` (013, 015, 016,
    011), `web/alertas.py` y `/costes` (015). La segunda en fusionar trae `main`; la migración se numera al fusionar.
