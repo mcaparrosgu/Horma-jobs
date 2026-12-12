@@ -1,0 +1,26 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "frase",
+      "texto": "Además revisé a diario los registros, y formé durante meses a las 9 personas del equipo.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Revisé a diario los registros de medicación y de cambios posturales."
+      ],
+      "respaldo": [
+        "Hice la acogida de las 9 personas que entraron en el equipo."
+      ],
+      "reglas": [
+        "El fragmento no está en ninguna de las fuentes: no agrandes lo que hizo."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Revisé a diario los registros de medicación y de cambios posturales.",
+    "Hice la acogida de las 9 personas que entraron en el equipo."
+  ]
+}

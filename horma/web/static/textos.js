@@ -38,6 +38,7 @@ const TEXTOS = {
   compatibilidad: "Número de 0 a 100 de lo bien que encajan tu experiencia y formación con lo que pide la oferta. Orienta, no decide. Despliega la fila para ver por qué.",
   sinCompatibilidad: "Sin compatibilidad",
   pideMenos: "Pide menos de lo que tienes",
+  cuentaPropia: "Es trabajo por cuenta propia: facturas tú y tienes que estar de alta como autónoma.",
   sinPerfil: "Sube tu CV para ver qué ofertas encajan contigo",
   sinPerfilBoton: "Subir mi CV",
   // Al quitar un dato personal (RF-11.25): sale junto a lo que ella ve, sin ventana emergente.
@@ -70,6 +71,25 @@ const TEXTOS = {
   ejemplosCifras: "Un logro medible no tiene por qué ser de ventas: mesas o cubiertos por servicio, aforo, caja diaria, personas formadas, temporadas repetidas, ascensos, idiomas con los que atendías.",   // RF-10.14k
   preguntaTipoHueco: "¿Fue un empleo u otra cosa?",   // RF-10.14i
   resumenesPorCv: "Horma guarda el resumen de cada CV. Tu CV completo usa el del más reciente; al redactar un CV para una oferta, elige el que mejor encaja.",   // RF-10.14d
+  // El archivo original (spec 015, RF-15.37 y 15.40). `pregunta` y `preguntaVarios` son el texto del
+  // consentimiento: iguales que en `web/legal.py`.
+  original: {
+    titulo: "Tu archivo original",
+    tituloVarios: "Tus archivos originales",
+    alerta: (nombre) => `Hemos visto datos delicados en «${nombre}»`,
+    quitados: "Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta (p. ej., un voluntariado), escríbela en tu perfil sin el dato delicado.",
+    pregunta: "¿Guardamos tu archivo original? Irá cifrado, para que puedas verlo y descargarlo aquí. Puede llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar el original», consientes que los guardemos con él. Puedes borrarlo cuando quieras.",
+    preguntaVarios: "¿Guardamos tus archivos originales? Irán cifrados, para que puedas verlos y descargarlos aquí. Pueden llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar los originales», consientes que los guardemos con ellos. Puedes borrarlos cuando quieras.",
+    guardar: "Guardar el original",
+    guardarVarios: "Guardar los originales",
+    noGuardar: "No guardarlo",
+    noGuardarVarios: "No guardarlos",
+    guardado: "Original guardado.",
+    guardados: "Originales guardados.",
+    borrar: "Borrar el original",
+    confirmarBorrar: "Borramos el archivo. El texto que Horma ha leído se queda.",
+    borrado: "Original borrado.",
+  },
   maxLote: "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos.",   // RF-10.18b
   actualizandoPerfil: "Actualizando tu perfil con los CV que quedan",   // tras borrar un CV (RF-10.14)
   leyendoArchivos: (n) => `Leyendo ${n} archivos`,   // RF-10.18h
@@ -155,6 +175,9 @@ const TEXTOS = {
     terminar: "He terminado",
     hecha: "Has terminado tu entrevista. Estas son tus respuestas.",
     sinRespuestas: "No hay respuestas todavía.",
+    tusRespuestas: "Tus respuestas",
+    hechaConPendientes: (n) => (n === 1 ? "Has terminado tu entrevista. Te queda 1 pregunta sin responder: puedes contestarla cuando quieras."
+      : `Has terminado tu entrevista. Te quedan ${n} preguntas sin responder: puedes contestarlas cuando quieras.`),
     masPreguntas: (n) => (n === 1 ? "Responder 1 pregunta más" : `Responder ${n} preguntas más`),
     contar: "Contar algo más",
     contarAyuda: "Un logro, un proyecto o algo de tu forma de trabajar.",
@@ -190,7 +213,7 @@ const TEXTOS = {
       proxima: (cuando, hora) => `Siguiente envío: ${cuando} a las ${hora}.`,
       pararTodo: "Parar todo",
       pararTodoHecho: "Parado. No saldrá nada de lo que estaba pendiente.",
-      ver: "Ver la regla",
+      ver: "Ver cuándo envía Horma",
       pausar: "Pausar",
       reanudar: "Reanudar",
       proponer: "Has parado más de una de cada cinco. ¿Quieres pausar el envío automático?",
@@ -269,11 +292,11 @@ const TEXTOS = {
       igual: "Envíala igual",
       yo: "La envío yo",
       descartar: "Descártala",
-      marcar: { consentimiento: "Marcar la casilla", declaracion: "Lo declaro" },
+      marcar: { consentimiento: "Doy mi permiso", declaracion: "Lo declaro" },
       motivos: {
         pregunta: "La empresa pregunta algo que no consta en lo tuyo.",
         dato: "La empresa exige este dato. Se guarda cifrado.",
-        consentimiento: "Esto es un consentimiento: solo lo das tú.",
+        consentimiento: "Esto solo puedes aceptarlo tú.",
         declaracion: "Esto es una declaración sobre ti: solo la haces tú.",
         delicada: "Pregunta un dato especialmente protegido: Horma no lo contesta.",
         eliminatorio: "Pide un requisito que no consta en tu perfil.",
@@ -295,8 +318,8 @@ const TEXTOS = {
     puestos: "Puestos que Horma envía",
     sinPuestos: "Aún no tienes puestos en «Qué buscas».",
     reutilizar: "Reutilizar respuestas",
-    misma: "Misma pregunta",
-    parecida: "Pregunta parecida",
+    misma: "Solo la misma pregunta",
+    parecida: "La misma o una parecida",
     nunca: "Nunca reutilizar",
     entran: (n) => (n === 1 ? "Hoy entraría 1 oferta. Ver cuál" : `Hoy entrarían ${n} ofertas. Ver cuáles`),
     pendiente: "pendiente de ti: pide algo que no consta en tu perfil",

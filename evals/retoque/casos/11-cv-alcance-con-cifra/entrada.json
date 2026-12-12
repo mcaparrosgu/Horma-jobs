@@ -1,0 +1,26 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "cv",
+      "alcance": "frase",
+      "texto": "Atendí mesas.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Atendí mesas"
+      ],
+      "respaldo": [
+        "Atendí mesas en un bar de 40 plazas."
+      ],
+      "reglas": [
+        "Di qué hizo y con qué alcance, solo con cifras de las fuentes."
+      ]
+    }
+  ],
+  "tratamiento": null,
+  "fuentes": [
+    "Atendí mesas",
+    "Atendí mesas en un bar de 40 plazas."
+  ]
+}

@@ -6,6 +6,8 @@ El permiso nunca se deduce: sale siempre como «Horma no lo sabe». Los eliminat
 import re
 import unicodedata
 
+from horma.tools.medir_ats import ACREDITACIONES
+
 NIVELES = ("a1", "a2", "b1", "b2", "c1", "c2")
 _MARCA = re.compile(r"\b(imprescindible|obligatori[oa]|indispensable)s?\b")
 _PERMISO = re.compile(r"\b(permiso|autorizacion) de (trabajo|residencia)\b|\bresidencia legal\b"
@@ -66,12 +68,28 @@ def _nivel_del_perfil(perfil: dict | None, idioma: str) -> tuple[bool, str | Non
     return False, None
 
 
+def _niveles_de(idioma: str, texto: str) -> list[str]:
+    """Los niveles que el texto da a ese idioma («Inglés B1», «inglés, nivel B2», «B2 de inglés»)."""
+    otros = "|".join(i for i in _IDIOMAS if i != idioma)
+    detras = rf"\b{idioma}\b(?:(?!\b(?:{otros})\b)[^.;]){{0,25}}?\b([abc][12])\b"
+    delante = rf"\b([abc][12])\b\s+(?:de\s+|en\s+)?{idioma}\b"
+    return re.findall(detras, texto) + re.findall(delante, texto)
+
+
 def consta(requisito: str, texto_perfil: str) -> bool:
-    significativas = [w for w in _palabras(requisito) if w not in _VACIAS and len(w) > 2]
+    significativas = [w for w in _palabras(requisito)
+                      if w not in _VACIAS and (len(w) > 2 or w in NIVELES)]
+    lengua = _idioma_y_nivel(requisito)
+    if lengua and lengua[1]:   # D-331, F7: el nivel es el de ese idioma y vale uno igual o más alto
+        idioma, nivel = lengua
+        if not any(NIVELES.index(n) >= NIVELES.index(nivel)
+                   for n in _niveles_de(idioma, plano(texto_perfil))):
+            return False
+        significativas = [w for w in significativas if w not in NIVELES]
     if not significativas:
         return True   # no dice qué se pide: no se puede afirmar que falte
     pal = set(_palabras(texto_perfil))
-    return all(w in pal for w in significativas)
+    return all(w in pal or (w in ACREDITACIONES and pal & ACREDITACIONES) for w in significativas)
 
 
 def _eliminatorio(tipo: str, requisito: str, mensaje: str) -> dict:

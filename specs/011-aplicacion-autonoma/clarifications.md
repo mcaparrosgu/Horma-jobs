@@ -155,6 +155,19 @@ Indeed y LinkedIn es el mismo `jk` y el mismo número de `jobs/view` que traen l
 - **Respuestas guardadas:** se ven, editan y borran en Perfil; Configuración enlaza allí.
 - **`envios` y `datos_envio`** nacen en la migración 0058 con lo mínimo; los bloques C y D las completan.
 
+## Qué espera a las cinco personas (D-355, 12-dic)
+Mar, por la coordinadora (10:14; informe F26): «A · Las tres, después (Recomendado)». Las alertas (bloque I, T50 a T56,
+con T54a), seguir las respuestas (T37, T38 y la confirmación de T39) y la traza por candidatura (D-298, PRD, paso 9)
+pasan a después de la prueba con las cinco personas. Cambia el cuándo, no el qué. Supuestos (D-262):
+- **T39 se parte:** la limpieza a los 30 días se queda (T39); la confirmación y el aviso de 24 h van juntos a T39b: sin
+  leer la confirmación, el aviso saltaría siempre.
+- **Hasta entonces, un correo que casa se guarda sin etiqueta** (T36) y no cambia nada: ningún modelo lee correos.
+- **Las alertas que lleguen se copian** como cualquier correo: la excepción de D-308 llega con ellas.
+- **La dirección se crea al activar el envío;** crearla sin activarlo (RF-11.36i, D-215) llega con las alertas.
+- **La política de privacidad** colgaba de T54: la versión única del paso 7 (D-311, D-321) pasa a T40; el párrafo de las
+  alertas, con ellas.
+- **Los lectores de alertas** (T48 y T49) se quedan en `main`: no son de reserva, son del bloque que viene.
+
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
 tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de

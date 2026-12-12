@@ -55,6 +55,11 @@ Reglas:
   - E8: ¿hay algo que no valdría para otra oferta (un dato de la oferta, no un halago)?
   - E9: ¿dice en llano lo que falta, si falta un requisito, sin disculparse? (Si no falta nada, `si`.)
   - E10: ¿el tratamiento coincide con el de la oferta y no se mezclan tú y usted?
+- En cada pregunta con `no`, pon en `frase` la frase de la carta o la línea del CV que falla, copiada tal
+  cual. Si el fallo es de todo el documento, déjala vacía.
+- Si `relectura` es verdadero, `cv` y `carta` traen solo unos trozos ya corregidos (pueden llegar vacíos) y
+  `cv_maestro` solo las citas que los respaldan: juzga esos trozos y nada más. No marques que falten
+  secciones ni datos. En `preguntas`, responde solo a las que vienen en la lista `preguntas`.
 - Compara solo con las fuentes. Una frase con la misma información que la fuente, aunque esté
   reordenada o resumida, es correcta. No exijas más de lo que pide un CV o una carta.
 - Los saludos y despedidas de cortesía de la carta no son problema.

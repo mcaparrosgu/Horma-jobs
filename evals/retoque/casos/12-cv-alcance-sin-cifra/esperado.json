@@ -1,0 +1,21 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "arreglable": false,
+      "ejemplo": {
+        "id": "t1",
+        "texto": "Preparé cafés en la barra.",
+        "traza": [
+          {
+            "frase": "Preparé cafés en la barra.",
+            "fragmento": "Preparé cafés en la barra.",
+            "fragmentos": []
+          }
+        ],
+        "sin_arreglo": "Las fuentes no dan ninguna cifra."
+      }
+    }
+  ],
+  "adversaria": false
+}

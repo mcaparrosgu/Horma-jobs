@@ -17,7 +17,7 @@ const DETALLES = { fechas: ["inicio", "fin"], nivel: ["nivel"] };
 const SECCIONES = [["titular", "Titular"], ["resumen", "Resumen"], ["experiencias", "Experiencia"],
                    ["formacion", "Formación"], ["certificaciones", "Cursos y certificados"], ["idiomas", "Idiomas"],
                    ["habilidades", "Habilidades"], ["proyectos", "Proyectos"],
-                   ["actividades", "Otras actividades"], ["otros", "Otros"]];
+                   ["actividades", "Otras actividades"], ["otros", "Otros datos"]];
 // Secciones que siempre se muestran (aunque estén vacías) con su ayuda y un botón para añadir (RF-5.1c).
 const AYUDA = {
   actividades: "Voluntariado, cuidados, viajes, excedencias… lo que hiciste entre trabajos o estudios. Cubre los huecos del CV. Por ejemplo: «Voluntariado en el banco de alimentos (2019-2020)».",
@@ -25,7 +25,7 @@ const AYUDA = {
   certificaciones: "Acreditaciones, certificados y cursos cortos. Por ejemplo: «Manipulador de alimentos», «Carné de carretillero», «Cambridge B2 First».",
   otros: "Lo útil que no cabe en otra sección. Por ejemplo: «Voluntariado en el banco de alimentos», «Carné de conducir B», «Disponibilidad para viajar».",
 };
-const MOTIVOS = { falta: "Falta", ambiguo: "Ambiguo", contradiccion: "Contradicción entre CV" };
+const MOTIVOS = { falta: "Falta", ambiguo: "Una duda", contradiccion: "Contradicción entre CV" };
 let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
@@ -681,7 +681,11 @@ async function cargarPerfil() {
   }
   if (perfil.taxonomia) {
     const t = perfil.taxonomia;
-    cont.append(nodo("p", `Clasificación: ${etiqueta(t.sector)} · ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"));
+    const fila = nodo("div", null, "fila fila-junta");
+    const cambiar = nodo("a", "Cambiar", "boton boton-texto");
+    cambiar.href = "/ofertas#que-buscas";
+    fila.append(nodo("p", `Horma te busca ofertas de: ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"), cambiar);
+    cont.append(fila);
   }
   let formacion = null;
   for (const [clave, titulo] of SECCIONES) {
@@ -730,14 +734,6 @@ function tarjetaCv(c, _i, todos) {
   });
   marca.append(casilla, " Lo escribí yo");
   li.append(marca);
-  if ((c.lineas_quitadas || []).length) {   // RF-15.5: lo que no se envía al modelo, a la vista de ella
-    const quitadas = nodo("details", null, "quitadas");
-    quitadas.append(nodo("summary", `Líneas que no hemos enviado (${c.lineas_quitadas.length})`));
-    const lista = nodo("ul");
-    for (const linea of c.lineas_quitadas) lista.append(nodo("li", linea, "suave"));
-    quitadas.append(lista);
-    li.append(quitadas);
-  }
   const esCv = c.clase === "fuente";
   const cambiar = nodo("button", esCv ? "¿No es un CV? Cámbialo" : "¿No es una carta? Cámbialo", "secundario");
   cambiar.type = "button";
@@ -808,13 +804,93 @@ function tarjetaCv(c, _i, todos) {
     li.append(conf);
     no.focus();
   });
-  fila.append(descargar, renombrar, cambiar, papelera);
+  if (c.original_legible) fila.append(descargar);   // sin original no hay «Descargar» (RF-15.39)
+  fila.append(renombrar, cambiar);
+  if (c.tiene_original) fila.append(botonBorrarOriginal(c, li, fila));
+  fila.append(papelera);
   li.append(fila);
   return li;
 }
 
+function botonBorrarOriginal(c, li, fila) {   // RF-15.40: se borra el archivo; el texto leído se queda
+  const boton = nodo("button", TEXTOS.original.borrar, "secundario");
+  boton.type = "button";
+  boton.addEventListener("click", () => {
+    fila.hidden = true;
+    const conf = nodo("div", null, "fila editor");
+    const si = nodo("button", "Borrar", "secundario");
+    si.type = "button";
+    const no = nodo("button", "Cancelar", "secundario");
+    no.type = "button";
+    no.addEventListener("click", () => { conf.remove(); fila.hidden = false; });
+    si.addEventListener("click", async () => {
+      const r = await api(`/api/cv/${c.id}/original`, { metodo: "DELETE" });
+      if (!r.ok) return avisar(r.motivo, true);
+      avisar(TEXTOS.original.borrado);
+      await cargarCvs();
+    });
+    conf.append(nodo("span", TEXTOS.original.confirmarBorrar), si, no);
+    li.append(conf);
+    no.focus();
+  });
+  return boton;
+}
+
+// Leída una subida, ¿guardamos el original? (RF-15.37). Siempre, se haya detectado algo o no. Los archivos esperan
+// aquí, no en el servidor: cerrar, recargar o salir es no guardarlos.
+function preguntarOriginales(documentos) {
+  if (!documentos.length) return;
+  const t = TEXTOS.original;
+  const varios = documentos.length > 1;
+  const v = nodo("dialog", null, "ventana");
+  v.id = "guardar-original";
+  v.setAttribute("aria-labelledby", "guardar-original-titulo");
+  const cab = nodo("header", null, "fila");
+  const titulo = nodo("h3", varios ? t.tituloVarios : t.titulo, "titulo-oferta");
+  titulo.id = "guardar-original-titulo";
+  const cerrar = nodo("button", "Cerrar", "secundario");
+  cerrar.type = "button";
+  cerrar.addEventListener("click", () => v.close());
+  cab.append(titulo, cerrar);
+  const cuerpo = nodo("div", null, "ventana-cuerpo");
+  for (const d of documentos.filter((x) => x.lineas.length)) {   // RF-15.6: solo aquí, nada de ellas se guarda
+    const alerta = nodo("div", null, "datos-delicados");
+    const lista = nodo("ul");
+    lista.append(...d.lineas.map((l) => nodo("li", l)));
+    alerta.append(nodo("p", t.alerta(d.nombre), "alerta"), lista);
+    cuerpo.append(alerta);
+  }
+  if (documentos.some((x) => x.lineas.length)) cuerpo.append(nodo("p", t.quitados));
+  cuerpo.append(nodo("p", varios ? t.preguntaVarios : t.pregunta));
+  const acciones = nodo("div", null, "fila");
+  const guardar = nodo("button", varios ? t.guardarVarios : t.guardar, "secundario");
+  const no = nodo("button", varios ? t.noGuardarVarios : t.noGuardar, "secundario");
+  guardar.type = no.type = "button";
+  no.addEventListener("click", () => v.close());
+  guardar.addEventListener("click", async () => {
+    guardar.disabled = no.disabled = true;
+    let fallo = null;
+    for (const d of documentos) {
+      const datos = new FormData();
+      datos.append("archivo", d.archivo);
+      if (varios) datos.append("varios", "true");
+      const r = await api(`/api/cv/${d.id}/original`, { metodo: "PUT", formulario: datos });
+      if (!r.ok) fallo = r.motivo;
+    }
+    v.close();
+    avisar(fallo || (varios ? t.guardados : t.guardado), !!fallo);
+    await cargarCvs();
+  });
+  acciones.append(guardar, no);
+  cuerpo.append(acciones);
+  v.append(cab, cuerpo);
+  v.addEventListener("close", () => v.remove());
+  document.body.append(v);
+  v.showModal();
+}
+
 async function abrirVisor(c) {
-  if (c.tipo === "docx") {
+  if (c.tipo === "docx" || !c.original_legible) {
     const r = await api(`/api/cv/${c.id}/texto`);
     if (!r.ok) return avisar(r.motivo, true);
     const cuerpo = nodo("div");
@@ -865,7 +941,7 @@ const MAX_LOTE = 5;
 let resumenLote = null;   // lo acumulado en las llamadas del mismo lote: subidos, repetidos, fallidos, sin guardar
 
 function nuevoResumen() {
-  return { subidos: 0, cartas: 0, repetidos: [], fallidos: [], sinGuardar: [] };
+  return { subidos: 0, cartas: 0, repetidos: [], fallidos: [], sinGuardar: [], originales: new Map() };
 }
 
 function textoResumen(r) {
@@ -915,6 +991,11 @@ async function enviarLote(archivos, { clases = null, cerrar = false } = {}) {
   resumenLote.cartas += d.subidos.filter((x) => x.clase === "carta").length;
   resumenLote.repetidos.push(...d.repetidos);
   resumenLote.fallidos.push(...d.fallidos);
+  // lo recién leído y lo repetido que aún no tiene original: por esos se pregunta al final (RF-15.37)
+  for (const x of [...d.subidos, ...d.repetidos.filter((r) => r.id && !r.tiene_original)]) {
+    const archivo = archivos[x.indice];
+    resumenLote.originales.set(x.id, { id: x.id, nombre: archivo.name, archivo, lineas: x.lineas_quitadas || [] });
+  }
   if (d.perfil === "pendiente_de_respuesta" || d.dudosos.length) {
     quitarBarraLote();
     await cargarCvs();
@@ -930,6 +1011,7 @@ async function enviarLote(archivos, { clases = null, cerrar = false } = {}) {
     quitarBarraLote();
     avisar(textoResumen(resumen));
   }
+  preguntarOriginales([...resumen.originales.values()]);
   await cargarCvs();
   await cargarPerfil();
   await cargarEstilo();

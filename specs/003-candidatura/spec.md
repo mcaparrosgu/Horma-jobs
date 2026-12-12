@@ -30,7 +30,8 @@ requisitos transversales (RT-xx) están en [system.md](../system.md) y las respu
 ## Requisitos (EARS)
 
 ### Flujo `candidatura`
-- **RF-3.1** El flujo `candidatura` DEBERÁ tener un estado tipado (`EstadoCandidatura`) y pasos con
+- **RF-3.1** *(Vuelta única cambiada por la spec 017, RF-17.30 a 17.36: retoque por frase y rehacer entero de reserva;
+  D-337.)* El flujo `candidatura` DEBERÁ tener un estado tipado (`EstadoCandidatura`) y pasos con
   nombre: `elegir_cv_base` → `redactar_cv` → `redactar_carta` → `comprobar` → `juzgar` →
   (vuelta única si hace falta) → `componer`. La vuelta única DEBERÁ volver a redactar solo lo que
   falla: si el CV tiene algo que corregir, `redactar_cv` y después `redactar_carta`; si solo la
@@ -62,7 +63,8 @@ requisitos transversales (RT-xx) están en [system.md](../system.md) y las respu
 - **RF-3.5** *(cambiado por la spec 013, RF-13.6: tres sugerencias en lugar de un % que se persigue)* `medir_ats` (código) DEBERÁ comprobar el formato ATS (sin tablas, imágenes ni HTML;
   encabezados estándar) y calcular la cobertura de las palabras clave de la oferta (requisitos y
   stack). Las palabras que falten y tengan origen en las fuentes DEBERÁN pedirse al redactor dentro
-  de la vuelta única, aunque el juez lo apruebe todo (P13); las que no tengan origen DEBERÁN quedar
+  de la vuelta única si la hay por otro motivo; ellas solas NO la provocan y quedan como sugerencia
+  (P13, cambiado el 11-dic por D-331); las que no tengan origen DEBERÁN quedar
   en `huecos` y NO DEBERÁN insertarse. La cobertura se mide y se guarda; su umbral se fija en la
   fase 4 (RF-4.4).
 - **RF-3.6** *(saludos cambiados por la spec 013, RF-13.10: a la persona de selección o al equipo de selección de la empresa)* `redactor-carta` DEBERÁ escribir la carta a partir del CV maestro, el CV adaptado, la

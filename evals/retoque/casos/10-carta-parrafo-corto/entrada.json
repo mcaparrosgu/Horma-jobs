@@ -1,0 +1,28 @@
+{
+  "trozos": [
+    {
+      "id": "t1",
+      "documento": "carta",
+      "alcance": "bloque",
+      "texto": "Atendí mesas y barra. Llevé la caja.",
+      "anterior": "",
+      "siguiente": "",
+      "citas": [
+        "Atendí mesas y barra en Bar Sol.",
+        "Gestioné la caja al cierre."
+      ],
+      "respaldo": [
+        "Manejo de TPV y comandas."
+      ],
+      "reglas": [
+        "La carta es corta: alarga este párrafo hasta unas 30 palabras con lo que dicen las fuentes."
+      ]
+    }
+  ],
+  "tratamiento": "tu",
+  "fuentes": [
+    "Atendí mesas y barra en Bar Sol.",
+    "Gestioné la caja al cierre.",
+    "Manejo de TPV y comandas."
+  ]
+}
