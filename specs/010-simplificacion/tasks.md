@@ -273,7 +273,7 @@ lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR
 - [x] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
   - **Test:** `procesar_oferta` hace una llamada; los sets `ofertas` y `red-teaming`, simulados, en verde;
     `agente correr extractor-oferta` dice que ya no existe y cuál lo sustituye.
-- [ ] T84 — Un cliente de Anthropic por clave (RF-10.23b).
+- [x] T84 — Un cliente de Anthropic por clave (RF-10.23b).
   - **Test:** dos llamadas seguidas crean un cliente; con otra clave, otro; el tiempo máximo y los reintentos no cambian.
 
 #### `sin-langgraph` (desde ya, sobre `gasto-pantallas`; se fusiona tras T50)
