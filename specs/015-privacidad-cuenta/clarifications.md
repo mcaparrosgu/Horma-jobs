@@ -123,7 +123,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   una marca «datos reales»; la CI falla si un archivo con esa marca entra en el repo.
 - **Sentry y el servicio de aviso** (018) entran en la página de subencargados y en `revision-lineas-rojas.md`.
 - **WireGuard** (018, D-328) no añade subencargado: es software propio en el servidor, sin tercero que coordine la red
-  (sustituye a Tailscale y a D-305). La herramienta de la traza por candidatura (paso 9, D-298) sí entrará si es un
+  (sustituye a Tailscale y a D-305). La herramienta de la traza por candidatura (D-298; tras la prueba con las cinco personas, D-355) sí entrará si es un
   servicio de fuera.
 - **Datos de la responsable (T02, 7-dic):** son cuatro ajustes (`HORMA_RESPONSABLE_NOMBRE`, `_NIF`, `_DOMICILIO`, `_CORREO`);
   la entrada solo se abre con `HORMA_ENTRADA=abierta` y los cuatro rellenos. La lista de pruebas son correos verificados
