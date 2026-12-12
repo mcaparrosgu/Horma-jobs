@@ -574,6 +574,14 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   - [ ] Stratos: «sí» el 4-dic, con RSS, XML de Jooble o API con clave (todo en `hormabot@gmail.com`); piden retirar las
     ofertas que ya no estén vigentes. Por su XML de Jooble; lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
+  - [ ] Colejobs: «sí» el 7-dic, con feed XML (URL, en `hormabot@gmail.com`; D-234). Sin conectar (5b).
+  - [ ] Portalento: «sí, en principio» el 9-dic. Es intermediación: se enlaza a su ficha y la persona se preinscribe
+    allí. Sin conectar (5b). Antes de conectarla, mirar el dato de discapacidad (salud, RGPD).
+  - Fuera: Tecnoempleo («no», 10-dic) y Welcome to the Jungle («no», 7-dic).
+- [ ] **Fallo (12-dic), tras cerrar T50:** `hacesfalta` está en `no_apta` desde el 9-dic (ejecución 452, «la página pide
+  iniciar sesión»), pero una ficha abierta sin sesión se ve entera: parece un falso positivo de `bloqueo()`
+  (`horma/ingesta/middlewares.py`), quizá por una ficha sin `JobPosting`. Arreglo con su test, en un PR propio;
+  reactivarla pide el OK de Mar.
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
   - [x] El cierre de una pasada con un sitemap grande daba 413: el cierre (`POST .../ejecuciones/{id}/fin`) admite hasta 16 MB.
