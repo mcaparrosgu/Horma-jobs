@@ -1,7 +1,7 @@
 ---
 type: spec
 title: despliegue — Spec funcional
-description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor de OVH con el Docker Compose de producción de hoy (D-264). Parte 1, preparar en local sin cuenta y a 0 USD, ya, en el carril B (varios worker, gasto, publicar, copias). Parte 2, contratar y desplegar desde el 12-dic, con copia fuera, aviso externo y vuelta atrás. Rehecha el 7-dic al cambiar Vercel por OVH. Firmada el 7-dic.
+description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor de OVH con el Docker Compose de producción de hoy (D-264). Parte 1, preparar en local sin cuenta y a 0 USD, ya, en el carril B (varios worker, gasto, publicar, copias). Parte 2, contratar y desplegar cuando Mar contrate el VPS (D-357), con copia fuera, aviso externo y vuelta atrás. Rehecha el 7-dic al cambiar Vercel por OVH. Firmada el 7-dic.
 tags: [spec, ovh, despliegue, cola, copias, seguridad]
 status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -12,7 +12,7 @@ stale_after: null
 
 # despliegue — Especificación
 
-**PRD:** paso 11 · NFR-07 · RES-07 · DEP-09. Decisiones: D-256, D-260 a D-262, D-264, D-299 y D-326 a D-328.
+**PRD:** paso 11 · NFR-07 · RES-07 · DEP-09. Decisiones: D-256, D-260 a D-262, D-264, D-299 y D-326 a D-328 y D-357.
 
 ## Contexto
 Hoy Horma corre en Docker en el PC: Caddy, API, `worker` (un bucle sin fin que hace las tareas una a una y las
@@ -22,8 +22,8 @@ hay que adaptar el código a funciones ni a una base externa. Lo nuevo es lo que
 varias tareas a la vez, publicar sin romper, copias fuera y aviso si algo se para.
 
 Dos partes, en el carril B (D-260). **Parte 1, preparar:** en local, sin cuenta y a 0 USD; empieza ya, a la vez que
-el paso 3; cada cambio con su test y sin cambiar lo que hace Horma hoy. **Parte 2, desplegar:** desde el 12-dic
-(D-326), solo con la cuenta de Mar; los pasos 4, 6 y 7 se prueban ya allí. Las decisiones, los supuestos y el
+el paso 3; cada cambio con su test y sin cambiar lo que hace Horma hoy. **Parte 2, desplegar:** cuando Mar
+contrate el VPS (D-357), solo con la cuenta de Mar; los pasos 4, 6 y 7 se prueban ya allí. Las decisiones, los supuestos y el
 inventario comprobado están en [clarifications.md](./clarifications.md).
 
 ## Requisitos (EARS)
@@ -78,7 +78,7 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 - **RF-18.15** Un comando DEBERÁ restaurar una copia en una base aparte y comprobarla: filas por tabla y huella de
   cada documento. NUNCA DEBERÁ restaurar encima de la base de producción sin el OK de Mar.
 
-### Parte 2 · Desplegar (desde el 12-dic, D-326; cuentas y gasto, cada uno con el OK de Mar)
+### Parte 2 · Desplegar (cuando Mar contrate el VPS, D-357; cuentas y gasto, cada uno con el OK de Mar)
 - **RF-18.16** Producción DEBERÁ correr en un servidor de OVH en la UE (VPS-2: 4 núcleos, 8 GB, 75 GB; D-264) con el
   Compose de producción: Caddy, API, los `worker`, Postgres, `ingestor` e `ingestor-navegador`. Solo Caddy DEBERÁ
   abrir puertos al público (80 y 443, con HTTPS automático); Postgres, nunca.

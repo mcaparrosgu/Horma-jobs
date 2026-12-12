@@ -28,6 +28,7 @@ del repo. Aquí solo se citan.
 | D-326 | El VPS-2 se contrata el **sábado 12-dic** (11-dic, ~13:40; Mar: «Sábado 12 (Recomendado)»): la parte 2 empieza con datos inventados mientras corre T50 |
 | D-327 | **Sin compromiso** (11-dic, ~13:46; Mar: «Sin compromiso (Recomendado)»): 8,49 € al mes + IVA |
 | D-328 | **WireGuard propio** en vez de Tailscale, cuyo plan gratuito no admite uso comercial (11-dic, 13:47; Mar: «WireGuard propio (Recomendado)»). Cambia D-299: el 22 y `/admin` quedan solo por WireGuard; GitHub Actions entra con una clave fija limitada a publicar |
+| D-357 | **El VPS-2 se aplaza** hasta que Mar lo contrate (12-dic, 10:45; cambia el cuándo de D-326): la parte 2 (T14 a T17) espera con él y el carril B adelanta el bloque G de la 011. D-327 y D-328 siguen |
 
 **Cambiadas por D-264:** D-232 y D-248 (servidor de ingesta aparte), D-233 (Postgres gestionado), D-250 y D-263
 (tareas en funciones de Vercel, crons y empujón), D-251 (CV en Postgres: siguen en disco, dentro de la copia), D-252
