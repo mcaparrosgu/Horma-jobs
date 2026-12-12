@@ -63,7 +63,7 @@ CV = "Ana Pérez\nCamarera en Bar Sol, 2020-2023\nEstado civil: soltera\nNaciona
 
 
 @pytest.mark.bd
-def test_al_subir_el_cv_pierde_esas_lineas_y_se_las_ensena_a_ella(app):  # noqa: F811
+def test_al_subir_el_cv_pierde_esas_lineas_y_se_las_ensena_a_ella_sin_guardarlas(app):  # noqa: F811
     c, h, _ = entrar(app)
     r = c.post("/api/cv", headers=h, files={"archivo": ("cv.md", CV.encode())}, data={"clase": "fuente"})
     assert r.status_code == 201, r.text
@@ -72,9 +72,8 @@ def test_al_subir_el_cv_pierde_esas_lineas_y_se_las_ensena_a_ella(app):  # noqa:
         from sqlalchemy import text
         guardado = s.execute(text("select texto, lineas_quitadas from cv_archivos where id = :i"), {"i": cv_id}).one()
     assert "soltera" not in guardado[0] and "Camarera" in guardado[0]
-    assert guardado[1] == ["Estado civil: soltera", "Nacionalidad: española"]
-    fila = next(x for x in c.get("/api/cv").json() if x["id"] == cv_id)
-    assert fila["lineas_quitadas"] == ["Estado civil: soltera", "Nacionalidad: española"]
+    assert r.json()["lineas_quitadas"] == ["Estado civil: soltera", "Nacionalidad: española"]
+    assert guardado[1] == []   # D-353: solo se le enseñan al subir
 
 
 @pytest.mark.bd
@@ -82,7 +81,7 @@ def test_el_lote_hace_lo_mismo(app):  # noqa: F811
     c, h, _ = entrar(app)
     r = c.post("/api/cv/lote", headers=h, files=[("archivos", ("cv.md", CV.encode()))], data={"clases": "fuente"})
     assert r.status_code == 201, r.text
-    assert c.get("/api/cv").json()[0]["lineas_quitadas"] == ["Estado civil: soltera", "Nacionalidad: española"]
+    assert r.json()["subidos"][0]["lineas_quitadas"] == ["Estado civil: soltera", "Nacionalidad: española"]
 
 
 @pytest.mark.bd

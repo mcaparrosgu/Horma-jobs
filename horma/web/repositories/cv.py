@@ -1,6 +1,4 @@
 """SQL de los CV subidos (RF-2.1, RF-2.1b, RF-2.10). La sesión (RLS) ya limita todo a su dueña."""
-import json
-
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -31,21 +29,32 @@ def nombre_en_uso(s: Session, nombre: str, *, excepto_cv: int | None = None,
 
 
 def crear(s: Session, usuaria_id: int, *, nombre: str, nombre_original: str, ruta: str, tipo: str,
-          clase: str, tamano: int, texto: str | None, escrito_por_ella: bool = False,
-          lineas_quitadas: list[str] | None = None) -> int:
+          clase: str, tamano: int, texto: str | None, huella: str, escrito_por_ella: bool = False) -> int:
+    """`ruta` es el nombre del archivo si ella pide guardarlo; hasta entonces no existe (RF-15.36)."""
     return s.execute(text(
         "insert into cv_archivos (usuaria_id, nombre, nombre_original, ruta, tipo, clase, tamano, texto, "
-        "escrito_por_ella, lineas_quitadas) values (:u, :n, :o, :r, :t, :c, :z, :x, :e, cast(:q as jsonb)) "
-        "returning id"),
+        "huella, escrito_por_ella) values (:u, :n, :o, :r, :t, :c, :z, :x, :h, :e) returning id"),
         {"u": usuaria_id, "n": nombre, "o": nombre_original, "r": ruta, "t": tipo, "c": clase,
-         "z": tamano, "x": texto, "e": escrito_por_ella,
-         "q": json.dumps(lineas_quitadas or [], ensure_ascii=False)}).scalar_one()
+         "z": tamano, "x": texto, "h": huella, "e": escrito_por_ella}).scalar_one()
 
 
-def rutas_de_igual_tamano(s: Session, tamano: int) -> list[str]:
-    """Los archivos ya subidos que pesan lo mismo: candidatos a ser idénticos (RF-10.18d)."""
-    filas = s.execute(text("select ruta from cv_archivos where tamano = :z"), {"z": tamano}).all()
-    return [f[0] for f in filas]
+def de_huella(s: Session, huella: str) -> dict | None:
+    """El documento suyo que sale de un archivo idéntico (RF-15.36 y 10.18d)."""
+    fila = s.execute(text("select id, clave_envuelta is not null as tiene_original from cv_archivos "
+                          "where huella = :h order by id limit 1"), {"h": huella}).mappings().first()
+    return dict(fila) if fila else None
+
+
+def para_guardar_original(s: Session, cv_id: int) -> dict | None:
+    """Con la fila bloqueada: dos peticiones a la vez no dejan un archivo y la clave de otro."""
+    fila = s.execute(text("select ruta, huella, clave_envuelta from cv_archivos where id = :i for update"),
+                     {"i": cv_id}).mappings().first()
+    return dict(fila) if fila else None
+
+
+def poner_clave(s: Session, cv_id: int, clave_envuelta: bytes) -> None:
+    s.execute(text("update cv_archivos set clave_envuelta = :k where id = :i"),
+              {"k": clave_envuelta, "i": cv_id})
 
 
 def eliminar(s: Session, cv_id: int) -> bool:
