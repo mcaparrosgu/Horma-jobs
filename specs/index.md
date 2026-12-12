@@ -36,7 +36,7 @@ Formato: carpeta — qué es. **Estado.**
 - `006-rediseno-2c/` — rediseño visual «Editorial» y guía de diseño. **Cerrada el 20-nov.**
 - `007-ajustes-pantalla/` — ajustes de pantalla. **Cerrada el 20-nov.**
 - `008-portada-ofertas/` — landing, catálogo, puntuación sin botón y avance con %. **Cerrada el 21-nov.** RF-8.5 es
-  provisional: lo sustituye la spec 017 (RF-17.11 a 17.13), sin construir.
+  sustituido por la spec 017 (RF-17.11 a 17.13).
 - `009-cv-maestro-entrevista/` — 9a (huecos, avisos, puestos sugeridos) y 9b (entrevista). **9a cerrada el 21-nov.
   9b retirada:** la entrevista es la spec 016.
 - `010-simplificacion/` — 4 pantallas y 4 clics, candidatura sin CV base, un agente por oferta, 1 USD al día, orden

@@ -45,9 +45,9 @@ def listado(s: Session, ids: list[int], huella: str | None = None) -> list[dict]
         "m.perfil_version < coalesce((select max(version) from perfiles where estado = 'hecha'), 0) "
         "else m.huella_perfil <> cast(:h as text) end as desfasado, d.oferta_id is not null as descartada, "
         "c.id as candidatura_id, c.estado as candidatura_estado, c.motivo_cierre as candidatura_motivo, "
-        "c.preparacion as candidatura_preparacion "
+        "c.preparacion as candidatura_preparacion, c.espera as candidatura_espera "
         "from ofertas o left join descartes d on d.oferta_id = o.id "
-        "left join lateral (select id, estado, motivo_cierre, preparacion from candidaturas x "
+        "left join lateral (select id, estado, motivo_cierre, preparacion, espera from candidaturas x "
         "where x.oferta_id = o.id "
         "order by (x.estado <> 'cerrada') desc, x.id desc limit 1) c on true "
         "left join lateral (select * from matches x where x.oferta_id = o.id "
@@ -63,9 +63,10 @@ def listado(s: Session, ids: list[int], huella: str | None = None) -> list[dict]
         f = dict(f)
         cid = f.pop("candidatura_id")
         estado, motivo = f.pop("candidatura_estado"), f.pop("candidatura_motivo")
-        preparacion = f.pop("candidatura_preparacion")
+        preparacion, espera = f.pop("candidatura_preparacion"), f.pop("candidatura_espera")
         f["candidatura"] = (None if cid is None else
-                            {"id": cid, "estado": estado, "motivo_cierre": motivo, "preparacion": preparacion})  # noqa: E501
+                            {"id": cid, "estado": estado, "motivo_cierre": motivo, "preparacion": preparacion,
+                             "espera": espera})
         por_id[f["id"]] = f
     return [por_id[i] for i in ids if i in por_id]
 

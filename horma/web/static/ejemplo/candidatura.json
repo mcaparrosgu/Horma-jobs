@@ -1,0 +1,174 @@
+{
+  "estado": "borrador",
+  "preparacion": "lista",
+  "oferta": {
+    "id": null,
+    "titulo": "Camarera de sala",
+    "empresa": "Bar La Plazuela Inventada"
+  },
+  "cv_contenido": "# Camarera de sala\n\n## Resumen\nSoy camarera de sala con cinco años en bares y cafeterías. Atendí una terraza de 18 mesas en turnos de mañana. Cobré con TPV y cerré la caja al terminar el turno. Hago turnos de mañana y de fin de semana. Tengo el certificado de manipulador de alimentos.\n\n## Experiencia\n### Camarera de sala · Cafetería El Mirador de Ejemplo · 03/2022 - 06/2026\n- Atendí una terraza de 18 mesas en turnos de mañana.\n- Cobré con TPV y cerré la caja al terminar el turno.\n- Formé a tres compañeras nuevas en la comanda y el servicio de mesa.\n\n### Ayudante de camarera · Bar La Acequia Inventada · 05/2021 - 02/2022\n- Monté y recogí la sala.\n- Preparé cafés y desayunos en barra.\n\n## Formación\n- Certificado de manipulador de alimentos, 2021.\n- Bachillerato, 2020.\n\n## Idiomas\n- Español: nativo.\n- Inglés: B1.\n",
+  "cv_traza": [
+    {
+      "frase": "Camarera de sala",
+      "fragmento": "Camarera de sala con cinco años en bares y cafeterías.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Soy camarera de sala con cinco años en bares y cafeterías.",
+      "fragmento": "Camarera de sala con cinco años en bares y cafeterías.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Atendí una terraza de 18 mesas en turnos de mañana.",
+      "fragmento": "Atención de una terraza de 18 mesas en turnos de mañana.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Cobré con TPV y cerré la caja al terminar el turno.",
+      "fragmento": "Cobro con TPV y cierre de caja al terminar el turno.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Hago turnos de mañana y de fin de semana.",
+      "fragmento": "Turnos de mañana y de fin de semana.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Tengo el certificado de manipulador de alimentos.",
+      "fragmento": "Certificado de manipulador de alimentos, 2021.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Camarera de sala · Cafetería El Mirador de Ejemplo · 03/2022 - 06/2026",
+      "fragmento": "Camarera de sala · Cafetería El Mirador de Ejemplo · 03/2022 - 06/2026",
+      "fragmentos": []
+    },
+    {
+      "frase": "Atendí una terraza de 18 mesas en turnos de mañana.",
+      "fragmento": "Atención de una terraza de 18 mesas en turnos de mañana.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Cobré con TPV y cerré la caja al terminar el turno.",
+      "fragmento": "Cobro con TPV y cierre de caja al terminar el turno.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Formé a tres compañeras nuevas en la comanda y el servicio de mesa.",
+      "fragmento": "Formación de tres compañeras nuevas en la comanda y el servicio de mesa.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Ayudante de camarera · Bar La Acequia Inventada · 05/2021 - 02/2022",
+      "fragmento": "Ayudante de camarera · Bar La Acequia Inventada · 05/2021 - 02/2022",
+      "fragmentos": []
+    },
+    {
+      "frase": "Monté y recogí la sala.",
+      "fragmento": "Montaje y recogida de sala.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Preparé cafés y desayunos en barra.",
+      "fragmento": "Preparación de cafés y desayunos en barra.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Certificado de manipulador de alimentos, 2021.",
+      "fragmento": "Certificado de manipulador de alimentos, 2021.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Bachillerato, 2020.",
+      "fragmento": "Bachillerato, 2020.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Español: nativo.",
+      "fragmento": "Español: nativo.",
+      "fragmentos": []
+    },
+    {
+      "frase": "Inglés: B1.",
+      "fragmento": "Inglés: B1.",
+      "fragmentos": []
+    }
+  ],
+  "carta_contenido": "Hola, equipo de selección de Bar La Plazuela Inventada:\n\nMe presento al puesto de camarera de sala en Bar La Plazuela Inventada con cinco años de oficio en sala, que es lo primero que pide la oferta. En la Cafetería El Mirador de Ejemplo atendí una terraza de 18 mesas en turnos de mañana.\n\nTambién pides manejo de TPV y cierre de caja. Allí cobraba con TPV y cerraba la caja al terminar el turno. Además, formé a tres compañeras nuevas en la comanda y el servicio de mesa. Tengo el certificado de manipulador de alimentos desde 2021.\n\nLa oferta pide inglés básico y yo tengo inglés B1. Pides también experiencia con cócteles y no la tengo. He preparado cafés y desayunos en barra en Bar La Acequia Inventada.\n\nQuiero aprender el trabajo con cócteles en vuestro equipo y aportar lo que he hecho en sala. Me gustaría hablarlo en una entrevista.\n\nGracias por tu tiempo",
+  "carta_traza": [
+    {
+      "frase": "Me presento al puesto de camarera de sala en Bar La Plazuela Inventada con cinco años de oficio en sala, que es lo primero que pide la oferta.",
+      "fragmento": "Camarera de sala con cinco años en bares y cafeterías",
+      "fragmentos": [
+        "Camarera de sala con cinco años en bares y cafeterías",
+        "experiencia en sala"
+      ]
+    },
+    {
+      "frase": "En la Cafetería El Mirador de Ejemplo atendí una terraza de 18 mesas en turnos de mañana.",
+      "fragmento": "Atención de una terraza de 18 mesas en turnos de mañana",
+      "fragmentos": []
+    },
+    {
+      "frase": "También pides manejo de TPV y cierre de caja.",
+      "fragmento": "manejo de TPV y cierre de caja",
+      "fragmentos": []
+    },
+    {
+      "frase": "Allí cobraba con TPV y cerraba la caja al terminar el turno.",
+      "fragmento": "Cobro con TPV y cierre de caja al terminar el turno",
+      "fragmentos": []
+    },
+    {
+      "frase": "Además, formé a tres compañeras nuevas en la comanda y el servicio de mesa.",
+      "fragmento": "Formación de tres compañeras nuevas en la comanda y el servicio de mesa",
+      "fragmentos": []
+    },
+    {
+      "frase": "Tengo el certificado de manipulador de alimentos desde 2021.",
+      "fragmento": "Certificado de manipulador de alimentos, 2021",
+      "fragmentos": []
+    },
+    {
+      "frase": "La oferta pide inglés básico y yo tengo inglés B1.",
+      "fragmento": "inglés básico",
+      "fragmentos": [
+        "inglés básico",
+        "Inglés: B1"
+      ]
+    },
+    {
+      "frase": "Pides también experiencia con cócteles y no la tengo.",
+      "fragmento": "experiencia con cócteles",
+      "fragmentos": []
+    },
+    {
+      "frase": "He preparado cafés y desayunos en barra en Bar La Acequia Inventada.",
+      "fragmento": "Preparación de cafés y desayunos en barra",
+      "fragmentos": [
+        "Preparación de cafés y desayunos en barra",
+        "Bar La Acequia Inventada"
+      ]
+    },
+    {
+      "frase": "Quiero aprender el trabajo con cócteles en vuestro equipo y aportar lo que he hecho en sala.",
+      "fragmento": "experiencia con cócteles",
+      "fragmentos": [
+        "experiencia con cócteles",
+        "Camarera de sala con cinco años en bares y cafeterías"
+      ]
+    },
+    {
+      "frase": "Me gustaría hablarlo en una entrevista.",
+      "fragmento": "experiencia en sala",
+      "fragmentos": []
+    }
+  ],
+  "huecos": [
+    {
+      "requisito": "experiencia con cócteles",
+      "propuesta": "El CV no recoge experiencia con cócteles. Si la tienes, añádela tú en el puesto donde la hiciste; si no, no la menciones."
+    }
+  ],
+  "avisos": []
+}

@@ -187,12 +187,29 @@ tres días antes con el cobro y los textos que F8 no traía. Los demás son téc
   intentos por minuto (`LIMITE_CODIGOS_POR_MINUTO`).
 - **`espera_desde` es el inicio del periodo en que se pidió;** el orden de llegada lo da `actualizado_en`.
 
+### Del 10-dic, al construir `gasto-pantallas` (técnicos, D-262)
+- **`/api/uso` lleva además `margen` (`dia` o `periodo`) y `candidaturas.quedan`:** sin candidaturas y sin margen del
+  día a la vez, el botón de la oferta dice «Guardar oferta» y «Puntuar ahora», el mensaje del día.
+- **En Candidaturas hay dos columnas más, «En espera» y «Guardada»,** que solo salen si hay alguna.
+- **«12 de 20» cuenta las usadas;** «Te quedan N» suma pase y paquete.
+- **La candidatura de ejemplo se abre en `/candidaturas/ejemplo?ejemplo`.**
+- **«Oferta guardada. La analizamos el 7 de enero.»** cuando falta margen del periodo, no del día.
+- **Las citas (D-317; Mar, 10-dic, 16:15,** por la coordinadora, a «Bloque plegado (Recomendado) / Solo en el ejemplo /
+  Quitar la promesa»): «la 1 pero en un apartado aparte para no saturar de información al usuario ni ensucie el cv o la
+  carta». Hasta hoy la pantalla no enseñaba ninguna cita, aunque los textos la prometían.
+
 ## Sin comprobar
 - El coste de una candidatura tras el paso 3 (tres lectores y PDF comprobado): se mide en T11 con `llm_llamadas`.
 - Cuántas ofertas nuevas casan cada día con «Qué buscas» con el catálogo cargado (F14, «medir», punto 3): fija si 0,10
   USD al día para puntuar sola se queda corto.
 - El coste de una alta gratuita (~0,13 USD) y cuántas pasan a pagar: estimaciones de F8, sin dato público.
 - Los valores definitivos: con el coste medido, dos semanas de uso real (E5) y las cinco personas del paso 9.
+
+## Del 10-dic, al medir (T11)
+
+- **D-320 (Mar, 17:33):** «Atacar la 2.ª vuelta (Recomendado)». Los topes, como están; se mira por qué el juez rechaza
+  la primera versión (candidaturas inventadas, ≤ 0,7 USD) y se propone el arreglo con su eval. El modelo de la carta no
+  se toca. Más gasto, u otro modelo o prompt, se pregunta antes.
 
 ## Segunda vuelta de la carta (11-dic)
 - **D-320:** los topes se quedan; se ataca la segunda vuelta.
