@@ -1,12 +1,12 @@
 ---
 type: spec
 title: simplificacion — Spec funcional
-description: Requisitos de la simplificación de Horma en notación EARS — recorrido de 4 pantallas y 4 clics, diez conceptos, tres pestañas, candidatura sin CV base, «Tu CV completo» en PDF, bandeja «Por resolver», un agente por oferta, caché de la compatibilidad, presupuesto diario único, orden interno y las correcciones tras la prueba (S7: avance en su pantalla, avisos agrupados, carta, PDF del CV, simetría y el repaso del 22-nov; S8: correcciones de la pasada del 22-nov; S10: subir varios documentos a la vez; S11, propuesta: quitar LangGraph y el código de reserva, la cola por lo que ella espera y Ofertas sin esperas en fila) — y la lista de requisitos anteriores que sustituye.
+description: Requisitos de la simplificación de Horma en notación EARS — recorrido de 4 pantallas y 4 clics, diez conceptos, tres pestañas, candidatura sin CV base, «Tu CV completo» en PDF, bandeja «Por resolver», un agente por oferta, caché de la compatibilidad, presupuesto diario único, orden interno y las correcciones tras la prueba (S7: avance en su pantalla, avisos agrupados, carta, PDF del CV, simetría y el repaso del 22-nov; S8: correcciones de la pasada del 22-nov; S10: subir varios documentos a la vez; S11: quitar LangGraph y el código de reserva, la cola por lo que ella espera y Ofertas sin esperas en fila) — y la lista de requisitos anteriores que sustituye.
 tags: [spec, simplificacion, ux, frontend, costes, arquitectura, agentes]
 status: active
 sources: [./clarifications.md, ../system.md, ../constitution.md, ../002-perfil-recomendacion/spec.md, ../003-candidatura/spec.md, ../005-correcciones-profesor/spec.md, ../006-rediseno-2c/spec.md, ../007-ajustes-pantalla/spec.md, ../008-portada-ofertas/spec.md, ../009-cv-maestro-entrevista/spec.md]
 generated: { at: 2026-11-21 }
-verified: { by: human, at: 2026-11-23 }
+verified: { by: human, at: 2026-12-12 }
 stale_after: null
 ---
 
@@ -423,7 +423,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
   espera 15 minutos antes de rehacerla. Sin migración.
 
 ### Lo que sobra (RF-10.19 a RF-10.23, S11)
-**Propuesta del 12-dic, pendiente de la firma de Mar** (T76). Decisiones, comprobaciones y supuestos, en
+**Firmado por Mar el 12-dic** (D-358). Decisiones, comprobaciones y supuestos, en
 [clarifications.md](./clarifications.md), «S11»; piezas y textos nuevos de la documentación, en [plan.md](./plan.md).
 
 #### Un solo motor (D-356)
@@ -538,7 +538,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
 - Otras formas de entrar además de Google (tocan la constitución).
 - *(S11)* Borrar las tablas `cv_base` y la lectura de candidaturas antiguas (otro OK de Mar); tandas de 10 en el
   `matcher` (hallazgo 3); ordenar la documentación y cambiar las reglas de trabajo (hallazgo 6 y apartado 5 del
-  informe): a decisión de Mar. La carga de Perfil va en la spec 020.
+  informe): pendientes de Mar, no son parte de la firma. La carga de Perfil va en la spec 020.
 
 ## Supuestos
 - Una candidatura cuesta del orden de céntimos y 1 USD al día cubre un día normal (perfil, puntuar y unas 10
