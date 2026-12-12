@@ -31,7 +31,7 @@ LEEME = """Tus datos en Horma
   ofertas que añadiste, etc.), con todas sus filas.
 - cv/: los archivos originales que has pedido guardar, tal como los subiste. De los demás documentos, Horma
   solo tiene el texto leído (datos/cv_archivos.json).
-- candidaturas/<n>/: el CV y la carta en PDF de cada candidatura.
+- candidaturas/<n>/: el CV y la carta en PDF de cada candidatura aprobada.
 - cuenta.json: los datos de tu cuenta.
 
 Generado el {fecha}.
