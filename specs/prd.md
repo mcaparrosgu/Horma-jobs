@@ -101,12 +101,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 11 (parte 2) | Despliegue en OVH: contratar y desplegar (desde el 12-dic) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
-| 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-007, US-009 | A; el B hace G, alertas y F |
+| 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
 | 12 | Perfil por vistas, la entrevista y «Cuenta» (auditoría F23) | 020 | — | A |
 | 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
 | 9 | Salida a usuarias | sin spec propia | — | B, lo técnico; después, las personas |
-| 10 | Envío real | 011 (parte 3) | US-001 | — |
+| 10 | Envío real y seguir las respuestas | 011 (parte 3 y, de la 2, lo que D-355 deja para después) | US-001, US-007 | — |
 
 ### Paso 1 · Medición de destinos y mejoras pequeñas (spec 011, parte 1)
 
@@ -210,8 +210,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (D-203). Lector genérico de `JobPosting`, tras su prueba (D-195); Lever y Ashby, con censo semanal (D-200).
     Cornerstone, por Playwright en el PC, tras su prueba (D-209).
     A prueba, sin decidir: búsqueda web para el vigía (D-196).
-    Alertas de empleo que la usuaria hace llegar a su dirección de Horma (D-214; paso 7): InfoJobs, Indeed y
-    LinkedIn (este, tras su prueba).
+    Alertas de empleo que la usuaria hace llegar a su dirección de Horma (D-214; tras la prueba con las cinco
+    personas, D-355): InfoJobs, Indeed y LinkedIn.
   - Fuentes de extracto con enlace (D-141, D-145) y «sin copiar» (D-228), marcadas «sin texto completo», y empleo
     público, aparte. Las fuentes «con permiso» y las «a permiso» entran solo con un «sí» por escrito o su feed (D-025,
     D-149, D-153, D-156, D-222); sus ofertas llegan también por canales con permiso y por lo que trae la usuaria
@@ -406,9 +406,6 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   When Horma prepara el envío
   Then se para, me lo pregunta en «Pendientes de ti» y no envía nada hasta que respondo
 
-- **Historia — US-007 [SHOULD HAVE / Riesgo Medio]: Horma sigue las respuestas.**
-  Como candidata, quiero que Horma lea las respuestas de las empresas y actualice mis candidaturas, para no
-  anotarlas a mano.
 - **Historia — US-009 [SHOULD HAVE / Riesgo Bajo]: Mis ofertas nuevas, en mi correo.** *(D-324; antes de usuarias.)*
   Como candidata, quiero recibir por correo mis ofertas nuevas más compatibles, cada semana o cada día, para no
   perderme ninguna aunque no entre en Horma.
@@ -429,13 +426,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     puede dar: se usan en ese envío y se borran, salvo que ella active guardarlos; el modelo nunca los ve
     (F9-D3). ⚠️ Cambia la constitución y RT-09.
   - Flujo, puerta de envío, registro a la vista y portal de mentira; canal de navegador con pasos fijos.
-  - Dirección de Horma con copia a su correo (salvo las alertas, D-308) y seguimiento de respuestas (F3-D6);
-    «Deshacer».
-  - La dirección se puede crear sin activar el envío (D-215).
-  - Alertas de empleo en esa dirección (D-214): lector por portal, solo código; ofertas privadas de la usuaria, «sin
-    texto completo», sin abrir enlaces; las de InfoJobs, sin enlace; LinkedIn, tras su prueba. Sin analizador al llegar
-    y, si la oferta ya está en el catálogo común, se ve la del catálogo (D-307). Reenvío guiado en Configuración, con
-    pasos por portal, capturas y aviso de la primera alerta; sin entrar en su buzón (D-309).
+  - Dirección de Horma con copia a su correo (F3-D6) y limpieza de lo guardado a los 30 días. Seguir las respuestas
+    pasa al paso 10 y las alertas de empleo, a después de la prueba con las cinco personas (D-355; pasos 9 y 10).
   - Tanda con aviso la víspera, «Parar», «Parar todo» y vigilancia de portales con pausa automática.
   - De F9: la casilla de privacidad, solo como acuse (F9-D2); sin portal fijo, se elige tras medir (F9-D4).
   - Con la regla, una oferta con un eliminatorio que no consta no sale sola: va a «Pendientes de ti» (D-179).
@@ -448,12 +440,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     correo saliente: con consentimiento, en «Cuenta», cada semana o cada día; hasta 10 ofertas nuevas que cumplen «Qué
     buscas», ninguna repetida; puntuar cabe en el tope de lo que Horma hace sola (D-274); baja en un toque. 0 USD de
     construir; SES, céntimos.
-- **Puerta de salida:** recorrido completo de Mar en modo prueba; evals `formulario` (0 respuestas inventadas)
-  y `respuestas`, con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05); Mar recibe el correo de
+- **Puerta de salida:** recorrido completo de Mar en modo prueba; eval `formulario` (0 respuestas inventadas),
+  con las adversarias al 100 %; 0 peticiones a un portal real (NFR-05); Mar recibe el correo de
   ofertas nuevas en su buzón y se da de baja desde él (spec 015, T29).
 - **Depende de:** los pasos 1 a 6, el paso 11 (periódicas que no se repiten con varios `worker` y Horma ya en el
   servidor, D-261: la tanda la lanza el `worker`, sin script de Windows) y DEP-06 (dominio y correo, antes de construir el buzón). Va en dos carriles:
-  B → C → D → H → F en el A y G → alertas en el B (D-312). Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
+  B → C → D → H → F en el A y G, solo el buzón, en el B (D-312 y D-355). Dos lotes de pruebas de Mar: a mitad y en la puerta (D-262).
 
 ### Paso 8 · Gasto por usuaria (spec 017; sustituye a RF-8.5 y RF-10.9d)
 
@@ -595,7 +587,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 9 · Salida a usuarias (sin spec propia)
 
 - **Por qué va ahí:** es la comprobación de que todo lo construido aguanta a personas reales.
-- **Historia:** ninguna nueva; valida las nueve.
+- **Historia:** ninguna nueva; valida todas menos US-007, que llega con el paso 10 (D-355).
 - **Qué incluye:**
   - Punto 6 · `evals-reales` otra vez en la CI para los PR a `main`, como check obligatorio. Con él, punto 9:
     la medición final de la fase 5 (~1,8 USD), solo si Mar la pide.
@@ -606,9 +598,15 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     pasadas). Un fallo grave se arregla; no se repite la pasada hasta que salga verde.
   - Lector de URL propio por capas (F1-E11, D-295): API pública del ATS → JSON-LD `JobPosting` → trafilatura, con
     Apify de respaldo. Antes de construirlo, se mide con 20-30 enlaces reales, sin gasto.
-  - Traza por candidatura (D-298): por candidatura, qué agente corrió, con qué entrada y salida y cuánto tardó, al
-    estilo de Langfuse o LangSmith. [pendiente: se decide en este paso la herramienta, si se guarda en el servidor
-    o con un subencargado, y qué datos personales entran; si hay subencargado, entra en la spec 015].
+  - Tras la prueba con las cinco personas (D-355; no frena la puerta de este paso):
+    - Alertas de empleo en su dirección de Horma (D-214; spec 011, bloque I): lector por portal, solo código; ofertas
+      privadas de la usuaria, «sin texto completo», sin abrir enlaces; las de InfoJobs, sin enlace. Sin analizador al
+      llegar y, si la oferta ya está en el catálogo común, se ve la del catálogo (D-307). Reenvío guiado en «Cuenta»,
+      con pasos por portal, capturas y aviso de la primera alerta; sin entrar en su buzón (D-309) y sin copia de las
+      alertas (D-308). La dirección se podrá crear sin activar el envío (D-215).
+    - Traza por candidatura (D-298): por candidatura, qué agente corrió, con qué entrada y salida y cuánto tardó, al
+      estilo de Langfuse o LangSmith. [pendiente: se decide entonces la herramienta, si se guarda en el servidor o con
+      un subencargado, y qué datos personales entran; si hay subencargado, entra en la spec 015].
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Revisión de líneas rojas otra vez, firmada por Mar (D-343: excepción del archivo original del CV, spec 015).
@@ -621,7 +619,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
     proyecto en el mismo servidor (0 €) o un servidor pequeño aparte (~4,6 € al mes); se elige entonces (D-264; spec
     018, T20).
-  - Lo técnico (`evals-reales` en la CI, red-teaming, lector de URL, traza por candidatura, repaso a 390 px y landing) se adelanta al carril
+  - Lo técnico (`evals-reales` en la CI, red-teaming, lector de URL, repaso a 390 px y landing) se adelanta al carril
     B (D-260): el paso queda con las personas.
 - **Puerta de salida:** `evals-reales` en verde y obligatorio; red-teaming en su mínimo (NFR-03, D-294); prueba con
   cinco personas hecha; evaluación de impacto hecha.
@@ -632,11 +630,18 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 
 - **Por qué va ahí:** un envío real no se deshace. Va el último, con todo probado y la parte legal cerrada.
 - **Historia:** US-001, fuera del modo prueba.
+- **Historia — US-007 [SHOULD HAVE / Riesgo Medio]: Horma sigue las respuestas.**
+  Como candidata, quiero que Horma lea las respuestas de las empresas y actualice mis candidaturas, para no
+  anotarlas a mano.
 - **Qué incluye:** ensayo real con Mar y escribir a empresas por correo, diciendo que lo
   envía un agente de IA (RES-05). La parte 3 de la 011 se especifica por adelantado y el canal del portal elegido se
   construye y se prueba contra una copia grabada de su formulario, sin tocar el portal real: el día del «sí» legal
   solo queda el ensayo (F17).
-- **Puerta de salida:** [pendiente: se fija al especificar la parte 3 de la 011].
+  Seguir las respuestas (RF-005; F3-D6; spec 011, bloque G2; D-355): Horma clasifica los correos de las empresas,
+  cambia el estado con «Deshacer», cierra con el correo de confirmación un envío «sin confirmar» y avisa si no llega en
+  24 h. Antes no se puede probar de verdad: en modo prueba ninguna empresa contesta.
+- **Puerta de salida:** [pendiente: se fija al especificar la parte 3 de la 011]. Incluye el eval `respuestas` en su
+  umbral, con las adversarias al 100 % (RF-11.20b).
 - **Depende de:** para especificar y construir, DEP-07 (portal elegido y sus condiciones, leídas); para enviar de
   verdad, el paso 9, DEP-03 y DEP-04.
 
@@ -678,7 +683,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | RF-002 | enviar una candidatura solo con la aprobación de la usuaria o dentro de una regla que ella ha confirmado y puede parar | 011 | 7 |
 | RF-003 | pararse y preguntar cuando falte un dato, aparezca un captcha o haya una duda; nunca adivinar | 011 | 7 |
 | RF-004 | dejar cada envío registrado y a la vista: documentos, respuestas con su origen, resultado y coste | 011 | 7 |
-| RF-005 | leer las respuestas de las empresas, casarlas con su candidatura y actualizar el estado, con «Deshacer» | 011 | 7 |
+| RF-005 | leer las respuestas de las empresas, casarlas con su candidatura y actualizar el estado, con «Deshacer» | 011 | 10 (el buzón y la copia, en el 7; D-355) |
 | RF-006 | sugerir puestos por niveles de evidencia y marcar solo los que la persona ya ha ejercido | 012 | 2 |
 | RF-007 | acompañar la nota de compatibilidad con un veredicto en palabras y citas comprobadas | 012 | 2 |
 | RF-008 | comprobar el PDF final y revisar CV y carta con tres lectores (ATS, IA de selección y recruiter) | 013 | 3 |
@@ -810,7 +815,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
   «generado con IA» y el modo real. Antes de cobrar, además: si cobrar la compatibilidad completa es cobrar
   intermediación (D-287; Ley 3/2023, art. 42.4), el desistimiento del pase y del paquete y el alta para facturar.
 - DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha (26-nov); ya no frena el paso 3.
-- DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
+- DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea el buzón del paso 7 y RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
 - DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264 y D-327); desbloquean el paso 11, parte 2.
