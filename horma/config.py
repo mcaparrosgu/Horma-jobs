@@ -40,6 +40,15 @@ class Ajustes(BaseSettings):
     horma_portal_prueba: str = "normal"  # variante del portal de mentira (RF-11.16)
     tope_coste_envio: float = 0.05  # USD: responder un formulario (modelo pequeño)
     horma_dominio_correo: str = "hormajobs.com"  # el de la dirección de Horma de cada usuaria (D-180)
+    horma_buzon: str = ""  # «local» (carpeta de `.eml`, pruebas) o «ses»; vacío, sin buzón
+    horma_buzon_carpeta: str = ""
+    aws_region: str = "eu-west-1"  # Irlanda (D-180)
+    aws_access_key_id: str = ""
+    aws_secret_access_key: str = ""
+    horma_s3_correo: str = ""  # el cubo donde SES deja lo recibido
+    horma_sns_tema: str = ""  # ARN del tema que avisa: solo se aceptan sus avisos
+    limite_copias_hora: int = 30  # copias por dirección y hora
+    buzon_callado_dias: int = 7
     # Cifra los datos de un envío (RF-11.9). Se genera una vez y no se cambia: sin ella no se leen.
     horma_clave_datos: str = ""
     horma_cuentas_prueba: str = ""  # correos verificados de Google separados por comas

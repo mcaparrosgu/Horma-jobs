@@ -5,9 +5,10 @@ responsable salen de los ajustes del servidor, nunca del código."""
 from horma import config
 
 POLITICA = {
-    "version": "2026-12-09",
-    "fecha": "9 de diciembre de 2026",
-    "cambios": "Explica «Tu entrevista» (qué se guarda, para qué y hasta cuándo) y el dictado por voz.",
+    "version": "2026-12-12",
+    "fecha": "12 de diciembre de 2026",
+    "cambios": "Explica «Horma envía por ti» (en modo de prueba), tu dirección de Horma y la copia de lo que "
+               "llegue a ella, el archivo original de tu CV y los signos al dictar en «Tu entrevista».",
 }
 
 # Texto del aviso del dictado en la nube (spec 016, RF-16.22): cambia si cambia el texto.
