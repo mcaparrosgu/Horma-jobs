@@ -223,8 +223,11 @@ y firma esta versión (D-353).
   - **A medias (12-dic):** hecho, con `tests/test_s15_t34_pregunta.py`: la pregunta (`preguntarOriginales` en
     `perfil.js`), la ficha, los avisos, «Tus consentimientos» y la política (sin versión nueva, D-311). Faltan las
     capturas a 1280 y 390 px (ya en `tests/capturas.js`), tras un `--build`.
-- [ ] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
+- [x] T35 — Purga de los originales y de las líneas quitadas de antes (RF-15.42) y clave fuera de las copias (018, RF-18.14).
   - **Test:** el comando anota la huella, borra el archivo, vacía `lineas_quitadas` y repetido no falla; antes de él, un original de antes
     cuenta como sin original; la copia de prueba no contiene la clave maestra.
+  - **Hecho (12-dic; `tests/test_s15_t35_purga.py`):** `horma cv purgar-originales` (sin `--borrar` solo cuenta),
+    dentro del contenedor `api`. La clave fuera de las copias, en `tests/test_s18_servidor_docker.py` (la corre la CI).
+    **Sin ejecutar con `--borrar` en ninguna Horma real:** espera el OK de Mar (T36).
 - [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
   retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.

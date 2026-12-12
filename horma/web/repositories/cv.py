@@ -64,6 +64,31 @@ def quitar_claves(s: Session, cv_id: int | None = None) -> list[str]:
         "and (cast(:i as bigint) is null or id = :i) returning ruta"), {"i": cv_id}).scalars())
 
 
+def de_antes(s: Session) -> list[dict]:
+    """Los documentos sin original guardado, de todas las usuarias (con la conexión del propietario)."""
+    return [dict(f) for f in s.execute(text(
+        "select id, ruta, huella from cv_archivos where clave_envuelta is null order by id for update"
+    )).mappings()]
+
+
+def rutas_conocidas(s: Session) -> set[str]:
+    return set(s.execute(text("select ruta from cv_archivos")).scalars())
+
+
+def poner_huella(s: Session, cv_id: int, huella: str) -> None:
+    s.execute(text("update cv_archivos set huella = :h where id = :i"), {"h": huella, "i": cv_id})
+
+
+def lineas_guardadas(s: Session) -> int:
+    return s.execute(text(
+        "select count(*) from cv_archivos where lineas_quitadas <> '[]'::jsonb")).scalar_one()
+
+
+def vaciar_lineas(s: Session) -> None:
+    s.execute(text("update cv_archivos set lineas_quitadas = '[]'::jsonb "
+                   "where lineas_quitadas <> '[]'::jsonb"))
+
+
 def eliminar(s: Session, cv_id: int) -> bool:
     return s.execute(text("delete from cv_archivos where id = :i"), {"i": cv_id}).rowcount == 1
 
