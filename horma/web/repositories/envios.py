@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from horma.tools.regla_envio import DIAS_SIN_REPETIR_EMPRESA
 
 _COLUMNAS = ("activo", "pausado", "filtros", "compatibilidad_minima", "tope_diario", "hora", "dias",
-             "reutilizar", "permiso_trabajo", "guardar_datos", "direccion")
+             "reutilizar", "permiso_trabajo", "guardar_datos")
 _JSONB = ("filtros", "permiso_trabajo")
 
 
@@ -28,6 +28,17 @@ def guardar(s: Session, usuaria_id: int, **campos) -> None:
                for k, v in campos.items()}
     cambios = ", ".join(f"{k} = cast(:{k} as jsonb)" if k in _JSONB else f"{k} = :{k}" for k in campos)
     s.execute(text(f"update envio_usuaria set {cambios} where usuaria_id = :u"), {**valores, "u": usuaria_id})
+
+
+def direccion(s: Session) -> str | None:
+    """La parte local de su dirección de Horma; el dominio es de configuración."""
+    return s.execute(text("select parte_local from direcciones_horma")).scalar_one_or_none()
+
+
+def crear_direccion(s: Session, usuaria_id: int, parte: str) -> bool:
+    """`False` si esa dirección ya es de otra o ella ya tiene una."""
+    return s.execute(text("insert into direcciones_horma (usuaria_id, parte_local) values (:u, :p) "
+                          "on conflict do nothing"), {"u": usuaria_id, "p": parte}).rowcount == 1
 
 
 def consentido(s: Session, tipo: str, version: str) -> bool:

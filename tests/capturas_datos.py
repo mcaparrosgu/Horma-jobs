@@ -4,18 +4,22 @@ import base64
 import hashlib
 import json
 import os
+import tempfile
 
 from fpdf import FPDF
 from itsdangerous import TimestampSigner
 from sqlalchemy import create_engine, text
 
+from horma.config import ajustes
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.web import cifrado, legal
+from horma.web.buzon.local import Local
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
 from horma.web.services import cuenta
+from horma.web.services.correo import procesar_correo
 from horma.web.services.cv import carpeta
 
 CV = "## Experiencia\nCamarera de sala y barra en Bar Sol, 2020-2023\nManejo de TPV y arqueo de caja"
@@ -99,9 +103,11 @@ with sesion_de(motor, u) as s:
     s.execute(text("update usuarias set contacto = cast(:c as jsonb) where id = :u"),
               {"c": json.dumps({"nombre": "Ana Prueba", "correo": "ana.prueba.correo.largo@ejemplo.test"}),
                "u": u})
-    s.execute(text("insert into envio_usuaria (usuaria_id, activo, direccion, permiso_trabajo) "
-                   "values (:u, true, :d, cast(:p as jsonb)) on conflict (usuaria_id) do nothing"),
-              {"u": u, "d": f"ana.prueba.{u}", "p": json.dumps({"ES": {"puedo": True, "patrocinio": False}})})
+    s.execute(text("insert into envio_usuaria (usuaria_id, activo, permiso_trabajo) "
+                   "values (:u, true, cast(:p as jsonb)) on conflict (usuaria_id) do nothing"),
+              {"u": u, "p": json.dumps({"ES": {"puedo": True, "patrocinio": False}})})
+    s.execute(text("insert into direcciones_horma (usuaria_id, parte_local) values (:u, :d) "
+                   "on conflict (usuaria_id) do nothing"), {"u": u, "d": f"ana.prueba.{u}"})
 
     # «Pendientes de ti» (T23): un envío parado con una pregunta, una casilla y un dato.
     if candidatura:
@@ -136,6 +142,14 @@ with sesion_de(motor, u) as s:
                 "'/_portal-prueba/politica', now())"),
                 {"u": u, "c": cid, "e": estado, "m": motivo, "cap": b"<p>Gracias</p>",
                  "r": json.dumps(respuestas)})
+
+# Un correo de la empresa que casa con el envío de prueba, por el mismo camino que uno de verdad (bloque G).
+correo = ("From: Seleccion <rrhh@grupo-plaza.example>\n"
+          f"To: ana.prueba.{u}@{ajustes().horma_dominio_correo}\n"
+          "Subject: Tu candidatura en Grupo Restaurador La Plaza Mayor\n\n"
+          "Hemos recibido tu candidatura.\n").encode()
+with tempfile.TemporaryDirectory() as carpeta_buzon:
+    procesar_correo(motor, Local(carpeta_buzon), "captura.eml", correo)
 
 # «Horma envía por ti» (bloque H): con el consentimiento sale el bloque; un portal en pausa, para Admin.
 cuenta.dar_consentimiento(motor, u, "envio", legal.VERSION_ENVIO, "captura")
