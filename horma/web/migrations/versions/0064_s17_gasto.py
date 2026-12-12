@@ -5,18 +5,19 @@ El plan y su periodo se calculan en un solo sitio, `periodo_usuaria` (RF-17.4); 
 `gastos_usuaria` (sus tareas y el análisis de las ofertas que añadió; nunca la ingesta, RF-17.5). Admin
 solo ve agregados (`uso_por_usuaria`, RF-15.24). Cada cuenta que ya existe recibe un pase de 30 días.
 
-Revision ID: 0063
-Revises: 0062
+Revision ID: 0064
+Revises: 0063
 """
 from alembic import op
 
-revision = "0063"
-down_revision = "0062"
+revision = "0064"
+down_revision = "0063"
 branch_labels = None
 depends_on = None
 
 ALERTAS = ("'gasto_dia', 'tasa_errores', 'ingesta_caida', 'ingesta_pausa', 'pdf_ilegible', "
-           "'envio_pausa', 'envio_tanda'")   # las de 0061
+           "'envio_pausa', 'envio_tanda', "   # las de 0061
+           "'envio_buzon', 'envio_limite', 'envio_rebote'")   # las de la 0065: la lista es fija
 AJUSTES = "'pase_dias', 'paquete_candidaturas', 'paquete_usd', 'gratuito_puntuar'"
 HOY = "(date_trunc('day', now() AT TIME ZONE 'Europe/Madrid') AT TIME ZONE 'Europe/Madrid')"
 # Solo la propia sesión o la del sistema, como `gasto_hoy_usuaria` (0022).

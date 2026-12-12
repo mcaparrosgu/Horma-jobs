@@ -11,6 +11,8 @@ import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 
+from horma.tools.comprobaciones import Fallo
+
 _ENCABEZADOS_ATS = ("experiencia", "formacion", "educacion", "idiomas", "habilidades", "competencias",
                     "perfil", "resumen", "certificaciones", "cursos", "contacto",
                     # secciones que el propio CV maestro escribe y que los filtros reconocen (RF-10.16a)
@@ -45,11 +47,15 @@ def errores_ats(contenido: str) -> list[str]:
         errores.append("no tiene encabezados de sección (## Experiencia, ## Formación…)")
     errores += [f"encabezado no estándar: «{s}»" for s in secciones
                 if not any(k in _sin_tildes(s) for k in _ENCABEZADOS_ATS)]
-    return errores
+    return [Fallo(x, "cv_formato_ats") for x in errores]
 
 
 def _palabras(texto: str) -> list[str]:
     return re.findall(r"[^\W_]+", _sin_tildes(texto))
+
+
+# el mismo papel con distinto nombre: «carné de manipulador» es «certificado de manipulador»
+ACREDITACIONES = frozenset({"carne", "carnet", "certificado", "acreditacion"})
 
 
 def _coincide(w: str, p: str) -> bool:
@@ -94,7 +100,7 @@ def _respaldada(clave: str, texto: str) -> bool:
             return True
         if niveles and max([_NIVELES.get(w, 0) for w in en_texto], default=0) < max(niveles):
             continue
-        if all(any(_coincide(w, p) for w in en_texto) for p in distintivas):
+        if all(any(_coincide(w, p) or {w, p} <= ACREDITACIONES for w in en_texto) for p in distintivas):
             return True
     return False
 

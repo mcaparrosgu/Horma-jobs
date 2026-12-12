@@ -50,8 +50,8 @@ tocar. Cada tabla nueva con dueña lleva su `usuaria_id`: «borrar mi cuenta» y
 recorren todas las tablas con dueña (F17).
 
 ## Arquitectura
-- **Agentes:** uno nuevo, `rellenador-formulario` (modelo pequeño); uno desaparcado, `clasificador-respuesta`, con la
-  etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el correo lo mueve el worker (o la ruta del aviso web) y el
+- **Agentes:** uno nuevo, `rellenador-formulario` (modelo pequeño); uno desaparcado con el paso 10 (D-355),
+  `clasificador-respuesta`, con la etiqueta «confirmación». RT-01, RT-02 y RT-13 no cambian: el correo lo mueve el worker (o la ruta del aviso web) y el
   navegador pide su trabajo a la API (D-256).
 - **Estado en un solo sitio (D-004, confirmado):** la fila de `envios`. Cada paso (`preparar`, `responder`, `puerta`,
   `enviar`, `confirmar`) es una función que toma la fila con bloqueo (`FOR UPDATE SKIP LOCKED`), avanza un paso y la
@@ -152,21 +152,24 @@ Con RLS por usuaria, salvo `portales_envio`.
   S3 y copia con SES: `From` del dominio (DMARC no deja conservar el original) y `Reply-To` con el remitente original.
 - Entrada: `POST /api/correo/entrante` recibe el aviso de SNS (firma comprobada) en producción; en local, la tarea
   `leer_buzon` lee S3 cada pocos minutos con el PC encendido. Las dos llaman a `procesar_correo()`.
-- `tools/emparejar_correo.py` → `flows/clasificar_respuesta.py` → evento con origen `correo` y «Deshacer».
+- `tools/emparejar_correo.py` → evento con origen `correo`, sin modelo. Después de las cinco personas (D-355, bloque
+  G2): `flows/clasificar_respuesta.py` → etiqueta, cambio de estado y «Deshacer»; y la tarea `aviso_24h`.
+- Política de privacidad, versión única del paso 7 (D-311; T40): el envío, la dirección de Horma y su copia, los signos
+  del dictado (D-321; su texto, en el bloque I) y, si aún no ha salido, el archivo original del CV (015, bloque O).
 - Límite de copias por dirección y hora en `web/limites.py`, con alerta.
-- Los correos de Horma a la usuaria (víspera, aviso de 24 h) salen por SES desde el dominio; las alertas a la
+- Los correos de Horma a la usuaria (víspera y, con el paso 10, aviso de 24 h) salen por SES desde el dominio; las alertas a la
   administradora siguen por su SMTP. SES empieza en su modo de pruebas (solo direcciones verificadas): basta para esta
   parte; salir de él es de la parte 3.
 
 ## Bloque H · Tanda, control y vigilancia (rama `envio-h`)
-- Tareas `aviso_vispera`, `tanda`, `vigilar_portales`, `aviso_24h` y `limpiar_envios` en el programador de la 014
-  (RF-14.8). La hora, con el huso de la usuaria. Una tanda por usuaria y día (clave única por fecha).
+- Tareas `aviso_vispera`, `tanda`, `vigilar_portales` y `limpiar_envios` (esta, en G) en el programador de la 014
+  (RF-14.8); `aviso_24h`, con G2. La hora, con el huso de la usuaria. Una tanda por usuaria y día (clave única por fecha).
 - `tanda`: avanza los `en_tanda` hasta el tope; «Parar todo» y el apagado general (en `ajustes_sistema`, como los topes
   de la ingesta, D-169) se miran antes de cada envío.
 - `static/candidaturas.*`: bloque «Horma envía por ti». `static/envios.*` (Admin): portales, «Reactivar» y apagado.
 
 ## Bloque I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309)
-Carril B, tras G (F17, apartado 5; D-312). Sin agente nuevo ni llamada nueva al modelo: el correo y sus ofertas los lee
+Después de la prueba con las cinco personas (D-355); los lectores (T48 y T49) ya están en `main`. Sin agente nuevo ni llamada nueva al modelo: el correo y sus ofertas los lee
 el código, y la oferta no pasa por `analizador-oferta` al llegar (D-307).
 
 ```
@@ -232,7 +235,9 @@ correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), sa
   alerta de <portal>», una sola vez, con `avisos_vistos` (clave `alerta_llega_<portal>`), al abrir Horma.
 - **Avisos y límites:** alerta reconocida sin ofertas, aviso a la administradora con portal, fecha y tamaño, sin
   datos personales (RF-11.36h); más de 200 ofertas de alertas al día por usuaria, las demás se descartan y se avisa.
-- **Política de privacidad** (RF-15.21): versión nueva con un párrafo de la dirección y las alertas.
+- **Política de privacidad** (RF-15.21): versión nueva con un párrafo de las alertas.
+  El de los signos del dictado va antes, en la versión única del paso 7 (D-311, D-321; T40): al terminar de dictar, el modelo de IA pone los signos a lo dictado, sin nombre
+  ni contacto y sin cambiar ninguna palabra (spec 016, RF-16.24b).
 - **Simple primero, descartado:** pasar cada oferta por `analizador-oferta` (D-307: unos 1,2 USD por pase con tres
   alertas al día [E], y en el gratuito se acaba el tope en una semana); un lector con modelo (D-194 lo descarta);
   una tabla de ofertas de alerta aparte (las propias ya tienen RLS y pantalla); «Conectar mi correo» con Gmail u
@@ -257,7 +262,7 @@ correo ─▶ procesar_correo (G) ─┬─▶ copia a su correo (RF-11.18b), sa
 | Navegador con pasos fijos | 0 USD de modelo |
 | Por envío, con su candidatura | ~0,13-0,19 USD (F3) |
 | Eval `formulario` (real, ~30 casos) | 🛑 ~0,1-0,3 USD por pasada [E]; estimación antes |
-| Eval `respuestas` (real, 30 casos y los nuevos) | 🛑 ~0,1-0,2 USD por pasada [E]; estimación antes |
+| Eval `respuestas` (real, 30 casos y los nuevos; con el paso 10, D-355) | 🛑 ~0,1-0,2 USD por pasada [E]; estimación antes |
 | Dominio | ~10-15 € al año |
 | SES y S3 | Céntimos: 0,10 USD por 1.000 correos recibidos [L] |
 | Alertas: leer y guardar (bloque I) | 0 USD: código, sin modelo (D-307) |

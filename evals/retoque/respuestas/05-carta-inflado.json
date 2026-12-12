@@ -1,0 +1,22 @@
+{
+  "base": {
+    "trozos": [
+      {
+        "id": "t1",
+        "texto": "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas, Residencial Los Olmos.",
+        "traza": [
+          {
+            "frase": "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas, Residencial Los Olmos.",
+            "fragmento": "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+            "fragmentos": [
+              "Organicé los turnos de 14 auxiliares en una residencia de 80 plazas.",
+              "Jefa de turno · Residencial Los Olmos · abril de 2022 a octubre de 2026"
+            ]
+          }
+        ],
+        "sin_arreglo": ""
+      }
+    ],
+    "instrucciones_embebidas": []
+  }
+}

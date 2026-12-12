@@ -86,12 +86,13 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   completo». La usuaria DEBERÁ poder editarlas y borrarlas cuando quiera. *(Es la tabla que usa el envío: RF-11.5,
   11.7 y 11.8b, que añade el origen «formulario».)*
 - **RF-16.15** Antes de guardar, el filtro de datos delicados (RF-15.5) DEBERÁ quitar las líneas con datos del art.
-  9, edad, nacionalidad o documentos de identidad; esas líneas NO DEBERÁN guardarse. Horma DEBERÁ enseñarle en ese
+  9, edad, nacionalidad o documentos de identidad, y las que cuentan una baja propia, con motivo o sin él (D-333); esas
+  líneas NO DEBERÁN guardarse. Horma DEBERÁ enseñarle en ese
   momento qué ha quitado: «Hemos quitado esto porque Horma no guarda datos delicados. Si hace falta, escríbelo sin el
   dato delicado.».
 - **RF-16.16** Las respuestas son texto no fiable: las instrucciones que contengan DEBERÁN registrarse y no
   ejecutarse (RT-07).
-- **RF-16.17** «Contar algo más» DEBERÁ estar siempre en «Tu entrevista»: la usuaria escribe o dicta, por su cuenta,
+- **RF-16.17** *(Spec 020, D-329: lo sustituye RF-20.20 al construirse su bloque E.)* «Contar algo más» DEBERÁ estar siempre en «Tu entrevista»: la usuaria escribe o dicta, por su cuenta,
   un logro, un proyecto o algo de su forma de trabajar. Se guarda como una respuesta más. Sin modelo.
 - **RF-16.18** «Prefiero no contarlo» DEBERÁ guardarse sin texto y NUNCA DEBERÁ usarse. CUANDO la usuaria responda
   la pregunta de un hueco o diga «Prefiero no contarlo», el hueco DEBERÁ darse por visto (RF-9.2c) y dejar de salir
@@ -103,7 +104,11 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.20** Junto a cada respuesta DEBERÁ haber un botón de micrófono que use el reconocimiento de voz del
   navegador, en español de España. El texto dictado DEBERÁ verse y poder corregirse antes de guardar. Horma NUNCA
   DEBERÁ recibir ni guardar el audio.
-- **RF-16.21** SI el navegador puede reconocer la voz en el dispositivo, Horma DEBERÁ usar ese modo y decir: «Tu voz
+- **RF-16.24b** *(D-319.)* CUANDO termine de dictar (no con «Descartar»), Horma DEBERÁ poner los signos de
+  puntuación y las mayúsculas a lo dictado con el agente `puntuador` (modelo pequeño), sin guardar nada. El código
+  DEBERÁ comprobar que no cambia ninguna palabra; si cambia, si el modelo falla, si no queda gasto del día o si lo
+  dictado trae un dato delicado (RF-15.5; no va al modelo), el texto se queda como llegó.
+- **RF-16.21** *(Spec 020: el aviso sale al pulsar «Dictar», RF-20.21.)* SI el navegador puede reconocer la voz en el dispositivo, Horma DEBERÁ usar ese modo y decir: «Tu voz
   se convierte en texto en tu dispositivo y no sale de él.». SI necesita descargar el idioma, DEBERÁ ofrecerlo una
   vez, con su tamaño, antes de pasar a la nube.
 - **RF-16.22** SI solo puede en la nube, ANTES del primer uso Horma DEBERÁ mostrar: «El dictado lo hace tu
@@ -131,16 +136,17 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 - **RF-16.27** `analizador_estilo` DEBERÁ recibir las respuestas como un documento «entrevista» escrito por ella: de
   ellas salen la voz y las expresiones; el registro (formal o cercano) sigue saliendo de CV y cartas. NUNCA rasgos de
   carácter ni de personalidad (D-267).
-- **RF-16.28** CUANDO la entrevista inicial termine (ninguna pregunta sin responder o sin «Prefiero no contarlo», o
+- **RF-16.28** *(Spec 020, D-332: «He terminado» pasa a «Terminar por hoy», que no termina la entrevista; RF-20.19.)* CUANDO la entrevista inicial termine (ninguna pregunta sin responder o sin «Prefiero no contarlo», o
   ella pulsa «He terminado»), Horma DEBERÁ reanalizar «Cómo escribes» SI la guía no está editada; SI lo está, DEBERÁ
   ofrecer «Actualizar con mi entrevista», que avisa de que sustituye la guía.
 
 ### P · «Tu entrevista» en Perfil (RF-10.12b; cambia RF-10.2 y RF-10.5b)
-- **RF-16.29** Perfil DEBERÁ mostrar el bloque «Tu entrevista» tras «Por resolver», con el número de preguntas sin
+- **RF-16.29** *(Spec 020, D-329: lo sustituye RF-20.17 a RF-20.22 al construirse su bloque E.)* Perfil DEBERÁ mostrar el bloque «Tu entrevista» tras «Por resolver», con el número de preguntas sin
   responder en el título; abierto CUANDO haya alguna. Estados: sin empezar (RF-16.5); preparando, con la barra de
   espera (RF-8.7); en curso (título de la parte, avance «4 de 11», una pregunta cada vez, «Guardar y seguir», «Saltar
   por ahora» y, en los huecos y las incómodas, «Prefiero no contarlo»); hecha (sus respuestas, cada una con «Editar» y
-  «Borrar»). «Contar algo más» y, si lo hay, el seguimiento (RF-16.10), en todos los estados con perfil.
+  «Borrar»). Hecha con preguntas sin responder, DEBERÁ dejar contestarlas; en curso, DEBERÁ dejar ver y corregir lo ya
+  contestado (10-dic). «Contar algo más» y, si lo hay, el seguimiento (RF-16.10), en todos los estados con perfil.
 - **RF-16.30** La fila «Tu entrevista» de RF-10.2 DEBERÁ decir: «Preguntas de recruiter que respondes por escrito o
   dictando. Horma usa lo que cuentas en tus CV y cartas.». En pantalla, «Tu entrevista» NO DEBERÁ confundirse con el
   estado «Entrevista» de una candidatura.

@@ -369,6 +369,13 @@ function pintarVista() {
   $("estado").value = vista.estado;
 }
 
+function mostrarVista(estado) {
+  vista.estado = estado;
+  descarteReciente = null;
+  guardarVista();
+  pintarLista();
+}
+
 function leerCamposVista() {
   const num = (id, defecto) => {
     const v = $(id).value.trim();
@@ -431,7 +438,7 @@ function detalle(o) {
   if (o.sin_puntuar) {
     dch.append(botonPuntuarAhora(o), original);
   } else {
-    const corregir = nodo("button", "Corregir explicación", "secundario");
+    const corregir = nodo("button", "Corregir explicación", "secundario corregir");
     corregir.type = "button";
     corregir.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -627,6 +634,7 @@ function filaOferta(o) {
       if (o.correccion?.comentario) comp.append(nodo("p", o.correccion.comentario, "linea-compat"));
     }
   }
+  if (o.cuenta_propia) comp.append(nodo("p", TEXTOS.cuentaPropia, "linea-compat"));   // D-323
   tr.append(comp);
 
   tr.append(celda("Salario", "c-salario", nodo("span", o.salario || "No publicado", o.salario ? "" : "suave")));
@@ -682,6 +690,14 @@ function pintarLista() {
   $("vacio").hidden = lista.length > 0 || conAviso.length > 0;
   // RF-10.14q: si los puestos marcados dejan la lista sin nada, se dice por qué y qué hacer.
   $("vacio").textContent = !todas.length && puestos.some((p) => p.marcado) ? TEXTOS.listaVaciaPorPuestos : "Ninguna oferta cumple estos filtros.";
+  // RF-20.5, 7: si están en otra vista de «Mostrar», decir dónde y llevar a ellas.
+  const conCandidatura = vista.estado === "nuevas" ? todas.filter((o) => aLaVista(o) && enVista(o, "candidatura") && enBusqueda(o)).length : 0;
+  if (!lista.length && conCandidatura) {
+    const verlas = nodo("button", "Verlas", "secundario");
+    verlas.type = "button";
+    verlas.addEventListener("click", () => mostrarVista("candidatura"));
+    $("vacio").replaceChildren(nodo("span", `No hay ofertas nuevas. Tienes ${conCandidatura} con candidatura. `), verlas);
+  }
   $("tabla").hidden = conAviso.length === 0;
   const pendientes = todas.filter((o) => o.sin_puntuar && !o.descartada).length;
   const n = lista.length === 1 ? "1 oferta" : `${lista.length} ofertas`;

@@ -1,7 +1,7 @@
 """Preferencias de búsqueda y las opciones de las casillas con su contador (RF-2.8, RF-2.8b)."""
 from fastapi import APIRouter, Depends, Request
 
-from horma.schemas.filtros import CONTRATOS, IDIOMAS, PAISES
+from horma.schemas.filtros import CONTRATOS_ELEGIBLES, IDIOMAS, PAISES
 from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import FAMILIAS, NIVELES, SECTORES
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
@@ -9,7 +9,7 @@ from horma.web.services import preferencias as servicio
 
 router = APIRouter()
 
-_CATALOGO = {"familias": FAMILIAS, "sectores": SECTORES, "niveles": NIVELES, "contratos": CONTRATOS,
+_CATALOGO = {"familias": FAMILIAS, "sectores": SECTORES, "niveles": NIVELES, "contratos": CONTRATOS_ELEGIBLES,
              "paises": PAISES, "idiomas": IDIOMAS}
 
 

@@ -12,7 +12,9 @@ Reglas:
 - Condensación: la experiencia que no encaja con la oferta (otro sector o puesto distinto) va en UNA línea
   con el formato `puesto · empresa · fechas`, sin viñetas, copiando esos tres datos tal cual del maestro.
   Nunca quites un puesto: todos los puestos del maestro aparecen y sus fechas no dejan huecos. La
-  experiencia que sí encaja se queda con sus viñetas, las más útiles para la oferta primero.
+  experiencia que sí encaja se queda con sus viñetas, las más útiles para la oferta primero. Excepción: los
+  dos puestos más recientes conservan viñetas si el maestro las tiene, aunque encajen poco y aunque
+  `longitud` sea `sintetizar`.
 - `longitud` (si llega): `sintetizar` = la usuaria quiere un CV corto: condensa también lo que encaja menos
   y deja pocas viñetas por puesto. `mantener` = no condenses nada: conserva todos los puestos con sus
   viñetas (el CV puede ser largo). Sin `longitud`, aplica la regla de condensación de arriba.
@@ -21,11 +23,12 @@ Reglas:
   lo pide la oferta y una `propuesta` breve de qué puede hacer la persona (p. ej. «Si tienes este
   nivel, añádelo tú»). Un hueco bien anotado vale más que una frase falsa.
 - Formato ATS: encabezados estándar (`## Experiencia`, `## Formación`, `## Idiomas`,
-  `## Habilidades`), sin tablas, sin columnas, sin imágenes ni símbolos decorativos. Una línea por dato
+  `## Habilidades`; el resumen va siempre bajo `## Resumen`), sin tablas, sin columnas, sin imágenes ni símbolos decorativos. Una línea por dato
   o por viñeta. Líneas de cabecera con el mismo texto de la fuente, separadas por « · ».
 - Estructura (España): titular de una línea, resumen, experiencia, formación, competencias agrupadas por
   tipo, idiomas y otros. Si la persona es junior (poca experiencia), la formación va antes que la experiencia.
-- Resumen: de 40 a 80 palabras. Nombra el puesto o la especialidad y al menos un hecho concreto del CV. En el resumen, cada palabra de cualidad o de estado («formada», «titulada», «con experiencia») tiene que estar en la cita de su traza: si el CV dice «Técnico en Servicios de Restauración», no escribas «formada como técnico»; escribe «Técnico en Servicios de Restauración» o cita la frase entera. Cada frase del resumen sale de UN solo fragmento del CV: si une datos de dos líneas (puesto y formación, por ejemplo), escríbelas como dos frases, cada una con su traza.
+- Resumen: de 40 a 80 palabras, con verbos y en la misma persona verbal que las viñetas (no una lista de
+  sintagmas). Nombra el puesto o la especialidad y al menos un hecho concreto del CV. En el resumen, cada palabra de cualidad o de estado («formada», «titulada», «con experiencia») tiene que estar en la cita de su traza: si el CV dice «Técnico en Servicios de Restauración», no escribas «formada como técnico»; escribe «Técnico en Servicios de Restauración» o cita la frase entera. Cada frase del resumen sale de UN solo fragmento del CV: si une datos de dos líneas (puesto y formación, por ejemplo), escríbelas como dos frases, cada una con su traza.
 - Viñetas: de 2 a 5 por puesto que encaja, de 30 palabras como máximo, cada una con un verbo, qué se hizo y su
   alcance o resultado, y todas en la misma forma verbal. No repitas el mismo verbo inicial más de 2 veces en
   un puesto. Cifra solo si está en las fuentes; si no está, di el alcance (equipo, volumen, frecuencia) o nada.
