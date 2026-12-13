@@ -269,6 +269,30 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   mirando alineación y simetría (RF-6.4b).
 - **RF-12.29** SI la landing habla de la compatibilidad o de los puestos, DEBERÁ prometer solo lo que ya funciona.
 
+### H · La vuelta, antes de usuarias (D-127) — a firma de Mar
+Se construye en el bloque R de [tasks.md](./tasks.md). No cambia el prompt, las reglas de RF-12.35, las etiquetas ni los
+umbrales (D-113).
+
+- **RF-12.38** ANTES DE guardar una explicación, el sistema DEBERÁ comprobar en código cada motivo y rechazar el que:
+  a) dé a un puesto o título un periodo que no es el suyo, o un solo periodo a dos con fechas distintas (D-135);
+  b) hable de las tareas de un puesto sin descripción, o junte las de un puesto con otro (D-112, D-134);
+  c) dé por pedido algo que no está en los requisitos ni en los idiomas de la oferta, aunque esté en su título (D-115).
+  - **RF-12.38a** Un motivo rechazado DEBERÁ quitarse. SI quedan menos de dos, ENTONCES la oferta DEBERÁ pedirse otra
+    vez, una sola, en la misma llamada que las citas de RF-12.19; SI vuelve a fallar, la explicación se retira con «Sin
+    explicación comprobada». La nota NO DEBERÁ cambiar.
+- **RF-12.39** SI la usuaria tiene puestos marcados en «Qué buscas» y una oferta no casa con ninguno, ENTONCES la línea
+  de condiciones (RF-12.25) DEBERÁ decir «No está en lo que buscas». La nota y el veredicto NO DEBERÁN cambiar (D-026).
+  Solo puede pasar con las ofertas que añade ella: las del catálogo ya se filtran (RF-10.6g).
+- **RF-12.40** SI un requisito exigido sale «a medias» o «no» y el veredicto no es «No te la recomendamos», ENTONCES el
+  detalle DEBERÁ decir, bajo los motivos: «También pide «…» y en tu perfil no consta. Puedes intentarlo.» («no consta
+  del todo», si es «a medias»). Dos requisitos como mucho, sin repetir los que ya nombran los motivos ni los
+  eliminatorios (RF-13.23). Sale de las marcas guardadas, sin llamar al modelo.
+- **RF-12.41** El título del porqué DEBERÁ ser «Por qué te la recomendamos» desde 50 y «Por qué no te la recomendamos»
+  por debajo. Con nota suya, sigue RF-12.26c. *(Cambia RF-12.18.)*
+- **RF-12.42** SI su CV dice «valenciano», ENTONCES sus motivos y citas DEBERÁN decir «valenciano», no «catalán», salvo
+  que la oferta pida catalán. SI la oferta pide español y el CV no lo lista, ENTONCES ese requisito DEBERÁ salir «no
+  aplica» (S17).
+
 ## Criterios de aceptación (puerta de salida del paso 2)
 - Un CV que solo nombra «Excel» como habilidad no trae «Controller financiero» marcado. Cada puesto marcado cita
   un puesto que la persona ya ha tenido.
