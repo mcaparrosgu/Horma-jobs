@@ -52,13 +52,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T05 — Cierre del bloque: capturas de las condiciones (con y sin la parte del pago), la entrada y «lo que cambia»;
   suite en verde y PR.
 
-### C · `cobro` (RF-19.1 a 19.19, 19.25 a 19.29) · del 8 al 14-ene
+### C · `cobro` (RF-19.1 a 19.19, 19.26 a 19.29) · del 8 al 14-ene
 - [ ] T06 — Modos del cobro y arranque (RF-19.1): `HORMA_COBRO_MODO`, claves en `config.py` y `.env.example`.
   - **Test:** `apagado` de fábrica: `compra` nulo y rutas de compra 404; `prueba`: solo administradoras; `real` no
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.
 - [ ] T07 — Migración `s19_cobro` (número, al fusionar): `compras`, `paquetes.desistido_en`, precios en
-  `ajustes_sistema`, columnas de `usuarias`, `confirmar_compra` y `ventas_mes`; `compras` en el registro de tablas con
+  `ajustes_sistema`, columnas de `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
   dueña, con RLS (RF-19.26).
   - **Test:** el de RT-22 (la base frente al registro) en verde; una usuaria no lee las compras de otra; `CHECK` de
     producto y estado.
@@ -100,8 +100,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
     «Descargar mis datos» las incluye sin identificadores de Stripe que no sean los suyos.
-- [ ] T17 — «Ventas del mes» en Admin (RF-19.25).
-  - **Test:** los agregados de RF-19.25 con compras sembradas; ningún identificador en la respuesta.
 - [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
