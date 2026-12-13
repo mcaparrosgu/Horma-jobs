@@ -231,3 +231,5 @@ y firma esta versión (D-353).
     **Sin ejecutar con `--borrar` en ninguna Horma real:** espera el OK de Mar (T36).
 - [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
   retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.
+  - **Prueba de Mar, hecha (13-dic, 10:16):** «he probado la subida del CV, todo bien». Recuento de la purga, sin borrar
+    (13-dic, su Horma local): 3 originales y 0 documentos con líneas quitadas. Falta su OK; la casilla, al hacer la purga.
