@@ -114,7 +114,7 @@ Pequeña y aparte para fusionarla antes de desplegar (018, semana 2): sin ella, 
   vieja, la ve antes de seguir.
 
 ## Bloque N · Correo con tus ofertas nuevas (RF-15.29 a 15.35; D-324, paso 7)
-Tras el resto del paso 7, en el carril A: usa su correo saliente (SES, D-180) y sus tareas periódicas.
+Tras el resto del paso 7, en el carril B (D-362): usa su correo saliente (SES, D-180) y sus tareas periódicas.
 
 - **Datos (una migración pequeña):** en los ajustes de la usuaria, `correo_ofertas` (`nunca`, `semanal` o `diario`;
   `nunca` de fábrica) y `correo_ofertas_ultimo` (fecha del último enviado). El consentimiento, con el de siempre.
