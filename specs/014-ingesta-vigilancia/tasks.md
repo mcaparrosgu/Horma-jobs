@@ -428,6 +428,15 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   desde el cursor. Gasto de ingesta: 1,000048 USD con tope de 1,00 (9, 10 y 11-dic,
   por debajo): 0,00005 USD por encima del tope; si invalida el día, lo decide Mar al cerrar la puerta. Sin cambios en las fechas: día 7,
   el 15-dic; Himalayas, el 16.)*
+  *(Día 5, el 13-dic: **cuenta por las pasadas salvo Himalayas, pendiente**. 38 de las 39 activas tienen una pasada
+  completa. Las 24 de Greenhouse (738 a 761; las que reciben 0, sin cambios), Arbeitnow (736), BOA (767), BOE (766),
+  Castilla-La Mancha (771), ECyL (764), Feina Activa (763), Infoempleo (769), Mapfre (765), McDonald's (770), Stratos
+  (768) y Workable (762). SAE, 776: completa a las 18:17 (508 recibidas, 18 retiradas, 0 errores). Teamtailor: la 772 se
+  cortó a los 20 min y la 774 la completó. Jobicy: 737 completa; la 775 falló a las 14:30 porque `jobicy.com` rechazó la
+  conexión al leer su `robots.txt` (corte de la fuente, D-280). Himalayas, no completa: la 773 retomó desde el cursor
+  (con eso cuenta el día 4) y la cortó su servidor («Server disconnected») tras 1.480 recibidas, 0 nuevas; el día 5
+  cuenta por D-280 solo si la pasada del 14-dic retoma desde el cursor. Gasto de ingesta: 0,999724 USD con tope de 1,00
+  (Apify, 0).)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
