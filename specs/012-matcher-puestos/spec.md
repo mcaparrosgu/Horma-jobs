@@ -269,7 +269,7 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   mirando alineación y simetría (RF-6.4b).
 - **RF-12.29** SI la landing habla de la compatibilidad o de los puestos, DEBERÁ prometer solo lo que ya funciona.
 
-### H · La vuelta, antes de usuarias (D-127) — a firma de Mar
+### H · La vuelta, antes de usuarias (D-127) — firmada el 13-dic (D-363)
 Se construye en el bloque R de [tasks.md](./tasks.md). No cambia el prompt, las reglas de RF-12.35, las etiquetas ni los
 umbrales (D-113).
 

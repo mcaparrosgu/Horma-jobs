@@ -70,7 +70,7 @@ Están en los informes F4 (`docs/investigacion/f4-puestos-afines.md`, apartado 8
 ## Copia ciega (26-nov)
 Requisito de Mar: el género no influye en los puestos sugeridos ni en la nota (D-047). Decisiones D-043 a D-052.
 
-## La vuelta, antes de usuarias (13-dic; D-127 y D-362) — a firma de Mar
+## La vuelta, antes de usuarias (D-127 y D-362) — firmada el 13-dic (D-363)
 **De qué se parte** (medido sobre lo grabado, 0 USD):
 - **La nota no es el problema.** Las seis últimas pasadas reales dan 0,907-0,963 y orden 6 de 6.
 - **Los rechazos graves se repiten y caben en código.** Son seis en las pasadas del 28 y 29-nov: 06, 47 (dos), 48 (dos) y

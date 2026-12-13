@@ -163,7 +163,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
   inventados, D-116) y prueba manual (lote 2, con B4, D-124; la espera del modelo al puntuar sube a 240 s, D-126);
   `specs/index.md`, PRD y `docs/decisiones.md` al día; PR.
 
-### R · La vuelta, antes de usuarias (RF-12.38 a 12.42; D-127 y D-362) — a firma de Mar
+### R · La vuelta, antes de usuarias (RF-12.38 a 12.42; D-127 y D-362) — firmada el 13-dic (D-363)
 Carril B, 17 y 18-dic, o detrás de OVH si Mar contrata antes el VPS. Rama `matcher-r`, desde `main` al día tras las fusiones
 del 16-dic (#139 y #168 tocan `services/recomendaciones.py`, `ofertas.js` y `textos.js`). Sin migración. **No se toca** el
 prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [clarifications.md](./clarifications.md).
@@ -189,7 +189,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Comprobar, sin ampliar:** si «Qué buscas» sigue contando (0) en un puesto con una oferta recién añadida. Si es una línea,
     se arregla; si no, se anota.
   - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
-- [ ] T35 — 🛑 *Solo si Mar lo firma aparte.* Tandas de 10 en vez de 30 (F26, hallazgo 3).
+- [ ] T35 — 🛑 *Fuera de la firma de D-363: solo si Mar la aprueba aparte.* Tandas de 10 en vez de 30 (F26, hallazgo 3).
   - **Medida:** dos perfiles inventados, con las mismas 30 ofertas del set cada uno: dos veces en una tanda de 30 (da el ruido) y
     una en tres de 10. Sin revisor. ~0,6 USD; tope 0,8.
   - **Se cambia si:** coinciden de franja al menos tantas ofertas como entre las dos de 30, menos tres; ninguna salta dos
@@ -214,7 +214,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - **T21:** si no aprueba, el paso sigue «medido, sin aprobar», sin más cambios ni otro examen con esas ofertas. Los fallos quedan
   con su porqué y se diagnostican antes de abrir a usuarias.
 - **Si T21 aprueba y T15 no,** decide Mar con las cifras: T21 es lo que ve una usuaria.
-- **Gasto:** al llegar a un tope se para; no se sube solo. El sobre: 2,6 USD estimados, tope 3,0; con T35, 3,2 y 3,8.
+- **Gasto:** al llegar a un tope se para; no se sube solo. El sobre (D-363): 2,6 USD estimados, tope 3,0. T35, si se aprueba, lleva el suyo (0,6; tope 0,8).
 
 ### Cambios pequeños
 - [x] Arreglos de Ofertas: «Mi valoración» y «Quitar mi valoración» (D-128), y los datos de cada oferta ordenados,
