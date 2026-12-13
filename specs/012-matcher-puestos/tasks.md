@@ -168,7 +168,7 @@ Carril B, 17 y 18-dic, o detrás de OVH si Mar contrata antes el VPS. Rama `matc
 del 16-dic (#139 y #168 tocan `services/recomendaciones.py`, `ofertas.js` y `textos.js`). Sin migración. **No se toca** el
 prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [clarifications.md](./clarifications.md).
 
-**Orden:** 17-dic, T32 a T34 · 18-dic, T35 (si se firma), T15, T36 y PR · 19 o 20-dic, T21.
+**Orden:** 17-dic, T32 a T34 · 18-dic, T35, T15, T36 y PR · 19 o 20-dic, T21.
 
 - [ ] T32 — Comprobador de motivos (RF-12.38): `tools/comprobar_motivos.py`, función pura, tras las citas en
   `flows/recomendar.py`.
@@ -189,11 +189,13 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Comprobar, sin ampliar:** si «Qué buscas» sigue contando (0) en un puesto con una oferta recién añadida. Si es una línea,
     se arregla; si no, se anota.
   - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
-- [ ] T35 — 🛑 *Fuera de la firma de D-363: solo si Mar la aprueba aparte.* Tandas de 10 en vez de 30 (F26, hallazgo 3).
+- [ ] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
   - **Medida:** dos perfiles inventados, con las mismas 30 ofertas del set cada uno: dos veces en una tanda de 30 (da el ruido) y
     una en tres de 10. Sin revisor. ~0,6 USD; tope 0,8.
   - **Se cambia si:** coinciden de franja al menos tantas ofertas como entre las dos de 30, menos tres; ninguna salta dos
     franjas; y las primeras notas llegan en 20 s o menos. Si no, se queda en 30 y se anota.
+  - **Coste:** se mide lo que cuesta puntuar las 30 ofertas de cada forma (`llm_llamadas`) y se anota aquí y en D-364. Lo
+    estimado es ~15 % más con tandas de 10.
   - **Con el cambio:** 15 tandas como mucho (siguen siendo 150 ofertas), y se para tras tres tandas seguidas sin ninguna nota
     en su rango. **Test:** las dos cosas. Va antes de T36, para que el examen mida lo que se verá.
 - **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
@@ -214,7 +216,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - **T21:** si no aprueba, el paso sigue «medido, sin aprobar», sin más cambios ni otro examen con esas ofertas. Los fallos quedan
   con su porqué y se diagnostican antes de abrir a usuarias.
 - **Si T21 aprueba y T15 no,** decide Mar con las cifras: T21 es lo que ve una usuaria.
-- **Gasto:** al llegar a un tope se para; no se sube solo. El sobre (D-363): 2,6 USD estimados, tope 3,0. T35, si se aprueba, lleva el suyo (0,6; tope 0,8).
+- **Gasto:** al llegar a un tope se para; no se sube solo. El sobre (D-363): 2,6 USD estimados, tope 3,0. T35 lleva el suyo (D-364): 0,6, tope 0,8.
 
 ### Cambios pequeños
 - [x] Arreglos de Ofertas: «Mi valoración» y «Quitar mi valoración» (D-128), y los datos de cada oferta ordenados,
