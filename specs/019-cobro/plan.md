@@ -18,7 +18,7 @@ Rutas relativas a `horma/`, del 11-dic (`f9b1165`). Se construye sobre la 017 (`
 **Simple primero. Descartado:** Checkout embebido o un formulario propio de pago (cargan el JavaScript de Stripe en
 Horma; S3); suscripciones, clientes y productos guardados en Stripe (pago único y precio desde Admin; S5, S12); Stripe
 Tax (S10); una numeración de facturas propia (S9); una tabla de avisos procesados (el estado de la compra basta; S8);
-una pantalla de Admin para cada compra (el panel de Stripe; S29); un interruptor del cobro en Admin (S1); una casilla
+ventas o compras en Admin (el panel de Stripe; S29, D-361); un interruptor del cobro en Admin (S1); una casilla
 para aceptar las condiciones (S24); y una pantalla de «lo que cambia» propia de las condiciones (la de la política;
 S22). Lo nuevo: un módulo de Stripe, una tabla, un aviso web, tres pantallas, una página legal y tres correos.
 
@@ -51,8 +51,8 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
 - **`ajustes_sistema`**: `precio_pase_cent` (999) y `precio_paquete_cent` (399), con su fábrica.
 - **`usuarias`**: `condiciones_version` y `condiciones_vistas_en` (como `politica_version`, 0055) y `avisos_fin_pase`
   boolean, `true` de fábrica (RF-19.12).
-- **Funciones** (`SECURITY DEFINER`, como `canjear_codigo` de la 017): `confirmar_compra(ref, sesion, pago, importe)`
-  (pendiente → pagada y activa, o nada si ya lo estaba) y `ventas_mes()` (agregados de RF-19.25, sin identificadores).
+- **Función** (`SECURITY DEFINER`, como `canjear_codigo` de la 017): `confirmar_compra(ref, sesion, pago, importe)`
+  (pendiente → pagada y activa, o nada si ya lo estaba).
 - **Sin migrar datos:** no hay compras antes de esta spec.
 
 ## Rama `condiciones` (L; RF-19.20 a 19.24) · primero, ~1 día
@@ -68,7 +68,7 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
 - **Política y proveedores:** Stripe en `proveedores.html` y en la política, versión nueva (RF-19.24); Stripe en
   `docs/revision-lineas-rojas.md` (RF-15.28).
 
-## Rama `cobro` (P, C, F, D, A; RF-19.1 a 19.19, 19.25 a 19.29) · después, ~3 días
+## Rama `cobro` (P, C, F, D, A; RF-19.1 a 19.19, 19.26 a 19.29) · después, ~3 días
 - **Ajustes (`config.py`, `.env.example`):** `horma_cobro_modo` (`apagado`), `stripe_clave_secreta`,
   `stripe_secreto_aviso`, `stripe_iva` (id del tipo de IVA). `Ajustes.cobro_para(es_admin)` dice si el cobro está
   encendido para ella; la comprobación de arranque de RF-19.1, en `web/arranque.py` (prefijos `sk_test_` y `sk_live_`).
@@ -99,8 +99,7 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
   regla propia en el guardia (S20): con el cobro en `real`, la dirección de la cuenta; si no, solo la lista de pruebas.
   El modelo de formulario de desistimiento, en el cuerpo. Una marca en `compras` por cada correo, para no repetir.
 - **Admin (`static/costes.html` y `costes.js`, `web/services/costes.py`, `web/routers/costes.py`):** «Precios» (`GET`
-  y `PUT /api/costes/precios`, `POST /api/costes/precios/fabrica`, con `exigir_admin_con_csrf`) y «Ventas del mes»
-  (`ventas_mes()`).
+  y `PUT /api/costes/precios`, `POST /api/costes/precios/fabrica`, con `exigir_admin_con_csrf`).
 - **Guion (`scripts/stripe_preparar.py`):** crea una vez el tipo de IVA del 21 % incluido y el aviso web hacia
   `https://<dominio>/api/cobro/aviso` con sus siete eventos, y da sus ids y el secreto para `.env`. Idempotente; en
   modo de prueba, 0 €. Mar no toca el panel salvo para activar los métodos de pago.
