@@ -151,7 +151,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   fechas van en otra línea, solo cuenta el periodo que el modelo dé como actividad «Periodo cubierto».
 
 ## Bloque N · Correo con tus ofertas nuevas (D-324, (2); 11-dic)
-**Decisiones:** D-324 (el correo entra antes de usuarias, en el carril A, tras el paso 7), D-274 (tope de lo que
+**Decisiones:** D-324 (el correo entra antes de usuarias, tras el paso 7), D-362 (en el carril B), D-274 (tope de lo que
 Horma puntúa sola, 0,10 USD al día con pase), D-287 (el gratuito no puntúa solo) y D-180 (correo con SES en Irlanda).
 Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; Jobhook avisa en su app).
 
@@ -240,7 +240,8 @@ siempre, guarde o no el original.
 
 **Supuestos de la construcción (12-dic, D-262):**
 - **Frases partidas (T37):** un salto de línea seguido de minúscula, o tras «por», «de» o «debido a», es la misma
-  frase. Puede quitar de más si la línea siguiente no lleva puntuación; nunca de menos por ese motivo.
+  frase. Puede quitar de más si la línea siguiente no lleva puntuación; nunca de menos por ese motivo. Dado por bueno por Mar
+  el 13-dic (~11:56): «si», a «¿Das por buenos los 8 supuestos del 12-dic, o cambio alguno?».
 - **Guardar los originales tiene su propio límite de ritmo:** hasta 5 peticiones seguidas no gastan el de subir.
 - **Hasta la purga, los documentos de antes no tienen huella:** volver a subir uno no sale como repetido, sino como
   nombre ya usado.

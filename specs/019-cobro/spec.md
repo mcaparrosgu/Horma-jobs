@@ -15,8 +15,8 @@ stale_after: null
 **PRD:** paso 8b · RF-018 y RF-019 · completa US-006 (el pase y el paquete, comprados), sin historia nueva · NFR-04,
 NFR-09, NFR-10 · RES-04 y RES-09 · DEP-04 y DEP-10. Completa RF-17.1b, 17.1c, 17.11b, 17.16, 17.16b y 17.17 (spec
 017: los botones que deja ocultos); cambia RF-15.19 y amplía RF-15.21 y RF-15.22 (spec 015); añade un apartado a
-«Cuenta» (RF-20.25, spec 020); matiza RT-20 (`system.md`). Decisiones: D-284, D-286 a D-288, D-297, D-330, D-334 y
-D-341. Evidencia: F8 (apartados 6 a 8) y F25 (apartado 2.4), documentos de trabajo fuera del repo. Supuestos:
+«Cuenta» (RF-20.25, spec 020); matiza RT-20 (`system.md`). Decisiones: D-284, D-286 a D-288, D-297, D-330, D-334,
+D-341 y D-361. Evidencia: F8 (apartados 6 a 8) y F25 (apartado 2.4), documentos de trabajo fuera del repo. Supuestos:
 [clarifications.md](./clarifications.md).
 
 ## Contexto
@@ -180,10 +180,7 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   (cobrar y facturar), qué recibe (el correo que ella escribe en su página y los datos del pago, nunca su perfil), su
   país, y que el pago y la factura se guardan en Stripe el plazo que exige la ley, también tras borrar la cuenta (S26).
 
-### A · Administradora y privacidad (RF-15.24, RT-22)
-- **RF-19.25** Admin › Costes DEBERÁ tener «Precios» (RF-19.2) y «Ventas del mes», solo con agregados: compras pagadas
-  por producto, ingresos con IVA, desistimientos y devoluciones (número e importe), compras caducadas y disputas. NO
-  DEBERÁ enseñar identificadores; lo de cada compra, en el panel de Stripe (S29).
+### A · Privacidad y pantallas (RT-22)
 - **RF-19.26** La tabla de compras DEBERÁ estar en el registro de tablas con dueña y tener RLS (RT-22): «Descargar mis
   datos» la incluye y «Borrar mi cuenta» la borra (S26). SI al borrar la cuenta tiene un pase en vigor comprado o
   saldo de paquete, la confirmación DEBERÁ decir: «Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de
@@ -210,6 +207,8 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   19.17 y 19.20 a 19.21, y si cobrar la compatibilidad completa es intermediación, D-287), los trámites previos, la
   cuenta de Stripe verificada, Bizum pedido en su panel (S6) y la factura confirmada (DEP-10). Lo decide Mar.
 - Suscripción que se renueva, pase de 90 días y casilla «renovar cada mes» (F8, apartado 8): más adelante, con datos.
+- «Ventas del mes» en Admin (D-361; era RF-19.25): los ingresos y cada compra se ven en el panel de Stripe y los costes,
+  en Admin. Se puede añadir más adelante.
 - Vender fuera de España, Stripe Tax y la ventanilla única del IVA (S11).
 - Veri\*factu: lo resuelve la factura de Stripe (S9).
 - Revisar precio, cupo y topes (D-286): con el coste medido, dos semanas de uso real y las cinco personas del paso 9.

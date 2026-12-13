@@ -93,7 +93,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | Paso | Qué | Spec | Historia | Carril |
 |---|---|---|---|---|
 | 1 | Medición de destinos y mejoras pequeñas | 011 (parte 1) | US-001 (solo medir) | — |
-| 2 | `matcher` y puestos afines | 012 | US-002 | — |
+| 2 | `matcher` y puestos afines | 012 | US-002 | B (la vuelta, D-362) |
 | 5 | Ingesta y vigilancia | 014 | US-005 | B (cierre) |
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
 | 11 (parte 1) | Despliegue en OVH: preparar, en local | 018 | — | B |
@@ -101,7 +101,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 11 (parte 2) | Despliegue en OVH: contratar y desplegar (cuando Mar contrate el VPS, D-357) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
-| 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) |
+| 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) y el bloque N (D-362) |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
 | 12 | Perfil por vistas, la entrevista y «Cuenta» (auditoría F23) | 020 | — | A |
 | 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
