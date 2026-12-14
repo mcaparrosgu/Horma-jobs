@@ -26,7 +26,7 @@ del repo. Aquí solo se citan.
 | D-221 | Todo vale con usuarias reales y cobrando |
 | D-261 | El paso 4 se prueba ya en producción, en el servidor |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado |
-| D-264 | Horma en un servidor de OVH (Alemania, D-327); copias cifradas 14 días en otra región; los CV siguen en disco |
+| D-264 y D-365 | Horma en un servidor propio, en Netcup (Alemania); copias cifradas 14 días en otra empresa (OVH, en la UE); los CV siguen en disco |
 | F17, apartado 5 | Borrar y descargar recorren por código todas las tablas con dueña, con un test que falla si una tabla nueva no está cubierta. La 011 (T11), la 016 y la 017 no llevan tarea propia de borrar |
 
 ## Decisiones de Mar del 7-dic (con AskUserQuestion)
@@ -184,7 +184,8 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
 cifrado, con una casilla aparte y sin marcar. Evidencia: informe F25, apartado 2.2 bis.
 
 **D-339 (18:16):** «A · Mantenerla con excepción (Recomendado)»: la copia automática de OVH se mantiene aunque lleve
-la clave; «fuera de las copias» son las de la base y los documentos.
+la clave; «fuera de las copias» son las de la base y los documentos. *(Sin objeto desde D-365, 13-dic: el servidor va a
+Netcup, que no hace copia automática.)*
 
 **D-343 (19:29):** «A · Anotar la excepción (Recomendado)»: la constitución y RT-09 dicen que las del art. 9 nunca se
 guardan, salvo el archivo original que ella pide guardar, cifrado y con consentimiento explícito (art. 9.2 a), que
