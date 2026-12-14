@@ -437,6 +437,16 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   (con eso cuenta el día 4) y la cortó su servidor («Server disconnected») tras 1.480 recibidas, 0 nuevas; el día 5
   cuenta por D-280 solo si la pasada del 14-dic retoma desde el cursor. Gasto de ingesta: 0,999724 USD con tope de 1,00
   (Apify, 0).)*
+  *(Día 6, el 14-dic: **todas las activas menos Himalayas tienen una pasada completa** (38 de 39). El día 5 cuenta por D-280:
+  la 838 de Himalayas retomó desde el cursor. Las 24 de Greenhouse (804 a 827, salvo Cloudflare, 842), Arbeitnow (802),
+  BOA (833), BOE (832), Castilla-La Mancha (837), ECyL (830), Feina Activa (829), Infoempleo (835), Jobicy (803 y 843),
+  Mapfre (831), McDonald's (836), Stratos (834), Teamtailor (la 839 se cortó a los 20 min y la 840 la completó) y
+  Workable (841). SAE, 850: completa a las 18:04, tras seis tramos (844 a 849); 3 retiradas, 0 errores.
+  Fallaron por la mañana `gh-cloudflare` (809: la descarga pasó de nuestros 30 s) y Workable (828: workable.com cortó la
+  respuesta a medias); Mar mandó relanzarlas (842 y 841), las dos completas. Himalayas, no completa: la 838 recibió un 503
+  y dos 429 y la cortaron nuestros 30 s; con tres errores seguidos (702, 773 y 838) quedó pausada, y por orden de Mar se
+  reactivó sin lanzarla. Si su día 6 cuenta (D-280), lo decide Mar al cerrar la puerta. Gasto de ingesta: 0,999741 USD con
+  tope de 1,00 (Apify, 0).)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
@@ -594,6 +604,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   - [ ] Portalento: «sí, en principio» el 9-dic. Es intermediación: se enlaza a su ficha y la persona se preinscribe
     allí. Sin conectar (5b). Antes de conectarla, mirar el dato de discapacidad (salud, RGPD).
   - Fuera: Tecnoempleo («no», 10-dic) y Welcome to the Jungle («no», 7-dic).
+- [ ] **Fallos (14-dic), tras cerrar T50:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin
+  completar (el `"$(...)".Trim()` de esa consulta rompe las comillas, `psql` falla y el vacío se lee como «ninguna»); la pausa
+  por 3 errores cuenta también los de antes de reactivar la fuente; y ver si el límite de descarga de 30 s se queda corto.
 - [ ] **Fallo (12-dic), tras cerrar T50:** `hacesfalta` está en `no_apta` desde el 9-dic (ejecución 452, «la página pide
   iniciar sesión»), pero una ficha abierta sin sesión se ve entera: parece un falso positivo de `bloqueo()`
   (`horma/ingesta/middlewares.py`), quizá por una ficha sin `JobPosting`. Arreglo con su test, en un PR propio;
