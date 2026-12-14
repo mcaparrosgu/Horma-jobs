@@ -96,9 +96,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 2 | `matcher` y puestos afines | 012 | US-002 | B (la vuelta, D-362) |
 | 5 | Ingesta y vigilancia | 014 | US-005 | B (cierre) |
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
-| 11 (parte 1) | Despliegue en OVH: preparar, en local | 018 | — | B |
+| 11 (parte 1) | Despliegue en un servidor propio: preparar, en local | 018 | — | B |
 | 4 | Privacidad y cuenta | 015 | US-003 | A |
-| 11 (parte 2) | Despliegue en OVH: contratar y desplegar (cuando Mar contrate el VPS, D-357) | 018 | — | B |
+| 11 (parte 2) | Despliegue en un servidor propio: contratar y desplegar (cuando Mar lo contrate, D-365) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) y el bloque N (D-362) |
@@ -342,7 +342,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
 - **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
-  desplegar (018, cuando Mar contrate el VPS, D-357). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+  desplegar (018, cuando Mar contrate el servidor, D-365). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -617,7 +617,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - Límites de ritmo (NFR-07): con un solo proceso de API en el servidor valen en memoria (D-264); si la API pasa a
     varios procesos, se cuentan en Postgres (D-257).
   - Entorno de pruebas con su propia base y solo datos inventados, montado en la puerta de este paso (D-261): otro
-    proyecto en el mismo servidor (0 €) o un servidor pequeño aparte (~4,6 € al mes); se elige entonces (D-264; spec
+    proyecto en el mismo servidor (0 €) o un servidor pequeño aparte; se elige entonces (D-264; spec
     018, T20).
   - Lo técnico (`evals-reales` en la CI, red-teaming, lector de URL, repaso a 390 px y landing) se adelanta al carril
     B (D-260): el paso queda con las personas.
@@ -645,17 +645,17 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Depende de:** para especificar y construir, DEP-07 (portal elegido y sus condiciones, leídas); para enviar de
   verdad, el paso 9, DEP-03 y DEP-04.
 
-### Paso 11 · Despliegue en un servidor de OVH (spec 018)
+### Paso 11 · Despliegue en un servidor propio (spec 018)
 
 - **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3, y
-  no cambia nada a la vista. La parte 2 empieza cuando Mar contrate el VPS (D-357), solo con la cuenta de Mar: los pasos
-  4, 6 y 7 se prueban ya allí, y desde ese día se paga (~10-11 € al mes con IVA, D-264).
+  no cambia nada a la vista. La parte 2 empieza cuando Mar contrate el servidor (D-365), solo con la cuenta de Mar:
+  los pasos 4, 6 y 7 se prueban ya allí, y desde ese día se paga (precio, en el plan de la spec 018, «Costes»).
 - **Historia:** ninguna nueva.
 - **Qué incluye** (evidencia: comparativa del 7-dic en `specs/018-despliegue/clarifications.md`; D-264):
-  - Horma entera en un servidor de OVH en la UE, con el Docker Compose de producción de hoy (web, API, `worker`,
-    Postgres e ingesta, detrás de Caddy con HTTPS). Sustituye al plan en Vercel (D-250 a D-252): unos 30 USD menos al
-    mes y unos 3 días menos de construcción. Riesgo aceptado: una sola máquina; si se estropea, Horma se para hasta
-    restaurar la copia.
+  - Horma entera en un servidor propio en la UE, en Netcup (D-365), con el Docker Compose de producción de hoy (web, API, `worker`,
+    Postgres e ingesta, detrás de Caddy con HTTPS). Sustituye al plan en Vercel (D-250 a D-252): más barato y unos 3
+    días menos de construcción. Riesgo aceptado: una sola máquina, sin copia automática del proveedor; si se estropea,
+    Horma se para unas horas, hasta rehacer el servidor con la copia propia.
   - Parte 1 · Preparar, en local, sin cuenta y a 0 USD:
     - Cinco `worker` a la vez (NFR-07): nunca dos tareas de la misma usuaria, latido para devolver a la cola las de un
       `worker` caído, parada ordenada al publicar y tareas periódicas que no se repiten; `/salud/cola` dice si la cola
@@ -663,14 +663,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     - Gasto: cada llamada al modelo queda registrada al terminarla y el presupuesto no se pasa con varias tareas.
     - Guiones del servidor (`deploy/`), probados en local, con imágenes privadas y token de solo lectura (D-269): puesta en marcha endurecida; publicar desde `main`, con vuelta atrás
       sola si la versión no arranca; copia diaria cifrada y su restauración.
-  - Parte 2 · Desplegar: el servidor y su copia automática, el almacén de copias en otra región, un servicio de aviso
+  - Parte 2 · Desplegar: el servidor, el almacén de copias en otra empresa, un servicio de aviso
     gratuito y Sentry; SSH y las páginas de administración solo por una red WireGuard propia, con el 22 cerrado al
     público (D-299, D-328); comprobaciones en producción con datos inventados antes de mudar los de Mar; copias restauradas
     y probadas (D-261). El navegador del envío, cuando exista, en su contenedor (D-256). El entorno de pruebas, en el
     paso 9.
 - **Puerta de salida:** parte 1, la suite en verde, Horma funcionando igual en local y un lote de pruebas de Mar;
   parte 2, recorrido completo de Mar en producción y una restauración de la copia hecha.
-- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de OVH, aviso y Sentry); mudar los
+- **Depende de:** parte 1, nada: empieza ya; parte 2, la parte 1 y DEP-09 (cuentas de Netcup, OVH, aviso y Sentry); mudar los
   datos de Mar, la puerta del paso 5 (T50).
 
 ## 5. Requisitos del Sistema (FR & NFR)
@@ -731,7 +731,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): por usuaria, con pase, 2 USD al día y 8 USD por pase; en el gratuito, 0,30 USD al mes y al día (D-286 y D-287; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; cuando Mar contrate el VPS, D-357), y desde entonces el mismo Compose en un servidor de OVH (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; cuando Mar contrate el servidor, D-365), y desde entonces el mismo Compose en un servidor propio (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
@@ -818,7 +818,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea el buzón del paso 7 y RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
-- DEP-09: servidor de OVH con su copia automática, almacén de copias en otra región, servicio de aviso y Sentry (Mar; ~10-11 € al mes con IVA, D-264 y D-327); desbloquean el paso 11, parte 2.
+- DEP-09: servidor de Netcup, almacén de copias en OVH, servicio de aviso y Sentry (Mar; D-365; precio, en el plan de la spec 018, «Costes»); desbloquean el paso 11, parte 2.
 - DEP-10: cuenta de Stripe: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con los
   trámites previos, para encenderlo (D-297).
 
