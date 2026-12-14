@@ -164,7 +164,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
   `specs/index.md`, PRD y `docs/decisiones.md` al día; PR.
 
 ### R · La vuelta, antes de usuarias (RF-12.38 a 12.42; D-127 y D-362) — firmada el 13-dic (D-363)
-Carril B, 17 y 18-dic, o detrás de OVH si Mar contrata antes el VPS. Rama `matcher-r`, desde `main` al día tras las fusiones
+Carril B, 17 y 18-dic, o detrás del servidor si Mar lo contrata antes. Rama `matcher-r`, desde `main` al día tras las fusiones
 del 16-dic (#139 y #168 tocan `services/recomendaciones.py`, `ofertas.js` y `textos.js`). Sin migración. **No se toca** el
 prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [clarifications.md](./clarifications.md).
 

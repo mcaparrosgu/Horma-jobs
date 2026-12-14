@@ -57,7 +57,7 @@ pasada), para que no llegue a la Horma de Mar antes de tiempo. Construir, sí.
 | `esperas` | T81 a T83 | `main`, con todo lo anterior | `worker.py`, `ofertas.js` | Al acabar |
 | `sin-cv-base` | T86 a T88 | `main`, con todo lo anterior | `worker.py`, `repositories/candidaturas.py`, `services/ofertas.py` | Al acabar |
 
-`sin-langgraph` va cuanto antes: arregla el PDF y borra copias del CV **antes de mudar datos a OVH** (018, T18).
+`sin-langgraph` va cuanto antes: arregla el PDF y borra copias del CV **antes de mudar datos al servidor** (018, T18).
 
 ### Cuándo (orden de trabajo del 12-dic)
 El carril A queda libre el 12-dic (bloque O, #163), no el 16. Días estimados, sin medir: de 5,5 a 6,5, entre el 13 y el
