@@ -1,8 +1,8 @@
 ---
 type: tasks
 title: despliegue — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, cuando Mar contrate el VPS (D-357), las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
-tags: [tareas, ovh, despliegue, cola, copias]
+description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, cuando Mar contrate el servidor, las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
+tags: [tareas, servidor, despliegue, cola, copias]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-12-07 }
@@ -13,12 +13,12 @@ stale_after: null
 # despliegue — Tareas
 
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas. Rehechas el 7-dic al cambiar Vercel por
-OVH (D-264): los números no siguen los del borrador para Vercel.
+un servidor propio (D-264): los números no siguen los del borrador para Vercel.
 
 ## Forma de trabajo
 - **Cuándo:** parte 1, ya, en el carril B (D-260), a la vez que el paso 3, en su worktree con su `.env`, su `.venv`,
-  su base y su puerto; la Horma de Mar (`main`, puerto 8000) no se toca. Parte 2, cuando Mar contrate el VPS
-  (D-357), con la parte 1 fusionada.
+  su base y su puerto; la Horma de Mar (`main`, puerto 8000) no se toca. Parte 2, cuando Mar contrate el
+  servidor (D-365), con la parte 1 fusionada.
 - **Cruces con el carril A:** si el carril A fusiona una migración antes, la de `despliegue-tareas` se reapunta a ella
   antes de fusionar. Esta spec ya no toca `flows/grafo.py`. Las rutas del plan son del 7-dic: se comprueban antes de
   tocar.
@@ -96,12 +96,17 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   local, sin cambios a la vista. `specs/index.md`, PRD y `system.md` al día; PR.
   *(8-dic, 13:45: Mar pasó el lote: «T13 hecho y todo correcto». Parte 1 cerrada. 8-dic: «Desplegar» falla sin `SERVIDOR_HOST`; el paso SSH se salta hasta la parte 2.)*
 
-### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — cuando Mar contrate el VPS (D-357)
-- [ ] T14 — 🛑 Gasto (~10 € al mes con IVA): Mar contrata en OVH el VPS-2 en la UE y su copia automática. Antes de
-  pagar se confirman la permanencia que exige el precio y el centro de datos (Alemania, Limburgo; sin compromiso, D-327). Mar lee y acepta su
-  contrato de encargo del RGPD; OVH, al registro (spec 015). El agente corre `preparar-servidor.sh` y apunta aquí una
-  línea por cada casilla de RF-18.17.
-- [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en otra región, aviso (UptimeRobot y
+### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — cuando Mar contrate el servidor (D-365)
+- [ ] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365): Mar contrata en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
+  antes de pagar se comprueba en el configurador que sigue habiendo, el precio y el aviso de entrega; si en 5 días no
+  hay servidor, el suplente es Contabo. Mar genera en el panel de Netcup su contrato de encargo del RGPD y activa el
+  doble factor; Netcup, al registro (spec 015). El servidor, con Ubuntu 24.04 (si no está en su lista, con la imagen
+  oficial subida al panel). El agente corre `preparar-servidor.sh` y apunta aquí una línea por cada casilla de RF-18.17.
+  De paso, en `despliegue-produccion`, «OVH» pasa a «el servidor» en los comentarios de
+  `docker-compose.override.example.yml`, `docker/arranque-navegador.sh` y `docker/con-ca-local.sh`, y «otra región» a
+  «otra empresa» en el de `deploy/copia.sh`.
+- [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
+  con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (UptimeRobot y
   Healthchecks.io, gratuitos), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
   no pasa por el chat). Dominio del paso 7
   (D-180) apuntando al servidor, Google con su dirección de vuelta y límite de gasto mensual en la cuenta del modelo.
@@ -115,11 +120,11 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
   aviso del servicio externo (los `worker` parados 15 min), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
   (D-328): `deploy/cerrar-22.sh`, SSH y `/admin` por la red privada, el 22 y `/admin` cerrados desde fuera, publicar
-  desde GitHub Actions entrando por WireGuard y reabrir el 22 desde la consola de OVH. Dentro del sobre
+  desde GitHub Actions entrando por WireGuard y reabrir el 22 desde la consola de Netcup. Dentro del sobre
   de 1 USD. Una línea aquí por resultado.
-- [ ] T17 — 🛑 Copias probadas con solo datos inventados: una de la otra región, restaurada en una base aparte del
-  Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar; y una restauración de la copia automática de OVH en el
-  propio servidor. Una línea aquí con lo que tarda cada una.
+- [ ] T17 — 🛑 Copias probadas con solo datos inventados: la del almacén de OVH, restaurada en una base aparte del
+  Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar. Una línea aquí con lo que
+  tarda: es la única copia (RF-18.19) y de ahí sale cuánto costaría volver de una avería.
 - [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); los originales de sus CV de antes ya se purgaron en el PC, con su
   OK (13-dic; RF-15.42, T36 de la 015); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con su
@@ -129,7 +134,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 
 ### Después
 - [ ] T20 — 🔒 Puerta del paso 9 (D-261). 🛑 Mar elige el entorno de pruebas: otro proyecto de Compose en el mismo
-  servidor, con su base y su subdominio (0 €), o un VPS-1 aparte (~4,6 € al mes con IVA). Solo datos inventados. Y,
+  servidor, con su base y su subdominio (0 €), o un servidor pequeño aparte (precio, el de entonces). Solo datos inventados. Y,
   antes de la primera usuaria, otra restauración de prueba (RF-18.19).
 
 - [x] T21 — Construir las imágenes tras un antivirus que intercepta el TLS (8-dic, D-216; `docker/con-ca-local.sh`, `docker-compose.override.example.yml`): el certificado raíz del antivirus entra como secreto de BuildKit `ca_local`, solo en los `uv sync`, `apt` y `playwright install`, y no queda en la imagen. Sin el secreto (CI, OVH) todo se construye igual que antes.
