@@ -241,7 +241,8 @@ está construido en `main`, aunque las puertas de los pasos 3 y 5 siguen pendien
 ### G · Dirección de Horma y respuestas (rama `envio-g`; RF-11.18 a 11.20c y 11.35c) 🔒 paso 3 (correo de Perfil para las copias)
 🛑 Antes (DEP-06, D-180): Mar compra el dominio y abre la cuenta de AWS; se configura SES en Irlanda (plan, bloque G).
 *(12-dic: construido en local, con dobles y correos inventados. **Falta con la cuenta de AWS y el servidor,** antes del
-lote de T47: el dominio en SES (hecho, con el acceso de producción pedido); el registro MX hacia SES; la regla de
+lote de T47: el dominio en SES (hecho; acceso de producción concedido el 9-dic, 21:25, en eu-west-1); el registro MX
+hacia SES; la regla de
 recepción que guarda en un cubo S3 (cifrado, borrado a 30 días) y avisa por SNS a `/api/correo/entrante`; un usuario
 de AWS que solo lea ese cubo y envíe por SES; la lista de supresión de rebotes y quejas, encendida, con sus avisos al
 mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_CORREO` y `HORMA_SNS_TEMA`.)*
