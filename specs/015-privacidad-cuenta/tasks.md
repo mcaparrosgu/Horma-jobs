@@ -172,7 +172,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
 
-### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril A; 0 USD
+### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril B (D-362); 0 USD
 - [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
   `correo_ofertas`.
   - **Test:** `nunca` de fábrica; en el registro de tablas con dueña; «Descargar mis datos» lo incluye.
@@ -228,11 +228,15 @@ y firma esta versión (D-353).
     cuenta como sin original; la copia de prueba no contiene la clave maestra.
   - **Hecho (12-dic; `tests/test_s15_t35_purga.py`):** `python -m horma.web.services.purgar_originales` (sin `--borrar` solo cuenta),
     dentro del contenedor `api`. La clave fuera de las copias, en `tests/test_s18_servidor_docker.py` (la corre la CI).
-    **Sin ejecutar con `--borrar` en ninguna Horma real:** espera el OK de Mar (T36).
-- [x] T37 — F27, tres arreglos pequeños (informe `f27-privacidad-seguridad`, H2, H3, H9; cambio pequeño, sin spec nueva).
+    En la Horma local de Mar, ejecutado el 13-dic con su OK (T36).
+- [x] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
+  retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.
+  - **Prueba de Mar, hecha (13-dic, 10:16):** «he probado la subida del CV, todo bien». Recuento de la purga, sin borrar
+    (13-dic, su Horma local): 3 originales y 0 documentos con líneas quitadas.
+  - **Purga, hecha (13-dic):** OK de Mar a las 17:13 («si, borra») para esos 3 archivos. 3 originales borrados y 0 líneas;
+    el recuento, a 0; los 3 documentos siguen en la base con el mismo texto. No se deshace. Suite en verde (CI de #170).
+- [x] T38 — F27, tres arreglos pequeños (informe `f27-privacidad-seguridad`, H2, H3, H9; cambio pequeño, sin spec nueva).
   - **Test:** `cuenta.json` lleva el contacto (`test_f27_h2_descarga_contacto.py`; el identificador de Google sigue fuera, RF-15.12);
     el error de validación se vuelve a tapar antes del reintento y de `SalidaInvalida` (`test_f27_h3_reintento_tapado.py`, H10 en parte);
     un fallo al puntuar un dictado registra solo el tipo de error (`test_f27_h9_puntuar_sin_texto_en_el_registro.py`).
     **Hecho (15-dic):** probados sin base. Falta H10 entero (datos delicados y la vía de lotes), con H1.
-- [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
-  retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.

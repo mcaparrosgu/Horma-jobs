@@ -421,6 +421,32 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   *(Día 3, el 11-dic: BOE, 626 completa (0 errores, 29 nuevas, con las 20 pendientes del 10-dic). Himalayas, 635: retomó su cursor y
   acabó el recorrido (11.534 recibidas, 0 nuevas; `completa` = f): cuenta por D-280. SAE, 638 a las 19:19: retomó desde su ciclo
   guardado (517 descubiertas, 331 sin cambios, 16 retiradas) y cerró `completa`, tras el error de la 595.)*
+  *(Día 4, el 12-dic: **cuenta por las pasadas**. Todas las activas menos Himalayas tienen una pasada completa. SAE, 711 a las 19:02,
+  tras varios tramos (704 a 710). Jobicy, 663 y 703 completas; después la 705 falló porque `jobicy.com` rechazó la
+  conexión al leer su `robots.txt` (corte de la fuente, D-280). Teamtailor, 701. Himalayas, no completa: la 700 leyó lo
+  nuevo (538) y la 702 la cortó un 429 (pide esperar 42989 s); cuenta por D-280 solo si la pasada del 13-dic retoma
+  desde el cursor. Gasto de ingesta: 1,000048 USD con tope de 1,00 (9, 10 y 11-dic,
+  por debajo): 0,00005 USD por encima del tope; si invalida el día, lo decide Mar al cerrar la puerta. Sin cambios en las fechas: día 7,
+  el 15-dic; Himalayas, el 16.)*
+  *(Día 5, el 13-dic: **cuenta por las pasadas salvo Himalayas, pendiente**. 38 de las 39 activas tienen una pasada
+  completa. Las 24 de Greenhouse (738 a 761; las que reciben 0, sin cambios), Arbeitnow (736), BOA (767), BOE (766),
+  Castilla-La Mancha (771), ECyL (764), Feina Activa (763), Infoempleo (769), Mapfre (765), McDonald's (770), Stratos
+  (768) y Workable (762). SAE, 776: completa a las 18:17 (508 recibidas, 18 retiradas, 0 errores). Teamtailor: la 772 se
+  cortó a los 20 min y la 774 la completó. Jobicy: 737 completa; la 775 falló a las 14:30 porque `jobicy.com` rechazó la
+  conexión al leer su `robots.txt` (corte de la fuente, D-280). Himalayas, no completa: la 773 retomó desde el cursor
+  (con eso cuenta el día 4) y la cortó su servidor («Server disconnected») tras 1.480 recibidas, 0 nuevas; el día 5
+  cuenta por D-280 solo si la pasada del 14-dic retoma desde el cursor. Gasto de ingesta: 0,999724 USD con tope de 1,00
+  (Apify, 0).)*
+  *(Día 6, el 14-dic: **todas las activas menos Himalayas tienen una pasada completa** (38 de 39). El día 5 cuenta por D-280:
+  la 838 de Himalayas retomó desde el cursor. Las 24 de Greenhouse (804 a 827, salvo Cloudflare, 842), Arbeitnow (802),
+  BOA (833), BOE (832), Castilla-La Mancha (837), ECyL (830), Feina Activa (829), Infoempleo (835), Jobicy (803 y 843),
+  Mapfre (831), McDonald's (836), Stratos (834), Teamtailor (la 839 se cortó a los 20 min y la 840 la completó) y
+  Workable (841). SAE, 850: completa a las 18:04, tras seis tramos (844 a 849); 3 retiradas, 0 errores.
+  Fallaron por la mañana `gh-cloudflare` (809: la descarga pasó de nuestros 30 s) y Workable (828: workable.com cortó la
+  respuesta a medias); Mar mandó relanzarlas (842 y 841), las dos completas. Himalayas, no completa: la 838 recibió un 503
+  y dos 429 y la cortaron nuestros 30 s; con tres errores seguidos (702, 773 y 838) quedó pausada, y por orden de Mar se
+  reactivó sin lanzarla. Si su día 6 cuenta (D-280), lo decide Mar al cerrar la puerta. Gasto de ingesta: 0,999741 USD con
+  tope de 1,00 (Apify, 0).)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
@@ -578,6 +604,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   - [ ] Portalento: «sí, en principio» el 9-dic. Es intermediación: se enlaza a su ficha y la persona se preinscribe
     allí. Sin conectar (5b). Antes de conectarla, mirar el dato de discapacidad (salud, RGPD).
   - Fuera: Tecnoempleo («no», 10-dic) y Welcome to the Jungle («no», 7-dic).
+- [ ] **Fallos (14-dic), tras cerrar T50:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin
+  completar (el `"$(...)".Trim()` de esa consulta rompe las comillas, `psql` falla y el vacío se lee como «ninguna»); la pausa
+  por 3 errores cuenta también los de antes de reactivar la fuente; y ver si el límite de descarga de 30 s se queda corto.
 - [ ] **Fallo (12-dic), tras cerrar T50:** `hacesfalta` está en `no_apta` desde el 9-dic (ejecución 452, «la página pide
   iniciar sesión»), pero una ficha abierta sin sesión se ve entera: parece un falso positivo de `bloqueo()`
   (`horma/ingesta/middlewares.py`), quizá por una ficha sin `JobPosting`. Arreglo con su test, en un PR propio;

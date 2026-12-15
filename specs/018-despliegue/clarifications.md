@@ -1,8 +1,8 @@
 ---
 type: clarifications
 title: despliegue — Aclaraciones
-description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262, D-264 (Horma entera en un servidor de OVH, 7-dic), D-299 y D-326 a D-328 (red privada con WireGuard y contratación, 11-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
-tags: [clarify, ovh, despliegue, cola, copias]
+description: Decisiones que sostienen la spec 018 (paso 11 del PRD) — D-221, D-256, D-260 a D-262, D-264 (Horma entera en un servidor propio, 7-dic), D-299 y D-328 (red privada con WireGuard, 11-dic) y D-365 (en Netcup, 13-dic) —, las alternativas comparadas, lo que queda de la revisión externa, el inventario comprobado en el código y los supuestos de Opus. Firmada el 7-dic.
+tags: [clarify, servidor, despliegue, cola, copias]
 status: active
 sources: [../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
 generated: { at: 2026-12-07 }
@@ -13,7 +13,7 @@ stale_after: null
 # despliegue — Aclaraciones
 
 ## Decisiones ya tomadas (no se repreguntan)
-Están en `docs/decisiones.md` y en los informes F14, F16 y F17 (`docs/investigacion/`), documentos de trabajo fuera
+Están en `docs/decisiones.md` y en los informes F14, F16, F17 y F28 (`docs/investigacion/`), documentos de trabajo fuera
 del repo. Aquí solo se citan.
 
 | Decisión | Qué dice |
@@ -23,12 +23,13 @@ del repo. Aquí solo se citan.
 | D-260 | Dos carriles de construcción; la 018 va en el B, a la vez que el paso 3 |
 | D-261 | Se despliega en la semana 2 (14 a 20-dic), solo con la cuenta de Mar; comprobaciones en producción con datos inventados y copia restaurada en el Postgres local; el entorno de pruebas, en la puerta del paso 9 |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado; un lote de pruebas al cerrar cada paso; un sobre de gasto por paso |
-| **D-264** | **Horma entera en un servidor de OVH en la UE** (VPS-2: 4 núcleos, 8 GB, 75 GB; en Alemania, Limburgo; sin compromiso, 8,49 € al mes + IVA con la copia diaria básica, D-327), con el Docker Compose de producción de hoy. Copia diaria cifrada en otra región y aviso externo gratuito. ~10-11 € al mes con IVA en vez de ~40-55 USD. Riesgo aceptado: una sola máquina y la base a nuestro cargo. El profesor recomendó Vercel; Mar elige OVH por coste (7-dic) |
-| D-299 | **Red privada para administrar** (9-dic): el puerto 22 se cierra al público; SSH y las páginas de administración, solo por la red privada; la consola de OVH, de respaldo. Iba a ser con Tailscale; cambiada por D-328 |
-| D-326 | El VPS-2 se contrata el **sábado 12-dic** (11-dic, ~13:40; Mar: «Sábado 12 (Recomendado)»): la parte 2 empieza con datos inventados mientras corre T50 |
-| D-327 | **Sin compromiso** (11-dic, ~13:46; Mar: «Sin compromiso (Recomendado)»): 8,49 € al mes + IVA |
+| **D-264** | **Horma entera en un servidor propio en la UE**, con el Docker Compose de producción de hoy. Copia diaria cifrada fuera del servidor y aviso externo gratuito. Riesgo aceptado: una sola máquina y la base a nuestro cargo. El profesor recomendó Vercel; Mar elige el servidor propio por coste (7-dic). Era en OVH (VPS-2): proveedor, plan y precio, en D-365 |
+| D-299 | **Red privada para administrar** (9-dic): el puerto 22 se cierra al público; SSH y las páginas de administración, solo por la red privada; la consola del proveedor, de respaldo. Iba a ser con Tailscale; cambiada por D-328 |
 | D-328 | **WireGuard propio** en vez de Tailscale, cuyo plan gratuito no admite uso comercial (11-dic, 13:47; Mar: «WireGuard propio (Recomendado)»). Cambia D-299: el 22 y `/admin` quedan solo por WireGuard; GitHub Actions entra con una clave fija limitada a publicar |
-| D-357 | **El VPS-2 se aplaza** hasta que Mar lo contrate (12-dic, 10:45; cambia el cuándo de D-326): la parte 2 (T14 a T17) espera con él y el carril B adelanta el bloque G de la 011. D-327 y D-328 siguen |
+| **D-365** | **El servidor, en Netcup** (13-dic): VPS 1000 G12.5 (4 núcleos, 8 GB, 128 GB) en Núremberg, Alemania; a 1 mes, **19,50 € al mes con IVA**; suplente, Contabo. Mar, 19:51: «si», a «¿Contratamos el servidor de Horma con Netcup, por 19,50 € al mes con IVA, y dejamos Contabo de suplente?»; 20:16: «sí, fijamos Núremberg», a «¿Fijamos el servidor en Núremberg, por 2,54 € más al mes (19,50 € en total, con IVA)?». Netcup no hace copia automática: queda una sola, la propia, y volver de una avería llevaría unas horas. El dominio, el DNS y el almacén de copias siguen en OVH. La parte 2 (T14 a T17) empieza cuando Mar lo contrate |
+
+**Cambiadas por D-365:** D-326 y D-327 (VPS-2 de OVH, cuándo y a qué precio), D-339 y D-351 (la copia automática de
+OVH) y D-357 (aplazarlo): el VPS-2 se agotó en OVH antes de contratarlo.
 
 **Cambiadas por D-264:** D-232 y D-248 (servidor de ingesta aparte), D-233 (Postgres gestionado), D-250 y D-263
 (tareas en funciones de Vercel, crons y empujón), D-251 (CV en Postgres: siguen en disco, dentro de la copia), D-252
@@ -36,12 +37,14 @@ del repo. Aquí solo se citan.
 D-258 (base de pruebas en Aiven: se elige en el paso 9). D-256 sigue, en el mismo servidor.
 
 ## Alternativas comparadas (7-dic)
+Comparación con la que se eligió el servidor propio. El proveedor se volvió a comparar el 13-dic (D-365).
+
 Precios sin IVA salvo que se diga, leídos el 7-dic. Fuentes: páginas de OVH (VPS y opciones), Hetzner (ajustes de
 precio de 2026), Oracle (Always Free), Railway (planes y residencia), Scaleway (bases gestionadas) y F14.
 
 | Opción | Al mes | Por qué no |
 |---|---|---|
-| **A · Todo en OVH (elegida)** | ~8,3 € + IVA (~10 €) | — |
+| **A · Todo en un servidor propio (elegida; entonces, en OVH)** | ~8,3 € + IVA (~10 €) | — |
 | B · Vercel Pro + base y lectura en OVH | ~30 USD | La base, abierta a internet y a nuestro cargo, y toda la adaptación a Vercel |
 | C · Vercel Pro + base gestionada + servidor aparte (plan anterior) | ~40-55 USD | Cuatro veces más; tres proveedores y aun así un servidor que cuidar; ~3 días más de construcción |
 | Vercel Hobby | 0 | Prohíbe el uso comercial (D-221) |
@@ -86,8 +89,8 @@ Sobre `main` del 7-dic (8b67c30). Rutas relativas a `horma/`.
 
 ## Supuestos de Opus (sin pregunta; corrígelos al firmar)
 Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen valiendo con usuarias y cobrando (D-221).
-- **Centro de datos:** Alemania (Limburgo); en Europa el VPS-2 solo está allí o en Reino Unido (comprobado el 11-dic). Las copias, en otra región de OVH, que se
-  fija al contratar.
+- **Centro de datos:** Núremberg, Alemania (D-365). Las copias, en el almacén de OVH, en la UE (propuesta: Gravelines o
+  París); la región se fija al crearlo (T15).
 - **Cinco `worker`:** NFR-07 pide cinco usuarias a la vez. Con ~300 MB cada uno caben de sobra en 8 GB, junto a
   Postgres, el navegador y Caddy, porque las imágenes se construyen en la CI.
 - **Latido de 60 s y vuelta a la cola a los 5 min:** una llamada al modelo puede tardar hasta 24 min en el peor caso
@@ -131,13 +134,15 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   T16); (4) la clave privada de cada equipo se genera en él y no pasa por el chat; la de la CI es fija, vive como secreto
   `WG_CI_CONF` del entorno `produccion` y el cortafuegos solo la deja llegar al 22, donde la clave SSH solo publica;
   (5) no hay tercero que coordine la red: nada nuevo que anotar en la 015; (6) si WireGuard falla, se reabre el 22 desde
-  la consola de OVH.
+  la consola del panel de Netcup (SCP).
 - **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
 - **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
 
 ## Sin comprobar (se mide al contratar o en producción con datos inventados)
 - Que el puerto 587 salga del servidor.
-- Cuánto tarda restaurar la copia automática de OVH y la de la otra región (T17).
+- Cuánto tarda restaurar la copia, la única que hay (T17).
+- Cuánto tarda Netcup en entregar el servidor (su web avisa de «un leve retraso») y si Ubuntu 24.04 está en su lista de
+  imágenes; si no, se sube la oficial (T14).
 - **`publicar.sh` comprueba «SHA de main»** con `git merge-base --is-ancestor` sobre un clon del repositorio en `/srv/horma`
   y hace `git checkout` del SHA: así el servidor tiene el Compose y los guiones de esa versión (7-dic, T11).
 - **Latido de fallo:** la misma URL del servicio de aviso con `/fail` (convención de Healthchecks); si el servicio elegido
