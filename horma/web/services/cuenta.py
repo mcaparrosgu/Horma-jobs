@@ -32,7 +32,7 @@ LEEME = """Tus datos en Horma
 - cv/: los archivos originales que has pedido guardar, tal como los subiste. De los demás documentos, Horma
   solo tiene el texto leído (datos/cv_archivos.json).
 - candidaturas/<n>/: el CV y la carta en PDF de cada candidatura aprobada.
-- cuenta.json: los datos de tu cuenta.
+- cuenta.json: los datos de tu cuenta, tu contacto y tu identificador de Google.
 
 Generado el {fecha}.
 """
@@ -58,8 +58,8 @@ def _filas(s, tabla, usuaria_id: int) -> list[dict]:
 
 
 def cuenta_json(fila) -> str:
-    """`cuenta.json`: los datos de la cuenta y su contacto (nombre, correo, teléfono y dirección; F27 H2). El
-    identificador de Google no va (RF-15.12)."""
+    """`cuenta.json`: los datos de la cuenta, su contacto (nombre, correo, teléfono y dirección) y su
+    identificador de Google (F27 H2, D-368): son suyos y solo los descarga ella tras entrar."""
     datos = {k: _valor(v) for k, v in dict(fila).items()}
     datos["contacto"] = datos.get("contacto") or {}
     return json.dumps(datos, ensure_ascii=False, indent=1)
@@ -91,7 +91,7 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                     if original is not None:
                         z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
         cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
-                                "contacto from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
+                                "contacto, google_sub from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
         z.writestr("cuenta.json", cuenta_json(cuenta))
         z.writestr("LEEME.txt", LEEME.format(fecha=ahora.strftime("%d/%m/%Y")))
     return salida.getvalue()
