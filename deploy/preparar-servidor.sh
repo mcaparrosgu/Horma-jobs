@@ -29,7 +29,22 @@ escribir() {  # escribir <ruta> <modo>  (contenido por la entrada estándar)
   rm -f "$tmp"
 }
 
-instalar ca-certificates curl gnupg git age rclone unattended-upgrades cron
+instalar ca-certificates curl gnupg git rclone unattended-upgrades cron
+
+# `age` oficial y fijado (D-371): el de Ubuntu 24.04 es el 1.1.1 y no entiende las claves poscuánticas `age1pq…` de Mar.
+# Se baja de la versión oficial y se comprueba su SHA-256 antes de instalar nada. Hoy, solo x86_64 (el VPS de Netcup).
+AGE_VERSION="1.4.0"
+AGE_SHA256="63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"  # age-v1.4.0-linux-amd64.tar.gz
+if [ "$(age --version 2>/dev/null | sed 's/^v//')" != "$AGE_VERSION" ]; then
+  [ "$(uname -m)" = "x86_64" ] || { echo "age fijado solo para x86_64; este servidor es $(uname -m)." >&2; exit 1; }
+  age_tmp="$(mktemp -d)"
+  curl -fsSL -o "$age_tmp/age.tar.gz" "https://github.com/FiloSottile/age/releases/download/v$AGE_VERSION/age-v$AGE_VERSION-linux-amd64.tar.gz"
+  printf '%s  %s\n' "$AGE_SHA256" "$age_tmp/age.tar.gz" | sha256sum -c --quiet - \
+    || { echo "El SHA-256 de age no coincide: no se instala." >&2; rm -rf "$age_tmp"; exit 1; }
+  tar -xzf "$age_tmp/age.tar.gz" -C "$age_tmp"
+  install -m 755 "$age_tmp/age/age" "$age_tmp/age/age-keygen" /usr/local/bin/
+  rm -rf "$age_tmp"
+fi
 command -v ufw >/dev/null 2>&1 || instalar ufw
 
 # Usuaria sin contraseña y con tu clave

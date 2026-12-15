@@ -2,6 +2,7 @@
 Sin Docker ni red: `docker` y `curl` son simulados con guiones en el PATH; el repositorio de origen es local."""
 # ruff: noqa: E501
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -46,6 +47,16 @@ def test_el_servidor_se_endurece_sin_contrasena_ni_root_y_con_tres_puertos():
     assert "PasswordAuthentication no" in s and "PermitRootLogin no" in s
     assert "for puerto in 22 80 443; do" in s
     assert s.count("ufw allow") == 1  # solo el bucle de 22, 80 y 443
+
+
+def test_age_se_instala_oficial_fijado_y_con_su_sha256_no_por_apt():
+    """D-371: las copias se cifran con claves poscuánticas (`age1pq…`, age ≥ 1.3); el `age` de Ubuntu 24.04 es el 1.1.1."""
+    s = (DEPLOY / "preparar-servidor.sh").read_text(encoding="utf-8")
+    version = re.search(r'^AGE_VERSION="(\d+)\.(\d+)\.\d+"', s, re.M)
+    assert version and (int(version[1]), int(version[2])) >= (1, 3)
+    assert re.search(r'^AGE_SHA256="[0-9a-f]{64}"', s, re.M)
+    assert "sha256sum -c" in s and "github.com/FiloSottile/age/releases/download/" in s
+    assert re.search(r"^instalar .*\bage\b", s, re.M) is None  # fuera de la lista de paquetes de apt
 
 
 # ---------- T11: imágenes en la CI ----------

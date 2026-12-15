@@ -101,7 +101,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   antes de pagar se comprueba en el configurador que sigue habiendo, el precio y el aviso de entrega; si en 5 días no
   hay servidor, el suplente es Contabo. Mar genera en el panel de Netcup su contrato de encargo del RGPD y activa el
   doble factor; Netcup, al registro (spec 015). El servidor, con Ubuntu 24.04 (si no está en su lista, con la imagen
-  oficial subida al panel). El agente corre `preparar-servidor.sh` y apunta aquí una línea por cada casilla de RF-18.17.
+  oficial subida al panel; Netcup lo entregó con Debian 13 y Mar lo reinstala, ver aclaraciones). El agente corre `preparar-servidor.sh` y apunta aquí una línea por cada casilla de RF-18.17.
   De paso, en `despliegue-produccion`, «OVH» pasa a «el servidor» en los comentarios de
   `docker-compose.override.example.yml`, `docker/arranque-navegador.sh` y `docker/con-ca-local.sh`, y «otra región» a
   «otra empresa» en el de `deploy/copia.sh`.
@@ -114,7 +114,9 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   (el agente le da los comandos) y guarda cada privada en un sitio distinto; al servidor solo van las públicas. Guarda
   también aparte, fuera del servidor, la `HORMA_CLAVE_DATOS` de producción (D-336): una nueva, no la de su PC (D-344).
   Antes, `.env.produccion.example` gana `HORMA_CLAVE_DATOS`, vacía y con su aviso (hoy falta; test en
-  `tests/test_f4_t18_perfil_produccion.py`).
+  `tests/test_f4_t18_perfil_produccion.py`). Hecho el 15-dic en `despliegue-produccion`, con `SENTRY_DSN` y la
+  integración de Sentry (`tests/test_s18_t15_env_y_sentry.py`); las claves de las copias, poscuánticas con `age` 1.4.0
+  fijado en `preparar-servidor.sh` (D-371; `tests/test_s18_publicar.py`).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
@@ -125,7 +127,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T17 — 🛑 Copias probadas con solo datos inventados: la del almacén de OVH, restaurada en una base aparte del
   Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar. Una línea aquí con lo que
   tarda: es la única copia (RF-18.19) y de ahí sale cuánto costaría volver de una avería.
-- [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
+- [ ] T18 — 🛑 Espera a T50 de la 014 y al OK de Mar (F27, entregado el 15-dic, no la bloquea): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); los originales de sus CV de antes ya se purgaron en el PC, con su
   OK (13-dic; RF-15.42, T36 de la 015); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con su
   consentimiento) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.

@@ -40,6 +40,10 @@ echo "PUERTOS $(grep '^ufw allow' /tmp/ufw.log | sort -u | tr '\n' ',')"
 echo "ENV $(stat -c %a /srv/horma/.env.produccion) $(grep -c '^SESSION_SECRET=.\{32,\}' /srv/horma/.env.produccion)"
 echo "CLAVES $(cat /home/horma/.ssh/authorized_keys | tr '\n' '|')"
 echo "TEMPORIZADOR $(ls /etc/systemd/system | tr '\n' ' ')"
+echo "AGE $(age --version)"
+age-keygen -o /pq1 2>/dev/null; age-keygen -o /pq2 2>/dev/null; echo hola > /pq.txt
+age -R <(age-keygen -y /pq1; age-keygen -y /pq2) -o /pq.age /pq.txt
+echo "PQ $(age-keygen -y /pq1 | cut -c1-6) $(age -d -i /pq1 /pq.age) $(age -d -i /pq2 /pq.age)"
 """
 
 
@@ -52,6 +56,9 @@ def test_preparar_servidor_en_un_debian_se_puede_repetir_y_endurece():
     assert s["ENV"].strip() == "600 1"
     assert 'command="/srv/horma/deploy/publicar.sh",restrict ssh-ed25519 AAAAci' in s["CLAVES"]
     assert "horma-copia.timer" in s["TEMPORIZADOR"]
+    # D-371: `age` oficial y fijado; las copias se pueden cifrar a dos claves poscuánticas y abrir con cualquiera
+    assert s["AGE"].strip().lstrip("v") == "1.4.0"
+    assert s["PQ"].strip() == "age1pq hola hola"
 
 
 COPIAS = r"""

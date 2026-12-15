@@ -1,7 +1,7 @@
 #!/bin/sh
 # Ejecuta el comando que recibe. Si al construir hay un certificado raíz local (secreto de BuildKit `ca_local`,
 # p. ej. el del antivirus que intercepta el TLS en el PC de Mar), lo añade a la confianza SOLO de este comando.
-# Sin el secreto (CI, OVH), ejecuta el comando tal cual. El certificado no se guarda en ninguna capa.
+# Sin el secreto (CI, el servidor), ejecuta el comando tal cual. El certificado no se guarda en ninguna capa.
 set -e
 if [ -s /run/secrets/ca_local ]; then
     paquete=$(mktemp)

@@ -9,6 +9,8 @@ class Ajustes(BaseSettings):
 
     app_env: str = "development"
     log_level: str = "info"
+    # Errores a Sentry (UE, sin datos personales; spec 018, RF-18.20). Vacío: no se envía nada.
+    sentry_dsn: str = ""
     anthropic_api_key: str = ""
     # Modelo real por tamaño de modelo (ajustables por entorno)
     modelo_pequeno: str = "claude-haiku-5-5"
