@@ -91,7 +91,8 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                     if original is not None:
                         z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
         cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
-                                "contacto, google_sub from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
+                                "contacto, google_sub from usuarias where id = :u"),
+                         {"u": usuaria_id}).mappings().one()
         z.writestr("cuenta.json", cuenta_json(cuenta))
         z.writestr("LEEME.txt", LEEME.format(fecha=ahora.strftime("%d/%m/%Y")))
     return salida.getvalue()
