@@ -94,7 +94,7 @@ RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-
 Estado actual. La historia de cada fase está en su spec.
 
 **Base**
-- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En producción, el mismo Postgres en Docker, en el servidor de OVH y sin puerto abierto, con copia diaria cifrada en otra región (D-264; spec 018).
+- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En producción, el mismo Postgres en Docker, en el servidor propio y sin puerto abierto, con copia diaria cifrada en otra empresa (D-264 y D-365; spec 018).
 - **Identidad:** Google OAuth 2.0; sesión en cookie segura, sin el identificador de Google (spec 015); CSRF. Sin
   contraseña propia; el nombre y el correo de su cuenta de Google solo prellenan su contacto de Perfil (RF-13.24 y
   RF-15.2), que no llega a ningún agente (NFR-04). Entrada cerrada hasta el paso 9 (RF-15.1).
@@ -103,11 +103,11 @@ Estado actual. La historia de cada fase está en su spec.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
 - **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
-- **Despliegue:** local con Docker Compose y PostgreSQL; en producción, el mismo Compose en un servidor de OVH en la UE (paso 11 del PRD, spec 018; D-264), cuando Mar contrate el VPS (D-357). Sustituye a Vercel (profesor, 17-nov; D-252), por coste. Guiones en `deploy/` (preparar, publicar, copia y restaurar); imágenes privadas en GHCR, que el servidor baja con un token de solo lectura (D-269). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
+- **Despliegue:** local con Docker Compose y PostgreSQL; en producción, el mismo Compose en un servidor propio en la UE, en Netcup (paso 11 del PRD, spec 018; D-264 y D-365), cuando Mar lo contrate. Sustituye a Vercel (profesor, 17-nov; D-252), por coste. Guiones en `deploy/` (preparar, publicar, copia y restaurar); imágenes privadas en GHCR, que el servidor baja con un token de solo lectura (D-269). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
   En el servidor: Caddy (único con puertos, 80 y 443), API, cinco `worker` (cola y periódicas, sin repetirse), Postgres,
   ingesta y el navegador del envío (spec 011, bloque F) en su contenedor, que pide el trabajo a la API sin contraseña de la
   base ni clave del modelo (D-256). Se publica al fusionar en `main` (imágenes de la CI, con vuelta atrás); copia
-  diaria cifrada en otra región y aviso externo si algo se para. Lo nuevo sigue diseñándose con tareas programadas que
+  diaria cifrada en otra empresa y aviso externo si algo se para. Lo nuevo sigue diseñándose con tareas programadas que
   se pueden lanzar dos veces y lo que llega de fuera por aviso web.
 - **Correo de la dirección de Horma:** Amazon SES en Irlanda (D-180; spec 011, parte 2, sin construir).
 

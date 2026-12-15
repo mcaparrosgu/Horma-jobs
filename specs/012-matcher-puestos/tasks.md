@@ -128,8 +128,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
   `recalcular_notas`, al guardar «Qué buscas», al llegar los sinónimos y al cambiar los puestos desde el CV o una
   oferta añadida (RF-12.37; D-085). **Test:** marcar «Teleoperador/a» quita la franja a las ofertas que casan y
   desmarcarlo la devuelve; sin llamar al modelo y con la misma huella.
-- [ ] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Valen las tres pasadas de T14t y T14u si pasan todos
-  los umbrales (D-086, D-113).
+- [ ] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Las de T14t y T14u no pasaron (D-115): van tres nuevas,
+  en el bloque R.
 - [x] T16 — 🛑 3 ejecuciones con el modelo pequeño. 🛑 Mar decide F1-E6 (D-117).
 - [x] T28 — Con T12 y antes de T14: el `matcher` con la copia y sin condiciones (RF-12.31), RF-12.32 en el prompt y
   `huella_compatibilidad` sobre la copia, con la migración 0032, que reescribe las huellas guardadas.
@@ -158,10 +158,65 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
     sigue tras una versión nueva del perfil; «Quitar mi valoración» devuelve el 75. Ninguna llamada al modelo.
   - **Navegador:** 1280 y 390 px, claro y oscuro.
 - [x] T20 — Landing revisada: promete solo lo que funciona.
-- [ ] T21 — Cierre del paso. 🛑 Revisión de Mar sobre 20 recomendaciones (a ciegas si T14 se cierra como «medida»:
-  apunta la franja antes de ver la nota; D-113; aprueba con 17 de 20 en su franja, ninguna a dos y 0 datos
+- [ ] T21 — Cierre del paso (D-127: 15 de 20, sin aprobar; el examen nuevo, en el bloque R). 🛑 Revisión de Mar sobre 20
+  recomendaciones (a ciegas si T14 se cierra como «medida»: apunta la franja antes de ver la nota; D-113; aprueba con 17 de 20 en su franja, ninguna a dos y 0 datos
   inventados, D-116) y prueba manual (lote 2, con B4, D-124; la espera del modelo al puntuar sube a 240 s, D-126);
   `specs/index.md`, PRD y `docs/decisiones.md` al día; PR.
+
+### R · La vuelta, antes de usuarias (RF-12.38 a 12.42; D-127 y D-362) — firmada el 13-dic (D-363)
+Carril B, 17 y 18-dic, o detrás del servidor si Mar lo contrata antes. Rama `matcher-r`, desde `main` al día tras las fusiones
+del 16-dic (#139 y #168 tocan `services/recomendaciones.py`, `ofertas.js` y `textos.js`). Sin migración. **No se toca** el
+prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [clarifications.md](./clarifications.md).
+
+**Orden:** 17-dic, T32 a T34 · 18-dic, T35, T15, T36 y PR · 19 o 20-dic, T21.
+
+- [ ] T32 — Comprobador de motivos (RF-12.38): `tools/comprobar_motivos.py`, función pura, tras las citas en
+  `flows/recomendar.py`.
+  - **Test:** los seis motivos graves grabados (06, 47 dos veces, 48 dos veces y 58), copiados como ejemplos, se rechazan, y
+    su versión correcta pasa; con tres motivos y uno malo quedan dos, sin otra llamada; con dos y uno malo se pide otra vez,
+    una sola, en la misma llamada que las citas; si vuelve a fallar, «Sin explicación comprobada»; la nota no cambia.
+  - **Medida a 0 USD:** sobre las tres pasadas del 29-nov (`evals/resultados/`, carpeta principal: `T090551`, `T104123` y
+    `T105314`; 705 motivos), los cuatro graves rechazados y como mucho 14 motivos buenos rechazados (2 %); nota y orden,
+    iguales a los grabados. Si no llega, se corrige el código: no cuesta.
+- [ ] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
+  - **Test:** una oferta añadida de un puesto sin marcar enseña la línea, conserva su nota y va detrás de otra con la misma
+    nota que sí busca; al marcar el puesto, la línea se va; sin puestos marcados no sale. Con 45, el título es «Por qué no te
+    la recomendamos»; con 50, «Por qué te la recomendamos».
+- [ ] T34 — Lo que no consta del todo (RF-12.40), «valenciano» y español (RF-12.42).
+  - **Test:** con tres años pedidos y marcados «a medias», el detalle lo dice; un requisito eliminatorio o que ya nombra un
+    motivo no se repite; con nota 20 no sale nada. «Valenciano C1» en el CV se lee «valenciano» en el motivo, y «catalán» si
+    la oferta pide catalán. «Español nativo» no mueve la nota.
+  - **Comprobar, sin ampliar:** si «Qué buscas» sigue contando (0) en un puesto con una oferta recién añadida. Si es una línea,
+    se arregla; si no, se anota.
+  - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
+- [ ] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
+  - **Medida:** dos perfiles inventados, con las mismas 30 ofertas del set cada uno: dos veces en una tanda de 30 (da el ruido) y
+    una en tres de 10. Sin revisor. ~0,6 USD; tope 0,8.
+  - **Se cambia si:** coinciden de franja al menos tantas ofertas como entre las dos de 30, menos tres; ninguna salta dos
+    franjas; y las primeras notas llegan en 20 s o menos. Si no, se queda en 30 y se anota.
+  - **Coste:** se mide lo que cuesta puntuar las 30 ofertas de cada forma (`llm_llamadas`) y se anota aquí y en D-364. Lo
+    estimado es ~15 % más con tandas de 10.
+  - **Con el cambio:** 15 tandas como mucho (siguen siendo 150 ofertas), y se para tras tres tandas seguidas sin ninguna nota
+    en su rango. **Test:** las dos cosas. Va antes de T36, para que el examen mida lo que se verá.
+- **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
+  - **Pasa cada una:** nota ≥ 0,90, orden 100 %, equidad 100 %, revisor ≥ 0,95 y 0 graves. Los rechazos confirmados, a Mar
+    después de cada pasada; sin su respuesta no se lanza la siguiente.
+  - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
+  - **Si pasan las tres:** `recomendacion` vuelve a `evals-reales` (RF-12.15).
+- [ ] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
+  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. Las dos hojas, en `docs/plan-pruebas-manuales.md` (fuera del repo):
+  la 1, con puesto, empresa y requisitos; la 2, con nota, franja y explicación, solo cuando la 1 esté rellena. No se le dice
+  cuántas hay de cada franja y ese día no abre Ofertas hasta acabar.
+- **T21** (su casilla, en el bloque V) — 🛑 Revisión a ciegas de Mar (~1,5 h). Aprueba con D-116: 17 de 20 en su franja, ninguna a dos
+  y 0 datos inventados. En cada fallo, una línea con el porqué. Después, spec, `specs/index.md` y PRD al día.
+
+**Regla de parada**
+- **Tiempo:** lo que no esté el 18-dic por la noche, no entra. Ceden, por orden, T35, T34 y T33; nunca T32, T15 ni T36.
+- **T15:** si una pasada no llega o trae un grave, no se lanzan más ni se toca nada: T15 sigue «medida». El examen se hace igual.
+- **T21:** si no aprueba, el paso sigue «medido, sin aprobar», sin más cambios ni otro examen con esas ofertas. Los fallos quedan
+  con su porqué y se diagnostican antes de abrir a usuarias.
+- **Si T21 aprueba y T15 no,** decide Mar con las cifras: T21 es lo que ve una usuaria.
+- **Gasto:** al llegar a un tope se para; no se sube solo. El sobre (D-363): 2,6 USD estimados, tope 3,0. T35 lleva el suyo (D-364): 0,6, tope 0,8.
 
 ### Cambios pequeños
 - [x] Arreglos de Ofertas: «Mi valoración» y «Quitar mi valoración» (D-128), y los datos de cada oferta ordenados,

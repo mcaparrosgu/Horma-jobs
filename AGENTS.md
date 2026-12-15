@@ -6,11 +6,13 @@ la capa operativa por encima. La arquitectura del sistema y los requisitos trans
 están en `specs/system.md`.
 
 ## Reglas de oro
-- **Una decisión, toda la documentación (MUY IMPORTANTE).** Cuando cambia un estado, una decisión, una cifra o
-  un orden, se actualizan en el mismo cambio y el mismo día todos los documentos que lo mencionan: `specs/prd.md`,
-  `specs/index.md`, las specs y sus `tasks.md`, `docs/hoja-de-ruta.md`, `docs/decisiones.md`, el README y los encargos. Antes de dar la
-  tarea por cerrada, busca el dato con `grep` en todo el repo y en `docs/`; si queda un sitio sin tocar, no está
-  hecha. Una versión a medias provoca contradicciones y caos.
+- **Cada dato vive en un documento; los demás enlazan (MUY IMPORTANTE).** El estado, solo en `specs/index.md`. Al
+  cambiar un dato, cámbialo en su documento y búscalo con `grep` en el repo y en `docs/`: donde esté copiado, deja el
+  enlace en lugar de la copia.
+- **Lo sustituido se borra en el mismo PR;** git lo guarda. Nada de código, agentes ni interruptores «de reserva».
+  Borrar datos o tablas no se deshace: aparte y con el OK de Mar.
+- **Lo que la usuaria espera mirando se mide en segundos.** Cada bloque con espera declara cuánto tarda y se comprueba
+  al cerrarlo.
 - Primero la spec, a su medida:
   - Cambio grande (módulo, agente, esquema, tabla, pantalla o flujo nuevos): spec, plan y tareas en
     `specs/NNN-<feature>/` antes del código.
@@ -26,8 +28,8 @@ están en `specs/system.md`.
 - Los artefactos de conocimiento usan el Open Knowledge Format (OKF): markdown + frontmatter YAML.
 - Idioma: toda la documentación y todo lo generado, en español de España.
 - Simple primero (constitución): antes de proponer un agente, una tabla, una pantalla o un paso nuevo,
-  comprueba si basta con código, con algo que ya existe o con quitar algo. Si propones añadir, di qué
-  opción más simple descartaste y por qué.
+  comprueba si basta con código, con algo que ya existe o con quitar algo. **Cada spec nueva dice qué quita**
+  (agente, tabla, interruptor, pantalla o requisito) o dice «nada» y por qué.
 - Horma va a tener usuarias reales y a comercializarse en un futuro próximo (D-221): no propongas ni construyas
   nada que solo valga mientras sea una prueba sin usuarias ni ingresos y haya que deshacer al abrir o al cobrar.
   Cada recomendación dice si sigue valiendo entonces. Se puede probar, si lo que se mide sirve después.
@@ -35,14 +37,16 @@ están en `specs/system.md`.
   solo si es un fallo, si sin ella no se pasa la puerta del paso o si es pequeña (menos de un día, sin migración,
   fuente, pantalla ni agente nuevos y sin gasto).
 - Documentación mínima, también en los documentos de trabajo: nada de documentos nuevos si cabe como
-  sección de uno existente; enlaza en vez de repetir; solo lo esencial.
+  sección de uno existente; solo lo esencial.
 - Comunicación eficiente: empieza por la respuesta o el resultado; sin preámbulos ni recapitulaciones;
   frases cortas y listas breves; explica el porqué en una o dos líneas. Los informes y documentos
   sintetizan: conclusiones y decisiones primero, evidencia mínima, sin repetir lo que ya está en otro
   documento. La brevedad no oculta riesgos, costes ni cosas irreversibles: se avisan siempre.
 - Encargos de investigación (`docs/investigacion/encargos.md`): al entregar el informe, el encargo queda en una
   línea, «(HECHA) título → ruta del informe», y su texto completo pasa a `Horma-archivo` (D-167).
-- Decisiones de Mar: se numeran D-NNN y viven en `docs/decisiones.md` (documento de trabajo). Se consultan por número.
+- Decisiones de Mar: se numeran D-NNN y viven en `docs/decisiones.md` (documento de trabajo). Van por temas: antes de
+  preguntar algo a Mar, busca ahí el tema; si ya está decidido, no se vuelve a preguntar. Una decisión nueva, una
+  línea en su tema; la que sustituye pasa a «Sustituidas» el mismo día.
 
 ## Reglas de arquitectura del producto (de specs/system.md)
 - Los agentes del producto son módulos Python: `prompt.md` + esquemas Pydantic de entrada y
@@ -104,8 +108,7 @@ Constitución → Clarify → Spec (EARS) → Plan → Tareas → Implementació
   el Cuaderno de Mar). `docs/*` está ignorado salvo lo que se añada a mano con una excepción.
 - Formato profesional: concisa y bien estructurada. Un tema por documento, títulos claros, listas y
   tablas cortas, sin repetir lo que ya dice otro documento (enlázalo), sin relleno ni narración de la
-  conversación, y con el estado real (qué está hecho y qué no).
+  conversación, y sin dar por hecho lo que no lo está.
 - Ante la duda de si un documento es técnico, no lo subas y dilo al cerrar la tarea.
-- El estado de cada fase vive solo en `specs/index.md`; los `tasks.md` llevan las casillas y el README enlaza.
-  Al cambiar el estado de algo, actualiza en el mismo cambio `index.md` y las casillas. Una tarea hecha que otra cambia
-  después, o que se midió sin llegar, sigue marcada y lleva una nota de una línea (D-171).
+- Los `tasks.md` solo llevan las casillas: se marcan en el mismo cambio que `specs/index.md`. Una tarea hecha que otra
+  cambia después, o que se midió sin llegar, sigue marcada y lleva una nota de una línea (D-171).

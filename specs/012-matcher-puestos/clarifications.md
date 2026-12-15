@@ -70,6 +70,47 @@ Están en los informes F4 (`docs/investigacion/f4-puestos-afines.md`, apartado 8
 ## Copia ciega (26-nov)
 Requisito de Mar: el género no influye en los puestos sugeridos ni en la nota (D-047). Decisiones D-043 a D-052.
 
+## La vuelta, antes de usuarias (D-127 y D-362) — firmada el 13-dic (D-363)
+**De qué se parte** (medido sobre lo grabado, 0 USD):
+- **La nota no es el problema.** Las seis últimas pasadas reales dan 0,907-0,963 y orden 6 de 6.
+- **Los rechazos graves se repiten y caben en código.** Son seis en las pasadas del 28 y 29-nov: 06, 47 (dos), 48 (dos) y
+  58. El 48 volvió a salir con la regla que lo prohíbe ya en el prompt (D-135). Simulado sobre los 705 motivos del 29-nov
+  (el formato de hoy), un comprobador rechaza los cuatro graves de esas pasadas y otro que el revisor no vio, con tres
+  falsas alarmas. Está escrito mirando esos motivos: la prueba buena son las pasadas nuevas y el examen.
+- **Los tres fallos a dos franjas o más de la revisión a ciegas (D-127) tienen una sola causa:** ofertas de administración, un
+  puesto que consta en el perfil y no estaba marcado en «Qué buscas». Horma midió si encajaba; Mar, si la buscaba. Los otros dos
+  fallos quedaron a una franja.
+- **Cinco de aquellas 20 eran casi el mismo anuncio,** y las cinco acertaron: el 15 de 20 salía algo favorecido.
+
+**No se reabre:** el prompt, las reglas de la nota, las etiquetas y los umbrales (D-113); el aprobado de la revisión a
+ciegas (D-116); las condiciones fuera de la nota (D-026); el modelo mayor (D-117); el embudo con embeddings (rechazado).
+
+**Supuestos**
+- **S13 · Comprobador en código, no en el prompt.** Pedirlo en el prompt no ha bastado, y tocarlo reabriría D-113.
+- **S14 · Se quita el motivo, no la explicación.** Solo se vuelve a llamar al modelo si queda menos de dos motivos.
+- **S15 · Solo lo que se puntúe desde entonces.** Las explicaciones guardadas no se repasan: se renuevan al volver a puntuar.
+- **S16 · «No está en lo que buscas» no baja la nota.** Es el criterio de D-026: la nota dice si encaja; la línea, lo demás.
+  Descartado: un tope de 29, que diría «No te la recomendamos» del puesto que ya tiene.
+- **S17 · Español.** Un CV leído en español no tiene que listarlo. «No aplica» ni suma ni resta. Ninguno de los 60 casos
+  lo pide: no mueve lo medido.
+- **S18 · Muestra del examen, fijada antes:** ofertas del catálogo que pasan su «Qué buscas» (lo que Horma recomienda), sin
+  las añadidas a mano, sin nota previa, un solo anuncio por empresa y puesto, y tres sin requisitos como mucho. Se eligen por
+  código, al azar y repartidas entre las franjas que haya. El aprobado no cambia (D-116).
+- **S19 · T15 pide tres pasadas nuevas.** Las grabadas son de antes del comprobador y llevan rechazos graves.
+- **S20 · El eval no mide el tamaño de la tanda.** Cada caso llama al modelo con una o cinco ofertas, nunca con 30. Repetirlo no
+  diría nada de las tandas de 10 (corrige F26, hallazgo 3): hace falta la comparación de T35. Y no es solo una constante:
+  con tandas de 10, el tope de cinco tandas bajaría de 150 a 50 ofertas.
+- **S21 · Coste por tanda de 30: 0,07-0,12 USD** (estimado desde el eval), más que los 0,041 de F1, anteriores a las marcas.
+  Se confirma en T35 o T36 con `llm_llamadas`. Si se cumple, el tope de D-274 (0,10 USD al día) da para 25-40 ofertas,
+  no ~70: se lleva a Mar con la cifra real, fuera de este bloque.
+
+**Qué se queda fuera** (sigue en `docs/mejoras-futuras.md`): sugerir los puestos sin marcar (toca RF-12.6 y su eval; sin
+decidir), proponer una preferencia a partir del motivo de una corrección (pide spec) y el caso 14, que falla siempre y solo
+se arreglaría con una regla para él.
+
+**Qué quita el bloque:** nada. Son comprobaciones y textos sobre piezas que ya existen; no hay agente, tabla, ajuste ni
+pantalla nuevos que sustituyan a otros.
+
 ## Fuera de alcance
 - ESCO y otras taxonomías (F4-D6). Embeddings, salvo la prueba condicionada de F4-D6.
 - Homónimos («Camarera» casa con «Camarera de pisos»): F4 propone sugerir el término excluido; no está decidido.
