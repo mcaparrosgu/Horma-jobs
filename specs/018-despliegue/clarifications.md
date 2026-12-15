@@ -152,6 +152,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   - **Cliente de Google:** uno nuevo para producción (RF-18.18), con la URI de vuelta de la guía.
   - **Almacén de copias:** OVH Object Storage, clase Standard, Gravelines (`gra`; no Estrasburgo, por el incendio de
     2021), contenedor S3 propio y usuario propio. Otra empresa que el servidor (RF-18.14).
+  - **Registro de accesos (F27 H4, RF-15.26):** Caddy rotaba solo por tamaño (100 MiB) y, con poco tráfico, el archivo
+    activo guardaba IP de hace meses. `roll_interval` no existe en la 2.10.2 (`caddy adapt` lo rechaza); sí en la
+    2.11: la imagen sube a `caddy:2.11.9` y el `Caddyfile` rota cada 24 h, borra lo rotado a los 30 días y no limita
+    el número de archivos (`roll_keep -1`; de fábrica son 10). Rota al escribir: lo garantiza el aviso web, que pide
+    `/salud` cada 5 min. En T16 se comprueba en marcha que rota.
   - **`HORMA_CLAVE_DATOS` (D-344):** ya está en `.env.produccion.example`, vacía y con su aviso, antes de T15.
   - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
   - **GHCR:** «Desplegar» solo ha corrido una vez desde que se recreó el repositorio (14-dic) y se saltó (la CI era
