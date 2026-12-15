@@ -229,5 +229,10 @@ y firma esta versión (D-353).
   - **Hecho (12-dic; `tests/test_s15_t35_purga.py`):** `python -m horma.web.services.purgar_originales` (sin `--borrar` solo cuenta),
     dentro del contenedor `api`. La clave fuera de las copias, en `tests/test_s18_servidor_docker.py` (la corre la CI).
     **Sin ejecutar con `--borrar` en ninguna Horma real:** espera el OK de Mar (T36).
+- [x] T37 — F27, tres arreglos pequeños (informe `f27-privacidad-seguridad`, H2, H3, H9; cambio pequeño, sin spec nueva).
+  - **Test:** `cuenta.json` lleva el contacto (`test_f27_h2_descarga_contacto.py`; el identificador de Google sigue fuera, RF-15.12);
+    el error de validación se vuelve a tapar antes del reintento y de `SalidaInvalida` (`test_f27_h3_reintento_tapado.py`, H10 en parte);
+    un fallo al puntuar un dictado registra solo el tipo de error (`test_f27_h9_puntuar_sin_texto_en_el_registro.py`).
+    **Hecho (15-dic):** probados sin base. Falta H10 entero (datos delicados y la vía de lotes), con H1.
 - [ ] T36 — 🛑 Cierre: Mar prueba en local (subir con y sin datos delicados, contestar las dos cosas, ver, borrar un original,
   retirar) y autoriza la purga de sus originales y sus líneas quitadas, donde estén (local o, tras la mudanza, producción); suite en verde, `specs/index.md` y PR.

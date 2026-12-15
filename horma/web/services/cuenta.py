@@ -57,6 +57,14 @@ def _filas(s, tabla, usuaria_id: int) -> list[dict]:
     return [dict(f) for f in s.execute(text(sql), {"u": usuaria_id}).mappings()]
 
 
+def cuenta_json(fila) -> str:
+    """`cuenta.json`: los datos de la cuenta y su contacto (nombre, correo, teléfono y dirección; F27 H2). El
+    identificador de Google no va (RF-15.12)."""
+    datos = {k: _valor(v) for k, v in dict(fila).items()}
+    datos["contacto"] = datos.get("contacto") or {}
+    return json.dumps(datos, ensure_ascii=False, indent=1)
+
+
 def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) -> bytes:
     """El ZIP con todo lo suyo, en memoria. Ni una fila ni un archivo de otra usuaria (RLS y filtro)."""
     ahora = ahora or datetime.now()
@@ -82,10 +90,9 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                     original = originales.leer(f["ruta"], f["clave_envuelta"])
                     if original is not None:
                         z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
-        cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en "
-                                "from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
-        z.writestr("cuenta.json", json.dumps({k: _valor(v) for k, v in cuenta.items()}, ensure_ascii=False,
-                                             indent=1))
+        cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
+                                "contacto from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
+        z.writestr("cuenta.json", cuenta_json(cuenta))
         z.writestr("LEEME.txt", LEEME.format(fecha=ahora.strftime("%d/%m/%Y")))
     return salida.getvalue()
 

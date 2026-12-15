@@ -13,6 +13,7 @@ from horma.agents.puntuador.schemas import EntradaPuntuador
 from horma.config import ajustes
 from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
+from horma.logs import motivo_seguro
 from horma.tools import preguntas_entrevista as pe
 from horma.tools import sugerencia_respuesta as ss
 from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
@@ -280,8 +281,9 @@ def puntuar(engine: Engine, usuaria_id: int, dictado: str, proveedor: Proveedor 
     try:
         with metricas.capturar() as llamadas, contexto.de_usuaria(de_la_usuaria):   # RF-15.4
             r = Puntuador.run(EntradaPuntuador(texto=dictado), proveedor=proveedor)
-    except Exception:   # los signos son un extra: un fallo del modelo no le quita su respuesta
-        logging.getLogger(__name__).warning("No se pudo puntuar un dictado", exc_info=True)
+    except Exception as e:   # los signos son un extra: un fallo del modelo no le quita su respuesta
+        # Solo el tipo de error, sin traza: el mensaje de `SalidaInvalida` lleva lo que ella dictó (F27 H9).
+        logging.getLogger(__name__).warning("No se pudo puntuar un dictado: %s", motivo_seguro(e))
         return dictado
     finally:
         _anotar_gasto(engine, usuaria_id, "puntuar_dictado", ajustes().tope_coste_puntuacion, llamadas)
