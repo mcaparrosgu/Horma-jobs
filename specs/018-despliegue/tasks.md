@@ -115,10 +115,11 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   Antes, `.env.produccion.example` gana `HORMA_CLAVE_DATOS`, vacía y con su aviso (hoy falta; test en
   `tests/test_f4_t18_perfil_produccion.py`). Hecho el 15-dic en `despliegue-produccion`, con `SENTRY_DSN` y la
   integración de Sentry (`tests/test_s18_t15_env_y_sentry.py`); las claves de las copias, poscuánticas con `age` 1.4.0
-  fijado en `preparar-servidor.sh` (D-371; `tests/test_s18_publicar.py`).
+  fijado en `preparar-servidor.sh` (D-371; `tests/test_s18_publicar.py`). F27 H4 (15-dic): el registro de accesos de Caddy
+  rota cada 24 h y se borra a los 30 días (RF-15.26; imagen `caddy:2.11.9`; `tests/test_s18_registro_accesos.py`).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
-  desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
+  desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
   aviso del servicio externo (los `worker` parados 15 min), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
   (D-328): `deploy/cerrar-22.sh`, SSH y `/admin` por la red privada, el 22 y `/admin` cerrados desde fuera, publicar
   desde GitHub Actions entrando por WireGuard y reabrir el 22 desde la consola de Netcup. Dentro del sobre
