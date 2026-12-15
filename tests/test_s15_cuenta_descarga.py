@@ -72,6 +72,7 @@ def test_el_zip_lleva_lo_suyo_y_nada_de_otra(app, motor_app, archivos):  # noqa:
     assert b"de berta" not in todo and b"Cocinero" not in todo and b"cv-%d" % ub not in todo
     assert b"de ana" in todo and b"Camarera" in todo and b"pdf-Camarera" in todo
     assert b"-secreto" not in todo and b"google-A" not in todo   # sin rutas ni identificador de Google
+    assert "contacto" in json.loads(z.read("cuenta.json"))   # F27 H2
 
 
 def test_sin_sesion_no_hay_descarga(app):
