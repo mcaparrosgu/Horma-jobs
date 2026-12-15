@@ -1,7 +1,7 @@
 ---
 type: plan
 title: despliegue — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2, cuando Mar contrate el servidor, una rama de producción más las cuentas de Mar, por 19,50 € al mes con IVA.
+description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2, cuando Netcup entregue el servidor (contratado el 14-dic, D-365), una rama de producción más las cuentas de Mar, por 19,50 € al mes con IVA.
 tags: [plan, servidor, despliegue, cola, copias]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
@@ -136,5 +136,5 @@ El dominio y el correo de SES son del paso 7 (D-180) y no cambian.
 ## Orden
 Parte 1, ya, en el carril B (D-260), a la vez que el paso 3: `despliegue-tareas` → `despliegue-servidor`, un PR cada
 una. Primero las tareas, que tocan la cola y el gasto; después los guiones, que no tocan `horma/`. Parte 2, cuando
-Mar contrate el servidor (D-365): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
+Netcup entregue el servidor (contratado el 14-dic, D-365): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
 cerrar T50 (15-dic). Estimación: 1 día la parte 1 y 1-1,5 la parte 2 [E]; con Vercel eran 3 y 2.

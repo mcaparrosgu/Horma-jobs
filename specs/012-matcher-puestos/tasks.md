@@ -165,7 +165,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
 
 ### R · La vuelta, antes de usuarias (RF-12.38 a 12.42; D-127 y D-362) — firmada el 13-dic (D-363)
 Carril B, 17 y 18-dic, o detrás del servidor si Mar lo contrata antes. Rama `matcher-r`, desde `main` al día tras las fusiones
-del 16-dic (#139 y #168 tocan `services/recomendaciones.py`, `ofertas.js` y `textos.js`). Sin migración. **No se toca** el
+del 16-dic (#2 y #4 tocan `services/recomendaciones.py`, `ofertas.js` y `textos.js`). Sin migración. **No se toca** el
 prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [clarifications.md](./clarifications.md).
 
 **Orden:** 17-dic, T32 a T34 · 18-dic, T35, T15, T36 y PR · 19 o 20-dic, T21.
