@@ -103,7 +103,7 @@ def test_la_guia_llega_al_juez_y_al_flujo_en_el_eval_cv():
     from horma.evals import _entrada_cv, _estado_candidatura
     estado = _estado_candidatura(_entrada_cv(RAIZ / "cv" / "casos" / "22-flujo-con-guia-de-estilo"))
     assert estado["guia_estilo"]["registro"] == "cercano" and prov.llamadas == []
-    sin = _estado_candidatura(_entrada_cv(RAIZ / "cv" / "casos" / "10-flujo-camarera-con-tres-cv-base"))
+    sin = _estado_candidatura(_entrada_cv(RAIZ / "cv" / "casos" / "24-flujo-camarera-sin-cv-base"))
     assert "guia_estilo" not in sin
 
 

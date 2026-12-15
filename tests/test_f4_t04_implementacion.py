@@ -77,7 +77,7 @@ def test_las_dos_implementaciones_dan_el_mismo_estado_final_y_las_mismas_llamada
 
 
 def _consola(tmp_path, *extra, impl="plain", monkeypatch=None):
-    caso = RAIZ / "evals/cv/casos/10-flujo-camarera-con-tres-cv-base"
+    caso = RAIZ / "evals/cv/casos/24-flujo-camarera-sin-cv-base"
     e = _entrada_cv(caso)
     esperado = EsperadoCv.model_validate_json((caso / "esperado.json").read_text(encoding="utf-8"))
     resp = tmp_path / "r.json"
