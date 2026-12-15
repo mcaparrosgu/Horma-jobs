@@ -16,7 +16,8 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 1. En el servidor, como `root`: `HORMA_CLAVE_SSH='ssh-ed25519 …' HORMA_CLAVE_PUBLICAR='ssh-ed25519 …' ./preparar-servidor.sh`
    (la clave de publicar es la pública de la privada que guardas solo en el entorno `produccion` de GitHub).
 2. Copia tu `.env.produccion` completo a `/srv/horma/.env.produccion` (por `scp`, nunca por el chat) y pon en
-   `/srv/horma/claves-copia.pub` las dos claves públicas de `age`.
+   `/srv/horma/claves-copia.pub` las dos claves públicas de `age` (poscuánticas, `age1pq…`; el guion instala `age` 1.4.0 oficial,
+   fijado con su SHA-256, porque el de Ubuntu 24.04 no las entiende; D-371).
 3. Las imágenes de GHCR son privadas (D-269). Crea un token clásico de GitHub solo con `read:packages` y ponlo en
    `/srv/horma/.env.produccion` como `GHCR_USUARIA` (tu usuario) y `GHCR_TOKEN`. Es un secreto: nunca por el chat ni
    en el repositorio. `publicar.sh` hace `docker login ghcr.io` con él antes de bajar cada versión.

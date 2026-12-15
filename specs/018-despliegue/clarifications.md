@@ -137,6 +137,27 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   la consola del panel de Netcup (SCP).
 - **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
 - **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
+- **Supuestos de la parte 2 (15-dic, D-262; el carril B antes de T14):**
+  - **Ubuntu 24.04:** Netcup entregó el servidor con Debian 13. Mar lo reinstala desde el SCP («Media» → «Images» →
+    Ubuntu 24.04) con su clave pública SSH dada de alta allí; si no está entre sus imágenes, B prepara la oficial
+    (`noble-server-cloudimg-amd64.img`, formato qcow2, con la suma de `SHA256SUMS` de Ubuntu) para subirla al panel.
+    La contraseña de `root` que llega por correo va al gestor, nunca al chat; tras reinstalar, solo clave SSH
+    (`preparar-servidor.sh` ya cierra contraseña y `root`).
+  - **Sentry (RF-18.20):** el repositorio no lo usaba. Entra ahora: `sentry-sdk` (<3: la 3.x cambió las opciones),
+    `SENTRY_DSN` en `.env.produccion.example` y `horma/logs.py` (`iniciar_sentry`, desde `configurar_logs`). Solo
+    arranca con DSN; sin datos por defecto, sin trazas y con un filtro que deja tipo de error y pila (sin petición,
+    usuaria, mensaje de la excepción, variables ni migas de pan). Pequeño, sin migración ni pantalla (D-254).
+  - **Claves `age` (D-371):** poscuánticas (`age1pq…`); `preparar-servidor.sh` instala `age` 1.4.0 oficial con su
+    SHA-256 (solo x86_64) en vez del de Ubuntu 24.04 (1.1.1). Mar genera con la versión actual de su PC.
+  - **Cliente de Google:** uno nuevo para producción (RF-18.18), con la URI de vuelta de la guía.
+  - **Almacén de copias:** OVH Object Storage, clase Standard, Gravelines (`gra`; no Estrasburgo, por el incendio de
+    2021), contenedor S3 propio y usuario propio. Otra empresa que el servidor (RF-18.14).
+  - **`HORMA_CLAVE_DATOS` (D-344):** ya está en `.env.produccion.example`, vacía y con su aviso, antes de T15.
+  - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
+  - **GHCR:** «Desplegar» solo ha corrido una vez desde que se recreó el repositorio (14-dic) y se saltó (la CI era
+    manual, no un `push`); los paquetes borrados el 15-dic no existen aún. Se comprueba con la primera fusión en
+    `main`: que `horma` y `horma-navegador` salen, ligados al repositorio nuevo y privados (D-269; la visibilidad
+    del repositorio no se toca), antes de T16.
 
 ## Sin comprobar (se mide al contratar o en producción con datos inventados)
 - Que el puerto 587 salga del servidor.

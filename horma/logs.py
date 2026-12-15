@@ -15,7 +15,35 @@ def configurar_logs() -> int:
     nivel = getattr(logging, nombre.upper()) if nombre in _NIVELES else logging.INFO
     logging.basicConfig(level=nivel, force=True)
     logging.getLogger().setLevel(nivel)
+    iniciar_sentry()
     return nivel
+
+
+def sin_datos_personales(evento: dict, _pista: dict) -> dict:
+    """Filtro de Sentry (RF-18.20): del evento solo salen el tipo de error y la pila (archivo, línea y
+    función). Fuera la petición, la usuaria, el mensaje de la excepción (puede llevar texto de un CV), las
+    variables locales y las migas de pan."""
+    for clave in ("request", "user", "server_name", "extra", "breadcrumbs", "contexts"):
+        evento.pop(clave, None)
+    for excepcion in evento.get("exception", {}).get("values", []):
+        excepcion.pop("value", None)
+        for marco in excepcion.get("stacktrace", {}).get("frames", []):
+            for campo in ("vars", "context_line", "pre_context", "post_context"):
+                marco.pop(campo, None)
+    return evento
+
+
+def iniciar_sentry() -> bool:
+    """Arranca Sentry solo si hay `SENTRY_DSN`: sin datos por defecto, sin trazas y con el filtro anterior."""
+    a = ajustes()
+    if not a.sentry_dsn.strip():
+        return False
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=a.sentry_dsn.strip(), environment=a.app_env, send_default_pii=False,
+        include_local_variables=False, traces_sample_rate=0, before_send=sin_datos_personales)
+    return True
 
 
 def _causa_segura(causa: BaseException | str) -> str:
