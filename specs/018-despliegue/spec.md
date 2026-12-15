@@ -1,7 +1,7 @@
 ---
 type: spec
 title: despliegue — Spec funcional
-description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor propio, en Netcup, con el Docker Compose de producción de hoy (D-264 y D-365). Parte 1, preparar en local sin cuenta y a 0 USD, en el carril B (varios worker, gasto, publicar, copias). Parte 2, desplegar cuando Netcup entregue el servidor, con copia fuera, aviso externo y vuelta atrás. Firmada el 7-dic; el proveedor, cambiado el 13-dic.
+description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor propio, en Netcup, con el Docker Compose de producción de hoy (D-264 y D-365). Parte 1, preparar en local sin cuenta y a 0 USD, en el carril B (varios worker, gasto, publicar, copias). Parte 2, desplegar en el servidor ya entregado (15-dic), con copia fuera, aviso externo y vuelta atrás. Firmada el 7-dic; el proveedor, cambiado el 13-dic.
 tags: [spec, servidor, despliegue, cola, copias, seguridad]
 status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
