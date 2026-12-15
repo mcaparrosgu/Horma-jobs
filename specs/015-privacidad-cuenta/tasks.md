@@ -247,3 +247,9 @@ y firma esta versión (D-353).
     («github: luciafg», «@luciafg», «Telegram: luciafg»); no se tapan fechas, importes ni años («2019-2023»)
     (`test_f27_h7_marcadores_telefonos_usuarios.py`).
     **Hecho (15-dic):** `horma/llm/marcadores.py`; probado sin base. El código postal con barrio queda fuera (no se pidió).
+- [x] T40 — F27 H10, la parte que no depende de H1 (informe `f27-privacidad-seguridad`; cambio pequeño, sin spec nueva).
+  - **Test:** a cada agente del registro, lo delicado que el filtro detecta hoy ya filtrado no llega al modelo; una respuesta
+    inválida con marcadores no devuelve al modelo el dato repuesto en el reintento ni en el error; la vía de lotes solo
+    lleva el texto de la oferta, leído del catálogo con sesión de sistema (`test_f27_h10_agentes_delicados_reintento_lotes.py`).
+    **Hecho (15-dic):** probados sin base; quitando el filtro, fallan 17. Falta, con H1, sembrar lo que H1 añada;
+    y, con base, `lotes.peticiones` contra filas reales.
