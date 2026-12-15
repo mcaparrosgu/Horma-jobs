@@ -7,12 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from horma.config import ajustes
 from horma.schemas.fuente import Fuente
 from horma.web.auth import claves
 from horma.web.auth.sesion import exigir_admin, exigir_admin_con_csrf, exigir_csrf, usuaria_actual
 from horma.web.services import ingesta as servicio
-from horma.web.services import ofertas as servicio_ofertas
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -156,10 +154,7 @@ class PedirCalificacion(BaseModel):
 @router.post("/api/fuentes/calificaciones", status_code=202, dependencies=[Depends(admin_o_ingesta)])
 def pedir_calificacion(datos: PedirCalificacion, request: Request):
     engine = request.app.state.engine
-    r = servicio.pedir_calificacion(engine, datos.url, datos.condiciones_url)
-    if ajustes().horma_flujo_en_linea:  # solo desarrollo
-        servicio_ofertas.procesar_en_linea(engine)
-    return r
+    return servicio.pedir_calificacion(engine, datos.url, datos.condiciones_url)
 
 
 class Permiso(BaseModel):

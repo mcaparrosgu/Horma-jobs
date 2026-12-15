@@ -100,7 +100,7 @@ def casos() -> list[tuple[str, dict]]:
     salida = []
     base = _entrada_cv(EVALS / "casos" / "24-flujo-camarera-sin-cv-base")
     for nombre, persona, oferta in largas:
-        salida.append((nombre, {**base, "cv_maestro": LARGOS[persona], "oferta": oferta, "cvs_base": []}))
+        salida.append((nombre, {**base, "cv_maestro": LARGOS[persona], "oferta": oferta}))
     for caso in ("24-flujo-camarera-sin-cv-base", "25-flujo-huecos-jefa-de-sala-sin-cv-base",
                  "28-flujo-condensacion-administrativa-otro-sector",
                  "29-flujo-condensacion-dependienta-otro-sector", "32-flujo-carta-camarera"):
