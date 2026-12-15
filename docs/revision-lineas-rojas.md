@@ -108,7 +108,7 @@ subencargados, DPA) se anota al leer su documentación, como se hizo con Apify; 
 | **Anthropic** (modelo) | Texto del CV, perfil y oferta que cada agente necesita, con el contacto y los datos delicados ya quitados por código (RF-15.7, T05 y T06) | API de Anthropic, solo por `horma.llm.completar` (RT-02) | Región, retención y DPA |
 | **Google** (inicio de sesión) | Identificador de Google, y correo verificado si lo da | OAuth; el `sub` no va en la cookie (RF-15.25) | Sin gestión de datos más allá del inicio de sesión |
 | **Apify** (lector de URL y fuentes) | Solo URL y texto público de ofertas; ningún dato de usuarias | Ver «Encargados del tratamiento» | Subencargados (sin pedir, decisión del 18-nov) |
-| **Netcup** (servidor) | Toda la base de datos y los CV subidos | Núremberg, Alemania (D-365, spec 018) | DPA, que se genera en su panel al contratar, y subencargados |
+| **Netcup** (servidor) | Toda la base de datos y los CV subidos | Núremberg, Alemania (D-365, spec 018) | Contrato de encargo aceptado el 14-dic; subencargados, por leer |
 | **OVH** (almacén de copias) | Solo las copias diarias, cifradas; no tiene las claves | UE, en otra empresa que el servidor (D-365, spec 018) | DPA y región exacta al crear el almacén |
 | **Sentry** (errores) | Trazas de error sin datos personales (RF-18) | Región UE | Plan gratuito: confirmar que respeta la región |
 | **Servicio de aviso** | Solo latidos y estado de la copia y de la cola, sin datos de usuarias | Externo, plan gratuito (spec 018) | Elegirlo y leer su política |
