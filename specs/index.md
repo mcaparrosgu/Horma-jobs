@@ -42,7 +42,7 @@ Formato: carpeta — qué es. **Estado.**
 - `010-simplificacion/` — 4 pantallas y 4 clics, candidatura sin CV base, un agente por oferta, 1 USD al día, orden
   interno y correcciones (bloques S1 a S10). **Cerrada el 23-nov.** **Bloque S11** (lo que sobra, F26: quitar LangGraph y
   el código de reserva, la cola por lo que ella espera y Ofertas sin esperas en fila; D-354 y D-356; T76 a T92):
-  **firmado el 12-dic** (D-358), hechas T80 y T85 (fusionadas) y T89, T90 y T84 (sin fusionar), lo demás sin construir; va antes de la 020, y lo que cruza con la ingesta, #138 o #139 se fusiona tras T50 (16-dic).
+  **firmado el 12-dic** (D-358), hechas T80 y T85 (fusionadas) y T89, T90, T84, T86, T87 y T88 (sin fusionar; T86 a T88 en la rama `sin-cv-base`) y T77 a T79 (`sin-langgraph`), lo demás sin construir; va antes de la 020, y lo que cruza con la ingesta, #138 o #139 se fusiona tras T50 (16-dic).
 
 ## Pendiente
 Qué es cada una, por qué y en qué orden se construye: [PRD](./prd.md), sección 4. La tabla va por número de spec.
