@@ -98,7 +98,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
 | 11 (parte 1) | Despliegue en un servidor propio: preparar, en local | 018 | — | B |
 | 4 | Privacidad y cuenta | 015 | US-003 | A |
-| 11 (parte 2) | Despliegue en un servidor propio: contratado el 14-dic; desplegar cuando Netcup lo entregue (D-365) | 018 | — | B |
+| 11 (parte 2) | Despliegue en un servidor propio: contratado el 14-dic y entregado el 15-dic; desplegar (D-365) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) y el bloque N (D-362) |
@@ -342,7 +342,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   prompt lleva contacto (NFR-04).
 - **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
 - **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
-  desplegar (018, cuando Netcup entregue el servidor (contratado el 14-dic, D-365)). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+  desplegar (018, con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -648,7 +648,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 11 · Despliegue en un servidor propio (spec 018)
 
 - **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3, y
-  no cambia nada a la vista. La parte 2 empieza cuando Netcup entregue el servidor (contratado el 14-dic, D-365), solo con la cuenta de Mar:
+  no cambia nada a la vista. La parte 2 empieza con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365), solo con la cuenta de Mar:
   los pasos 4, 6 y 7 se prueban ya allí, y desde ese día se paga (precio, en el plan de la spec 018, «Costes»).
 - **Historia:** ninguna nueva.
 - **Qué incluye** (evidencia: comparativa del 7-dic en `specs/018-despliegue/clarifications.md`; D-264):
@@ -731,7 +731,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): por usuaria, con pase, 2 USD al día y 8 USD por pase; en el gratuito, 0,30 USD al mes y al día (D-286 y D-287; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; cuando Netcup entregue el servidor (contratado el 14-dic, D-365)), y desde entonces el mismo Compose en un servidor propio (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)), y desde entonces el mismo Compose en un servidor propio (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
