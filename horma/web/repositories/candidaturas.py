@@ -154,17 +154,10 @@ def cambiar_estado(s: Session, candidatura_id: int, estado: str, motivo_cierre: 
                    "where id = :i"), {"i": candidatura_id, "e": estado, "m": motivo_cierre})
 
 
-def cv_base_para_flujo(s: Session) -> list[dict]:
-    """Todos los CV base de la usuaria; el flujo descarta los rechazados."""
-    return [dict(f) for f in s.execute(text(
-        "select id, usuaria_id, nombre, sector, familia, contenido, estado, perfil_version, creado_en "
-        "from cv_base order by id")).mappings().all()]
-
-
 def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r: dict) -> None:
     """Deja en la fila lo que produjo el flujo; `estado` (borrador…) no se toca nunca."""
     s.execute(text(
-        "update candidaturas set cv_base_id = :cb, cv_base_motivo = :cm, perfil_version = :pv, "
+        "update candidaturas set cv_base_id = null, cv_base_motivo = null, perfil_version = :pv, "
         "cv_contenido = :cv, cv_traza = cast(:cvt as jsonb), carta_contenido = :ca, "
         "carta_traza = cast(:cat as jsonb), huecos = cast(:h as jsonb), avisos = cast(:a as jsonb), "
         "cobertura_ats = :ats, redacciones_cv = :rcv, redacciones_carta = :rca, "
@@ -172,7 +165,7 @@ def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r:
         "preguntas_persona = cast(:pp as jsonb), editada = false, "
         "instrucciones_embebidas = cast(:ie as jsonb), preparacion = :p, motivo_error = null, "
         "preparada_en = now(), actualizado_en = now() where id = :i"),
-        {"i": candidatura_id, "cb": r["cv_base_id"], "cm": r["cv_base_motivo"], "pv": perfil_version,
+        {"i": candidatura_id, "pv": perfil_version,
          "cv": r["cv_contenido"], "cvt": _j(r["cv_traza"]), "ca": r["carta_contenido"],
          "cat": _j(r["carta_traza"]), "h": _j(r["huecos"]), "a": _j(r["avisos"]),
          "ats": r["cobertura_ats"],

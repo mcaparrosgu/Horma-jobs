@@ -259,7 +259,7 @@ def test_clasificar_perfil_rellena_la_taxonomia_de_la_version_copiada(motor_app,
                                          (2, "hecha", "ventas_comercial", "intermedio")]
 
 
-# La tarea `generar_cv_base` se aparcó (RF-10.11d, S6): su flujo se prueba en test_f2_t08_t10_flujos.
+# La tarea `generar_cv_base` se aparcó (RF-10.11d, S6) y su código se borró (RF-10.20b).
 
 
 def _match(i, nota=80):

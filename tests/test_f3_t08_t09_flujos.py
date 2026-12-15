@@ -33,20 +33,12 @@ OFERTA = Oferta(titulo="Camarera", empresa="Bar Luna", requisitos=["experiencia 
                 auditoria=Auditoria(fantasma=False, fraude=False, salario_publicado=False),
                 taxonomia=Taxonomia.model_validate(TAX)).model_dump(mode="json")
 MAESTRO = "# Ana Pérez\n\n## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV\n"
-BASE = "## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV"
-PASOS = ["elegir_cv_base", "redactar_cv", "redactar_carta", "comprobar", "leer", "juzgar", "retocar",
+PASOS = ["empezar", "redactar_cv", "redactar_carta", "comprobar", "leer", "juzgar", "retocar",
          "componer"]
 
 
-def _cv_base(id=1, estado="hecho", usuaria_id=7, sector="hosteleria_turismo",
-             familia="hosteleria_restauracion", contenido=BASE):
-    return {"id": id, "usuaria_id": usuaria_id, "nombre": f"CV {id}", "sector": sector, "familia": familia,
-            "contenido": contenido, "estado": estado, "perfil_version": 2}
-
-
-def _estado(cvs=None, **extra):
-    return {"usuaria_id": 7, "perfil_version": 2, "oferta": OFERTA, "cv_maestro": MAESTRO,
-            "cvs_base": cvs if cvs is not None else [_cv_base()], **extra}
+def _estado(**extra):
+    return {"usuaria_id": 7, "perfil_version": 2, "oferta": OFERTA, "cv_maestro": MAESTRO, **extra}
 
 
 def _cv(contenido="## Experiencia\nCamarera en Bar Sol, 2020-2023\nManejo de TPV", traza=None,
@@ -111,7 +103,7 @@ def test_sin_problemas_son_3_llamadas_y_termina_en_lista():
     assert len(prov.llamadas) == 3 and [_agente(prov, i) for i in range(3)] == ["cv", "carta", "juez"]
     assert e["preparacion"] == "lista" and e["avisos"] == [] and e["vuelta_hecha"] is False
     assert (e["redacciones_cv"], e["redacciones_carta"]) == (1, 1)
-    assert e["cv_base_id"] == 1 and e["cv_contenido"].startswith("## Experiencia")
+    assert e["cv_contenido"].startswith("## Experiencia")
     assert e["carta_contenido"].startswith("Hola, equipo de selección") and e["problemas_juez"] == []
     assert EstadoCandidatura.model_validate(e).preparacion == "lista"
 
@@ -121,34 +113,6 @@ def test_el_juez_ve_el_cv_y_la_carta_a_la_vez_con_sus_trazas_y_las_fuentes():
     u = prov.llamadas[2]["usuario"]
     for texto in ("Trabajé en Bar Sol desde 2020.", "Manejo de TPV", "Bar Luna", "Ana Pérez"):
         assert texto in u
-
-
-# --- T26: elegir_cv_base por código ------------------------------------------------------------
-def test_con_varios_cv_base_elige_el_codigo_sin_llamar_al_modelo_y_guarda_el_motivo():
-    cvs = [_cv_base(1, sector="comercio_retail", familia="ventas_comercial"), _cv_base(2)]
-    e, prov = _correr([_cv(), CARTA, APROBADO], cvs=cvs)
-    assert e["cv_base_id"] == 2 and e["cv_base_motivo"] == "Coincide en puesto y sector con la oferta"
-    assert len(prov.llamadas) == 3  # ninguna llamada es del selector
-
-
-def test_un_cv_base_rechazado_o_ajeno_nunca_se_elige():
-    cvs = [_cv_base(1, estado="rechazado"), _cv_base(2, usuaria_id=99), _cv_base(3, sector="comercio_retail",
-                                                                                familia="ventas_comercial")]
-    e, _ = _correr([_cv(), CARTA, APROBADO], cvs=cvs)
-    assert e["cv_base_id"] == 3 and e["cv_base_motivo"] == "Ninguno coincide; es el más reciente"
-
-
-def test_sin_ningun_cv_base_valido_es_un_error_sin_llamadas():
-    prov = ProveedorSimulado([])
-    with pytest.raises(ErrorDePaso) as exc:
-        crear_candidatura(proveedor=prov).run(_estado(cvs=[_cv_base(1, estado="rechazado")]))
-    assert exc.value.paso == "elegir_cv_base" and prov.llamadas == []
-
-
-def test_un_cv_base_de_una_version_anterior_del_perfil_no_deja_aviso():
-    cvs = [{**_cv_base(), "perfil_version": 1}]
-    e, _ = _correr([_cv(), CARTA, APROBADO], cvs=cvs)
-    assert e["avisos"] == [] and e["preparacion"] == "lista"
 
 
 # --- La vuelta única (017, RF-17.30 a 17.37) -------------------------------------------------
@@ -361,7 +325,7 @@ def test_las_instrucciones_embebidas_se_registran_sin_efecto():
 def test_cada_paso_valida_el_estado_tipado():
     with pytest.raises(ErrorDePaso) as exc:
         crear_candidatura(proveedor=ProveedorSimulado([_cv()])).run(_estado(redacciones_cv=-1))
-    assert exc.value.paso == "elegir_cv_base"
+    assert exc.value.paso == "empezar"
 
 
 @pytest.mark.parametrize("paso", PASOS)

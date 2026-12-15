@@ -3,7 +3,6 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from horma.config import ajustes
 from horma.tools.validar_url import validar_url
 from horma.web import limites
 from horma.web.auth import claves
@@ -56,8 +55,6 @@ def crear(datos: NuevaOferta, request: Request, response: Response):
         raise HTTPException(status_code=409, detail=f"Fuente no válida o inactiva: {e}") from e
     if not r["nueva"]:
         response.status_code = 200
-    elif ajustes().horma_flujo_en_linea:  # solo desarrollo: sin cola ni worker aparte
-        r["estado"] = "procesada" if servicio.procesar_en_linea(engine) == "hecha" else "pendiente"
     return r
 
 
@@ -89,8 +86,6 @@ def crear_lote(datos: LoteOfertas, request: Request):
         except servicio.NoPareceOferta as e:
             resultados.append({"error": str(e), "estado_http": 422})
             continue
-        if r["nueva"] and ajustes().horma_flujo_en_linea:  # solo desarrollo: sin cola ni worker aparte
-            r["estado"] = "procesada" if servicio.procesar_en_linea(engine) == "hecha" else "pendiente"
         resultados.append(r)
     return {"resultados": resultados}
 

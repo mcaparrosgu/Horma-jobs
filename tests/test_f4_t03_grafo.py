@@ -17,7 +17,7 @@ def _grafo(respuestas, **kw):
 def test_cumple_la_interfaz_y_tiene_los_mismos_pasos():
     g, _ = _grafo([])
     assert isinstance(g, Flow) and g.pasos() == candidatura.crear(ProveedorSimulado([])).pasos()
-    assert g.pausas == {"entregar"} and g.inicio == "elegir_cv_base"
+    assert g.pausas == {"entregar"} and g.inicio == "empezar"
 
 
 def test_todas_las_claves_que_escriben_los_pasos_estan_declaradas():
@@ -71,7 +71,7 @@ def test_volver_a_correr_el_mismo_hilo_empieza_de_cero():
 def test_un_fallo_en_un_nodo_llega_como_error_de_paso_con_su_nombre():
     g, _ = _grafo([])  # sin respuestas del modelo, falla el primer nodo que lo llama (RF-10.3)
     with pytest.raises(ErrorDePaso) as exc:
-        g.run(_estado(cvs=[]), hilo="h")
+        g.run(_estado(), hilo="h")
     assert exc.value.paso == "redactar_cv"
 
 

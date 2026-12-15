@@ -156,7 +156,7 @@ def test_sin_condiciones_no_es_apta_y_no_llama_al_modelo():
 def test_registro_de_flujos():
     assert set(FLUJOS) == {"procesar_oferta", "calificar_fuente", "perfilar", "clasificar_perfil",
                            "recomendar", "candidatura", "analizar_estilo", "entrevista"}
-    assert set(FLUJOS_APARCADOS) == {"generar_cv_base", "clasificar_respuesta"}  # RF-10.11d
+    assert set(FLUJOS_APARCADOS) == {"clasificar_respuesta"}  # RF-10.11d
 
 
 # --- S5 · T19: un solo agente (RF-10.10) -------------------------------------------------------

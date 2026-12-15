@@ -54,10 +54,7 @@ def _retoque(texto, cita):
 
 def _correr(impl, respuestas):
     prov = ProveedorSimulado(respuestas)
-    estado = {"usuaria_id": 7, "perfil_version": 2, "oferta": OFERTA, "cv_maestro": MAESTRO,
-              "cvs_base": [{"id": 1, "usuaria_id": 7, "nombre": "CV 1", "sector": TAX["sector"],
-                            "familia": TAX["familia"], "contenido": BASE, "estado": "hecho",
-                            "perfil_version": 2}]}
+    estado = {"usuaria_id": 7, "perfil_version": 2, "oferta": OFERTA, "cv_maestro": MAESTRO}
     return crear_flujo("candidatura", impl, proveedor=prov).run(estado), prov
 
 

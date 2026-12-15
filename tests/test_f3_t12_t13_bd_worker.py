@@ -142,29 +142,16 @@ def test_eliminar_un_cv_base_borra_sus_versiones_y_no_la_candidatura(motor_app, 
     assert c.cv_base_id is None
 
 
-@pytest.fixture
-def respaldo(monkeypatch):
-    """RF-10.3d: con el respaldo activo el worker pasa los CV base al flujo."""
-    from horma import config
-    monkeypatch.setenv("HORMA_CV_BASE_RESPALDO", "true")
-    config.ajustes.cache_clear()
-    yield
-    monkeypatch.undo()
-    config.ajustes.cache_clear()
-
-
 # --- T13: worker `candidatura` -----------------------------------------------------------------
-def test_candidatura_guarda_el_cv_base_elegido_con_motivo_cv_carta_trazas_y_preparacion(
-        motor_app, bd_limpia, respaldo):
+def test_candidatura_guarda_cv_carta_trazas_y_preparacion(motor_app, bd_limpia):
     a, _ = _usuarias(motor_app)
-    ids = _perfil_y_cv_base(motor_app, a, n_cv_base=2)
+    _perfil_y_cv_base(motor_app, a, n_cv_base=2)
     cid = _candidatura(motor_app, a, _oferta(motor_app))
     _encolar(motor_app, a, "candidatura", cid)
     prov = ProveedorSimulado(FELIZ)
     assert worker.procesar_una(motor_app, prov) == "hecha"
     f = _fila(motor_app, a, cid)
-    # Los dos coinciden en puesto y sector: gana el más reciente (id mayor); lo elige el código.
-    assert f["cv_base_id"] == ids[1] and f["cv_base_motivo"] == "Coincide en puesto y sector con la oferta"
+    assert f["cv_base_id"] is None and f["cv_base_motivo"] is None   # RF-10.20b: el CV base ya no se usa
     assert f["cv_contenido"].startswith("## Experiencia")
     assert f["carta_contenido"].startswith("Hola, equipo de selección")
     assert f["cv_traza"][0]["frase"] == "Camarera en Bar Sol, 2020-2023"
@@ -176,7 +163,16 @@ def test_candidatura_guarda_el_cv_base_elegido_con_motivo_cv_carta_trazas_y_prep
     assert f["problemas_juez"] == [] and len(prov.llamadas) == 3
 
 
-def test_candidatura_sin_respaldo_parte_del_maestro_aunque_haya_cv_base(motor_app, bd_limpia):
+def test_volver_a_preparar_una_candidatura_con_cv_base_antiguo_lo_suelta(motor_app, bd_limpia):
+    a, _ = _usuarias(motor_app)
+    [cv_base] = _perfil_y_cv_base(motor_app, a)
+    cid = _candidatura(motor_app, a, _oferta(motor_app), cv_base_id=cv_base)
+    _encolar(motor_app, a, "candidatura", cid)
+    assert worker.procesar_una(motor_app, ProveedorSimulado(FELIZ)) == "hecha"
+    assert _fila(motor_app, a, cid)["cv_base_id"] is None
+
+
+def test_candidatura_parte_del_maestro_aunque_haya_cv_base(motor_app, bd_limpia):
     a, _ = _usuarias(motor_app)
     _perfil_y_cv_base(motor_app, a, n_cv_base=2)
     cid = _candidatura(motor_app, a, _oferta(motor_app))
@@ -184,30 +180,6 @@ def test_candidatura_sin_respaldo_parte_del_maestro_aunque_haya_cv_base(motor_ap
     assert worker.procesar_una(motor_app, ProveedorSimulado(FELIZ)) == "hecha"
     f = _fila(motor_app, a, cid)
     assert f["cv_base_id"] is None and f["cv_base_motivo"] is None and f["preparacion"] == "lista"
-
-
-def test_candidatura_con_un_solo_cv_base_hace_3_llamadas(motor_app, bd_limpia, respaldo):
-    a, _ = _usuarias(motor_app)
-    [cv_base] = _perfil_y_cv_base(motor_app, a)
-    cid = _candidatura(motor_app, a, _oferta(motor_app))
-    _encolar(motor_app, a, "candidatura", cid)
-    prov = ProveedorSimulado(FELIZ)
-    assert worker.procesar_una(motor_app, prov) == "hecha" and len(prov.llamadas) == 3
-    assert _fila(motor_app, a, cid)["cv_base_id"] == cv_base
-
-
-def test_candidatura_ignora_los_cv_base_rechazados_y_los_de_otra_usuaria(motor_app, bd_limpia, respaldo):
-    a, b = _usuarias(motor_app)
-    _perfil_y_cv_base(motor_app, b)
-    [bueno] = _perfil_y_cv_base(motor_app, a)
-    with sesion_de(motor_app, a) as s:
-        s.execute(text("insert into cv_base (usuaria_id, perfil_version, nombre, estado, motivo_error) "
-                       "values (:u, 1, 'CV malo', 'rechazado', 'x')"), {"u": a})
-    cid = _candidatura(motor_app, a, _oferta(motor_app))
-    _encolar(motor_app, a, "candidatura", cid)
-    prov = ProveedorSimulado(FELIZ)
-    assert worker.procesar_una(motor_app, prov) == "hecha" and len(prov.llamadas) == 3
-    assert _fila(motor_app, a, cid)["cv_base_id"] == bueno
 
 
 def test_candidatura_sin_cv_base_se_prepara_con_el_maestro(motor_app, bd_limpia):
@@ -218,20 +190,6 @@ def test_candidatura_sin_cv_base_se_prepara_con_el_maestro(motor_app, bd_limpia)
     prov = ProveedorSimulado(FELIZ)
     assert worker.procesar_una(motor_app, prov) == "hecha" and len(prov.llamadas) == 3
     assert _fila(motor_app, a, cid)["preparacion"] == "lista"
-
-
-def test_con_respaldo_y_solo_cv_base_rechazados_deja_preparacion_error_con_motivo(
-        motor_app, bd_limpia, respaldo):
-    a, _ = _usuarias(motor_app)
-    _perfil_y_cv_base(motor_app, a, n_cv_base=0)
-    with sesion_de(motor_app, a) as s:
-        s.execute(text("insert into cv_base (usuaria_id, perfil_version, nombre, estado, motivo_error) "
-                       "values (:u, 1, 'CV malo', 'rechazado', 'x')"), {"u": a})
-    cid = _candidatura(motor_app, a, _oferta(motor_app))
-    _encolar(motor_app, a, "candidatura", cid, tope_reintentos=1)
-    assert worker.procesar_una(motor_app, ProveedorSimulado([])) == "error"
-    f = _fila(motor_app, a, cid)
-    assert f["preparacion"] == "error" and "CV base" in f["motivo_error"] and f["estado"] == "borrador"
 
 
 def test_un_tope_de_coste_bajo_deja_preparacion_error_con_motivo(motor_app, bd_limpia):
