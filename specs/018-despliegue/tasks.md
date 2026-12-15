@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: despliegue — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, cuando Mar contrate el servidor, las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
+description: Tareas pequeñas y comprobables de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, ya, en el carril B, en dos ramas en local a 0 USD, cada tarea con su test, sin cambiar lo que hace Horma y con un solo lote de pruebas de Mar. Parte 2, con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365), las cuentas y una rama de producción, cada gasto y cada cuenta con 🛑.
 tags: [tareas, servidor, despliegue, cola, copias]
 status: active
 sources: [./plan.md]
@@ -17,8 +17,7 @@ un servidor propio (D-264): los números no siguen los del borrador para Vercel.
 
 ## Forma de trabajo
 - **Cuándo:** parte 1, ya, en el carril B (D-260), a la vez que el paso 3, en su worktree con su `.env`, su `.venv`,
-  su base y su puerto; la Horma de Mar (`main`, puerto 8000) no se toca. Parte 2, cuando Mar contrate el
-  servidor (D-365), con la parte 1 fusionada.
+  su base y su puerto; la Horma de Mar (`main`, puerto 8000) no se toca. Parte 2, con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365), con la parte 1 fusionada.
 - **Cruces con el carril A:** si el carril A fusiona una migración antes, la de `despliegue-tareas` se reapunta a ella
   antes de fusionar. Esta spec ya no toca `flows/grafo.py`. Las rutas del plan son del 7-dic: se comprueban antes de
   tocar.
@@ -96,8 +95,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   local, sin cambios a la vista. `specs/index.md`, PRD y `system.md` al día; PR.
   *(8-dic, 13:45: Mar pasó el lote: «T13 hecho y todo correcto». Parte 1 cerrada. 8-dic: «Desplegar» falla sin `SERVIDOR_HOST`; el paso SSH se salta hasta la parte 2.)*
 
-### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — cuando Mar contrate el servidor (D-365)
-- [ ] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365): Mar contrata en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
+### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)
+- [ ] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365; contratado y pagado el 14-dic, entregado el 15-dic a las 11:54): Mar contrató en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
   antes de pagar se comprueba en el configurador que sigue habiendo, el precio y el aviso de entrega; si en 5 días no
   hay servidor, el suplente es Contabo. Mar genera en el panel de Netcup su contrato de encargo del RGPD y activa el
   doble factor; Netcup, al registro (spec 015). El servidor, con Ubuntu 24.04 (si no está en su lista, con la imagen

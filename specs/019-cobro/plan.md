@@ -13,7 +13,7 @@ stale_after: null
 # Cobro y condiciones de uso — Plan
 
 Rutas relativas a `horma/`, del 11-dic (`f9b1165`). Se construye sobre la 017 (`gasto-topes` y `gasto-pantallas`,
-#138 y #139) y el bloque C de la 020 («Cuenta») fusionados. Las tareas, en [tasks.md](./tasks.md).
+#1 y #2) y el bloque C de la 020 («Cuenta») fusionados. Las tareas, en [tasks.md](./tasks.md).
 
 **Simple primero. Descartado:** Checkout embebido o un formulario propio de pago (cargan el JavaScript de Stripe en
 Horma; S3); suscripciones, clientes y productos guardados en Stripe (pago único y precio desde Admin; S5, S12); Stripe
