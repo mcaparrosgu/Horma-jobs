@@ -1,8 +1,8 @@
 ---
 type: plan
 title: despliegue — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor de OVH (D-264). Parte 1 ya, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2 cuando Mar contrate el VPS (D-357), una rama de producción más las cuentas de Mar, por ~10-11 € al mes con IVA.
-tags: [plan, ovh, despliegue, cola, copias]
+description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2, cuando Mar contrate el servidor, una rama de producción más las cuentas de Mar, por 19,50 € al mes con IVA.
+tags: [plan, servidor, despliegue, cola, copias]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
 generated: { at: 2026-12-07 }
@@ -28,7 +28,7 @@ Internet ─> Caddy (80/443, HTTPS automático) ─> API ─┐
                                                      ├─> Postgres (sin puerto abierto) <─ worker ×5 (cola y periódicas)
 ingestor e ingestor-navegador ─> API (clave de ingesta) ┘
 navegador-envio (paso 7, D-256) ─> API (su clave)
-Cada día, 04:00: copia.sh ─> copia cifrada ─> almacén de OVH en otra región ─> latido al servicio de aviso
+Cada día, 04:00: copia.sh ─> copia cifrada ─> almacén de OVH, otra empresa ─> latido al servicio de aviso
 GitHub: PR fusionado en main ─> CI construye las imágenes (SHA) ─> GHCR ─> SSH ─> publicar.sh en el servidor
 Servicio de aviso (fuera) ─> /salud, /salud/cola y el latido de la copia ─> correo a Mar
 ```
@@ -90,7 +90,7 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 - **`copia.sh`** (cada día a las 04:00): `pg_dump -Fc` de la base y `tar` del volumen `horma_archivos`; cifrado con
   `age` para las dos claves públicas de Mar (`-r` dos veces: cualquiera de las dos privadas la abre; ninguna entra en el
   servidor); subida con `rclone` al almacén de objetos de
-  OVH en otra región; borra lo de más de 14 días; latido al servicio de aviso solo si todo sale bien; si el disco pasa
+  OVH, en la UE y en otra empresa que el servidor; borra lo de más de 14 días; latido al servicio de aviso solo si todo sale bien; si el disco pasa
   del 80 %, latido de fallo.
 - **`restaurar.sh <copia> <base destino>`:** descarga, descifra con cualquiera de las dos claves privadas de Mar, restaura en la base que se le diga y compara filas por tabla y huellas de los documentos con el manifiesto de
   la copia. Se niega con la base de producción salvo con `--encima-de-produccion` y confirmación escrita.
@@ -98,14 +98,14 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
   clave `age` de usar y tirar; publicar A, después una B rota y ver que vuelve A.
 
 ## Parte 2 · Rama `despliegue-produccion` y cuentas (RF-18.16 a 18.23)
-- **Cuentas, en este orden (cada una con 🛑):** servidor de OVH (VPS-2 con su copia automática); almacén de objetos
-  de OVH en otra región; servicio de aviso (UptimeRobot y Healthchecks.io); Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
+- **Cuentas, en este orden (cada una con 🛑):** servidor de Netcup (VPS 1000 G12.5, en Núremberg, a 1 mes); almacén de
+  objetos de OVH en la UE; servicio de aviso (UptimeRobot y Healthchecks.io); Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
   Google con su dirección de vuelta y límite de gasto en la cuenta del modelo.
 - **WireGuard (D-328):** `deploy/cerrar-22.sh` (se puede repetir): instala WireGuard en el servidor, da de alta las claves
   públicas del PC de Mar y de la CI, abre su puerto UDP, comprueba que se entra por SSH por la red privada con la clave de
   siempre y, solo entonces, cambia `ufw` a 80, 443 y el UDP abiertos y 22 solo por `wg0`. La CI queda limitada al 22.
   Caddy sirve `/admin` solo a la red de WireGuard y devuelve 404 al resto. `desplegar.yml` levanta el túnel con
-  `WG_CI_CONF` (secreto del entorno `produccion`) antes del paso SSH. Respaldo: la consola de OVH (acceso por navegador)
+  `WG_CI_CONF` (secreto del entorno `produccion`) antes del paso SSH. Respaldo: la consola de Netcup (acceso por navegador, en su panel SCP)
   para volver a abrir el 22. Primera vez: el 22 sigue abierto hasta que T16 prueba el acceso por WireGuard.
 - **Secretos:** Mar rellena `.env.produccion` en su PC (ignorado por git, nunca por el chat) con las claves de fuera
   (modelo, Google, correo, almacén, Sentry). El agente lo copia al servidor con `scp` sin leerlo; los internos se
@@ -124,17 +124,17 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 | Concepto | Coste |
 |---|---|
 | Parte 1 | 0 USD: sin modelo (tests simulados) y sin cuentas |
-| Servidor OVH VPS-2, sin compromiso, con copia diaria básica | 8,49 € al mes + IVA [L, 11-dic; D-327] |
+| Servidor Netcup VPS 1000 G12.5, en Núremberg, a 1 mes y sin alta | 19,50 € al mes con IVA [L, 13-dic; D-365] |
 | Almacén de objetos (copias de 14 días) | Céntimos al mes: unos pocos GB [E] |
 | Servicio de aviso, Sentry, WireGuard y GHCR | 0 (planes gratuitos; imágenes privadas con token de solo lectura, D-269) |
 | Comprobaciones en producción (T16) | Sobre de 1 USD de modelo [E]: unas candidaturas y una recomendación con datos inventados |
-| **Total desde que se contrate (D-357)** | **~10-11 € al mes con IVA** (antes, con Vercel, ~40-55 USD) |
-| Entorno de pruebas, en el paso 9 | 0 (otro proyecto en el mismo servidor) o ~4,6 € al mes con IVA (VPS-1); se elige entonces |
+| **Total desde que se contrate** | **19,50 € al mes con IVA, más los céntimos del almacén** (con Vercel, ~40-55 USD) |
+| Entorno de pruebas, en el paso 9 | 0 (otro proyecto en el mismo servidor) o un servidor pequeño aparte (precio, el de entonces); se elige entonces |
 
 El dominio y el correo de SES son del paso 7 (D-180) y no cambian.
 
 ## Orden
 Parte 1, ya, en el carril B (D-260), a la vez que el paso 3: `despliegue-tareas` → `despliegue-servidor`, un PR cada
 una. Primero las tareas, que tocan la cola y el gasto; después los guiones, que no tocan `horma/`. Parte 2, cuando
-Mar contrate el VPS (D-357): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
+Mar contrate el servidor (D-365): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
 cerrar T50 (15-dic). Estimación: 1 día la parte 1 y 1-1,5 la parte 2 [E]; con Vercel eran 3 y 2.
