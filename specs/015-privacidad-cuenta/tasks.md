@@ -242,3 +242,8 @@ y firma esta versión (D-353).
     el error de validación se vuelve a tapar antes del reintento y de `SalidaInvalida` (`test_f27_h3_reintento_tapado.py`, H10 en parte);
     un fallo al puntuar un dictado registra solo el tipo de error (`test_f27_h9_puntuar_sin_texto_en_el_registro.py`).
     **Hecho (15-dic):** probados sin base. Falta H10 entero (datos delicados y la vía de lotes), con H1.
+- [x] T39 — F27 H7, teléfonos y usuarios que los marcadores no veían (informe `f27-privacidad-seguridad`; cambio pequeño, sin spec nueva).
+  - **Test:** se tapan fijos con otras agrupaciones («91 123 45 67»), el prefijo 00 («0044 20 7946 0958») y «red: usuario»
+    («github: luciafg», «@luciafg», «Telegram: luciafg»); no se tapan fechas, importes ni años («2019-2023»)
+    (`test_f27_h7_marcadores_telefonos_usuarios.py`).
+    **Hecho (15-dic):** `horma/llm/marcadores.py`; probado sin base. El código postal con barrio queda fuera (no se pidió).
