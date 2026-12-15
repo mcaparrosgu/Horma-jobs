@@ -1,7 +1,7 @@
 ---
 type: spec
 title: despliegue — Spec funcional
-description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor propio, en Netcup, con el Docker Compose de producción de hoy (D-264 y D-365). Parte 1, preparar en local sin cuenta y a 0 USD, en el carril B (varios worker, gasto, publicar, copias). Parte 2, desplegar cuando Mar contrate el servidor, con copia fuera, aviso externo y vuelta atrás. Firmada el 7-dic; el proveedor, cambiado el 13-dic.
+description: Requisitos en notación EARS de la spec 018 (paso 11 del PRD). Horma entera en un servidor propio, en Netcup, con el Docker Compose de producción de hoy (D-264 y D-365). Parte 1, preparar en local sin cuenta y a 0 USD, en el carril B (varios worker, gasto, publicar, copias). Parte 2, desplegar en el servidor ya entregado (15-dic), con copia fuera, aviso externo y vuelta atrás. Firmada el 7-dic; el proveedor, cambiado el 13-dic.
 tags: [spec, servidor, despliegue, cola, copias, seguridad]
 status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../011-aplicacion-autonoma/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -23,7 +23,7 @@ varias tareas a la vez, publicar sin romper, copias fuera y aviso si algo se par
 
 Dos partes, en el carril B (D-260). **Parte 1, preparar:** en local, sin cuenta y a 0 USD; empieza ya, a la vez que
 el paso 3; cada cambio con su test y sin cambiar lo que hace Horma hoy. **Parte 2, desplegar:** cuando Mar
-contrate el servidor (D-365), solo con la cuenta de Mar; los pasos 4, 6 y 7 se prueban ya allí. Las decisiones, los supuestos y el
+el servidor, ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365), solo con la cuenta de Mar; los pasos 4, 6 y 7 se prueban ya allí. Las decisiones, los supuestos y el
 inventario comprobado están en [clarifications.md](./clarifications.md).
 
 ## Requisitos (EARS)
@@ -77,7 +77,7 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 - **RF-18.15** Un comando DEBERÁ restaurar una copia en una base aparte y comprobarla: filas por tabla y huella de
   cada documento. NUNCA DEBERÁ restaurar encima de la base de producción sin el OK de Mar.
 
-### Parte 2 · Desplegar (cuando Mar contrate el servidor, D-365; cuentas y gasto, cada uno con el OK de Mar)
+### Parte 2 · Desplegar (con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365); cuentas y gasto, cada uno con el OK de Mar)
 - **RF-18.16** Producción DEBERÁ correr en un servidor de Netcup en Núremberg, Alemania (VPS 1000 G12.5: 4 núcleos, 8 GB,
   128 GB; D-365), con el Compose de producción: Caddy, API, los `worker`, Postgres, `ingestor` e `ingestor-navegador`. Solo Caddy DEBERÁ
   abrir puertos al público (80 y 443, con HTTPS automático); Postgres, nunca.

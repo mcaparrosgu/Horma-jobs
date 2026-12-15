@@ -15,7 +15,7 @@ stale_after: null
 El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ## Forma de trabajo
-- **Cuándo (D-330):** del 7 al 14-ene, en el carril A, con la 017 (#138 y #139) y el bloque C de la 020 («Cuenta») en
+- **Cuándo (D-330):** del 7 al 14-ene, en el carril A, con la 017 (#1 y #2) y el bloque C de la 020 («Cuenta») en
   `main`. Unos 4 días: `condiciones`, ~1; `cobro`, ~3.
 - **Ramas:** dos, un PR cada una, construidas enteras sin parar salvo en las 🛑: `condiciones` (L) y `cobro` (P, C, F,
   D y A), por este orden.
