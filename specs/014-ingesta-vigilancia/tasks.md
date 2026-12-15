@@ -447,6 +447,14 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   y dos 429 y la cortaron nuestros 30 s; con tres errores seguidos (702, 773 y 838) quedó pausada, y por orden de Mar se
   reactivó sin lanzarla. Si su día 6 cuenta (D-280), lo decide Mar al cerrar la puerta. Gasto de ingesta: 0,999741 USD con
   tope de 1,00 (Apify, 0).)*
+  *(Día 7, el 15-dic: **35 de las 39 activas tienen una pasada completa**; faltan Himalayas, Workable, `gh-coinbase` y
+  Castilla-La Mancha. La pasada corrió desde las 9:08 (la tarea de las 10:00 no abrió otra: había una en marcha) y escribió
+  «Pasada terminada.» a las 11:42, antes de que el SAE cerrara. SAE, 902: completa a las 17:26, tras seis tramos (896 a
+  901); 462 recibidas, 7 nuevas, 0 errores. Teamtailor: la 890 se cortó y la 893 la completó. Jobicy, 853 y 895. Cortes de
+  la fuente: `gh-coinbase` (860, «Server disconnected»), Castilla-La Mancha (886 y 887, la página no respondió) y
+  Workable (892, `ResponseDataLossError`); sin relanzar, para no pasar el tope. Himalayas retomó su cursor (888, 889, 891 y
+  894: `hecha`, 0 errores, sin completar). Cuentan por D-280 solo si la pasada del 16-dic retoma. Gasto de ingesta:
+  0,999506 USD con tope de 1,00 (Apify, 0); 2.757 ofertas siguen pendientes de análisis.)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
