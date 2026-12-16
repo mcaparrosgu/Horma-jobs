@@ -158,6 +158,9 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
     el número de archivos (`roll_keep -1`; de fábrica son 10). Rota al escribir: lo garantiza el aviso web, que pide
     `/salud` cada 5 min. En T16 se comprueba en marcha que rota.
   - **`HORMA_CLAVE_DATOS` (D-344):** ya está en `.env.produccion.example`, vacía y con su aviso, antes de T15.
+  - **Administración (D-372):** `horma` usa `sudo` sin contraseña (`/etc/sudoers.d/horma`, validado con `visudo`); root
+    no entra por SSH (RF-18.17) y la clave de publicar (`restrict`) no llega a `sudo`. `horma` ya está en el grupo `docker`,
+    que equivale a root: el `sudo` no añade exposición y WireGuard y `cerrar-22.sh` se corren sin pasar por la consola.
   - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
   - **GHCR:** «Desplegar» recreó `horma` y `horma-navegador` al fusionar #7 (15-dic, 18:17) y salieron públicos;
     se pasaron a privados esa tarde (~18:55; 403 sin credenciales, D-269; la visibilidad del repositorio no se toca).
