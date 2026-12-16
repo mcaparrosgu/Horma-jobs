@@ -310,7 +310,7 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     *(Hecha el 16-dic. Capturas de Ofertas, 48 imágenes: iguales píxel a píxel salvo 1 a 6 píxeles de antialias en 4. Test de
     navegador: `tests/ofertas_peticiones.js`. Carga con la API simulada a 200 ms por petición, tres medidas: antes 1,6 a 1,7 s,
     después 1,2 a 1,6 s; no se midió con la API real.)*
-- [ ] T83 — La lista de tareas periódicas del `worker` (RF-10.23).
+- [x] T83 — La lista de tareas periódicas del `worker` (RF-10.23); son once, no nueve (aclaración S11-13).
   - **Test:** cada una corre a su tiempo con reloj simulado; si una falla, las demás siguen y se reintenta en su
     siguiente turno; con dos `worker`, solo corre en uno.
 

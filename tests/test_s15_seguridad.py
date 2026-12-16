@@ -98,13 +98,13 @@ def test_plazos_borran_lo_vencido_y_nunca_lo_pendiente(motor_app, motor_migrador
     from horma.web.queue import worker
 
     _sembrar_plazos(motor_migrador)
-    assert worker.comprobar_plazos(motor_app, None, 0.0) == 0.0
+    assert worker.comprobar("plazos", motor_app, None, 0.0) == 0.0
     with motor_migrador.begin() as c:
         assert c.execute(text("select count(*) from llm_llamadas")).scalar_one() == 1   # la de 11 meses
         tareas = c.execute(text("select estado from tareas")).scalars()
         assert sorted(tareas) == ["en_curso", "hecha", "pendiente"]
         assert sorted(c.execute(text("select estado from importaciones")).scalars()) == ["leida", "pendiente"]
-    assert worker.comprobar_plazos(motor_app, 0.0, 100.0) == 0.0   # no vuelve a correr hasta pasado un día
+    assert worker.comprobar("plazos", motor_app, 0.0, 100.0) == 0.0   # no vuelve a correr hasta pasado un día
 
 
 def test_el_compose_de_produccion_y_caddy_no_guardan_mas_de_lo_debido():

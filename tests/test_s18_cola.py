@@ -164,9 +164,7 @@ def test_con_la_orden_de_parar_a_mitad_de_tarea_la_termina_no_reclama_otra_y_sal
 
     from horma.web.queue import worker
 
-    for nombre in ("comprobar_vigia", "comprobar_lotes", "comprobar_programadas", "comprobar_alertas",
-                   "comprobar_aplazadas"):
-        monkeypatch.setattr(worker, nombre, lambda engine, ultima, ahora: ultima)
+    monkeypatch.setattr(worker, "comprobar", lambda nombre, engine, ultima, ahora: ultima)
     parar, hechas = threading.Event(), []
 
     def procesar(engine):
@@ -184,9 +182,7 @@ def test_sin_tarea_sale_al_momento(monkeypatch):
 
     from horma.web.queue import worker
 
-    for nombre in ("comprobar_vigia", "comprobar_lotes", "comprobar_programadas", "comprobar_alertas",
-                   "comprobar_aplazadas"):
-        monkeypatch.setattr(worker, nombre, lambda engine, ultima, ahora: ultima)
+    monkeypatch.setattr(worker, "comprobar", lambda nombre, engine, ultima, ahora: ultima)
     parar = threading.Event()
     threading.Timer(0.1, parar.set).start()
     t0 = time.monotonic()
@@ -224,13 +220,13 @@ def test_dos_worker_a_la_vez_las_periodicas_corren_una_vez_por_turno(monkeypatch
     monkeypatch.setattr(worker.lotes, "avanzar", avanzar)
     monkeypatch.setattr(worker.lotes, "cliente_por_defecto", lambda: object())
     monkeypatch.setattr(worker, "ajustes", lambda: type("A", (), {"horma_ingesta_lotes": True})())
-    primero = threading.Thread(target=worker.comprobar_lotes, args=(motor_app, None, 1000.0))
+    primero = threading.Thread(target=worker.comprobar, args=("lotes", motor_app, None, 1000.0))
     primero.start()
     dentro.wait(2)
-    worker.comprobar_lotes(motor_app, None, 1000.0)  # el segundo worker: salta
+    worker.comprobar("lotes", motor_app, None, 1000.0)  # el segundo worker: salta
     primero.join()
     assert corridas == [1]
-    worker.comprobar_lotes(motor_app, None, 1000.0)  # al acabar, el cerrojo se suelta
+    worker.comprobar("lotes", motor_app, None, 1000.0)  # al acabar, el cerrojo se suelta
     assert corridas == [1, 1]
 
 
@@ -262,8 +258,8 @@ def test_un_fallo_en_alertas_no_impide_aplazadas(monkeypatch, motor_app):
     monkeypatch.setattr(worker.alertas, "comprobar", lambda e, a: 1 / 0)
     monkeypatch.setattr(worker.servicio_ofertas, "encolar_propias_aplazadas", lambda e: hechas.append("ofertas"))
     monkeypatch.setattr(worker.servicio_cv, "rehacer_aplazados", lambda e: hechas.append("cv"))
-    worker.comprobar_alertas(motor_app, None, 1000.0)
-    worker.comprobar_aplazadas(motor_app, None, 1000.0)
+    worker.comprobar("alertas", motor_app, None, 1000.0)
+    worker.comprobar("aplazadas", motor_app, None, 1000.0)
     assert hechas == ["ofertas", "cv"]
 
 
