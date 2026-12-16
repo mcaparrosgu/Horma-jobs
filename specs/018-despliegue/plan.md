@@ -1,7 +1,7 @@
 ---
 type: plan
 title: despliegue — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2, cuando Mar contrate el servidor, una rama de producción más las cuentas de Mar, por 19,50 € al mes con IVA.
+description: Piezas, archivos, datos, ramas y costes de la spec 018 (paso 11 del PRD), con Horma entera en un servidor propio, en Netcup (D-264 y D-365). Parte 1, en el carril B, en dos ramas locales a 0 USD (varios worker y gasto; guion del servidor, publicar y copias). Parte 2, con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365), una rama de producción más las cuentas de Mar, por 19,50 € al mes con IVA.
 tags: [plan, servidor, despliegue, cola, copias]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md]
@@ -53,6 +53,7 @@ Servicio de aviso (fuera) ─> /salud, /salud/cola y el latido de la copia ─> 
   **Conexiones:** `db.py` lee `DB_CONEXIONES` (grupo, 3 en el `worker`; la API, como hoy) y `max_overflow=0` en el
   `worker`. Con 5 `worker` (3 + el checkpointer cada uno), la API (15 + 1) y las herramientas, unas 40, por debajo de
   las 100 de Postgres. Un test suma lo que declara el Compose.
+  *(Lo del checkpointer, sustituido por RF-10.19: una conexión menos por `worker` y otra en la API.)*
 - **Cola parada:** `GET /salud/cola` en `web/routers/salud.py` → `web/services/salud.py` (los routers no tocan la
   cola: contrato de import-linter). Una consulta: pendiente más antigua de más de 10 min y ninguna en curso con
   `actualizada_en` de menos de 5 min → 503 con `{"estado": "parada"}`; si no, 200 con `{"estado": "ok"}`. Sin sesión,
@@ -136,5 +137,5 @@ El dominio y el correo de SES son del paso 7 (D-180) y no cambian.
 ## Orden
 Parte 1, ya, en el carril B (D-260), a la vez que el paso 3: `despliegue-tareas` → `despliegue-servidor`, un PR cada
 una. Primero las tareas, que tocan la cola y el gasto; después los guiones, que no tocan `horma/`. Parte 2, cuando
-Mar contrate el servidor (D-365): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
+el servidor, ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365): las cuentas y `despliegue-produccion` (solo los retoques que salgan); la mudanza, tras
 cerrar T50 (15-dic). Estimación: 1 día la parte 1 y 1-1,5 la parte 2 [E]; con Vercel eran 3 y 2.

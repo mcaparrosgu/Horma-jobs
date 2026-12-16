@@ -12,7 +12,7 @@ from horma.agents.registry import AGENTES, APARCADOS
 from horma.config import ajustes
 from horma.flows.base import ErrorDePaso
 from horma.flows.registry import APARCADOS as FLUJOS_APARCADOS
-from horma.flows.registry import FLUJOS, IMPLEMENTACIONES, RESULTADO, crear_flujo
+from horma.flows.registry import FLUJOS, RESULTADO, crear_flujo
 from horma.llm import SalidaInvalida
 from horma.llm.simulado import ProveedorSimulado
 
@@ -60,7 +60,8 @@ def listar() -> None:
 QUITADOS = {  # agentes retirados: bloque H de la fase 3 y S11
     "juez-cv": "lo sustituye juez-candidatura, que juzga CV y carta de una vez.",
     "juez-carta": "lo sustituye juez-candidatura, que juzga CV y carta de una vez.",
-    "selector-cv-base": "el CV base lo elige la herramienta elegir_cv_base, sin modelo.",
+    "selector-cv-base": "el CV base se borró (RF-10.20b): el flujo parte del CV maestro.",
+    "generador-cv-base": "el CV base se borró (RF-10.20b): el flujo parte del CV maestro.",
     **dict.fromkeys(("extractor-oferta", "clasificador-oferta", "auditor-oferta"),
                     "lo sustituye analizador-oferta, que lee cada oferta de una vez (RF-10.20)."),
 }
@@ -486,8 +487,6 @@ def correr_eval(
     tope_coste: float = typer.Option(1.0, help="Tope de coste por ejecución, en USD: al superarlo "
                                                "el eval se detiene (RF-2.17)."),
     raiz: Path = typer.Option(Path("evals"), help="Carpeta de evals."),
-    flujo_impl: str | None = typer.Option(None, "--flujo", help="Implementación del flujo `candidatura` "
-                                          "(plain o langgraph); por defecto, HORMA_FLOW_IMPL."),
     grabadas: bool = typer.Option(False, help="`puestos`: repite las respuestas guardadas, sin gasto."),
     veces: int = typer.Option(1, min=1, help="Pasadas por caso, en `puestos` y `recomendacion`."),
     seguir: Path | None = typer.Option(None, help="Sigue una ejecución cortada: el `.jsonl` de casos que "
@@ -498,11 +497,6 @@ def correr_eval(
     from datetime import datetime
 
     from horma.evals import SETS, correr_set
-
-    if flujo_impl is not None and flujo_impl not in IMPLEMENTACIONES:
-        typer.echo(f"--flujo desconocido: «{flujo_impl}». Valores válidos: {', '.join(IMPLEMENTACIONES)}.",
-                   err=True)
-        raise typer.Exit(2)
 
     if conjunto not in SETS:
         typer.echo(f"Set desconocido: {conjunto}", err=True)
@@ -518,7 +512,7 @@ def correr_eval(
     if registro is not None:
         typer.echo(f"Casos guardados en {registro} (para seguir: --seguir).", err=True)
     res = correr_set(conjunto, raiz=raiz, solo=solo, simulado=simulado, veces=veces,
-                     tope_coste=tope_coste, flujo=flujo_impl, grabadas=grabadas, registro=registro)
+                     tope_coste=tope_coste, grabadas=grabadas, registro=registro)
     _mostrar_eval(res, f"coste {res['coste']:.4f} USD (tope {tope_coste:g})")
 
 

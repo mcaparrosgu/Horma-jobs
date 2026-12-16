@@ -49,11 +49,7 @@ def _valor(v):
 
 
 def _filas(s, tabla, usuaria_id: int) -> list[dict]:
-    if tabla.via == "hilo":
-        sql = (f"select * from {tabla.nombre} where thread_id in "
-               "(select 'candidatura-' || id from candidaturas where usuaria_id = :u) order by 1")
-    else:
-        sql = f"select * from {tabla.nombre} where usuaria_id = :u order by 1"
+    sql = f"select * from {tabla.nombre} where usuaria_id = :u order by 1"
     return [dict(f) for f in s.execute(text(sql), {"u": usuaria_id}).mappings()]
 
 
@@ -184,12 +180,7 @@ def borrar(engine: Engine, usuaria_id: int) -> None:
         rutas = [r for r in s.execute(text("select ruta from cv_archivos where usuaria_id = :u"),
                                       {"u": usuaria_id}).scalars()]
         for t in TABLAS:
-            if t.via == "hilo":
-                s.execute(text(f"delete from {t.nombre} where thread_id in "
-                               "(select 'candidatura-' || id from candidaturas where usuaria_id = :u)"),
-                          {"u": usuaria_id})
-            else:
-                s.execute(text(f"delete from {t.nombre} where usuaria_id = :u"), {"u": usuaria_id})
+            s.execute(text(f"delete from {t.nombre} where usuaria_id = :u"), {"u": usuaria_id})
     originales.borrar_archivos(rutas)
     with sesion_sistema(engine) as s:
         s.execute(text("select borrar_usuaria(:u)"), {"u": usuaria_id})

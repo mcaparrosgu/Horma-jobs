@@ -118,9 +118,7 @@ def test_otro_y_etiquetas_ilegales_no_proponen_nada():
 
 
 # --- modelos --------------------------------------------------------------------------------------
-def test_traza_frase_se_importa_tambien_desde_el_agente_de_la_fase_2():
-    from horma.agents.generador_cv_base.schemas import TrazaFrase as Antigua
-    assert Antigua is TrazaFrase
+def test_traza_frase_exige_frase_y_fragmento():
     with pytest.raises(ValidationError):
         TrazaFrase(frase="", fragmento="x")
 
@@ -202,7 +200,7 @@ def test_los_errores_reales_de_las_herramientas_se_reconocen():
 def test_candidatura_nace_en_borrador_en_curso():
     c = Candidatura(usuaria_id=1, oferta_id=2)
     assert (c.estado, c.preparacion) == ("borrador", "en_curso")
-    assert c.huecos == [] and c.avisos == [] and c.cv_base_id is None
+    assert c.huecos == [] and c.avisos == []
     with pytest.raises(ValidationError):
         Candidatura(usuaria_id=1, oferta_id=2, estado="inventado")
 

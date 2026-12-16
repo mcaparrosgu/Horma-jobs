@@ -101,7 +101,7 @@ def cargar(s: Session, envio_id: int) -> dict:
     if envio is None:
         raise ValueError(f"no existe el envío {envio_id} de esta usuaria")
     c = repo.candidatura_de(s, envio_id)
-    if envio["estado"] != "preparando" or c["preparacion"] == "en_curso":
+    if envio["estado"] != "preparando" or c["preparacion"] in ("en_curso", "en_espera"):
         return {"omitir": True}
     oferta = repo_ofertas.completas(s, [c["oferta_id"]])[c["oferta_id"]]
     perfil = perfiles.por_version(s, c["perfil_version"]) if c["perfil_version"] else perfiles.vigente(s)
@@ -462,5 +462,5 @@ def _avanzar_uno(engine: Engine, usuaria_id: int, envio_id: int, estado: str, ah
             if not (avisos and c["preparacion"] == "lista"):
                 return
             _cambiar(s, envio, "preparando", pendientes=[])
-        if envio["estado"] == "preparando" and c["preparacion"] != "en_curso":
+        if envio["estado"] == "preparando" and c["preparacion"] not in ("en_curso", "en_espera"):
             encolar(s, usuaria_id, envio_id)

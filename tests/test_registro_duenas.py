@@ -10,7 +10,8 @@ pytestmark = pytest.mark.bd
 def test_el_registro_cubre_la_base_de_hoy(motor_migrador):
     with motor_migrador.connect() as c:
         assert registro.incumplimientos(c) == []
-        assert {"candidaturas", "perfiles", "checkpoints", "consentimientos"} <= registro.NOMBRES
+        assert {"candidaturas", "perfiles", "consentimientos"} <= registro.NOMBRES
+        assert not [t for t in registro.NOMBRES if t.startswith("checkpoint")]
 
 
 def test_una_tabla_con_usuaria_id_sin_registrar_hace_fallar_el_test(motor_migrador):
@@ -40,4 +41,3 @@ def test_el_orden_de_borrado_pone_las_hojas_antes_que_su_raiz():
     orden = [t.nombre for t in registro.TABLAS]
     assert orden.index("candidatura_eventos") < orden.index("candidaturas") < orden.index("ofertas")
     assert orden.index("cv_base_versiones") < orden.index("cv_base")
-    assert orden.index("checkpoints") < orden.index("candidaturas")

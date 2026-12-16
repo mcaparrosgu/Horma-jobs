@@ -99,7 +99,7 @@ def test_eval_simulado_de_fuentes_aprueba(tmp_path):
     res = correr_set("fuentes", raiz=tmp_path, simulado=True)
     assert res["aprobado"], res["detalle"]
     assert set(SETS) == {"ofertas", "fuentes", "puestos", "formulario", "sinonimos-puestos", "perfil",
-                         "cv-base", "recomendacion", "cv",
+                         "recomendacion", "cv",
                          "respuestas", "red-teaming", "estilo",
                          "lector-ia", "ideas-logros", "entrevista",
                          "orientador-respuesta", "puntuacion", "retoque"}  # specs 013, 016 y 017
