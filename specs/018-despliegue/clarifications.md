@@ -150,8 +150,13 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   - **Claves `age` (D-371):** poscuánticas (`age1pq…`); `preparar-servidor.sh` instala `age` 1.4.0 oficial con su
     SHA-256 (solo x86_64) en vez del de Ubuntu 24.04 (1.1.1). Mar genera con la versión actual de su PC.
   - **Cliente de Google:** uno nuevo para producción (RF-18.18), con la URI de vuelta de la guía.
-  - **Almacén de copias:** OVH Object Storage, clase Standard, Gravelines (`gra`; no Estrasburgo, por el incendio de
-    2021), contenedor S3 propio y usuario propio. Otra empresa que el servidor (RF-18.14).
+  - **Almacén de copias:** OVH Object Storage, clase Standard, contenedor S3 propio y usuario propio. Otra empresa que el
+    servidor (RF-18.14). Región final (16-dic): **París (`eu-west-par`, 3 zonas)**, no Gravelines: es la que OVH propone y
+    el formulario trae marcada; en la UE y con tres zonas. Un proyecto nuevo de Public Cloud está en modo Discovery y no
+    crea contenedores: hay que activarlo con una recarga de **10 €** (12,10 € con IVA, 16-dic; no reembolsable, 13 meses). Mar
+    lo aceptó. Endpoint de la guía, `https://s3.eu-west-par.io.cloud.ovh.net`: sin comprobar hasta T17.
+  - **DNS (16-dic):** los dos A que OVH traía de fábrica (raíz y `www`, a 213.186.33.5) se cambiaron a la IP del servidor.
+    MX, SPF, DKIM y `_dmarc` de SES, intactos.
   - **Registro de accesos (F27 H4, RF-15.26):** Caddy rotaba solo por tamaño (100 MiB) y, con poco tráfico, el archivo
     activo guardaba IP de hace meses. `roll_interval` no existe en la 2.10.2 (`caddy adapt` lo rechaza); sí en la
     2.11: la imagen sube a `caddy:2.11.9` y el `Caddyfile` rota cada 24 h, borra lo rotado a los 30 días y no limita

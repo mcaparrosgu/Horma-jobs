@@ -125,6 +125,12 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   integración de Sentry (`tests/test_s18_t15_env_y_sentry.py`); las claves de las copias, poscuánticas con `age` 1.4.0
   fijado en `preparar-servidor.sh` (D-371; `tests/test_s18_publicar.py`). F27 H4 (15-dic): el registro de accesos de Caddy
   rota cada 24 h y se borra a los 30 días (RF-15.26; imagen `caddy:2.11.9`; `tests/test_s18_registro_accesos.py`).
+  - **16-dic, hecho:** DNS (los dos A de `hormajobs.com` y `www`, de 213.186.33.5 a 62.83.186.175; `nslookup` bien); almacén
+    de OVH: contenedor `horma-copias-2026`, París (`eu-west-par`, 3 zonas), S3, sin versiones ni Object Lock, cifrado del
+    servidor, usuario `horma-copias`, claves en el gestor de Mar. Gasto: **12,10 €** (recarga obligatoria de 10 € + IVA por
+    PayPal; créditos no reembolsables, caducan a los 13 meses) y céntimos al mes (~0,016 USD/GB, tráfico gratis).
+  - **Falta:** Healthchecks.io y UptimeRobot, Sentry (UE), WireGuard en el PC, token de GitHub, cliente de Google de
+    producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
