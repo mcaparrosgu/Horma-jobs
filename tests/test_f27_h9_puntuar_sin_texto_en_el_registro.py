@@ -17,11 +17,9 @@ class Rota:
 
 def test_un_fallo_al_puntuar_no_deja_el_dictado_en_el_registro(monkeypatch, caplog):
     class Presupuesto:
-        MIN_USD = 0.0
-
         @staticmethod
-        def restante_hoy(s, u):
-            return 1.0
+        def margen(s, u, tipo):
+            return type("Margen", (), {"motivo": None})()
 
     class Contacto:
         @staticmethod
