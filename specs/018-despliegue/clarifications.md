@@ -159,10 +159,9 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
     `/salud` cada 5 min. En T16 se comprueba en marcha que rota.
   - **`HORMA_CLAVE_DATOS` (D-344):** ya está en `.env.produccion.example`, vacía y con su aviso, antes de T15.
   - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
-  - **GHCR:** «Desplegar» solo ha corrido una vez desde que se recreó el repositorio (14-dic) y se saltó (la CI era
-    manual, no un `push`); los paquetes borrados el 15-dic no existen aún. Se comprueba con la primera fusión en
-    `main`: que `horma` y `horma-navegador` salen, ligados al repositorio nuevo y privados (D-269; la visibilidad
-    del repositorio no se toca), antes de T16.
+  - **GHCR:** «Desplegar» recreó `horma` y `horma-navegador` al fusionar #7 (15-dic, 18:17) y salieron públicos;
+    se pasaron a privados esa tarde (~18:55; 403 sin credenciales, D-269; la visibilidad del repositorio no se toca).
+    En cada fusión en `main` se comprueba que siguen privados, antes de T16.
 
 ## Sin comprobar (se mide al contratar o en producción con datos inventados)
 - Que el puerto 587 salga del servidor.
