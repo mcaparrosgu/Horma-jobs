@@ -18,8 +18,7 @@ el porqué y el orden de lo que falta por construir, en el [PRD](./prd.md).
 
 ## Visión
 Una sola aplicación. Los agentes son código Python dentro de la web desde la fase 0, se prueban
-uno a uno desde la consola `horma` y la orquestación está escrita para que LangGraph la sustituya
-en la fase 4 sin tocar ningún agente (hecho: `LangGraphFlow` para `candidatura`, elegido con `HORMA_FLOW_IMPL`, que vale `langgraph` por defecto desde la spec 010; `PlainFlow` queda como referencia en la suite, RT-12).
+uno a uno desde la consola `horma` y la orquestación es propia, en Python, sin motor externo (`PlainFlow`, RT-12; D-356).
 
 ## Arquitectura
 Paquete `horma/` con tres puntos de entrada que llaman a los mismos flujos y agentes: consola,
@@ -30,7 +29,7 @@ API (FastAPI) y worker.
 | `horma/schemas/` | Modelos Pydantic del contrato | Única fuente de verdad de los datos que viajan; las tablas están en las migraciones (SQL) |
 | `horma/agents/<nombre>/` | `prompt.md`, `schemas.py` (entrada y salida), `agent.py` con `run()` | Sin estado, sin E/S, sin llamar a otros agentes |
 | `horma/tools/` | Código determinista (`verificar_trazabilidad`, `medir_ats`, `buscar_ofertas`, `convertir_cv`, `generar_pdf`) | Funciones con tests unitarios; las que usan la red son `descargar`, `leer_pagina`, `greenhouse` y `dominio` (DNS) |
-| `horma/flows/` | Interfaz `Flow` (con `pausas` y `reanudar`), `PlainFlow` y `LangGraphFlow` (`grafo.py`, único módulo que importa `langgraph`) | Toda la composición de agentes vive aquí |
+| `horma/flows/` | Interfaz `Flow` (con `pausas` y `reanudar`) y `PlainFlow` | Toda la composición de agentes vive aquí |
 | `horma/llm/` | Puerta única `completar(agente, prompt, entrada, esquema_salida)` | Único módulo que importa el SDK de Anthropic |
 | `horma/cli.py` | Consola Typer | Sin lógica propia: mismo código que la API. Nunca abre la BD: lo que necesita persistir pasa por la API |
 | `horma/ingesta` | Ingestor de fuentes: conectores (Scrapy), parsers y cola de ejecuciones | Sin credenciales de BD: entrega las ofertas por `POST /ofertas` con una clave de API de alcance `ingesta`. Cumple RT-15 a RT-19 |
@@ -76,7 +75,7 @@ RT-20 y los textos nuevos de RT-09 y RT-10, desde la parte 2 de la spec 011).
 | RT-09 | El sistema NO DEBERÁ inferir edad, nacionalidad ni categorías del art. 9 RGPD, ni mencionarlas en explicaciones, ni almacenar las del art. 9, salvo el archivo original de un documento suyo que ella pide guardar, cifrado y con consentimiento explícito (art. 9.2 a), que NO DEBERÁ llegar al modelo (D-343; spec 015, bloque O). La fecha de nacimiento, la nacionalidad y el tipo de permiso solo DEBERÁN almacenarse si la usuaria lo ha activado, cifrados, y NO DEBERÁN llegar al modelo (spec 011, parte 2). | Juez sobre explicaciones y perfiles, 100 %; test de que ninguna entrada de agente los contiene |
 | RT-10 | MIENTRAS una candidatura no esté aprobada por su dueña —con su sesión, o por una regla de envío que ella ha activado y confirmado y que sigue vigente— el sistema NO DEBERÁ enviarla, marcarla como enviada ni exponerla a terceros (spec 011, parte 2). | Test de la máquina de estados, de permisos y de la puerta de envío |
 | RT-11 | Cada agente DEBERÁ tener un set de evals con umbral; el sistema DEBERÁ poder correrlos desde la consola y en CI con una clave de presupuesto limitado. | `horma eval correr <set>` y job de CI |
-| RT-12 | Los flujos DEBERÁN depender de la interfaz `Flow` y no de su implementación; la misma suite DEBERÁ pasar con `PlainFlow` y, desde la fase 4, con `LangGraphFlow`. La interfaz admite pausas: el flujo se para antes de un paso y `reanudar` lo continúa (en `candidatura`, antes de `entregar`). El checkpointer de Postgres se crea en `horma.web.checkpointer` y se inyecta. | Suite de flujos parametrizada por implementación |
+| RT-12 | Los flujos DEBERÁN depender de la interfaz `Flow` y no de su implementación (`PlainFlow`). La interfaz admite pausas: el flujo se para antes de un paso y `reanudar` lo continúa con el estado que se le pasa (en `candidatura`, antes de `entregar`). | Suite de flujos |
 | RT-13 | Un agente NO DEBERÁ llamar a otro agente; la composición vive en los flujos. | Test de arquitectura |
 | RT-14 | CUANDO una tarea de la cola supere su tope de coste o de reintentos, el worker DEBERÁ detenerla y dejar la entidad en estado `error` con el motivo. | Test del worker con tope bajo |
 | RT-15 | El ingestor DEBERÁ leer solo ofertas públicas de fuentes activas con calificación apta, sin sesión iniciada, con un `User-Agent` que identifique a Horma y un contacto, y NO DEBERÁ eludir captchas, bloqueos ni límites. Una fuente cuyo `robots.txt` veta a agentes de IA o a todos los robots, o dice `ai-input=no`, no es apta, salvo un dato abierto con licencia expresa (D-104) y el feed que un anunciante da con su «sí», solo esa URL (D-234). Con condiciones, los cuatro resultados de RF-1.7 (D-177, D-228): no apta si prohíben robots, scraping o minería de datos; «a permiso» si limitan el uso a personal o no comercial o prohíben extraer o reutilizar; apta «sin copiar» si solo prohíben copiar o reproducir; apta si callan. Lo no leído queda pendiente. | Test: una fuente no apta o inactiva no se pide |
@@ -132,7 +131,7 @@ Estado actual. La historia de cada fase está en su spec.
 
 **Candidatura**
 - Parte del CV maestro, sin CV base (las tablas `cv_base` se conservan, sin escribirse). La guía de estilo de `analizador-estilo` se crea una vez (y con un botón) y la siguen los redactores.
-- LangGraph solo para `candidatura` (`flows/grafo.py`, único módulo que importa `langgraph`; `HORMA_FLOW_IMPL` elige `plain` o `langgraph`, este por defecto). El flujo se para antes de `entregar` con el estado en Postgres; al aprobar la usuaria se reanuda y los PDF quedan fijos.
+- `candidatura` se para antes de `entregar`, sin puntos de control: al aprobar la usuaria se reanuda con el texto de la fila y los PDF quedan fijos; una preparación cortada empieza de cero (RF-10.19).
 - Un solo juez (`juez-candidatura`) revisa CV y carta, con una vuelta como máximo (3-5 llamadas por candidatura): `tools/comprobaciones.py` clasifica cada fallo y decide si no se hace nada, se retoca la frase (`retocador`, sin tocar el resto; si el retoque rompe la veracidad, no se empalma) o se rehace el documento; tras la vuelta, el juez relee solo lo tocado; revisa también la coherencia y que no suene a IA. `validar_cv` y `muletillas_ia` son código, sin modelo.
 - La candidatura separa `estado` (la máquina, que solo cambia la usuaria; desde el paso 10, también un envío
   real confirmado o un correo de la empresa, con «Deshacer», D-355) y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
@@ -153,7 +152,7 @@ Estado actual. La historia de cada fase está en su spec.
 | 1 | `001-ofertas` | `auditor-oferta` y `clasificador-oferta` (sustituidos por RF-10.20), `auditor-fuentes` | Precisión ≥ 0,9 por campo; adversarias 100 % |
 | 2 | `002-perfil-recomendacion` | `extractor-perfil`, `clasificador-postulante`, `generador-cv-base`, `matcher` | Evals de perfil y recomendación en verde |
 | 3 | `003-candidatura` | `redactor-cv`, `redactor-carta`, `juez-candidatura`, `clasificador-respuesta` (retirados en el bloque H: `juez-cv`, `juez-carta`, `selector-cv-base`) | Errores sembrados rechazados al 100 %; flujo paso a paso en consola |
-| 4 | `004-langgraph-salida` | ninguno (cambia `clasificador-respuesta`: añade la línea de art. 9) | Misma suite en verde con `LangGraphFlow`; umbrales bloqueantes en CI (`evals-reales`, a mano desde la fase 5); red-teaming al 100 %; revisión de líneas rojas firmada |
+| 4 | `004-langgraph-salida` | ninguno (cambia `clasificador-respuesta`: añade la línea de art. 9) | Misma suite en verde con el motor de entonces (retirado, RF-10.19); umbrales bloqueantes en CI (`evals-reales`, a mano desde la fase 5); red-teaming al 100 %; revisión de líneas rojas firmada |
 | 5 | `005-correcciones-profesor` | `analizador_estilo` (cambian `extractor-perfil`, `juez-candidatura`, `generador-cv-base` y los redactores) | Evals `perfil`, `cv`, `cv-base` y `estilo` en umbral |
 | 6-9 | `006` a `009` (rediseño, ajustes de pantalla, portada de ofertas, CV maestro y entrevista) | `analizador-estilo` sin cambios; ver [`index.md`](./index.md) | Ver cada spec |
 | 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres, borrados en S11); aparcados `clasificador-respuesta` y `generador-cv-base` | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |

@@ -27,7 +27,7 @@ def test_con_pausa_se_para_antes_del_paso_y_deja_en_pausa():
 
 def test_reanudar_aplica_los_cambios_y_termina():
     f = _flujo({"entregar"})
-    e = f.reanudar("hilo-1", {"cv": "editado"}, estado=f.run({}))
+    e = f.reanudar({"cv": "editado"}, estado=f.run({}))
     assert e["visitados"] == ["a", "b", "entregar"] and e["cv"] == "editado"
     assert e["en_pausa"] is None
 
@@ -35,21 +35,21 @@ def test_reanudar_aplica_los_cambios_y_termina():
 def test_reanudar_en_un_flujo_sin_pausa_da_error():
     f = _flujo(set())
     with pytest.raises(ErrorDePaso):
-        f.reanudar("hilo-1", {}, estado={"en_pausa": "entregar"})
+        f.reanudar({}, estado={"en_pausa": "entregar"})
 
 
 def test_reanudar_sin_estado_en_pausa_da_error():
     f = _flujo({"entregar"})
     with pytest.raises(ErrorDePaso):
-        f.reanudar("hilo-1", {}, estado={"visitados": []})
+        f.reanudar({}, estado={"visitados": []})
     with pytest.raises(ErrorDePaso):
-        f.reanudar("hilo-1", {}, estado=None)
+        f.reanudar({}, estado=None)
 
 
 def test_sin_pausas_todo_sigue_igual():
     f = _flujo(set())
     assert f.pausas == set()
-    e = f.run({}, hilo="x")
+    e = f.run({})
     assert e["visitados"] == ["a", "b", "entregar"] and "en_pausa" not in e
 
 

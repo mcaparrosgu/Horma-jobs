@@ -44,7 +44,6 @@ from horma.agents.redactor_cv.schemas import EntradaRedactorCv
 from horma.agents.retocador.agent import Retocador
 from horma.agents.retocador.schemas import EntradaRetocador, TrozoARetocar
 from horma.flows.base import Decision, Paso
-from horma.flows.grafo import LangGraphFlow
 from horma.flows.plain import PlainFlow
 from horma.llm.proveedor import Proveedor
 from horma.llm.vigilancia import senales_entrada
@@ -178,25 +177,9 @@ def _como_problemas(errores: list[str]) -> list[Problema]:
                      frase=aviso_de_error("carta", x).frase or "", motivo=x) for x in errores]
 
 
-# Claves del estado que no son de `EstadoCandidatura`: entradas del worker, datos de trabajo entre pasos y
-# lo que deja `entregar`; `estado` (de la candidatura) es entrada opcional que el flujo nunca modifica.
-# LangGraphFlow las declara todas en su estado (RF-4.1).
-CLAVES_INTERNAS = frozenset({
-    "errores_cv", "errores_carta", "errores_formato", "fallos", "palabras_sugeridas",
-    "ausentes_sin_origen",
-    "huecos_redactor", "vuelta", "cambios",
-    "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
-    "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
-    "otros_resumenes", "informacion_usuaria", "respuestas_entrevista", "contacto", "nombre_usuaria",
-    "sugerencias_cv", "sin_carta", "sin_carta_pedida", "panel_cv", "panel_carta"})
-
-
-CLAVES_ESTADO = frozenset(EstadoCandidatura.model_fields) | CLAVES_INTERNAS
-
-
 @dataclass(frozen=True)
 class Definicion:
-    """Pasos, aristas, inicio, pausas y finales: los comparten PlainFlow y LangGraphFlow (RT-12)."""
+    """Pasos, aristas, inicio, pausas y finales del flujo (RT-12)."""
 
     pasos: dict[str, Paso]
     aristas: dict[str, str | Decision]
@@ -499,16 +482,11 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
             return "leer"
         return "juzgar" if e["cambios"] else "componer"
 
-    # Destinos posibles de cada decisión (los usa LangGraphFlow para dibujar las aristas condicionales).
-    tras_comprobar.destinos = ("leer", "juzgar")
-    tras_juzgar.destinos = ("retocar", "redactar_cv", "redactar_carta", "componer")
-    tras_retocar.destinos = ("redactar_carta", "leer", "juzgar", "componer")
-
     def entregar(e: dict) -> dict:
         """Código puro, sin modelo: los dos PDF con el texto que haya en el estado (el aprobado). No cambia
         `estado`: eso lo hace el servicio (RF-4.3c). `contacto` (la línea de contacto) y `nombre_usuaria` solo
         llegan aquí, nunca a un agente (RF-13.24, NFR-04)."""
-        titulo = Oferta.model_validate(e["oferta"]).titulo or "oferta"
+        titulo = (e.get("oferta") or {}).get("titulo") or "oferta"   # puede haber dejado de estar
         contacto, nombre = e.get("contacto"), e.get("nombre_usuaria")
         diseno = e.get("diseno") or DISENO_POR_DEFECTO   # RF-13.26
         e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre,
@@ -534,11 +512,3 @@ def crear(proveedor: Proveedor | None = None) -> PlainFlow:
     d = definicion(proveedor)
     return PlainFlow("candidatura", pasos=d.pasos, aristas=d.aristas, inicio=d.inicio,
                      finales=set(d.finales), pausas=set(d.pausas))
-
-
-def crear_grafo(proveedor: Proveedor | None = None, *, checkpointer=None) -> LangGraphFlow:
-    """Misma definición que `crear`, ejecutada con LangGraph. `checkpointer` se inyecta desde fuera."""
-    d = definicion(proveedor)
-    return LangGraphFlow("candidatura", pasos=d.pasos, aristas=d.aristas, inicio=d.inicio,
-                         finales=set(d.finales), pausas=set(d.pausas), claves=CLAVES_ESTADO,
-                         checkpointer=checkpointer)

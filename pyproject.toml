@@ -22,8 +22,6 @@ dependencies = [
   "python-docx>=1.2.0",
   "python-multipart>=0.0.33",
   "fpdf2>=2.9.0",
-  "langgraph>=1.2.22",
-  "langgraph-checkpoint-postgres>=3.2.1",
   "pypdfium2>=5.15.2",
   "pillow>=13.0.0",
   "scrapy>=2.20.0",
@@ -38,7 +36,7 @@ navegador = ["playwright>=1.50"]
 horma = "horma.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6", "import-linter>=2.0"]
+dev = ["pytest>=8", "ruff>=0.6", "import-linter>=2.0", "pyyaml>=6"]
 
 [build-system]
 requires = ["hatchling"]
@@ -114,14 +112,6 @@ name = "Los routers solo hablan con servicios: ni repositorios ni cola (RF-10.11
 type = "forbidden"
 source_modules = ["horma.web.routers"]
 forbidden_modules = ["horma.web.repositories", "horma.web.queue"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Solo horma.flows.grafo importa langgraph (RT-12)"
-type = "forbidden"
-source_modules = ["horma"]
-forbidden_modules = ["langgraph"]
-ignore_imports = ["horma.flows.grafo -> langgraph", "horma.web.checkpointer -> langgraph"]
 allow_indirect_imports = true
 
 [tool.ruff.lint.per-file-ignores]

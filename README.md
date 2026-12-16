@@ -32,7 +32,7 @@ Desarrollo guiado por specs: los artefactos se escriben antes que el código.
 1. **Ofertas** (`001-ofertas`)
 2. **Perfil y recomendación** (`002-perfil-recomendacion`)
 3. **Candidatura y seguimiento** (`003-candidatura`)
-4. **LangGraph, calidad y salida** (`004-langgraph-salida`)
+4. **Calidad y salida** (spec 004)
 5. **Correcciones del profesor** (`005-correcciones-profesor`)
 6. **Rediseño visual 2c «Editorial»** (`006-rediseno-2c`)
 7. **Ajustes de pantalla** (`007-ajustes-pantalla`)
@@ -126,9 +126,8 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 3. Puerta de salida: `horma eval correr cv` con el modelo real (tope de 1 USD, solo de construcción).
 
 ### Pausa, calidad y salida (despliegue local; servidor propio, en el paso 11)
-1. `HORMA_FLOW_IMPL` vale `langgraph` por defecto (RF-10.11b): el worker prepara CV y carta y se para antes de
-   `entregar`; al aprobar se reanuda y los PDF quedan fijos. Con `plain` todo funciona como en la fase 3 y los
-   PDF se generan al descargar; se conserva como referencia en los tests.
+1. El worker prepara CV y carta y se para antes de `entregar`; al aprobar se reanuda con el texto aprobado y los
+   PDF quedan fijos. No hay puntos de control: una preparación que se corta empieza de cero (RF-10.19).
 2. Web instalable (PWA): manifest, iconos y `/sw.js` (guarda solo `/static/*`, nunca `/api/*`) y una
    página «Sin conexión». `/salud` responde sin datos.
 3. Límites de ritmo por minuto en `.env`: `LIMITE_LOGIN_POR_MINUTO` (por IP), `LIMITE_CV_POR_MINUTO` y
@@ -183,9 +182,9 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
   el harness: no miden el modelo. Sin `--simulado` llaman al modelo real y **gastan saldo de
   Anthropic**; `--tope-coste` (1 USD por defecto) detiene el eval al superarlo y lo deja anotado.
   Los umbrales viven en `evals/umbrales.json` (no se rebajan desde la consola; `cv` exige además
-  cobertura ATS media ≥ 0,75). `--flujo plain|langgraph` elige la implementación de `candidatura`.
+  cobertura ATS media ≥ 0,75).
 - CI: `secretos` y `calidad` (tests, estilo y los evals sin llamar al modelo: en simulado, y `puestos` con las
-  respuestas grabadas) corren en cada push y PR, y no gastan. `evals-reales` mide el modelo (langgraph, 1 USD por set; `recomendacion` queda fuera hasta mejorar
+  respuestas grabadas) corren en cada push y PR, y no gastan. `evals-reales` mide el modelo (1 USD por set; `recomendacion` queda fuera hasta mejorar
   el `matcher`) **solo a mano**: Actions → CI → Run workflow con la casilla `con_modelo_real` (~2 USD).
   Reactivarlo antes de abrir a usuarias reales. Un push nuevo cancela la ejecución anterior. `main` está
   protegida: solo se cambia con PR y con `secretos` y `calidad` en verde.
