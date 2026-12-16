@@ -22,7 +22,7 @@ def _desde_la_raiz(monkeypatch):
 
 
 def _consola(tmp_path, *extra):
-    caso = RAIZ / "evals/cv/casos/10-flujo-camarera-con-tres-cv-base"
+    caso = RAIZ / "evals/cv/casos/24-flujo-camarera-sin-cv-base"
     e = _entrada_cv(caso)
     esperado = EsperadoCv.model_validate_json((caso / "esperado.json").read_text(encoding="utf-8"))
     resp = tmp_path / "r.json"
