@@ -28,6 +28,7 @@ Están en `docs/decisiones.md` y en los informes F8 y F25 (documentos de trabajo
 | D-221 | Todo vale con usuarias reales y cobrando: nada de esta spec se deshace al encender |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado; un sobre de gasto por paso |
 | D-341 | Las dos casillas de F25, obligatorias para pagar: «Ir al pago» se activa al marcar las dos; el pase empieza al momento y, al desistir en 14 días, se devuelve lo no usado (11-dic, ~18:52) |
+| D-361 | Sin «Ventas del mes» en Admin: los ingresos, en Stripe; los costes, en Admin. «Precios» y la alerta de disputa (S28) se quedan (13-dic; cambia S29) |
 
 ## Lo que F25 corrige del PRD (gana F25; anotado en el PRD, paso 8b)
 | PRD (antes) | F25, apartado 2.4 | Por qué |
@@ -71,7 +72,7 @@ Cada uno, con la opción que descarta y por qué. ⚖️ = el texto o la regla v
 | S26 | La compra va con la cuenta: «Descargar mis datos» la incluye y «Borrar mi cuenta» la borra; el pago y la factura quedan en Stripe (cuenta de Mar) con su plazo legal, y la política lo dice (RF-19.26) | Guardar las compras de una cuenta borrada pide una tabla aparte y una base legal propia; la obligación de conservar facturas la cumple Stripe por ella ⚖️ |
 | S27 | Al borrar la cuenta con pase en vigor o saldo de paquete, la confirmación lo dice y recuerda desistir antes si está en plazo; sin devolución automática (RF-19.26) | No se pierde nada sin saberlo; devolver al borrar duplicaría el desistimiento |
 | S28 | Una disputa de un cobro (contracargo) solo crea una alerta; se atiende en el panel de Stripe | Son raras y cada una es distinta; automatizarlas no compensa |
-| S29 | Admin ve las ventas del mes solo en agregados; lo individual, en el panel de Stripe (RF-19.25) | RF-15.24: la administradora no ve identificadores en Horma |
+| S29 | Admin no enseña ventas ni compras: los ingresos y cada compra, en el panel de Stripe (D-361) | Stripe ya lo da; y la administradora no ve identificadores en Horma (RF-15.24) |
 | S30 | Un solo módulo importa el SDK de Stripe (`horma/web/cobro_stripe.py`), con un simulado para los tests; la CI no sale a la red | Como la puerta única del modelo (RT-02): se prueba sin red y se cambia en un sitio |
 | S31 | El SDK oficial `stripe` (dependencia nueva), no llamadas a mano | Verificar la firma del aviso a mano es donde se cuelan los fallos |
 | S32 | El texto de las condiciones lo redacta el carril A con el índice de RF-19.20 y Mar lo lee en el lote (T13) | Es un texto en su nombre; el abogado lo revisa antes de encender (D-334) |

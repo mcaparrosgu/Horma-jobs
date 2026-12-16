@@ -6,6 +6,7 @@ import time
 
 import httpx
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from typer.testing import CliRunner
@@ -149,8 +150,8 @@ def test_el_mismo_texto_desde_otro_origen_queda_marcado_como_repetido(cliente, m
     texto = "Dev Python en Acme. Publicada: 2026-11-01"
     for i in (1, 2):
         cliente.post("/ofertas", json={"texto": texto, "id_externo": str(i)}, headers=bearer(clave))
-    respuestas = [{"titulo": "Dev Python", "empresa": "Acme", "fecha_publicacion": "2026-11-01"},
-                  AUDITOR, TAX] * 2
+    respuestas = [respuesta_analizador(
+        {"titulo": "Dev Python", "empresa": "Acme", "fecha_publicacion": "2026-11-01"}, AUDITOR, TAX)] * 2
     prov = ProveedorSimulado(respuestas)
     assert worker.procesar_una(motor_app, prov, resolver=None) == "hecha"
     assert worker.procesar_una(motor_app, prov, resolver=None) == "hecha"
@@ -329,9 +330,9 @@ def test_el_js_del_dashboard_pinta_con_textcontent():
 def test_el_catalogo_muestra_auditoria_y_taxonomia(cliente, motor_app):
     h = entrar(cliente, ADMIN)  # el catálogo común es solo de Admin (RF-8.2c)
     cliente.post("/ofertas", json={"texto": "Dev en Acme. Paga 30 euros de alta. Python y SQL."}, headers=h)
-    worker.procesar_una(motor_app, ProveedorSimulado([
+    worker.procesar_una(motor_app, ProveedorSimulado([respuesta_analizador(
         {"titulo": "Dev", "empresa": "Acme"},
-        {"generica": False, "fraude": True, "senales_fraude": ["Paga 30 euros de alta."]}, TAX]),
+        {"generica": False, "fraude": True, "senales_fraude": ["Paga 30 euros de alta."]}, TAX)]),
         resolver=None)
     o = cliente.get("/api/ofertas").json()[0]
     assert o["fraude"] is True and o["recomendable"] is False and o["familia"] == "desarrollo_software"

@@ -125,7 +125,7 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 2. Para probarlo sin web: `horma flujo correr candidatura` (ver Consola).
 3. Puerta de salida: `horma eval correr cv` con el modelo real (tope de 1 USD, solo de construcción).
 
-### Pausa, calidad y salida (despliegue local; servidor de OVH, en el paso 11)
+### Pausa, calidad y salida (despliegue local; servidor propio, en el paso 11)
 1. El worker prepara CV y carta y se para antes de `entregar`; al aprobar se reanuda con el texto aprobado y los
    PDF quedan fijos. No hay puntos de control: una preparación que se corta empieza de cero (RF-10.19).
 2. Web instalable (PWA): manifest, iconos y `/sw.js` (guarda solo `/static/*`, nunca `/api/*`) y una
