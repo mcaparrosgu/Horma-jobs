@@ -408,7 +408,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
 
 ### Puerta
-- [ ] T50 — 🛑 Puerta del paso 5 (Mar): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
+- [x] T50 — 🛑 Puerta del paso 5 (Mar; firmada el 16-dic): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
   *(Día 1, el 9-dic: cuentan todas las activas menos Himalayas (429; su semana acaba el 16, D-280). SAE cerró `completa`
   a las 19:12 (ejecución 490), antes de apagar el PC. Jobicy cuenta por D-304 y BOE por D-303.)*
@@ -460,6 +460,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   `horma/tools/buscar_ofertas.py`): `cerrada_en` nula; `vigente_hasta` y `caduca_en`, nulos o futuros; no copia de otra
   vigente, procesada y recomendable (`repetida_de`); `usuaria_id` nulo, `estado = 'procesada'`, `pais = 'ES'` y fuente con
   `empleo_publico = false`. Consulta de solo lectura. La puerta se firma el 16, con Himalayas y las cuatro de D-280.)*
+  *(16-dic, cierre: las cuatro de D-280 retomaron salvo Himalayas. `gh-coinbase` (936), Castilla-La Mancha (962) y Workable (963) cerraron completas. Himalayas (965) se cortó sin leer ninguna página por nuestro límite de 30 s y el programador no la relanza hasta el 17-dic: cuenta por D-370 (D-374; Mar: «Esperar y, si no, cuenta»). Docker Desktop se reinició a las 8:45 y no cortó ninguna ejecución. Gasto de ingesta del 16-dic: 0,888 USD con tope de 1,00 (Apify, 0). Las 5.000: 10.245 vigentes.)*
 
 ### Cambios pequeños
 - [x] BOE: una ficha que tras la limpieza pasaba de 20.000 caracteres hacía rechazar (422) su lote entero de 20, cada
