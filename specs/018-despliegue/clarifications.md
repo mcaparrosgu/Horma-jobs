@@ -161,6 +161,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   - **Administración (D-372):** `horma` usa `sudo` sin contraseña (`/etc/sudoers.d/horma`, validado con `visudo`); root
     no entra por SSH (RF-18.17) y la clave de publicar (`restrict`) no llega a `sudo`. `horma` ya está en el grupo `docker`,
     que equivale a root: el `sudo` no añade exposición y WireGuard y `cerrar-22.sh` se corren sin pasar por la consola.
+  - **Para seguir en T15 (16-dic):** servidor 62.83.186.175, Ubuntu 24.04.5. Se entra con `ssh horma@62.83.186.175` y la
+    clave `C:\Horma-secretos\horma_ssh` (con frase de paso: Mar la carga en un `ssh-agent` con `ssh-add -t 8h`; el agente
+    se abre con `ssh-agent -a <socket>` y se usa con `SSH_AUTH_SOCK=<socket>`). Root no entra; `sudo` sin contraseña.
+    Faltan: `.env.produccion` completo (Mar lo rellena; se copia con `scp` sin leerlo), `claves-copia.pub` con las dos
+    `age1pq…`, `GHCR_USUARIA`/`GHCR_TOKEN`, la clave de publicar (T16) y WireGuard (`cerrar-22.sh`, T16).
   - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
   - **GHCR:** «Desplegar» recreó `horma` y `horma-navegador` al fusionar #7 (15-dic, 18:17) y salieron públicos;
     se pasaron a privados esa tarde (~18:55; 403 sin credenciales, D-269; la visibilidad del repositorio no se toca).

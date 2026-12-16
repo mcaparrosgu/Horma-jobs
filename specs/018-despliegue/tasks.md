@@ -96,7 +96,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   *(8-dic, 13:45: Mar pasó el lote: «T13 hecho y todo correcto». Parte 1 cerrada. 8-dic: «Desplegar» falla sin `SERVIDOR_HOST`; el paso SSH se salta hasta la parte 2.)*
 
 ### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)
-- [ ] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365; contratado y pagado el 14-dic, entregado el 15-dic a las 11:54): Mar contrató en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
+- [x] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365; contratado y pagado el 14-dic, entregado el 15-dic a las 11:54): Mar contrató en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
   antes de pagar se comprueba en el configurador que sigue habiendo, el precio y el aviso de entrega; si en 5 días no
   hay servidor, el suplente es Contabo. Mar genera en el panel de Netcup su contrato de encargo del RGPD y activa el
   doble factor; Netcup, al registro (spec 015). El servidor, con Ubuntu 24.04 (si no está en su lista, con la imagen
@@ -111,7 +111,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     - `.env.produccion`: permisos 600, dueña `horma`; los secretos internos generados allí. Faltan los de fuera (T15).
     - Clave de publicar: **sin dar de alta**; el guion la admite con `HORMA_CLAVE_PUBLICAR`; se crea y se añade en T16.
     - Además: Docker 29.10.2 y `age` 1.4.0 (D-371) instalados; `horma` en el grupo `docker`; `/srv/horma` clonado (`e9fc93d`); temporizador de copia, el 17-dic a las 04:00 CET.
-    - Falta de T14: lo de Mar en el panel de Netcup (contrato del RGPD y doble factor). Sin marcar hasta confirmarlo.
+    - Lo de Mar en Netcup, hecho el 14 y 15-dic: contrato de encargo del RGPD (PDF guardado) y doble factor en el CCP y el SCP.
 - [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
   con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (UptimeRobot y
   Healthchecks.io, gratuitos), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
