@@ -84,7 +84,7 @@ def test_el_worker_solo_pasa_candidatas_si_el_ajuste_esta_encendido(monkeypatch,
     monkeypatch.setattr(worker, "periodica", lambda *_: contextlib.nullcontext(True))
     monkeypatch.setattr(worker, "ajustes", lambda: type("A", (), {"apify_token": "", "vigia_candidatas": activa})())
     monkeypatch.setattr(worker.vigia_candidatas, "cargar", lambda: "lista")
-    worker.comprobar_vigia(None, None, 1000.0)
+    worker.comprobar("vigia", None, None, 1000.0)
     assert pedidas == [esperado]
 
 
