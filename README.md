@@ -173,8 +173,8 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 - `uv run horma agente correr redactor-cv|redactor-carta|juez-candidatura
   --entrada x.json`: los agentes de la fase 3, cada uno por separado.
 - `uv run horma eval correr cv`: el eval de la fase 3 (`--simulado` solo prueba el harness).
-- **Aparcados (RF-10.11d):** `clasificador-respuesta` y `generador-cv-base` (y sus flujos y sus evals
-  `respuestas` y `cv-base`) conservan el código, pero la consola avisa de que no se usan y la CI no los corre.
+- **Aparcado (RF-10.11d):** `clasificador-respuesta` (con su flujo y su eval `respuestas`) conserva el código,
+  pero la consola avisa de que no se usa y la CI no lo corre. El CV base se borró (RF-10.20b, D-354).
 - `uv run horma eval correr ofertas|fuentes` y, de la fase 2, `horma eval correr perfil`,
   `horma eval correr puestos` (`--grabadas --veces 3` repite las respuestas guardadas, sin gasto)
   y `horma eval correr recomendacion` corren los casos de

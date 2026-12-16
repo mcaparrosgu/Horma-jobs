@@ -41,7 +41,6 @@ class IdentidadFalsa:
 def ajustes_prueba(monkeypatch):
     monkeypatch.setenv("HORMA_ADMINS", f"otra-admin, {ADMIN}")
     monkeypatch.setenv("LIMITE_OFERTAS_POR_MINUTO", "1000")
-    monkeypatch.setenv("HORMA_FLUJO_EN_LINEA", "false")
     config.ajustes.cache_clear()
     yield monkeypatch
     config.ajustes.cache_clear()

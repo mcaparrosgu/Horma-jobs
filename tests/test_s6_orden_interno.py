@@ -33,8 +33,8 @@ def test_los_encadenados_estan_en_una_sola_tabla():
 
 def test_lo_aparcado_no_esta_activo_ni_se_puede_encolar():
     """T26: ni agentes ni flujos ni tareas del worker."""
-    assert set(APARCADOS) == {"generador-cv-base", "clasificador-respuesta"}
+    assert set(APARCADOS) == {"clasificador-respuesta"}
     assert not set(APARCADOS) & set(AGENTES)
-    assert set(FLUJOS_APARCADOS) == {"generar_cv_base", "clasificar_respuesta"}
+    assert set(FLUJOS_APARCADOS) == {"clasificar_respuesta"}
     for tipo in ("generar_cv_base", "regenerar_cv_base", "extraer_oferta"):
         assert tipo not in worker.MANEJADORES

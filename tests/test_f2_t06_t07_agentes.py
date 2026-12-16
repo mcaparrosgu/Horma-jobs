@@ -1,19 +1,13 @@
-"""Fase 2 · T06-T07: agentes extractor-perfil, clasificador-postulante, generador-cv-base, matcher."""
+"""Fase 2 · T06-T07: agentes extractor-perfil, clasificador-postulante, matcher."""
 import pytest
 
 from horma.agents.clasificador_postulante.agent import ClasificadorPostulante
 from horma.agents.clasificador_postulante.schemas import EntradaClasificadorPostulante
 from horma.agents.extractor_perfil.agent import ExtractorPerfil
 from horma.agents.extractor_perfil.schemas import CvEntrada, EntradaExtractorPerfil, SalidaExtractorPerfil
-from horma.agents.generador_cv_base.agent import GeneradorCvBase
-from horma.agents.generador_cv_base.schemas import (
-    Destino,
-    EntradaGeneradorCvBase,
-    SalidaGeneradorCvBase,
-)
 from horma.agents.matcher.agent import Matcher
 from horma.agents.matcher.schemas import EntradaMatcher, OfertaCandidata, SalidaMatcher
-from horma.agents.registry import AGENTES, APARCADOS
+from horma.agents.registry import AGENTES
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.oferta import Auditoria, Oferta
 from horma.schemas.perfil import Perfil
@@ -67,24 +61,6 @@ def test_clasificador_postulante_devuelve_la_misma_taxonomia():
 
 
 # --- T07 ---------------------------------------------------------------------------------------
-def test_generador_cv_base_devuelve_contenido_y_traza():
-    prov = ProveedorSimulado([{"contenido": "## Experiencia\nCamarera · Bar Sol",
-                               "traza": [{"frase": "Camarera · Bar Sol",
-                                          "fragmento": "Camarera en Bar Sol"}]}])
-    r = GeneradorCvBase.run(EntradaGeneradorCvBase(
-        cv_maestro="Camarera en Bar Sol", perfil=Perfil.model_validate(PERFIL),
-        destino=Destino(sector="hosteleria_turismo", familia="hosteleria_restauracion"),
-        errores_previos=["Frase sin origen"]), proveedor=prov)
-    assert isinstance(r, SalidaGeneradorCvBase) and r.traza[0].fragmento
-    assert "Frase sin origen" in prov.llamadas[0]["usuario"]
-
-
-def test_prompt_del_generador_exige_traza_ats_y_no_inventar():
-    p = GeneradorCvBase.prompt()
-    assert APARCADOS["generador-cv-base"] is GeneradorCvBase and GeneradorCvBase.modelo == "mayor"
-    assert "traza" in p and "ATS" in p and "errores_previos" in p and "no fiable" in p
-
-
 def _oferta(titulo="Camarera") -> Oferta:
     return Oferta(titulo=titulo, auditoria=Auditoria(fantasma=False, fraude=False,
                                                      salario_publicado=False),

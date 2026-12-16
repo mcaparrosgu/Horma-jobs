@@ -377,7 +377,7 @@ class _PuntuarUna(_Recomendar):
 
 class _Candidatura:
     """Prepara CV y carta para una oferta (entidad = id de la candidatura): carga el perfil vigente, el
-    CV maestro y la longitud elegida; los CV base solo con el respaldo activo (RF-10.3d)."""
+    CV maestro y la longitud elegida."""
 
     def cargar(self, s, tarea: dict) -> dict:
         c = repo_candidaturas.fila(s, tarea["entidad_id"])
@@ -395,8 +395,6 @@ class _Candidatura:
                 "perfil_version": perfil["version"],
                 "oferta": oferta.model_dump(mode="json"), "cv_maestro": perfil["cv_maestro"],
                 "otros_resumenes": repo_perfiles.otros_resumenes(perfil),
-                "cvs_base": (repo_candidaturas.cv_base_para_flujo(s)
-                             if ajustes().horma_cv_base_respaldo else []),
                 "longitud_cv": repo_perfiles.longitud_cv(s),
                 "sin_carta_pedida": bool(c.get("sin_carta")),
                 "informacion_usuaria": c["informacion"],   # RF-10.15b: la que tenía al crearse
