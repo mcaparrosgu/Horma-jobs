@@ -1,6 +1,6 @@
 # deploy/ — guiones del servidor (spec 018, RF-18.11 a 18.15)
 
-Horma entera en un servidor de OVH con el Compose de producción (D-264). Los guiones son `bash`, se revisan con
+Horma entera en un servidor propio con el Compose de producción (spec 018; D-264 y D-365). Los guiones son `bash`, se revisan con
 `shellcheck` en la CI y se prueban en [tests/test_s18_publicar.py](../tests/test_s18_publicar.py) y
 [tests/test_s18_servidor_docker.py](../tests/test_s18_servidor_docker.py).
 

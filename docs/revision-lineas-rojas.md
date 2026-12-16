@@ -111,7 +111,8 @@ subencargados, DPA) se anota al leer su documentación, como se hizo con Apify; 
 | **Anthropic** (modelo) | Texto del CV, perfil y oferta que cada agente necesita, con el contacto y los datos delicados ya quitados por código (RF-15.7, T05 y T06) | API de Anthropic, solo por `horma.llm.completar` (RT-02) | Región, retención y DPA |
 | **Google** (inicio de sesión) | Identificador de Google, y correo verificado si lo da | OAuth; el `sub` no va en la cookie (RF-15.25) | Sin gestión de datos más allá del inicio de sesión |
 | **Apify** (lector de URL y fuentes) | Solo URL y texto público de ofertas; ningún dato de usuarias | Ver «Encargados del tratamiento» | Subencargados (sin pedir, decisión del 18-nov) |
-| **OVH** (servidor y almacén de copias) | Toda la base de datos y los CV subidos; las copias, cifradas, en otra región | Servidor en la UE (D-264, spec 018) | DPA y regiones exactas al contratar |
+| **Netcup** (servidor) | Toda la base de datos y los CV subidos | Núremberg, Alemania (D-365, spec 018) | DPA, que se genera en su panel al contratar, y subencargados |
+| **OVH** (almacén de copias) | Solo las copias diarias, cifradas; no tiene las claves | UE, en otra empresa que el servidor (D-365, spec 018) | DPA y región exacta al crear el almacén |
 | **Sentry** (errores) | Trazas de error sin datos personales (RF-18) | Región UE | Plan gratuito: confirmar que respeta la región |
 | **Servicio de aviso** | Solo latidos y estado de la copia y de la cola, sin datos de usuarias | Externo, plan gratuito (spec 018) | Elegirlo y leer su política |
 | **Stripe** (cobro) | Lo que haga falta para cobrar; se define al llegar el cobro | Al llegar el cobro (F8, D-286 a D-288) | Se añade al contratarlo |
@@ -123,7 +124,7 @@ La revisión es mía; la responsabilidad de darla por buena es de Mar.
 
 - [x] Revisada y firmada por Mar (fecha: 17-nov-2026).
 - [x] Filas de `analizador_estilo` y `analizador_oferta` firmadas por Mar (fecha: 22-nov-2026).
-- [x] Tabla de proveedores (spec 015, RF-15.28): lo que recibe cada uno, firmado por Mar (fecha: 8-dic-2026). **Condición:** la columna «Por leer» se cierra antes del paso 9.
+- [x] Tabla de proveedores (spec 015, RF-15.28): lo que recibe cada uno, firmado por Mar (fecha: 8-dic-2026). Después de la firma, por D-365 (13-dic-2026), el servidor pasa de OVH a Netcup y OVH se queda solo con las copias. **Condición:** la columna «Por leer» se cierra antes del paso 9.
 
 **Alcance de la firma:** vale para las líneas rojas **vigentes** de `specs/constitution.md` a 22-nov-2026 (envío solo con aprobación; nunca inferir ni guardar edad, nacionalidad ni art. 9). No fija esas reglas: si cambian, se revisa de nuevo y se firma otra vez. Los hallazgos 3 y 4 siguen abiertos.
 
