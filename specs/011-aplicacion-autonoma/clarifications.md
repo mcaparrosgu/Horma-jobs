@@ -234,7 +234,8 @@ Los que cambian lo que ve Mar, con ◆.
   pulsa. `confirmar` no es un paso aparte: la captura (PNG) vuelve con el de enviar.
 
 ## Bloque G (12-dic): supuestos (D-262)
-Los que cambian lo que ve Mar, con ◆.
+Los que cambian lo que ve Mar, con ◆. Los siete, dados por buenos por Mar el 13-dic (~11:56): «si», a «¿Das por buenos
+los 8 supuestos del 12-dic, o cambio alguno?» (el octavo, en la 015: frases partidas, T37).
 
 - ◆ **Casar un correo:** la empresa tiene que salir en el remitente, el asunto o el dominio (o en el texto, si además
   nombra el puesto). Con dos envíos posibles y sin puesto, no se guarda: la copia le llega igual.
