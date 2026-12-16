@@ -711,8 +711,8 @@ function pintarAvisosDeUso() {
   $("aviso-tope").textContent = usoActual ? textoDeMargen(usoActual) : "";
 }
 
-async function cargarLista() {
-  const r = await api("/api/recomendaciones");
+async function cargarLista(respuesta = null) {
+  const r = respuesta || await api("/api/recomendaciones");
   if (!r.ok) return avisar(r.motivo, true);
   todas = r.datos.recomendaciones;
   pintarLista();
@@ -728,7 +728,7 @@ function seguirPuntuacion(tareaId) {
   if (dejarDeSeguir) dejarDeSeguir();
   if (!barra) barra = barraAvance($("avance"), "Calculando la compatibilidad de las ofertas", false, DURACION_TIPICA_S.compatibilidad);
   barra.vincular(`horma:avance:puntuar:${tareaId}`);   // al volver de otra pestaña no retrocede (RF-10.8c)
-  ultimoAvance = -1;
+  ultimoAvance = 0;   // la lista ya está pintada: solo se vuelve a pedir con una tanda nueva (RF-10.22b)
   dejarDeSeguir = seguirTarea(tareaId, async (p) => {
     if (barra) barra.poner(p);
     if (p > ultimoAvance) {
@@ -993,7 +993,7 @@ $("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; 
 
 // Entradilla: si el perfil tiene titular, va detrás de dos puntos (RF-6.5).
 async function pintarTitular() {
-  const r = await api("/api/perfil");
+  const r = await pedirPerfil();
   const titular = r.ok && r.datos.perfil && r.datos.perfil.titular && r.datos.perfil.titular.valor;
   if (titular) $("entradilla").textContent = `Ofertas ya revisadas, sin fraudes ni ofertas fantasma, para tu perfil: ${titular}`;
 }
@@ -1337,7 +1337,9 @@ async function pintarEnvio() {
   cabeceras();
   vista = leerVista();
   if (location.hash === "#anadir") abrirAnadir();
-  const [p, o] = await Promise.all([api("/api/preferencias"), api("/api/preferencias/opciones")]);
+  // Todo lo que no depende entre sí, a la vez, y cada dato una sola vez (RF-10.22).
+  const [p, o, lista] = await Promise.all([api("/api/preferencias"), api("/api/preferencias/opciones"),
+                                           api("/api/recomendaciones"), leerUso(), pedirPerfil()]);
   if (!p.ok || !o.ok) return avisar(p.motivo || o.motivo, true);
   guardadas = p.datos;
   opciones = o.datos;
@@ -1345,9 +1347,8 @@ async function pintarEnvio() {
   // Sin esperar, antes de la lista: la barra sale enseguida con su valor guardado. Va tras las preferencias
   // porque, si la oferta ya está lista, su seguimiento usa `guardadas` (traerPuestosNuevos).
   retomarLectura();
-  await leerUso();
   pintarAvisosDeUso();
-  await cargarLista();
+  await cargarLista(lista);
   pintarTitular();
   await retomarOLanzar();
   // Al volver a la pantalla se retoma el seguimiento de las añadidas que aún se analizan o esperan nota.
