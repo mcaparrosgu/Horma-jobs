@@ -45,19 +45,19 @@ está en la [spec](./spec.md); las decisiones de diseño de S9 y S10, en sus apa
 - **`s11_cola`:** la función nueva; el `downgrade`, la de la 0046.
 - Antes de aplicarlas en la Horma de Mar, copia de la base, como siempre.
 
-### Ramas, orden y cruces (comprobado con #138, #139 y #163 el 12-dic)
+### Ramas, orden y cruces (comprobado con #1, #2 y #163 el 12-dic)
 **Regla:** nada que corra en la pasada diaria de la ingesta se fusiona hasta cerrar T50 de la 014 (16-dic, tras la
 pasada), para que no llegue a la Horma de Mar antes de tiempo. Construir, sí.
 
 | Rama | Tareas | Sale de | Cruces | Se fusiona |
 |---|---|---|---|---|
 | `previas-s11` | T80, T85 | `main`, con #163 dentro (tocan los dos `cuenta.py`) | Ninguno | Al acabar |
-| `un-agente-oferta` | T89, T90, T84 | `main` | Con #138, solo `tests/test_s18_gasto.py` y líneas separadas de `config.py` y `tests/conftest.py`. Toca `procesar_oferta.py`, `lotes.py` y `gateway.py`, que usa la ingesta | Tras T50, detrás de #139 |
-| `sin-langgraph` | T77 a T79 | `gasto-pantallas`, ya al día | `worker.py`, `services/candidaturas.py`, `registro.py`, `config.py`, `conftest.py`; migración detrás de la 0064 | Tras T50, detrás de #139 |
+| `un-agente-oferta` | T89, T90, T84 | `main` | Con #1, solo `tests/test_s18_gasto.py` y líneas separadas de `config.py` y `tests/conftest.py`. Toca `procesar_oferta.py`, `lotes.py` y `gateway.py`, que usa la ingesta | Tras T50, detrás de #2 |
+| `sin-langgraph` | T77 a T79 | `gasto-pantallas`, ya al día | `worker.py`, `services/candidaturas.py`, `registro.py`, `config.py`, `conftest.py`; migración detrás de la 0064 | Tras T50, detrás de #2 |
 | `esperas` | T81 a T83 | `main`, con todo lo anterior | `worker.py`, `ofertas.js` | Al acabar |
 | `sin-cv-base` | T86 a T88 | `main`, con todo lo anterior | `worker.py`, `repositories/candidaturas.py`, `services/ofertas.py` | Al acabar |
 
-`sin-langgraph` va cuanto antes: arregla el PDF y borra copias del CV **antes de mudar datos a OVH** (018, T18).
+`sin-langgraph` va cuanto antes: arregla el PDF y borra copias del CV **antes de mudar datos al servidor** (018, T18).
 
 ### Cuándo (orden de trabajo del 12-dic)
 El carril A queda libre el 12-dic (bloque O, #163), no el 16. Días estimados, sin medir: de 5,5 a 6,5, entre el 13 y el
@@ -65,16 +65,15 @@ El carril A queda libre el 12-dic (bloque O, #163), no el 16. Días estimados, s
 
 | Fechas | Carril A | Carril B |
 |---|---|---|
-| 12 y 13-dic | #138 y #139 al día, sin fusionar; `previas-s11` (0,5) | Bloque G de la 011 |
-| 13 a 15-dic | `un-agente-oferta` (1-1,5) y empezar `sin-langgraph` (1-1,5) | `matcher` (2 días): el hueco entre el bloque G y el cierre de T50 |
-| 16-dic | Cerrada T50: fusionar #138 → #139 → `un-agente-oferta` → `sin-langgraph` (0,5) | Cierre de T50 |
-| 17 a 19-dic | `esperas` (1,5), `sin-cv-base` (1) y cierre (T91, T92) | 5b |
+| 12 y 13-dic | #1 y #2 al día, sin fusionar; `previas-s11` (0,5) | Bloque G de la 011 |
+| 13 a 15-dic | `un-agente-oferta` (1-1,5) y empezar `sin-langgraph` (1-1,5) | T50 |
+| 16-dic | Cerrada T50: fusionar #1 → #2 → `un-agente-oferta` → `sin-langgraph` (0,5) | Cierre de T50 |
+| 17 a 19-dic | `esperas` (1,5), `sin-cv-base` (1) y cierre (T91, T92) | Vuelta al `matcher` (2 días; D-362) y 5b |
 | 20-dic | Margen; si sobra, la 020 empieza un día antes | |
 | 21-dic | **020: no se mueve** | |
 
 **Pendiente de Mar:** los ~12 días de la 020 no caben en los 10 que hay hasta el 3-ene (24, 25 y 31-dic y 1-ene, libres):
-acabaría hacia el 5-ene, y el correo de ofertas (015, bloque N, 2 días) iría justo antes del cobro (7-ene). Y si el
-`matcher` no cabe en B, dónde va (recomendado: detrás de la 020 y antes de las cinco personas).
+acabaría hacia el 5-ene. La vuelta al `matcher` y el correo de ofertas (015, bloque N, 2 días) van en el carril B (D-362).
 
 ### Documentación: qué dice cada sitio al construirlo
 Se cambia en el mismo PR que quita la pieza, no antes: hasta entonces describen el código de verdad.

@@ -251,7 +251,7 @@ Tests en `tests/test_s9_t51_t53_informacion_nueva.py`.
 ### S11 · Lo que sobra (RF-10.19 a 10.23; F26, D-354 y D-356)
 **Firmado por Mar el 12-dic** (D-358). Construye Sonnet. Cinco ramas, un PR cada una,
 enteras y sin parar salvo en las 🛑; de dónde sale cada una y cuándo se fusiona, en el plan, «Ramas, orden y cruces»:
-lo que usa la ingesta o cruza con #138 y #139, tras cerrar T50 (16-dic). Cada PR lleva su parte de la tabla
+lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lleva su parte de la tabla
 «Documentación» del [plan](./plan.md). 0 USD: todo con el proveedor simulado.
 
 - [x] T76 — 🛑 Mar firma S11 por su resumen de una página: constitución y RT-12, borrar las cuatro tablas (no se

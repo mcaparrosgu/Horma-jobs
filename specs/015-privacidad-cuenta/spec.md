@@ -19,7 +19,7 @@ Mar del 7-dic ([clarifications.md](./clarifications.md)).
 Sin base legal no puede entrar ninguna usuaria que no sea Mar (R-04). El informe F9 encontró nueve fallos en el
 código: el CV llega entero al modelo con el nombre y el contacto, no hay textos legales, no se puede borrar la cuenta
 ni descargar los datos, y algunas tablas no tienen RLS. Esta spec los cierra y crea «Configuración» y los
-consentimientos que reutilizan los pasos 6 y 7. Se prueba ya en el servidor de OVH (D-261, D-264). La evaluación de
+consentimientos que reutilizan los pasos 6 y 7. Se prueba ya en el servidor (D-261, D-365). La evaluación de
 impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean el paso 9.
 
 ## Requisitos (EARS)
@@ -124,7 +124,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   datos, y DEBERÁN escribir en una carpeta que git ignora, con la marca «datos reales». La CI DEBERÁ fallar SI un
   archivo con esa marca entra en el repo.
 - **RF-15.28** `docs/revision-lineas-rojas.md` DEBERÁ listar a cada proveedor que recibe datos de usuarias, con qué
-  recibe y dónde: Anthropic, Google, Apify, OVH, Sentry y el servicio de aviso (y SES al llegar el paso 7).
+  recibe y dónde: Anthropic, Google, Apify, Netcup, OVH, Sentry y el servicio de aviso (y SES al llegar el paso 7).
 
 ### N · Correo con tus ofertas nuevas (D-324, (2); paso 7; PRD RF-021, US-009)
 Se construye tras el resto del paso 7, que trae el correo saliente (SES) y las tareas periódicas que no se repiten.
@@ -181,7 +181,7 @@ Vale para todo documento subido (CV y cartas).
   filtro puede no verlos. ⚖️ El texto de la pregunta, con el dosier de la consulta (D-334).
 - **RF-15.38** El archivo guardado DEBERÁ ir cifrado con una clave propia, envuelta con la clave maestra
   (`HORMA_CLAVE_DATOS`), que NUNCA DEBERÁ estar en la base ni en las copias de la base y de los documentos
-  (RF-18.14; la copia automática de OVH, imagen del servidor entero, sí la lleva, D-339). Solo se descifra en memoria, para su dueña. SI falta la clave maestra o no abre el archivo, ENTONCES
+  (RF-18.14). Solo se descifra en memoria, para su dueña. SI falta la clave maestra o no abre el archivo, ENTONCES
   NO se guarda nada en claro y Horma avisa «No hemos podido guardar el archivo original; tu
   documento se ha leído bien.», y «Ver» enseña el texto leído.
 - **RF-15.39** Con original, «Ver» y «Descargar» DEBERÁN funcionar como hoy (RF-2.1c, RF-10.14c). Sin él, «Ver»
@@ -201,7 +201,7 @@ Vale para todo documento subido (CV y cartas).
   versión nueva (RF-15.22).
 
 Límites escritos (D-336): el cifrado no protege si alguien toma el control del servidor en marcha; si se pierde la
-clave maestra, se pierden los originales, no el texto; quien entre en la cuenta de OVH puede abrirlos (D-339); las copias anteriores a un borrado lo conservan, cifrado,
+clave maestra, se pierden los originales, no el texto; quien entre en la cuenta del proveedor del servidor puede llegar a ellos (D-365); las copias anteriores a un borrado lo conservan, cifrado,
 hasta 14 días.
 
 ## Fuera de alcance

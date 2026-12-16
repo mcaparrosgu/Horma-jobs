@@ -26,7 +26,7 @@ del repo. Aquí solo se citan.
 | D-221 | Todo vale con usuarias reales y cobrando |
 | D-261 | El paso 4 se prueba ya en producción, en el servidor |
 | D-262 | Mar firma un resumen de una página; lo técnico con una sola salida es supuesto anotado |
-| D-264 | Horma en un servidor de OVH (Alemania, D-327); copias cifradas 14 días en otra región; los CV siguen en disco |
+| D-264 y D-365 | Horma en un servidor propio, en Netcup (Alemania); copias cifradas 14 días en otra empresa (OVH, en la UE); los CV siguen en disco |
 | F17, apartado 5 | Borrar y descargar recorren por código todas las tablas con dueña, con un test que falla si una tabla nueva no está cubierta. La 011 (T11), la 016 y la 017 no llevan tarea propia de borrar |
 
 ## Decisiones de Mar del 7-dic (con AskUserQuestion)
@@ -151,7 +151,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas valen con u
   fechas van en otra línea, solo cuenta el periodo que el modelo dé como actividad «Periodo cubierto».
 
 ## Bloque N · Correo con tus ofertas nuevas (D-324, (2); 11-dic)
-**Decisiones:** D-324 (el correo entra antes de usuarias, en el carril A, tras el paso 7), D-274 (tope de lo que
+**Decisiones:** D-324 (el correo entra antes de usuarias, tras el paso 7), D-362 (en el carril B), D-274 (tope de lo que
 Horma puntúa sola, 0,10 USD al día con pase), D-287 (el gratuito no puntúa solo) y D-180 (correo con SES en Irlanda).
 Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; Jobhook avisa en su app).
 
@@ -184,7 +184,8 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
 cifrado, con una casilla aparte y sin marcar. Evidencia: informe F25, apartado 2.2 bis.
 
 **D-339 (18:16):** «A · Mantenerla con excepción (Recomendado)»: la copia automática de OVH se mantiene aunque lleve
-la clave; «fuera de las copias» son las de la base y los documentos.
+la clave; «fuera de las copias» son las de la base y los documentos. *(Sin objeto desde D-365, 13-dic: el servidor va a
+Netcup, que no hace copia automática.)*
 
 **D-343 (19:29):** «A · Anotar la excepción (Recomendado)»: la constitución y RT-09 dicen que las del art. 9 nunca se
 guardan, salvo el archivo original que ella pide guardar, cifrado y con consentimiento explícito (art. 9.2 a), que
@@ -240,7 +241,8 @@ siempre, guarde o no el original.
 
 **Supuestos de la construcción (12-dic, D-262):**
 - **Frases partidas (T37):** un salto de línea seguido de minúscula, o tras «por», «de» o «debido a», es la misma
-  frase. Puede quitar de más si la línea siguiente no lleva puntuación; nunca de menos por ese motivo.
+  frase. Puede quitar de más si la línea siguiente no lleva puntuación; nunca de menos por ese motivo. Dado por bueno por Mar
+  el 13-dic (~11:56): «si», a «¿Das por buenos los 8 supuestos del 12-dic, o cambio alguno?».
 - **Guardar los originales tiene su propio límite de ritmo:** hasta 5 peticiones seguidas no gastan el de subir.
 - **Hasta la purga, los documentos de antes no tienen huella:** volver a subir uno no sale como repetido, sino como
   nombre ya usado.
