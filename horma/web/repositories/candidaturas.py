@@ -43,7 +43,7 @@ def crear(s: Session, usuaria_id: int, oferta_id: int, informacion: str | None =
 def tablero(s: Session) -> list[dict]:
     """Una tarjeta por candidatura, de la última tocada a la primera."""
     return [dict(f) for f in s.execute(text(
-        "select c.id, c.oferta_id, c.estado, c.preparacion, c.motivo_cierre, c.actualizado_en, "
+        "select c.id, c.oferta_id, c.estado, c.preparacion, c.espera, c.motivo_cierre, c.actualizado_en, "
         "o.titulo, o.empresa from candidaturas c left join ofertas o on o.id = c.oferta_id "
         "order by c.actualizado_en desc, c.id desc")).mappings()]
 
@@ -166,6 +166,11 @@ def guardadas(s: Session) -> list[int]:
     return [f[0] for f in s.execute(text(
         "select id from candidaturas where preparacion = 'en_espera' and espera = 'guardada' "
         "order by actualizado_en, id"))]
+
+
+def oferta_de(s: Session, candidatura_id: int) -> int:
+    return s.execute(text("select oferta_id from candidaturas where id = :i"),
+                     {"i": candidatura_id}).scalar_one()
 
 
 def sacar_de_espera(s: Session, candidatura_id: int, preparacion: str,

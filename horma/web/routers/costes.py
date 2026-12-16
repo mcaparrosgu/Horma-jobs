@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from horma.web.auth.sesion import exigir_admin, exigir_admin_con_csrf
 from horma.web.services import costes as servicio
-from horma.web.services import pases
+from horma.web.services import pases, topes
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -22,6 +22,51 @@ def pagina():
 @router.get("/api/costes", dependencies=[Depends(exigir_admin)])
 def resumen(request: Request):
     return servicio.resumen(request.app.state.engine)
+
+
+class Plan(BaseModel):
+    candidaturas_periodo: int | None = Field(default=None, ge=0, le=10_000)
+    tope_periodo_usd: float | None = Field(default=None, ge=0, le=10_000)
+    tope_dia_usd: float | None = Field(default=None, ge=0, le=10_000)
+    tope_dia_paquete_usd: float | None = Field(default=None, ge=0, le=10_000)
+    puntuar_dia_usd: float | None = Field(default=None, ge=0, le=10_000)
+
+
+class Ajustes(BaseModel):
+    pase_dias: int | None = Field(default=None, ge=1, le=3650)
+    paquete_candidaturas: int | None = Field(default=None, ge=1, le=10_000)
+    paquete_usd: float | None = Field(default=None, ge=0, le=10_000)
+    gratuito_puntuar: int | None = Field(default=None, ge=0, le=1_000)
+
+
+NO_PLAN = "No existe ese plan."
+
+
+@router.put("/api/costes/planes/{clave}", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def guardar_plan(clave: str, datos: Plan, request: Request):
+    if not topes.guardar_plan(request.app.state.engine, clave, datos.model_dump(exclude_none=True)):
+        raise HTTPException(status_code=404, detail=NO_PLAN)
+    return Response(status_code=204)
+
+
+@router.post("/api/costes/planes/{clave}/fabrica", status_code=204,
+             dependencies=[Depends(exigir_admin_con_csrf)])
+def plan_de_fabrica(clave: str, request: Request):
+    if not topes.plan_de_fabrica(request.app.state.engine, clave):
+        raise HTTPException(status_code=404, detail=NO_PLAN)
+    return Response(status_code=204)
+
+
+@router.put("/api/costes/ajustes", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def guardar_ajustes(datos: Ajustes, request: Request):
+    topes.guardar_ajustes(request.app.state.engine, datos.model_dump(exclude_none=True))
+    return Response(status_code=204)
+
+
+@router.post("/api/costes/ajustes/fabrica", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def ajustes_de_fabrica(request: Request):
+    topes.ajustes_de_fabrica(request.app.state.engine)
+    return Response(status_code=204)
 
 
 class CodigoNuevo(BaseModel):

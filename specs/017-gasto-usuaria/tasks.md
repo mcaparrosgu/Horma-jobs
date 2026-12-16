@@ -91,7 +91,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 > sesión nueva, en su rama creada desde `gasto-topes`; se fusiona después de ella.
 
 ### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 fusionar, después de la rama anterior
-- [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
+- [x] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
   ejemplo» y «Tengo un código», el canje, «Preparar mañana», «Guardar oferta» y «Guardar para enero» con sus textos
   (F19, apartado 2; F8, apartados 4 y 8), la pregunta al volver a tener candidaturas, el hueco de los botones de compra
   (oculto), «Con un paquete o un pase…» en las ofertas sin puntuar del gratuito, línea de RF-17.13 en Ofertas, L2 y
@@ -105,21 +105,31 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «presupuesto», «gasto» o «USD». Capturas a 1280 y 390 px, claro y oscuro, en `tests/capturas.js`, con datos
     inventados en los avisos de los dos planes, el paquete, el pase acabado, en espera, guardada, la pregunta al volver
     a tener candidaturas y el canje.
-- [ ] T08b — Candidatura de ejemplo (RF-17.16c): `scripts/ejemplo_candidatura.py` la genera una vez con el flujo real
+  *Capturas pendientes (1280 y 390 px, claro y oscuro): con el «adelante» de la coordinadora, junto con las de T08b
+  y T09.*
+- [x] T08b — Candidatura de ejemplo (RF-17.16c): `scripts/ejemplo_candidatura.py` la genera una vez con el flujo real
   sobre una persona y una oferta inventadas (~0,2 USD, dentro del sobre), se revisa a mano y se guarda en
   `static/ejemplo/candidatura.json`; `candidatura.js` la enseña con `?ejemplo`.
   - **Test:** `?ejemplo` se ve sin llamar al modelo y sin crear tareas ni filas; lleva el aviso de RF-17.16c; no tiene
     botones de editar, aprobar ni enviar; no contiene datos de una persona real. Capturas a 1280 y 390 px, claro y
     oscuro.
-- [ ] T09 — Admin › Costes: «Topes por usuaria» (los dos planes y los ajustes del pase, el paquete y el gratuito;
+  *Gasto real: 0,2313 USD (10-dic), una pasada; revisada a mano (fuera un «no consta» falso: pedía «carné» de
+  manipulador y el CV decía «certificado»). Gasto del paso: 0,23 de 1 USD. Con ella, el apartado «De dónde sale cada
+  línea» en el ejemplo y en las reales (D-317). Capturas pendientes.*
+- [x] T09 — Admin › Costes: «Topes por usuaria» (los dos planes y los ajustes del pase, el paquete y el gratuito;
   editar, volver al de fábrica, avisos de RF-17.25), «Códigos de pase» y «Uso por usuaria».
   - **Test:** solo una administradora cambia un valor y con CSRF; un valor negativo da 422; «Volver al de fábrica»
     deja el de la columna `fabrica`; los avisos salen con un coste medio sembrado que no cabe en el pase o en el
     paquete; la respuesta de `/api/costes` no lleva identificadores de usuarias ni de tareas. Capturas a 1280 y 390 px.
-- [ ] T10 — `specs/system.md` (tablas nuevas y presupuesto por plan), README, RF-8.5 y RF-10.9d como sustituidos y
+  *Capturas pendientes, y la línea de la alerta de T07 en `/costes` sin ver en el navegador.*
+- [x] T10 — `specs/system.md` (tablas nuevas y presupuesto por plan), README, RF-8.5 y RF-10.9d como sustituidos y
   landing revisada.
-- [ ] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
+  *Revisada la landing (`index.html`): no habla de límites; sin cambios.*
+- [x] T11 — Coste medio de una candidatura tras el paso 3 (de `llm_llamadas`, 0 USD), anotado en el PRD, paso 8, y
   comparado con los valores de fábrica. 🛑 Si no caben (RF-17.25), Mar decide los nuevos valores antes de T12.
+  - **Medido (10-dic, dos candidaturas de Mar):** media **0,348 USD**. 20 candidaturas + puntuar sola = **9,96 USD**,
+    por encima del tope del pase (8); 5 del paquete = **1,74 USD**, más de lo que sube (1,2). D-320: no se tocan, se ataca la 2.ª vuelta. Anotado
+    en el PRD (paso 8) con D-320.
 - [ ] T11b — Segunda vuelta de la carta (D-320, D-331; informe F24): se arreglan los 8 desajustes entre prompts y
   código; la vuelta y sus comprobaciones no cambian. **Test:** `tests/test_s17_segunda_vuelta.py`. Medida el 11-dic:
   las 5 candidaturas inventadas siguen pagando la segunda vuelta (5 de 5; F24 estimaba 2). Eval `cv` real
@@ -181,3 +191,16 @@ bloque y se fusiona entero tras T18.
   de medir). El 31 marca `longitud`, que no es un campo del eval `cv` y no puntúa.
 - [x] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
+
+> **Relevo (10-dic, 18:20; carril A).** Fusionados en `main`: #140, #141 (016, T18) y #142 (cierre de la 013). Sin fusionar
+> hasta el 16-dic: #138 y #139. T11, medido (falta anotarlo en el PRD, paso 8). Siguiente, por este orden:
+> 1. Puntuación al dictar (D-319; 016; rama desde `main`; eval ~0,05 USD).
+> 2. Segunda vuelta del juez (D-320; candidaturas inventadas, ≤ 0,7 USD; el modelo de la carta no se toca).
+> 3. Propuesta para la 015 (T23) con el coste del eval `perfil` (~0,40 USD). «Baja por enfermedad» se conserva por
+>    RF-9.1d de la 009, no por una D-NNN. Idea, sin decidir: que el código saque las fechas de la línea quitada y las
+>    guarde como periodo cubierto, sin el motivo.
+> La base del carril está en la migración 0062: `alembic upgrade head` en esta rama.
+
+> **Relevo (10-dic, 16:35, `gasto-pantallas`).** T08 a T10 construidas y comprobadas en el navegador (1280 y 390 px, claro
+> y oscuro; incluida la alerta de T07 en `/costes`); PR contra `gasto-topes`, sin fusionar. Las capturas dichas antes como
+> pendientes, hechas. Faltan T11 (con T24 de la 013, cuando haya candidaturas de Mar) y T12.

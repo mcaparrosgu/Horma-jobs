@@ -39,6 +39,29 @@
       <p id="sin-alertas" hidden>Sin alertas.</p>
     </section>
 
+    <section aria-labelledby="t-topes">
+      <h2 id="t-topes">Topes por usuaria</h2>
+      <ul id="avisos-topes" class="lista"></ul>
+      <div id="topes"></div>
+    </section>
+
+    <section aria-labelledby="t-codigos">
+      <h2 id="t-codigos">Códigos de pase</h2>
+      <form id="nuevo-codigo" class="panel">
+        <div class="rejilla">
+          <label>Usos<input id="codigo-usos" type="number" min="1" max="10000" step="1" value="1" required></label>
+          <label>Caduca (opcional)<input id="codigo-caduca" type="date"></label>
+        </div>
+        <button class="primario-mov" type="submit">Crear código</button>
+      </form>
+      <div class="tabla-datos" tabindex="0" role="region" aria-labelledby="t-codigos"><table id="codigos"></table></div>
+    </section>
+
+    <section aria-labelledby="t-uso">
+      <h2 id="t-uso">Uso por usuaria</h2>
+      <div class="tabla-datos" tabindex="0" role="region" aria-labelledby="t-uso"><table id="uso"></table></div>
+    </section>
+
     <section aria-labelledby="t-dias">
       <h2 id="t-dias">Por día (últimos 30)</h2>
       <div class="tabla-costes" tabindex="0" role="region" aria-labelledby="t-dias"><table id="dias"></table></div>

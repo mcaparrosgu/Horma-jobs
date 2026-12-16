@@ -83,6 +83,143 @@ function pintar(r) {
   $("sin-tareas").hidden = r.tareas_en_error.length > 0;
 }
 
+// --- topes por usuaria (spec 017, RF-17.2 y 17.25) ----------------------------------------------------------------
+const CAMPOS_PLAN = [["candidaturas_periodo", "Candidaturas del periodo", 1], ["tope_periodo_usd", "Tope del periodo (USD)", 0.01],
+  ["tope_dia_usd", "Tope del día (USD)", 0.01], ["tope_dia_paquete_usd", "Tope del día con paquete (USD)", 0.01],
+  ["puntuar_dia_usd", "Puntuar sola al día (USD)", 0.01]];
+const CAMPOS_AJUSTES = [["pase_dias", "Días del pase", 1], ["paquete_candidaturas", "Candidaturas del paquete", 1],
+  ["paquete_usd", "Sube el tope cada paquete (USD)", 0.01], ["gratuito_puntuar", "Ofertas que puntúa el gratuito", 1]];
+
+// Un formulario por plan y otro para los ajustes: guardar y volver al de fábrica.
+function formularioDeTopes(titulo, ruta, campos, valores, fabrica) {
+  const f = nodo("form", null, "panel");
+  f.append(nodo("h3", titulo, "subtitulo"));
+  const rejilla = nodo("div", null, "rejilla rejilla-topes");
+  const entradas = campos.map(([clave, texto, paso]) => {
+    const i = nodo("input");
+    i.type = "number";
+    i.min = "0";
+    i.step = String(paso);
+    i.required = true;
+    i.name = clave;
+    i.value = String(valores[clave]);
+    const etiqueta = campo(`${texto} · fábrica: ${String(fabrica[clave]).replace(".", ",")}`, i);
+    rejilla.append(etiqueta);
+    return i;
+  });
+  const botones = nodo("div", null, "acciones-datos");
+  const guardar = nodo("button", "Guardar", "primario-mov");
+  guardar.type = "submit";
+  const volver = nodo("button", "Volver al de fábrica", "secundario");
+  volver.type = "button";
+  botones.append(guardar, volver);
+  f.append(rejilla, botones);
+  const hecho = async (r, mensaje) => {
+    if (!r.ok) return avisar(r.motivo, true);
+    await refrescar();
+    avisar(mensaje);
+  };
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cuerpo = Object.fromEntries(entradas.map((i) => [i.name, Number(i.value)]));
+    await hecho(await api(ruta, { metodo: "PUT", cuerpo }), `Guardado: ${titulo}.`);
+  });
+  volver.addEventListener("click", async () => {
+    await hecho(await api(`${ruta}/fabrica`, { metodo: "POST" }), `${titulo}: valores de fábrica.`);
+  });
+  return f;
+}
+
+function pintarTopes(t) {
+  $("avisos-topes").replaceChildren(...t.avisos.map((a) => nodo("li", a, "tarjeta alerta")));
+  $("topes").replaceChildren(
+    ...t.planes.map((p) => formularioDeTopes(p.nombre, `/api/costes/planes/${p.clave}`, CAMPOS_PLAN, p.valores, p.fabrica)),
+    formularioDeTopes("Pase, paquete y gratuito", "/api/costes/ajustes", CAMPOS_AJUSTES, t.ajustes, t.ajustes_fabrica));
+}
+
+// --- códigos de pase (RF-17.24b): con sus usos, nunca quién lo canjeó -----------------------------------------------
+async function pintarCodigos() {
+  const r = await api("/api/costes/codigos");
+  if (!r.ok) return avisar(r.motivo, true);
+  filasDeTabla("codigos", ["Código", "Usos", "Caduca", "Estado", ""], r.datos.codigos.map((c) => {
+    let accion = "";
+    if (c.activo) {
+      accion = nodo("button", "Desactivar", "secundario");
+      accion.type = "button";
+      accion.addEventListener("click", async () => {
+        const d = await api(`/api/costes/codigos/${c.codigo}/desactivar`, { metodo: "POST" });
+        if (!d.ok) return avisar(d.motivo, true);
+        await pintarCodigos();
+      });
+    }
+    return [c.codigo, `${c.usos} de ${c.usos_max}`, c.caduca_en ? fecha(c.caduca_en) : "No caduca",
+      c.activo ? "Activo" : "Desactivado", accion];
+  }), "Aún no hay códigos.");
+}
+
+function filasDeTabla(id, titulos, filas, vacio) {
+  const cabecera = nodo("tr");
+  cabecera.append(...titulos.map((t) => nodo("th", t)));
+  const encabezado = nodo("thead");
+  encabezado.append(cabecera);
+  const cuerpo = nodo("tbody");
+  cuerpo.append(...filas.map((celdas) => {
+    const tr = nodo("tr");
+    tr.append(...celdas.map((c) => {
+      const td = nodo("td");
+      td.append(c);
+      return td;
+    }));
+    return tr;
+  }));
+  if (!filas.length) {
+    const tr = nodo("tr");
+    const td = nodo("td", vacio);
+    td.colSpan = titulos.length;
+    tr.append(td);
+    cuerpo.append(tr);
+  }
+  $(id).replaceChildren(encabezado, cuerpo);
+}
+
+$("nuevo-codigo").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const cuerpo = { usos_max: Number($("codigo-usos").value), caduca_en: $("codigo-caduca").value || null };
+  const r = await api("/api/costes/codigos", { metodo: "POST", cuerpo });
+  if (!r.ok) return avisar(r.motivo, true);
+  await pintarCodigos();
+  avisar(`Código creado: ${r.datos.codigo}`);
+});
+
+// --- uso por usuaria (RF-17.24): solo agregados ---------------------------------------------------------------------
+function pintarUsoAgregado(u) {
+  const reparto = (r) => (r ? `media ${usd(r.media)} · p90 ${usd(r.p90)} · máximo ${usd(r.maximo)}` : "Sin datos");
+  const decimal = (n) => Number(n).toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  const filas = [
+    ["Usuarias activas este mes", `${u.activas_mes} (${u.con_pase} con pase, ${u.en_gratuito} en el gratuito)`],
+    ["Gasto hoy, con pase", reparto(u.gasto_hoy.pase)], ["Gasto hoy, gratuito", reparto(u.gasto_hoy.gratuito)],
+    ["Gasto del periodo, con pase", reparto(u.gasto_periodo.pase)], ["Gasto del periodo, gratuito", reparto(u.gasto_periodo.gratuito)],
+    ["Gasto del primer día de las nuevas del mes (media)", usd(u.primer_dia_nuevas)],
+    ["Candidaturas por usuaria en el periodo", `media ${decimal(u.candidaturas.media)} · máximo ${u.candidaturas.maximo}`],
+    ["Candidaturas de paquete gastadas este mes", entero(u.de_paquete_mes)],
+    ["Pases activados este mes", `${u.pases_mes.codigo} por código, ${u.pases_mes.compra} comprados`],
+    ["Usuarias con saldo de paquete", entero(u.con_paquete)],
+    ["Usuarias que hoy han llegado a su tope del día", entero(u.en_tope_dia)],
+    ["Días del mes con alguna en su tope", entero(u.dias_con_tope)],
+    ["Usuarias en su tope del periodo", entero(u.en_tope_periodo)],
+    ["Ofertas puntuadas por usuaria y día (media)", decimal(u.puntuadas_por_dia)],
+    ["Perfiles rehechos este mes", entero(u.perfiles_mes)],
+    ["Coste medio de una candidatura (30 días)", u.coste_candidatura ? usd(u.coste_candidatura) : "Sin datos"],
+  ];
+  filasDeTabla("uso", ["Dato", "Valor"], filas, "");
+}
+
+async function refrescar() {
+  const r = await api("/api/costes");
+  if (!r.ok) return avisar(r.motivo, true);
+  pintarTopes(r.datos.topes);
+}
+
 async function cargar() {
   if (!(await arrancarAdmin())) return;
   const r = await fetch("/api/costes");
@@ -91,7 +228,11 @@ async function cargar() {
     $("aviso").textContent = r.status === 403 ? "Solo para administradoras." : `Error ${r.status}`;
     return;
   }
-  pintar(await r.json());
+  const datos = await r.json();
+  pintar(datos);
+  pintarTopes(datos.topes);
+  pintarUsoAgregado(datos.uso);
+  await pintarCodigos();
 }
 
 cargar();
