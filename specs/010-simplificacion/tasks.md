@@ -297,15 +297,20 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     vacía las copias de todos los que no han salido (RF-10.19d); quedan las de `enviando`, `enviada` y `sin_confirmar`.
 
 #### `esperas` (tras T50)
-- [ ] T81 — Migración `s11_cola` (RF-10.21 a 10.21c).
+- [x] T81 — Migración `s11_cola` (RF-10.21 a 10.21c); es la 0067, sobre la 0066.
   - **Test:** los dos órdenes del criterio de aceptación; dos dueñas a la vez no se bloquean; los tests de la cola de
     la 018, sin cambios. Al cerrar, una línea aquí con los segundos de «subir el CV» a «primeras notas», antes y
     después, de una subida de Mar.
-- [ ] T82 — Ofertas: carga a la vez y lista que solo se repinta con una tanda nueva (RF-10.22 a 10.22c).
+    *(Antes, de la base de Mar, 16-dic: de «perfilar» a la primera nota, mediana de 71 s en 38 subidas; la «después», en la
+    prueba T92. Supuesto: el «antes» cuenta también subidas que ya tenían notas de otra versión.)*
+- [x] T82 — Ofertas: carga a la vez y lista que solo se repinta con una tanda nueva (RF-10.22 a 10.22c).
   - **Test:** en el navegador, `/api/perfil` se pide una vez al abrir y `/api/recomendaciones` no se repite mientras no
     entra una tanda; una petición que falla se ve como hoy. Capturas de `tests/capturas.js` a 1280 y 390 px, en claro y
     en oscuro, iguales a las de antes. Una línea aquí con los segundos de carga, antes y después.
-- [ ] T83 — La lista de tareas periódicas del `worker` (RF-10.23).
+    *(Hecha el 16-dic. Capturas de Ofertas, 48 imágenes: iguales píxel a píxel salvo 1 a 6 píxeles de antialias en 4. Test de
+    navegador: `tests/ofertas_peticiones.js`. Carga con la API simulada a 200 ms por petición, tres medidas: antes 1,6 a 1,7 s,
+    después 1,2 a 1,6 s; no se midió con la API real.)*
+- [x] T83 — La lista de tareas periódicas del `worker` (RF-10.23); son once, no nueve (aclaración S11-13).
   - **Test:** cada una corre a su tiempo con reloj simulado; si una falla, las demás siguen y se reintenta en su
     siguiente turno; con dos `worker`, solo corre en uno.
 

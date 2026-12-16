@@ -471,7 +471,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
   de red.
 
 #### Por dentro (hallazgos 7 y 10)
-- **RF-10.23** Las nueve tareas periódicas del `worker` DEBERÁN salir de una sola lista (nombre, cada cuánto y
+- **RF-10.23** Las once tareas periódicas del `worker` DEBERÁN salir de una sola lista (nombre, cada cuánto y
   función), con los mismos tiempos y cerrojos. Un fallo en una NO DEBERÁ parar las demás ni el `worker`.
 - **RF-10.23b** Las llamadas a Anthropic DEBERÁN reutilizar la conexión en vez de abrir una en cada llamada.
 

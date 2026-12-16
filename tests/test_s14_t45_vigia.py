@@ -241,10 +241,10 @@ def test_el_worker_mira_cada_hora_y_un_fallo_no_lo_para(monkeypatch):
 
     monkeypatch.setattr(worker.servicio_vigia, "revisar", revisar)
     monkeypatch.setattr(worker, "periodica", lambda *_: contextlib.nullcontext(True))  # el cerrojo, en test_s18_cola
-    ultima = worker.comprobar_vigia(None, None, 1000.0)
+    ultima = worker.comprobar("vigia", None, None, 1000.0)
     assert ultima == 1000.0 and len(llamadas) == 1
-    assert worker.comprobar_vigia(None, ultima, 1000.0 + 3599) == 1000.0 and len(llamadas) == 1
-    assert worker.comprobar_vigia(None, ultima, 1000.0 + 3600) == 4600.0 and len(llamadas) == 2
+    assert worker.comprobar("vigia", None, ultima, 1000.0 + 3599) == 1000.0 and len(llamadas) == 1
+    assert worker.comprobar("vigia", None, ultima, 1000.0 + 3600) == 4600.0 and len(llamadas) == 2
 
 
 # --- días sin pasada (7-dic: el PC dormido tumbó la pasada de las 10:00 sin que nadie lo viera) ----------

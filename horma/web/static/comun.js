@@ -222,11 +222,18 @@ async function arrancarAdmin() {
   return yo;
 }
 
+// `GET /api/perfil`, una sola vez por pantalla (RF-10.22): la cabecera y la pantalla comparten la respuesta.
+let perfilDeLaPantalla = null;
+function pedirPerfil() {
+  perfilDeLaPantalla = perfilDeLaPantalla || api("/api/perfil");
+  return perfilDeLaPantalla;
+}
+
 // El nombre sale del perfil (GET /api/perfil); si falla o no hay nombre, la cabecera queda sin persona.
 async function pintarPersona(persona) {
   try {
-    const r = await fetch("/api/perfil");
-    const nombre = r.ok ? (((await r.json()).perfil || {}).nombre || "").trim() : "";
+    const r = await pedirPerfil();
+    const nombre = r.ok ? (((r.datos || {}).perfil || {}).nombre || "").trim() : "";
     persona.append(nodo("span", (nombre || "T").charAt(0).toUpperCase(), "avatar"), nodo("span", nombre || "Tu cuenta", "nombre"));
     persona.firstChild.setAttribute("aria-hidden", "true");
     persona.setAttribute("aria-label", nombre ? `${nombre}: Configuración` : "Tu cuenta: Configuración");

@@ -180,15 +180,15 @@ def test_el_worker_comprueba_cada_intervalo_y_un_fallo_no_lo_para(motor_app, mon
     _ajustes(monkeypatch, ALERTA_INTERVALO_MIN="5")
     llamadas = []
     monkeypatch.setattr(worker.alertas, "comprobar", lambda e, a: llamadas.append(1))
-    t = worker.comprobar_alertas(motor_app, None, 1000.0)
+    t = worker.comprobar("alertas", motor_app, None, 1000.0)
     assert t == 1000.0 and len(llamadas) == 1
-    assert worker.comprobar_alertas(motor_app, t, 1100.0) == t and len(llamadas) == 1  # aún no toca
-    assert worker.comprobar_alertas(motor_app, t, 1300.0) == 1300.0 and len(llamadas) == 2
+    assert worker.comprobar("alertas", motor_app, t, 1100.0) == t and len(llamadas) == 1  # aún no toca
+    assert worker.comprobar("alertas", motor_app, t, 1300.0) == 1300.0 and len(llamadas) == 2
 
     def roto(e, a):
         raise RuntimeError("fallo con datos")
 
     monkeypatch.setattr(worker.alertas, "comprobar", roto)
     with caplog.at_level(logging.ERROR, logger="horma.worker"):
-        assert worker.comprobar_alertas(motor_app, None, 5000.0) == 5000.0
+        assert worker.comprobar("alertas", motor_app, None, 5000.0) == 5000.0
     assert "RuntimeError" in caplog.text and "datos" not in caplog.text

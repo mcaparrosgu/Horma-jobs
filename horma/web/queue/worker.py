@@ -689,12 +689,6 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
         return "pendiente"
 
 
-# Cerrojos de las periódicas (RF-18.4): con varios `worker`, cada una corre en uno solo y una vez por turno.
-CERROJOS = {"alertas": 1800103, "aplazadas": 1800104, "programadas": 1800105, "lotes": 1800106,
-            "vigia": 1800107, "plazos": 1800108, "bajas": 1800109, "inactividad": 1800110,
-            "envios": 1800111, "buzon": 1800112, "correos_vencidos": 1800113}
-
-
 @contextmanager
 def periodica(engine: Engine, nombre: str):
     """Cerrojo de sesión de Postgres en una conexión propia (sin pooler): `True` si esta periódica puede
@@ -711,167 +705,122 @@ def periodica(engine: Engine, nombre: str):
             c.commit()
 
 
-def comprobar_alertas(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Llama a `alertas.comprobar` si han pasado `ALERTA_INTERVALO_MIN` minutos desde la última vez.
-    Devuelve el instante de la última comprobación. Un fallo se registra y no para el worker."""
-    a = ajustes()
-    if ultima is not None and ahora - ultima < a.alerta_intervalo_min * 60:
+def _reloj() -> datetime:
+    return datetime.now(UTC)
+
+
+def _alertas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    alertas.comprobar(engine, ajustes())
+
+
+def _aplazadas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    servicio_ofertas.encolar_propias_aplazadas(engine)
+    servicio_cv.rehacer_aplazados(engine)
+    servicio_candidaturas.preparar_en_espera(engine)
+
+
+def _programadas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    if n := programador.comprobar(engine, reloj()):
+        log.info("%s ejecución(es) de ingesta programadas", n)
+    with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
+        repo_vigencia.cerrar_caducadas(s)
+        repo_vigencia.borrar_cerradas(s)
+
+
+def _lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    if ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
+        lotes.avanzar(engine, cliente)
+
+
+def _vigia(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    candidatas = vigia_candidatas.cargar() if ajustes().vigia_candidatas else None
+    if servicio_vigia.revisar(engine, token_apify=ajustes().apify_token, candidatas=candidatas):
+        log.info("Informe del vigía de hoy guardado")
+
+
+def _plazos(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    """Borra lo que pasó su plazo: llamadas al modelo de más de 12 meses; tareas e importaciones terminadas
+    de más de 90 días (RF-15.26). Solo cuenta lo borrado, nunca el contenido."""
+    with sesion_sistema(engine) as s:
+        n = s.execute(text("select * from borrar_vencidos(:a)"), {"a": reloj()}).one()
+    log.info("Plazos: %s llamadas, %s tareas, %s importaciones borradas", *n)
+
+
+def _bajas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    """Borra las cuentas que pasaron su plazo de baja (RF-15.11). Solo cuenta cuántas."""
+    if n := servicio_cuenta.borrar_vencidas(engine, reloj()):
+        log.info("Bajas: %s cuentas borradas", n)
+
+
+def _inactividad(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    """Anota el aviso a las cuentas con 12 meses sin entrar (RF-15.16)."""
+    if n := servicio_cuenta.avisar_inactivas(engine, reloj()):
+        log.info("Inactividad: %s cuentas avisadas", n)
+
+
+def _envios(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    servicio_tanda.ciclo(engine)
+    servicio_aplicar.avanzar(engine)
+
+
+def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    servicio_correo.recoger(engine)
+
+
+def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    """Vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
+    servicio_correo.limpiar(engine)
+
+
+@dataclass(frozen=True)
+class Periodica:
+    """Una tarea periódica del `worker` (RF-10.23): su nombre, su cerrojo (RF-18.4), cada cuántos segundos y
+    qué hace dentro del cerrojo. Con varios `worker`, cada una corre en uno solo y una vez por turno."""
+
+    nombre: str
+    cerrojo: int
+    cada: Callable[[], float]
+    hacer: Callable[[Engine, Callable[[], datetime]], None]
+    fallo: str   # cómo se dice en el registro; nunca lleva datos, solo el tipo del error
+
+
+_CADA_ALERTA = lambda: ajustes().alerta_intervalo_min * 60  # noqa: E731 - el ajuste se lee al comprobar
+_MINUTOS, _HORA, _DIA = 300.0, 3600.0, 86400.0
+
+# El orden es el de cada vuelta del bucle. Un fallo en una no para las demás ni el `worker`.
+PERIODICAS = (
+    Periodica("plazos", 1800108, lambda: _DIA, _plazos, "No se pudieron aplicar los plazos"),
+    Periodica("bajas", 1800109, lambda: _DIA, _bajas, "No se pudieron borrar las cuentas vencidas"),
+    Periodica("inactividad", 1800110, lambda: _DIA, _inactividad, "No se pudo comprobar la inactividad"),
+    Periodica("vigia", 1800107, lambda: _HORA, _vigia, "No se pudo hacer el informe del vigía"),
+    Periodica("lotes", 1800106, lambda: _MINUTOS, _lotes, "No se pudo avanzar el análisis por lotes"),
+    Periodica("programadas", 1800105, lambda: _MINUTOS, _programadas, "No se pudo programar la ingesta"),
+    Periodica("alertas", 1800103, _CADA_ALERTA, _alertas, "No se pudieron comprobar las alertas"),
+    Periodica("aplazadas", 1800104, _CADA_ALERTA, _aplazadas,
+              "No se pudieron encolar las tareas aplazadas"),
+    Periodica("envios", 1800111, lambda: 60.0, _envios, "No se pudieron avanzar los envíos"),
+    Periodica("buzon", 1800112, lambda: _MINUTOS, _buzon, "No se pudo leer el buzón"),
+    Periodica("correos_vencidos", 1800113, lambda: _DIA, _correos_vencidos,
+              "No se pudieron limpiar los correos"),
+)
+CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
+_POR_NOMBRE = {p.nombre: p for p in PERIODICAS}
+
+
+def comprobar(nombre: str, engine: Engine, ultima: float | None, ahora: float,
+              reloj: Callable[[], datetime] = _reloj) -> float | None:
+    """Corre la periódica `nombre` si han pasado sus segundos desde `ultima` y nadie más la tiene. Devuelve
+    el instante de la última comprobación. Un fallo se registra y no para el `worker`: se reintenta en su
+    turno."""
+    p = _POR_NOMBRE[nombre]
+    if ultima is not None and ahora - ultima < p.cada():
         return ultima
     try:
-        with periodica(engine, "alertas") as libre:
+        with periodica(engine, nombre) as libre:
             if libre:
-                alertas.comprobar(engine, a)
+                p.hacer(engine, reloj)
     except Exception as e:  # noqa: BLE001
-        log.error("No se pudieron comprobar las alertas (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_aplazadas(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada `ALERTA_INTERVALO_MIN` minutos encola las propias que quedaron sin presupuesto (RF-10.9e)."""
-    if ultima is not None and ahora - ultima < ajustes().alerta_intervalo_min * 60:
-        return ultima
-    try:
-        with periodica(engine, "aplazadas") as libre:
-            if libre:
-                servicio_ofertas.encolar_propias_aplazadas(engine)
-                servicio_cv.rehacer_aplazados(engine)
-                servicio_candidaturas.preparar_en_espera(engine)
-    except Exception as e:  # noqa: BLE001
-        log.error("No se pudieron encolar las tareas aplazadas (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_programadas(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada cinco minutos, las ejecuciones de ingesta vencidas (RF-14.8)."""
-    if ultima is not None and ahora - ultima < 300:
-        return ultima
-    try:
-        with periodica(engine, "programadas") as libre:
-            if libre:
-                if n := programador.comprobar(engine, datetime.now(UTC)):
-                    log.info("%s ejecución(es) de ingesta programadas", n)
-                with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
-                    repo_vigencia.cerrar_caducadas(s)
-                    repo_vigencia.borrar_cerradas(s)
-    except Exception as e:  # noqa: BLE001
-        log.error("No se pudo programar la ingesta (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_lotes(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada cinco minutos, el analizador de la ingesta por lotes (RF-14.18)."""
-    if ultima is not None and ahora - ultima < 300:
-        return ultima
-    try:
-        with periodica(engine, "lotes") as libre:
-            if libre and ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
-                lotes.avanzar(engine, cliente)
-    except Exception as e:  # noqa: BLE001 - un fallo de la API de lotes no para el worker
-        log.error("No se pudo avanzar el análisis por lotes (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_vigia(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada hora mira si hoy falta el informe del vigía (RF-14.28); solo hace algo una vez al día."""
-    if ultima is not None and ahora - ultima < 3600:
-        return ultima
-    try:
-        with periodica(engine, "vigia") as libre:
-            candidatas = vigia_candidatas.cargar() if ajustes().vigia_candidatas else None
-            if libre and servicio_vigia.revisar(engine, token_apify=ajustes().apify_token,
-                                                candidatas=candidatas):
-                log.info("Informe del vigía de hoy guardado")
-    except Exception as e:  # noqa: BLE001 - un fallo del vigía no para el worker
-        log.error("No se pudo hacer el informe del vigía (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_plazos(engine: Engine, ultima: float | None, ahora: float,
-                     reloj: Callable[[], datetime] = lambda: datetime.now(UTC)) -> float | None:
-    """Una vez al día, borra lo que pasó su plazo: llamadas al modelo de más de 12 meses; tareas e
-    importaciones terminadas de más de 90 días (RF-15.26). Solo cuenta lo borrado, nunca el contenido."""
-    if ultima is not None and ahora - ultima < 86400:
-        return ultima
-    try:
-        with periodica(engine, "plazos") as libre:
-            if libre:
-                with sesion_sistema(engine) as s:
-                    n = s.execute(text("select * from borrar_vencidos(:a)"), {"a": reloj()}).one()
-                log.info("Plazos: %s llamadas, %s tareas, %s importaciones borradas", *n)
-    except Exception as e:  # noqa: BLE001 - un fallo de los plazos no para el worker
-        log.error("No se pudieron aplicar los plazos (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_bajas(engine: Engine, ultima: float | None, ahora: float,
-                    reloj: Callable[[], datetime] = lambda: datetime.now(UTC)) -> float | None:
-    """Una vez al día, borra las cuentas que pasaron su plazo de baja (RF-15.11). Solo cuenta cuántas."""
-    if ultima is not None and ahora - ultima < 86400:
-        return ultima
-    try:
-        with periodica(engine, "bajas") as libre:
-            if libre:
-                n = servicio_cuenta.borrar_vencidas(engine, reloj())
-                if n:
-                    log.info("Bajas: %s cuentas borradas", n)
-    except Exception as e:  # noqa: BLE001 - un fallo no para el worker; se reintenta mañana
-        log.error("No se pudieron borrar las cuentas vencidas (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_inactividad(engine: Engine, ultima: float | None, ahora: float,
-                          reloj: Callable[[], datetime] = lambda: datetime.now(UTC)) -> float | None:
-    """Una vez al día, anota el aviso a las cuentas con 12 meses sin entrar (RF-15.16)."""
-    if ultima is not None and ahora - ultima < 86400:
-        return ultima
-    try:
-        with periodica(engine, "inactividad") as libre:
-            if libre:
-                n = servicio_cuenta.avisar_inactivas(engine, reloj())
-                if n:
-                    log.info("Inactividad: %s cuentas avisadas", n)
-    except Exception as e:  # noqa: BLE001 - un fallo no para el worker; se reintenta mañana
-        log.error("No se pudo comprobar la inactividad (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_envios(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada minuto, la tanda y los envíos que no esperan a nadie (spec 011, RF-11.35)."""
-    if ultima is not None and ahora - ultima < 60:
-        return ultima
-    try:
-        with periodica(engine, "envios") as libre:
-            if libre:
-                servicio_tanda.ciclo(engine)
-                servicio_aplicar.avanzar(engine)
-    except Exception as e:  # noqa: BLE001 - un fallo no para el worker
-        log.error("No se pudieron avanzar los envíos (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_buzon(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Cada cinco minutos, lo que haya en el buzón (sin aviso web, como en local; spec 011, bloque G)."""
-    if ultima is not None and ahora - ultima < 300:
-        return ultima
-    try:
-        with periodica(engine, "buzon") as libre:
-            if libre:
-                servicio_correo.recoger(engine)
-    except Exception as e:  # noqa: BLE001 - un fallo del buzón no para el worker
-        log.error("No se pudo leer el buzón (%s)", type(e).__name__)
-    return ahora
-
-
-def comprobar_correos_vencidos(engine: Engine, ultima: float | None, ahora: float) -> float | None:
-    """Una vez al día, vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
-    if ultima is not None and ahora - ultima < 86400:
-        return ultima
-    try:
-        with periodica(engine, "correos_vencidos") as libre:
-            if libre:
-                servicio_correo.limpiar(engine)
-    except Exception as e:  # noqa: BLE001 - un fallo no para el worker; se reintenta mañana
-        log.error("No se pudieron limpiar los correos (%s)", type(e).__name__)
+        log.error("%s (%s)", p.fallo, type(e).__name__)
     return ahora
 
 
@@ -879,29 +828,10 @@ def servir(engine: Engine, parar: threading.Event,
            procesar: Callable[[Engine], str | None] = procesar_una) -> None:
     """El bucle del `worker`. Con la orden de parar (RF-18.3) termina la tarea en curso, no reclama
     otra y sale; sin tarea, sale al momento."""
-    ultima: float | None = None
-    ultima_aplazadas: float | None = None
-    ultima_programadas: float | None = None
-    ultima_lotes: float | None = None
-    ultima_vigia: float | None = None
-    ultima_plazos: float | None = None
-    ultima_bajas: float | None = None
-    ultima_inact: float | None = None
-    ultima_envios: float | None = None
-    ultima_buzon: float | None = None
-    ultima_vencidos: float | None = None
+    ultimas: dict[str, float | None] = dict.fromkeys(_POR_NOMBRE)
     while not parar.is_set():
-        ultima_plazos = comprobar_plazos(engine, ultima_plazos, time.monotonic())
-        ultima_bajas = comprobar_bajas(engine, ultima_bajas, time.monotonic())
-        ultima_inact = comprobar_inactividad(engine, ultima_inact, time.monotonic())
-        ultima_vigia = comprobar_vigia(engine, ultima_vigia, time.monotonic())
-        ultima_lotes = comprobar_lotes(engine, ultima_lotes, time.monotonic())
-        ultima_programadas = comprobar_programadas(engine, ultima_programadas, time.monotonic())
-        ultima = comprobar_alertas(engine, ultima, time.monotonic())
-        ultima_aplazadas = comprobar_aplazadas(engine, ultima_aplazadas, time.monotonic())
-        ultima_envios = comprobar_envios(engine, ultima_envios, time.monotonic())
-        ultima_buzon = comprobar_buzon(engine, ultima_buzon, time.monotonic())
-        ultima_vencidos = comprobar_correos_vencidos(engine, ultima_vencidos, time.monotonic())
+        for nombre in _POR_NOMBRE:
+            ultimas[nombre] = comprobar(nombre, engine, ultimas[nombre], time.monotonic())
         if procesar(engine) is None:
             parar.wait(1.0)
 
