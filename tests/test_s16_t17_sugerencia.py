@@ -151,9 +151,9 @@ def test_sin_pregunta_valida_422_y_sin_llamar(app, motor_app):
     assert c.post("/api/entrevista/sugerencia", json={"clave": p["clave"]}, headers=h).status_code == 422
 
 
-def test_sin_margen_429_con_el_texto_y_sin_llamar(app, motor_app, monkeypatch):
+def test_sin_margen_429_con_el_texto_y_sin_llamar(app, motor_app, tope_dia):
     c, h, u, preguntas = _lista(app, motor_app)
-    monkeypatch.setattr("horma.web.services.presupuesto.restante_hoy", lambda s, uid: 0.0)
+    tope_dia(0)
     prov = ProveedorSimulado([OK])
     with pytest.raises(servicio.presupuesto.SinPresupuesto):
         servicio.sugerir(motor_app, u, preguntas[0]["clave"], proveedor=prov)
