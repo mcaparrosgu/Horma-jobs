@@ -41,6 +41,7 @@ from horma.flows import (
     releer,
 )
 from horma.flows.candidatura import maestro_con_informacion
+from horma.flows.registry import crear_flujo
 from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
 from horma.logs import configurar_logs, motivo_seguro
@@ -55,7 +56,7 @@ from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
 from horma.tools.leer_pagina import leer_pagina
 from horma.tools.validar_url import validar_url
-from horma.web import alertas, checkpointer
+from horma.web import alertas
 from horma.web.db import motor, sesion_de, sesion_sistema
 from horma.web.queue import cola, lotes, programador
 from horma.web.queue.latido import Latido
@@ -403,15 +404,14 @@ class _Candidatura:
                 "guia_estilo": guia["guia"] if guia else None}
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
-        """Corre hasta la pausa (antes de `entregar`). Con `langgraph` el estado queda en el hilo de la
-        candidatura hasta que se aprueba o se cierra (RF-4.3)."""
+        """Corre hasta la pausa (antes de `entregar`). No guarda puntos de control: si se corta, el siguiente
+        intento empieza de cero (RF-10.19f)."""
         if estado["_url"] and sigue_abierta.motivo_cierre(estado["_url"]):  # RF-14.21
             with sesion_sistema(d.engine) as s:
                 repo_vigencia.cerrar(s, estado["_oferta_id"], "su página ya no la ofrece")
             raise OfertaCerrada
         estado = {k: v for k, v in estado.items() if k not in ("_oferta_id", "_url")}
-        with checkpointer.flujo_candidatura(d.engine, d.usuaria_id, proveedor=d.proveedor) as base:
-            return con_avance(base, d).run(estado, hilo=checkpointer.hilo_de(d.entidad_id))
+        return con_avance(crear_flujo("candidatura", proveedor=d.proveedor), d).run(estado)
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_candidaturas.guardar_preparacion(s, tarea["entidad_id"], estado["perfil_version"], estado)

@@ -4,7 +4,7 @@ title: Horma — Revisión de líneas rojas (fase 4, RF-4.8b)
 description: Cada prompt de los agentes (14 registrados y 2 aparcados) y el flujo de aprobación frente a cada línea roja de la constitución, con su prueba y lo pendiente.
 tags: [lineas-rojas, seguridad, rgpd]
 status: verified
-sources: [../specs/constitution.md, ../specs/004-langgraph-salida/spec.md]
+sources: [../specs/constitution.md, ../specs/index.md]
 generated: { at: 2026-11-16 }
 verified: { by: Mar, at: 2026-11-22 }
 stale_after: null

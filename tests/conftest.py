@@ -106,7 +106,7 @@ def bd_limpia(request, motor_migrador):
         c.execute(text("TRUNCATE origen, ofertas, tareas, llm_llamadas, usuarias, fuentes, "
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
-                       "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes, "
+                       "cv_base_versiones, alertas, "
                        "exclusiones_ingesta, informes_vigia, portales_envio, codigos_pase "
                        "RESTART IDENTITY CASCADE"))
         c.execute(text("update ajustes_sistema set valor = fabrica"))

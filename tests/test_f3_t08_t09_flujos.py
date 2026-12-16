@@ -5,26 +5,15 @@ from cartas_validas import carta_valida
 
 from horma.flows.base import ErrorDePaso, Flow
 from horma.flows.clasificar_respuesta import crear as crear_clasificar
-from horma.flows.registry import APARCADOS, FLUJOS, IMPLEMENTACIONES, RESULTADO, crear_flujo
+from horma.flows.registry import APARCADOS, FLUJOS, RESULTADO, crear_flujo
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.candidatura import TEXTOS_FORMATO, TEXTOS_PROBLEMA, EstadoCandidatura
 from horma.schemas.oferta import Auditoria, Oferta
 from horma.schemas.taxonomia import Taxonomia
 
-_IMPL = "plain"
-
 
 def crear_candidatura(proveedor=None):
-    return crear_flujo("candidatura", _IMPL, proveedor=proveedor)
-
-
-@pytest.fixture(autouse=True, params=IMPLEMENTACIONES)
-def _implementacion(request):
-    """Toda la suite corre con las dos implementaciones del flujo (fase 4, RF-4.2)."""
-    global _IMPL
-    _IMPL = request.param
-    yield
-    _IMPL = "plain"
+    return crear_flujo("candidatura", proveedor=proveedor)
 
 
 TAX = {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion", "nivel": "junior",
@@ -366,7 +355,7 @@ def test_cada_paso_valida_el_estado_tipado():
 
 @pytest.mark.parametrize("paso", PASOS)
 def test_suite_parametrizada_cada_paso_deja_un_estado_valido(paso):
-    """RT-12: la misma comprobación que usará `LangGraphFlow` sobre cada paso del flujo."""
+    """RT-12: cada paso del flujo, suelto."""
     flujo = crear_candidatura(proveedor=ProveedorSimulado([_cv(), CARTA, APROBADO]))
     estado, actual = _estado(), flujo.inicio
     while True:

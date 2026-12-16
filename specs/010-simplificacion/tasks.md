@@ -278,19 +278,23 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
   - **Test:** dos llamadas seguidas crean un cliente; con otra clave, otro; el tiempo máximo y los reintentos no cambian.
 
 #### `sin-langgraph` (desde ya, sobre `gasto-pantallas`; se fusiona tras T50)
-- [ ] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
+- [x] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
   - **Test:** con una candidatura preparada, editada y con diseño, aprobar guarda un PDF en el que se leen el texto
     editado, el nombre y el contacto, con el diseño elegido. **Falla hoy** con `langgraph` (es el fallo real). Sin
     aprobar, no hay PDF. Con la oferta borrada, se aprueba y el título es «oferta».
-- [ ] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
+- [x] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
   dependencias; PyYAML, declarada (RF-10.19, 10.19f).
   - **Test:** T77 en verde; `git grep langgraph` solo da migraciones y specs; import-linter en verde; `uv sync` en una
     carpeta limpia y la suite pasan; una preparación cortada empieza en el primer paso al reintentar. Se borran los
     tests de f4 que prueban el grafo y los puntos de control; los de la pausa se quedan con `PlainFlow`.
-- [ ] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
+    **Hecho (12-dic):** el SQL fijo de la 0008 (de T79) entró aquí, para que cada commit instale sin la librería.
+    Comprobado en un entorno limpio (`UV_PROJECT_ENVIRONMENT` temporal) con los tests tocados, no con la suite entera.
+- [x] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
   - **Test:** una base de cero llega al final sin la librería instalada y sin tablas `checkpoint*`; bajar a la 0053 y
     volver a subir funciona; con datos, se vacían los PDF de candidaturas y de envíos sin salir, y no los de los que
     salieron; el registro de privacidad no las cita y su test pasa.
+    **Hecho (12-dic):** `0066_s11_sin_langgraph`, detrás de la 0064, probada solo en la base de tests. En los envíos
+    vacía las copias de todos los que no han salido (RF-10.19d); quedan las de `enviando`, `enviada` y `sin_confirmar`.
 
 #### `esperas` (tras T50)
 - [ ] T81 — Migración `s11_cola` (RF-10.21 a 10.21c).

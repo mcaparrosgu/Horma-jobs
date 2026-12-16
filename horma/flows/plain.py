@@ -60,13 +60,11 @@ class PlainFlow:
             paso = self.siguiente(paso, estado)
         raise ErrorDePaso(paso or "?", f"más de {max_pasos} pasos: posible bucle")
 
-    def run(self, estado: dict, max_pasos: int = 50, *, hilo: str | None = None) -> dict:
-        """Recorre hasta un paso final o hasta el paso anterior a una pausa (`en_pausa`). `hilo` no se usa:
-        PlainFlow no guarda nada."""
+    def run(self, estado: dict, max_pasos: int = 50) -> dict:
+        """Recorre hasta un paso final o hasta el paso anterior a una pausa (`en_pausa`). No guarda nada."""
         return self._recorrer(self.inicio, estado, max_pasos)
 
-    def reanudar(self, hilo: str, cambios: dict, estado: dict | None = None,
-                 max_pasos: int = 50) -> dict:
+    def reanudar(self, cambios: dict, estado: dict | None = None, max_pasos: int = 50) -> dict:
         """Sigue desde el paso en pausa del `estado` aplicando `cambios`. Sin pausa, es un error."""
         if not self.pausas:
             raise ErrorDePaso(self.nombre, "este flujo no tiene pausas")

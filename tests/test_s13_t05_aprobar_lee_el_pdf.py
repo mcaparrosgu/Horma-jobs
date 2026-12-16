@@ -13,7 +13,6 @@ from test_f3_t12_t13_bd_worker import (
     _usuarias,
 )
 
-from horma import config
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.contacto import Contacto
 from horma.tools.generar_pdf import generar_pdf as generar_real
@@ -22,14 +21,6 @@ from horma.web.services import candidaturas as servicio
 from horma.web.services import contacto as servicio_contacto
 
 pytestmark = pytest.mark.bd
-
-
-@pytest.fixture(autouse=True)
-def _flujo(monkeypatch):
-    monkeypatch.setenv("HORMA_FLOW_IMPL", "plain")
-    config.ajustes.cache_clear()
-    yield
-    config.ajustes.cache_clear()
 
 
 def _preparada(motor):

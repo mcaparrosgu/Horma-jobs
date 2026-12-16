@@ -11,7 +11,7 @@ from test_f3_t14_t17_api import _candidatura, _fila, _oferta, app, archivos, ent
 from horma import config
 from horma.flows.candidatura import TITULO_INFORMACION, maestro_con_informacion
 from horma.flows.perfilar import conservar_usuaria
-from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
+from horma.flows.registry import crear_flujo
 from horma.llm.simulado import ProveedorSimulado
 from horma.web.db import sesion_de
 from horma.web.queue import worker
@@ -39,30 +39,27 @@ def test_la_informacion_va_al_final_del_maestro_con_su_titulo():
     assert maestro_con_informacion(MAESTRO, "   ") == MAESTRO
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_el_redactor_la_carta_y_el_juez_reciben_la_informacion(impl):
+def test_el_redactor_la_carta_y_el_juez_reciben_la_informacion():
     prov = ProveedorSimulado([CV_CON_INFO, CARTA, APROBADO])
-    e = crear_flujo("candidatura", impl, proveedor=prov).run(_estado(informacion_usuaria=INFO))
+    e = crear_flujo("candidatura", proveedor=prov).run(_estado(informacion_usuaria=INFO))
     assert len(prov.llamadas) == 3
     for llamada in prov.llamadas:   # redactor del CV, redactor de la carta y juez
         assert INFO in llamada["usuario"] and TITULO_INFORMACION in llamada["usuario"]
     assert e["preparacion"] == "lista" and e["avisos"] == []   # la trazabilidad la acepta como fuente
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_sin_informacion_nadie_la_recibe_y_la_frase_no_tiene_origen(impl):
+def test_sin_informacion_nadie_la_recibe_y_la_frase_no_tiene_origen():
     sin_arreglo = {"trozos": [{"id": "t1", "texto": "-", "sin_arreglo": "No hay de dónde."}]}
     prov = ProveedorSimulado([CV_CON_INFO, CARTA, APROBADO, sin_arreglo])
-    e = crear_flujo("candidatura", impl, proveedor=prov).run(_estado())
+    e = crear_flujo("candidatura", proveedor=prov).run(_estado())
     assert all(TITULO_INFORMACION not in x["usuario"] for x in prov.llamadas)
     assert e["preparacion"] == "pendiente_de_ti"
     assert any(a["documento"] == "cv" and INFO in (a.get("frase") or "") for a in e["avisos"])
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_un_dato_que_no_esta_ni_en_el_perfil_ni_en_la_informacion_da_error_de_trazabilidad(impl):
+def test_un_dato_que_no_esta_ni_en_el_perfil_ni_en_la_informacion_da_error_de_trazabilidad():
     """RF-10.15b: Horma no amplía la información ni deduce nada de ella."""
-    flujo = crear_flujo("candidatura", impl, proveedor=ProveedorSimulado([]))
+    flujo = crear_flujo("candidatura", proveedor=ProveedorSimulado([]))
     e = flujo.run_step("elegir_cv_base", _estado(informacion_usuaria=INFO))
     textos = {"cv_contenido": CV_CON_INFO["contenido"], "cv_traza": CV_CON_INFO["traza"],
               "carta_contenido": CARTA["contenido"], "carta_traza": CARTA["traza"]}
