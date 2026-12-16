@@ -303,7 +303,8 @@ def tablero(engine: Engine, usuaria_id: int) -> dict:
     for f in filas:
         columnas[f["estado"]].append({
             "id": f["id"], "oferta_id": f["oferta_id"], "titulo": f["titulo"], "empresa": f["empresa"],
-            "estado": f["estado"], "preparacion": f["preparacion"], "motivo_cierre": f["motivo_cierre"],
+            "estado": f["estado"], "preparacion": f["preparacion"], "espera": f["espera"],
+            "motivo_cierre": f["motivo_cierre"],
             "actualizado_en": f["actualizado_en"],
             "te_toca_revisar": f["preparacion"] == "pendiente_de_ti"})
     return {"total": len(filas), "columnas": [{"estado": e, "candidaturas": columnas[e]} for e in ESTADOS]}

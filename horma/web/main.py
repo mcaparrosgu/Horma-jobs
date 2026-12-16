@@ -36,6 +36,7 @@ from horma.web.routers import (
     preferencias,
     recomendaciones,
     tareas,
+    uso,
 )
 from horma.web.routers import salud as salud_cola
 from horma.web.services.cv import MAX_LOTE
@@ -135,7 +136,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(correo.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
-              candidaturas, paginas, pase):
+              candidaturas, paginas, pase, uso):
         app.include_router(r.router)
     app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
 
