@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 # ruff: noqa: E501, F811 - nombres largos, SQL en línea y fixtures importadas
 import pytest
+from conftest import respuesta_analizador
 from sqlalchemy import text
 
 from horma.config import ajustes
@@ -139,8 +140,14 @@ def _oferta(motor, usuaria, texto):
     return servicio_ofertas.recibir(motor, texto, usuaria_id=usuaria)["id"]
 
 
+ANALISIS = respuesta_analizador(
+    {"titulo": "Camarera", "empresa": "Bar La Marina", "ubicacion": "Valencia"},
+    {"generica": False, "fraude": False},
+    {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion", "nivel": "sin_especificar"})
+
+
 class Caro:
-    """Cada llamada cuesta `usd`; la respuesta vale para el analizador de una sola llamada o falla después."""
+    """Cada llamada cuesta `usd`; la respuesta es la buena del analizador de una sola llamada (RF-10.20)."""
 
     def __init__(self, usd):
         self.llamadas = 0
@@ -148,7 +155,7 @@ class Caro:
 
     def generar(self, **kw):
         self.llamadas += 1
-        return Respuesta(texto=json.dumps({"titulo": "Camarera"}), tokens_entrada=0, tokens_salida=self._tokens)
+        return Respuesta(texto=json.dumps(ANALISIS), tokens_entrada=0, tokens_salida=self._tokens)
 
 
 @pytest.mark.parametrize("tope", ["tope_dia_usd", "tope_periodo_usd"])
