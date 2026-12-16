@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 
 from horma.llm.simulado import ProveedorSimulado
@@ -65,7 +66,8 @@ def test_ofertas_marca_como_propia_solo_a_su_duena(motor_app, bd_limpia, monkeyp
     h = {"X-CSRF-Token": ana.get("/api/yo").json()["csrf"]}
     texto = "Camarera de sala. Publicada 2026-11-01. Turnos."
     assert ana.post("/ofertas", headers=h, json={"texto": texto}).status_code == 201
-    prov = ProveedorSimulado([{"titulo": "Del catálogo"}, {"generica": False, "fraude": False}, TAX])
+    juicio = {"generica": False, "fraude": False}
+    prov = ProveedorSimulado([respuesta_analizador({"titulo": "Del catálogo"}, juicio, TAX)])
     while worker.procesar_una(motor_app, prov, resolver=None):
         pass
     marcas = {o["id"]: o["propia"] for o in ana.get("/api/ofertas").json()}

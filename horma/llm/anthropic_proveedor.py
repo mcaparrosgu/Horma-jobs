@@ -1,4 +1,5 @@
 """Único archivo del proyecto que importa el SDK de Anthropic (RT-02)."""
+import functools
 import json
 
 import anthropic
@@ -6,9 +7,15 @@ import anthropic
 from horma.llm.proveedor import Respuesta
 
 
+@functools.cache
+def _cliente(api_key: str) -> anthropic.Anthropic:
+    """Un cliente por clave, para reutilizar la conexión entre llamadas (RF-10.23b)."""
+    return anthropic.Anthropic(api_key=api_key)
+
+
 class ProveedorAnthropic:
     def __init__(self, api_key: str):
-        self._cliente = anthropic.Anthropic(api_key=api_key)
+        self._cliente = _cliente(api_key)
 
     def generar(self, *, modelo: str, sistema: str, usuario: str, esquema: dict,
                 timeout: float) -> Respuesta:
@@ -44,7 +51,7 @@ class LotesAnthropic:
     """API de lotes (`horma.llm.lotes.ClienteLotes`)."""
 
     def __init__(self, api_key: str):
-        self._lotes = anthropic.Anthropic(api_key=api_key).messages.batches
+        self._lotes = _cliente(api_key).messages.batches
 
     def enviar(self, peticiones: list[dict]) -> str:
         return self._lotes.create(requests=[
