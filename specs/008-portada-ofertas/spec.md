@@ -92,7 +92,7 @@ admin), RF-6.3e (portada sin sesión), RF-6.5, RF-6.5d y RF-6.5f (Recomendadas) 
 
 ### Puntuar sin botón (RF-8.5)
 - **RF-8.5** *(Lo sustituye la spec 017, RF-17.11 a 17.13: mismos momentos y un tope propio para lo que Horma puntúa
-  sola; sin construir.)* El botón «Recomendar» DEBERÁ desaparecer. Horma DEBERÁ empezar a puntuar lo que falta (P1):
+  sola.)* El botón «Recomendar» DEBERÁ desaparecer. Horma DEBERÁ empezar a puntuar lo que falta (P1):
   - CUANDO la usuaria abra Recomendadas, SI hay ofertas sin nota que pasan «Qué buscas», no hay una puntuación
     en marcha y la última empezó hace más de 1 h;
   - CUANDO la usuaria guarde «Qué buscas», sin esperar a la hora.
