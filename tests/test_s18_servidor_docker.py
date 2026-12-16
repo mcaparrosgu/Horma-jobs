@@ -32,7 +32,7 @@ chmod +x /stubs/*; export PATH=/stubs:$PATH
 git config --system --add safe.directory '*'; git config --system user.email t@t; git config --system user.name t
 git init -q /origen && cd /origen && touch a && git add a && git commit -q -m a && cd /
 export HORMA_REPO_URL=/origen HORMA_CLAVE_SSH='ssh-ed25519 AAAAmar mar' HORMA_CLAVE_PUBLICAR='ssh-ed25519 AAAAci ci'
-snap() { find /etc/ssh /home/horma /srv/horma /etc/systemd /etc/apt/apt.conf.d -type f -exec sha256sum {} + | sort | sha256sum | cut -c1-16; }
+snap() { find /etc/ssh /etc/sudoers.d /home/horma /srv/horma /etc/systemd /etc/apt/apt.conf.d -type f -exec sha256sum {} + | sort | sha256sum | cut -c1-16; }
 bash /deploy/preparar-servidor.sh >/dev/null; echo "SNAP1 $(snap)"
 bash /deploy/preparar-servidor.sh >/dev/null; echo "SNAP2 $(snap)"
 echo "SSHD $(tr '\n' ' ' < /etc/ssh/sshd_config.d/00-horma.conf)"
@@ -40,6 +40,7 @@ echo "PUERTOS $(grep '^ufw allow' /tmp/ufw.log | sort -u | tr '\n' ',')"
 echo "ENV $(stat -c %a /srv/horma/.env.produccion) $(grep -c '^SESSION_SECRET=.\{32,\}' /srv/horma/.env.produccion)"
 echo "CLAVES $(cat /home/horma/.ssh/authorized_keys | tr '\n' '|')"
 echo "TEMPORIZADOR $(ls /etc/systemd/system | tr '\n' ' ')"
+echo "SUDO $(cat /etc/sudoers.d/horma) $(stat -c %a /etc/sudoers.d/horma) $(visudo -c >/dev/null 2>&1 && echo valido)"
 echo "AGE $(age --version)"
 age-keygen -o /pq1 2>/dev/null; age-keygen -o /pq2 2>/dev/null; echo hola > /pq.txt
 age -R <(age-keygen -y /pq1; age-keygen -y /pq2) -o /pq.age /pq.txt
@@ -56,6 +57,8 @@ def test_preparar_servidor_en_un_debian_se_puede_repetir_y_endurece():
     assert s["ENV"].strip() == "600 1"
     assert 'command="/srv/horma/deploy/publicar.sh",restrict ssh-ed25519 AAAAci' in s["CLAVES"]
     assert "horma-copia.timer" in s["TEMPORIZADOR"]
+    # D-372: horma administra con sudo sin contraseña; root sigue sin entrar por SSH
+    assert s["SUDO"].strip() == "horma ALL=(ALL) NOPASSWD:ALL 440 valido"
     # D-371: `age` oficial y fijado; las copias se pueden cifrar a dos claves poscuánticas y abrir con cualquiera
     assert s["AGE"].strip().lstrip("v") == "1.4.0"
     assert s["PQ"].strip() == "age1pq hola hola"

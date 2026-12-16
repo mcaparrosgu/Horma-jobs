@@ -29,7 +29,7 @@ escribir() {  # escribir <ruta> <modo>  (contenido por la entrada estándar)
   rm -f "$tmp"
 }
 
-instalar ca-certificates curl gnupg git rclone unattended-upgrades cron
+instalar ca-certificates curl gnupg git rclone unattended-upgrades cron sudo
 
 # `age` oficial y fijado (D-371): el de Ubuntu 24.04 es el 1.1.1 y no entiende las claves poscuánticas `age1pq…` de Mar.
 # Se baja de la versión oficial y se comprueba su SHA-256 antes de instalar nada. Hoy, solo x86_64 (el VPS de Netcup).
@@ -59,6 +59,12 @@ claves="/home/$USUARIA/.ssh/authorized_keys"
   fi
 } | escribir "$claves" 600
 chown "$USUARIA:$USUARIA" "$claves"
+
+# Administración (D-372): `horma` usa sudo sin contraseña; root no entra por SSH. La clave de publicar (`restrict`) no llega a sudo.
+escribir /etc/sudoers.d/horma 440 <<CFG
+$USUARIA ALL=(ALL) NOPASSWD:ALL
+CFG
+visudo -cf /etc/sudoers.d/horma >/dev/null
 
 # sshd: sin contraseña ni root. El 00- gana a lo que venga después.
 escribir /etc/ssh/sshd_config.d/00-horma.conf 644 <<'CFG'
