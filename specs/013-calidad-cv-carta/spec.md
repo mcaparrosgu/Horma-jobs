@@ -266,6 +266,6 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
 - **Sin listas de verbos ni de cargos (D-054),** un verbo o un cargo inflado sin respaldo solo lo frena el juez, que
   es un modelo. Los sembrados de cargo subido del eval `cv` lo miden; si fallan, se vuelve a hablar con Mar.
 - **Un lector IA que se equivoca** desinforma: por eso cita y el código comprueba la cita, y tiene su propio set.
-- **Workday no lee bien las fechas** (prueba propia del PDF, DEP-05): falla igual con guion que con barra, así que
+- **Workday no lee bien las fechas** (prueba propia del PDF del 26-nov, DEP-05): falla igual con guion que con barra, así que
   MM-AAAA no cambia; además mete las certificaciones en formación. SuccessFactors lo lee todo bien; Greenhouse y
   Teamtailor no rellenan solos. La causa no está medida.
