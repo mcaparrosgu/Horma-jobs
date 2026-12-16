@@ -21,6 +21,8 @@ const TIPOS = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/htm
 const OFERTA = { id: 1, titulo: 'Camarera', empresa: 'Bar La Marina', ubicacion: 'Valencia', nota: 80,
   sin_puntuar: false, descartada: false, condiciones: [], explicacion: 'x', fuente: 'catalogo', url: null,
   candidatura: null, propia: false, fecha_publicacion: '2026-12-01' };
+// MEDIR=1 LATENCIA_MS=200: cuánto tarda la pantalla en enseñar la lista con esa espera en cada petición.
+const LATENCIA_MS = Number(process.env.LATENCIA_MS || 0);
 const TAREA = (progreso, estado = 'en_curso') => ({ id: 9, tipo: 'recomendar', estado, progreso, motivo: null });
 
 async function abrir(navegador, { perfil = 200, avance = [0, 0, 50, 50, 100] } = {}) {
@@ -31,6 +33,7 @@ async function abrir(navegador, { perfil = 200, avance = [0, 0, 50, 50, 100] } =
     const u = new URL(r.request().url());
     const ruta = u.pathname;
     n[ruta] = (n[ruta] || 0) + 1;
+    if (ruta.startsWith('/api/') && LATENCIA_MS) await new Promise((f) => setTimeout(f, LATENCIA_MS));
     if (process.env.DEPURAR) console.error(ruta);
     if (ruta === '/ofertas') return r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(ESTATICOS, 'ofertas.html')) });
     if (ruta.startsWith('/static/')) {
@@ -68,6 +71,14 @@ async function abrir(navegador, { perfil = 200, avance = [0, 0, 50, 50, 100] } =
   const navegador = await playwright().chromium.launch({ channel: 'chrome' });
   try {
     // Con una tarea en marcha: el perfil, una vez; la lista, al abrir, con cada tanda (50 y 100) y al terminar.
+    if (process.env.MEDIR) {
+      const t0 = Date.now();
+      const m = await abrir(navegador, { avance: null });
+      await m.p.waitForFunction(() => document.querySelector('#filas')?.children.length > 0);
+      console.log(`lista a la vista en ${Date.now() - t0} ms (con ${LATENCIA_MS} ms por petición)`);
+      await m.ctx.close();
+      return;
+    }
     let { ctx, p, n } = await abrir(navegador);
     await p.waitForTimeout(500);
     assert.equal(n['/api/perfil'], 1, '/api/perfil se pide una vez');
