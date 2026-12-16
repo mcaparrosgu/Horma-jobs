@@ -337,6 +337,6 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     `/ofertas/lote` y calificaciones); el test de ingesta ya no lo fija.
 
 #### Cierre
-- [ ] T91 — `specs/index.md`, PRD, `system.md`, README y Workbook al día; `grep` de cada nombre borrado en todo el repo.
+- [x] T91 — `specs/index.md`, PRD, `system.md`, README y Workbook al día; `grep` de cada nombre borrado en todo el repo.
 - [ ] T92 — 🛑 Prueba de Mar, en su Horma, con la copia de la base hecha: abrir Ofertas, aprobar una candidatura que ya
   tuviera preparada, descargar el CV y «Descargar mis datos», y ver su nombre y su diseño en los dos.
