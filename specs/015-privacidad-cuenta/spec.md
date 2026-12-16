@@ -57,8 +57,9 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 ### B · Borrar y descargar (US-003; hallazgos 2 y 3)
 - **RF-15.8** Configuración DEBERÁ tener «Descargar mis datos». CUANDO la usuaria lo pulse, DEBERÁ recibir al momento
   un ZIP con todo lo suyo: los datos de cada tabla con dueña (también notas, explicaciones e inferencias), los
-  archivos originales que haya pedido guardar (RF-15.37), descifrados, y un `LEEME.txt` que explica cada parte y dice
-  que, de los demás, Horma solo tiene el texto leído. NUNCA DEBERÁ llevar datos de otras usuarias ni secretos.
+  archivos originales que haya pedido guardar (RF-15.37), descifrados, su contacto y su identificador de Google en
+  `cuenta.json` (son suyos y solo los descarga ella tras entrar; D-368, F27 H2), y un `LEEME.txt` que explica cada
+  parte y dice que, de los demás, Horma solo tiene el texto leído. NUNCA DEBERÁ llevar datos de otras usuarias ni secretos.
   *(Los puntos de control, fuera: sustituido por RF-10.19. Los PDF que falten, RF-10.19e.)*
 - **RF-15.9** Configuración DEBERÁ tener «Borrar mi cuenta». La confirmación DEBERÁ decir qué se borra y cuándo
   («Tu cuenta se cierra ahora y se borra del todo en 30 días. Si entras antes, puedes recuperarla. Después no se

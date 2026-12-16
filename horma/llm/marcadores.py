@@ -2,7 +2,8 @@
 RF-15.4, NFR-04). Código puro.
 
 `tapar(texto, datos)` cambia por marcadores numerados (`[NOMBRE_1]`, `[CORREO_1]`…), estables dentro de una
-llamada: correos, teléfonos, enlaces, direcciones (vía y número) y el nombre y apellidos de la usuaria, sin
+llamada: correos, teléfonos, enlaces, usuarios de redes («github: luciafg», «@luciafg»),
+direcciones (vía y número) y el nombre y apellidos de la usuaria, sin
 distinguir mayúsculas ni tildes y como palabra entera. El nombre de pila solo se tapa junto a un apellido (o
 si es todo el nombre). Una ciudad («Madrid») no se tapa. `reponer(objeto, mapa)` los devuelve a su forma
 original, con lo que las citas de la salida siguen casando con el CV."""
@@ -19,8 +20,12 @@ _PATRONES = [
         r"|\b(?:[\w-]+\.)+[a-z]{2,}/[^\s,;)\"']*"                      # dominio con ruta (linkedin.com/in/…)
         r"|\b(?:[a-z0-9-]+\.)+(?:com|es|org|cat|eu)\b", re.IGNORECASE)),
     ("TELEFONO", re.compile(
-        r"(?<![\w.,-])(?:\+\d{1,3}[\s.-]?\d(?:[\s.-]?\d){7,11}"        # con prefijo
-        r"|[6789]\d{2}(?:[\s.-]?\d){6})(?![\w-])")),                   # nueve cifras: móvil y fijo
+        r"(?<![\w.,-])(?:(?:\+\d{1,3}|00\d{1,3})[\s.-]?\d(?:[\s.-]?\d){7,11}"   # con prefijo (+ o 00)
+        r"|[6789](?:[\s.-]?\d){8})(?![\w-])")),                   # nueve cifras, con cualquier agrupación
+    ("ENLACE", re.compile(                                   # «github: luciafg», «@luciafg»
+        r"\b(?:github|gitlab|telegram|twitter|instagram|tiktok|skype|discord|behance)"
+        r"\s*:\s*@?(?P<usuario>[A-Za-z_][\w.-]{2,})"
+        r"|(?<![\w@.])@(?P<arroba>[A-Za-z_][\w.]{2,})", re.IGNORECASE)),
     ("DIRECCION", re.compile(
         r"(?<!\w)(?:c/|calle|cl\.|avda\.?|avenida|av\.|plaza|pza\.?|paseo|ronda|camino|carrer|travesia"
         r"|travesía|carretera)\s*[^\d\n,;]{1,50}?\s*,?\s*(?:n[ºo°.]?\s*)?\d{1,4}"
@@ -71,7 +76,7 @@ class Tapador:
     def texto(self, texto: str) -> str:
         hallazgos: list[tuple[int, int, str]] = []
         for tipo, patron in _PATRONES:
-            hallazgos += [(m.start(), m.end(), tipo) for m in patron.finditer(texto)]
+            hallazgos += [(*m.span(m.lastindex or 0), tipo) for m in patron.finditer(texto)]
         if self._nombre:
             plano = _plano(texto)
             for patron in self._nombre:
