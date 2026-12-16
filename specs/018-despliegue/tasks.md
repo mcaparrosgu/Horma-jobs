@@ -129,7 +129,11 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     de OVH: contenedor `horma-copias-2026`, París (`eu-west-par`, 3 zonas), S3, sin versiones ni Object Lock, cifrado del
     servidor, usuario `horma-copias`, claves en el gestor de Mar. Gasto: **12,10 €** (recarga obligatoria de 10 € + IVA por
     PayPal; créditos no reembolsables, caducan a los 13 meses) y céntimos al mes (~0,016 USD/GB, tráfico gratis).
-  - **Falta:** Healthchecks.io y UptimeRobot, Sentry (UE), WireGuard en el PC, token de GitHub, cliente de Google de
+  - **16-dic, hecho (aviso):** Healthchecks.io (Hobbyist, 0 $): check `copia-horma`, periodo de 1 día, margen de 2 h, aviso al
+    correo de Mar; la URL de ping la copia ella en `HORMA_LATIDO_URL`. UptimeRobot (Free, 0 €, sin tarjeta): monitor HTTP
+    `https://hormajobs.com/salud`, cada 5 min, timeout 30 s, aviso al correo de Mar, **en pausa** (id 805060447); se reanuda
+    en T16 («Resume») cuando `/salud` responda.
+  - **Falta:** Sentry (UE), WireGuard en el PC, token de GitHub, cliente de Google de
     producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
