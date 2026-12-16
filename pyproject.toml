@@ -84,7 +84,6 @@ modules = [
   "horma.agents.auditor_fuentes",
   "horma.agents.extractor_perfil",
   "horma.agents.clasificador_postulante",
-  "horma.agents.generador_cv_base",
   "horma.agents.matcher",
   "horma.agents.revisor_explicacion",
   "horma.agents.redactor_cv",

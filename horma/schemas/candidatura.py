@@ -196,7 +196,7 @@ class Candidatura(BaseModel):
     id: int | None = None
     usuaria_id: int
     oferta_id: int
-    cv_base_id: int | None = None  # nulo hasta que lo elige el flujo
+    cv_base_id: int | None = None  # solo las candidaturas antiguas lo tienen (RF-10.20c)
     cv_base_motivo: str | None = None
     perfil_version: int | None = None
     estado: Estado = "borrador"
@@ -246,8 +246,6 @@ class EstadoCandidatura(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
-    cv_base_id: int | None = None
-    cv_base_motivo: str | None = None
     cv_contenido: str = ""
     cv_traza: list[TrazaFrase] = Field(default_factory=list)
     carta_contenido: str = ""

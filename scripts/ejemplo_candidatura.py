@@ -51,7 +51,7 @@ OFERTA = Oferta(
 
 def main() -> None:
     estado = {"usuaria_id": 0, "perfil_version": 1, "oferta": OFERTA.model_dump(mode="json"),
-              "cv_maestro": CV_MAESTRO, "otros_resumenes": [], "cvs_base": [], "longitud_cv": None,
+              "cv_maestro": CV_MAESTRO, "otros_resumenes": [], "longitud_cv": None,
               "sin_carta_pedida": False, "informacion_usuaria": None, "respuestas_entrevista": None,
               "guia_estilo": None}
     with metricas.capturar(tope=TOPE_USD) as llamadas:

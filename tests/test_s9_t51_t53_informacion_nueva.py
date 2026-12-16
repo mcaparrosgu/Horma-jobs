@@ -60,7 +60,7 @@ def test_sin_informacion_nadie_la_recibe_y_la_frase_no_tiene_origen():
 def test_un_dato_que_no_esta_ni_en_el_perfil_ni_en_la_informacion_da_error_de_trazabilidad():
     """RF-10.15b: Horma no amplía la información ni deduce nada de ella."""
     flujo = crear_flujo("candidatura", proveedor=ProveedorSimulado([]))
-    e = flujo.run_step("elegir_cv_base", _estado(informacion_usuaria=INFO))
+    e = flujo.run_step("empezar", _estado(informacion_usuaria=INFO))
     textos = {"cv_contenido": CV_CON_INFO["contenido"], "cv_traza": CV_CON_INFO["traza"],
               "carta_contenido": CARTA["contenido"], "carta_traza": CARTA["traza"]}
     assert flujo.run_step("comprobar", {**e, **textos})["errores_cv"] == []

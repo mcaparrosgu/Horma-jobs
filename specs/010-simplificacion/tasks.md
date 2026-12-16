@@ -310,15 +310,26 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     siguiente turno; con dos `worker`, solo corre en uno.
 
 #### `sin-cv-base` (tras T50)
-- [ ] T86 — Fuera el CV base: agente, flujo, herramientas, set, ajustes y funciones sin llamador; el primer paso pasa a
+- [x] T86 — Fuera el CV base: agente, flujo, herramientas, set, ajustes y funciones sin llamador; el primer paso pasa a
   `empezar` (RF-10.20b, 10.20c, 10.20e).
   - **Test:** una candidatura antigua con CV base se ve, se edita y se descarga; las tablas siguen ahí; los prompts en
     uso no cambian ni una letra (`git diff`); `clasificador-respuesta`, el único aparcado.
-- [ ] T87 — Eval `cv` de 46 a 41 casos: fuera 10 a 14; 22 y 40 a 46, desde el CV maestro (RF-10.20f, S11-8).
+    **Hecho (15-dic):** fuera `generador-cv-base`, `generar_cv_base`, `elegir_cv_base`, `cv_base_afectado`,
+    `comparar_versiones`, la visibilidad por experiencia, las ~12 funciones de `repositories/perfiles.py` y
+    `cv_base_para_flujo`, el set `cv-base` y `HORMA_CV_BASE_RESPALDO`/`TOPE_COSTE_CV_BASE`; el primer paso es
+    `empezar`. Se quedan `contenido_cv_base` y el `left join` del detalle (candidaturas antiguas) y el campo
+    `cv_base` de `redactor-cv` y `juez-candidatura` (S11-5). Al preparar de nuevo, `cv_base_id` queda a nulo.
+    Tests de BD editados, sin correr (hasta el «adelante»).
+- [x] T87 — Eval `cv` de 46 a 41 casos: fuera 10 a 14; 22 y 40 a 46, desde el CV maestro (RF-10.20f, S11-8).
   - **Test:** `cv --simulado` en verde con 41; ninguna entrada lleva CV base. La última medida real queda anotada como
     «de 46 casos, antes de S11».
-- [ ] T88 — Fuera `HORMA_FLUJO_EN_LINEA` (RF-10.20d).
+    **Hecho (15-dic, solo simulado):** 41 casos en verde; el modo `seleccion` y `cv_base_id` salen del harness;
+    `usuarias/ana/cv_limpio.md` (antes `cv_base/01-hosteleria.md`) es el CV ya limpio de los sembrados de carta.
+    Sin medida real: la última, de 46 casos, es la de antes de S11.
+- [x] T88 — Fuera `HORMA_FLUJO_EN_LINEA` (RF-10.20d).
   - **Test:** recibir una oferta por las dos rutas la deja en la cola y responde como hoy.
+    **Hecho (15-dic):** fuera el ajuste, `procesar_en_linea` y sus tres usos en los routers (`/ofertas`,
+    `/ofertas/lote` y calificaciones); el test de ingesta ya no lo fija.
 
 #### Cierre
 - [ ] T91 — `specs/index.md`, PRD, `system.md`, README y Workbook al día; `grep` de cada nombre borrado en todo el repo.

@@ -1,1 +1,8 @@
-{"tipo": "flujo", "cv_base_id": 1, "motivo": "RF-16.36: respuestas que no encajan con la oferta no se usan.", "sin_uso": ["pintura", "ajedrez"]}
+{
+  "tipo": "flujo",
+  "motivo": "RF-16.36: respuestas que no encajan con la oferta no se usan.",
+  "sin_uso": [
+    "pintura",
+    "ajedrez"
+  ]
+}

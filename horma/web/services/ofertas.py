@@ -223,9 +223,3 @@ def propias(engine: Engine, usuaria_id: int) -> list[dict]:
 def original(engine: Engine, usuaria_id: int, oferta_id: int) -> dict | None:
     with sesion_de(engine, usuaria_id) as s:
         return repo.original(s, oferta_id)
-
-
-def procesar_en_linea(engine: Engine) -> str | None:
-    """Solo desarrollo (`horma_flujo_en_linea`): procesa una tarea sin worker aparte."""
-    from horma.web.queue import worker  # aquí y no arriba: el worker importa este servicio
-    return worker.procesar_una(engine)

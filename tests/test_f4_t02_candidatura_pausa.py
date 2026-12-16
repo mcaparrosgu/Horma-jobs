@@ -17,7 +17,7 @@ def _texto(pdf: bytes) -> str:
 def test_la_definicion_se_comparte_y_entregar_es_pausa_y_final():
     d = candidatura.definicion(ProveedorSimulado([]))
     assert list(d.pasos) == [*PASOS, "entregar"]
-    assert d.aristas["componer"] == "entregar" and d.inicio == "elegir_cv_base"
+    assert d.aristas["componer"] == "entregar" and d.inicio == "empezar"
     assert d.pausas == {"entregar"} and d.finales == {"entregar"}
 
 
