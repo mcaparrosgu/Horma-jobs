@@ -104,6 +104,14 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   De paso, en `despliegue-produccion`, «OVH» pasa a «el servidor» en los comentarios de
   `docker-compose.override.example.yml`, `docker/arranque-navegador.sh` y `docker/con-ca-local.sh`, y «otra región» a
   «otra empresa» en el de `deploy/copia.sh`.
+  - **16-dic, `preparar-servidor.sh` corrido en 62.83.186.175 (Ubuntu 24.04.5, 8 GB, disco 125 GB); casillas de RF-18.17:**
+    - SSH solo con clave y sin `root`: `sshd -T` da `passwordauthentication no` y `permitrootlogin no`; `root@` responde «Permission denied (publickey)». Entra `horma` con `mar-horma`; `sudo` sin contraseña (D-372).
+    - Cortafuegos: `ufw` activo, entrada denegada salvo 22, 80 y 443 (IPv4 e IPv6). El 22 solo por WireGuard y el UDP, en T16 con `cerrar-22.sh`.
+    - Actualizaciones de seguridad automáticas: `20auto-upgrades` y `unattended-upgrades` activos.
+    - `.env.produccion`: permisos 600, dueña `horma`; los secretos internos generados allí. Faltan los de fuera (T15).
+    - Clave de publicar: **sin dar de alta**; el guion la admite con `HORMA_CLAVE_PUBLICAR`; se crea y se añade en T16.
+    - Además: Docker 29.10.2 y `age` 1.4.0 (D-371) instalados; `horma` en el grupo `docker`; `/srv/horma` clonado (`e9fc93d`); temporizador de copia, el 17-dic a las 04:00 CET.
+    - Falta de T14: lo de Mar en el panel de Netcup (contrato del RGPD y doble factor). Sin marcar hasta confirmarlo.
 - [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
   con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (UptimeRobot y
   Healthchecks.io, gratuitos), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
