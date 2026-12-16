@@ -63,6 +63,9 @@ def test_un_cv_perfilado_sin_guia_encola_el_analisis_una_vez(app, motor_app):  #
     assert worker.procesar_una(motor_app, ProveedorSimulado([_extraccion(1), TAX])) == "hecha"
     (t,) = _tareas(motor_app, "analizar_estilo")
     assert t.estado == "pendiente"
+    # «Cómo escribes» va detrás de lo demás de ella (RF-10.21b): primero, las formas de sus puestos
+    formas = ProveedorSimulado([{"puestos": [{"puesto": "Camarera", "otras": []}]}])
+    assert worker.procesar_una(motor_app, formas) == "hecha"
     # el análisis usa el CV como documento de tipo «cv»
     prov = ProveedorSimulado([{"guia": {**GUIA, "expresiones": []}}])
     assert worker.procesar_una(motor_app, prov) == "hecha"
