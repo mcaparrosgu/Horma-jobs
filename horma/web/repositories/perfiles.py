@@ -1,4 +1,4 @@
-"""SQL de los CV, los perfiles con versiones, las preferencias y los CV base. Todo es de una usuaria:
+"""SQL de los CV, los perfiles con versiones y las preferencias. Todo es de una usuaria:
 la sesión (RLS «propia») ya filtra, aquí no se repite el filtro por usuaria salvo al escribir."""
 import json
 
@@ -8,11 +8,8 @@ from sqlalchemy.orm import Session
 from horma.schemas.perfil import CAMPO_PROPUESTA, Perfil
 from horma.schemas.preferencias import MAX_LARGO_TERMINO, MAX_TERMINOS, Preferencias
 from horma.schemas.taxonomia import Taxonomia
-from horma.tools.comparar_versiones import comparar_versiones
-from horma.tools.cv_base_afectado import lineas_cambiadas
 from horma.tools.normalizar_titulo import casa_con_puestos
 from horma.tools.puestos_del_perfil import en_su_genero
-from horma.tools.visibilidad_cv import clave_experiencia, nombre_experiencia
 
 _j = lambda v: json.dumps(v, ensure_ascii=False)  # noqa: E731
 GRUPOS_DEL_CV = ("puestos", "sectores", "idiomas")   # el área ya no se rellena ni se elige
@@ -353,168 +350,6 @@ def fijar_diseno(s: Session, usuaria_id: int, diseno: str) -> None:
         "insert into ajustes_perfil (usuaria_id, diseno_pdf) values (:u, :d) "
         "on conflict (usuaria_id) do update set diseno_pdf = excluded.diseno_pdf"),
         {"u": usuaria_id, "d": diseno})
-
-
-# --- CV base -----------------------------------------------------------------------------------
-def _nombre_cv_base(destino: dict, version: int) -> str:
-    return f"CV base · {destino['familia']} · {destino['sector']} · v{version}"
-
-
-def listar_cv_base(s: Session) -> list[dict]:
-    """Todos los CV base de la usuaria. `desfasado` (RF-5.1e): el perfil ha avanzado Y algún dato de la
-    traza del CV ya no está en el maestro vigente; `cambios` = esas líneas, tal como estaban."""
-    filas = [dict(f) for f in s.execute(text(
-        "select c.id, c.nombre, c.sector, c.familia, c.contenido, c.estado, c.motivo_error, "
-        "c.perfil_version, c.creado_en, c.traza, c.visibilidad "
-        "from cv_base c order by c.id")).mappings().all()]
-    actual = vigente(s)
-    for f in filas:
-        traza = f.pop("traza") or []
-        cambios = (lineas_cambiadas(traza, actual["cv_maestro"])
-                   if actual and f["perfil_version"] < actual["version"] else [])
-        f["cambios"], f["desfasado"] = cambios, bool(cambios)
-    return filas
-
-
-def hay_cv_base_hecho(s: Session, perfil_version: int) -> bool:
-    return s.execute(text("select 1 from cv_base where perfil_version = :v and estado = 'hecho'"),
-                     {"v": perfil_version}).first() is not None
-
-
-def renombrar_cv_base(s: Session, cv_id: int, nombre: str) -> bool:
-    return s.execute(text("update cv_base set nombre = :n where id = :i and estado = 'hecho'"),
-                     {"i": cv_id, "n": nombre}).rowcount == 1
-
-
-def editar_cv_base(s: Session, cv_id: int, nombre: str | None, contenido: str | None, *,
-                   origen: str = "edicion") -> bool:
-    """Cambia el nombre y/o el texto de un CV base ya hecho. El texto editado es de ella, no del modelo.
-
-    Antes de sobrescribir guarda la versión que se va a sustituir en `cv_base_versiones` (RF-3.8d), en
-    la misma transacción. `origen` dice qué la sustituye: `edicion` manual o `restauracion`.
-    Si no cambia nada, no se guarda versión."""
-    actual = s.execute(text("select usuaria_id, nombre, contenido from cv_base "
-                            "where id = :i and estado = 'hecho' for update"), {"i": cv_id}).mappings().first()
-    if actual is None:
-        return False
-    nuevo_nombre = actual["nombre"] if nombre is None else nombre
-    nuevo_contenido = actual["contenido"] if contenido is None else contenido
-    if (nuevo_nombre, nuevo_contenido) == (actual["nombre"], actual["contenido"]):
-        return True
-    s.execute(text(
-        "insert into cv_base_versiones (usuaria_id, cv_base_id, nombre, contenido, origen) "
-        "values (:u, :i, :n, :c, :o)"),
-        {"u": actual["usuaria_id"], "i": cv_id, "n": actual["nombre"], "c": actual["contenido"],
-         "o": origen})
-    s.execute(text("update cv_base set nombre = :n, contenido = :c where id = :i"),
-              {"i": cv_id, "n": nuevo_nombre, "c": nuevo_contenido})
-    return True
-
-
-def datos_para_regenerar(s: Session, cv_id: int) -> dict | None:
-    """Destino del CV base que se va a regenerar; `None` si no existe o no está hecho."""
-    fila = s.execute(text("select sector, familia, visibilidad from cv_base "
-                          "where id = :i and estado = 'hecho'"), {"i": cv_id}).mappings().first()
-    return dict(fila) if fila else None
-
-
-def experiencias_marcables(s: Session) -> list[dict]:
-    """Las experiencias del perfil vigente con su clave estable, para marcar su visibilidad (RF-5.1g)."""
-    fila = vigente(s)
-    if fila is None:
-        return []
-    return [{"clave": clave_experiencia(x), "nombre": nombre_experiencia(x),
-             "periodo": " - ".join(p for p in (x.inicio, x.fin) if p)}
-            for x in perfil_modelo(fila).experiencias]
-
-
-def guardar_visibilidad(s: Session, cv_id: int, visibilidad: dict[str, str]) -> bool:
-    return s.execute(text("update cv_base set visibilidad = cast(:v as jsonb) "
-                          "where id = :i and estado = 'hecho'"),
-                     {"i": cv_id, "v": _j(visibilidad)}).rowcount == 1
-
-
-def regenerar_cv_base(s: Session, cv_id: int, perfil_version: int, guardado: dict) -> bool:
-    """Sustituye el contenido, la traza y la versión del perfil del CV base. La versión anterior va al
-    historial con origen `regeneracion` (misma transacción). Mantiene el nombre que le puso la usuaria."""
-    if not editar_cv_base(s, cv_id, None, guardado["contenido"], origen="regeneracion"):
-        return False
-    s.execute(text("update cv_base set traza = cast(:t as jsonb), perfil_version = :v, "
-                   "motivo_error = null where id = :i"),
-              {"i": cv_id, "t": _j(guardado["traza"]), "v": perfil_version})
-    return True
-
-
-def marcar_error_regeneracion(s: Session, cv_id: int, motivo: str) -> None:
-    """El CV se queda como estaba; el motivo se ve en su tarjeta."""
-    s.execute(text("update cv_base set motivo_error = :m where id = :i and estado = 'hecho'"),
-              {"i": cv_id, "m": motivo[:500]})
-
-
-def limpiar_error_regeneracion(s: Session, cv_id: int) -> None:
-    """Al pedir otra regeneración, el aviso del intento anterior desaparece para no confundir."""
-    s.execute(text("update cv_base set motivo_error = null where id = :i"), {"i": cv_id})
-
-
-def versiones_cv_base(s: Session, cv_id: int) -> list[dict] | None:
-    """El historial del CV base, de la más reciente a la más antigua; `None` si el CV base no existe.
-    Cada versión se compara con la siguiente (la que la sustituyó; la última, con el texto actual)."""
-    actual = s.execute(text("select contenido from cv_base where id = :i and estado = 'hecho'"),
-                       {"i": cv_id}).scalar()
-    if actual is None:
-        return None
-    filas = [dict(f) for f in s.execute(text(
-        "select id, nombre, contenido, origen, creado_en from cv_base_versiones "
-        "where cv_base_id = :i order by id"), {"i": cv_id}).mappings()]
-    siguientes = [f["contenido"] for f in filas[1:]] + ([actual] if filas else [])
-    for f, siguiente in zip(filas, siguientes, strict=True):
-        f["lineas"] = comparar_versiones(f["contenido"], siguiente)
-        del f["contenido"]
-    return filas[::-1]
-
-
-def restaurar_cv_base(s: Session, cv_id: int, version_id: int) -> bool | None:
-    """Vuelve a una versión: guarda antes la actual en el historial. Si el nombre de esa versión lo usa
-    ahora otro CV, conserva el actual. `None` si no existe el CV base o la versión."""
-    v = s.execute(text("select nombre, contenido from cv_base_versiones "
-                       "where id = :v and cv_base_id = :i"), {"v": version_id, "i": cv_id}).mappings().first()
-    if v is None:
-        return None
-    libre = s.execute(text(
-        "select not exists (select 1 from cv_base where lower(nombre) = lower(:n) and estado = 'hecho' "
-        "and id <> :i) and not exists (select 1 from cv_archivos where lower(nombre) = lower(:n))"),
-        {"n": v["nombre"], "i": cv_id}).scalar_one()
-    nombre = v["nombre"] if libre else None
-    return editar_cv_base(s, cv_id, nombre, v["contenido"], origen="restauracion") or None
-
-
-def eliminar_cv_base(s: Session, cv_id: int) -> bool:
-    return s.execute(text("delete from cv_base where id = :i"), {"i": cv_id}).rowcount == 1
-
-
-def guardar_cv_base(s: Session, usuaria_id: int, perfil_version: int, resultado: dict) -> None:
-    """Un CV por destino: los verificados quedan 'hecho' y los rechazados dejan su motivo."""
-    for g in resultado["guardados"]:
-        d = g["destino"]
-        s.execute(text(
-            "insert into cv_base (usuaria_id, perfil_version, nombre, sector, familia, contenido, "
-            "traza) values (:u, :v, :n, :s, :f, :c, cast(:t as jsonb))"),
-            {"u": usuaria_id, "v": perfil_version, "n": _nombre_cv_base(d, perfil_version),
-             "s": d["sector"], "f": d["familia"], "c": g["contenido"], "t": _j(g["traza"])})
-    for r in resultado["rechazados"]:
-        d = r["destino"]
-        s.execute(text(
-            "insert into cv_base (usuaria_id, perfil_version, nombre, sector, familia, estado, "
-            "motivo_error) values (:u, :v, :n, :s, :f, 'rechazado', :m)"),
-            {"u": usuaria_id, "v": perfil_version, "n": _nombre_cv_base(d, perfil_version),
-             "s": d["sector"], "f": d["familia"], "m": r["motivo"][:500]})
-
-
-def marcar_error_cv_base(s: Session, usuaria_id: int, perfil_version: int, motivo: str) -> None:
-    s.execute(text(
-        "insert into cv_base (usuaria_id, perfil_version, nombre, estado, motivo_error) "
-        "values (:u, :v, 'CV base · error', 'error', :m)"),
-        {"u": usuaria_id, "v": perfil_version, "m": motivo[:500]})
 
 
 def otros_resumenes(fila: dict) -> list[str]:

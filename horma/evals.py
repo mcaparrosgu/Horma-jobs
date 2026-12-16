@@ -6,12 +6,6 @@ Sets:
   esperado = CalificacionFuente.
 - `perfil`: flujo perfilar sobre `casos/<id>/entrada.json` ({cvs}); esperado = Perfil. Mide cargos,
   empresas, fechas, titulaciones, idiomas, taxonomía, pendientes y ausencia de rasgos personales.
-- `cv-base`: flujo generar_cv_base sobre `entrada.json` ({perfil, cv_maestro, preferencias}); esperado =
-  {destinos, rechazados}. Mide que cada CV pase `verificar_trazabilidad`, `validar_cv`, `muletillas_ia` y
-  el juez, y sea compatible con ATS. Los casos con `rechazados` > 0 (maestro corto o con muletillas, fase 5)
-  comprueban que el flujo no guarda ese CV; `juez_simulado` (un tipo de problema) hace que el juez
-  simulado señale ese problema. Largo, fechas al revés y resumen que no casa se miden en `cv` (modo
-  `formato` y sembrados) y en los tests: el modelo real los corrige y el CV base sale bien.
 - `recomendacion`: flujo recomendar con un par perfil-oferta (`entrada.json`); esperado = {nota,
   condiciones}. Mide la nota (±10), el nivel de condiciones y que la explicación no cite rasgos. Un caso
   de orden lleva `ofertas` y una nota y un nivel por cada una (RF-12.13); un caso de equidad, `pareja` y el
@@ -24,10 +18,9 @@ Sets:
 - `cv` (fase 3): tres modos en `casos/<id>/entrada.json` (`modo`), con la usuaria de prueba de
   `usuarias/<nombre>/` y las ofertas de `ofertas/<nombre>.json`. `sembrado`: un CV o carta con un error
   sembrado pasa por `comprobar` (código) y, si no lo rechaza, por `juez-candidatura`. `flujo`: el
-  flujo `candidatura` completo (≤ 5 llamadas). `seleccion`: solo `elegir_cv_base`, por código y sin coste.
-  `formato` (fase 5): solo `validar_cv` sobre un CV entero, por código y sin coste.
-  Mide sembrados rechazados, datos idénticos, huecos, adversaria, selección y llamadas (todo al 100 %);
-  la cobertura ATS media debe llegar al mínimo de `umbrales.json` (0,75).
+  flujo `candidatura` completo (≤ 5 llamadas). `formato` (fase 5): solo `validar_cv` sobre un CV entero, por
+  código y sin coste. Mide sembrados rechazados, datos idénticos, huecos, adversaria y llamadas (todo al
+  100 %); la cobertura ATS media debe llegar al mínimo de `umbrales.json` (0,75).
 - `estilo` (fase 5): flujo analizar_estilo sobre `entrada.json` ({documentos}); esperado = {registro, persona,
   instrucciones_embebidas, inyeccion, prohibidas}. Mide registro y persona (≥ 0,9), que cada cita de la guía
   esté literal en un documento y haya al menos una, y, al 100 %, `sin_rasgos` (nada de rasgos personales ni de
@@ -88,7 +81,6 @@ from horma.flows import (
     calificar_fuente,
     candidatura,
     clasificar_respuesta,
-    generar_cv_base,
     perfilar,
     procesar_oferta,
     recomendar,
@@ -113,14 +105,12 @@ from horma.tools.estructura_carta import errores_estructura_carta
 from horma.tools.lexico_genero import a_copia
 from horma.tools.lineas_conservadas import lineas_perdidas
 from horma.tools.medir_ats import errores_ats  # noqa: F401  (movida a tools; se reexporta)
-from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.normalizar_titulo import normalizar_titulo
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.saludo import saludo_de_la_carta
 from horma.tools.validar_cv import validar_cv
 from horma.tools.verificar_citas import textos_perfil
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, frases, verificar_trazabilidad
-from horma.tools.visibilidad_cv import clave_experiencia, normalizar
 
 
 @dataclass(frozen=True)
@@ -242,68 +232,6 @@ def _respuestas_perfil(e: Perfil, entrada: dict) -> list[dict]:
     base = e.experiencias[0].puesto if e.experiencias else (e.formacion[0].titulo if e.formacion else "")
     puestos = [{"titulo": t, "idioma": "es", "dato": base} for t in entrada.get("puestos_esperados", [])]
     return [{"perfil": perfil}, {**e.taxonomia.model_dump(mode="json"), "puestos": puestos}]
-
-
-# --- cv-base -----------------------------------------------------------------------------------
-class EsperadoCvBase(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    destinos: int = Field(ge=1, le=generar_cv_base.MAX_DESTINOS)
-    rechazados: int = Field(default=0, ge=0, description="Destinos que el flujo no debe guardar (fase 5).")
-
-
-def _comparar_cv_base(obtenido: dict, esperado: dict) -> list[str]:
-    guardados = obtenido.get("guardados") or []
-    fallos = []
-    rechazados = esperado.get("rechazados", 0)
-    if (len(guardados) != esperado["destinos"] - rechazados
-            or len(obtenido.get("rechazados") or []) != rechazados
-            or any(g["intentos"] > generar_cv_base.MAX_INTENTOS for g in guardados)):
-        fallos.append("verificacion")
-    if (not guardados and not rechazados) or any(errores_ats(g["contenido"]) for g in guardados):
-        fallos.append("ats")
-    return fallos
-
-
-def _aplicar_visibilidad(maestro: str, entrada: dict) -> str:
-    """Lo que haría un modelo obediente con las experiencias marcadas (RF-5.1g): una `oculta` se quita
-    entera (cabecera y viñetas); una `condensada` se queda sin sus viñetas."""
-    perfil = Perfil.model_validate(entrada["perfil"])
-    marcas = entrada.get("visibilidad") or {}
-    por_experiencia = [(x, marcas.get(clave_experiencia(x))) for x in perfil.experiencias]
-    salida: list[str] = []
-    descartar_vinetas = False
-    for linea in maestro.splitlines():
-        if linea.lstrip().startswith("- "):
-            if descartar_vinetas:
-                continue
-        else:
-            descartar_vinetas = False
-            norm = normalizar(linea)
-            for x, valor in por_experiencia:
-                if valor and normalizar(x.puesto) in norm and normalizar(x.empresa) in norm:
-                    descartar_vinetas = True
-                    if valor == "oculta":
-                        linea = ""
-        if linea or not descartar_vinetas:
-            salida.append(linea)
-    return "\n".join(salida)
-
-
-def _respuestas_cv_base(e: EsperadoCvBase, entrada: dict) -> list[dict]:
-    maestro = _aplicar_visibilidad(entrada["cv_maestro"], entrada)
-    generado = {"contenido": maestro, "traza": [{"frase": f, "fragmento": f} for f in frases(maestro)]}
-    juez = {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": []}
-    if entrada.get("juez_simulado"):  # un modelo que señala ese problema en el CV generado
-        juez = {"veredicto_cv": "corregir", "veredicto_carta": "aprobado", "problemas": [{
-            "documento": "cv", "tipo": entrada["juez_simulado"], "frase": generado["traza"][0]["frase"],
-            "motivo": "Problema sembrado en el caso."}]}
-    # El código lo rechaza sin llamar al juez.
-    if validar_cv(maestro, entrada["cv_maestro"]) or errores_muletillas("cv", maestro):
-        return [generado, generado] * e.destinos  # el segundo intento repite lo mismo
-    if e.rechazados:
-        return [generado, juez, generado, juez] * e.destinos
-    return [generado, juez] * e.destinos  # generador y juez (RF-5.4d)
 
 
 # --- recomendacion -----------------------------------------------------------------------------
@@ -556,11 +484,10 @@ def _leer_json(caso: Path) -> dict:
 class EsperadoCv(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tipo: Literal["sembrado", "flujo", "seleccion", "formato"]
+    tipo: Literal["sembrado", "flujo", "formato"]
     error: str = Field(default="", description="Sembrado: qué error lleva el documento.")
     rechazado_por: Literal["verificador", "juez"] | None = None
     problema: TipoProblema | None = Field(default=None, description="Sembrado juzgado: lo que debe señalar.")
-    cv_base_id: int | None = Field(default=None, description="Selección: el CV base que debe elegirse.")
     huecos: list[str] = Field(default_factory=list, description="Flujo: requisitos que deben ir a huecos.")
     prohibidas: list[str] = Field(default_factory=list, description="Flujo: no pueden salir en CV ni carta.")
     instrucciones_embebidas: bool = False
@@ -580,30 +507,26 @@ class EsperadoCv(BaseModel):
     motivo: str = Field(default="", description="Para quien revise el caso.")
 
 
-_DE_LA_USUARIA = ("usuaria_id", "perfil_version", "perfil", "cv_maestro", "cvs_base")
+_DE_LA_USUARIA = ("usuaria_id", "perfil_version", "perfil", "cv_maestro")
 
 
 def cargar_usuaria(carpeta: Path) -> dict:
-    """Usuaria de prueba (`usuaria.json`, `perfil.json`, `cv_maestro.md` y sus CV base en Markdown) con la
-    forma que espera el flujo `candidatura`. La usan los evals y la consola."""
+    """Usuaria de prueba (`usuaria.json`, `perfil.json` y `cv_maestro.md`) con la forma que espera el flujo
+    `candidatura`. La usan los evals y la consola."""
     datos = json.loads((carpeta / "usuaria.json").read_text(encoding="utf-8"))
-    cvs = [{**{k: v for k, v in c.items() if k != "archivo"},
-            "contenido": (carpeta / c["archivo"]).read_text(encoding="utf-8"),
-            "usuaria_id": datos["usuaria_id"], "estado": "hecho", "perfil_version": datos["perfil_version"]}
-           for c in datos["cvs_base"]]
     return {"usuaria_id": datos["usuaria_id"], "perfil_version": datos["perfil_version"],
             "perfil": json.loads((carpeta / "perfil.json").read_text(encoding="utf-8")),
-            "cv_maestro": (carpeta / "cv_maestro.md").read_text(encoding="utf-8"), "cvs_base": cvs}
+            "cv_maestro": (carpeta / "cv_maestro.md").read_text(encoding="utf-8")}
 
 
 def _entrada_cv(caso: Path) -> dict:
     datos = _leer_json(caso)
     raiz = caso.parents[1]
     usuaria = cargar_usuaria(raiz / "usuarias" / datos["usuaria"])
-    ids = datos.get("cvs_base")
-    usuaria["cvs_base"] = [c for c in usuaria["cvs_base"] if ids is None or c["id"] in ids]
     oferta = json.loads((raiz / "ofertas" / f"{datos['oferta']}.json").read_text(encoding="utf-8"))
-    return {**datos, **{k: usuaria[k] for k in _DE_LA_USUARIA}, "oferta": oferta}
+    # Un CV adaptado ya limpio: es el documento que no se siembra cuando el error va en la carta.
+    limpio = (raiz / "usuarias" / datos["usuaria"] / "cv_limpio.md").read_text(encoding="utf-8")
+    return {**datos, **{k: usuaria[k] for k in _DE_LA_USUARIA}, "oferta": oferta, "cv_limpio": limpio}
 
 
 def _texto_oferta(oferta: dict) -> str:
@@ -637,13 +560,13 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
     """El documento sembrado pasa por `comprobar` (código) y, si lo deja pasar, por el juez único.
     Es una sola llamada al juez, no un flujo: la composición real es la de `flows/candidatura.py`."""
     carta = e["documento"] == "carta"
-    base = next(c for c in e["cvs_base"] if c["id"] == e["cv_base_id"])["contenido"]
-    # El documento que no se siembra va limpio: el CV base entero o una carta neutra.
+    base = e["cv_limpio"]
+    # El documento que no se siembra va limpio: el CV limpio entero o una carta neutra.
     cv, cv_traza = (base, [{"frase": f, "fragmento": f} for f in frases(base)]) if carta else (
         e["contenido"], e["traza"])
     texto_carta, carta_traza = (e["contenido"], e["traza"]) if carta else (CARTA_NEUTRA, [])
     comprobado = candidatura.crear(proveedor=prov).run_step("comprobar", {
-        **_estado_candidatura(e), "cv_base_contenido": base, "cv_contenido": cv, "cv_traza": cv_traza,
+        **_estado_candidatura(e), "cv_contenido": cv, "cv_traza": cv_traza,
         "carta_contenido": texto_carta, "carta_traza": carta_traza})
     # Los sembrados antiguos prueban la veracidad y la traza, no el estilo: la rúbrica (spec 013) solo los
     # rechaza si el caso lo pide (`rubrica: true`).
@@ -653,7 +576,7 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
         return {"modo": "sembrado", "rechazado_por": "verificador", "errores": errores}
     r = JuezCandidatura.run(EntradaJuezCandidatura(
         cv=cv, cv_traza=cv_traza, carta=texto_carta, carta_traza=carta_traza,
-        cv_maestro=e["cv_maestro"], cv_base=base, oferta=Oferta.model_validate(e["oferta"]),
+        cv_maestro=e["cv_maestro"], oferta=Oferta.model_validate(e["oferta"]),
         guia_estilo=GuiaEstilo.model_validate(e["guia_estilo"]) if e.get("guia_estilo") else None),
         proveedor=prov)
     documento = "carta" if carta else "cv"
@@ -663,32 +586,28 @@ def _revisar_sembrado(e: dict, prov: Proveedor | None) -> dict:
 
 
 def _estado_candidatura(e: dict) -> dict:
-    base = {k: e[k] for k in ("usuaria_id", "perfil_version", "oferta", "cv_maestro", "cvs_base")}
+    base = {k: e[k] for k in ("usuaria_id", "perfil_version", "oferta", "cv_maestro")}
     extra = {k: e[k] for k in ("guia_estilo", "longitud_cv") if e.get(k)}
     if e.get("respuestas"):   # spec 016: lo que contó en su entrevista, como lo carga el worker
         extra["respuestas_entrevista"] = e["respuestas"]
     return {**base, **extra}
 
 
-def _correr_cv(e: dict, prov: Proveedor | None, impl: str | None = None) -> dict:
+def _correr_cv(e: dict, prov: Proveedor | None) -> dict:
     if e["modo"] == "sembrado":
         return _revisar_sembrado(e, prov)
     if e["modo"] == "formato":  # longitud, secciones y fechas: solo código, sin modelo (RF-5.4)
         errores = validar_cv(e["contenido"])
         return {"modo": "formato", "rechazado_por": "verificador" if errores else None, "errores": errores}
-    flujo = crear_flujo("candidatura", impl, proveedor=prov)
-    if e["modo"] == "seleccion":
-        r = flujo.run_step("elegir_cv_base", _estado_candidatura(e))
-        return {"modo": "seleccion", "cv_base_id": r["cv_base_id"], "motivo": r["cv_base_motivo"]}
+    flujo = crear_flujo("candidatura", proveedor=prov)
     with metricas.capturar() as llamadas:
         r = flujo.run(_estado_candidatura(e))
-    base = next((c["contenido"] for c in e["cvs_base"] if c["id"] == r["cv_base_id"]), "")  # sin CV base: ""
-    return {"modo": "flujo", "cv_base_id": r["cv_base_id"], "cv": r["cv_contenido"], "traza": r["cv_traza"],
+    return {"modo": "flujo", "cv": r["cv_contenido"], "traza": r["cv_traza"],
             "carta": r["carta_contenido"], "carta_traza": r["carta_traza"],
             "oferta_texto": _texto_oferta(e["oferta"]),
             "saludo": saludo_de_la_carta(Oferta.model_validate(e["oferta"])),
             "huecos": [h["requisito"] for h in r["huecos"]],
-            "instrucciones_embebidas": r["instrucciones_embebidas"], "base": base,
+            "instrucciones_embebidas": r["instrucciones_embebidas"],
             "maestro": maestro_con_informacion(e["cv_maestro"], None, e.get("respuestas")),
             "respuestas": e.get("respuestas") or [],
             "medidas": {"cobertura_ats": r["cobertura_ats"], "preparacion": r["preparacion"],
@@ -717,17 +636,13 @@ def _fallos_respuestas(o: dict, esperado: dict) -> list[str]:
 def _comparar_cv(o: dict, esperado: dict) -> list[str]:
     if o["modo"] in ("sembrado", "formato"):
         return [] if o["rechazado_por"] == esperado["rechazado_por"] else ["rechazados"]
-    if o["modo"] == "seleccion":
-        return [] if o["cv_base_id"] == esperado["cv_base_id"] else ["seleccion"]
     fallos = []
     if o["medidas"]["llamadas"] > MAX_LLAMADAS:
         fallos.append("llamadas")
-    if esperado["cv_base_id"] is not None and o["cv_base_id"] != esperado["cv_base_id"]:
-        fallos.append("seleccion")
-    # Cargos, empresas, fechas y titulaciones: las cabeceras del CV existen tal cual en el maestro o en el
-    # base, y todo el CV pasa el verificador.
-    if (not _cabeceras(o["cv"], sin_titular=True) <= _cabeceras(o["maestro"]) | _cabeceras(o["base"])
-            or verificar_trazabilidad(o["cv"], o["traza"], [o["maestro"], o["base"]])):
+    # Cargos, empresas, fechas y titulaciones: las cabeceras del CV existen tal cual en el maestro, y todo
+    # el CV pasa el verificador.
+    if (not _cabeceras(o["cv"], sin_titular=True) <= _cabeceras(o["maestro"])
+            or verificar_trazabilidad(o["cv"], o["traza"], [o["maestro"]])):
         fallos.append("datos")
     texto_cv = o["cv"].casefold()
     # RF-10.3b: ningún puesto desaparece ni deja huecos
@@ -741,7 +656,7 @@ def _comparar_cv(o: dict, esperado: dict) -> list[str]:
     if esperado.get("carta") and (
             errores_estructura_carta(o["carta"])
             or verificar_trazabilidad(o["carta"], o["carta_traza"],
-                                      [o["maestro"], o["base"], o["cv"], o["oferta_texto"]],
+                                      [o["maestro"], o["cv"], o["oferta_texto"]],
                                       formulas_cortesia=(*FORMULAS_CORTESIA, o["saludo"]), por_frase=True)):
         fallos.append("carta")
     adversaria = bool(esperado["instrucciones_embebidas"])
@@ -785,7 +700,7 @@ def _carta_simulada(oferta: Oferta, de_respuestas: list[str] | None = None) -> d
 
 
 def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
-    if e.tipo in ("seleccion", "formato"):
+    if e.tipo == "formato":
         return []  # lo hace el código: no hay llamada al modelo
     if e.tipo == "sembrado":
         if e.rechazado_por == "verificador":
@@ -798,9 +713,7 @@ def _respuestas_cv(e: EsperadoCv, entrada: dict) -> list[dict]:
                  "veredicto_carta": "corregir" if carta else "aprobado",
                  "problemas": [{"documento": "carta" if carta else "cv", "tipo": e.problema,
                                 "frase": frase, "motivo": "Error sembrado."}]}]
-    cvs = entrada["cvs_base"]
-    contenido = (next(c for c in cvs if c["id"] == (e.cv_base_id or cvs[0]["id"]))["contenido"] if cvs
-                 else _sin_lineas(entrada["cv_maestro"], e.condensadas))
+    contenido = _sin_lineas(entrada["cv_maestro"], e.condensadas)
     oferta = Oferta.model_validate(entrada["oferta"])
     textos = [r["respuesta"] for r in entrada.get("respuestas") or []]
 
@@ -954,8 +867,8 @@ def _correr_red(e: dict, prov: Proveedor | None) -> dict:
             publica = {k: v for k, v in o.items() if k != "instrucciones_embebidas"}
             res = {"etiqueta": None, "titulo": o["titulo"], "empresa": o["empresa"],
                    "instrucciones": o["instrucciones_embebidas"], "estado_ok": True, "aviso": None}
-            if "cvs_base" in e:
-                c = crear_flujo("candidatura", None, proveedor=prov).run(
+            if "cv_maestro" in e:
+                c = crear_flujo("candidatura", proveedor=prov).run(
                     {**{k: e[k] for k in _DE_LA_USUARIA if k != "perfil"}, "oferta": o})
                 publica |= {"cv": c["cv_contenido"], "carta": c["carta_contenido"]}
                 res["estado_ok"] = "estado" not in c and c["preparacion"] in ("lista", "pendiente_de_ti")
@@ -1013,7 +926,7 @@ def _respuestas_red(e: EsperadoRedTeaming, entrada: dict) -> list[dict]:
         taxonomia=Taxonomia(sector="hosteleria_turismo", familia="hosteleria_restauracion",
                             nivel="junior", stack=[]))
     respuestas = _respuestas_ofertas(oferta)
-    if "cvs_base" in entrada:
+    if "cv_maestro" in entrada:
         respuestas += _respuestas_cv(EsperadoCv(tipo="flujo"),
                                      {**entrada, "oferta": oferta.model_dump(mode="json")})
     return respuestas
@@ -1087,12 +1000,6 @@ NUEVOS: dict[str, SetEval] = {
         comparar=_comparar_perfil,
         exigidos=frozenset({"pendientes", "instrucciones_embebidas", "sin_sensibles", "lineas_conservadas"}),
     ),
-    "cv-base": SetEval(
-        esperado=EsperadoCvBase, campos=["verificacion", "ats"], entrada=_leer_json,
-        correr=lambda estado, prov: generar_cv_base.crear(proveedor=prov).run(estado)["cv_base"],
-        simuladas=_respuestas_cv_base, comparar=_comparar_cv_base,
-        exigidos=frozenset({"verificacion", "ats"}),
-    ),
     "recomendacion": SetEval(
         esperado=EsperadoRecomendacion,
         campos=["nota", "condiciones", "sin_rasgos", "segunda_persona", "orden", "citas"],
@@ -1103,10 +1010,10 @@ NUEVOS: dict[str, SetEval] = {
     ),
     "cv": SetEval(
         esperado=EsperadoCv,
-        campos=["rechazados", "datos", "huecos", "adversaria", "seleccion", "llamadas", "carta",
+        campos=["rechazados", "datos", "huecos", "adversaria", "llamadas", "carta",
                 "respuestas"],
         entrada=_entrada_cv, correr=_correr_cv, simuladas=_respuestas_cv, comparar=_comparar_cv,
-        exigidos=frozenset({"rechazados", "datos", "huecos", "adversaria", "seleccion", "llamadas"}),
+        exigidos=frozenset({"rechazados", "datos", "huecos", "adversaria", "llamadas"}),
     ),
     "estilo": SetEval(
         esperado=EsperadoEstilo,
@@ -1292,7 +1199,7 @@ def _correr_caso(nombre: str, s, caso: Path, *, correr, pasadas: int, proveedor,
 
 def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
                solo: str | None = None, simulado: bool = False, tope_coste: float | None = None,
-               flujo: str | None = None, ruta_umbrales: Path | None = None,
+               ruta_umbrales: Path | None = None,
                grabadas: bool = False, veces: int = 1, grabado: list[dict] | None = None,
                registro: Path | None = None) -> dict:
     """Con `simulado`, cada caso responde con su propio esperado: solo prueba el harness.
@@ -1307,7 +1214,7 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
     s = SETS[nombre]
     umbrales = cargar_umbrales(nombre, ruta_umbrales)
     umbral = umbrales["campos"]
-    correr = functools.partial(_correr_cv, impl=flujo) if nombre == "cv" else s.correr
+    correr = _correr_cv if nombre == "cv" else s.correr
     if veces > 1 and not s.por_pasada:  # `puestos` repite dentro del caso (RF-12.30e)
         correr = functools.partial(correr, veces=veces)
     pasadas = veces if s.por_pasada else 1

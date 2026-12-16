@@ -13,20 +13,18 @@ from sqlalchemy import Connection, text
 @dataclass(frozen=True)
 class Tabla:
     nombre: str
-    via: str   # «usuaria_id»: columna propia; «hilo»: colgada de `candidaturas` por `thread_id`
+    via: str   # cómo se llega a ella; hoy siempre «usuaria_id», su columna propia
 
-
-HILOS = ("checkpoint_writes", "checkpoint_blobs", "checkpoints")
 
 # De las hojas a la raíz: ninguna fila queda apuntada por otra al borrarla.
 TABLAS: tuple[Tabla, ...] = (
-    *(Tabla(n, "hilo") for n in HILOS),
     *(Tabla(n, "usuaria_id") for n in (
         "tandas_envio", "datos_envio", "correos_entrantes", "correos_vistos", "direcciones_horma", "envios",
         "puestos_envio", "envio_usuaria",
         "respuestas", "entrevistas", "candidatura_eventos", "cv_base_versiones", "descartes", "matches",
         "importaciones", "ideas_logros", "estilo", "origen", "avisos_vistos", "ajustes_perfil",
-        "preferencias", "cv_archivos", "consentimientos", "tareas", "candidaturas", "cv_base", "perfiles",
+        "preferencias", "cv_archivos", "consentimientos", "consumo", "paquetes",
+        "pases", "tareas", "candidaturas", "cv_base", "perfiles",
         "ofertas")),
 )
 

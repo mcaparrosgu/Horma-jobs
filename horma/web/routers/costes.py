@@ -1,11 +1,14 @@
 """Pantalla de costes y errores, solo para administradoras (RF-4.7)."""
+from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Request
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
 
-from horma.web.auth.sesion import exigir_admin
+from horma.web.auth.sesion import exigir_admin, exigir_admin_con_csrf
 from horma.web.services import costes as servicio
+from horma.web.services import pases, topes
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -19,3 +22,71 @@ def pagina():
 @router.get("/api/costes", dependencies=[Depends(exigir_admin)])
 def resumen(request: Request):
     return servicio.resumen(request.app.state.engine)
+
+
+class Plan(BaseModel):
+    candidaturas_periodo: int | None = Field(default=None, ge=0, le=10_000)
+    tope_periodo_usd: float | None = Field(default=None, ge=0, le=10_000)
+    tope_dia_usd: float | None = Field(default=None, ge=0, le=10_000)
+    tope_dia_paquete_usd: float | None = Field(default=None, ge=0, le=10_000)
+    puntuar_dia_usd: float | None = Field(default=None, ge=0, le=10_000)
+
+
+class Ajustes(BaseModel):
+    pase_dias: int | None = Field(default=None, ge=1, le=3650)
+    paquete_candidaturas: int | None = Field(default=None, ge=1, le=10_000)
+    paquete_usd: float | None = Field(default=None, ge=0, le=10_000)
+    gratuito_puntuar: int | None = Field(default=None, ge=0, le=1_000)
+
+
+NO_PLAN = "No existe ese plan."
+
+
+@router.put("/api/costes/planes/{clave}", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def guardar_plan(clave: str, datos: Plan, request: Request):
+    if not topes.guardar_plan(request.app.state.engine, clave, datos.model_dump(exclude_none=True)):
+        raise HTTPException(status_code=404, detail=NO_PLAN)
+    return Response(status_code=204)
+
+
+@router.post("/api/costes/planes/{clave}/fabrica", status_code=204,
+             dependencies=[Depends(exigir_admin_con_csrf)])
+def plan_de_fabrica(clave: str, request: Request):
+    if not topes.plan_de_fabrica(request.app.state.engine, clave):
+        raise HTTPException(status_code=404, detail=NO_PLAN)
+    return Response(status_code=204)
+
+
+@router.put("/api/costes/ajustes", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def guardar_ajustes(datos: Ajustes, request: Request):
+    topes.guardar_ajustes(request.app.state.engine, datos.model_dump(exclude_none=True))
+    return Response(status_code=204)
+
+
+@router.post("/api/costes/ajustes/fabrica", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def ajustes_de_fabrica(request: Request):
+    topes.ajustes_de_fabrica(request.app.state.engine)
+    return Response(status_code=204)
+
+
+class CodigoNuevo(BaseModel):
+    usos_max: int = Field(default=1, ge=1, le=10_000)   # para una entidad, varios (RF-17.24b)
+    caduca_en: date | None = None
+
+
+@router.get("/api/costes/codigos", dependencies=[Depends(exigir_admin)])
+def codigos(request: Request):
+    return {"codigos": pases.listar(request.app.state.engine)}
+
+
+@router.post("/api/costes/codigos", status_code=201, dependencies=[Depends(exigir_admin_con_csrf)])
+def crear_codigo(datos: CodigoNuevo, request: Request):
+    return {"codigo": pases.crear(request.app.state.engine, datos.usos_max, datos.caduca_en)}
+
+
+@router.post("/api/costes/codigos/{codigo}/desactivar", status_code=204,
+             dependencies=[Depends(exigir_admin_con_csrf)])
+def desactivar_codigo(codigo: str, request: Request):
+    if not pases.desactivar(request.app.state.engine, codigo):
+        raise HTTPException(status_code=404, detail="No existe ese código.")
+    return Response(status_code=204)

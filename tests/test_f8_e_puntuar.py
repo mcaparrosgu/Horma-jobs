@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from horma import config
-from horma.flows.grafo import LangGraphFlow
 from horma.flows.plain import PlainFlow
 from horma.flows.recomendar import TANDA
 from horma.flows.recomendar import crear as crear_recomendar
@@ -27,16 +26,9 @@ def _lineal(clase, **kw):
                  aristas={"a": "b"}, inicio="a", finales={"b"}, **kw)
 
 
-def test_al_paso_se_llama_una_vez_por_paso_en_plain():
+def test_al_paso_se_llama_una_vez_por_paso():
     vistos = []
     _lineal(PlainFlow, al_paso=vistos.append).run({})
-    assert vistos == ["a", "b"]
-
-
-def test_al_paso_se_llama_una_vez_por_paso_en_langgraph():
-    vistos = []
-    f = _lineal(LangGraphFlow, claves={"a", "b"}, al_paso=vistos.append)
-    f.run({})
     assert vistos == ["a", "b"]
 
 
@@ -297,7 +289,8 @@ def test_en_marcha_devuelve_la_tarea_en_curso(app, motor_app, motor_migrador):
 
 
 @pytest.mark.bd
-def test_con_el_gasto_del_dia_en_el_tope_no_se_lanza(app, motor_app, motor_migrador):
+def test_con_el_gasto_del_dia_en_el_tope_no_se_lanza(tope_dia, app, motor_app, motor_migrador):
+    tope_dia(1.0)
     c, h = entrar(app)
     u = usuaria(motor_migrador)
     perfil_hecho(motor_app, u)
@@ -354,7 +347,9 @@ def test_puntuar_ahora_una_oferta_que_ya_se_esta_puntuando_da_409(app, motor_app
 
 
 @pytest.mark.bd
-def test_puntuar_ahora_con_poco_presupuesto_limita_el_tope_de_la_tarea(app, motor_app, motor_migrador):
+def test_puntuar_ahora_con_poco_presupuesto_limita_el_tope_de_la_tarea(
+        tope_dia, app, motor_app, motor_migrador):
+    tope_dia(1.0)
     c, h = entrar(app)
     u = usuaria(motor_migrador)
     perfil_hecho(motor_app, u)
@@ -373,7 +368,8 @@ def _pendientes(motor):
 
 
 @pytest.mark.bd
-def test_con_1_usd_gastado_ningun_tipo_se_encola(app, motor_app, motor_migrador):
+def test_con_1_usd_gastado_ningun_tipo_se_encola(tope_dia, app, motor_app, motor_migrador):
+    tope_dia(1.0)
     c, h = entrar(app)
     u = usuaria(motor_migrador)
     perfil_hecho(motor_app, u)
@@ -391,7 +387,8 @@ def test_con_1_usd_gastado_ningun_tipo_se_encola(app, motor_app, motor_migrador)
 
 
 @pytest.mark.bd
-def test_una_oferta_propia_sin_presupuesto_queda_pendiente_y_se_procesa_cuando_vuelve(app, motor_app, motor_migrador):  # noqa: E501
+def test_una_oferta_propia_sin_presupuesto_queda_pendiente_y_se_procesa_cuando_vuelve(tope_dia, app, motor_app, motor_migrador):  # noqa: E501
+    tope_dia(1.0)
     from horma.web.services import ofertas as servicio
     c, h = entrar(app)
     u = usuaria(motor_migrador)
@@ -429,5 +426,5 @@ def test_el_analisis_de_una_oferta_propia_gasta_del_presupuesto_de_su_duena(app,
 
 def test_config_sin_los_limites_antiguos():
     a = config.Ajustes()
-    assert a.presupuesto_diario_usd == 1.0
+    assert not hasattr(a, "presupuesto_diario_usd")  # spec 017: sale de la tabla `planes`
     assert not hasattr(a, "tope_gasto_diario_puntuar") and not hasattr(a, "max_sueltas_dia")
