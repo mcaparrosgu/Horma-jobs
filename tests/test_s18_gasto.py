@@ -95,8 +95,8 @@ class Caro:
         return Respuesta(texto=json.dumps(self._r.pop(0)), tokens_entrada=0, tokens_salida=self._tokens)
 
 
-def test_dos_tareas_seguidas_de_la_misma_usuaria_la_segunda_ve_lo_gastado_por_la_primera(monkeypatch, motor_app, motor_migrador, bd_limpia):
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.05)
+def test_dos_tareas_seguidas_de_la_misma_usuaria_la_segunda_ve_lo_gastado_por_la_primera(tope_dia, monkeypatch, motor_app, motor_migrador, bd_limpia):
+    tope_dia(0.05)
     ana = _usuaria(motor_migrador, "ana")
     _oferta(motor_app, usuaria_id=ana)
     _oferta(motor_app, TEXTO + " (otra)", usuaria_id=ana)
@@ -110,8 +110,8 @@ def test_dos_tareas_seguidas_de_la_misma_usuaria_la_segunda_ve_lo_gastado_por_la
     assert 0.05 <= gasto <= 0.05 + 0.02 + 1e-6
 
 
-def test_cada_usuaria_con_su_tope_lo_de_una_no_frena_a_la_otra(monkeypatch, motor_app, motor_migrador, bd_limpia):
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.05)
+def test_cada_usuaria_con_su_tope_lo_de_una_no_frena_a_la_otra(tope_dia, monkeypatch, motor_app, motor_migrador, bd_limpia):
+    tope_dia(0.05)
     ana, eva = _usuaria(motor_migrador, "ana"), _usuaria(motor_migrador, "eva")
     _oferta(motor_app, usuaria_id=ana)
     _oferta(motor_app, TEXTO + " (de Eva)", usuaria_id=eva)
@@ -120,10 +120,10 @@ def test_cada_usuaria_con_su_tope_lo_de_una_no_frena_a_la_otra(monkeypatch, moto
     assert worker.procesar_una(motor_app, barata, resolver=None) == "hecha"  # la de Eva sigue con todo su día
 
 
-def test_sin_presupuesto_al_empezar_no_llama_al_modelo_y_termina_con_el_texto_de_rf_10_9c(monkeypatch, motor_app, motor_migrador, bd_limpia):
+def test_sin_presupuesto_al_empezar_no_llama_al_modelo_y_termina_con_el_texto_de_rf_10_9c(tope_dia, monkeypatch, motor_app, motor_migrador, bd_limpia):
     ana = _usuaria(motor_migrador, "ana")
     _oferta(motor_app, usuaria_id=ana)
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.0)
+    tope_dia(0.0)
     p = ProveedorSimulado([BUENA, AUDITOR, TAX])
     assert worker.procesar_una(motor_app, p, resolver=None) == "error"
     assert p.llamadas == [] and _tareas(motor_app)[0][2] == presupuesto.TEXTO

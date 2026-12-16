@@ -82,21 +82,21 @@ def test_borrar_el_ultimo_deja_sin_perfil_y_las_candidaturas_siguen(
     assert [t for t in _tareas(motor_app, u, "perfilar") if t[1] == "pendiente"] == []   # no se rehace nada
 
 
-def test_sin_presupuesto_el_cv_se_borra_y_el_perfil_se_rehace_despues(motor_app, bd_limpia, tmp_path,
+def test_sin_presupuesto_el_cv_se_borra_y_el_perfil_se_rehace_despues(
+        tope_dia, motor_app, bd_limpia, tmp_path,
                                                                     monkeypatch):
     u, _ = _usuarias(motor_app)
     a = _con_archivo(motor_app, u, "A", CV, tmp_path, monkeypatch)
     b = _con_archivo(motor_app, u, "B", CV_B, tmp_path, monkeypatch)
     _construir(motor_app, u, (a, CV, "Camarera", "Bar Sol"), (b, CV_B, "Dependienta", "Moda Sur"))
-    from horma.config import ajustes
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.0)
+    tope_dia(0.0)
     antes = len(_tareas(motor_app, u, "perfilar"))
     assert servicio_cv.eliminar(motor_app, u, a)
     assert len(_tareas(motor_app, u, "perfilar")) == antes                     # sin tarea hoy
     with sesion_de(motor_app, u) as s:
         assert [c["id"] for c in repo_cv.listar(s)] == [b]
     assert servicio_cv.rehacer_aplazados(motor_app) == 0                        # sigue sin presupuesto
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 1.0)
+    tope_dia(2.0)
     assert servicio_cv.rehacer_aplazados(motor_app) == 1                        # mañana
     assert len(_tareas(motor_app, u, "perfilar")) == antes + 1
     assert servicio_cv.rehacer_aplazados(motor_app) == 0                        # no se encola dos veces

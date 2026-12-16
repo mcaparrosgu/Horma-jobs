@@ -36,7 +36,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   (D-296).*
 
 ### `gasto-topes` (RF-17.1 a 17.13, 17.20 a 17.24c, 17.26 a 17.28) 🔒 paso 4 (015) en `main`
-- [ ] T02 — Migración `s17_gasto`: `planes` con `gratuito` y `pase` y sus valores de fábrica, las cuatro claves de
+- [x] T02 — Migración `s17_gasto`: `planes` con `gratuito` y `pase` y sus valores de fábrica, las cuatro claves de
   `ajustes_sistema`, `pases`, `paquetes`, `codigos_pase`, `consumo`, `usuarias.puntuadas_gratis_en`,
   `candidaturas.contada_en` y `contada_de`, `en_espera` con `espera` y `espera_desde`, `tareas.sola`, las funciones
   `gasto_periodo_usuaria`, `gasto_sola_hoy`, `saldo_paquete`, `canjear_codigo` y `uso_por_usuaria`, y un pase de 30
@@ -45,7 +45,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     y `consumo` con RLS (otra usuaria no los lee) y en el registro (el test RT-22 de la 015 los encuentra; «Borrar mi
     cuenta» los vacía); `gasto_periodo_usuaria` suma desde el inicio del periodo, también el análisis de sus ofertas
     propias; `saldo_paquete` resta lo gastado; `uso_por_usuaria` no devuelve identificadores.
-- [ ] T03 — `presupuesto.margen()` y `periodo()`, usados al encolar y al empezar la tarea; fuera `_restante_del_dia`,
+- [x] T03 — `presupuesto.margen()` y `periodo()`, usados al encolar y al empezar la tarea; fuera `_restante_del_dia`,
   `restante_hoy` y `presupuesto_diario_usd`.
   - **Test (worker con tope bajo, RF-17.28):** en los dos planes, con el tope del día, del periodo y de puntuar sola a
     0,05 USD, ninguna tarea pasa ninguno en más de una llamada; con dos `worker`, tampoco; cambiar un valor en `planes`
@@ -53,18 +53,18 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     el día; al acabar el pase vuelve al gratuito y su periodo es el mes; un pase activado con otro en vigor empieza al
     acabar ese; cada candidatura de paquete que queda o gastada en el periodo sube el tope 0,24 USD; en el gratuito con
     saldo de paquete, el tope del día es 0,50.
-- [ ] T04 — Contador de candidaturas (RF-17.9 y 17.10), del pase y del paquete.
+- [x] T04 — Contador de candidaturas (RF-17.9 y 17.10), del pase y del paquete.
   - **Test:** cuenta una al quedar `lista` y otra al quedar `pendiente_de_ti`; ninguna con error, reintentos ni
     «Volver a preparar»; borrar una contada no devuelve nada; dos peticiones seguidas con una sola libre: la segunda
     no se prepara y no cuenta (queda en espera, T06); las del paquete se gastan después de las del pase y su saldo pasa
     al periodo siguiente; las del pase, no.
-- [ ] T05 — Puntuar sola (RF-17.11 a 17.13): `sola` en lo que se puntúa al abrir Ofertas con pase y en las 10 del
+- [x] T05 — Puntuar sola (RF-17.11 a 17.13): `sola` en lo que se puntúa al abrir Ofertas con pase y en las 10 del
   gratuito; «Puntuar ahora» del gratuito, solo con saldo de paquete.
   - **Test:** con pase, al abrir, se para al llegar a 0,10 USD y deja el resto sin puntuar, de más a menos parecida;
     con ese tope agotado, guardar «Qué buscas» y «Puntuar ahora» siguen puntuando del día; en el gratuito, la primera
     vez puntúa sus 10 más parecidas y después nada, ni al guardar «Qué buscas»; «Puntuar ahora» sin saldo de paquete
     da 409 y con saldo puntúa; las descartadas nunca se puntúan; sin ofertas pendientes no se llama al modelo.
-- [ ] T06 — Sin margen (RF-17.20 a 17.23, D-277): la candidatura «mañana» o «guardada», `preparar_en_espera` en
+- [x] T06 — Sin margen (RF-17.20 a 17.23, D-277): la candidatura «mañana» o «guardada», `preparar_en_espera` en
   `comprobar_aplazadas` y las rutas de preparar, preparar las guardadas y quitar; ofertas propias y perfil con la
   fecha; estilo, URL, «Puntuar ahora» y entrevista, sin encolar.
   - **Test:** sin margen del día, pedirla sin pulsar nada da 409 con fecha y no crea nada; con «Preparar mañana» queda
@@ -74,18 +74,23 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     llega el margen; una con la oferta cerrada no se prepara y se cierra con el texto de RF-17.21b; «Quitar» la borra
     sin contar; otra usuaria no ve ni toca las suyas; ofertas propias y perfil quedan para mañana, el fin del pase o el
     día 1 con su fecha; estilo, URL y entrevista sin margen no se encolan.
-- [ ] T06b — Pases y códigos (RF-17.1b, 17.24b y 17.24c): `activar_pase`, `canjear` y sus rutas, de la usuaria y de
+- [x] T06b — Pases y códigos (RF-17.1b, 17.24b y 17.24c): `activar_pase`, `canjear` y sus rutas, de la usuaria y de
   Admin.
   - **Test:** un código válido activa un pase de 30 días; con otro en vigor, empieza al acabar ese; uno inexistente,
     caducado, desactivado o sin usos no activa nada y da el mismo mensaje; la misma usuaria no canjea dos veces el
     mismo código; uno de 3 usos vale para tres usuarias y no para la cuarta; el canje tiene límite de ritmo; solo una
     administradora crea o desactiva códigos y con CSRF; la lista de Admin lleva usos y nunca identificadores de
     usuarias.
-- [ ] T07 — Alerta `tope_usuarias` (RF-17.26). Cierre: suite en verde, `specs/index.md` al día y PR.
+- [x] T07 — Alerta `tope_usuarias` (RF-17.26). Cierre: suite en verde, `specs/index.md` al día y PR.
   - **Test:** con una usuaria en su tope del día sale una alerta al día, sin identificadores; sin ninguna, no sale; la
     de más de 5 USD al día sigue igual.
 
-### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 la rama anterior en `main`
+> **Relevo (10-dic, `gasto-topes` construida: T02 a T07).** PR #138 en verde, **sin fusionar** hasta el 16-dic
+> (toca el worker y el gasto). Antes de levantar el entorno del carril, `alembic downgrade 0062` y `upgrade` (la del gasto, hoy 0064, ha
+> cambiado). La pantalla de «en espera», «guardada» y «Tengo un código» es de `gasto-pantallas` (T08), que sigue en una
+> sesión nueva, en su rama creada desde `gasto-topes`; se fusiona después de ella.
+
+### `gasto-pantallas` (RF-17.14 a 17.19, 17.22, 17.24, 17.24b, 17.25, 17.27) 🔒 fusionar, después de la rama anterior
 - [ ] T08 — `GET /api/uso` y lo que ve la usuaria: contador y avisos en Candidaturas, el texto del gratuito con «Ver un
   ejemplo» y «Tengo un código», el canje, «Preparar mañana», «Guardar oferta» y «Guardar para enero» con sus textos
   (F19, apartado 2; F8, apartados 4 y 8), la pregunta al volver a tener candidaturas, el hueco de los botones de compra

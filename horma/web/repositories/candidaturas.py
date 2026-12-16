@@ -143,6 +143,44 @@ def reiniciar_preparacion(s: Session, candidatura_id: int) -> None:
                    "actualizado_en = now() where id = :i"), {"i": candidatura_id})
 
 
+def esperar(s: Session, candidatura_id: int, espera: str, periodo_desde) -> None:
+    """`espera_desde` guarda el inicio del periodo en que se pidió (RF-17.20)."""
+    s.execute(text("update candidaturas set preparacion = 'en_espera', espera = :e, espera_desde = :d, "
+                   "actualizado_en = now() where id = :i"),
+              {"i": candidatura_id, "e": espera, "d": periodo_desde})
+
+
+def guardada(s: Session, candidatura_id: int) -> None:
+    """Una de «mañana» que ya no se prepara sola. No toca `actualizado_en`."""
+    s.execute(text("update candidaturas set espera = 'guardada' where id = :i"), {"i": candidatura_id})
+
+
+def en_espera_para_preparar(s: Session, candidatura_id: int) -> dict | None:
+    """Bloquea la fila: dos peticiones a la vez no la encolan dos veces."""
+    sql = "select * from candidaturas where id = :i and preparacion = 'en_espera' for update"
+    f = s.execute(text(sql), {"i": candidatura_id}).mappings().first()
+    return dict(f) if f else None
+
+
+def guardadas(s: Session) -> list[int]:
+    return [f[0] for f in s.execute(text(
+        "select id from candidaturas where preparacion = 'en_espera' and espera = 'guardada' "
+        "order by actualizado_en, id"))]
+
+
+def sacar_de_espera(s: Session, candidatura_id: int, preparacion: str,
+                    motivo_error: str | None = None) -> None:
+    s.execute(text("update candidaturas set preparacion = :p, espera = null, espera_desde = null, "
+                   "motivo_error = :m, actualizado_en = now() where id = :i"),
+              {"i": candidatura_id, "p": preparacion, "m": motivo_error})
+
+
+def en_espera_de_manana(s: Session) -> list[tuple[int, int]]:
+    """(usuaria, candidatura), por orden de llegada. Solo en modo sistema."""
+    return [(f[0], f[1]) for f in s.execute(text(
+        "select usuaria_id, candidatura_id from candidaturas_en_espera()"))]
+
+
 def marcar_enviada(s: Session, candidatura_id: int, fecha, canal: str | None, canal_otro: str | None) -> None:
     s.execute(text("update candidaturas set estado = 'enviada', enviada_en = :f, canal = :c, "
                    "canal_otro = :o, actualizado_en = now() where id = :i"),
