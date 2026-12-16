@@ -351,3 +351,57 @@ def test_con_una_en_curso_con_latido_la_cola_sigue_sana_y_una_pendiente_reciente
         c.execute(text("update tareas set estado='hecha' where estado='en_curso'"))
         c.execute(text("update tareas set creada_en = now() - interval '9 minutes'"))
     assert web.get("/salud/cola").status_code == 200
+
+
+# --- Spec 010 · T81 (RF-10.21 a 10.21c): primero lo que ella espera ---
+@pytest.mark.usefixtures("bd_limpia")
+def test_con_dueña_antes_que_las_del_sistema_y_como_escribes_detras_de_las_suyas(motor_app, motor_migrador):
+    ana = _usuaria(motor_migrador, "ana")
+    oferta = _tarea(motor_migrador, None, tipo="procesar_oferta", entidad_id=_oferta_catalogo(motor_migrador))
+    estilo = _tarea(motor_migrador, ana, tipo="analizar_estilo")
+    puntuar = _tarea(motor_migrador, ana, tipo="puntuar_propias")
+    salidas = []
+    for _ in range(3):
+        t = cola.reclamar(motor_app)
+        salidas.append(t["id"])
+        with motor_migrador.begin() as c:
+            c.execute(text("update tareas set estado='hecha' where id=:i"), {"i": t["id"]})
+    assert salidas == [puntuar, estilo, oferta]
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_como_escribes_conserva_su_turno_si_ella_tiene_una_candidatura_pendiente(motor_app, motor_migrador):
+    ana = _usuaria(motor_migrador, "ana")
+    estilo = _tarea(motor_migrador, ana, tipo="analizar_estilo")
+    _tarea(motor_migrador, ana, tipo="candidatura", entidad_id=7)
+    _tarea(motor_migrador, ana, tipo="puntuar_propias")
+    assert cola.reclamar(motor_app)["id"] == estilo
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_la_candidatura_pendiente_de_otra_no_adelanta_como_escribes(motor_app, motor_migrador):
+    ana, eva = _usuaria(motor_migrador, "ana"), _usuaria(motor_migrador, "eva")
+    _tarea(motor_migrador, ana, tipo="analizar_estilo")
+    _tarea(motor_migrador, eva, tipo="candidatura", entidad_id=7)
+    puntuar = _tarea(motor_migrador, ana, tipo="puntuar_propias")
+    assert cola.reclamar(motor_app)["id"] == _tarea_de(motor_migrador, "candidatura")
+    with motor_migrador.begin() as c:
+        c.execute(text("update tareas set estado='hecha' where estado='en_curso'"))
+    assert cola.reclamar(motor_app)["id"] == puntuar
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_dos_dueñas_a_la_vez_no_se_bloquean_con_el_nuevo_orden(motor_app, motor_migrador):
+    ana, eva = _usuaria(motor_migrador, "ana"), _usuaria(motor_migrador, "eva")
+    de_ana, de_eva = _tarea(motor_migrador, ana, tipo="puntuar_propias"), _tarea(motor_migrador, eva, tipo="puntuar_propias")
+    assert {cola.reclamar(motor_app)["id"], cola.reclamar(motor_app)["id"]} == {de_ana, de_eva}
+
+
+def _oferta_catalogo(motor):
+    with motor.begin() as c:
+        return c.execute(text("insert into ofertas (texto_crudo) values ('catálogo') returning id")).scalar_one()
+
+
+def _tarea_de(motor, tipo):
+    with motor.begin() as c:
+        return c.execute(text("select id from tareas where tipo = :t"), {"t": tipo}).scalar_one()

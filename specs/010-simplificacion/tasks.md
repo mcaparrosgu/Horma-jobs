@@ -297,10 +297,12 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     vacía las copias de todos los que no han salido (RF-10.19d); quedan las de `enviando`, `enviada` y `sin_confirmar`.
 
 #### `esperas` (tras T50)
-- [ ] T81 — Migración `s11_cola` (RF-10.21 a 10.21c).
+- [x] T81 — Migración `s11_cola` (RF-10.21 a 10.21c); es la 0067, sobre la 0066.
   - **Test:** los dos órdenes del criterio de aceptación; dos dueñas a la vez no se bloquean; los tests de la cola de
     la 018, sin cambios. Al cerrar, una línea aquí con los segundos de «subir el CV» a «primeras notas», antes y
     después, de una subida de Mar.
+    *(Antes, de la base de Mar, 16-dic: de «perfilar» a la primera nota, mediana de 71 s en 38 subidas; la «después», en la
+    prueba T92. Supuesto: el «antes» cuenta también subidas que ya tenían notas de otra versión.)*
 - [ ] T82 — Ofertas: carga a la vez y lista que solo se repinta con una tanda nueva (RF-10.22 a 10.22c).
   - **Test:** en el navegador, `/api/perfil` se pide una vez al abrir y `/api/recomendaciones` no se repite mientras no
     entra una tanda; una petición que falla se ve como hoy. Capturas de `tests/capturas.js` a 1280 y 390 px, en claro y
