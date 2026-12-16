@@ -37,9 +37,6 @@ y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_pues
 
 | Agente | Origen (no inventar) | Texto no fiable | Edad, nacionalidad, art. 9 |
 |---|---|---|---|
-| `extractor_oferta` | Prompt: «copia solo lo que aparece»; vacío si falta | P-NF, G, RT | P-A9 |
-| `auditor_oferta` | `senales_fraude` copiadas literalmente (prompt) | P-NF, G, RT | P-A9 |
-| `clasificador_oferta` | n/a: etiqueta con taxonomía cerrada (esquema) | P-NF, G, RT | P-A9 |
 | `auditor_fuentes` | `citas` literales de las condiciones (prompt) | P-NF, G | P-A9 |
 | `extractor_perfil` | Cita literal por dato; sin cita, no entra (prompt + código) | P-NF, G | P-A9, RP |
 | `clasificador_postulante` | n/a: etiqueta con taxonomía cerrada | P-NF, G | P-A9, RP |
@@ -52,8 +49,8 @@ y 2 aparcados. **Pendientes de revisar** los dos de la spec 012: `sinonimos_pues
 | `analizador_estilo` *(22-nov)* | Cada rasgo lleva una `cita` literal; sin cita, no entra (prompt) | P-NF, G | P-A9 |
 | `analizador_oferta` *(22-nov)* | Prompt: «copia solo lo que aparece»; `senales_fraude` literales | P-NF, G, RT (T19 de la spec 010) | P-A9 |
 
-`generador_cv_base` también está aparcado. `extractor_oferta`, `auditor_oferta` y `clasificador_oferta` siguen
-registrados como reserva de `analizador_oferta` (`HORMA_OFERTA_UN_AGENTE=false`).
+`generador_cv_base` también está aparcado. Los tres agentes de oferta que sustituyó `analizador_oferta` se
+borraron el 12-dic (RF-10.20).
 
 ## Flujo de aprobación y líneas transversales
 
@@ -69,7 +66,7 @@ registrados como reserva de `analizador_oferta` (`HORMA_OFERTA_UN_AGENTE=false`)
 | # | Hallazgo | Estado |
 |---|---|---|
 | 1 | `clasificador_respuesta` no prohibía edad, nacionalidad ni art. 9 en su prompt (solo «no repitas datos personales») | **Arreglado** en T23: línea añadida al prompt y test P-A9 para los 12 |
-| 2 | `generador_cv_base`, `clasificador_oferta`, `clasificador_postulante` y `matcher` dicen «no las ejecutes» pero no tienen campo `instrucciones_embebidas` | **Aceptado:** la línea roja pide registrar; lo registra la puerta (G), solo el tipo de señal y sin texto |
+| 2 | `generador_cv_base`, `clasificador_postulante` y `matcher` dicen «no las ejecutes» pero no tienen campo `instrucciones_embebidas` | **Aceptado:** la línea roja pide registrar; lo registra la puerta (G), solo el tipo de señal y sin texto |
 | 3 | El set `red-teaming` cubre ofertas y correos; no cubre CV con órdenes ni ediciones de la usuaria | **Anotado:** los CV con órdenes los cubren los casos 11 y 12 del eval `perfil` y G; ampliar el set antes de usuarias reales |
 | 4 | Los prompts no se comprueban con evals reales tras el cambio del hallazgo 1 | **Pendiente:** lo mide `evals-reales` en el PR de cierre (`respuestas` debe seguir ≥ umbral). Desde la fase 10, `respuestas` está aparcado y fuera de la CI |
 | 5 | Las filas de `analizador_estilo` y `analizador_oferta` no entraron en la firma del 17-nov | **Cerrado:** firmadas por Mar el 22-nov |
@@ -111,7 +108,8 @@ subencargados, DPA) se anota al leer su documentación, como se hizo con Apify; 
 | **Anthropic** (modelo) | Texto del CV, perfil y oferta que cada agente necesita, con el contacto y los datos delicados ya quitados por código (RF-15.7, T05 y T06) | API de Anthropic, solo por `horma.llm.completar` (RT-02) | Región, retención y DPA |
 | **Google** (inicio de sesión) | Identificador de Google, y correo verificado si lo da | OAuth; el `sub` no va en la cookie (RF-15.25) | Sin gestión de datos más allá del inicio de sesión |
 | **Apify** (lector de URL y fuentes) | Solo URL y texto público de ofertas; ningún dato de usuarias | Ver «Encargados del tratamiento» | Subencargados (sin pedir, decisión del 18-nov) |
-| **OVH** (servidor y almacén de copias) | Toda la base de datos y los CV subidos; las copias, cifradas, en otra región | Servidor en la UE (D-264, spec 018) | DPA y regiones exactas al contratar |
+| **Netcup** (servidor) | Toda la base de datos y los CV subidos | Núremberg, Alemania (D-365, spec 018) | DPA, que se genera en su panel al contratar, y subencargados |
+| **OVH** (almacén de copias) | Solo las copias diarias, cifradas; no tiene las claves | UE, en otra empresa que el servidor (D-365, spec 018) | DPA y región exacta al crear el almacén |
 | **Sentry** (errores) | Trazas de error sin datos personales (RF-18) | Región UE | Plan gratuito: confirmar que respeta la región |
 | **Servicio de aviso** | Solo latidos y estado de la copia y de la cola, sin datos de usuarias | Externo, plan gratuito (spec 018) | Elegirlo y leer su política |
 | **Stripe** (cobro) | Lo que haga falta para cobrar; se define al llegar el cobro | Al llegar el cobro (F8, D-286 a D-288) | Se añade al contratarlo |
@@ -123,7 +121,7 @@ La revisión es mía; la responsabilidad de darla por buena es de Mar.
 
 - [x] Revisada y firmada por Mar (fecha: 17-nov-2026).
 - [x] Filas de `analizador_estilo` y `analizador_oferta` firmadas por Mar (fecha: 22-nov-2026).
-- [x] Tabla de proveedores (spec 015, RF-15.28): lo que recibe cada uno, firmado por Mar (fecha: 8-dic-2026). **Condición:** la columna «Por leer» se cierra antes del paso 9.
+- [x] Tabla de proveedores (spec 015, RF-15.28): lo que recibe cada uno, firmado por Mar (fecha: 8-dic-2026). Después de la firma, por D-365 (13-dic-2026), el servidor pasa de OVH a Netcup y OVH se queda solo con las copias. **Condición:** la columna «Por leer» se cierra antes del paso 9.
 
 **Alcance de la firma:** vale para las líneas rojas **vigentes** de `specs/constitution.md` a 22-nov-2026 (envío solo con aprobación; nunca inferir ni guardar edad, nacionalidad ni art. 9). No fija esas reglas: si cambian, se revisa de nuevo y se firma otra vez. Los hallazgos 3 y 4 siguen abiertos.
 

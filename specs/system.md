@@ -93,7 +93,7 @@ RT-15 a RT-19 se verifican en CI desde la spec 014 (job `calidad`, sin red); RT-
 Estado actual. La historia de cada fase está en su spec.
 
 **Base**
-- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En producción, el mismo Postgres en Docker, en el servidor de OVH y sin puerto abierto, con copia diaria cifrada en otra región (D-264; spec 018).
+- **Base de datos:** PostgreSQL en Docker Compose (api, worker, postgres), con RLS y cola de tareas. Sin Neon. En producción, el mismo Postgres en Docker, en el servidor propio y sin puerto abierto, con copia diaria cifrada en otra empresa (D-264 y D-365; spec 018).
 - **Identidad:** Google OAuth 2.0; sesión en cookie segura, sin el identificador de Google (spec 015); CSRF. Sin
   contraseña propia; el nombre y el correo de su cuenta de Google solo prellenan su contacto de Perfil (RF-13.24 y
   RF-15.2), que no llega a ningún agente (NFR-04). Entrada cerrada hasta el paso 9 (RF-15.1).
@@ -102,18 +102,17 @@ Estado actual. La historia de cada fase está en su spec.
 - **Flujos desde la API:** siempre por cola y worker, con un flag de desarrollo para ejecutarlos en línea. Los routers solo hablan con servicios; qué tarea lanza a cuál está en una tabla (`ENCADENADOS`, en el worker).
 - **Sin RAG:** el match es filtro duro en SQL, pre-orden por taxonomía compartida y puntuación del `matcher` por tandas.
 - **Datos de prueba:** inventados; el repositorio versiona fixtures, nunca datos de una persona.
-- **Despliegue:** local con Docker Compose y PostgreSQL; en producción, el mismo Compose en un servidor de OVH en la UE (paso 11 del PRD, spec 018; D-264), cuando Mar contrate el VPS (D-357). Sustituye a Vercel (profesor, 17-nov; D-252), por coste. Guiones en `deploy/` (preparar, publicar, copia y restaurar); imágenes privadas en GHCR, que el servidor baja con un token de solo lectura (D-269). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
+- **Despliegue:** local con Docker Compose y PostgreSQL; en producción, el mismo Compose en un servidor propio en la UE, en Netcup (paso 11 del PRD, spec 018; D-264 y D-365), con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365). Sustituye a Vercel (profesor, 17-nov; D-252), por coste. Guiones en `deploy/` (preparar, publicar, copia y restaurar); imágenes privadas en GHCR, que el servidor baja con un token de solo lectura (D-269). `main` protegida: `secretos` y `calidad` en cada PR; `evals-reales`, solo a mano hasta el lanzamiento.
   En el servidor: Caddy (único con puertos, 80 y 443), API, cinco `worker` (cola y periódicas, sin repetirse), Postgres,
   ingesta y el navegador del envío (spec 011, bloque F) en su contenedor, que pide el trabajo a la API sin contraseña de la
   base ni clave del modelo (D-256). Se publica al fusionar en `main` (imágenes de la CI, con vuelta atrás); copia
-  diaria cifrada en otra región y aviso externo si algo se para. Lo nuevo sigue diseñándose con tareas programadas que
+  diaria cifrada en otra empresa y aviso externo si algo se para. Lo nuevo sigue diseñándose con tareas programadas que
   se pueden lanzar dos veces y lo que llega de fuera por aviso web.
 - **Correo de la dirección de Horma:** Amazon SES en Irlanda (D-180; spec 011, parte 2, sin construir).
 
 **Agentes** (spec 010 y siguientes)
 - En uso por defecto, 14: `analizador-oferta` (una llamada por oferta), `auditor-fuentes`, `extractor-perfil`, `clasificador-postulante`, `matcher`, `redactor-cv`, `redactor-carta`, `juez-candidatura`, `retocador` (spec 017, bloque V: modelo mayor; reescribe solo las frases que fallan, con su traza, y el código empalma), `analizador-estilo`, `sinonimos-puestos` (spec 012; su set de evals corre en la CI con las respuestas grabadas), `lector-ia` (modelo pequeño: cómo leería el CV un programa de selección) e `ideas-logros` (spec 013). `revisor-explicacion` solo corre en el eval `recomendacion`. **Spec 016:** `entrevistador` (modelo pequeño: elige de 100 preguntas del catálogo, `horma/assets/catalogo_entrevista.json`, las 10-12 de la entrevista inicial o 3-5 de seguimiento; el código comprueba y rellena; flujo `entrevista`, tarea `preparar_entrevista`, set de evals `entrevista`). `orientador-respuesta` (modelo pequeño: al pulsar «Ver respuesta sugerida», una orientación en condicional con su CV y sus respuestas, que no se guarda; el código la comprueba y, si falla, enseña una general; set de evals `orientador-respuesta`). `puntuador` (modelo pequeño: al terminar de dictar pone los signos; el código comprueba que no cambia ninguna palabra; set de evals `puntuacion`).
 - **Tablas de la spec 016** (con dueña y RLS, RT-22): `respuestas` (pregunta, respuesta ya sin líneas delicadas, origen entrevista/contado/formulario, única por usuaria y clave), `entrevistas` (tipo inicial/seguimiento, versión del catálogo, preguntas y lo ya preguntado, `terminada_en`) y el ajuste `entrevista_dificiles` en `ajustes_perfil`.
-- De reserva: `extractor-oferta`, `clasificador-oferta` y `auditor-oferta`, con `HORMA_OFERTA_UN_AGENTE=false`.
 - Del envío (spec 011, parte 2; en modo prueba): `rellenador-formulario` (modelo pequeño; eval `formulario`).
 - Aparcados (código conservado, sin uso ni evals en la CI): `generador-cv-base` y `clasificador-respuesta`, que vuelve
   con el paso 10, al seguir las respuestas de las empresas (D-355).
@@ -149,14 +148,14 @@ Estado actual. La historia de cada fase está en su spec.
 ## Fases
 | Fase | Feature | Agentes que entran | Puerta de salida |
 |---|---|---|---|
-| 0 | [`000-cimientos`](./000-cimientos/clarifications.md) | `extractor-oferta` | Eval en CI sobre 10 fixtures; RLS probada; métricas de cada llamada registradas |
-| 1 | `001-ofertas` | `auditor-oferta`, `clasificador-oferta`, `auditor-fuentes` | Precisión ≥ 0,9 por campo; adversarias 100 % |
+| 0 | [`000-cimientos`](./000-cimientos/clarifications.md) | `extractor-oferta` (sustituido por RF-10.20) | Eval en CI sobre 10 fixtures; RLS probada; métricas de cada llamada registradas |
+| 1 | `001-ofertas` | `auditor-oferta` y `clasificador-oferta` (sustituidos por RF-10.20), `auditor-fuentes` | Precisión ≥ 0,9 por campo; adversarias 100 % |
 | 2 | `002-perfil-recomendacion` | `extractor-perfil`, `clasificador-postulante`, `generador-cv-base`, `matcher` | Evals de perfil y recomendación en verde |
 | 3 | `003-candidatura` | `redactor-cv`, `redactor-carta`, `juez-candidatura`, `clasificador-respuesta` (retirados en el bloque H: `juez-cv`, `juez-carta`, `selector-cv-base`) | Errores sembrados rechazados al 100 %; flujo paso a paso en consola |
 | 4 | `004-langgraph-salida` | ninguno (cambia `clasificador-respuesta`: añade la línea de art. 9) | Misma suite en verde con el motor de entonces (retirado, RF-10.19); umbrales bloqueantes en CI (`evals-reales`, a mano desde la fase 5); red-teaming al 100 %; revisión de líneas rojas firmada |
 | 5 | `005-correcciones-profesor` | `analizador_estilo` (cambian `extractor-perfil`, `juez-candidatura`, `generador-cv-base` y los redactores) | Evals `perfil`, `cv`, `cv-base` y `estilo` en umbral |
 | 6-9 | `006` a `009` (rediseño, ajustes de pantalla, portada de ofertas, CV maestro y entrevista) | `analizador-estilo` sin cambios; ver [`index.md`](./index.md) | Ver cada spec |
-| 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres en el flujo); aparcados `clasificador-respuesta` y `generador-cv-base` | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |
+| 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres, borrados en S11); aparcados `clasificador-respuesta` y `generador-cv-base` | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |
 | 13 | `013-calidad-cv-carta` | `lector-ia` (modelo pequeño: lee el CV como un filtro automático) e `ideas-logros` (preguntas para medir un logro); cambian `juez-candidatura` (preguntas E1-E10), los redactores y `extractor-perfil` | Sets `lector-ia`, `ideas-logros`, `ofertas`, `perfil` y `cv` en umbral; 0 frases sin origen |
 
 Las fases no tienen fechas: se pasa de una a otra cuando se cumple su puerta. Si hace falta
