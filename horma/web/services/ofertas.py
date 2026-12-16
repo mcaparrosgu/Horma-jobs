@@ -100,7 +100,7 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
         oferta_id, estado, nueva = repo.crear(s, texto, fuente_id=fuente_id, clave_id=clave_id,
                                               id_externo=id_externo, url=url, usuaria_id=usuaria_id,
                                               caduca_en=caduca_en, atribucion=atribucion)
-        aplazada = False
+        aplazada = vuelve = None
         cambio = None
         if nueva and fuente_id:
             repo.marcar_ingesta(s, oferta_id, marcas)
@@ -121,10 +121,10 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
             else:
                 try:
                     presupuesto.encolar_oferta_propia(s, usuaria_id, oferta_id, tope, reintentos)
-                except presupuesto.SinPresupuesto:  # se guarda y se analiza en cuanto haya presupuesto
-                    aplazada = True
+                except presupuesto.SinPresupuesto as e:  # se guarda y se analiza en cuanto haya presupuesto
+                    aplazada, vuelve = True, e.vuelve
     return {"id": oferta_id, "estado": estado, "nueva": nueva, **({"cambiada": True} if cambio else {}),
-            **({"aplazada": True} if aplazada else {})}
+            **({"aplazada": True, "vuelve": vuelve} if aplazada else {})}
 
 
 def encolar_propias_aplazadas(engine: Engine) -> int:
@@ -223,9 +223,3 @@ def propias(engine: Engine, usuaria_id: int) -> list[dict]:
 def original(engine: Engine, usuaria_id: int, oferta_id: int) -> dict | None:
     with sesion_de(engine, usuaria_id) as s:
         return repo.original(s, oferta_id)
-
-
-def procesar_en_linea(engine: Engine) -> str | None:
-    """Solo desarrollo (`horma_flujo_en_linea`): procesa una tarea sin worker aparte."""
-    from horma.web.queue import worker  # aquí y no arriba: el worker importa este servicio
-    return worker.procesar_una(engine)

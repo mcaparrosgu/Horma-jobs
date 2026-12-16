@@ -1,5 +1,6 @@
 """Fase 5 · T11: una oferta añadida por una usuaria es suya y solo suya (RF-5.3c), garantizado por RLS."""
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -46,7 +47,7 @@ def _entrar(app, sub):
 
 def _pegar(c, h, motor, texto=TEXTO):
     oid = c.post("/ofertas", headers=h, json={"texto": texto}).json()["id"]
-    prov = ProveedorSimulado([EXTRACCION, AUDITOR, TAX])
+    prov = ProveedorSimulado([respuesta_analizador(EXTRACCION, AUDITOR, TAX)])
     while worker.procesar_una(motor, prov, resolver=None):  # también las tareas que deja encoladas
         pass
     return oid

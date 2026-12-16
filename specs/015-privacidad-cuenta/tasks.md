@@ -119,10 +119,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** el registro cubre las 16 tablas de hoy y `checkpoints`; una tabla de prueba con `usuaria_id` sin
     registrar, o sin RLS, hace fallar el test.
   - **Hecho (8-dic):** `web/privacidad/registro.py` (18 tablas con dueña y los 3 puntos de control, hojas primero) y `tests/test_registro_duenas.py`; migración `0055_s15_cuenta` (columnas de `usuarias`, `consentimientos`, `cuentas_borradas` y `DELETE` para la app); una sola migración para toda la rama.
-- [x] T15 — «Descargar mis datos».
-  - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
-    originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
+- [x] T15 — «Descargar mis datos».
+  - **Test:** con dos usuarias sembradas, el ZIP de una tiene una entrada por tabla del registro con sus filas, sus CV
+    originales y el `LEEME.txt`, y ni una fila ni un archivo de la otra; no lleva claves ni rutas internas.
   - **Hecho (8-dic):** `GET /api/cuenta/descarga` (`web/services/cuenta.py`, `web/routers/cuenta.py`): `datos/<tabla>.json` por cada tabla del registro, `cv/`, los PDF en `candidaturas/<n>/`, `cuenta.json` y `LEEME.txt`; sin `ruta` ni `clave_id` ni el identificador de Google. Test: `tests/test_s15_cuenta_descarga.py`. El botón va en Configuración (T20).
+    **Cambio (15-dic, D-368):** `cuenta.json` lleva ahora el contacto y el identificador de Google (F27 H2, T38).
 - [x] T16 — Pedir la baja, recuperar y borrar del todo; periódica `bajas`.
   - **Test:** al pedirla, la sesión se cierra, sus tareas pendientes se cancelan y no se encolan nuevas; al entrar a los
     10 días ve la fecha y «Recuperar» deja todo igual; a los 31 días (reloj falso) no queda ninguna fila suya en
@@ -141,11 +142,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con reloj falso, a los 12 meses sin entrar anota el aviso (o lo envía si ya hay canal de correo); si entra,
     se anula; al mes del aviso se borra como en T16; sin correo, se borra a los 13 meses.
   - **Hecho (8-dic):** periódica `inactividad` (diaria, con cerrojo) que anota `aviso_inactividad_en` a los 12 meses; entrar lo anula; `bajas` borra al mes. **Supuesto:** no hay canal de correo, así que no se envía nada y la cuenta se borra a los 13 meses (RF-15.16, «sin correo»). Tests: `tests/test_s15_cuenta_baja.py`.
-- [x] T20 — Configuración: nombre en la cabecera, consentimientos y tus datos.
-  - **Test:** el nombre abre Configuración en todas las pantallas; con un consentimiento de prueba, «Retirar» lo deja
-    con fecha de retirada y la función que lo usa lo ve retirado al momento; sin ninguno, sale el texto de RF-15.18; a
-    390 px, todo cabe.
+- [x] T20 — Configuración: nombre en la cabecera, consentimientos y tus datos.
+  - **Test:** el nombre abre Configuración en todas las pantallas; con un consentimiento de prueba, «Retirar» lo deja
+    con fecha de retirada y la función que lo usa lo ve retirado al momento; sin ninguno, sale el texto de RF-15.18; a
+    390 px, todo cabe.
   - **Hecho (8-dic):** `/configuracion` (consentimientos con «Retirar», «Descargar mis datos», «Borrar mi cuenta» con la palabra «borrar», enlaces a `/privacidad`, `/proveedores` y `/aviso-legal`, que crea T21); `GET /api/cuenta/consentimientos` y `POST …/{id}/retirar`; la persona de la cabecera es un enlace («Tu cuenta» si no hay nombre; en móvil, solo el círculo). Tests: `tests/test_s15_configuracion.py`. **Capturas (9-dic):** sin comprobar; se repiten tras reconstruir. La de `/configuracion` a 390 px salió con Ofertas, sin validar; el navegador se cuelga por falta de memoria.
+    **Cambio (15-dic, D-368):** «Descargar mis datos» lleva también su contacto y su identificador de Google (T38).
 - [x] T21 — Política, proveedores, aviso legal, texto bajo Google y versión de la política.
   - **Test:** las tres páginas responden sin sesión y llevan los datos de la responsable de los ajustes; con una versión
     nueva, la usuaria la ve al entrar antes de seguir y queda registrada; el texto bajo el botón de Google es el de
@@ -235,3 +237,19 @@ y firma esta versión (D-353).
     (13-dic, su Horma local): 3 originales y 0 documentos con líneas quitadas.
   - **Purga, hecha (13-dic):** OK de Mar a las 17:13 («si, borra») para esos 3 archivos. 3 originales borrados y 0 líneas;
     el recuento, a 0; los 3 documentos siguen en la base con el mismo texto. No se deshace. Suite en verde (CI de #170).
+- [x] T38 — F27, tres arreglos pequeños (informe `f27-privacidad-seguridad`, H2, H3, H9; cambio pequeño, sin spec nueva).
+  - **Test:** `cuenta.json` lleva el contacto (`test_f27_h2_descarga_contacto.py`) y el identificador de Google (D-368);
+    el error de validación se vuelve a tapar antes del reintento y de `SalidaInvalida` (`test_f27_h3_reintento_tapado.py`, H10 en parte);
+    un fallo al puntuar un dictado registra solo el tipo de error (`test_f27_h9_puntuar_sin_texto_en_el_registro.py`).
+    **Hecho (15-dic):** probados sin base. Falta H10 entero (datos delicados y la vía de lotes), con H1.
+- [x] T39 — F27 H7, teléfonos y usuarios que los marcadores no veían (informe `f27-privacidad-seguridad`; cambio pequeño, sin spec nueva).
+  - **Test:** se tapan fijos con otras agrupaciones («91 123 45 67»), el prefijo 00 («0044 20 7946 0958») y «red: usuario»
+    («github: luciafg», «@luciafg», «Telegram: luciafg»); no se tapan fechas, importes ni años («2019-2023»)
+    (`test_f27_h7_marcadores_telefonos_usuarios.py`).
+    **Hecho (15-dic):** `horma/llm/marcadores.py`; probado sin base. El código postal con barrio queda fuera (no se pidió).
+- [x] T40 — F27 H10, la parte que no depende de H1 (informe `f27-privacidad-seguridad`; cambio pequeño, sin spec nueva).
+  - **Test:** a cada agente del registro, lo delicado que el filtro detecta hoy ya filtrado no llega al modelo; una respuesta
+    inválida con marcadores no devuelve al modelo el dato repuesto en el reintento ni en el error; la vía de lotes solo
+    lleva el texto de la oferta, leído del catálogo con sesión de sistema (`test_f27_h10_agentes_delicados_reintento_lotes.py`).
+    **Hecho (15-dic):** probados sin base; quitando el filtro, fallan 17. Falta, con H1, sembrar lo que H1 añada;
+    y, con base, `lotes.peticiones` contra filas reales.

@@ -1,4 +1,4 @@
-"""Fase 2 · T11-T12: evals `perfil`, `cv-base` y `recomendacion` y tope de coste (puerta simulada)."""
+"""Fase 2 · T11-T12: evals `perfil` y `recomendacion` y tope de coste (puerta simulada)."""
 import json
 import re
 import shutil
@@ -130,28 +130,7 @@ def test_comparador_de_perfil_detecta_rasgos_personales():
     assert "sin_sensibles" in comparar({"perfil": hab, "cv_maestro": "ok"}, esperado)
 
 
-# --- T11: cv-base ------------------------------------------------------------------------------
-@pytest.mark.usefixtures("limites_reales")
-def test_fixtures_de_cv_base_son_5_de_5_sectores_y_dos_de_visibilidad():
-    casos = _casos("cv-base")
-    assert len(casos) == 9  # 5 sectores, oculta y condensada (T08) y 2 rechazados (T23)
-    sectores = set()
-    for c in casos:
-        e = _json(c / "entrada.json")
-        sectores.add(Perfil.model_validate(e["perfil"]).taxonomia.sector)
-        Preferencias.model_validate(e.get("preferencias") or {})
-        assert e["cv_maestro"].strip() and _json(c / "esperado.json")["destinos"] >= 1
-        assert not errores_ats(e["cv_maestro"]), c.name
-    assert len(sectores) == 5  # los de visibilidad repiten el sector de hostelería
-
-
-@pytest.mark.usefixtures("limites_reales")
-def test_eval_cv_base_simulado_pasa_al_100():
-    r = correr_set("cv-base", raiz=RAIZ, simulado=True)
-    assert r["aprobado"] and r["casos"] == 9
-    assert r["campos"] == {"verificacion": 1.0, "ats": 1.0}
-
-
+# --- T11: ATS ----------------------------------------------------------------------------------
 def test_errores_ats():
     bien = "# Ana\n## Experiencia\nCamarera · Bar Sol · 2020-2023\n## Formación\nGrado en Turismo\n"
     assert errores_ats(bien) == []
@@ -160,33 +139,6 @@ def test_errores_ats():
     assert errores_ats("# Ana\n## Mis aventuras\nCamarera\n")  # encabezado no estándar
     assert errores_ats("# Ana\nCamarera\n")  # sin encabezados de sección
     assert errores_ats("# Ana\n## Experiencia\n<b>Camarera</b>\n")
-
-
-def _un_caso_de_cv_base(tmp_path, nombre="01-hosteleria"):
-    caso = next(c for c in _casos("cv-base") if c.name.startswith(nombre[:2]))
-    return caso, _copiar(tmp_path, "cv-base", caso.name)
-
-
-def test_cv_base_con_tabla_falla_en_ats(tmp_path):
-    caso, raiz = _un_caso_de_cv_base(tmp_path)
-    maestro = _json(caso / "entrada.json")["cv_maestro"]
-    contenido = maestro + "\n| Idioma | Nivel |\n|---|---|\n"
-    traza = [{"frase": f, "fragmento": f} for f in maestro.splitlines()
-             if f.strip() and not f.startswith("#")]
-    prov = ProveedorSimulado([{"contenido": contenido, "traza": traza}] * 4)
-    r = correr_set("cv-base", raiz=raiz, proveedor=prov)
-    assert r["detalle"][0]["fallos"] in (["ats"], ["verificacion", "ats"])
-    assert not r["aprobado"]
-
-
-def test_cv_base_con_dato_inventado_falla_en_verificacion(tmp_path):
-    caso, raiz = _un_caso_de_cv_base(tmp_path)
-    inventado = "## Experiencia\nDirectora general · Empresa Fantasma · 2001-2005\n"
-    traza = [{"frase": "Directora general · Empresa Fantasma · 2001-2005",
-              "fragmento": "Directora general · Empresa Fantasma · 2001-2005"}]
-    prov = ProveedorSimulado([{"contenido": inventado, "traza": traza}] * 4)
-    r = correr_set("cv-base", raiz=raiz, proveedor=prov)
-    assert "verificacion" in r["detalle"][0]["fallos"] and not r["aprobado"]
 
 
 # --- T12: recomendación ------------------------------------------------------------------------
@@ -310,15 +262,15 @@ def test_el_eval_no_lanza_el_caso_que_pasaria_el_tope(tmp_path):
 
 @pytest.mark.usefixtures("limites_reales")
 def test_con_tope_holgado_corre_todo_y_anota_el_coste():
-    r = correr_set("cv-base", raiz=RAIZ, simulado=True, tope_coste=1.0)
-    assert r["detenido_por_coste"] is False and r["casos_ejecutados"] == r["casos"] == 9
+    r = correr_set("perfil", raiz=RAIZ, simulado=True, tope_coste=1.0)
+    assert r["detenido_por_coste"] is False and r["casos_ejecutados"] == r["casos"] > 0
     assert r["coste"] == 0 and r["tope_coste"] == 1.0   # T67: simulado informa 0
 
 
 # --- T12: consola ------------------------------------------------------------------------------
 @pytest.mark.usefixtures("limites_reales")
 def test_consola_corre_los_tres_sets_nuevos_en_simulado():
-    for nombre in ("perfil", "cv-base", "recomendacion"):
+    for nombre in ("perfil", "recomendacion"):
         r = CliRunner().invoke(app, ["eval", "correr", nombre, "--simulado"])
         assert r.exit_code == 0, (nombre, r.output)
         assert "APROBADO" in r.output

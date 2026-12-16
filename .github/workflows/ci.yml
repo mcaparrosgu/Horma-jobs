@@ -69,8 +69,7 @@ jobs:
           uv run horma eval correr puestos --grabadas --veces 3
           # Lo mismo con `sinonimos-puestos` (spec 012, T31).
           uv run horma eval correr sinonimos-puestos --grabadas
-          uv run horma eval correr cv --simulado --flujo plain
-          uv run horma eval correr cv --simulado --flujo langgraph
+          uv run horma eval correr cv --simulado
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -89,7 +88,6 @@ jobs:
     env:
       CI: "true"
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      HORMA_FLOW_IMPL: langgraph
     steps:
       - uses: actions/checkout@v4
         with:
@@ -131,7 +129,7 @@ jobs:
           for set in ofertas fuentes perfil red-teaming; do
             uv run horma eval correr "$set" --tope-coste 1.0
           done
-          uv run horma eval correr cv --tope-coste 1.0 --flujo langgraph
+          uv run horma eval correr cv --tope-coste 1.0
       - uses: actions/upload-artifact@v4
         if: always() && steps.cambios.outputs.relevante == 'true'
         with:

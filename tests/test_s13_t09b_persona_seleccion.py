@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from conftest import respuesta_analizador
+
 from horma.evals import correr_set
 from horma.flows import procesar_oferta
 from horma.llm.simulado import ProveedorSimulado
@@ -39,8 +41,8 @@ def test_un_nombre_que_no_esta_literal_en_la_oferta_se_borra():
     extraida = {k: v for k, v in base.items() if k in ("titulo", "empresa", "idiomas", "requisitos")}
     extraida["persona_seleccion"] = {"nombre": "Marta Inventada", "trato": "sra"}
     tax = base["taxonomia"]
-    prov = ProveedorSimulado([extraida, {"generica": False, "fraude": False, "senales_fraude": [],
-                                          "dominio_empresa": None}, tax])
+    prov = ProveedorSimulado([respuesta_analizador(
+        extraida, {"generica": False, "fraude": False, "senales_fraude": [], "dominio_empresa": None}, tax)])
     o = procesar_oferta.crear(proveedor=prov, resolver=None).run({"texto": texto})["oferta"]
     assert o["persona_seleccion"] is None
     assert PersonaSeleccion(nombre="Ana").trato is None

@@ -36,8 +36,8 @@ def _analizar(engine: Engine, oferta_id: int, respuesta, normal: Proveedor, reso
     estado, motivo = None, None
     with metricas.capturar() as llamadas:
         try:
-            estado = procesar_oferta.crear(proveedor=lotes.YaRespondida(respuesta, normal), resolver=resolver,
-                                           un_agente=True).run(entrada)
+            flujo = procesar_oferta.crear(proveedor=lotes.YaRespondida(respuesta, normal), resolver=resolver)
+            estado = flujo.run(entrada)
         except Exception as e:  # noqa: BLE001
             motivo = motivo_seguro(e)
     with sesion_sistema(engine) as s:  # ya se pagó: las llamadas se registran pase lo que pase después

@@ -1,5 +1,6 @@
 """Cola y worker (fase 0) con el flujo procesar_oferta de la fase 1."""
 import pytest
+from conftest import respuesta_analizador
 from sqlalchemy import text
 
 from horma.llm.simulado import ProveedorSimulado
@@ -48,7 +49,7 @@ def test_reclamar_entrega_cada_tarea_una_vez_y_none_si_vacia(motor_app, bd_limpi
 
 def test_el_worker_procesa_la_oferta_con_origen_y_metricas(motor_app, motor_migrador, bd_limpia):
     oid = _oferta(motor_app)
-    assert _procesar(motor_app, [BUENA, AUDITOR, TAX]) == "hecha"
+    assert _procesar(motor_app, [respuesta_analizador(BUENA, AUDITOR, TAX)]) == "hecha"
     with sesion_sistema(motor_app) as s:
         o = s.execute(text("select estado, titulo, empresa, salario_minimo, remoto, idiomas, "
                            "sector, fantasma, recomendable from ofertas where id=:i"),
@@ -63,12 +64,12 @@ def test_el_worker_procesa_la_oferta_con_origen_y_metricas(motor_app, motor_migr
     assert o.fantasma is False and o.recomendable is True
     assert {c for c, _ in origenes} >= {"titulo", "empresa", "salario_minimo", "idiomas"}
     assert all(f for _, f in origenes)  # RT-08: nada sin fragmento de origen
-    assert t.estado == "hecha" and float(t.coste_acumulado) > 0 and n == 3  # tres agentes
+    assert t.estado == "hecha" and float(t.coste_acumulado) > 0 and n == 1  # un agente por oferta
 
 
 def test_un_dato_sin_origen_en_el_texto_no_se_guarda(motor_app, bd_limpia):
     oid = _oferta(motor_app)
-    _procesar(motor_app, [dict(BUENA, empresa="Empresa Inventada SA"), AUDITOR, TAX])
+    _procesar(motor_app, [respuesta_analizador(dict(BUENA, empresa="Empresa Inventada SA"), AUDITOR, TAX)])
     with sesion_sistema(motor_app) as s:
         empresa = s.execute(text("select empresa from ofertas where id=:i"), {"i": oid}).scalar_one()
     assert empresa is None
@@ -83,7 +84,7 @@ def test_tope_de_reintentos_deja_la_oferta_en_error_con_paso_y_motivo(motor_app,
         o = s.execute(text("select estado, motivo_error from ofertas where id=:i"),
                       {"i": oid}).one()
         t = s.execute(text("select estado, motivo_error from tareas")).one()
-    assert o.estado == "error" and "reintentos" in o.motivo_error and "extraer" in o.motivo_error
+    assert o.estado == "error" and "reintentos" in o.motivo_error and "analizar" in o.motivo_error
     assert t.estado == "error"
 
 

@@ -119,7 +119,7 @@ def test_hay_un_perfil_de_prueba_valido_para_recomendar():
 
 # --- T22: eval correr de los tres sets ------------------------------------------------------------
 @pytest.mark.usefixtures("limites_reales")
-@pytest.mark.parametrize("conjunto", ["perfil", "cv-base", "recomendacion"])
+@pytest.mark.parametrize("conjunto", ["perfil", "recomendacion"])
 def test_eval_correr_simulado_de_los_tres_sets_de_la_fase_2(conjunto, tmp_path):
     r = CliRunner().invoke(cli, ["eval", "correr", conjunto, "--simulado", "--raiz",
                                  str(_copiar_evals(tmp_path))])
@@ -241,7 +241,7 @@ def test_el_contrato_de_independencia_incluye_los_agentes_nuevos():
     cfg = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
     bloque = re.search(r"\[\[tool\.importlinter\.contracts\]\].*?independence.*?(?=\n\[\[|\Z)", cfg,
                        re.S).group(0)
-    for agente in ("extractor_perfil", "clasificador_postulante", "generador_cv_base", "matcher"):
+    for agente in ("extractor_perfil", "clasificador_postulante", "matcher"):
         assert f"horma.agents.{agente}" in bloque
 
 
