@@ -6,19 +6,12 @@ import inspect
 import pytest
 from test_f3_t08_t09_flujos import APROBADO, _correr, _cv, _estado
 
-from horma.flows.registry import IMPLEMENTACIONES
 from horma.schemas.candidatura import TEXTO_SIN_CARTA, TEXTO_SIN_CARTA_PEDIDA
 
 pytestmark = pytest.mark.usefixtures("limites_reales")
 
 
-@pytest.fixture(params=IMPLEMENTACIONES)
-def impl(request, monkeypatch):
-    import test_f3_t08_t09_flujos as base
-    monkeypatch.setattr(base, "_IMPL", request.param)
-
-
-def test_sin_carta_pedida_no_hay_redactor_de_carta_ni_carta(impl):
+def test_sin_carta_pedida_no_hay_redactor_de_carta_ni_carta():
     e, prov = _correr([_cv(), APROBADO], _estado(sin_carta_pedida=True))
     assert e["carta_contenido"] == "" and e["sin_carta"] is True
     assert len(prov.llamadas) == 2   # redactor del CV y juez

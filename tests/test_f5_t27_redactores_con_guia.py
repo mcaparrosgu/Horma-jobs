@@ -10,7 +10,7 @@ from horma.agents.redactor_carta.agent import RedactorCarta
 from horma.agents.redactor_carta.schemas import EntradaRedactorCarta
 from horma.agents.redactor_cv.agent import RedactorCv
 from horma.agents.redactor_cv.schemas import EntradaRedactorCv
-from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
+from horma.flows.registry import crear_flujo
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.estilo import GuiaEstilo
 
@@ -18,25 +18,23 @@ GUIA = {"registro": "cercano", "persona": "primera", "longitud_frase": "corta", 
         "expresiones": [{"rasgo": "dice «he llevado»", "cita": "he llevado una sala"}], "evita": []}
 
 
-def _correr(impl, guia=None):
+def _correr(guia=None):
     prov = ProveedorSimulado([_cv(), CARTA, APROBADO])
     estado = _estado(**({"guia_estilo": guia} if guia is not None else {}))
-    return crear_flujo("candidatura", impl, proveedor=prov).run(estado), prov
+    return crear_flujo("candidatura", proveedor=prov).run(estado), prov
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_la_guia_llega_a_las_tres_llamadas(impl):
-    salida, prov = _correr(impl, GUIA)
+def test_la_guia_llega_a_las_tres_llamadas():
+    salida, prov = _correr(GUIA)
     assert [_agente(prov, i) for i in range(3)] == ["cv", "carta", "juez"]
     for ll in prov.llamadas:
         assert json.loads(ll["usuario"])["guia_estilo"]["registro"] == "cercano"
     assert salida["preparacion"] == "lista"
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_sin_guia_todo_sale_igual_que_antes(impl):
-    con, prov_con = _correr(impl, GUIA)
-    sin, prov_sin = _correr(impl)
+def test_sin_guia_todo_sale_igual_que_antes():
+    con, prov_con = _correr(GUIA)
+    sin, prov_sin = _correr()
     assert len(prov_sin.llamadas) == len(prov_con.llamadas) == 3
     for ll in prov_sin.llamadas:
         assert json.loads(ll["usuario"])["guia_estilo"] is None
@@ -44,13 +42,12 @@ def test_sin_guia_todo_sale_igual_que_antes(impl):
         assert sin[clave] == con[clave]  # la guía cambia lo que dice el modelo, no lo que comprueba el código
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_la_trazabilidad_no_cambia_con_guia(impl):
+def test_la_trazabilidad_no_cambia_con_guia():
     """Una frase sin origen se rechaza aunque venga con guía: el estilo no añade hechos."""
     inventado = {"contenido": "## Experiencia\nDirectora en Hotel Ritz, 2010-2015", "traza": []}
     sin_arreglo = {"trozos": [{"id": "t1", "texto": "-", "sin_arreglo": "No hay de dónde."}]}
     prov = ProveedorSimulado([inventado, CARTA, APROBADO, sin_arreglo])
-    salida = crear_flujo("candidatura", impl, proveedor=prov).run(_estado(guia_estilo=GUIA))
+    salida = crear_flujo("candidatura", proveedor=prov).run(_estado(guia_estilo=GUIA))
     assert any(a["documento"] == "cv" for a in salida["avisos"])
     assert salida["preparacion"] == "pendiente_de_ti"
 

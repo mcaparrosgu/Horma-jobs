@@ -19,8 +19,6 @@ def test_la_definicion_se_comparte_y_entregar_es_pausa_y_final():
     assert list(d.pasos) == [*PASOS, "entregar"]
     assert d.aristas["componer"] == "entregar" and d.inicio == "empezar"
     assert d.pausas == {"entregar"} and d.finales == {"entregar"}
-    esperadas = {"errores_cv", "cv_maestro", "oferta", "en_pausa", "cv_pdf", "carta_pdf"}
-    assert esperadas <= candidatura.CLAVES_INTERNAS
 
 
 def test_run_se_para_tras_componer_con_las_mismas_llamadas_que_antes():
@@ -35,7 +33,7 @@ def test_reanudar_con_un_cv_editado_da_dos_pdf_con_el_texto_editado():
     pausado = flujo.run(_estado())
     cambios = {"cv_contenido": "## Experiencia\nCamarera editada en Bar Sol",
                "carta_contenido": "Hola equipo,\nCarta editada por la usuaria.\nUn saludo"}
-    e = flujo.reanudar("candidatura-1", cambios, estado=pausado)
+    e = flujo.reanudar(cambios, estado=pausado)
     assert e["en_pausa"] is None
     assert "Camarera editada en Bar Sol" in _texto(e["cv_pdf"])
     assert "Carta editada por la usuaria" in _texto(e["carta_pdf"])
@@ -47,7 +45,7 @@ def test_entregar_no_llama_al_modelo_ni_cambia_el_estado_de_la_candidatura():
     flujo = candidatura.crear(proveedor=prov)
     e = {"oferta": _estado()["oferta"], "cv_contenido": "## A\nuno", "carta_contenido": "Hola\nUn saludo",
          "preparacion": "lista", "en_pausa": "entregar"}
-    e = flujo.reanudar("h", {}, estado=e)
+    e = flujo.reanudar({}, estado=e)
     assert prov.llamadas == [] and e["preparacion"] == "lista" and "estado" not in e
     assert e["cv_pdf"][:4] == b"%PDF" and e["carta_pdf"][:4] == b"%PDF"
 
@@ -55,4 +53,4 @@ def test_entregar_no_llama_al_modelo_ni_cambia_el_estado_de_la_candidatura():
 def test_reanudar_sin_pausa_pendiente_da_error():
     flujo = candidatura.crear(proveedor=ProveedorSimulado([]))
     with pytest.raises(ErrorDePaso):
-        flujo.reanudar("h", {}, estado=_estado())
+        flujo.reanudar({}, estado=_estado())

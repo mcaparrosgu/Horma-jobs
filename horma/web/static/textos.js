@@ -5,8 +5,9 @@
 // Un solo estado por candidatura, que junta `estado` y `preparacion` (RF-10.7). La máquina interna no cambia.
 const ESTADOS_VISIBLES = ["Preparando", "Por revisar", "Lista para enviar", "Enviada", "Entrevista", "Cerrada"];
 
-function estadoVisible(estado, preparacion) {
+function estadoVisible(estado, preparacion, espera) {
   if (estado === "borrador") {
+    if (preparacion === "en_espera") return espera === "guardada" ? "Guardada" : "En espera";
     if (preparacion === "error") return "No se pudo preparar";
     if (preparacion === "lista" || preparacion === "pendiente_de_ti") return "Por revisar";
     return "Preparando";
@@ -35,6 +36,9 @@ const textoNoConstaVarios = (requisitos) => {
 };
 
 const TEXTOS = {
+  ejemploAviso: "Esto es un ejemplo, con una persona y una oferta inventadas.",   // RF-17.16c
+  citasTitulo: "De dónde sale cada línea",   // RF-17.16d
+  citasVer: "Ver las citas",
   compatibilidad: "Número de 0 a 100 de lo bien que encajan tu experiencia y formación con lo que pide la oferta. Orienta, no decide. Despliega la fila para ver por qué.",
   sinCompatibilidad: "Sin compatibilidad",
   pideMenos: "Pide menos de lo que tienes",
@@ -93,7 +97,6 @@ const TEXTOS = {
   maxLote: "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos.",   // RF-10.18b
   actualizandoPerfil: "Actualizando tu perfil con los CV que quedan",   // tras borrar un CV (RF-10.14)
   leyendoArchivos: (n) => `Leyendo ${n} archivos`,   // RF-10.18h
-  perfilAplazado: "Tus archivos están guardados; rehacemos el perfil cuando haya presupuesto.",   // RF-10.18g
   dudososSinResponder: (nombres) => `No se han guardado, porque no dijiste qué eran: ${nombres.join(", ")}.`,   // RF-10.18e
   preguntaLoteElegir: "Elige en cada documento si es un CV o una carta.",
   preguntaLote: "No sabemos si estos documentos son un CV o una carta. Dinos qué es cada uno.",   // RF-10.18e
@@ -140,7 +143,7 @@ const TEXTOS = {
   presupuesto: "Hoy ya hemos trabajado todo lo posible para ti. Mañana seguimos.",
   errorPuntuar: "No se ha podido puntuar esta oferta. Inténtalo otra vez.",
   errorPuntuacion: "El cálculo de compatibilidad se ha detenido por un error. Lo ya calculado se conserva.",
-  errorPresupuesto: "Se ha alcanzado el límite de gasto de hoy. Lo ya calculado se conserva.",
+  errorPresupuesto: "Hoy ya hemos trabajado todo lo posible para ti. Lo ya calculado se conserva.",
   senalesFraude: "Señales de fraude: Horma ha visto en esta oferta indicios de que podría no ser real.",
   fuenteDesconocida: "Fuente no reconocida por Horma",
   sinFuente: "Sin fuente indicada",
@@ -149,7 +152,6 @@ const TEXTOS = {
   anadirOculta: "Oferta añadida. No la ves porque en «Qué buscas» tienes desmarcado «Incluir las ofertas que añado».",
   anadirPuesto: (t) => `Hemos añadido «${t}» a tus puestos de «Qué buscas». Puedes quitarlo cuando quieras.`,
   anadirUrl: "Para leerla, la dirección se envía a un servicio externo de lectura de páginas. LinkedIn, Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto.",
-  anadirAplazada: "Oferta guardada. La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
   lectorPrograma: "Los programas que reciben tu CV antes que una persona: comprueban que pueden leer su texto.",   // D.1
@@ -361,3 +363,92 @@ const TEXTOS = {
   revisaFalta: "Horma no pudo cerrar algo por su cuenta: revisa el CV y la carta con cuidado.",
   editaDocumento: "Lo que escribas es tuyo: Horma lo vuelve a comprobar y lo que no esté en tu CV saldrá en «Revisa esto».",
 };
+
+// --- Uso y avisos sin dinero (spec 017, U y E). Los datos son los de `GET /api/uso`: candidaturas y fechas. ----
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+  "noviembre", "diciembre"];
+const diaYMes = (iso) => `${Number(iso.slice(8, 10))} de ${MESES[Number(iso.slice(5, 7)) - 1]}`;
+const mesDe = (iso) => MESES[Number(iso.slice(5, 7)) - 1];
+
+const USO = {
+  soloCuentan: "Solo cuentan las candidaturas que preparamos. Puntuar ofertas, tu perfil y tu entrevista no las gastan.",
+  gratuito: "Preparamos tu CV y tu carta para cada oferta, con la cita de cada línea. Mira un ejemplo.",
+  gratuitoOferta: "Preparamos tu CV y tu carta para esta oferta, con la cita de cada línea. Mira un ejemplo.",
+  siLaPides: "Hoy ya hemos trabajado todo lo posible para ti. Si la pides ahora, la preparamos mañana.",
+  sinPuntuarGratuito: "Con un paquete o un pase puntuamos también esta oferta.",
+  masManana: "Mañana puntuamos más ofertas. Para ver ya la compatibilidad de una, ábrela y pulsa «Puntuar ahora».",
+  verEjemplo: "Ver un ejemplo",
+  tengoCodigo: "Tengo un código",
+  codigo: "Tu código",
+  activar: "Activar",
+  guardarOferta: "Guardar oferta",
+  enEspera: "En espera. La preparamos mañana.",
+  quitarEspera: "Quitar de la espera",
+  guardada: "Guardada. Cuando vuelvas a tener candidaturas, te preguntamos antes de prepararla: no usamos ninguna sin que tú lo digas.",
+  guardadaMes: (mes) => `Guardada para ${mes}. El día 1 te preguntamos antes de prepararla: no usamos ninguna candidatura sin que tú lo digas.`,
+  quitar: "Quitar",
+  preparar: "Preparar",
+};
+
+const conSusCandidaturas = (n) => `${n === 1 ? "1 candidatura" : `${n} candidaturas`}`;
+
+// Lo de arriba en Candidaturas (RF-17.14 a 17.16), línea a línea. Sin «solo cuentan», que va debajo.
+function lineasDeUso(u) {
+  const c = u.candidaturas;
+  const agotadas = `Has usado las ${c.total} candidaturas de tu pase. Todo lo que has hecho sigue aquí.`;
+  if (u.aviso === "sin_plan") {
+    const acabo = c.pase_acabo ? [`Tu pase acabó el ${diaYMes(c.pase_acabo)}. Todo lo que has hecho sigue aquí.`] : [];
+    return [...acabo, USO.gratuito];
+  }
+  if (u.plan === "gratuito") return [`Te quedan ${conSusCandidaturas(c.quedan)} de tu paquete. No caducan.`];
+  if (u.aviso === "agotadas") return [agotadas];
+  if (u.aviso === "quedan_pocas") {
+    return [`Te quedan ${conSusCandidaturas(c.quedan)}. Tu pase acaba el ${diaYMes(c.pase_hasta)}.`];
+  }
+  const lineas = [`Candidaturas de tu pase: ${c.usadas} de ${c.total}. Tu pase acaba el ${diaYMes(c.pase_hasta)}.`];
+  if (c.paquete) lineas.push(`Y ${c.paquete} de tu paquete, que no caducan.`);
+  return lineas;
+}
+
+// Sin margen del día o del periodo (RF-17.17): el mensaje que sale en Ofertas, Candidaturas y Perfil.
+function textoDeMargen(u) {
+  if (!u.margen) return "";
+  if (u.margen === "dia") return "Hoy ya hemos trabajado todo lo posible para ti. Mañana seguimos.";
+  if (u.plan === "pase") {
+    return `Con tu pase ya hemos trabajado todo lo posible para ti. Tu pase acaba el ${diaYMes(u.vuelve)}. Todo lo que has hecho sigue aquí.`;
+  }
+  return `Este mes ya hemos trabajado todo lo posible para ti. Seguimos el ${diaYMes(u.vuelve)}. Todo lo que has hecho sigue aquí.`;
+}
+
+// «Preparar candidatura» cambia de nombre cuando no puede prepararla ahora (RF-17.16, 17.17).
+function botonDePreparar(u) {
+  if (u.aviso === "dia") return "Preparar mañana";
+  if (u.aviso === "periodo" && u.plan === "gratuito") return `Guardar para ${mesDe(u.vuelve)}`;
+  if (u.aviso === "agotadas" || u.aviso === "periodo") return USO.guardarOferta;
+  return "Preparar candidatura";
+}
+
+// Lo que se dice junto al botón de la oferta; en «sin_plan» sale al pulsarlo.
+function textoJuntoAPreparar(u) {
+  if (u.aviso === "dia") return USO.siLaPides;
+  if (u.aviso === "agotadas" || u.aviso === "quedan_pocas") return lineasDeUso(u)[0];
+  if (u.aviso === "periodo") return textoDeMargen({ ...u, margen: "periodo" });
+  return "";
+}
+
+// El «cuándo» de lo que se aplaza: mañana, el fin del pase o el día 1 (RF-17.22).
+const cuandoVuelve = (u) => (u && u.margen === "periodo" ? `el ${diaYMes(u.vuelve)}` : "mañana");
+const textoDePerfilAplazado = (u) => `Tus archivos están guardados; rehacemos tu perfil ${cuandoVuelve(u)}.`;
+const textoDeAnadirAplazada = (u) => (u && u.margen === "periodo"
+  ? `Oferta guardada. La analizamos ${cuandoVuelve(u)}.`
+  : "Oferta guardada. La analizamos mañana: hoy ya hemos trabajado todo lo posible para ti.");
+
+// La pregunta al volver a tener candidaturas (RF-17.21).
+function preguntaDeGuardadas({ total, abiertas }) {
+  const una = abiertas === 1;
+  const guardadas = total === 1 ? "Guardaste 1 oferta" : `Guardaste ${total} ofertas`;
+  return {
+    texto: `${guardadas}; ${una ? "1 sigue abierta" : `${abiertas} siguen abiertas`}. ¿${una ? "La" : "Las"} preparamos? ${una ? "Usará 1" : `Usarán ${abiertas}`} de tus candidaturas.`,
+    boton: una ? "Preparar la oferta" : `Preparar las ${abiertas}`,
+  };
+}
