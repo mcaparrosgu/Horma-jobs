@@ -82,10 +82,6 @@ class Ajustes(BaseSettings):
     apify_timeout_s: float = 60.0
     limite_url_hora: int = 10
 
-    # Simplificación S5 (RF-10.9): un solo presupuesto al día por usuaria, para todo lo que hace por ella.
-    # PROVISIONAL (RF-10.9d): la cifra definitiva sale del estudio de costes.
-    presupuesto_diario_usd: float = 1.0  # USD por usuaria y día natural (Madrid)
-
     # Fase 8 · puntuar sin botón (RF-8.5)
     intervalo_recomendar_min: int = 60  # entre dos puntuaciones al abrir Recomendadas
     tope_coste_puntuar_una: float = 0.05  # USD por oferta suelta
@@ -98,12 +94,10 @@ class Ajustes(BaseSettings):
     limite_login_por_minuto: int = 20
     limite_cv_por_minuto: int = 10
     limite_candidaturas_por_minuto: int = 10
+    limite_codigos_por_minuto: int = 5   # canjes de código de pase (spec 017)
 
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True
-
-    # Fase 4: implementación del flujo `candidatura` ("plain" o "langgraph")
-    horma_flow_impl: str = "langgraph"
 
     # Fase 4 · Alertas (RF-4.7b). Sin `SMTP_HOST` solo hay pantalla y log.
     alerta_gasto_dia_usd: float = 5.0

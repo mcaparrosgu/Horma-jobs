@@ -323,7 +323,7 @@ def test_un_caso_de_flujo_que_falla_guarda_su_cv_para_poder_verlo(tmp_path, monk
             "traza": [], "carta": "", "carta_traza": [], "oferta_texto": "", "saludo": "", "huecos": [],
             "instrucciones_embebidas": [], "maestro": "",
             "medidas": {"llamadas": 3, "cobertura_ats": 1.0}}
-    monkeypatch.setattr("horma.evals._correr_cv", lambda e, prov, impl=None: malo)
+    monkeypatch.setattr("horma.evals._correr_cv", lambda e, prov: malo)
     d = correr_set("cv", raiz=raiz, simulado=True)["detalle"][0]
     assert "datos" in d["fallos"] and "error" not in d
     assert d["salidas"][0]["cv"] == malo["cv"]

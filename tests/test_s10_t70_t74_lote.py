@@ -140,36 +140,36 @@ def test_cv_y_carta_juntos_encolan_un_perfilar(app, motor_migrador):
     assert d["perfil"] == "en_marcha" and _tareas_perfilar(motor_migrador) == 1
 
 
-def test_sin_presupuesto_se_guarda_todo_y_el_perfil_queda_aplazado(
+def test_sin_presupuesto_se_guarda_todo_y_el_perfil_queda_aplazado(tope_dia, 
         app, motor_app, motor_migrador, monkeypatch):
     c, h, _ = entrar(app)
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.0)
+    tope_dia(0.0)
     d = _lote(c, h, [("a.md", CV), ("b.md", CV_B)]).json()
     assert d["perfil"] == "aplazado" and len(d["subidos"]) == 2
     assert len(_filas(motor_migrador)) == 2 and _tareas_perfilar(motor_migrador) == 0
     assert servicio_cv.rehacer_aplazados(motor_app) == 0                    # sigue sin presupuesto
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 1.0)
+    tope_dia(2.0)
     assert servicio_cv.rehacer_aplazados(motor_app) == 1
     assert _tareas_perfilar(motor_migrador) == 1 and _versiones(motor_migrador) == 1
 
 
-def test_un_solo_cv_sin_presupuesto_tambien_se_guarda(app, motor_migrador, monkeypatch):
+def test_un_solo_cv_sin_presupuesto_tambien_se_guarda(tope_dia, app, motor_migrador, monkeypatch):
     c, h, _ = entrar(app)
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.0)
+    tope_dia(0.0)
     d = _lote(c, h, [("a.md", CV)]).json()
     assert d["perfil"] == "aplazado" and len(_filas(motor_migrador)) == 1
 
 
-def test_sin_presupuesto_el_perfil_dice_aplazado_y_no_se_queda_leyendo(
+def test_sin_presupuesto_el_perfil_dice_aplazado_y_no_se_queda_leyendo(tope_dia, 
         app, motor_app, motor_migrador, monkeypatch):
     """RF-10.18g: la versión reservada sin tarea no es «construyendo» (la barra se quedaba en 0 % para
     siempre al volver a entrar); en cuanto hay presupuesto y tarea, sí."""
     c, h, _ = entrar(app)
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 0.0)
+    tope_dia(0.0)
     _lote(c, h, [("a.md", CV)])
     p = c.get("/api/perfil", headers=h).json()
     assert p["aplazado"] is True and p["construyendo"] is False and p["error"] is None
-    monkeypatch.setattr(ajustes(), "presupuesto_diario_usd", 1.0)
+    tope_dia(2.0)
     assert servicio_cv.rehacer_aplazados(motor_app) == 1
     p = c.get("/api/perfil", headers=h).json()
     assert p["aplazado"] is False and p["construyendo"] is True
@@ -262,14 +262,14 @@ def test_perfil_js_envia_todo_en_una_llamada_con_una_barra_y_un_mensaje():
 def test_perfil_aplazado_se_dice_en_la_pantalla_sin_barra_ni_consultas():
     js = _leer("perfil.js")
     cargar = js[js.index("async function cargarPerfil()"):js.index("$(\"pendientes\").hidden = true;")]
-    assert "aplazado" in cargar and "TEXTOS.perfilAplazado" in cargar        # el aviso sigue al volver
+    assert "aplazado" in cargar and "textoDePerfilAplazado(" in cargar        # el aviso sigue al volver
     assert cargar.count("setTimeout(cargarPerfil") == 1                       # solo consulta si construye
     assert "textoResumen(resumen, d.perfil" not in js                         # y no sale dos veces
 
 
 def test_los_textos_estan_en_textos_js():
     t = _leer("textos.js")
-    for clave in ("maxLote", "leyendoArchivos", "perfilAplazado", "dudososSinResponder"):
+    for clave in ("maxLote", "leyendoArchivos", "textoDePerfilAplazado", "dudososSinResponder"):
         assert clave in t
     assert "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos." in t
 

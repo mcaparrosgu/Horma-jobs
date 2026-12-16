@@ -50,7 +50,9 @@ def test_la_0035_sube_y_baja_sin_tocar_la_rls_de_ofertas(bd_migrada, motor_migra
         assert [tuple(f) for f in filas] == [("hecho", True), ("pendiente", True)]
         ajustes = dict(c.execute(text("select clave, fabrica::float from ajustes_sistema")).all())
     assert ajustes == {"tope_ingesta_usd": 3.0, "tope_vigia_usd": 0.3, "antiguedad_dias": 60.0,
-                       "envio_apagado": 0.0}
+                       "envio_apagado": 0.0, "pase_dias": 30.0, "paquete_candidaturas": 5.0,
+                       "paquete_usd": 1.2,
+                       "gratuito_puntuar": 10.0}   # las cuatro últimas, de la 0064
 
 
 def test_las_tablas_nuevas_son_solo_del_sistema(motor_app, motor_migrador, bd_limpia):
@@ -61,4 +63,6 @@ def test_las_tablas_nuevas_son_solo_del_sistema(motor_app, motor_migrador, bd_li
         u = c.execute(text("insert into usuarias (google_sub) values ('a') returning id")).scalar_one()
     with sesion_de(motor_app, u) as s:
         for tabla in TABLAS:
-            assert s.execute(text(f"select count(*) from {tabla}")).scalar_one() == 0
+            # De los ajustes, ella solo lee los cuatro del gasto por usuaria (spec 017).
+            filtro = " where clave like 'tope%'" if tabla == "ajustes_sistema" else ""
+            assert s.execute(text(f"select count(*) from {tabla}{filtro}")).scalar_one() == 0

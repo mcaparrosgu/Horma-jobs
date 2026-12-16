@@ -30,6 +30,9 @@ destino del despliegue, en RF-4.6e.
 ## Requisitos (EARS)
 
 ### LangGraph (RF-4.1, RF-4.2)
+*Sustituido por RF-10.19 (spec 010, D-356): RF-4.1 a 4.3e, en lo que toca a LangGraph, al checkpointer y al hilo.
+La pausa y los PDF se quedan; el resto del texto, como historial.*
+
 - **RF-4.1** El sistema DEBERÁ incluir `LangGraphFlow` para `candidatura`: un `StateGraph` con el mismo
   estado (`EstadoCandidatura` más las claves internas del flujo), un nodo por paso que llama a la misma
   función de paso (el mismo `run()` del agente o la misma herramienta) y las mismas aristas

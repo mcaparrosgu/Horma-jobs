@@ -5,12 +5,12 @@ from horma.llm.metricas import Llamada
 
 
 def encolar(s: Session, usuaria_id: int, tipo: str, entidad_id: int, tope_coste: float,
-            tope_reintentos: int) -> int:
-    """La carga son ids, nunca texto."""
+            tope_reintentos: int, sola: bool = False) -> int:
+    """La carga son ids, nunca texto. `sola`: lo que Horma hace sin que ella lo pida (RF-17.12)."""
     return s.execute(text(
-        "insert into tareas (usuaria_id, tipo, entidad_id, tope_coste, tope_reintentos) "
-        "values (:u, :t, :e, :c, :r) returning id"),
-        {"u": usuaria_id, "t": tipo, "e": entidad_id, "c": tope_coste, "r": tope_reintentos}
+        "insert into tareas (usuaria_id, tipo, entidad_id, tope_coste, tope_reintentos, sola) "
+        "values (:u, :t, :e, :c, :r, :s) returning id"),
+        {"u": usuaria_id, "t": tipo, "e": entidad_id, "c": tope_coste, "r": tope_reintentos, "s": sola}
     ).scalar_one()
 
 

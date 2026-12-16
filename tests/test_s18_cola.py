@@ -286,9 +286,9 @@ def test_las_conexiones_que_declara_el_compose_de_produccion_quedan_por_debajo_d
     s = _servicios("docker-compose.yml", "docker-compose.prod.yml")
     worker = s["worker"]
     n, grupo = worker["deploy"]["replicas"], int(worker["environment"]["DB_CONEXIONES"])
-    api, herramientas = 15 + 1, 10  # grupo por defecto de la API y su checkpointer; consolas y migraciones
+    api, herramientas = 15, 10  # grupo por defecto de la API; consolas y migraciones
     assert n == 5 and grupo == 3
-    assert n * (grupo + 1) + api + herramientas < 100  # +1: el checkpointer de cada worker
+    assert n * grupo + api + herramientas < 100
 
 
 def test_en_local_sigue_un_solo_worker():
