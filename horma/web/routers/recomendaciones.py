@@ -71,7 +71,9 @@ def recomendar(request: Request, datos: Recomendar | None = None, usuaria_id: in
     """Puntúa lo que falta sin botón (RF-8.5). Siempre responde 200 con `{tarea_id}` o, si no lanza nada,
     `{tarea_id: null, motivo}`: `sin_perfil`, `en_marcha` (con la tarea en curso),
     `sin_pendientes`, `reciente`
-    (solo al abrir: la última empezó hace menos de una hora) o `presupuesto` (RF-10.9c: hoy ya no queda)."""
+    (solo al abrir: la última empezó hace menos de una hora), `presupuesto` (no queda margen), `tope_propio`
+    (agotado el de lo que hace sola) o `sin_plan`
+    (el gratuito ya puntuó las suyas, RF-17.11b)."""
     motivo_pedido = (datos or Recomendar()).motivo
     return servicio.recomendar(request.app.state.engine, usuaria_id, motivo_pedido)
 
@@ -86,6 +88,9 @@ def puntuar_ahora(oferta_id: int, request: Request, usuaria_id: int = Depends(us
         raise HTTPException(status_code=409, detail="Aún no tienes un perfil: sube un CV primero.") from e
     except servicio.OfertaNoExiste as e:
         raise HTTPException(status_code=404, detail="No existe esa oferta") from e
+    except servicio.SinPlan as e:
+        raise HTTPException(status_code=409,
+                            detail="Con un paquete o un pase puntuamos también esta oferta.") from e
     except servicio.YaPuntuada as e:
         raise HTTPException(status_code=409, detail="Esa oferta ya tiene nota o se está puntuando.") from e
     return {"tarea_id": tarea}

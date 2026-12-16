@@ -44,23 +44,23 @@ def test_agente_correr_de_los_agentes_de_la_fase_3_en_simulado(tmp_path, nombre)
     assert r.exit_code == 0, r.output
 
 
-@pytest.mark.parametrize("aparcado", ["clasificador-respuesta", "generador-cv-base"])
+@pytest.mark.parametrize("aparcado", ["clasificador-respuesta"])
 def test_agente_aparcado_avisa_y_no_se_ejecuta(tmp_path, aparcado):
     e = _json(tmp_path / "e.json", {})
     r = CliRunner().invoke(cli, ["agente", "correr", aparcado, "--entrada", str(e)])
     assert r.exit_code == 2 and "aparcado" in r.output
 
 
-@pytest.mark.parametrize("quitado", ["juez-cv", "juez-carta", "selector-cv-base"])
+@pytest.mark.parametrize("quitado", ["juez-cv", "juez-carta", "selector-cv-base", "generador-cv-base"])
 def test_agente_quitado_falla_con_un_mensaje_claro(tmp_path, quitado):
     e = _json(tmp_path / "e.json", {})
     r = CliRunner().invoke(cli, ["agente", "correr", quitado, "--entrada", str(e)])
     assert r.exit_code == 2
-    assert "ya no existe" in r.output and ("juez-candidatura" in r.output or "elegir_cv_base" in r.output)
+    assert "ya no existe" in r.output and ("juez-candidatura" in r.output or "CV base se borró" in r.output)
 
 
 def _flujo_candidatura(tmp_path, *extra, input=None):
-    caso = RAIZ / "evals/cv/casos/10-flujo-camarera-con-tres-cv-base"
+    caso = RAIZ / "evals/cv/casos/24-flujo-camarera-sin-cv-base"
     e = _entrada_cv(caso)
     esperado = EsperadoCv.model_validate_json((caso / "esperado.json").read_text(encoding="utf-8"))
     resp = _json(tmp_path / "r.json", SETS["cv"].simuladas(esperado, e))
@@ -73,7 +73,7 @@ def _flujo_candidatura(tmp_path, *extra, input=None):
 def test_flujo_correr_candidatura_con_usuaria_y_oferta_sin_api(tmp_path):
     r = _flujo_candidatura(tmp_path)
     assert r.exit_code == 0, r.output
-    assert "elegir_cv_base" in r.output and "componer" in r.output
+    assert "empezar" in r.output and "componer" in r.output
 
 
 def test_flujo_correr_candidatura_guarda_un_json_por_paso_con_traza(tmp_path):
@@ -81,7 +81,7 @@ def test_flujo_correr_candidatura_guarda_un_json_por_paso_con_traza(tmp_path):
                            str(tmp_path / "s.json"), input="\n" * 20)
     assert r.exit_code == 0, r.output
     nombres = sorted(p.name for p in (tmp_path / ".local" / "t").iterdir())
-    assert nombres[0] == "01-elegir_cv_base.json" and nombres[-1].endswith("componer.json")
+    assert nombres[0] == "01-empezar.json" and nombres[-1].endswith("componer.json")
     assert "entrada:" in r.output
     assert json.loads((tmp_path / "s.json").read_text(encoding="utf-8")) in ("lista", "pendiente_de_ti")
 

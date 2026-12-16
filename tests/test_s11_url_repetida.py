@@ -1,6 +1,7 @@
 """Spec 011 (T08k, RF-11.29, D-030) · una URL ya añadida no se vuelve a leer; «Leer de nuevo» actualiza la
 misma oferta. Sin llamadas al modelo ni a Apify: `lector` falso y `ProveedorSimulado`."""
 import pytest
+from conftest import respuesta_analizador
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -71,7 +72,7 @@ def _anadir_y_analizar(app, motor_app, c, h, url=URL, pagina=PAGINA):
     r = c.post("/ofertas/url", headers=h, json={"url": url})
     assert r.status_code == 202
     assert worker.procesar_una(motor_app, lector=lambda u: pagina) == "hecha"
-    prov = ProveedorSimulado([EXTRACCION, AUDITOR, TAX])
+    prov = ProveedorSimulado([respuesta_analizador(EXTRACCION, AUDITOR, TAX)])
     assert worker.procesar_una(motor_app, prov, resolver=None) == "hecha"
     assert worker.procesar_una(motor_app) == "hecha"   # «puntuar_propias», que encola el análisis
     assert worker.procesar_una(motor_app) is None

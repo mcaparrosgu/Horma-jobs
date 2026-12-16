@@ -267,30 +267,34 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     **Hecho (12-dic):** «tengo» ya no se exige en las frases cortas; el dato sí. El eval real no se ha vuelto a medir.
 
 #### `un-agente-oferta` (desde ya; se fusiona tras T50)
-- [ ] T89 — `SalidaAuditor` sale de `auditor-oferta`, y la simulación de los tests pasa a una sola respuesta, con una
+- [x] T89 — `SalidaAuditor` sale de `auditor-oferta`, y la simulación de los tests pasa a una sola respuesta, con una
   función común en `tests/conftest.py` (RF-10.20).
   - **Test:** los ~28 archivos, en verde con el camino de producción y sin cambiar lo que comprueban; `oferta_un_agente`
     y el interruptor de `conftest.py`, fuera.
-- [ ] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
+- [x] T90 — Fuera los tres agentes y `HORMA_OFERTA_UN_AGENTE` (RF-10.20).
   - **Test:** `procesar_oferta` hace una llamada; los sets `ofertas` y `red-teaming`, simulados, en verde;
     `agente correr extractor-oferta` dice que ya no existe y cuál lo sustituye.
-- [ ] T84 — Un cliente de Anthropic por clave (RF-10.23b).
+- [x] T84 — Un cliente de Anthropic por clave (RF-10.23b).
   - **Test:** dos llamadas seguidas crean un cliente; con otra clave, otro; el tiempo máximo y los reintentos no cambian.
 
 #### `sin-langgraph` (desde ya, sobre `gasto-pantallas`; se fusiona tras T50)
-- [ ] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
+- [x] T77 — El test que falta: aprobar una candidatura preparada antes del cambio (RF-10.19b, 10.19c).
   - **Test:** con una candidatura preparada, editada y con diseño, aprobar guarda un PDF en el que se leen el texto
     editado, el nombre y el contacto, con el diseño elegido. **Falla hoy** con `langgraph` (es el fallo real). Sin
     aprobar, no hay PDF. Con la oferta borrada, se aprueba y el título es «oferta».
-- [ ] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
+- [x] T78 — Fuera LangGraph: `grafo.py`, `checkpointer.py`, `impl`, `hilo`, `--flujo`, el ajuste, la CI y las
   dependencias; PyYAML, declarada (RF-10.19, 10.19f).
   - **Test:** T77 en verde; `git grep langgraph` solo da migraciones y specs; import-linter en verde; `uv sync` en una
     carpeta limpia y la suite pasan; una preparación cortada empieza en el primer paso al reintentar. Se borran los
     tests de f4 que prueban el grafo y los puntos de control; los de la pausa se quedan con `PlainFlow`.
-- [ ] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
+    **Hecho (12-dic):** el SQL fijo de la 0008 (de T79) entró aquí, para que cada commit instale sin la librería.
+    Comprobado en un entorno limpio (`UV_PROJECT_ENVIRONMENT` temporal) con los tests tocados, no con la suite entera.
+- [x] T79 — Migración `s11_sin_langgraph` y la 0008 con SQL fijo (RF-10.19d, 10.19g).
   - **Test:** una base de cero llega al final sin la librería instalada y sin tablas `checkpoint*`; bajar a la 0053 y
     volver a subir funciona; con datos, se vacían los PDF de candidaturas y de envíos sin salir, y no los de los que
     salieron; el registro de privacidad no las cita y su test pasa.
+    **Hecho (12-dic):** `0066_s11_sin_langgraph`, detrás de la 0064, probada solo en la base de tests. En los envíos
+    vacía las copias de todos los que no han salido (RF-10.19d); quedan las de `enviando`, `enviada` y `sin_confirmar`.
 
 #### `esperas` (tras T50)
 - [ ] T81 — Migración `s11_cola` (RF-10.21 a 10.21c).
@@ -306,15 +310,26 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
     siguiente turno; con dos `worker`, solo corre en uno.
 
 #### `sin-cv-base` (tras T50)
-- [ ] T86 — Fuera el CV base: agente, flujo, herramientas, set, ajustes y funciones sin llamador; el primer paso pasa a
+- [x] T86 — Fuera el CV base: agente, flujo, herramientas, set, ajustes y funciones sin llamador; el primer paso pasa a
   `empezar` (RF-10.20b, 10.20c, 10.20e).
   - **Test:** una candidatura antigua con CV base se ve, se edita y se descarga; las tablas siguen ahí; los prompts en
     uso no cambian ni una letra (`git diff`); `clasificador-respuesta`, el único aparcado.
-- [ ] T87 — Eval `cv` de 46 a 41 casos: fuera 10 a 14; 22 y 40 a 46, desde el CV maestro (RF-10.20f, S11-8).
+    **Hecho (15-dic):** fuera `generador-cv-base`, `generar_cv_base`, `elegir_cv_base`, `cv_base_afectado`,
+    `comparar_versiones`, la visibilidad por experiencia, las ~12 funciones de `repositories/perfiles.py` y
+    `cv_base_para_flujo`, el set `cv-base` y `HORMA_CV_BASE_RESPALDO`/`TOPE_COSTE_CV_BASE`; el primer paso es
+    `empezar`. Se quedan `contenido_cv_base` y el `left join` del detalle (candidaturas antiguas) y el campo
+    `cv_base` de `redactor-cv` y `juez-candidatura` (S11-5). Al preparar de nuevo, `cv_base_id` queda a nulo.
+    Tests de BD editados, sin correr (hasta el «adelante»).
+- [x] T87 — Eval `cv` de 46 a 41 casos: fuera 10 a 14; 22 y 40 a 46, desde el CV maestro (RF-10.20f, S11-8).
   - **Test:** `cv --simulado` en verde con 41; ninguna entrada lleva CV base. La última medida real queda anotada como
     «de 46 casos, antes de S11».
-- [ ] T88 — Fuera `HORMA_FLUJO_EN_LINEA` (RF-10.20d).
+    **Hecho (15-dic, solo simulado):** 41 casos en verde; el modo `seleccion` y `cv_base_id` salen del harness;
+    `usuarias/ana/cv_limpio.md` (antes `cv_base/01-hosteleria.md`) es el CV ya limpio de los sembrados de carta.
+    Sin medida real: la última, de 46 casos, es la de antes de S11.
+- [x] T88 — Fuera `HORMA_FLUJO_EN_LINEA` (RF-10.20d).
   - **Test:** recibir una oferta por las dos rutas la deja en la cola y responde como hoy.
+    **Hecho (15-dic):** fuera el ajuste, `procesar_en_linea` y sus tres usos en los routers (`/ofertas`,
+    `/ofertas/lote` y calificaciones); el test de ingesta ya no lo fija.
 
 #### Cierre
 - [ ] T91 — `specs/index.md`, PRD, `system.md`, README y Workbook al día; `grep` de cada nombre borrado en todo el repo.

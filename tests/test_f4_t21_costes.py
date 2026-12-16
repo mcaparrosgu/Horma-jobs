@@ -107,6 +107,7 @@ def test_la_respuesta_no_lleva_ids_ni_texto(cliente, motor_app):
 def test_sin_datos_todo_vacio(cliente):
     entrar(cliente)
     r = cliente.get("/api/costes").json()
+    r.pop("topes"), r.pop("uso")   # 017: topes y agregados, que no dependen de que haya llamadas
     assert r == {"dias": [], "agentes": [], "modelos": [], "tareas_en_error": [], "alertas": []}
 
 

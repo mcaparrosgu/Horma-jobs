@@ -172,16 +172,16 @@ function pedirTexto(o, motivo, sinCarta = false) {
   b.hidden = false;
 }
 
-async function prepararSobre(o, repetir, conExtracto, sinCarta = false) {
+async function prepararSobre(o, repetir, conExtracto, sinCarta = false, esperar = false) {
   const r = await api("/api/candidaturas", {
     metodo: "POST", cuerpo: { oferta_id: o.id, repetir, ...(conExtracto ? { con_extracto: true } : {}),
-      ...(sinCarta ? { sin_carta: true } : {}) } });
+      ...(sinCarta ? { sin_carta: true } : {}), ...(esperar ? { esperar: true } : {}) } });
   if (!r.ok) return r;
   if (r.datos.pedir_texto) return { ok: true, pedir: r.datos.pedir_texto };
   if (r.datos.leer) {
     const copia = await esperarCopia(r.datos.leer);
     if (copia === null) return { ok: true, pedir: TEXTOS.anadirUrlFallida };
-    return prepararSobre({ id: copia }, repetir, false, sinCarta);
+    return prepararSobre({ id: copia }, repetir, false, sinCarta, esperar);
   }
   return r;
 }
@@ -224,7 +224,9 @@ function botonEnviala(o, sinCarta) {
 }
 
 function accionesCandidatura(o, contenedor) {
-  const b = nodo("button", "Preparar candidatura", "primario-mov");
+  const sinPlan = !!usoActual && usoActual.aviso === "sin_plan";
+  const esperar = !!usoActual && ["dia", "periodo", "agotadas"].includes(usoActual.aviso);
+  const b = nodo("button", usoActual ? botonDePreparar(usoActual) : "Preparar candidatura", "primario-mov");
   b.type = "button";
   let repetir = false;
   const sinCarta = nodo("input");   // T23: solo el CV, sin llamada ni PDF de la carta
@@ -232,15 +234,16 @@ function accionesCandidatura(o, contenedor) {
   const etiqueta = nodo("label", null, "casilla casilla-carta");   // el componente de casilla de la guía
   etiqueta.append(sinCarta, nodo("span", TEXTOS.sinCarta));
   contenedor.append(etiqueta);
-  b.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    b.disabled = true;
-    const texto = b.textContent;
-    if (o.sin_texto_completo) b.textContent = TEXTOS.leyendoOriginal;
-    const r = await prepararSobre(o, repetir, false, sinCarta.checked);
-    b.textContent = texto;
+  const junto = usoActual ? textoJuntoAPreparar(usoActual) : "";
+  b.junto = junto ? nodo("p", junto, "suave junto-preparar") : null;   // va justo debajo del botón
+  const preparar = async (boton, guardar) => {
+    boton.disabled = true;
+    const texto = boton.textContent;
+    if (o.sin_texto_completo) boton.textContent = TEXTOS.leyendoOriginal;
+    const r = await prepararSobre(o, repetir, false, sinCarta.checked, guardar);
+    boton.textContent = texto;
     if (r.ok && r.pedir) {
-      b.disabled = false;
+      boton.disabled = false;
       pedirTexto(o, r.pedir, sinCarta.checked);
       return;
     }
@@ -248,17 +251,39 @@ function accionesCandidatura(o, contenedor) {
       location.href = `/candidaturas/${r.datos.id}`;
       return;
     }
-    b.disabled = false;
+    boton.disabled = false;
     avisar(r.motivo, true);
     if (r.estado === 409 && /Ya preparaste/.test(r.motivo || "") && !repetir) {
       repetir = true;
-      b.textContent = "Preparar otra igualmente";
+      boton.textContent = "Preparar otra igualmente";
       const a = nodo("a", "Ver cerradas", "bloque");
       a.href = "/candidaturas";
       contenedor.append(a);
+    } else if (r.estado === 409) {   // el margen cambió mientras miraba: se repinta con lo de ahora
+      await leerUso();
+      pintarAvisosDeUso();
+      pintarLista();
     }
+  };
+  b.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (!sinPlan) return preparar(b, esperar);
+    if (contenedor.querySelector(".aviso-gratuito")) return;
+    const caja = nodo("div", null, "acciones-ahora aviso-gratuito");   // RF-17.16b
+    const guardar = nodo("button", USO.guardarOferta, "secundario");
+    guardar.type = "button";
+    guardar.addEventListener("click", (ev) => { ev.stopPropagation(); preparar(guardar, true); });
+    caja.append(nodo("p", USO.gratuitoOferta, "suave"), guardar, accionesGratuito(trasCanjear));
+    b.after(caja);
   });
   return b;
+}
+
+async function trasCanjear() {
+  await leerUso();
+  pintarAvisosDeUso();
+  await retomarOLanzar();
+  pintarLista();
 }
 
 // --- Vista en el navegador (RF-8.4c) -----------------------------------------------------------
@@ -386,7 +411,7 @@ function detalle(o) {
     const tuya = o.nota_usuaria !== null && o.nota_usuaria !== undefined;
     izq.replaceChildren(nodo("span", tuya ? TEXTOS.loQueVioHorma(o.nota) : "Por qué te la recomendamos", "etiqueta-mono"));
     if (o.sin_puntuar) {
-      izq.append(nodo("p", TEXTOS.sinNota));
+      izq.append(nodo("p", usoActual && usoActual.aviso === "sin_plan" ? USO.sinPuntuarGratuito : TEXTOS.sinNota));
       return;
     }
     if (o.retirada) {
@@ -454,14 +479,20 @@ function botonQuitarNota(o) {
   return b;
 }
 
-// «Puntuar ahora» (RF-8.5e): puntúa solo esta oferta; sin presupuesto hoy, desactivado con su texto (RF-10.9c).
+// «Puntuar ahora» (RF-8.5e): puntúa solo esta oferta. En el gratuito sin paquete no está (RF-17.11b); sin margen,
+// desactivado con su mensaje desde que se abre la oferta (RF-17.18).
 function botonPuntuarAhora(o) {
+  if (usoActual && usoActual.aviso === "sin_plan") return accionesGratuito(trasCanjear);
   const caja = nodo("div", null, "acciones-ahora");
   const b = nodo("button", "Puntuar ahora");
   b.type = "button";
   const aviso = nodo("p", "", "suave");
   aviso.setAttribute("role", "status");
   const agotadas = () => { b.disabled = true; aviso.textContent = TEXTOS.presupuesto; };
+  if (usoActual && !usoActual.puntuar_ahora) {
+    b.disabled = true;
+    aviso.textContent = textoDeMargen(usoActual);
+  }
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
     b.disabled = true;
@@ -498,6 +529,7 @@ function accionCandidatura(o, contenedor) {
   const preparar = accionesCandidatura(o, contenedor);
   const sinCarta = contenedor.querySelector(".casilla-carta input");
   contenedor.append(preparar);
+  if (preparar.junto) preparar.after(preparar.junto);
   return botonEnviala(o, () => sinCarta.checked);
 }
 
@@ -569,7 +601,7 @@ function filaOferta(o) {
     if (o.aviso_auditor) celdaOferta.append(nodo("span", o.aviso_auditor, "estado error bloque"));
   }
   if (o.candidatura) {  // el estado, siempre con texto (RF-6.7e)
-    celdaOferta.append(nodo("span", `Candidatura: ${estadoVisible(o.candidatura.estado, o.candidatura.preparacion)}`,
+    celdaOferta.append(nodo("span", `Candidatura: ${estadoVisible(o.candidatura.estado, o.candidatura.preparacion, o.candidatura.espera)}`,
       "estado bloque"));
   }
   tr.append(celdaOferta);
@@ -653,7 +685,8 @@ function pintarLista() {
   const conAviso = descarteReciente === null ? lista
     : ordenar(todas.filter((o) => (aLaVista(o) && enVista(o)) || (o.id === descarteReciente && o.descartada)));
   $("filas").replaceChildren(...conAviso.flatMap((o) => (o.id === descarteReciente && o.descartada ? filaDescartada(o) : filaOferta(o))));
-  $("calificar-todas").hidden = !todas.some((o) => o.sin_puntuar && !o.descartada) || barra !== null || !$("sin-perfil").hidden;
+  $("calificar-todas").hidden = !todas.some((o) => o.sin_puntuar && !o.descartada) || barra !== null || !$("sin-perfil").hidden
+    || (!!usoActual && !usoActual.puntuar_ahora);
   $("vacio").hidden = lista.length > 0 || conAviso.length > 0;
   // RF-10.14q: si los puestos marcados dejan la lista sin nada, se dice por qué y qué hacer.
   $("vacio").textContent = !todas.length && puestos.some((p) => p.marcado) ? TEXTOS.listaVaciaPorPuestos : "Ninguna oferta cumple estos filtros.";
@@ -669,6 +702,13 @@ function pintarLista() {
   const pendientes = todas.filter((o) => o.sin_puntuar && !o.descartada).length;
   const n = lista.length === 1 ? "1 oferta" : `${lista.length} ofertas`;
   $("contador").textContent = pendientes ? `${n} · ${pendientes} sin compatibilidad en total` : n;
+  // RF-17.13: lo que Horma hace sola se ha acabado por hoy, sin mensaje de bloqueo.
+  $("sola-tope").textContent = pendientes && usoActual && usoActual.puntuar_sola_agotado && !usoActual.margen
+    ? USO.masManana : "";
+}
+
+function pintarAvisosDeUso() {
+  $("aviso-tope").textContent = usoActual ? textoDeMargen(usoActual) : "";
 }
 
 async function cargarLista() {
@@ -699,6 +739,8 @@ function seguirPuntuacion(tareaId) {
     if (barra) barra.quitar();
     barra = null;
     dejarDeSeguir = null;
+    await leerUso();
+    pintarAvisosDeUso();
     await cargarLista();
     if (t.estado === "error") avisar(frasePorError(t), true);
     else if (repetirPuntuacion) {
@@ -713,7 +755,7 @@ async function lanzarPuntuacion(motivo) {
   const r = await api("/api/recomendar", { metodo: "POST", cuerpo: { motivo } });
   if (!r.ok) return avisar(r.motivo, true);
   if (r.datos.motivo === "sin_perfil") return mostrarSinPerfil();
-  $("aviso-tope").textContent = r.datos.motivo === "presupuesto" ? TEXTOS.presupuesto : "";
+  if (r.datos.motivo === "presupuesto") $("aviso-tope").textContent = usoActual && textoDeMargen(usoActual) || TEXTOS.presupuesto;
   if (r.datos.tarea_id) seguirPuntuacion(r.datos.tarea_id);
   return r.datos;
 }
@@ -1037,7 +1079,7 @@ async function sondearAnadidas() {
       if (!x) { lote.delete(id); continue; }
       if (x.estado === "error") { lote.delete(id); avisar(TEXTOS.anadirError, true); continue; }
       e.sinTarea = x.progreso === null || x.progreso === undefined ? e.sinTarea + 1 : 0;
-      if (e.sinTarea >= SONDEOS_SIN_TAREA) { lote.delete(id); avisar(TEXTOS.anadirAplazada); continue; }
+      if (e.sinTarea >= SONDEOS_SIN_TAREA) { lote.delete(id); avisar(textoDeAnadirAplazada(usoActual)); continue; }
       e.pct = x.progreso || 0;
       if (e.pct >= 100 && ((nueva && !nueva.sin_puntuar) || !puntuando)) e.fin = true;
     }
@@ -1136,7 +1178,8 @@ $("formulario-texto").addEventListener("submit", async (e) => {
   aviso.textContent = "";
   $("ventana-anadir").close();
   avisar("");
-  if (r.datos.aplazada) avisar(TEXTOS.anadirAplazada);   // sin presupuesto, se analiza mañana (RF-10.9e)
+  if (r.datos.aplazada) await leerUso();   // sin margen, se analiza cuando vuelva (RF-17.22)
+  if (r.datos.aplazada) avisar(textoDeAnadirAplazada(usoActual));
   else if (!r.datos.nueva) avisar(TEXTOS.anadirRepetida);
   else seguirAnadida(r.datos.id);
   await cargarLista();
@@ -1302,6 +1345,8 @@ async function pintarEnvio() {
   // Sin esperar, antes de la lista: la barra sale enseguida con su valor guardado. Va tras las preferencias
   // porque, si la oferta ya está lista, su seguimiento usa `guardadas` (traerPuestosNuevos).
   retomarLectura();
+  await leerUso();
+  pintarAvisosDeUso();
   await cargarLista();
   pintarTitular();
   await retomarOLanzar();

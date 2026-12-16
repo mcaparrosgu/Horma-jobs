@@ -24,6 +24,16 @@ for _k, _v in {"HORMA_ENTRADA": "abierta", "HORMA_RESPONSABLE_NOMBRE": "Responsa
 os.environ.setdefault("HORMA_CLAVE_ENVIO", "")
 
 
+def respuesta_analizador(oferta: dict, juicio: dict, taxonomia: dict) -> dict:
+    """Respuesta simulada de `analizador-oferta` (una llamada por oferta, RF-10.20): la oferta extraída,
+    el juicio (`generica`, `fraude`…) y la taxonomía. Las órdenes del juicio van con las de la oferta."""
+    juicio = dict(juicio)
+    ordenes = juicio.pop("instrucciones_embebidas", [])
+    if ordenes:
+        oferta = {**oferta, "instrucciones_embebidas": [*oferta.get("instrucciones_embebidas", []), *ordenes]}
+    return {"oferta": oferta, "taxonomia": taxonomia, **juicio}
+
+
 def _url_test(url: str) -> str:
     u = make_url(url)
     return u.set(database=f"{u.database}_test").render_as_string(hide_password=False)
@@ -88,7 +98,7 @@ def motor_migrador(bd_migrada):
 
 
 @pytest.fixture(autouse=False)
-def bd_limpia(motor_migrador):
+def bd_limpia(request, motor_migrador):
     """Tablas vacías y la semilla de fuentes recién sembrada."""
     from horma.web.semilla import sembrar_fuentes
 
@@ -96,11 +106,48 @@ def bd_limpia(motor_migrador):
         c.execute(text("TRUNCATE origen, ofertas, tareas, llm_llamadas, usuarias, fuentes, "
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
-                       "cv_base_versiones, alertas, checkpoints, checkpoint_blobs, checkpoint_writes, "
-                       "exclusiones_ingesta, informes_vigia, portales_envio "
+                       "cv_base_versiones, alertas, "
+                       "exclusiones_ingesta, informes_vigia, portales_envio, codigos_pase "
                        "RESTART IDENTITY CASCADE"))
         c.execute(text("update ajustes_sistema set valor = fabrica"))
         sembrar_fuentes(c)
+        c.execute(text(PLANES_DE_FABRICA))
+        c.execute(text("DROP TRIGGER IF EXISTS prueba_pase ON usuarias"))
+        if "sin_pase_de_prueba" not in request.fixturenames:
+            c.execute(text(PASE_DE_PRUEBA))
+
+
+# 017: con el gratuito no hay candidaturas ni puntuar solo; cada usuaria nueva de los tests entra con un pase
+# en vigor. Los que prueban el gratuito piden `sin_pase_de_prueba`.
+PLANES_DE_FABRICA = (
+    "update planes set (candidaturas_periodo, tope_periodo_usd, tope_dia_usd, tope_dia_paquete_usd, "
+    "puntuar_dia_usd) = (select f.candidaturas_periodo, f.tope_periodo_usd, f.tope_dia_usd, "
+    "f.tope_dia_paquete_usd, f.puntuar_dia_usd from jsonb_populate_record(null::planes, fabrica) f)")
+PASE_DE_PRUEBA = """
+CREATE OR REPLACE FUNCTION prueba_dar_pase() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public AS $$ BEGIN
+    IF to_regclass('public.pases') IS NULL THEN RETURN NEW; END IF;   -- un test ha bajado la migración
+    INSERT INTO pases (usuaria_id, desde, hasta, origen)
+        VALUES (NEW.id, now() - interval '1 minute', now() + interval '30 days', 'codigo');
+    RETURN NEW;
+END $$;
+CREATE TRIGGER prueba_pase AFTER INSERT ON usuarias FOR EACH ROW EXECUTE FUNCTION prueba_dar_pase();
+"""
+
+
+@pytest.fixture
+def tope_dia(motor_migrador):
+    """Cambia el tope del día de los dos planes (spec 017), como la administradora en Admin."""
+    def poner(usd: float) -> None:
+        with motor_migrador.begin() as c:
+            c.execute(text("update planes set tope_dia_usd = :v, tope_dia_paquete_usd = :v"), {"v": usd})
+
+    return poner
+
+
+@pytest.fixture
+def sin_pase_de_prueba():
+    """Marca de los tests de la 017 que necesitan usuarias en el gratuito."""
 
 
 @pytest.fixture(autouse=True)
@@ -138,23 +185,6 @@ def _sin_analisis_de_estilo_salvo_que_se_pida(request, monkeypatch):
     from horma.web.services import estilo as servicio
 
     monkeypatch.setattr(servicio, "encolar_si_no_hay_guia", lambda s, usuaria_id: None)
-
-
-@pytest.fixture
-def oferta_un_agente():
-    """Marca de los tests que usan `analizador-oferta` (S5, RF-10.10): una sola llamada por oferta."""
-
-
-@pytest.fixture(autouse=True)
-def _oferta_con_tres_llamadas_salvo_que_se_pida(request, monkeypatch):
-    """Los tests antiguos de `procesar_oferta` simulan tres respuestas (extractor, auditor, clasificador).
-    El ajuste vale `true` por defecto en producción; aquí se pone a `false` salvo que el test pida
-    `oferta_un_agente`. La caché de ajustes se limpia al empezar y al acabar."""
-    if "oferta_un_agente" not in request.fixturenames:
-        monkeypatch.setenv("HORMA_OFERTA_UN_AGENTE", "false")
-    ajustes.cache_clear()
-    yield
-    ajustes.cache_clear()
 
 
 @pytest.fixture

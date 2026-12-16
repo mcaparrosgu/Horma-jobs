@@ -2,6 +2,7 @@
 reanaliza si cambia algo más que la fecha de publicación, la URL o el cierre."""
 # ruff: noqa: F811 - las fixtures de pytest se importan y se reciben con el mismo nombre
 import pytest
+from conftest import respuesta_analizador
 from sqlalchemy import text
 from test_f1_t10_t15_api_ingesta import (  # noqa: F401 - fixtures
     TAX,
@@ -23,7 +24,8 @@ TEXTO = "Dependiente\nEmpresa: Acme\nPublicada: 2026-11-01\nURL: https://a.es/1\
 
 
 def _analisis(titulo):
-    return [{"titulo": titulo, "empresa": "Acme"}, {"generica": False, "fraude": False}, TAX]
+    juicio = {"generica": False, "fraude": False}
+    return [respuesta_analizador({"titulo": titulo, "empresa": "Acme"}, juicio, TAX)]
 
 
 def _entregar(cliente, clave, texto, **extra):
