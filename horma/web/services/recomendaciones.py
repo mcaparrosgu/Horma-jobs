@@ -136,7 +136,8 @@ def listar(engine: Engine, usuaria_id: int) -> list[dict]:
             f["salario_por_hora"] = por_hora(frase)
             f["cuenta_propia"] = (f["id"] in completas   # D-323
                                   and normalizar_oferta(completas[f["id"]]).tipo_contrato == "freelance")
-            f["faltas"] = faltas(completas[f["id"]], prefs, frase) if f["id"] in completas else []
+            f["faltas"] = (faltas(completas[f["id"]], prefs, frase, taxonomia.familia if taxonomia else None)
+                           if f["id"] in completas else [])
             hay = bool(vigente) and f["id"] in completas
             f["eliminatorios"] = (eliminatorios(completas[f["id"]], vigente["datos"],
                                                 vigente["cv_maestro"] or "") if hay else [])  # RF-13.23

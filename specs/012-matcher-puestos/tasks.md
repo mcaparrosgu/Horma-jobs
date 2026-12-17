@@ -179,7 +179,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Medida a 0 USD:** sobre las tres pasadas del 29-nov (`evals/resultados/`, carpeta principal: `T090551`, `T104123` y
     `T105314`; 705 motivos), los cuatro graves rechazados y como mucho 14 motivos buenos rechazados (2 %); nota y orden,
     iguales a los grabados. Si no llega, se corrige el código: no cuesta.
-- [ ] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
+- [x] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
   - **Test:** una oferta añadida de un puesto sin marcar enseña la línea, conserva su nota y va detrás de otra con la misma
     nota que sí busca; al marcar el puesto, la línea se va; sin puestos marcados no sale. Con 45, el título es «Por qué no te
     la recomendamos»; con 50, «Por qué te la recomendamos».
