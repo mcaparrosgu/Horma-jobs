@@ -2,8 +2,9 @@
 personales y de las citas dentro de cada tanda) → (otra tanda) → componer. El `matcher` recibe la copia
 ciega del perfil y no recibe las condiciones (spec 012, RF-12.30 y 12.31). Las ofertas con una cita que no
 existe se piden otra vez, una sola; si vuelven a fallar, se retira la explicación y se conserva la nota
-(RF-12.19). Después el código acota cada nota
-(RF-12.35). Sin acceso a la base de datos: el
+(RF-12.19). Cada motivo se comprueba en código: el que el perfil o la oferta no sostienen se quita, y si
+quedan menos de dos se pide la oferta otra vez, en esa misma llamada (RF-12.38). Después el código
+acota cada nota (RF-12.35). Sin acceso a la base de datos: el
 worker carga las candidatas con
 `buscar_ofertas` y guarda los resultados.
 
@@ -25,10 +26,11 @@ from horma.agents.matcher.agent import Matcher
 from horma.agents.matcher.schemas import MAX_OFERTAS, EntradaMatcher, OfertaCandidata
 from horma.flows.plain import PlainFlow
 from horma.llm.proveedor import Proveedor
-from horma.schemas.match import SIN_COMPROBAR, Match, sin_frase_de_franja
+from horma.schemas.match import SIN_COMPROBAR, Match, en_motivos, sin_frase_de_franja
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.acotar_nota import nota_acotada
+from horma.tools.comprobar_motivos import comprobar_motivos
 from horma.tools.copia_ciega import copia_ciega
 from horma.tools.evaluar_condiciones import evaluar_condiciones
 from horma.tools.rasgos_personales import rasgos_personales
@@ -106,15 +108,24 @@ def crear(proveedor: Proveedor | None = None,
 
     def _comprobar_citas(nuevas: list[dict], perfil, lote: list, prefs: Preferencias,
                          fallidas: dict) -> None:
-        """RF-12.19: las citas existen en la copia y en la oferta, o se piden otra vez, una sola.
-        `fallidas` guarda las de cada intento solo para la traza del eval: no van a la base."""
+        """RF-12.19 y 12.38: las citas existen en la copia y en la oferta, y cada motivo lo sostienen el
+        perfil y la oferta. Se quita el motivo malo; si quedan menos de dos, o fallan las citas, se piden otra
+        vez, una sola. `fallidas` guarda las de cada intento solo para la traza del eval: no van a la base."""
         ofertas = {c.oferta_id: c for c in lote}
         copia = perfil.model_dump(mode="json")
 
         def mal(m: dict) -> bool:
             oferta = ofertas[m["oferta_id"]].oferta.model_dump(mode="json")
-            falla = not m["retirada"] and bool(
-                citas_que_no_existen(m["cita_perfil"], m["cita_oferta"], copia, oferta))
+            if m["retirada"]:
+                return False
+            falla = bool(citas_que_no_existen(m["cita_perfil"], m["cita_oferta"], copia, oferta))
+            if not falla:
+                buenos, rechazados = comprobar_motivos(en_motivos(sin_frase_de_franja(m["explicacion"])),
+                                                       copia, oferta)
+                if rechazados and len(buenos) >= 2:
+                    m["explicacion"] = "\n".join(buenos)  # la nota no cambia (RF-12.38a)
+                elif rechazados:
+                    falla = True
             if falla:
                 fallidas.setdefault(m["oferta_id"], []).append(
                     {"cita_perfil": m["cita_perfil"], "cita_oferta": m["cita_oferta"]})

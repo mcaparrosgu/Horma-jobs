@@ -170,8 +170,9 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 
 **Orden:** 17-dic, T32 a T34 · 18-dic, T35, T15, T36 y PR · 19 o 20-dic, T21.
 
-- [ ] T32 — Comprobador de motivos (RF-12.38): `tools/comprobar_motivos.py`, función pura, tras las citas en
-  `flows/recomendar.py`.
+- [x] T32 — Comprobador de motivos (RF-12.38): `horma/tools/comprobar_motivos.py`, función pura, tras las citas en
+  `flows/recomendar.py`. Medido a 0 USD (17-dic): 4 de 4 graves de las tres pasadas, más otro que el revisor no vio,
+  y 1 motivo bueno rechazado de 705 (0,1 %); no toca nota ni orden.
   - **Test:** los seis motivos graves grabados (06, 47 dos veces, 48 dos veces y 58), copiados como ejemplos, se rechazan, y
     su versión correcta pasa; con tres motivos y uno malo quedan dos, sin otra llamada; con dos y uno malo se pide otra vez,
     una sola, en la misma llamada que las citas; si vuelve a fallar, «Sin explicación comprobada»; la nota no cambia.
