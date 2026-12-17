@@ -50,6 +50,13 @@ def texto_del_perfil(perfil: dict | None, cv_maestro: str = "") -> str:
     return plano(" \n ".join([*_valores(perfil or {}), cv_maestro or ""]))
 
 
+def pide_espanol(requisito: str) -> bool:
+    """Pide español o castellano y ningún otro idioma («Español nativo», no «Español e inglés»)."""
+    p = plano(requisito)
+    return bool(re.search(r"\b(espanol|castellano|spanish)\b", p)) and not any(
+        re.search(rf"\b{i}\b", p) for i in _IDIOMAS)
+
+
 def _idioma_y_nivel(requisito: str) -> tuple[str, str | None] | None:
     p = plano(requisito)
     for idioma in _IDIOMAS:

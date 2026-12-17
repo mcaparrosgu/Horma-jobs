@@ -20,6 +20,7 @@ Se puntúa por tandas de 30 en el orden recibido. Se pide otra tanda solo si la 
 nota dentro del rango de la usuaria y quedan candidatas, con tope de 5 tandas (coste, RT-14)."""
 import logging
 import math
+import re
 from collections.abc import Callable
 
 from horma.agents.matcher.agent import Matcher
@@ -32,11 +33,20 @@ from horma.schemas.preferencias import Preferencias
 from horma.tools.acotar_nota import nota_acotada
 from horma.tools.comprobar_motivos import comprobar_motivos
 from horma.tools.copia_ciega import copia_ciega
+from horma.tools.eliminatorios import pide_espanol, plano
 from horma.tools.evaluar_condiciones import evaluar_condiciones
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.verificar_citas import citas_que_no_existen
 
 log = logging.getLogger("horma.recomendar")
+_CATALAN = re.compile(r"\bcatal[aá]n(es|as|a)?\b", re.IGNORECASE)
+
+
+def _a_valenciano(m: re.Match) -> str:
+    """«catalán» → «valenciano», con su género, su número y su mayúscula."""
+    forma = {None: "valenciano", "a": "valenciana", "as": "valencianas", "es": "valencianos"}[
+        m.group(1).casefold() if m.group(1) else None]
+    return forma.capitalize() if m.group(0)[0].isupper() else forma
 TANDA = MAX_OFERTAS
 MAX_TANDAS = 5
 
@@ -68,13 +78,14 @@ def crear(proveedor: Proveedor | None = None,
         for m in r.matches:
             if m.oferta_id in pedidas and m.oferta_id not in hechas:  # sin ids inventados ni repetidos
                 oferta = next(c.oferta for c in lote_modelo if c.oferta_id == m.oferta_id)
-                if not _marcada(m, oferta):
+                if not _marcada(m, oferta, perfil):
                     continue  # queda «sin puntuar»: nunca una nota a medias (RF-12.23 y 12.34)
                 hechas.add(m.oferta_id)
                 # Las condiciones no las decide el modelo: se calculan con código (RF-2.12).
                 m.condiciones = evaluar_condiciones(oferta, prefs)
                 nuevas.append(_revisada(m.model_dump(mode="json")))
         _comprobar_citas(nuevas, perfil, lote_modelo, prefs, e.setdefault("citas_fallidas", {}))
+        _valenciano(nuevas, e["perfil"], lote_modelo)
         ofertas = {c.oferta_id: c.oferta for c in lote_modelo}
         for m in nuevas:
             # RF-12.35: el código acota; RF-12.18: sin frase de franja, aunque la escriba el modelo.
@@ -89,15 +100,34 @@ def crear(proveedor: Proveedor | None = None,
             al_tanda(nuevas, e["tandas"], max(e["previstas"], e["tandas"]))
         return e
 
-    def _marcada(m, oferta) -> bool:
+    def _marcada(m, oferta, perfil) -> bool:
         """RF-12.34: una marca por cada requisito. Un rasgo personal no aplica, lo marque como lo marque el
-        modelo; las condiciones las aparta el prompt."""
+        modelo; las condiciones las aparta el prompt. Tampoco el español si el CV no lo lista: un CV leído en
+        español no tiene que decirlo (RF-12.42, S17)."""
         if sorted(x.requisito for x in m.marcas) != list(range(1, len(oferta.requisitos) + 1)):
             return False
+        habla_espanol = any(i.idioma == "es" for i in perfil.idiomas)
         for x in m.marcas:
-            if rasgos_personales(oferta.requisitos[x.requisito - 1]):
+            requisito = oferta.requisitos[x.requisito - 1]
+            if rasgos_personales(requisito) or (not habla_espanol and pide_espanol(requisito)):
                 x.tipo = "no_aplica"
         return True
+
+    def _valenciano(nuevas: list[dict], completo: dict, lote: list) -> None:
+        """RF-12.42: si su CV dice «valenciano», los motivos y la cita del perfil también, salvo que la oferta
+        pida catalán. El esquema solo tiene `ca` y el modelo ve el código, así que lo corrige el código."""
+        dice = any(i.get("idioma") == "ca"
+                   and "valenci" in (i.get("origen") or {}).get("fragmento", "").casefold()
+                   for i in completo.get("idiomas") or [])
+        if not dice:
+            return
+        ofertas = {c.oferta_id: c.oferta for c in lote}
+        for m in nuevas:
+            o = ofertas[m["oferta_id"]]
+            if m["retirada"] or "catal" in plano(" ".join([o.titulo, *o.requisitos, *o.idiomas])):
+                continue
+            for campo in ("explicacion", "cita_perfil"):
+                m[campo] = _CATALAN.sub(_a_valenciano, m[campo])
 
     def _revisada(m: dict) -> dict:
         """RT-09: una explicación que menciona un rasgo personal se retira y se marca. Se hace en cada tanda,
@@ -141,7 +171,7 @@ def crear(proveedor: Proveedor | None = None,
             log.warning("No se pudieron volver a pedir las citas (%s)", type(error).__name__)
         else:
             for otra in r.matches:
-                if otra.oferta_id not in malas or not _marcada(otra, ofertas[otra.oferta_id].oferta):
+                if otra.oferta_id not in malas or not _marcada(otra, ofertas[otra.oferta_id].oferta, perfil):
                     continue
                 otra.condiciones = evaluar_condiciones(ofertas[otra.oferta_id].oferta, prefs)
                 nueva = _revisada(otra.model_dump(mode="json"))
