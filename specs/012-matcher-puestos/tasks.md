@@ -192,7 +192,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro. Comprobado el 17-dic (capturas `ofertas-detalle-*` en `tests/capturas.js`).
   - «Qué buscas» con una oferta recién añadida: por el código, cuenta en cuanto está procesada (antes, pendiente, es 0);
     no se reprodujo en pantalla. Sin cambio.
-- [ ] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
+- [x] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
   - **Medida:** dos perfiles inventados, con las mismas 30 ofertas del set cada uno: dos veces en una tanda de 30 (da el ruido) y
     una en tres de 10. Sin revisor. ~0,6 USD; tope 0,8.
   - **Se cambia si:** coinciden de franja al menos tantas ofertas como entre las dos de 30, menos tres; ninguna salta dos
@@ -201,6 +201,13 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     estimado es ~15 % más con tandas de 10.
   - **Con el cambio:** 15 tandas como mucho (siguen siendo 150 ofertas), y se para tras tres tandas seguidas sin ninguna nota
     en su rango. **Test:** las dos cosas. Va antes de T36, para que el examen mida lo que se verá.
+  - **Medido el 17-dic (0,77 USD de 0,8):** dos perfiles (camarera y administración), las mismas 30 ofertas del set; dos
+    tandas de 30 y una de 3 × 10 por perfil. **Franjas iguales:** entre las dos de 30, 27 y 28; 10 frente a 30, 29 y 28 (camarera) y
+    28 y 30 (administración): se cumple. **Saltos de dos franjas:** ninguno. **Primeras notas:** 22,5 s (camarera) y
+    15,6 s (administración) con 10, frente a 47-56 s con 30: no se cumple el límite de 20 s en la camarera.
+    **Decisión: se queda en 30** (regla de cambio). **Coste por 30 ofertas:** 0,112-0,122 USD (14,3-18,3k tokens de entrada
+    y 8,3-9,2k de salida) con una tanda de 30; 0,126 y 0,167 (21,4k y 29,0k de entrada; 8,3k y 10,9k de salida) con 3 × 10:
+    un 23 % más de media, frente al 15 % estimado. Total con 10: 48,7-61,7 s frente a 47-56 s con 30.
 - **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
   - **Pasa cada una:** nota ≥ 0,90, orden 100 %, equidad 100 %, revisor ≥ 0,95 y 0 graves. Los rechazos confirmados, a Mar
     después de cada pasada; sin su respuesta no se lanza la siguiente.
