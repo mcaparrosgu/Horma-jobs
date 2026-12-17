@@ -206,7 +206,7 @@ def test_con_dos_workers_los_envios_avanzan_en_uno_solo(motor_app, bd_limpia, mo
     monkeypatch.setattr(aplicar, "avanzar", llamadas.append)
     with worker.periodica(motor_app, "envios") as libre:
         assert libre
-        worker.comprobar_envios(motor_app, None, 100.0)   # otro worker, con el cerrojo cogido
+        worker.comprobar("envios", motor_app, None, 100.0)   # otro worker, con el cerrojo cogido
     assert llamadas == []
-    assert worker.comprobar_envios(motor_app, None, 100.0) == 100.0 and len(llamadas) == 1
-    assert worker.comprobar_envios(motor_app, 100.0, 130.0) == 100.0 and len(llamadas) == 1
+    assert worker.comprobar("envios", motor_app, None, 100.0) == 100.0 and len(llamadas) == 1
+    assert worker.comprobar("envios", motor_app, 100.0, 130.0) == 100.0 and len(llamadas) == 1

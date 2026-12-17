@@ -66,6 +66,36 @@ const abrirEntrevista = async (p) => {
   await p.waitForTimeout(800);
 };
 
+// Uso por usuaria (spec 017): los estados se fuerzan en `/api/uso`, con datos inventados; nada se guarda.
+const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
+  puntuar_sola_agotado: false, puntuar_ahora: true, guardadas: null, compra: null, ...mas,
+  candidaturas: { usadas: 12, total: 20, quedan: 8, paquete: 0, pase_hasta: '2027-01-07', pase_acabo: null, ...candidaturas } });
+const uso = (datos) => async (ctx) => ctx.route('**/api/uso', (r) => r.fulfill({ json: datos }));
+const SIN_PLAN = USO({ plan: 'gratuito', aviso: 'sin_plan', puntuar_ahora: false }, { usadas: 0, total: 0, quedan: 0, pase_hasta: null, pase_acabo: '2027-01-07' });
+const DIA = USO({ aviso: 'dia', margen: 'dia', vuelve: '2026-12-11', puntuar_ahora: false });
+// La primera candidatura del tablero, en espera o guardada.
+const enEspera = (datos, espera) => async (ctx) => {
+  await uso(datos)(ctx);
+  await ctx.route('**/api/candidaturas', async (r) => {
+    const respuesta = await r.fetch();
+    const tablero = await respuesta.json();
+    const primera = tablero.columnas.flatMap((c) => c.candidaturas)[0];
+    if (primera) Object.assign(primera, { estado: 'borrador', preparacion: 'en_espera', espera });
+    await r.fulfill({ response: respuesta, json: tablero });
+  });
+};
+// Las ofertas inventadas ya tienen candidatura: se le quita a la primera para ver «Preparar candidatura» en su detalle.
+const ofertaSinCandidatura = (datos) => async (ctx) => {
+  await uso(datos)(ctx);
+  await ctx.route('**/api/recomendaciones', async (r) => {
+    const respuesta = await r.fetch();
+    const lista = await respuesta.json();
+    lista.recomendaciones = lista.recomendaciones.slice(0, 1).map((o) => ({ ...o, candidatura: null, sin_puntuar: false }));
+    await r.fulfill({ response: respuesta, json: lista });
+  });
+};
+const abrirCitas = async (p) => { await pulsar('summary:has-text("Ver las citas")')(p); };
+
 // La pregunta tras leer una subida (spec 015, RF-15.37): la respuesta se fuerza y nada se sube ni se guarda.
 const LINEAS = ['Estado civil: soltera', 'Voluntaria en la parroquia de mi barrio desde 2018, acompañando a personas mayores que viven solas'];
 const pregunta = (n, lineas) => ({
@@ -88,6 +118,19 @@ const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null
 const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
 
 const pantallas = (candidatura) => [
+  ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
+  ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
+  ['uso-agotadas', '/candidaturas', { preparar: uso(USO({ aviso: 'agotadas' }, { usadas: 20, quedan: 0 })) }],
+  ['uso-paquete', '/candidaturas', { preparar: uso(USO({}, { paquete: 3, quedan: 11 })) }],
+  ['uso-gratuito', '/candidaturas', { preparar: uso(SIN_PLAN) }],
+  ['uso-canje', '/candidaturas', { preparar: uso(SIN_PLAN), accion: pulsar('#uso button:has-text("Tengo un código")') }],
+  ['uso-en-espera', '/candidaturas', { preparar: enEspera(DIA, 'manana') }],
+  ['uso-guardadas', '/candidaturas', { preparar: enEspera(USO({ guardadas: { total: 4, abiertas: 3 } }), 'guardada') }],
+  ['uso-ofertas-dia', '/ofertas', { preparar: ofertaSinCandidatura(DIA) }],
+  ['uso-ofertas-gratuito', '/ofertas', { preparar: ofertaSinCandidatura(SIN_PLAN), accion: pulsar('button:has-text("Preparar candidatura"):visible') }],
+  ['uso-perfil-dia', '/perfil', { preparar: uso(DIA) }],
+  ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
+  ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],
   ['perfil-sin-cv', '/perfil', { preparar: responde('**/api/perfil', SIN_CV) }],
   ['perfil-leyendo', '/perfil', { preparar: responde('**/api/perfil', { ...SIN_CV, construyendo: true }) }],
   ['perfil-error-lectura', '/perfil', { preparar: responde('**/api/perfil', { ...SIN_CV, error: 'el archivo no tiene texto' }) }],
@@ -162,6 +205,13 @@ const pantallas = (candidatura) => [
   ['admin-ingesta-permiso', '/ingesta', { permiso: true, ventana: true, accion: async (p) => { await p.getByRole('button', { name: 'Anotar permiso' }).first().click(); await p.waitForTimeout(500); } }],
   ['admin-catalogo', '/catalogo'],
   ['admin-costes', '/costes'],
+  ['admin-costes-alerta', '/costes', { preparar: async (ctx) => ctx.route('**/api/costes', async (r) => {
+    const respuesta = await r.fetch();
+    const datos = await respuesta.json();
+    datos.alertas = [{ tipo: 'tope_usuarias', valor: 2, umbral: 1, creada_en: '2026-12-10T09:00:00Z', correo_enviado: false }];
+    datos.topes.avisos = ['Con el coste de ahora, 20 candidaturas y lo que Horma puntúa sola cuestan 9,40 USD por pase: más que el tope del pase (8 USD).'];
+    await r.fulfill({ response: respuesta, json: datos });
+  }) }],
   ['admin-envios', '/envios'],
 ];
 

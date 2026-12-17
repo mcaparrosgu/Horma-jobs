@@ -1,18 +1,16 @@
-"""Flujo candidatura (RF-3.1, RF-10.3): elegir_cv_base → redactar_cv → redactar_carta → comprobar → leer
+"""Flujo candidatura (RF-3.1, RF-10.3): empezar → redactar_cv → redactar_carta → comprobar → leer
 → juzgar → (vuelta única: retocar o rehacer, RF-17.30) → componer.
 Sin acceso a la base de datos ni a disco: el worker carga las entradas y guarda el resultado.
 
 Estado de entrada: {"usuaria_id": int, "perfil_version": int, "oferta": Oferta, "cv_maestro": str,
 "otros_resumenes": [str] (opcional: los resúmenes de los demás CV, RF-10.14d),
-"cvs_base": [{id, usuaria_id, nombre, sector, familia, contenido, estado, perfil_version, creado_en}, ...]
-(opcional), "guia_estilo": GuiaEstilo | None (opcional, RF-5.6e), "longitud_cv": "mantener" | "sintetizar" |
+"guia_estilo": GuiaEstilo | None (opcional, RF-5.6e), "longitud_cv": "mantener" | "sintetizar" |
 None (opcional, RF-10.3b), "informacion_usuaria": str | None (opcional, RF-10.15b: lo que ella añadió al
 corregir la explicación de esta oferta; es una fuente más, al final del CV maestro),
 "contacto": str | None y "nombre_usuaria": str | None (solo para `entregar`: la línea de contacto y el nombre
 que salen en el PDF, RF-13.25; ningún agente los recibe)}
-Sin CV base (lo normal desde la simplificación, RF-10.3) el flujo parte del CV maestro. Si el worker pasa
-CV base (respaldo, RF-10.3d), el código elige uno y descarta los rechazados y los de otras usuarias.
-Estado de salida: además, lo de `EstadoCandidatura` (cv_base_id, cv_base_motivo, cv_contenido, cv_traza,
+El flujo parte del CV maestro; el CV base ya no existe (RF-10.20b).
+Estado de salida: además, lo de `EstadoCandidatura` (cv_contenido, cv_traza,
 carta_contenido, carta_traza, huecos, avisos, problemas_juez, cobertura_ats,
 vuelta_hecha, vuelta, cambios,
 redacciones_cv, redacciones_carta, instrucciones_embebidas) y `preparacion` = `lista` o `pendiente_de_ti`.
@@ -44,7 +42,6 @@ from horma.agents.redactor_cv.schemas import EntradaRedactorCv
 from horma.agents.retocador.agent import Retocador
 from horma.agents.retocador.schemas import EntradaRetocador, TrozoARetocar
 from horma.flows.base import Decision, Paso
-from horma.flows.grafo import LangGraphFlow
 from horma.flows.plain import PlainFlow
 from horma.llm.proveedor import Proveedor
 from horma.llm.vigilancia import senales_entrada
@@ -64,7 +61,6 @@ from horma.tools import panel
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.catalogo_entrevista import es_situacional
 from horma.tools.comprobaciones import COMPROBACIONES, Fallo
-from horma.tools.elegir_cv_base import elegir_cv_base
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, generar_pdf
 from horma.tools.lector_ia import criterios_comprobados
 from horma.tools.medir_ats import medir_ats
@@ -178,25 +174,9 @@ def _como_problemas(errores: list[str]) -> list[Problema]:
                      frase=aviso_de_error("carta", x).frase or "", motivo=x) for x in errores]
 
 
-# Claves del estado que no son de `EstadoCandidatura`: entradas del worker, datos de trabajo entre pasos y
-# lo que deja `entregar`; `estado` (de la candidatura) es entrada opcional que el flujo nunca modifica.
-# LangGraphFlow las declara todas en su estado (RF-4.1).
-CLAVES_INTERNAS = frozenset({
-    "errores_cv", "errores_carta", "errores_formato", "fallos", "palabras_sugeridas",
-    "ausentes_sin_origen",
-    "huecos_redactor", "vuelta", "cambios",
-    "cv_base_contenido", "cv_maestro", "cvs_base", "oferta", "usuaria_id",
-    "perfil_version", "en_pausa", "cv_pdf", "carta_pdf", "estado", "guia_estilo", "longitud_cv",
-    "otros_resumenes", "informacion_usuaria", "respuestas_entrevista", "contacto", "nombre_usuaria",
-    "sugerencias_cv", "sin_carta", "sin_carta_pedida", "panel_cv", "panel_carta"})
-
-
-CLAVES_ESTADO = frozenset(EstadoCandidatura.model_fields) | CLAVES_INTERNAS
-
-
 @dataclass(frozen=True)
 class Definicion:
-    """Pasos, aristas, inicio, pausas y finales: los comparten PlainFlow y LangGraphFlow (RT-12)."""
+    """Pasos, aristas, inicio, pausas y finales del flujo (RT-12)."""
 
     pasos: dict[str, Paso]
     aristas: dict[str, str | Decision]
@@ -210,19 +190,15 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
     def validar(e: dict) -> EstadoCandidatura:
         return EstadoCandidatura.model_validate(e)
 
-    def elegir(e: dict) -> dict:
+    def empezar(e: dict) -> dict:
         validar(e)
-        # Sin CV base el flujo parte del maestro (RF-10.3); con respaldo (RF-10.3d) elige uno por código.
-        elegido, motivo = (elegir_cv_base(e["oferta"], e["cvs_base"], e["usuaria_id"])
-                           if e.get("cvs_base") else ({"id": None, "contenido": None}, None))
         e.update(avisos=[], problemas_juez=[], errores_cv=[], errores_carta=[], errores_formato=[], fallos=[],
                  palabras_sugeridas=[], ausentes_sin_origen=[], huecos=[], huecos_redactor=[],
                  instrucciones_embebidas=[], sin_carta=False, sugerencias_cv=[],
                  vuelta_hecha=False,
                  vuelta={"cv": None, "carta": None, "saludo": False, "trozos": []},
                  cambios=[], lectura_ia=[], preguntas_persona=[], panel_cv=[], panel_carta=[],
-                 redacciones_cv=0, redacciones_carta=0, cobertura_ats=None, preparacion="en_curso",
-                 cv_base_id=elegido["id"], cv_base_motivo=motivo, cv_base_contenido=elegido["contenido"])
+                 redacciones_cv=0, redacciones_carta=0, cobertura_ats=None, preparacion="en_curso")
         return e
 
     def _maestro(e: dict) -> str:
@@ -233,7 +209,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         validar(e)
         e["redacciones_cv"] += 1
         r = RedactorCv.run(EntradaRedactorCv(
-            cv_base=e["cv_base_contenido"], cv_maestro=_maestro(e), longitud=e.get("longitud_cv"),
+            cv_maestro=_maestro(e), longitud=e.get("longitud_cv"),
             otros_resumenes=e.get("otros_resumenes") or [],
             oferta=Oferta.model_validate(e["oferta"]),
             errores_previos=[*e["errores_cv"], *e["errores_formato"], *e["panel_cv"]],
@@ -278,8 +254,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         longitud, secciones, fechas y ATS del CV."""
         validar(e)
         oferta = Oferta.model_validate(e["oferta"])
-        fuentes_cv = [x for x in (_maestro(e), e["cv_base_contenido"], *(e.get("otros_resumenes") or []))
-                      if x]
+        fuentes_cv = [x for x in (_maestro(e), *(e.get("otros_resumenes") or [])) if x]
         errores_cv = [
             *verificar_trazabilidad(e["cv_contenido"], e["cv_traza"], fuentes_cv),
             *_rasgos("cv", e["cv_contenido"], "Rasgo personal en el CV: "),
@@ -327,11 +302,11 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
         return e
 
     def _fuentes(e: dict) -> list[str]:
-        return [x for x in (_maestro(e), e["cv_base_contenido"]) if x]
+        return [_maestro(e)]
 
     def _fuentes_de(e: dict) -> tuple[list[str], list[str]]:
         """Las fuentes del CV y las de la carta, las mismas con las que se comprueba."""
-        cv = [x for x in (_maestro(e), e["cv_base_contenido"], *(e.get("otros_resumenes") or [])) if x]
+        cv = [x for x in (_maestro(e), *(e.get("otros_resumenes") or [])) if x]
         return cv, [*cv, texto_oferta(Oferta.model_validate(e["oferta"]))]
 
     def _tratamiento(e: dict) -> str:
@@ -368,7 +343,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
     def _entrada_juez(e: dict, **cambios) -> EntradaJuezCandidatura:
         datos = {"cv": e["cv_contenido"], "cv_traza": e["cv_traza"], "carta": e["carta_contenido"],
                  "carta_traza": e["carta_traza"], "cv_maestro": _maestro(e),
-                 "cv_base": e["cv_base_contenido"] or "", "oferta": Oferta.model_validate(e["oferta"]),
+                 "oferta": Oferta.model_validate(e["oferta"]),
                  "guia_estilo": _guia(e), **cambios}
         return EntradaJuezCandidatura(**datos)
 
@@ -387,7 +362,7 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                                   for c in [t["fragmento"], *t.get("fragmentos", [])])
             recorte = {"relectura": True, "preguntas": sorted(repetidas), "cv": textos["cv"],
                        "carta": textos["carta"], "cv_traza": trazas["cv"], "carta_traza": trazas["carta"],
-                       "cv_maestro": "\n".join(citas), "cv_base": ""}
+                       "cv_maestro": "\n".join(citas)}
         problemas, preguntas = _juzgar(e, _entrada_juez(e, **recorte))
 
         def toca(frase: str, textos: list[str]) -> bool:
@@ -499,16 +474,11 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
             return "leer"
         return "juzgar" if e["cambios"] else "componer"
 
-    # Destinos posibles de cada decisión (los usa LangGraphFlow para dibujar las aristas condicionales).
-    tras_comprobar.destinos = ("leer", "juzgar")
-    tras_juzgar.destinos = ("retocar", "redactar_cv", "redactar_carta", "componer")
-    tras_retocar.destinos = ("redactar_carta", "leer", "juzgar", "componer")
-
     def entregar(e: dict) -> dict:
         """Código puro, sin modelo: los dos PDF con el texto que haya en el estado (el aprobado). No cambia
         `estado`: eso lo hace el servicio (RF-4.3c). `contacto` (la línea de contacto) y `nombre_usuaria` solo
         llegan aquí, nunca a un agente (RF-13.24, NFR-04)."""
-        titulo = Oferta.model_validate(e["oferta"]).titulo or "oferta"
+        titulo = (e.get("oferta") or {}).get("titulo") or "oferta"   # puede haber dejado de estar
         contacto, nombre = e.get("contacto"), e.get("nombre_usuaria")
         diseno = e.get("diseno") or DISENO_POR_DEFECTO   # RF-13.26
         e["cv_pdf"] = generar_pdf(e["cv_contenido"], f"CV · {titulo}", contacto=contacto, nombre=nombre,
@@ -519,26 +489,18 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
                        if hay_carta else None)
         return e
 
-    pasos = {"elegir_cv_base": elegir, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,
+    pasos = {"empezar": empezar, "redactar_cv": redactar_cv, "redactar_carta": redactar_carta,
              "comprobar": comprobar, "leer": leer, "juzgar": juzgar, "retocar": retocar,
              "componer": componer,
              "entregar": entregar}
-    aristas = {"elegir_cv_base": "redactar_cv", "redactar_cv": "redactar_carta",
+    aristas = {"empezar": "redactar_cv", "redactar_cv": "redactar_carta",
                "redactar_carta": "comprobar", "comprobar": tras_comprobar, "leer": "juzgar",
                "juzgar": tras_juzgar, "retocar": tras_retocar,
                "componer": "entregar"}
-    return Definicion(pasos, aristas, "elegir_cv_base", frozenset({"entregar"}), frozenset({"entregar"}))
+    return Definicion(pasos, aristas, "empezar", frozenset({"entregar"}), frozenset({"entregar"}))
 
 
 def crear(proveedor: Proveedor | None = None) -> PlainFlow:
     d = definicion(proveedor)
     return PlainFlow("candidatura", pasos=d.pasos, aristas=d.aristas, inicio=d.inicio,
                      finales=set(d.finales), pausas=set(d.pausas))
-
-
-def crear_grafo(proveedor: Proveedor | None = None, *, checkpointer=None) -> LangGraphFlow:
-    """Misma definición que `crear`, ejecutada con LangGraph. `checkpointer` se inyecta desde fuera."""
-    d = definicion(proveedor)
-    return LangGraphFlow("candidatura", pasos=d.pasos, aristas=d.aristas, inicio=d.inicio,
-                         finales=set(d.finales), pausas=set(d.pausas), claves=CLAVES_ESTADO,
-                         checkpointer=checkpointer)

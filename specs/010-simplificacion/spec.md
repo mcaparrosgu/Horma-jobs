@@ -219,7 +219,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
 - **RF-10.9e** Una oferta que la usuaria añade sin presupuesto DEBERÁ guardarse y procesarse en cuanto vuelva
   a haberlo (al día siguiente), con el aviso «La analizamos mañana: hoy ya hemos trabajado todo lo posible para
   ti.». Sustituye a RF-8.5c (las propias se puntuaban también con el tope alcanzado).
-- **RF-10.9d** *(Lo sustituye la spec 017, RF-17.3: valores de fábrica en Admin; sin construir.)* La cifra de 1 USD es provisional: la definitiva sale del estudio de costes, con los precios
+- **RF-10.9d** *(Lo sustituye la spec 017, RF-17.3: valores de fábrica en Admin.)* La cifra de 1 USD es provisional: la definitiva sale del estudio de costes, con los precios
   oficiales del modelo (RF-10.11c).
 
 ### Ahorro (RF-10.10)
@@ -228,7 +228,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   código (fecha, repetición, salario, dominio) siguen en código.
 - **RF-10.10b** `analizador-oferta` DEBERÁ pasar los evals reales `ofertas` y `red-teaming` con los umbrales de
   hoy (precisión ≥ 0,9 por campo; adversarias 100 %). SI no los pasa, `procesar_oferta` DEBERÁ volver a las
-  tres llamadas de hoy. *(Los pasa; las tres llamadas se borran al construir S11: RF-10.20, D-354.)*
+  tres llamadas de hoy. *(Los pasa; las tres llamadas se borraron en S11: RF-10.20, D-354.)*
 - **RF-10.10c** La compatibilidad guardada DEBERÁ reutilizarse mientras no cambie nada del perfil que la afecte
   (experiencia, formación, habilidades, idiomas, titular). Corregir una errata en otra parte NO DEBERÁ obligar
   a volver a puntuar.
@@ -471,7 +471,7 @@ perfil rehecho por lote; sin presupuesto, se guardan; una barra; los repetidos s
   de red.
 
 #### Por dentro (hallazgos 7 y 10)
-- **RF-10.23** Las nueve tareas periódicas del `worker` DEBERÁN salir de una sola lista (nombre, cada cuánto y
+- **RF-10.23** Las once tareas periódicas del `worker` DEBERÁN salir de una sola lista (nombre, cada cuánto y
   función), con los mismos tiempos y cerrojos. Un fallo en una NO DEBERÁ parar las demás ni el `worker`.
 - **RF-10.23b** Las llamadas a Anthropic DEBERÁN reutilizar la conexión en vez de abrir una en cada llamada.
 

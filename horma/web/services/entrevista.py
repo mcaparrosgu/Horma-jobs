@@ -13,6 +13,7 @@ from horma.agents.puntuador.schemas import EntradaPuntuador
 from horma.config import ajustes
 from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
+from horma.logs import motivo_seguro
 from horma.tools import preguntas_entrevista as pe
 from horma.tools import sugerencia_respuesta as ss
 from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
@@ -247,8 +248,7 @@ def sugerir(engine: Engine, usuaria_id: int, clave: str, proveedor: Proveedor | 
             raise PreguntaSinSugerencia
         if s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one():
             raise presupuesto.CuentaCerrada("Tu cuenta está cerrada.")
-        if presupuesto.restante_hoy(s, usuaria_id) < presupuesto.MIN_USD:
-            raise presupuesto.SinPresupuesto(presupuesto.TEXTO)
+        presupuesto.exigir(s, usuaria_id, "sugerir_respuesta")
         fila = perfiles.vigente(s)
         if fila is None:
             raise PreguntaSinSugerencia
@@ -273,15 +273,16 @@ def puntuar(engine: Engine, usuaria_id: int, dictado: str, proveedor: Proveedor 
         return dictado
     with sesion_de(engine, usuaria_id) as s:
         if (s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one()
-                or presupuesto.restante_hoy(s, usuaria_id) < presupuesto.MIN_USD):
+                or presupuesto.margen(s, usuaria_id, "puntuar_dictado").motivo):   # RF-17.5: día y periodo
             return dictado
         de_la_usuaria = servicio_contacto.para_el_modelo(s)
     llamadas: list = []
     try:
         with metricas.capturar() as llamadas, contexto.de_usuaria(de_la_usuaria):   # RF-15.4
             r = Puntuador.run(EntradaPuntuador(texto=dictado), proveedor=proveedor)
-    except Exception:   # los signos son un extra: un fallo del modelo no le quita su respuesta
-        logging.getLogger(__name__).warning("No se pudo puntuar un dictado", exc_info=True)
+    except Exception as e:   # los signos son un extra: un fallo del modelo no le quita su respuesta
+        # Solo el tipo de error, sin traza: el mensaje de `SalidaInvalida` lleva lo que ella dictó (F27 H9).
+        logging.getLogger(__name__).warning("No se pudo puntuar un dictado: %s", motivo_seguro(e))
         return dictado
     finally:
         _anotar_gasto(engine, usuaria_id, "puntuar_dictado", ajustes().tope_coste_puntuacion, llamadas)

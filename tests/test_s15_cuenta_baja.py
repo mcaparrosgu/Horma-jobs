@@ -96,12 +96,12 @@ def test_a_los_30_dias_se_borra_todo_lo_suyo_y_nada_de_otra(app, motor_app, moto
     with motor_migrador.begin() as m:
         m.execute(text("update usuarias set baja_pedida_en = :t where id = :u"),
                   {"t": ahora - timedelta(days=29), "u": ua})
-    assert worker.comprobar_bajas(motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
+    assert worker.comprobar("bajas", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert _filas(motor_migrador, ua) > 0   # a los 29 días, todavía no
     with motor_migrador.begin() as m:
         m.execute(text("update usuarias set baja_pedida_en = :t where id = :u"),
                   {"t": ahora - timedelta(days=31), "u": ua})
-    assert worker.comprobar_bajas(motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
+    assert worker.comprobar("bajas", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert _filas(motor_migrador, ua) == 0
     assert not (archivos / "ana.pdf").exists()
     with motor_migrador.connect() as m:
@@ -128,16 +128,16 @@ def test_inactividad_avisa_a_los_12_meses_se_anula_al_entrar_y_borra_al_mes(app,
                              {"u": u}).scalar_one()
 
     poner(entrada=ahora - timedelta(days=360))   # 11 meses y pico: nada
-    assert worker.comprobar_inactividad(motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
+    assert worker.comprobar("inactividad", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert aviso() is None
     poner(entrada=ahora - timedelta(days=370))   # más de 12 meses: se anota el aviso
-    assert worker.comprobar_inactividad(motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
+    assert worker.comprobar("inactividad", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert aviso() is not None
-    assert worker.comprobar_bajas(motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
+    assert worker.comprobar("bajas", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert _filas(motor_migrador, u) > 0   # recién avisada: todavía no se borra
     c2 = TestClient(app, follow_redirects=False)
     c2.get("/auth/google/callback?code=ana")   # entra: el aviso se anula
     assert aviso() is None
     poner(entrada=ahora - timedelta(days=400), aviso=ahora - timedelta(days=31))   # sin reaccionar un mes
-    assert worker.comprobar_bajas(motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
+    assert worker.comprobar("bajas", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert _filas(motor_migrador, u) == 0

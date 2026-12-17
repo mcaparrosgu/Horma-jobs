@@ -164,9 +164,7 @@ def test_con_la_orden_de_parar_a_mitad_de_tarea_la_termina_no_reclama_otra_y_sal
 
     from horma.web.queue import worker
 
-    for nombre in ("comprobar_vigia", "comprobar_lotes", "comprobar_programadas", "comprobar_alertas",
-                   "comprobar_aplazadas"):
-        monkeypatch.setattr(worker, nombre, lambda engine, ultima, ahora: ultima)
+    monkeypatch.setattr(worker, "comprobar", lambda nombre, engine, ultima, ahora: ultima)
     parar, hechas = threading.Event(), []
 
     def procesar(engine):
@@ -184,9 +182,7 @@ def test_sin_tarea_sale_al_momento(monkeypatch):
 
     from horma.web.queue import worker
 
-    for nombre in ("comprobar_vigia", "comprobar_lotes", "comprobar_programadas", "comprobar_alertas",
-                   "comprobar_aplazadas"):
-        monkeypatch.setattr(worker, nombre, lambda engine, ultima, ahora: ultima)
+    monkeypatch.setattr(worker, "comprobar", lambda nombre, engine, ultima, ahora: ultima)
     parar = threading.Event()
     threading.Timer(0.1, parar.set).start()
     t0 = time.monotonic()
@@ -224,13 +220,13 @@ def test_dos_worker_a_la_vez_las_periodicas_corren_una_vez_por_turno(monkeypatch
     monkeypatch.setattr(worker.lotes, "avanzar", avanzar)
     monkeypatch.setattr(worker.lotes, "cliente_por_defecto", lambda: object())
     monkeypatch.setattr(worker, "ajustes", lambda: type("A", (), {"horma_ingesta_lotes": True})())
-    primero = threading.Thread(target=worker.comprobar_lotes, args=(motor_app, None, 1000.0))
+    primero = threading.Thread(target=worker.comprobar, args=("lotes", motor_app, None, 1000.0))
     primero.start()
     dentro.wait(2)
-    worker.comprobar_lotes(motor_app, None, 1000.0)  # el segundo worker: salta
+    worker.comprobar("lotes", motor_app, None, 1000.0)  # el segundo worker: salta
     primero.join()
     assert corridas == [1]
-    worker.comprobar_lotes(motor_app, None, 1000.0)  # al acabar, el cerrojo se suelta
+    worker.comprobar("lotes", motor_app, None, 1000.0)  # al acabar, el cerrojo se suelta
     assert corridas == [1, 1]
 
 
@@ -262,8 +258,8 @@ def test_un_fallo_en_alertas_no_impide_aplazadas(monkeypatch, motor_app):
     monkeypatch.setattr(worker.alertas, "comprobar", lambda e, a: 1 / 0)
     monkeypatch.setattr(worker.servicio_ofertas, "encolar_propias_aplazadas", lambda e: hechas.append("ofertas"))
     monkeypatch.setattr(worker.servicio_cv, "rehacer_aplazados", lambda e: hechas.append("cv"))
-    worker.comprobar_alertas(motor_app, None, 1000.0)
-    worker.comprobar_aplazadas(motor_app, None, 1000.0)
+    worker.comprobar("alertas", motor_app, None, 1000.0)
+    worker.comprobar("aplazadas", motor_app, None, 1000.0)
     assert hechas == ["ofertas", "cv"]
 
 
@@ -286,9 +282,9 @@ def test_las_conexiones_que_declara_el_compose_de_produccion_quedan_por_debajo_d
     s = _servicios("docker-compose.yml", "docker-compose.prod.yml")
     worker = s["worker"]
     n, grupo = worker["deploy"]["replicas"], int(worker["environment"]["DB_CONEXIONES"])
-    api, herramientas = 15 + 1, 10  # grupo por defecto de la API y su checkpointer; consolas y migraciones
+    api, herramientas = 15, 10  # grupo por defecto de la API; consolas y migraciones
     assert n == 5 and grupo == 3
-    assert n * (grupo + 1) + api + herramientas < 100  # +1: el checkpointer de cada worker
+    assert n * grupo + api + herramientas < 100
 
 
 def test_en_local_sigue_un_solo_worker():
@@ -351,3 +347,57 @@ def test_con_una_en_curso_con_latido_la_cola_sigue_sana_y_una_pendiente_reciente
         c.execute(text("update tareas set estado='hecha' where estado='en_curso'"))
         c.execute(text("update tareas set creada_en = now() - interval '9 minutes'"))
     assert web.get("/salud/cola").status_code == 200
+
+
+# --- Spec 010 · T81 (RF-10.21 a 10.21c): primero lo que ella espera ---
+@pytest.mark.usefixtures("bd_limpia")
+def test_con_dueña_antes_que_las_del_sistema_y_como_escribes_detras_de_las_suyas(motor_app, motor_migrador):
+    ana = _usuaria(motor_migrador, "ana")
+    oferta = _tarea(motor_migrador, None, tipo="procesar_oferta", entidad_id=_oferta_catalogo(motor_migrador))
+    estilo = _tarea(motor_migrador, ana, tipo="analizar_estilo")
+    puntuar = _tarea(motor_migrador, ana, tipo="puntuar_propias")
+    salidas = []
+    for _ in range(3):
+        t = cola.reclamar(motor_app)
+        salidas.append(t["id"])
+        with motor_migrador.begin() as c:
+            c.execute(text("update tareas set estado='hecha' where id=:i"), {"i": t["id"]})
+    assert salidas == [puntuar, estilo, oferta]
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_como_escribes_conserva_su_turno_si_ella_tiene_una_candidatura_pendiente(motor_app, motor_migrador):
+    ana = _usuaria(motor_migrador, "ana")
+    estilo = _tarea(motor_migrador, ana, tipo="analizar_estilo")
+    _tarea(motor_migrador, ana, tipo="candidatura", entidad_id=7)
+    _tarea(motor_migrador, ana, tipo="puntuar_propias")
+    assert cola.reclamar(motor_app)["id"] == estilo
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_la_candidatura_pendiente_de_otra_no_adelanta_como_escribes(motor_app, motor_migrador):
+    ana, eva = _usuaria(motor_migrador, "ana"), _usuaria(motor_migrador, "eva")
+    _tarea(motor_migrador, ana, tipo="analizar_estilo")
+    _tarea(motor_migrador, eva, tipo="candidatura", entidad_id=7)
+    puntuar = _tarea(motor_migrador, ana, tipo="puntuar_propias")
+    assert cola.reclamar(motor_app)["id"] == _tarea_de(motor_migrador, "candidatura")
+    with motor_migrador.begin() as c:
+        c.execute(text("update tareas set estado='hecha' where estado='en_curso'"))
+    assert cola.reclamar(motor_app)["id"] == puntuar
+
+
+@pytest.mark.usefixtures("bd_limpia")
+def test_dos_dueñas_a_la_vez_no_se_bloquean_con_el_nuevo_orden(motor_app, motor_migrador):
+    ana, eva = _usuaria(motor_migrador, "ana"), _usuaria(motor_migrador, "eva")
+    de_ana, de_eva = _tarea(motor_migrador, ana, tipo="puntuar_propias"), _tarea(motor_migrador, eva, tipo="puntuar_propias")
+    assert {cola.reclamar(motor_app)["id"], cola.reclamar(motor_app)["id"]} == {de_ana, de_eva}
+
+
+def _oferta_catalogo(motor):
+    with motor.begin() as c:
+        return c.execute(text("insert into ofertas (texto_crudo) values ('catálogo') returning id")).scalar_one()
+
+
+def _tarea_de(motor, tipo):
+    with motor.begin() as c:
+        return c.execute(text("select id from tareas where tipo = :t"), {"t": tipo}).scalar_one()

@@ -286,6 +286,9 @@ button.ayuda:hover{ background: var(--surface-2); filter: none; color: var(--ink
 .vista-rejilla label input, .vista-rejilla label select{ margin-top: 6px; width: 100%; }
 .acciones-ahora{ display: grid; gap: 6px; }
 .acciones-ahora p{ margin: 0; }
+.detalle .acciones .acciones-datos{ flex-direction: column; flex-wrap: nowrap; margin: 0; }   /* a lo ancho, como el resto de la columna (017) */
+.rejilla-topes{ align-items: end; }   /* una etiqueta de dos líneas no descuadra los campos de su fila (017) */
+.detalle .acciones .aviso-gratuito, .detalle .acciones .aviso-gratuito .acciones-datos{ gap: 12px; }   /* la misma separación que el resto de botones (017) */
 .grupos{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }  /* 6 grupos = 2 filas de 3 */
 fieldset.grupo{ border: var(--bw) solid var(--panel-border); padding: 0.6rem 1rem 0.9rem; min-width: 0; margin: 0; }
 fieldset.grupo legend{ font-family: var(--f-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: var(--ls-label); font-weight: 600; color: var(--muted); padding: 0 0.4rem; display: flex; gap: 0.5rem; align-items: center; }
@@ -498,7 +501,7 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .detalle .porque-cuerpo{ flex: 0 0 auto; }
   input[type="file"]::file-selector-button{ padding: 0 12px; margin-right: 8px; font-size: 14px; }
   .detalle .acciones button, .detalle .acciones .boton{ min-height: 48px; width: 100%; }
-  .detalle .acciones :is(.primario-mov, .casilla-carta, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* la casilla, justo antes del botón */
+  .detalle .acciones :is(.primario-mov, .casilla-carta, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* la casilla, justo antes del botón; su aviso, justo después */
   .detalle .acciones .corregir{ order: 1; }
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
 }

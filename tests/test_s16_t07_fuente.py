@@ -11,7 +11,7 @@ from test_f3_t14_t17_api import _candidatura, _oferta, app, archivos, entrar
 
 from horma.agents.analizador_estilo.schemas import DocumentoEstilo
 from horma.flows.candidatura import TITULO_RESPUESTAS, maestro_con_informacion
-from horma.flows.registry import IMPLEMENTACIONES, crear_flujo
+from horma.flows.registry import crear_flujo
 from horma.llm.simulado import ProveedorSimulado
 from horma.web.db import sesion_de
 from horma.web.queue import worker
@@ -58,20 +58,18 @@ def test_las_de_prefiero_no_contarlo_y_las_vacias_no_entran():
     assert maestro_con_informacion(MAESTRO, None, solo) == MAESTRO
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_redactores_y_juez_las_reciben_y_una_frase_que_las_cita_pasa_la_trazabilidad(impl):
+def test_redactores_y_juez_las_reciben_y_una_frase_que_las_cita_pasa_la_trazabilidad():
     prov = ProveedorSimulado([CV_CON_RESP, CARTA, APROBADO])
-    e = crear_flujo("candidatura", impl, proveedor=prov).run(_estado(respuestas_entrevista=RESPUESTAS))
+    e = crear_flujo("candidatura", proveedor=prov).run(_estado(respuestas_entrevista=RESPUESTAS))
     for llamada in prov.llamadas:   # redactor del CV, redactor de la carta y juez
         assert RESP in llamada["usuario"] and TITULO_RESPUESTAS in llamada["usuario"]
     assert e["preparacion"] == "lista" and e["avisos"] == []
 
 
-@pytest.mark.parametrize("impl", IMPLEMENTACIONES)
-def test_una_frase_que_no_esta_en_ninguna_fuente_no_pasa(impl):
+def test_una_frase_que_no_esta_en_ninguna_fuente_no_pasa():
     sin_arreglo = {"trozos": [{"id": "t1", "texto": "-", "sin_arreglo": "No hay de dónde."}]}
     prov = ProveedorSimulado([CV_CON_RESP, CARTA, APROBADO, sin_arreglo])
-    e = crear_flujo("candidatura", impl, proveedor=prov).run(_estado())   # sin respuestas
+    e = crear_flujo("candidatura", proveedor=prov).run(_estado())   # sin respuestas
     assert all(TITULO_RESPUESTAS not in x["usuario"] for x in prov.llamadas)
     assert e["preparacion"] == "pendiente_de_ti"
     assert any(a["documento"] == "cv" and RESP in (a.get("frase") or "") for a in e["avisos"])

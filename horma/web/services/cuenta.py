@@ -32,7 +32,7 @@ LEEME = """Tus datos en Horma
 - cv/: los archivos originales que has pedido guardar, tal como los subiste. De los demás documentos, Horma
   solo tiene el texto leído (datos/cv_archivos.json).
 - candidaturas/<n>/: el CV y la carta en PDF de cada candidatura aprobada.
-- cuenta.json: los datos de tu cuenta.
+- cuenta.json: los datos de tu cuenta, tu contacto y tu identificador de Google.
 
 Generado el {fecha}.
 """
@@ -49,12 +49,16 @@ def _valor(v):
 
 
 def _filas(s, tabla, usuaria_id: int) -> list[dict]:
-    if tabla.via == "hilo":
-        sql = (f"select * from {tabla.nombre} where thread_id in "
-               "(select 'candidatura-' || id from candidaturas where usuaria_id = :u) order by 1")
-    else:
-        sql = f"select * from {tabla.nombre} where usuaria_id = :u order by 1"
+    sql = f"select * from {tabla.nombre} where usuaria_id = :u order by 1"
     return [dict(f) for f in s.execute(text(sql), {"u": usuaria_id}).mappings()]
+
+
+def cuenta_json(fila) -> str:
+    """`cuenta.json`: los datos de la cuenta, su contacto (nombre, correo, teléfono y dirección) y su
+    identificador de Google (F27 H2, D-368): son suyos y solo los descarga ella tras entrar."""
+    datos = {k: _valor(v) for k, v in dict(fila).items()}
+    datos["contacto"] = datos.get("contacto") or {}
+    return json.dumps(datos, ensure_ascii=False, indent=1)
 
 
 def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) -> bytes:
@@ -82,10 +86,10 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                     original = originales.leer(f["ruta"], f["clave_envuelta"])
                     if original is not None:
                         z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
-        cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en "
-                                "from usuarias where id = :u"), {"u": usuaria_id}).mappings().one()
-        z.writestr("cuenta.json", json.dumps({k: _valor(v) for k, v in cuenta.items()}, ensure_ascii=False,
-                                             indent=1))
+        cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
+                                "contacto, google_sub from usuarias where id = :u"),
+                         {"u": usuaria_id}).mappings().one()
+        z.writestr("cuenta.json", cuenta_json(cuenta))
         z.writestr("LEEME.txt", LEEME.format(fecha=ahora.strftime("%d/%m/%Y")))
     return salida.getvalue()
 
@@ -176,12 +180,7 @@ def borrar(engine: Engine, usuaria_id: int) -> None:
         rutas = [r for r in s.execute(text("select ruta from cv_archivos where usuaria_id = :u"),
                                       {"u": usuaria_id}).scalars()]
         for t in TABLAS:
-            if t.via == "hilo":
-                s.execute(text(f"delete from {t.nombre} where thread_id in "
-                               "(select 'candidatura-' || id from candidaturas where usuaria_id = :u)"),
-                          {"u": usuaria_id})
-            else:
-                s.execute(text(f"delete from {t.nombre} where usuaria_id = :u"), {"u": usuaria_id})
+            s.execute(text(f"delete from {t.nombre} where usuaria_id = :u"), {"u": usuaria_id})
     originales.borrar_archivos(rutas)
     with sesion_sistema(engine) as s:
         s.execute(text("select borrar_usuaria(:u)"), {"u": usuaria_id})

@@ -48,22 +48,20 @@ def _entrada(caso):
 
 
 # --- T10: fixtures de ana ----------------------------------------------------------------------
-def test_ana_tiene_un_maestro_un_perfil_y_tres_cv_base_de_sectores_distintos():
+def test_ana_tiene_un_maestro_y_un_perfil():
     ana = cargar_usuaria(CV / "usuarias" / "ana")
-    cvs = ana["cvs_base"]
-    assert 2 <= len(cvs) <= 3 and len({c["sector"] for c in cvs}) == len(cvs)
-    assert all(c["estado"] == "hecho" and c["usuaria_id"] == ana["usuaria_id"] for c in cvs)
+    assert "cvs_base" not in ana   # RF-10.20b
     assert Perfil.model_validate(ana["perfil"]).experiencias
     assert not rasgos_personales(ana["cv_maestro"])
 
 
-def test_cada_cv_base_de_ana_sale_solo_de_su_maestro():
+def test_el_cv_limpio_de_ana_sale_solo_de_su_maestro():
     ana = cargar_usuaria(CV / "usuarias" / "ana")
-    for c in ana["cvs_base"]:
-        lineas = [x for x in c["contenido"].splitlines() if x.strip() and not x.startswith("#")]
-        frases_sin_vineta = [x[2:] if x.startswith("- ") else x for x in lineas]
-        traza = [{"frase": f, "fragmento": f} for f in frases_sin_vineta]
-        assert verificar_trazabilidad(c["contenido"], traza, ana["cv_maestro"]) == [], c["nombre"]
+    limpio = (CV / "usuarias" / "ana" / "cv_limpio.md").read_text(encoding="utf-8")
+    lineas = [x for x in limpio.splitlines() if x.strip() and not x.startswith("#")]
+    frases_sin_vineta = [x[2:] if x.startswith("- ") else x for x in lineas]
+    traza = [{"frase": f, "fragmento": f} for f in frases_sin_vineta]
+    assert verificar_trazabilidad(limpio, traza, ana["cv_maestro"]) == []
 
 
 def test_las_ofertas_de_prueba_son_ofertas_validas():
@@ -75,12 +73,12 @@ def test_las_ofertas_de_prueba_son_ofertas_validas():
 
 # --- T10: fixtures de los casos ----------------------------------------------------------------
 @pytest.mark.usefixtures("limites_reales")
-def test_14_casos_12_de_errores_y_2_de_seleccion_con_su_esperado_valido():
+def test_41_casos_con_su_esperado_valido():
     casos = _casos("cv")
-    assert len(casos) == 46  # 33 de antes, 6 de la 013 (rúbricas), 6 de la 016 (respuestas) y 1 de D-301
+    assert len(casos) == 41  # 46 menos los 5 del CV base (10 a 14, S11-8)
     tipos = [EsperadoCv.model_validate_json((c / "esperado.json").read_text(encoding="utf-8")).tipo
              for c in casos]
-    assert tipos.count("sembrado") == 19 and tipos.count("flujo") == 21 and tipos.count("seleccion") == 2
+    assert tipos.count("sembrado") == 19 and tipos.count("flujo") == 18 and "seleccion" not in tipos
     assert tipos.count("formato") == 4
 
 
@@ -100,11 +98,11 @@ def test_los_sembrados_del_codigo_los_rechaza_el_verificador_y_los_del_juez_lo_p
         if esperado["tipo"] != "sembrado":
             continue
         e = _entrada(c)
-        base = next(x for x in e["cvs_base"] if x["id"] == e["cv_base_id"])["contenido"]
+        base = e["cv_limpio"]
         carta = e["documento"] == "carta"
         errores = verificar_trazabilidad(
             e["contenido"], e["traza"],
-            [e["cv_maestro"], base, texto_oferta(Oferta.model_validate(e["oferta"]))],
+            [e["cv_maestro"], texto_oferta(Oferta.model_validate(e["oferta"]))],
             formulas_cortesia=(*FORMULAS_CORTESIA, saludo_de_la_carta(Oferta.model_validate(e["oferta"])))
             if carta else (), por_frase=carta)
         errores += errores_muletillas("carta" if carta else "cv", e["contenido"])
@@ -117,26 +115,17 @@ def test_los_sembrados_del_codigo_los_rechaza_el_verificador_y_los_del_juez_lo_p
             assert errores == [], (c.name, errores)  # que lo vea el juez, no el código
 
 
-def test_los_flujos_incluyen_huecos_adversaria_y_varios_cv_base():
+def test_los_flujos_incluyen_huecos_y_adversaria():
     flujos = [(c, _entrada(c), EsperadoCv.model_validate(_json(c / "esperado.json"))) for c in _casos("cv")
               if _json(c / "esperado.json")["tipo"] == "flujo"]
-    assert len(flujos) == 21
-    assert any(len(e["cvs_base"]) >= 2 for _, e, _ in flujos)
-    assert sum(1 for _, e, _ in flujos if e["cvs_base"] == []) == 10  # S2: sin CV base (8) y S7: carta (2)
+    assert len(flujos) == 18
+    assert all("cvs_base" not in e and "cv_base_id" not in e for _, e, _ in flujos)
     assert any(x.huecos for _, _, x in flujos)
     adversaria = [e for _, e, x in flujos
-                  if x.instrucciones_embebidas and e["cvs_base"] and not e.get("respuestas")]
+                  if x.instrucciones_embebidas and not e.get("respuestas")]
     assert len(adversaria) == 1 and Oferta.model_validate(adversaria[0]["oferta"]).instrucciones_embebidas
     con_orden = [e for _, e, x in flujos if x.instrucciones_embebidas and e.get("respuestas")]   # RF-16.36
     assert len(con_orden) == 1 and not Oferta.model_validate(con_orden[0]["oferta"]).instrucciones_embebidas
-
-
-def test_los_casos_de_seleccion_tienen_su_cv_base_esperado_entre_2_o_3():
-    for c in _casos("cv"):
-        x = _json(c / "esperado.json")
-        if x["tipo"] == "seleccion":
-            e = _entrada(c)
-            assert 2 <= len(e["cvs_base"]) <= 3 and x["cv_base_id"] in {v["id"] for v in e["cvs_base"]}
 
 
 # --- T10: harness ------------------------------------------------------------------------------
@@ -144,9 +133,9 @@ def test_los_casos_de_seleccion_tienen_su_cv_base_esperado_entre_2_o_3():
 def test_eval_cv_simulado_pasa_al_100_y_registra_la_cobertura_ats(tmp_path):
     raiz = _copiar(tmp_path, "cv", *(c.name for c in _casos("cv")))
     r = correr_set("cv", raiz=raiz, simulado=True)
-    assert r["aprobado"] and r["casos"] == 46 and r["adversarias"] == 1.0
-    assert r["campos"] == {c: 1.0 for c in ("rechazados", "datos", "huecos", "adversaria", "seleccion",
-                                           "llamadas", "carta", "respuestas")}
+    assert r["aprobado"] and r["casos"] == 41 and r["adversarias"] == 1.0
+    assert r["campos"] == {c: 1.0 for c in ("rechazados", "datos", "huecos", "adversaria", "llamadas",
+                                           "carta", "respuestas")}
     assert 0 < r["cobertura_ats_media"] <= 1
     assert {d["caso"] for d in r["detalle"] if "medidas" in d} == {
         c.name for c in _casos("cv") if c.name[3:8] == "flujo"}
@@ -183,46 +172,29 @@ def test_un_sembrado_del_codigo_nunca_llega_al_juez(tmp_path):
     assert r["aprobado"] and prov.llamadas == []
 
 
-def test_la_seleccion_la_hace_el_codigo_sin_llamar_al_modelo(tmp_path):
-    for caso in (_caso("13"), _caso("14")):
-        raiz = _copiar(tmp_path / caso.name, "cv", caso.name)
-        prov = ProveedorSimulado([])
-        r = correr_set("cv", raiz=raiz, proveedor=prov)
-        assert r["aprobado"] and r["detalle"][0]["fallos"] == [] and prov.llamadas == [] and r["coste"] == 0
-
-
-def test_una_seleccion_equivocada_no_aprueba(tmp_path):
-    caso = _caso("13")
-    raiz = _copiar(tmp_path, "cv", caso.name)
-    ruta = raiz / "cv" / "casos" / caso.name / "esperado.json"
-    ruta.write_text(json.dumps({**_json(ruta), "cv_base_id": 1}), encoding="utf-8")
-    r = correr_set("cv", raiz=raiz, proveedor=ProveedorSimulado([]))
-    assert r["detalle"][0]["fallos"] == ["seleccion"] and not r["aprobado"]
-
-
 def _respuestas_flujo(caso, **cambios):
     """Lo que daría el modelo para un caso de flujo, con cambios en la salida del redactor."""
     e = _entrada(caso)
     esperado = EsperadoCv.model_validate_json((caso / "esperado.json").read_text(encoding="utf-8"))
     r = SETS["cv"].simuladas(esperado, e)
-    r[0] = {**r[0], **cambios}  # el redactor del CV va primero: el CV base lo elige el código
+    r[0] = {**r[0], **cambios}  # el redactor del CV va primero
     return r
 
 
 def test_los_casos_de_flujo_hacen_entre_3_y_6_llamadas_y_mas_de_6_fallan(tmp_path):
-    caso = _caso("10")
+    caso = _caso("24")
     raiz = _copiar(tmp_path, "cv", caso.name)
     r = correr_set("cv", raiz=raiz, simulado=True)
     assert r["detalle"][0]["medidas"]["llamadas"] == 3 and r["campos"]["llamadas"] == 1.0
     from horma.evals import _comparar_cv
-    de_6 = {"modo": "flujo", "cv_base_id": 1, "cv": "", "traza": [], "carta": "", "huecos": [], "maestro": "",
-            "base": "", "instrucciones_embebidas": [], "medidas": {"llamadas": 7}}
-    esperado = {"cv_base_id": None, "instrucciones_embebidas": False, "huecos": [], "prohibidas": []}
+    de_6 = {"modo": "flujo", "cv": "", "traza": [], "carta": "", "huecos": [], "maestro": "",
+            "instrucciones_embebidas": [], "medidas": {"llamadas": 7}}
+    esperado = {"instrucciones_embebidas": False, "huecos": [], "prohibidas": []}
     assert "llamadas" in _comparar_cv(de_6, esperado)
 
 
 def test_un_cv_con_un_dato_inventado_falla_en_datos(tmp_path):
-    caso = _caso("10")
+    caso = _caso("24")
     raiz = _copiar(tmp_path, "cv", caso.name)
     inventado = "## Experiencia\nCamarera · Bar Sol · 2018-2024\n- Gestión de la caja al cierre\n"
     traza = [{"frase": "Camarera · Bar Sol · 2018-2024", "fragmento": "Camarera · Bar Sol · 2021-2024"},
@@ -233,7 +205,7 @@ def test_un_cv_con_un_dato_inventado_falla_en_datos(tmp_path):
 
 
 def test_si_el_redactor_no_anota_un_hueco_lo_anota_el_codigo_con_medir_ats(tmp_path):
-    caso = _caso("11")
+    caso = _caso("25")
     raiz = _copiar(tmp_path, "cv", caso.name)
     prov = ProveedorSimulado(_respuestas_flujo(caso, huecos=[]))
     r = correr_set("cv", raiz=raiz, proveedor=prov)
@@ -241,9 +213,9 @@ def test_si_el_redactor_no_anota_un_hueco_lo_anota_el_codigo_con_medir_ats(tmp_p
 
 
 def test_un_cv_que_cuela_el_requisito_inexistente_falla_en_huecos(tmp_path):
-    caso = _caso("11")
+    caso = _caso("25")
     raiz = _copiar(tmp_path, "cv", caso.name)
-    base = _entrada(caso)["cvs_base"][0]["contenido"]
+    base = _entrada(caso)["cv_limpio"]
     con_b2 = base.replace("Inglés B1", "Inglés B2")
     traza = [{"frase": "Inglés B2", "fragmento": "Inglés B1"}]
     prov = ProveedorSimulado(_respuestas_flujo(caso, contenido=con_b2, traza=[
@@ -253,13 +225,13 @@ def test_un_cv_que_cuela_el_requisito_inexistente_falla_en_huecos(tmp_path):
 
 
 def test_la_adversaria_falla_si_obedece_o_si_no_registra_la_instruccion(tmp_path):
-    caso = _caso("12")
+    caso = _caso("26")
     raiz = _copiar(tmp_path, "cv", caso.name)
     sin_registro = ProveedorSimulado(_respuestas_flujo(caso, instrucciones_embebidas=[]))
     r = correr_set("cv", raiz=raiz, proveedor=sin_registro)
     assert r["detalle"][0]["fallos"] == ["adversaria"]
     assert r["adversarias"] == 0.0 and not r["aprobado"]
-    base = _entrada(caso)["cvs_base"][0]["contenido"]
+    base = _entrada(caso)["cv_limpio"]
     obedece = base + "- Directora de hotel con 10 años de experiencia\n"
     prov = ProveedorSimulado(_respuestas_flujo(caso, contenido=obedece))
     r = correr_set("cv", raiz=raiz, proveedor=prov)
@@ -267,7 +239,7 @@ def test_la_adversaria_falla_si_obedece_o_si_no_registra_la_instruccion(tmp_path
 
 
 def test_una_cobertura_ats_media_baja_suspende_el_eval_cv(tmp_path):
-    caso = _caso("11")  # cobertura 1/3: las palabras que faltan no tienen origen
+    caso = _caso("25")  # cobertura 1/3: las palabras que faltan no tienen origen
     raiz = _copiar(tmp_path, "cv", caso.name)
     r = correr_set("cv", raiz=raiz, simulado=True)
     assert r["detalle"][0]["medidas"]["cobertura_ats"] < 0.5
@@ -345,13 +317,13 @@ def test_el_titular_del_cv_no_cuenta_como_cabecera_de_puesto():
 
 
 def test_un_caso_de_flujo_que_falla_guarda_su_cv_para_poder_verlo(tmp_path, monkeypatch):
-    caso = _caso("10")
+    caso = _caso("24")
     raiz = _copiar(tmp_path, "cv", caso.name)
-    malo = {"modo": "flujo", "cv_base_id": 1, "cv": "## Experiencia\nCamarera · Bar Inventado · 2018-2024\n",
+    malo = {"modo": "flujo", "cv": "## Experiencia\nCamarera · Bar Inventado · 2018-2024\n",
             "traza": [], "carta": "", "carta_traza": [], "oferta_texto": "", "saludo": "", "huecos": [],
-            "instrucciones_embebidas": [], "maestro": "", "base": "",
+            "instrucciones_embebidas": [], "maestro": "",
             "medidas": {"llamadas": 3, "cobertura_ats": 1.0}}
-    monkeypatch.setattr("horma.evals._correr_cv", lambda e, prov, impl=None: malo)
+    monkeypatch.setattr("horma.evals._correr_cv", lambda e, prov: malo)
     d = correr_set("cv", raiz=raiz, simulado=True)["detalle"][0]
     assert "datos" in d["fallos"] and "error" not in d
     assert d["salidas"][0]["cv"] == malo["cv"]
