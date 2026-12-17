@@ -23,6 +23,7 @@ done
 PG_USUARIA="${POSTGRES_USER:-$(leer_env POSTGRES_USER)}"
 PROD="${POSTGRES_DB:-$(leer_env POSTGRES_DB)}"
 ALMACEN="${HORMA_ALMACEN:-$(leer_env HORMA_ALMACEN)}"
+cargar_rclone
 pg() { if [ -n "${HORMA_PG_CMD:-}" ]; then $HORMA_PG_CMD "$@"; else dc exec -T postgres "$@"; fi; }
 psql_() { pg psql -U "$PG_USUARIA" -v ON_ERROR_STOP=1 "$@"; }
 

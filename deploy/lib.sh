@@ -16,6 +16,16 @@ leer_env() {
   printf '%s' "$linea"
 }
 
+# Exporta las RCLONE_CONFIG_* del archivo de entorno (las claves del almacén). systemd no las trae: la copia diaria
+# corre sin entorno. Se leen con `leer_env` (sin ejecutar el archivo); lo ya definido en el entorno manda.
+cargar_rclone() {
+  [ -f "$HORMA_ENV" ] || return 0
+  local nombre
+  while IFS= read -r nombre; do
+    [ -n "${!nombre+x}" ] || export "$nombre=$(leer_env "$nombre")"
+  done < <(grep -oE '^RCLONE_CONFIG_[A-Z0-9_]+' "$HORMA_ENV" | sort -u)
+}
+
 # Latido al servicio de aviso (RF-18.20). Sin argumento: copia buena; con «fallo»: aviso de error.
 # Convención de Healthchecks: la URL de fallo es la misma con «/fail». Nunca rompe el guion que lo llama.
 latido() {
