@@ -40,7 +40,7 @@ def listado(s: Session, ids: list[int], huella: str | None = None) -> list[dict]
         "o.procesada_en as analizada_en, o.fantasma, o.motivos_fantasma, o.fraude, o.senales_fraude, "
         "(o.salario_anual_eur_min is not null or o.salario_anual_eur_max is not null) "
         "as sueldo_comparable, m.nota, m.condiciones, m.explicacion, m.cita_perfil, m.cita_oferta, "
-        "m.retirada, k.correccion, m.perfil_version, m.relacion, "
+        "m.retirada, k.correccion, m.perfil_version, m.relacion, m.marcas, "
         "case when m.huella_perfil is null or cast(:h as text) is null then "
         "m.perfil_version < coalesce((select max(version) from perfiles where estado = 'hecha'), 0) "
         "else m.huella_perfil <> cast(:h as text) end as desfasado, d.oferta_id is not null as descartada, "

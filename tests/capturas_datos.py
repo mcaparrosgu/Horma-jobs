@@ -86,10 +86,28 @@ with sesion_de(motor, u) as s:
                     ("Camarera de sala y barra para temporada de verano", "Grupo Restaurador La Plaza Mayor"),
                     ("Camarera de eventos", "Salones Sol"), ("Camarera", "Bar Luna"),
                     ("Camarera de desayunos", "Hotel Mirador"))]
+    # Spec 012, bloque R: una oferta que añadió ella de otro puesto («No está en lo que buscas») y requisitos
+    # con marcas, para «También pide…» (RF-12.40); las notas llegan por debajo de 50 («Por qué no te la
+    # recomendamos», RF-12.41).
+    with sesion_sistema(motor) as propia:
+        ofertas.append(propia.execute(text(
+            "insert into ofertas (usuaria_id, texto_crudo, estado, titulo, titulo_norm, empresa, familia, "
+            "nivel, fantasma, fraude) values (:u, 'captura-inventada', 'procesada', 'Contable de empresa', "
+            "'contable de empresa', 'Gestoría Norte', 'finanzas_contabilidad', 'junior', false, false) "
+            "returning id"), {"u": u}).scalar_one())
+    with sesion_sistema(motor) as sis:
+        sis.execute(text("update ofertas set requisitos = cast(:r as jsonb) "
+                         "where id = any(cast(:i as int[]))"),
+                    {"r": json.dumps(["3 años de experiencia en sala", "Carné de conducir", "Inglés B2"]),
+                     "i": ofertas})
+    marcas = [{"requisito": 1, "tipo": "exigido", "cubierto": "a_medias"},
+              {"requisito": 2, "tipo": "exigido", "cubierto": "no"},
+              {"requisito": 3, "tipo": "exigido", "cubierto": "no"}]
     matches.guardar(s, u, version, [
-        {"oferta_id": o, "nota": 88 - 9 * i, "condiciones": "medio",
-         "explicacion": "Tu experiencia en sala encaja con lo que piden. Falta acreditar el inglés.",
-         "cita_perfil": "Camarera de sala y barra", "cita_oferta": "camarera", "retirada": False}
+        {"oferta_id": o, "nota": 88 - 14 * i, "condiciones": "medio",
+         "explicacion": "Tu experiencia en sala encaja con lo que piden.\nFalta acreditar el inglés.",
+         "cita_perfil": "Camarera de sala y barra", "cita_oferta": "camarera", "retirada": False,
+         "nota_modelo": 88 - 14 * i, "marcas": marcas, "relacion": "mismo_puesto"}
         for i, o in enumerate(ofertas)])
     candidatura = 0
     for oferta in ofertas[:4]:
