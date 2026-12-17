@@ -15,7 +15,7 @@ stale_after: null
 Documento: `specs/prd.md`
 Módulo / Asignatura: PRD Ampliaciones Horma
 Caso: Horma — proyecto propio del bootcamp de AI Engineering
-Estado: Firmado por Mar el 25-nov (D-021). Los `[pendiente]` se cierran en el paso que los cita
+Estado: en [`index.md`](./index.md). Los `[pendiente]` se cierran en el paso que los cita
 Autores: Mar
 
 **Cómo se usa.** Dice el qué, el porqué y el orden. El cómo está en la [constitución](./constitution.md), la
@@ -87,8 +87,8 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: desde el 28-nov, tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Desde el 6-dic se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8, 12 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). El paso 11 se despliega en la semana 2 (D-261). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
-qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la confirmó Mar el 25-nov.
+fijos, no el orden: tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8, 12 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 
 | Paso | Qué | Spec | Historia | Carril |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 | 3 | Calidad de CV y carta, con PDF comprobado | 013 | US-004 | A |
 | 11 (parte 1) | Despliegue en un servidor propio: preparar, en local | 018 | — | B |
 | 4 | Privacidad y cuenta | 015 | US-003 | A |
-| 11 (parte 2) | Despliegue en un servidor propio: contratado el 14-dic y entregado el 15-dic; desplegar (D-365) | 018 | — | B |
+| 11 (parte 2) | Despliegue en un servidor propio: desplegar, en Netcup (D-365) | 018 | — | B |
 | 6 | Entrevista por texto | 016 | US-008 | A |
 | 5b | Ingesta: grandes de pago y fuentes nuevas | 014 | US-005 | B |
 | 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) y el bloque N (D-362) |
@@ -121,7 +121,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   - No incluye los cambios de constitución y de RT del envío: van con el paso 7.
 - **Puerta de salida:** Mar lee la medición del catálogo real y se anota como decisión; el bloque M, probado
   por Mar a 1280 y 390 px, en claro y en oscuro; suite verde.
-- **Depende de:** la parte 1 de la spec 011 (firmada, con el PRD, el 25-nov).
+- **Depende de:** la parte 1 de la spec 011.
 
 ### Paso 2 · `matcher` y puestos afines (spec 012)
 
@@ -168,7 +168,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (D-081).
   - Otro oficio (D-084 y D-085): cumplir lo pedido desde otro oficio deja la nota entre 30 y 55; lo afín no se
     acota, y una oferta que casa con un puesto marcado por ella en «Qué buscas» no cuenta como otro oficio.
-  - Ahorro: puntuar con el modelo pequeño si pasa el eval (F1-E6). Medido el 28-nov: no pasa (nota 0,72-0,78);
+  - Ahorro: puntuar con el modelo pequeño si pasa el eval (F1-E6). Medido: no pasa (nota 0,72-0,78);
     sigue el modelo mayor y se vuelve a probar más adelante (D-117).
 - **Puerta de salida:** eval `recomendacion` ≥ 0,90 dentro de ±10, estable en 3 ejecuciones (NFR-02) y de
   vuelta en `evals-reales`; 100 % sin rasgos personales ni diferencias por pares; 100 % de explicaciones con
@@ -182,7 +182,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 5 · Ingesta y vigilancia (spec 014)
 
 - **Por qué va ahí:** justo después del paso 2 (D-095): más ofertas solo sirven cuando ya se puntúan bien. Parte de
-  F5 y F10, la prueba práctica (29-nov) y el censo de canales con su repesca (DEP-01; D-101 a D-107 y D-131 a D-159).
+  F5 y F10, la prueba práctica y el censo de canales con su repesca (DEP-01; D-101 a D-107 y D-131 a D-159).
 - **Historia — US-005 [MUST HAVE / Riesgo Medio]: Más ofertas de España y vigentes.**
   Como candidata, quiero ver muchas ofertas de España que sigan abiertas, para tener donde elegir.
 
@@ -273,13 +273,11 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     ordenador» como hueco (F2-D3).
   - Landing: solo promete lo que ya funciona. El mensaje de Horma (F7-D1) pasa al paso 9 (D-066).
   - Marca de «generado con IA» en el PDF (F9-D7): [pendiente: solo si la asesoría legal confirma que obliga].
-  - Las fechas MM-AAAA no cambian: en la prueba propia del PDF (DEP-05, 26-nov), guion y barra dieron lo mismo.
+  - Las fechas MM-AAAA no cambian: en la prueba propia del PDF (DEP-05), guion y barra dieron lo mismo.
 - **Puerta de salida:** eval `cv` con 0 frases sin origen (NFR-01); el PDF, comprobado en el 100 % de las
   candidaturas; eval `perfil` en su umbral; panel de lectores: programas 100 %, IA ≥ 0,90 y persona ≥ 0,90
   (D-042; spec 013, RF-13.32).
-- **Depende de:** el paso 2 y DEP-05. Gasto real: ~3,6-5,2 USD en todo el paso (evals `cv`, `perfil`, `ofertas`,
-  `lector-ia` e `ideas-logros`; detalle en el plan de la spec 013), en un sobre de 5,2 USD que Mar aprueba una vez
-  (D-262); el agente para si va a pasarlo.
+- **Depende de:** el paso 2 y DEP-05.
 
 ### Paso 5b · Ingesta: grandes de pago y fuentes nuevas (spec 014)
 
@@ -336,13 +334,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     llama «Cuenta» y es la cuarta pestaña (D-329).
   - El archivo original del CV (D-336 y D-353; US-003, RF-012, RF-013, NFR-04, NFR-09; 015, bloque O): se borra al leerlo; solo se
     guarda, cifrado y con una clave que no está en la base ni en sus copias, si ella dice que sí cuando Horma se lo
-    pregunta tras leerlo, con alerta si ve datos delicados (art. 9.2 a); retirable. Firmado el 11-dic (D-340) y cambiado,
-    con su firma, el 12-dic (D-353). Carril A, ~2,5 días, 0 €. Sin construir.
+    pregunta tras leerlo, con alerta si ve datos delicados (art. 9.2 a); retirable.
 - **Puerta de salida:** los 9 hallazgos de F9, a 0; borrar y descargar, probados por Mar; test de que ningún
   prompt lleva contacto (NFR-04).
-- **Spec:** `specs/015-privacidad-cuenta/`, escrita y firmada el 7-dic (D-262 y D-265).
+- **Spec:** `specs/015-privacidad-cuenta/` (D-262 y D-265).
 - **Depende de:** el paso 3. Se prueba ya en producción (D-261). La entrada cerrada (015, T02) se fusiona antes de
-  desplegar (018, con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
+  desplegar (018). La evaluación de impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean
   construir: bloquean el paso 9.
 
 ### Paso 6 · Entrevista por texto (spec 016; sustituye a la parte 9b de la 009)
@@ -376,14 +373,12 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   con 0 sugerencias con un dato inventado y el resto en 1,0; los casos nuevos de los evals `cv` (0 frases sin origen) y
   `estilo` en su umbral; las respuestas se usan como fuente con origen y nunca las de «Prefiero no contarlo»; la
   respuesta sugerida no queda en ninguna tabla; lote de pruebas de Mar, escritorio en local y móvil en el servidor (D-306; spec 016, «Puerta del paso 6»).
-  Coste real, medido el 9-dic con el modelo pequeño en los evals (T15): preparar las preguntas de una entrevista,
+  Coste real, medido con el modelo pequeño en los evals (T15): preparar las preguntas de una entrevista,
   ~0,002 USD; una respuesta sugerida, ~0,0007 USD (0,0006 a 0,0009; con un CV y respuestas largos se estima en menos
   de 0,002), por debajo del máximo de 0,005 de D-293. No incluye rehacer la guía de estilo (una vez, estimado
-  ~0,03). Cuenta en el tope diario de la usuaria y en el del periodo (NFR-06, spec 017). Sobre del paso: 4 USD
-  (D-262 y D-291; eran 3).
-- **Spec:** `specs/016-entrevista/`, escrita y firmada el 7-dic (D-262, D-266 y D-267) y ajustada ese día con el
-  informe F18 (D-270 a D-272, D-275 y D-276). La respuesta sugerida (D-289 a D-293), añadida y
-  firmada el 9-dic.
+  ~0,03). Cuenta en el tope diario de la usuaria y en el del periodo (NFR-06, spec 017).
+- **Spec:** `specs/016-entrevista/` (D-262, D-266 y D-267), ajustada con el informe F18 (D-270 a D-272, D-275 y
+  D-276) y con la respuesta sugerida (D-289 a D-293).
 - **Depende de:** el paso 4. El catálogo ya está aprobado (100 preguntas; D-267, D-282).
 
 ### Paso 7 · Envío y correo, en modo prueba (spec 011, parte 2)
@@ -417,7 +412,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   Then recibo un correo con las más compatibles, ninguna recibida antes
   And «Darme de baja» funciona en un toque, sin entrar en Horma
 
-- **Qué incluye** (RF-002 a RF-005 y RF-021). Parte 2 de la spec 011, especificada por adelantado el 1-dic (D-178) y
+- **Qué incluye** (RF-002 a RF-005 y RF-021). Parte 2 de la spec 011, especificada por adelantado (D-178) y
   construida en su orden. Insumos: el informe F3 y la spec del 23-nov, archivada, cuyas decisiones (P1-P14) siguen
   valiendo.
   - Regla de envío, ajustes del envío en «Configuración» y puestos de envío, que se activan, desactivan y
@@ -509,7 +504,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
     (3,2 €) y el peor caso, el tope de 8 USD (7,4 €): 4,6 € y 0,5 € de margen. Cada alta gratuita, ~0,13 USD (0,12 €).
     Precio, cupo y topes se revisan con el coste medido (spec 017, T11), dos semanas de uso real (E5) y las cinco
     personas del paso 9.
-  - **Medido (10-dic; spec 017, T11; dos candidaturas):** 0,348 USD de media. 20 candidaturas y puntuar sola serían
+  - **Medido (spec 017, T11; dos candidaturas):** 0,348 USD de media. 20 candidaturas y puntuar sola serían
     9,96 USD, por encima del tope del pase (8); 5 del paquete, 1,74, más de lo que sube (1,2). **D-320:** los topes se
     quedan; se ataca la segunda vuelta de la preparación.
   - El cobro (Stripe directo, pago único, solo España; D-286) y lo que pide la ley de consumo al pagar: paso 8b, spec
@@ -518,18 +513,17 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   de una candidatura tras el paso 3 y tras la segunda vuelta por frase, medido y con los valores de fábrica revisados;
   lote de pruebas de Mar en el servidor: canjea un código de pase, ve su contador y el aviso antes del límite, una
   candidatura en espera y una guardada, el plan gratuito sin candidaturas y la candidatura de ejemplo (spec 017,
-  «Puerta del paso 8»). Sobre del paso: ~11,6 USD como máximo (D-262; ampliado por D-331, D-337, D-338, D-345 y D-352; ~10,3 gastados).
-- **Spec:** `specs/017-gasto-usuaria/`, escrita y firmada el 7-dic (D-262, D-273, D-274 y D-277) y ajustada el 9-dic
-  con F8 (D-286 a D-288; supuestos aceptados por Mar, D-296). Bloque V (segunda vuelta por frase, D-337), firmado por
-  Mar el 11-dic (D-338).
+  «Puerta del paso 8»).
+- **Spec:** `specs/017-gasto-usuaria/` (D-262, D-273, D-274 y D-277), ajustada con F8 (D-286 a D-288 y D-296), y
+  su bloque V, la segunda vuelta por frase (D-337 y D-338).
 - **Depende de:** el paso 2, el paso 4 (registro de tablas con dueña; `/costes` sin identificadores) y el paso 11,
   parte 1 (todo el gasto, registrado). Los valores salen de F8 (DEP-02, cerrada) y se cambian en Admin, sin código.
 
 ### Paso 12 · Perfil por vistas, la entrevista y «Cuenta» (spec 020)
 
 - **Por qué va ahí:** la auditoría de UX F23 encontró Perfil sin primer paso, la entrevista encajada en un plegable y
-  Configuración escondida tras el nombre. Una usuaria nueva lo ve el primer día: se arregla antes de usuarias, en las
-  semanas 3 y 4 del carril A (21-dic a 3-ene), antes de construir el cobro (D-329, D-330). Las mejoras rápidas, ya.
+  Configuración escondida tras el nombre. Una usuaria nueva lo ve el primer día: se arregla antes de usuarias y antes
+  de construir el cobro (D-329, D-330).
 - **Historia:** ninguna nueva; mejora cómo se ven US-003 (la cuenta) y US-008 (la entrevista).
 - **Qué incluye** (RF-022; RF-012 y RF-014 cambian de sitio, no de función):
   - Las once mejoras rápidas de F23 (textos, botones, orden en el móvil, foco); la 2 (la pregunta de la entrevista en
@@ -546,14 +540,14 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 - **Puerta de salida:** capturas de cada vista, la entrevista y «Cuenta» a 1280 y 390 px, en claro y en oscuro;
   auditoría de accesibilidad sin fallos nuevos; lote de pruebas de Mar en el servidor (spec 020, «Puerta del paso
   12»). Sobre del paso: 0 USD.
-- **Spec:** `specs/020-perfil-cuenta/`, escrita y firmada el 11-dic (D-262, D-329, D-330 y D-332).
+- **Spec:** `specs/020-perfil-cuenta/` (D-262, D-329, D-330 y D-332).
 - **Depende de:** el paso 6 (la entrevista) y el paso 7 (su parte de Configuración), en `main`. Antes va el bloque S11 de
   la spec 010, que quita lo que sobra (LangGraph y el código de reserva; D-354, D-356 y D-358).
 
 ### Paso 8b · Cobro y condiciones de uso (spec 019)
 
-- **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal, que llega hacia mediados de enero. Se
-  construye del 7 al 14-ene, antes de usuarias (D-330), tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
+- **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal. Se
+  construye antes de usuarias (D-330), tras el paso 8, con Stripe en modo de prueba, y se enciende el día del «sí»: entonces solo queda encender,
   como el canal del portal del paso 10 (D-297, F17). Las condiciones de uso hacen falta desde la primera usuaria del
   paso 9, aunque aún no se cobre.
 - **Historia:** ninguna nueva; completa US-006 (el paquete y el pase, comprados).
@@ -583,7 +577,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   factura confirmada (DEP-10), y lo decide Mar. ⚠️ Un cobro real no se deshace solo: se devuelve.
 - **Coste:** 0 € mientras esté apagado; sobre del paso, 0 USD. Encendido, 1,5 % + 0,25 € por pago (0,40 € en un pase),
   0,4 % por factura (0,04 €) [E]. ~4 días de construcción.
-- **Spec:** `specs/019-cobro/`, escrita y firmada el 11-dic (D-262, D-341 y D-342).
+- **Spec:** `specs/019-cobro/` (D-262, D-341 y D-342).
 - **Depende de:** el paso 8 (planes, paquete y el hueco de los botones de compra), el paso 7 (correo saliente) y DEP-10
   (cuenta de Stripe en modo de prueba). Para encender: DEP-04 y DEP-10.
 
@@ -651,10 +645,10 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
 ### Paso 11 · Despliegue en un servidor propio (spec 018)
 
 - **Por qué va ahí:** en dos partes (D-252), en el carril B (D-260). La parte 1 empieza ya, a la vez que el paso 3, y
-  no cambia nada a la vista. La parte 2 empieza con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365), solo con la cuenta de Mar:
+  no cambia nada a la vista. La parte 2 empieza al entregar el servidor (D-365), solo con la cuenta de Mar:
   los pasos 4, 6 y 7 se prueban ya allí, y desde ese día se paga (precio, en el plan de la spec 018, «Costes»).
 - **Historia:** ninguna nueva.
-- **Qué incluye** (evidencia: comparativa del 7-dic en `specs/018-despliegue/clarifications.md`; D-264):
+- **Qué incluye** (evidencia: la comparativa de `specs/018-despliegue/clarifications.md`; D-264):
   - Horma entera en un servidor propio en la UE, en Netcup (D-365), con el Docker Compose de producción de hoy (web, API, `worker`,
     Postgres e ingesta, detrás de Caddy con HTTPS). Sustituye al plan en Vercel (D-250 a D-252): más barato y unos 3
     días menos de construcción. Riesgo aceptado: una sola máquina, sin copia automática del proveedor; si se estropea,
@@ -734,19 +728,17 @@ qué y cuándo: la hoja de ruta (documento de trabajo). La prioridad MoSCoW la c
   quién (fuente: art. 50.1).
 - RES-06 (Presupuesto): por usuaria, con pase, 2 USD al día y 8 USD por pase; en el gratuito, 0,30 USD al mes y al día (D-286 y D-287; hasta la spec 017, 1 USD al día); el gasto real en evals necesita estimación y el OK de Mar
   (fuente: Mar).
-- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252; con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)), y desde entonces el mismo Compose en un servidor propio (D-264); una sola construcción a la vez (fuente: profesor, 17-nov; Mar), dos desde el 6-dic, una por carril (D-260).
+- RES-07 (Despliegue): local con Docker Compose hasta el paso 11, parte 2 (D-252), y desde entonces el mismo Compose en un servidor propio (D-264 y D-365); una construcción a la vez en cada uno de los dos carriles, D-260 (fuente: profesor, 17-nov; Mar).
 - RES-08 (Identidad): Google OAuth, sin contraseña propia (fuente: constitución).
 - RES-09 (Repositorio): `main` protegida y todo por PR; el repo no guarda datos de personas ni documentos de
   trabajo (fuente: `AGENTS.md`).
 
 ## 7. Fuera de Alcance (Exclusiones Explícitas del Sistema)
 
-Revisada el 25-nov-2026 (Mar): la agregación de ofertas públicas pasa a alcance activo.
-
 ### 7.1 En alcance: agregación de ofertas públicas
 
 Horma ingiere, agrega y normaliza ofertas públicas de empleo de múltiples portales, ATS y fuentes
-estructuradas, como un indexador de ofertas públicas.
+estructuradas, como un indexador de ofertas públicas (D-018).
 
 - **Vías:** conectores, API, feeds, sitemaps, marcado `JobPosting` y API de índices públicos de ofertas.
 - **Herramientas:** Scrapy como base (D-136); Playwright, Apify, ScrapingBee (D-139), Zyte, Crawlee y Firecrawl cuando hagan falta.
@@ -754,7 +746,7 @@ estructuradas, como un indexador de ofertas públicas.
   incremental y ningún dato personal de terceros (RT-15 a RT-19 de `system.md`); sin cuentas ni contraseñas;
   cada fuente, con calificación apta.
 - **Límite:** las líneas rojas de la constitución (RES-03). LinkedIn e Indeed entran como fuente solo a través
-  de conectores de Apify (D-140, 29-nov); Horma no los rastrea por su cuenta. Nunca para enviar.
+  de conectores de Apify (D-140); Horma no los rastrea por su cuenta. Nunca para enviar.
 - Entran también las fuentes que solo dan extracto, con enlace al original, y el empleo público, etiquetado
   aparte (D-141).
 - Canales que no son webs (D-150, a prueba en la spec 014): Telegram público, sin cuenta, como extracto y
@@ -770,7 +762,7 @@ estructuradas, como un indexador de ofertas públicas.
    (D-067). InfoJobs y Welcome to the Jungle sí están en alcance para enviar, con las mismas reglas que cualquier
    portal (puntos 3 y 4).
 3. **No resuelve captchas, no disfraza el navegador, no crea cuentas y no entra en áreas privadas. No rota IP,**
-   con una excepción (D-139, 29-nov): en la ingesta se puede usar ScrapingBee, que reparte las peticiones entre
+   con una excepción (D-139): en la ingesta se puede usar ScrapingBee, que reparte las peticiones entre
    sus propias IP, solo sobre fuentes con calificación apta. Ante un captcha o un bloqueo, la fuente se para.
 4. **No guarda contraseñas de portales.** Los portales con cuenta quedan como «Envíala tú».
 5. **No envía en Greenhouse ni por la API de Recruitee.**
@@ -808,16 +800,16 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 
 ## 9. Dependencias Críticas
 
-- DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (Sonnet, terminada el 29-nov); desbloquean el paso 5 y RF-010.
-- DEP-02: investigación de los límites de gasto en la competencia (entregada el 25-nov) y estudio de precio (F8,
-  entregado y decidido el 8-dic: D-286 a D-288). **Cerrada:** dan los planes y los valores del paso 8 y de NFR-06, y
+- DEP-01: investigación del banco de ofertas (Fable: F5 y su ampliación F10, entregadas y decididas; D-101 a D-107) y prueba práctica de ingesta (terminada); desbloquean el paso 5 y RF-010.
+- DEP-02: investigación de los límites de gasto en la competencia (F1, apartado 12; entregada) y estudio de precio (F8,
+  entregado y decidido: D-286 a D-288). **Cerrada:** dan los planes y los valores del paso 8 y de NFR-06, y
   el precio del paquete de 5 candidaturas (D-277, D-288).
-- DEP-03: evaluación de impacto en Gestiona RGPD (Mar), del 14 al 16-dic, con la spec 015 escrita (F17; adelanta el
+- DEP-03: evaluación de impacto en Gestiona RGPD (Mar), con la spec 015 escrita (F17; adelanta el
   momento de D-066); desbloquea los pasos 9 y 10.
 - DEP-04: asesoría legal (agente de abogacía, que se crea mientras se construye el paso 8, D-066); cierra la casilla de privacidad, la marca de
   «generado con IA» y el modo real. Antes de cobrar, además: si cobrar la compatibilidad completa es cobrar
   intermediación (D-287; Ley 3/2023, art. 42.4), el desistimiento del pase y del paquete y los trámites para facturar.
-- DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha (26-nov); ya no frena el paso 3.
+- DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha; ya no frena el paso 3.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea el buzón del paso 7 y RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
 - DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
 - DEP-08: el profesor revisa el RGPD y este PRD.
