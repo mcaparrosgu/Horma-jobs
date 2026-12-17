@@ -9,7 +9,8 @@ remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale 
 - `alto`: todas las marcadas se cumplen, o no ha marcado ninguna.
 
 `faltas` dice con palabras cuáles no cumple o no dice, para enseñarlas junto al veredicto (spec 012,
-RF-12.25, D-120), y si la oferta no casa con ningún puesto marcado (RF-12.39). Ninguna de las dos toca la nota."""
+RF-12.25, D-120), y si la oferta no casa con ningún puesto marcado (RF-12.39). Ninguna de las dos toca
+la nota."""
 from typing import Literal
 
 from horma.schemas.filtros import JORNADAS
