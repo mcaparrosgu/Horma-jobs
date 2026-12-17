@@ -134,7 +134,10 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     `https://hormajobs.com/salud`, cada 5 min, timeout 30 s, aviso al correo de Mar, **en pausa** (id 805060447); se reanuda
     en T16 («Resume») cuando `/salud` responda.
   - **Tope del modelo (D-375, 17-dic):** espacio de trabajo «Horma producción», 5 USD al mes; se sube en T18.
-  - **Falta:** Sentry (UE), WireGuard en el PC, token de GitHub, cliente de Google de
+  - **17-dic, hecho (WireGuard, D-328):** servidor 10.77.0.1 y PC de Mar 10.77.0.2 (red 10.77.0.0/24, UDP 51820; `AllowedIPs`
+    solo el /32 del servidor); handshake y ping por el túnel (48 ms), misma clave de host que por la IP pública. El 22 sigue
+    abierto hasta T16 (`cerrar-22.sh`).
+  - **Falta:** Sentry (UE), token de GitHub, cliente de Google de
     producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
