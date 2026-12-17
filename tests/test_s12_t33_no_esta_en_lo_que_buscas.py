@@ -1,4 +1,5 @@
-"""Spec 012 · T33: «No está en lo que buscas» (RF-12.39) y el título del porqué según el veredicto (RF-12.41)."""
+"""Spec 012 · T33: «No está en lo que buscas» (RF-12.39) y el título del porqué según el veredicto
+(RF-12.41)."""
 import json
 import re
 import shutil
@@ -49,9 +50,10 @@ def test_casa_por_sus_otras_formas_y_por_la_familia_marcada():
 
 def test_un_puesto_generico_solo_casa_con_la_familia_del_perfil():
     prefs = Preferencias(puestos=["Manager"])
-    assert faltas(_oferta("Store manager", "ventas_comercial"), prefs, familia_perfil="ventas_comercial") == []
-    assert faltas(_oferta("Store manager", "desarrollo_software"), prefs, familia_perfil="ventas_comercial") \
-        == [FUERA_DE_LO_QUE_BUSCA]
+    de_ventas = _oferta("Store manager", "ventas_comercial")
+    de_software = _oferta("Store manager", "datos_ia")
+    assert faltas(de_ventas, prefs, familia_perfil="ventas_comercial") == []
+    assert faltas(de_software, prefs, familia_perfil="ventas_comercial") == [FUERA_DE_LO_QUE_BUSCA]
 
 
 def _node(codigo):
