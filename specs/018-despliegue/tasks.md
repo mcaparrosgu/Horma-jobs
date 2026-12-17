@@ -137,6 +137,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   - **17-dic, hecho (WireGuard, D-328):** servidor 10.77.0.1 y PC de Mar 10.77.0.2 (red 10.77.0.0/24, UDP 51820; `AllowedIPs`
     solo el /32 del servidor); handshake y ping por el túnel (48 ms), misma clave de host que por la IP pública. El 22 sigue
     abierto hasta T16 (`cerrar-22.sh`).
+  - **17-dic, arreglo:** `copia.sh` y `restaurar.sh` cargan las `RCLONE_CONFIG_*` del `.env.produccion` (`cargar_rclone` en `lib.sh`);
+    el temporizador de systemd no trae entorno y la copia de las 04:00 habría fallado (`tests/test_s18_t15_rclone_env.py`).
   - **Falta:** Sentry (UE), token de GitHub, cliente de Google de
     producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de

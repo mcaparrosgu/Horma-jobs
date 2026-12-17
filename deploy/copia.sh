@@ -13,6 +13,7 @@ HORMA_DIR="${HORMA_DIR:-/srv/horma}"
 
 CLAVES="${HORMA_CLAVES_AGE:-$HORMA_DIR/claves-copia.pub}"
 ALMACEN="${HORMA_ALMACEN:-$(leer_env HORMA_ALMACEN)}"
+cargar_rclone
 PG_USUARIA="${POSTGRES_USER:-$(leer_env POSTGRES_USER)}"
 PG_BASE="${POSTGRES_DB:-$(leer_env POSTGRES_DB)}"
 TRABAJO="$(mktemp -d)"
