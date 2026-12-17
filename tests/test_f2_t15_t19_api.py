@@ -596,10 +596,9 @@ def test_una_cuenta_nueva_ve_vacio_perfil_cv_base_y_recomendadas_de_otra(app, mo
     subir(a, ha, nombre="CV de A")
     _perfil_hecho(motor_app, u)
     with sesion_de(motor_app, u) as s:
-        perfiles.guardar_cv_base(s, u, 1, {
-            "guardados": [{"destino": {"sector": "hosteleria_turismo", "familia": "hosteleria_restauracion"},
-                           "contenido": "## Experiencia\nCamarera", "traza": [], "intentos": 1}],
-            "rechazados": []})
+        s.execute(text("insert into cv_base (usuaria_id, perfil_version, nombre, sector, familia, contenido, "
+                       "traza) values (:u, 1, 'CV base antiguo', 'hosteleria_turismo', "
+                       "'hosteleria_restauracion', '## Experiencia\nCamarera', '[]'::jsonb)"), {"u": u})
     _puntuar(motor_app, u, 1, (_oferta(motor_app, titulo="Oferta A"), 80))
     assert a.get("/api/recomendaciones").json()["recomendaciones"]
 

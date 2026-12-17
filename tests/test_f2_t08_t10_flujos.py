@@ -1,8 +1,7 @@
-"""Fase 2 · T08-T10: flujos perfilar, generar_cv_base y recomendar (puerta simulada)."""
+"""Fase 2 · T08-T10: flujos perfilar y recomendar (puerta simulada)."""
 import pytest
 
 from horma.flows.base import ErrorDePaso
-from horma.flows.generar_cv_base import crear as crear_generar
 from horma.flows.perfilar import crear as crear_perfilar
 from horma.flows.recomendar import MAX_TANDAS, TANDA
 from horma.flows.recomendar import crear as crear_recomendar
@@ -118,68 +117,8 @@ def test_perfilar_atribuye_el_fallo_a_su_paso():
     assert exc.value.paso == "extraer"
 
 
-# --- T09: generar_cv_base ----------------------------------------------------------------------
-MAESTRO = "# Ana Pérez\n\n## Experiencia\nCamarera en Bar Sol, 2020-2023\n"
-BUENO = {"contenido": "## Experiencia\nCamarera en Bar Sol, 2020-2023",
-         "traza": [{"frase": "Camarera en Bar Sol, 2020-2023",
-                    "fragmento": "Camarera en Bar Sol, 2020-2023"}]}
-MALO = {"contenido": "## Experiencia\nDirectora en Hotel Ritz, 2010-2015", "traza": []}
 PERFIL_SIMPLE = {"experiencias": [{"puesto": "Camarera", "empresa": "Bar Sol",
                                    "origen": _o(1, "Camarera en Bar Sol, 2020-2023")}]}
-
-
-def _estado(**extra):
-    perfil = Perfil.model_validate({"taxonomia": TAX, **PERFIL_SIMPLE})
-    return {"perfil": perfil.model_dump(mode="json"), "cv_maestro": MAESTRO, **extra}
-
-
-def test_generar_cv_base_un_destino_y_verificacion_correcta():
-    prov = ProveedorSimulado([BUENO])
-    e = crear_generar(proveedor=prov).run(_estado())
-    r = e["cv_base"]
-    assert len(r["guardados"]) == 1 and r["rechazados"] == []
-    assert r["guardados"][0]["destino"] == {"sector": "hosteleria_turismo",
-                                            "familia": "hosteleria_restauracion"}
-    assert len(prov.llamadas) == 1
-
-
-def test_hasta_4_destinos_de_la_taxonomia_y_las_preferencias():
-    prefs = Preferencias(familias=["ventas_comercial", "atencion_cliente", "desarrollo_software",
-                                   "datos_ia", "legal"]).model_dump(mode="json")
-    prov = ProveedorSimulado([BUENO] * 6)
-    e = crear_generar(proveedor=prov).run(_estado(preferencias=prefs))
-    destinos = [g["destino"]["familia"] for g in e["cv_base"]["guardados"]]
-    assert destinos == ["hosteleria_restauracion", "ventas_comercial", "atencion_cliente",
-                        "desarrollo_software"] and len(prov.llamadas) == 4
-
-
-def test_un_cv_que_no_pasa_la_verificacion_se_reintenta_una_vez_con_los_errores():
-    prov = ProveedorSimulado([MALO, BUENO])
-    e = crear_generar(proveedor=prov).run(_estado())
-    assert len(e["cv_base"]["guardados"]) == 1 and len(prov.llamadas) == 2
-    assert "Ritz" in prov.llamadas[1]["usuario"] or "sin origen" in prov.llamadas[1]["usuario"]
-
-
-def test_si_falla_otra_vez_no_se_guarda_y_deja_el_motivo():
-    prov = ProveedorSimulado([MALO, MALO])
-    e = crear_generar(proveedor=prov).run(_estado())
-    r = e["cv_base"]
-    assert r["guardados"] == [] and len(prov.llamadas) == 2  # máximo 2 intentos
-    assert r["rechazados"][0]["motivo"] and r["rechazados"][0]["destino"]["sector"]
-
-
-def test_un_destino_rechazado_no_impide_los_siguientes():
-    prefs = Preferencias(familias=["ventas_comercial"]).model_dump(mode="json")
-    prov = ProveedorSimulado([MALO, MALO, BUENO])
-    e = crear_generar(proveedor=prov).run(_estado(preferencias=prefs))
-    assert len(e["cv_base"]["rechazados"]) == 1 and len(e["cv_base"]["guardados"]) == 1
-
-
-def test_generar_sin_taxonomia_ni_preferencias_falla_en_su_paso():
-    perfil = Perfil.model_validate(PERFIL_SIMPLE).model_dump(mode="json")
-    with pytest.raises(ErrorDePaso) as exc:
-        crear_generar(proveedor=ProveedorSimulado([])).run({"perfil": perfil, "cv_maestro": MAESTRO})
-    assert exc.value.paso == "elegir_destinos"
 
 
 # --- T10: recomendar ---------------------------------------------------------------------------

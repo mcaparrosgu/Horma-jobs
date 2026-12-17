@@ -4,7 +4,6 @@ import pytest
 from pydantic import ValidationError
 
 from horma.schemas.candidatura import TrazaFrase
-from horma.tools.cv_base_afectado import cv_base_afectado
 from horma.tools.verificar_trazabilidad import verificar_trazabilidad
 
 MAESTRO = """# Ana Inventada
@@ -101,10 +100,3 @@ def test_el_nivel_del_cv_puede_decirse_con_palabras_si_el_perfil_dice_el_codigo(
     fuente = "## Idiomas\nInglés B2\n"
     linea = "Inglés medio"
     assert verificar_trazabilidad(_cv(linea), _traza(linea, "Inglés B2"), fuente) == []
-
-
-def test_cv_base_afectado_mira_todas_las_citas():
-    traza = _traza("x", "Atención al cliente en sala y barra durante cuatro años.", "Ya no existe")
-    assert cv_base_afectado(traza, MAESTRO)
-    una = _traza("x", "Atención al cliente en sala y barra durante cuatro años.")
-    assert not cv_base_afectado(una, MAESTRO)

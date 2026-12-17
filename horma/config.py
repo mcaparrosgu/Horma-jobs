@@ -28,7 +28,6 @@ class Ajustes(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
     session_secret: str = ""
-    horma_flujo_en_linea: bool = False
     tope_coste_tarea: float = 0.50
     tope_reintentos_tarea: int = 3
 
@@ -68,7 +67,6 @@ class Ajustes(BaseSettings):
     ruta_archivos: str = "data/archivos"
     max_cv_bytes: int = 5 * 1024 * 1024
     tope_coste_perfilar: float = 0.50
-    tope_coste_cv_base: float = 0.50
     tope_coste_recomendar: float = 1.00
     tope_coste_puntuar_propias: float = 1.00  # fase 5: las ofertas que la usuaria añade
     tope_coste_estilo: float = 0.50  # fase 5: la guía de estilo (una llamada)
@@ -86,10 +84,6 @@ class Ajustes(BaseSettings):
     apify_timeout_s: float = 60.0
     limite_url_hora: int = 10
 
-    # Simplificación S5 (RF-10.9): un solo presupuesto al día por usuaria, para todo lo que hace por ella.
-    # PROVISIONAL (RF-10.9d): la cifra definitiva sale del estudio de costes.
-    presupuesto_diario_usd: float = 1.0  # USD por usuaria y día natural (Madrid)
-
     # Fase 8 · puntuar sin botón (RF-8.5)
     intervalo_recomendar_min: int = 60  # entre dos puntuaciones al abrir Recomendadas
     tope_coste_puntuar_una: float = 0.05  # USD por oferta suelta
@@ -102,19 +96,10 @@ class Ajustes(BaseSettings):
     limite_login_por_minuto: int = 20
     limite_cv_por_minuto: int = 10
     limite_candidaturas_por_minuto: int = 10
+    limite_codigos_por_minuto: int = 5   # canjes de código de pase (spec 017)
 
-    # Simplificación S2 (RF-10.3d): con `true` se usa un CV base si existe; por defecto se parte del maestro
-    horma_cv_base_respaldo: bool = False
-
-    # Simplificación S5 (RF-10.10): una sola llamada (`analizador-oferta`) en vez de tres por oferta.
-    # Evals reales del 21-nov con el agente nuevo: `ofertas` 8 de 8 pasadas y `red-teaming` sin fallos nuevos.
-    # `false` vuelve a las tres llamadas de antes (RF-10.10b).
-    horma_oferta_un_agente: bool = True
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True
-
-    # Fase 4: implementación del flujo `candidatura` ("plain" o "langgraph")
-    horma_flow_impl: str = "langgraph"
 
     # Fase 4 · Alertas (RF-4.7b). Sin `SMTP_HOST` solo hay pantalla y log.
     alerta_gasto_dia_usd: float = 5.0

@@ -43,7 +43,7 @@ def crear(s: Session, usuaria_id: int, oferta_id: int, informacion: str | None =
 def tablero(s: Session) -> list[dict]:
     """Una tarjeta por candidatura, de la última tocada a la primera."""
     return [dict(f) for f in s.execute(text(
-        "select c.id, c.oferta_id, c.estado, c.preparacion, c.motivo_cierre, c.actualizado_en, "
+        "select c.id, c.oferta_id, c.estado, c.preparacion, c.espera, c.motivo_cierre, c.actualizado_en, "
         "o.titulo, o.empresa from candidaturas c left join ofertas o on o.id = c.oferta_id "
         "order by c.actualizado_en desc, c.id desc")).mappings()]
 
@@ -143,6 +143,49 @@ def reiniciar_preparacion(s: Session, candidatura_id: int) -> None:
                    "actualizado_en = now() where id = :i"), {"i": candidatura_id})
 
 
+def esperar(s: Session, candidatura_id: int, espera: str, periodo_desde) -> None:
+    """`espera_desde` guarda el inicio del periodo en que se pidió (RF-17.20)."""
+    s.execute(text("update candidaturas set preparacion = 'en_espera', espera = :e, espera_desde = :d, "
+                   "actualizado_en = now() where id = :i"),
+              {"i": candidatura_id, "e": espera, "d": periodo_desde})
+
+
+def guardada(s: Session, candidatura_id: int) -> None:
+    """Una de «mañana» que ya no se prepara sola. No toca `actualizado_en`."""
+    s.execute(text("update candidaturas set espera = 'guardada' where id = :i"), {"i": candidatura_id})
+
+
+def en_espera_para_preparar(s: Session, candidatura_id: int) -> dict | None:
+    """Bloquea la fila: dos peticiones a la vez no la encolan dos veces."""
+    sql = "select * from candidaturas where id = :i and preparacion = 'en_espera' for update"
+    f = s.execute(text(sql), {"i": candidatura_id}).mappings().first()
+    return dict(f) if f else None
+
+
+def guardadas(s: Session) -> list[int]:
+    return [f[0] for f in s.execute(text(
+        "select id from candidaturas where preparacion = 'en_espera' and espera = 'guardada' "
+        "order by actualizado_en, id"))]
+
+
+def oferta_de(s: Session, candidatura_id: int) -> int:
+    return s.execute(text("select oferta_id from candidaturas where id = :i"),
+                     {"i": candidatura_id}).scalar_one()
+
+
+def sacar_de_espera(s: Session, candidatura_id: int, preparacion: str,
+                    motivo_error: str | None = None) -> None:
+    s.execute(text("update candidaturas set preparacion = :p, espera = null, espera_desde = null, "
+                   "motivo_error = :m, actualizado_en = now() where id = :i"),
+              {"i": candidatura_id, "p": preparacion, "m": motivo_error})
+
+
+def en_espera_de_manana(s: Session) -> list[tuple[int, int]]:
+    """(usuaria, candidatura), por orden de llegada. Solo en modo sistema."""
+    return [(f[0], f[1]) for f in s.execute(text(
+        "select usuaria_id, candidatura_id from candidaturas_en_espera()"))]
+
+
 def marcar_enviada(s: Session, candidatura_id: int, fecha, canal: str | None, canal_otro: str | None) -> None:
     s.execute(text("update candidaturas set estado = 'enviada', enviada_en = :f, canal = :c, "
                    "canal_otro = :o, actualizado_en = now() where id = :i"),
@@ -154,17 +197,10 @@ def cambiar_estado(s: Session, candidatura_id: int, estado: str, motivo_cierre: 
                    "where id = :i"), {"i": candidatura_id, "e": estado, "m": motivo_cierre})
 
 
-def cv_base_para_flujo(s: Session) -> list[dict]:
-    """Todos los CV base de la usuaria; el flujo descarta los rechazados."""
-    return [dict(f) for f in s.execute(text(
-        "select id, usuaria_id, nombre, sector, familia, contenido, estado, perfil_version, creado_en "
-        "from cv_base order by id")).mappings().all()]
-
-
 def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r: dict) -> None:
     """Deja en la fila lo que produjo el flujo; `estado` (borrador…) no se toca nunca."""
     s.execute(text(
-        "update candidaturas set cv_base_id = :cb, cv_base_motivo = :cm, perfil_version = :pv, "
+        "update candidaturas set cv_base_id = null, cv_base_motivo = null, perfil_version = :pv, "
         "cv_contenido = :cv, cv_traza = cast(:cvt as jsonb), carta_contenido = :ca, "
         "carta_traza = cast(:cat as jsonb), huecos = cast(:h as jsonb), avisos = cast(:a as jsonb), "
         "cobertura_ats = :ats, redacciones_cv = :rcv, redacciones_carta = :rca, "
@@ -172,7 +208,7 @@ def guardar_preparacion(s: Session, candidatura_id: int, perfil_version: int, r:
         "preguntas_persona = cast(:pp as jsonb), editada = false, "
         "instrucciones_embebidas = cast(:ie as jsonb), preparacion = :p, motivo_error = null, "
         "preparada_en = now(), actualizado_en = now() where id = :i"),
-        {"i": candidatura_id, "cb": r["cv_base_id"], "cm": r["cv_base_motivo"], "pv": perfil_version,
+        {"i": candidatura_id, "pv": perfil_version,
          "cv": r["cv_contenido"], "cvt": _j(r["cv_traza"]), "ca": r["carta_contenido"],
          "cat": _j(r["carta_traza"]), "h": _j(r["huecos"]), "a": _j(r["avisos"]),
          "ats": r["cobertura_ats"],

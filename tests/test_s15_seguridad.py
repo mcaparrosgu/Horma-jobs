@@ -1,49 +1,12 @@
-"""Spec 015, T08 y T09 (RF-15.23 y RF-15.24): los puntos de control solo se ven por el hilo de una candidatura
-propia y `llm_llamadas` no se puede leer con la conexión de la app, solo agregar por funciones."""
+"""Spec 015, T09 (RF-15.24): `llm_llamadas` no se lee con la conexión de la app; solo agregada."""
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from test_f4_t05_migracion_checkpointer import _juguete, _usuarias_y_candidatura
 
-from horma.web import checkpointer, db
+from horma.web import db
 from horma.web.repositories import costes
 
 pytestmark = pytest.mark.bd
-TABLAS_HILOS = ("checkpoints", "checkpoint_blobs", "checkpoint_writes")
-
-
-def _cfg(hilo):
-    return {"configurable": {"thread_id": hilo}}
-
-
-def test_una_usuaria_no_lee_ni_toca_el_hilo_de_otra(motor_app, bd_limpia):
-    a, b, cid = _usuarias_y_candidatura(motor_app)
-    hilo = checkpointer.hilo_de(cid)
-    with checkpointer.del_saver(motor_app, a) as de_a:
-        _juguete(de_a).run({}, hilo=hilo)
-    with checkpointer.del_saver(motor_app, b) as de_b:
-        assert de_b.get_tuple(_cfg(hilo)) is None
-        de_b.delete_thread(hilo)                       # no borra nada: no lo ve
-        with pytest.raises(Exception):  # noqa: B017 - ni escribe en un hilo ajeno (la RLS lo rechaza)
-            _juguete(de_b).run({}, hilo=hilo)
-    with checkpointer.del_saver(motor_app, a) as de_a:
-        assert de_a.get_tuple(_cfg(hilo)) is not None   # el suyo sigue intacto
-
-
-def test_sin_usuaria_puesta_no_se_ve_ningun_hilo(motor_app, bd_limpia):
-    a, _, cid = _usuarias_y_candidatura(motor_app)
-    hilo = checkpointer.hilo_de(cid)
-    with checkpointer.del_saver(motor_app, a) as de_a:
-        _juguete(de_a).run({}, hilo=hilo)
-    with db.sesion_sin_usuaria(motor_app) as s:
-        for t in TABLAS_HILOS:
-            assert s.execute(text(f"select count(*) from {t}")).scalar_one() == 0
-
-
-def test_la_conexion_del_checkpointer_se_cierra_al_salir(motor_app):
-    with checkpointer.del_saver(motor_app, 1) as saver:
-        assert not saver.conn.closed
-    assert saver.conn.closed
 
 
 def test_la_app_no_puede_leer_llm_llamadas_pero_si_insertar(motor_app, bd_limpia):
@@ -135,13 +98,13 @@ def test_plazos_borran_lo_vencido_y_nunca_lo_pendiente(motor_app, motor_migrador
     from horma.web.queue import worker
 
     _sembrar_plazos(motor_migrador)
-    assert worker.comprobar_plazos(motor_app, None, 0.0) == 0.0
+    assert worker.comprobar("plazos", motor_app, None, 0.0) == 0.0
     with motor_migrador.begin() as c:
         assert c.execute(text("select count(*) from llm_llamadas")).scalar_one() == 1   # la de 11 meses
         tareas = c.execute(text("select estado from tareas")).scalars()
         assert sorted(tareas) == ["en_curso", "hecha", "pendiente"]
         assert sorted(c.execute(text("select estado from importaciones")).scalars()) == ["leida", "pendiente"]
-    assert worker.comprobar_plazos(motor_app, 0.0, 100.0) == 0.0   # no vuelve a correr hasta pasado un día
+    assert worker.comprobar("plazos", motor_app, 0.0, 100.0) == 0.0   # no vuelve a correr hasta pasado un día
 
 
 def test_el_compose_de_produccion_y_caddy_no_guardan_mas_de_lo_debido():

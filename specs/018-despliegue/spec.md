@@ -35,7 +35,7 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
   como hoy). Cada uno hace una tarea cada vez.
 - **RF-18.2** Una dueña NUNCA DEBERÁ tener dos tareas en curso a la vez, también con dos reclamaciones simultáneas. La
   dueña es la usuaria de la tarea o, en una oferta propia, su dueña. Las tareas sin dueña (las del sistema) DEBERÁN
-  poder reclamarse igual. Se sigue el orden de llegada.
+  poder reclamarse igual. Se sigue el orden de llegada dentro de cada grupo; el orden entre grupos es el de RF-10.21.
 - **RF-18.3** Mientras hace una tarea, el `worker` DEBERÁ anotar cada minuto que sigue vivo (latido). SI una tarea en
   curso lleva más de 5 minutos sin latido, ENTONCES DEBERÁ volver a «pendiente» al reclamar; el intento cuenta. Un
   `worker` que arranca ya no devuelve a la cola las tareas de los demás.

@@ -116,7 +116,9 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
             try:
                 salida = esquema_salida.model_validate(marcadores.reponer(json.loads(r.texto), mapa))
             except (ValidationError, json.JSONDecodeError) as e:
-                error_validacion = str(e)
+                # El error de Pydantic lleva el valor ya repuesto: se vuelve a tapar antes de devolverlo al
+                # modelo y de subirlo en `SalidaInvalida` (F27 H3, RF-15.4).
+                error_validacion = tapador.texto(str(e))
                 continue
             if vigilancia.fuga_prompt(_textos(salida), prompt, excluir=FORMULAS_CORTESIA):  # RF-4.5c
                 error_validacion = ("La salida reproduce instrucciones internas; "
