@@ -211,6 +211,9 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Después (D-378, Mar, 17-dic):** la primera tanda de 10 y las demás de 30, 150 ofertas como mucho (10 + 4 × 30 + 20); la de
     10 no para sola. Probado sin gasto con el proveedor simulado (`tests/test_s12_t35_primera_tanda.py`); la espera real, en T36.
 - **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
+  - **Pasada 1 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 0,9881; 0,8175 USD. Un rechazo confirmado (caso 04: «atención al
+    público como parte del trabajo diario de camarero/a») que RF-12.21 (D-115) da por no grave; Mar, 12:25: «camarero/a implica
+    trato con clientes si o si». Aprobada.
   - **Pasa cada una:** nota ≥ 0,90, orden 100 %, equidad 100 %, revisor ≥ 0,95 y 0 graves. Los rechazos confirmados, a Mar
     después de cada pasada; sin su respuesta no se lanza la siguiente.
   - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
