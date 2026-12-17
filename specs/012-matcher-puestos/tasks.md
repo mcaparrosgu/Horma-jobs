@@ -128,8 +128,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
   `recalcular_notas`, al guardar «Qué buscas», al llegar los sinónimos y al cambiar los puestos desde el CV o una
   oferta añadida (RF-12.37; D-085). **Test:** marcar «Teleoperador/a» quita la franja a las ofertas que casan y
   desmarcarlo la devuelve; sin llamar al modelo y con la misma huella.
-- [ ] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Las de T14t y T14u no pasaron (D-115): van tres nuevas,
-  en el bloque R.
+- [x] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Las de T14t y T14u no pasaron (D-115): van tres nuevas,
+  en el bloque R. **Medida, sin llegar la pasada 3** (regla de parada, D-363): ver su bloque R.
 - [x] T16 — 🛑 3 ejecuciones con el modelo pequeño. 🛑 Mar decide F1-E6 (D-117).
 - [x] T28 — Con T12 y antes de T14: el `matcher` con la copia y sin condiciones (RF-12.31), RF-12.32 en el prompt y
   `huella_compatibilidad` sobre la copia, con la migración 0032, que reescribe las huellas guardadas.
@@ -170,26 +170,29 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 
 **Orden:** 17-dic, T32 a T34 · 18-dic, T35, T15, T36 y PR · 19 o 20-dic, T21.
 
-- [ ] T32 — Comprobador de motivos (RF-12.38): `tools/comprobar_motivos.py`, función pura, tras las citas en
-  `flows/recomendar.py`.
+- [x] T32 — Comprobador de motivos (RF-12.38): `horma/tools/comprobar_motivos.py`, función pura, tras las citas en
+  `flows/recomendar.py`. Medido a 0 USD (17-dic): 4 de 4 graves de las tres pasadas, más otro que el revisor no vio,
+  y 1 motivo bueno rechazado de 705 (0,1 %); no toca nota ni orden.
   - **Test:** los seis motivos graves grabados (06, 47 dos veces, 48 dos veces y 58), copiados como ejemplos, se rechazan, y
     su versión correcta pasa; con tres motivos y uno malo quedan dos, sin otra llamada; con dos y uno malo se pide otra vez,
     una sola, en la misma llamada que las citas; si vuelve a fallar, «Sin explicación comprobada»; la nota no cambia.
   - **Medida a 0 USD:** sobre las tres pasadas del 29-nov (`evals/resultados/`, carpeta principal: `T090551`, `T104123` y
     `T105314`; 705 motivos), los cuatro graves rechazados y como mucho 14 motivos buenos rechazados (2 %); nota y orden,
     iguales a los grabados. Si no llega, se corrige el código: no cuesta.
-- [ ] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
+- [x] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
   - **Test:** una oferta añadida de un puesto sin marcar enseña la línea, conserva su nota y va detrás de otra con la misma
     nota que sí busca; al marcar el puesto, la línea se va; sin puestos marcados no sale. Con 45, el título es «Por qué no te
     la recomendamos»; con 50, «Por qué te la recomendamos».
-- [ ] T34 — Lo que no consta del todo (RF-12.40), «valenciano» y español (RF-12.42).
+- [x] T34 — Lo que no consta del todo (RF-12.40), «valenciano» y español (RF-12.42).
   - **Test:** con tres años pedidos y marcados «a medias», el detalle lo dice; un requisito eliminatorio o que ya nombra un
     motivo no se repite; con nota 20 no sale nada. «Valenciano C1» en el CV se lee «valenciano» en el motivo, y «catalán» si
     la oferta pide catalán. «Español nativo» no mueve la nota.
   - **Comprobar, sin ampliar:** si «Qué buscas» sigue contando (0) en un puesto con una oferta recién añadida. Si es una línea,
     se arregla; si no, se anota.
-  - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
-- [ ] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
+  - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro. Comprobado el 17-dic (capturas `ofertas-detalle-*` en `tests/capturas.js`).
+  - «Qué buscas» con una oferta recién añadida: por el código, cuenta en cuanto está procesada (antes, pendiente, es 0);
+    no se reprodujo en pantalla. Sin cambio.
+- [x] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
   - **Medida:** dos perfiles inventados, con las mismas 30 ofertas del set cada uno: dos veces en una tanda de 30 (da el ruido) y
     una en tres de 10. Sin revisor. ~0,6 USD; tope 0,8.
   - **Se cambia si:** coinciden de franja al menos tantas ofertas como entre las dos de 30, menos tres; ninguna salta dos
@@ -198,15 +201,45 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     estimado es ~15 % más con tandas de 10.
   - **Con el cambio:** 15 tandas como mucho (siguen siendo 150 ofertas), y se para tras tres tandas seguidas sin ninguna nota
     en su rango. **Test:** las dos cosas. Va antes de T36, para que el examen mida lo que se verá.
+  - **Medido el 17-dic (0,77 USD de 0,8):** dos perfiles (camarera y administración), las mismas 30 ofertas del set; dos
+    tandas de 30 y una de 3 × 10 por perfil. **Franjas iguales:** entre las dos de 30, 27 y 28; 10 frente a 30, 29 y 28 (camarera) y
+    28 y 30 (administración): se cumple. **Saltos de dos franjas:** ninguno. **Primeras notas:** 22,5 s (camarera) y
+    15,6 s (administración) con 10, frente a 47-56 s con 30: no se cumple el límite de 20 s en la camarera.
+    **Decisión: se queda en 30** (regla de cambio). **Coste por 30 ofertas:** 0,112-0,122 USD (14,3-18,3k tokens de entrada
+    y 8,3-9,2k de salida) con una tanda de 30; 0,126 y 0,167 (21,4k y 29,0k de entrada; 8,3k y 10,9k de salida) con 3 × 10:
+    un 23 % más de media, frente al 15 % estimado. Total con 10: 48,7-61,7 s frente a 47-56 s con 30.
+  - **Después (D-378, Mar, 17-dic):** la primera tanda de 10 y las demás de 30, 150 ofertas como mucho (10 + 4 × 30 + 20); la de
+    10 no para sola. Probado sin gasto con el proveedor simulado (`tests/test_s12_t35_primera_tanda.py`); la espera real, en T36.
 - **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
+  - **Pasada 1 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 0,9881; 0,8175 USD. Un rechazo confirmado (caso 04: «atención al
+    público como parte del trabajo diario de camarero/a») que RF-12.21 (D-115) da por no grave; Mar, 12:25: «camarero/a implica
+    trato con clientes si o si». Aprobada.
+  - **Pasada 2 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 1,0; sin rechazos confirmados. 0,7952 USD en total: el sistema
+    la cortó por falta de memoria en el caso 31 de 60 y se retomó con `--seguir` (los casos hechos no se repiten ni se pagan otra vez).
+    Gasto de T15: 1,61 de 2,7 USD. 
+  - **Pasada 3 (17-dic): no llega.** Nota 0,98, orden 1,0, equidad 1,0, revisor 0,988, citas 0,983 (exigido, 1,0); 0,825 USD. Gasto de
+    T15: 2,44 de 2,7 USD. Un rechazo confirmado (caso 04, la misma explicación de la pasada 1), no grave por RF-12.21 (D-115). Lo que
+    no llega es `citas`, por el caso 40 (explicación retirada con la cita «Graduado/a en ESO» / «ESO», que sí existe). **Causa
+    probable, no probada:** `comprobar_motivos` rechaza como `pedido` motivos con negación («no pide experiencia en almacén»),
+    porque `_lo_pedido` no mira la negación; la traza solo guarda las citas, no el motivo rechazado. Por la regla de parada, no se
+    lanzan más pasadas ni se toca nada: T15 queda «medida» y el examen se hace igual. Mar (17-dic, ~13:00) decide arreglar la negación sin más gasto ni otra pasada (D-379):
+    `_lo_pedido` ignora lo negado («no pide», «no exige», «no requiere», «no se pide», «sin pedir») y la traza guarda el motivo
+    rechazado y su razón. Las 1026 explicaciones guardadas se rechazan igual que antes. Con ello, los tres tests de puntuación
+    (T35, D-378) pasan a 10 + 30 + …
+  - **Para seguir:** desde el worktree `carril-b`, en primer plano (en segundo plano el sistema lo corta si falta memoria):
+    `python -c "from horma.cli import app; app()" eval correr recomendacion --tope-coste 1.0` (con `PYTHONIOENCODING=utf-8`); si se
+    corta, el mismo con `--seguir evals/resultados/<fecha>-recomendacion-casos.jsonl`. Capturas: `CAPTURAS_PUERTO=8111`. Mi base,
+    en el puerto 5436 y en la migración 0067; el entorno, parado (`docker compose stop`): para tests de BD o capturas, `docker compose up -d --build`.
   - **Pasa cada una:** nota ≥ 0,90, orden 100 %, equidad 100 %, revisor ≥ 0,95 y 0 graves. Los rechazos confirmados, a Mar
     después de cada pasada; sin su respuesta no se lanza la siguiente.
   - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
   - **Si pasan las tres:** `recomendacion` vuelve a `evals-reales` (RF-12.15).
-- [ ] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
-  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. Las dos hojas, en `docs/plan-pruebas-manuales.md` (fuera del repo):
+- [x] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
+  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. La hoja 1, en `docs/plan-pruebas-manuales.md`, y la 2, en `docs/examen-matcher-hoja-2.md` (las dos fuera del repo):
   la 1, con puesto, empresa y requisitos; la 2, con nota, franja y explicación, solo cuando la 1 esté rellena. No se le dice
   cuántas hay de cada franja y ese día no abre Ofertas hasta acabar.
+  - **Hecho (17-dic):** solo 33 ofertas nuevas cumplían S18 (107 candidatas sin nota; el resto, repetidas por empresa y puesto), no 60:
+    se puntuaron las 33 (0,18 USD de 0,3) y por código salieron 20, repartidas entre las franjas. Las dos hojas, preparadas.
 - **T21** (su casilla, en el bloque V) — 🛑 Revisión a ciegas de Mar (~1,5 h). Aprueba con D-116: 17 de 20 en su franja, ninguna a dos
   y 0 datos inventados. En cada fallo, una línea con el porqué. Después, spec, `specs/index.md` y PRD al día.
 

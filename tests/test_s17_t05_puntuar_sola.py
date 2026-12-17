@@ -54,10 +54,10 @@ def test_pasar_del_tope_propio_a_media_tanda_no_deja_error(app, motor_app, motor
     c, h, u, ids = _lista(app, motor_app, motor_migrador, 95)
     _sql(motor_migrador, "update planes set puntuar_dia_usd = 0.011 where clave = 'pase'")
     _puntuar(c, h)
-    caro = _Caro([matches(ids[::-1][:30]), matches(ids[::-1][30:60])])
+    caro = _Caro([matches(ids[::-1][:10]), matches(ids[::-1][10:40])])
     r = worker.procesar_una(motor_app, caro)
     assert r == "hecha", _sql(motor_migrador, "select motivo_error, coste_acumulado, tope_coste, sola from tareas")
-    assert len(notas(motor_migrador)) == 30  # la tanda que cruzó el tope se queda; no hay más
+    assert len(notas(motor_migrador)) == 10  # la tanda que cruzó el tope se queda; no hay más
 
 
 class _Caro(ProveedorSimulado):
