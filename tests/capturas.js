@@ -31,6 +31,15 @@ const pulsar = (selector) => async (p) => { await p.locator(selector).first().cl
 // «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
 const abrirConCandidatura = async (p) => { await p.selectOption('#estado', 'candidatura'); await pulsar('button.chevron')(p); };
 
+// Spec 012, bloque R: el detalle de la oferta n.º `i` de las que tienen candidatura, de más a menos compatible.
+const detalleDe = async (p, i) => {
+  await p.selectOption('#orden', 'compatibles');
+  await p.selectOption('#estado', 'candidatura');
+  await p.waitForTimeout(500);
+  await p.locator('button.chevron').nth(i).click();
+  await p.waitForTimeout(800);
+};
+
 // «Tu entrevista» (spec 016): los estados se fuerzan en la respuesta, con datos inventados; nada se guarda.
 const PREGUNTA = (n, texto, mas = {}) => ({ n, texto, parte: 1, tipos: [], clave: `catalogo:${n}`,
   origen: 'catalogo', respondida: false, hueco: null, experiencia_indice: null, ...mas });
@@ -177,6 +186,10 @@ const pantallas = (candidatura) => [
   }, accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
   ['ofertas', '/ofertas'],
   ['ofertas-aviso', '/ofertas', { aviso: true }],
+  // Spec 012, bloque R (T33 y T34): título del porqué según el veredicto y «También pide…»; la última oferta, de otro puesto.
+  ['ofertas-detalle-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 0); } }],
+  ['ofertas-detalle-no-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 3); } }],
+  ['ofertas-detalle-fuera-de-lo-que-buscas', '/ofertas', { accion: async (p) => { await p.locator('button.chevron').last().click(); await p.waitForTimeout(800); } }],
   ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
   ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
   ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
