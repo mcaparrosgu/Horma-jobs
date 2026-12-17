@@ -136,6 +136,7 @@ const TEXTOS = {
   tuNota: (tuya, horma) => `Mi valoración: ${tuya} · Horma: ${horma}`,
   quitarNota: "Quitar mi valoración",
   loQueVioHorma: (n) => `Lo que vio Horma (${n})`,
+  porqueTitulo: (nota) => (nota == null || nota >= 50 ? "Por qué te la recomendamos" : "Por qué no te la recomendamos"),   // RF-12.41
   sinNota: "Esta oferta todavía no tiene compatibilidad. Horma la calculará sola; si la quieres ya, pulsa «Puntuar ahora».",
   explicacionRetirada: "No mostramos la explicación de esta oferta: mencionaba un dato personal (como tu edad, sexo, salud o religión) y Horma nunca los usa para recomendar. La compatibilidad solo tiene en cuenta tu experiencia, formación e idiomas, y sigue siendo válida.",
   desfasada: "Esta compatibilidad se calculó con una versión anterior de tu perfil.",

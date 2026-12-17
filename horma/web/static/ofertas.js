@@ -409,7 +409,7 @@ function detalle(o) {
   cont.append(izq);
   const pintar = () => {
     const tuya = o.nota_usuaria !== null && o.nota_usuaria !== undefined;
-    izq.replaceChildren(nodo("span", tuya ? TEXTOS.loQueVioHorma(o.nota) : "Por qué te la recomendamos", "etiqueta-mono"));
+    izq.replaceChildren(nodo("span", tuya ? TEXTOS.loQueVioHorma(o.nota) : TEXTOS.porqueTitulo(o.nota), "etiqueta-mono"));
     if (o.sin_puntuar) {
       izq.append(nodo("p", usoActual && usoActual.aviso === "sin_plan" ? USO.sinPuntuarGratuito : TEXTOS.sinNota));
       return;
