@@ -214,6 +214,13 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Pasada 1 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 0,9881; 0,8175 USD. Un rechazo confirmado (caso 04: «atención al
     público como parte del trabajo diario de camarero/a») que RF-12.21 (D-115) da por no grave; Mar, 12:25: «camarero/a implica
     trato con clientes si o si». Aprobada.
+  - **Pasada 2 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 1,0; sin rechazos confirmados. 0,7952 USD en total: el sistema
+    la cortó por falta de memoria en el caso 31 de 60 y se retomó con `--seguir` (los casos hechos no se repiten ni se pagan otra vez).
+    Gasto de T15: 1,61 de 2,7 USD. **Falta la pasada 3**, sin tocar nada.
+  - **Para seguir:** desde el worktree `carril-b`, en primer plano (en segundo plano el sistema lo corta si falta memoria):
+    `python -c "from horma.cli import app; app()" eval correr recomendacion --tope-coste 1.0` (con `PYTHONIOENCODING=utf-8`); si se
+    corta, el mismo con `--seguir evals/resultados/<fecha>-recomendacion-casos.jsonl`. Capturas: `CAPTURAS_PUERTO=8111`. Mi base,
+    en el puerto 5436 y en la migración 0067; el entorno, parado (`docker compose stop`): para tests de BD o capturas, `docker compose up -d --build`.
   - **Pasa cada una:** nota ≥ 0,90, orden 100 %, equidad 100 %, revisor ≥ 0,95 y 0 graves. Los rechazos confirmados, a Mar
     después de cada pasada; sin su respuesta no se lanza la siguiente.
   - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
