@@ -208,6 +208,8 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     **Decisión: se queda en 30** (regla de cambio). **Coste por 30 ofertas:** 0,112-0,122 USD (14,3-18,3k tokens de entrada
     y 8,3-9,2k de salida) con una tanda de 30; 0,126 y 0,167 (21,4k y 29,0k de entrada; 8,3k y 10,9k de salida) con 3 × 10:
     un 23 % más de media, frente al 15 % estimado. Total con 10: 48,7-61,7 s frente a 47-56 s con 30.
+  - **Después (D-378, Mar, 17-dic):** la primera tanda de 10 y las demás de 30, 150 ofertas como mucho (10 + 4 × 30 + 20); la de
+    10 no para sola. Probado sin gasto con el proveedor simulado (`tests/test_s12_t35_primera_tanda.py`); la espera real, en T36.
 - **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
   - **Pasa cada una:** nota ≥ 0,90, orden 100 %, equidad 100 %, revisor ≥ 0,95 y 0 graves. Los rechazos confirmados, a Mar
     después de cada pasada; sin su respuesta no se lanza la siguiente.

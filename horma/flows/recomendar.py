@@ -16,8 +16,10 @@ Estado de salida: además, "recomendaciones" ([Match]), "tandas" y "quedan_sin_p
 `al_tanda(nuevas, hechas, previstas)` (opcional) se llama al terminar cada tanda, con sus notas ya revisadas
 (RT-09): el worker las guarda y avanza la barra (RF-8.7). Sigue sin tocar la base de datos.
 
-Se puntúa por tandas de 30 en el orden recibido. Se pide otra tanda solo si la anterior dejó alguna
-nota dentro del rango de la usuaria y quedan candidatas, con tope de 5 tandas (coste, RT-14)."""
+Se puntúa en el orden recibido: la primera tanda de 10, para que las primeras notas lleguen pronto, y las
+demás de 30 (spec 012, T35, D-378). Se pide otra tanda solo si la anterior dejó alguna nota dentro del rango
+de la usuaria y quedan candidatas; la primera, que es pequeña, no para sola. Con tope de 150 ofertas por
+pasada (10 + 4 × 30 + 20, seis tandas; coste, RT-14)."""
 import logging
 import math
 import re
@@ -47,8 +49,16 @@ def _a_valenciano(m: re.Match) -> str:
     forma = {None: "valenciano", "a": "valenciana", "as": "valencianas", "es": "valencianos"}[
         m.group(1).casefold() if m.group(1) else None]
     return forma.capitalize() if m.group(0)[0].isupper() else forma
+PRIMERA = 10
 TANDA = MAX_OFERTAS
-MAX_TANDAS = 5
+MAX_PUNTUADAS = 150
+MAX_TANDAS = 1 + math.ceil((MAX_PUNTUADAS - PRIMERA) / TANDA)
+
+
+def _tandas_para(n: int) -> int:
+    """Cuántas tandas hacen falta para n ofertas, con el tope de la pasada."""
+    n = min(n, MAX_PUNTUADAS)
+    return 0 if n <= 0 else 1 if n <= PRIMERA else 1 + math.ceil((n - PRIMERA) / TANDA)
 
 
 def crear(proveedor: Proveedor | None = None,
@@ -62,12 +72,14 @@ def crear(proveedor: Proveedor | None = None,
             if c["oferta_id"] not in ya and c["oferta_id"] not in vistas:
                 vistas.add(c["oferta_id"])
                 pendientes.append(c)
-        previstas = min(MAX_TANDAS, math.ceil(len(pendientes) / TANDA))
-        e.update(pendientes=pendientes, matches=[], tandas=0, en_rango=False, previstas=previstas)
+        e.update(pendientes=pendientes, matches=[], tandas=0, lanzadas=0, en_rango=False,
+                 previstas=_tandas_para(len(pendientes)))
         return e
 
     def puntuar_tanda(e: dict) -> dict:
-        lote, e["pendientes"] = e["pendientes"][:TANDA], e["pendientes"][TANDA:]
+        tamano = min(PRIMERA if e["tandas"] == 0 else TANDA, MAX_PUNTUADAS - e["lanzadas"])
+        lote, e["pendientes"] = e["pendientes"][:tamano], e["pendientes"][tamano:]
+        e["lanzadas"] += len(lote)
         prefs = Preferencias.model_validate(e["preferencias"])
         perfil = copia_ciega(Perfil.model_validate(e["perfil"]), con_taxonomia=True)
         lote_modelo = [OfertaCandidata.model_validate(c) for c in lote]
@@ -189,7 +201,8 @@ def crear(proveedor: Proveedor | None = None,
         return "puntuar_tanda" if e["pendientes"] else "componer"
 
     def tras_tanda(e: dict) -> str:
-        otra = e["pendientes"] and e["en_rango"] and e["tandas"] < MAX_TANDAS
+        sigue = e["en_rango"] or e["tandas"] == 1   # la primera, de 10, no decide por sí sola
+        otra = e["pendientes"] and sigue and e["lanzadas"] < MAX_PUNTUADAS
         return "puntuar_tanda" if otra else "componer"
 
     pasos = {"candidatas": candidatas, "puntuar_tanda": puntuar_tanda, "componer": componer}
