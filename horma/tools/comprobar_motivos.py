@@ -209,7 +209,9 @@ def _quitar_periodos(texto: str) -> str:
 
 
 _DESPUES = re.compile(
-    r"\b(?:la oferta |oferta )?(?:pide|piden|exige|exigen|requiere|requieren)\b(?!\s+(?:que|como)\b)(.*)")
+    r"\b(?:la oferta |oferta )?(?P<verbo>pide|piden|exige|exigen|requiere|requieren)\b"
+    r"(?!\s+(?:que|como)\b)(.*)")
+_NEGADO = re.compile(r"\b(?:no|sin|ni)\s+(?:se\s+)?(?:la oferta\s+|oferta\s+)?$")
 _ANTES = re.compile(r"^(.*?)[,;]?\s*(?:,\s*)?"
                     r"(?:como|que|igual que|lo que|lo mismo que|el mismo puesto que)\s+"
                     r"(?:la oferta\s+)?(?:pide|piden|exige|exigen|requiere|requieren)\b")
@@ -220,8 +222,13 @@ _CORTE = re.compile(r"[,;.]| y (?=no |ese |esa |eso |tu |tus |consta|en tu |ya |
 def _lo_pedido(motivo: str) -> list[str]:
     """Lo que el motivo da por pedido: lo que sigue a «pide» o lo que precede a «que pide la oferta»."""
     pedidos = []
-    for m in _DESPUES.finditer(motivo):
-        pedidos.append(_CORTE.split(m.group(1))[0])
+    desde = 0
+    while m := _DESPUES.search(motivo, desde):
+        if _NEGADO.search(motivo[:m.start("verbo")]):  # «no pide X»: X no se da por pedido
+            desde = m.end("verbo")
+            continue
+        pedidos.append(_CORTE.split(m.group(2))[0])
+        desde = m.end()
     for patron in (_ANTES, _PEDIDO):
         m = patron.search(motivo)
         if m:

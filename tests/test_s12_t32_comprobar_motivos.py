@@ -146,3 +146,39 @@ def test_si_vuelve_a_fallar_la_explicacion_se_retira_y_la_nota_no_cambia():
     assert len(prov.llamadas) == 2
     assert m["explicacion"] == SIN_COMPROBAR and m["retirada"]
     assert m["nota_modelo"] == 80
+
+
+# --- la negación (17-dic, tras la pasada 3 de T15) ----------------------------------------------------
+@pytest.mark.parametrize("negado", [
+    "La oferta no pide experiencia en almacén.",
+    "La oferta no exige experiencia como mozo/a de almacén.",
+    "La oferta no requiere experiencia previa en almacén.",
+    "Hoy no se pide experiencia en almacén.",
+    "La oferta, sin pedir experiencia en almacén, admite perfiles nuevos y no exige almacén.",
+])
+def test_lo_negado_no_se_da_por_pedido(negado):
+    from horma.tools.comprobar_motivos import _lo_pedido, _plano
+    assert _lo_pedido(_plano(negado)) == []
+
+
+def test_lo_que_sigue_a_una_negacion_de_otra_cosa_si_se_da_por_pedido():
+    from horma.tools.comprobar_motivos import _lo_pedido, _plano
+    assert _lo_pedido(_plano("No consta inglés y la oferta pide experiencia en almacén.")) == [
+        " experiencia en almacen"]
+    assert _lo_pedido(_plano("La oferta no pide inglés, pero pide experiencia en almacén.")) == [
+        " experiencia en almacen"]
+
+
+def test_negado_en_el_caso_40_pasa_y_lo_ajeno_sigue_rechazandose():
+    perfil, o = _caso("47-orden-auxiliar", 1)
+    assert motivo_rechazado("La oferta no pide experiencia en domicilio ni de cuidado.", perfil, o) is None
+    assert motivo_rechazado("La oferta pide experiencia en domicilio y de cuidado de personas mayores.",
+                            perfil, o) == PEDIDO
+
+
+def test_la_traza_guarda_el_motivo_rechazado_y_su_razon():
+    prov = ProveedorSimulado([{"matches": [_match("\n".join([BUENO_1, MALO]))]},
+                              {"matches": [_match("\n".join([BUENO_1, BUENO_2]))]}])
+    prefs = Preferencias().model_dump(mode="json")
+    e = crear(proveedor=prov).run({"perfil": _perfil(), "preferencias": prefs, "candidatas": [_oferta()]})
+    assert e["citas_fallidas"][1][0]["motivos_rechazados"] == [{"motivo": MALO, "razon": PERIODO}]

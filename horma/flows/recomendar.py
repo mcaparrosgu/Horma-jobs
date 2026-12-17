@@ -161,6 +161,7 @@ def crear(proveedor: Proveedor | None = None,
             if m["retirada"]:
                 return False
             falla = bool(citas_que_no_existen(m["cita_perfil"], m["cita_oferta"], copia, oferta))
+            rechazados = []
             if not falla:
                 buenos, rechazados = comprobar_motivos(en_motivos(sin_frase_de_franja(m["explicacion"])),
                                                        copia, oferta)
@@ -170,7 +171,9 @@ def crear(proveedor: Proveedor | None = None,
                     falla = True
             if falla:
                 fallidas.setdefault(m["oferta_id"], []).append(
-                    {"cita_perfil": m["cita_perfil"], "cita_oferta": m["cita_oferta"]})
+                    {"cita_perfil": m["cita_perfil"], "cita_oferta": m["cita_oferta"],
+                     **({"motivos_rechazados": [{"motivo": t, "razon": r} for t, r in rechazados]}
+                        if rechazados else {})})
             return falla
 
         malas = {m["oferta_id"]: m for m in nuevas if mal(m)}

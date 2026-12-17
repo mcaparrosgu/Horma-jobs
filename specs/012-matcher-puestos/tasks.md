@@ -222,7 +222,10 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     no llega es `citas`, por el caso 40 (explicación retirada con la cita «Graduado/a en ESO» / «ESO», que sí existe). **Causa
     probable, no probada:** `comprobar_motivos` rechaza como `pedido` motivos con negación («no pide experiencia en almacén»),
     porque `_lo_pedido` no mira la negación; la traza solo guarda las citas, no el motivo rechazado. Por la regla de parada, no se
-    lanzan más pasadas ni se toca nada: T15 queda «medida» y el examen se hace igual. El arreglo de la negación, pendiente de Mar.
+    lanzan más pasadas ni se toca nada: T15 queda «medida» y el examen se hace igual. Mar (17-dic, ~13:00) decide arreglar la negación sin más gasto ni otra pasada (D-379):
+    `_lo_pedido` ignora lo negado («no pide», «no exige», «no requiere», «no se pide», «sin pedir») y la traza guarda el motivo
+    rechazado y su razón. Las 1026 explicaciones guardadas se rechazan igual que antes. Con ello, los tres tests de puntuación
+    (T35, D-378) pasan a 10 + 30 + …
   - **Para seguir:** desde el worktree `carril-b`, en primer plano (en segundo plano el sistema lo corta si falta memoria):
     `python -c "from horma.cli import app; app()" eval correr recomendacion --tope-coste 1.0` (con `PYTHONIOENCODING=utf-8`); si se
     corta, el mismo con `--seguir evals/resultados/<fecha>-recomendacion-casos.jsonl`. Capturas: `CAPTURAS_PUERTO=8111`. Mi base,
