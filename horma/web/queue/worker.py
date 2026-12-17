@@ -290,7 +290,7 @@ class _Recomendar:
             update={"rango_min": 40, "rango_max": 100, "orden": "compatibles"})
         huella = huella_compatibilidad(perfil)
         ya = repo_matches.puntuadas(s, huella)
-        limite = recomendar.MAX_TANDAS * recomendar.TANDA
+        limite = recomendar.MAX_PUNTUADAS
         if tarea["sola"] and (las_10 := presupuesto.las_del_gratuito(s, tarea["usuaria_id"])) is not None:
             limite = las_10   # RF-17.11b
         consulta = buscar_ofertas(prefs, perfil.taxonomia, excluir_ids=ya + repo_descartes.ids(s),  # RF-8.5d
@@ -336,7 +336,7 @@ class _PuntuarPropias(_Recomendar):
         prefs = repo_perfiles.preferencias(s).model_copy(update={"rango_min": 0, "rango_max": 100})
         huella = huella_compatibilidad(perfil)
         ids = repo_ofertas.propias_sin_nota(s, tarea["usuaria_id"], huella,
-                                            recomendar.MAX_TANDAS * recomendar.TANDA)
+                                            recomendar.MAX_PUNTUADAS)
         ofertas = repo_ofertas.completas(s, ids)
         return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
                 "candidatas": [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")}

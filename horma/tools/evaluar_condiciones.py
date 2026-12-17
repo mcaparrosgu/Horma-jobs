@@ -9,13 +9,16 @@ remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale 
 - `alto`: todas las marcadas se cumplen, o no ha marcado ninguna.
 
 `faltas` dice con palabras cuáles no cumple o no dice, para enseñarlas junto al veredicto (spec 012,
-RF-12.25, D-120). Ninguna de las dos toca la nota."""
+RF-12.25, D-120), y si la oferta no casa con ningún puesto marcado (RF-12.39). Ninguna de las dos toca
+la nota."""
 from typing import Literal
 
 from horma.schemas.filtros import JORNADAS
 from horma.schemas.oferta import Oferta
 from horma.schemas.preferencias import Preferencias
 from horma.tools.normalizar_oferta import normalizar_oferta, por_hora
+from horma.tools.normalizar_titulo import es_generico, normalizar_titulo, variantes_genero
+from horma.tools.sinonimos_puestos import otras_formas
 
 Nivel = Literal["bajo", "medio", "alto"]
 
@@ -93,7 +96,33 @@ def evaluar_condiciones(oferta: Oferta, prefs: Preferencias) -> Nivel:
     return "medio" if any(c is None for c in resultados) else "alto"
 
 
-def faltas(oferta: Oferta, prefs: Preferencias, frase_sueldo: str = "") -> list[str]:
+FUERA_DE_LO_QUE_BUSCA = "No está en lo que buscas"
+
+
+def fuera_de_lo_que_busca(oferta: Oferta, prefs: Preferencias, familia_perfil: str | None = None) -> bool:
+    """RF-12.39: con puestos marcados, la oferta no casa con ninguno. Es el mismo criterio del filtro de «Qué
+    buscas» (RF-9.3c, 12.9): por su familia (si ha marcado familias) o porque su título contiene el puesto, o
+    una de sus otras formas, como frase de palabras completas. Un puesto genérico solo casa con ofertas de la
+    familia del perfil o sin familia. Sin puestos marcados, nunca."""
+    if not prefs.puestos:
+        return False
+    familia = oferta.taxonomia.familia
+    if prefs.familias and (familia is None or familia in prefs.familias):
+        return False
+    titulo = f" {normalizar_titulo(oferta.titulo)} "
+    for puesto in prefs.puestos:
+        for forma in otras_formas(puesto, prefs.sinonimos.get(puesto, ())):
+            if es_generico(forma) and familia is not None and familia_perfil not in (None, familia):
+                continue
+            norm = normalizar_titulo(forma)
+            if norm and any(f" {v} " in titulo for v in variantes_genero(norm)):
+                return False
+    return True
+
+
+def faltas(oferta: Oferta, prefs: Preferencias, frase_sueldo: str = "", familia_perfil: str | None = None
+           ) -> list[str]:
     """`frase_sueldo` es la línea del anuncio con el sueldo: dice si es por hora o al mes."""
     comprobadas = _comprobar(oferta, prefs, frase_sueldo)
-    return list(dict.fromkeys(texto for cumple, texto in comprobadas if cumple is not True))
+    lineas = [FUERA_DE_LO_QUE_BUSCA] if fuera_de_lo_que_busca(oferta, prefs, familia_perfil) else []
+    return list(dict.fromkeys([*lineas, *(texto for cumple, texto in comprobadas if cumple is not True)]))
