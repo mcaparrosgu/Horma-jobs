@@ -179,17 +179,19 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Medida a 0 USD:** sobre las tres pasadas del 29-nov (`evals/resultados/`, carpeta principal: `T090551`, `T104123` y
     `T105314`; 705 motivos), los cuatro graves rechazados y como mucho 14 motivos buenos rechazados (2 %); nota y orden,
     iguales a los grabados. Si no llega, se corrige el código: no cuesta.
-- [ ] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
+- [x] T33 — «No está en lo que buscas» (RF-12.39) en `faltas`, y el título del porqué según el veredicto (RF-12.41).
   - **Test:** una oferta añadida de un puesto sin marcar enseña la línea, conserva su nota y va detrás de otra con la misma
     nota que sí busca; al marcar el puesto, la línea se va; sin puestos marcados no sale. Con 45, el título es «Por qué no te
     la recomendamos»; con 50, «Por qué te la recomendamos».
-- [ ] T34 — Lo que no consta del todo (RF-12.40), «valenciano» y español (RF-12.42).
+- [x] T34 — Lo que no consta del todo (RF-12.40), «valenciano» y español (RF-12.42).
   - **Test:** con tres años pedidos y marcados «a medias», el detalle lo dice; un requisito eliminatorio o que ya nombra un
     motivo no se repite; con nota 20 no sale nada. «Valenciano C1» en el CV se lee «valenciano» en el motivo, y «catalán» si
     la oferta pide catalán. «Español nativo» no mueve la nota.
   - **Comprobar, sin ampliar:** si «Qué buscas» sigue contando (0) en un puesto con una oferta recién añadida. Si es una línea,
     se arregla; si no, se anota.
-  - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro.
+  - **Navegador (T33 y T34):** lista y detalle de Ofertas, 1280 y 390 px, claro y oscuro. Comprobado el 17-dic (capturas `ofertas-detalle-*` en `tests/capturas.js`).
+  - «Qué buscas» con una oferta recién añadida: por el código, cuenta en cuanto está procesada (antes, pendiente, es 0);
+    no se reprodujo en pantalla. Sin cambio.
 - [ ] T35 — Tandas de 10 en vez de 30 (F26, hallazgo 3; D-364). Con su propio gasto, aparte del sobre del bloque.
   - **Medida:** dos perfiles inventados, con las mismas 30 ofertas del set cada uno: dos veces en una tanda de 30 (da el ruido) y
     una en tres de 10. Sin revisor. ~0,6 USD; tope 0,8.

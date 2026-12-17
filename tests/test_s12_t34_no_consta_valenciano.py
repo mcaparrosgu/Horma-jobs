@@ -6,12 +6,17 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 
 from horma.flows.recomendar import crear
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.no_consta import no_consta_del_todo
+from horma.web.db import sesion_de, sesion_sistema
+from horma.web.services import recomendaciones
+from tests.test_f3_t14_t17_api import app, archivos, entrar  # noqa: F401
+from tests.test_s12_t19_nota_usuaria import puntuada  # noqa: F401
 
 ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 REQUISITOS = ["3 años de experiencia", "Carné de conducir", "Inglés B2", "Excel"]
@@ -139,3 +144,21 @@ def test_espanol_nativo_no_mueve_la_nota_si_el_cv_no_lo_lista():
     con_espanol = _perfil([{"idioma": "es", "nivel": "B1", "origen": _o("Español B1")}])
     m = _recomendar(con_espanol, oferta, _match(DOS, marcas))
     assert [x["tipo"] for x in m["marcas"]] == ["exigido", "exigido"]
+
+
+# --- en la lista (BD) -----------------------------------------------------------------------------
+@pytest.mark.bd
+def test_la_lista_trae_lo_que_no_consta_del_todo_y_no_lleva_las_marcas(motor_app, puntuada):  # noqa: F811
+    u, oferta = puntuada
+    with sesion_sistema(motor_app) as s:
+        s.execute(text("update ofertas set requisitos = cast(:r as jsonb) where id = :o"),
+                  {"r": json.dumps(["3 años de experiencia en sala"]), "o": oferta})
+    with sesion_de(motor_app, u) as s:
+        s.execute(text("update matches set nota = 60, marcas = cast(:m as jsonb) where oferta_id = :o"),
+                  {"m": json.dumps([_marca(1, "a_medias")]), "o": oferta})
+    [fila] = recomendaciones.listar(motor_app, u)
+    assert fila["no_consta"] == [{"requisito": "3 años de experiencia en sala", "a_medias": True}]
+    assert "marcas" not in fila
+    with sesion_de(motor_app, u) as s:
+        s.execute(text("update matches set nota = 20 where oferta_id = :o"), {"o": oferta})
+    assert recomendaciones.listar(motor_app, u)[0]["no_consta"] == []
