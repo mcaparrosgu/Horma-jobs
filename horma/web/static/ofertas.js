@@ -418,6 +418,7 @@ function detalle(o) {
       izq.append(nodo("p", o.explicacion || TEXTOS.explicacionRetirada, "suave"));
     } else {
       pintarMotivos(izq, o.explicacion);
+      for (const x of o.no_consta || []) izq.append(nodo("p", TEXTOS.tambienPide(x.requisito, x.a_medias), "suave"));   // RF-12.40
       if (o.cita_perfil) izq.append(nodo("p", `De tu perfil: «${o.cita_perfil}»`, "suave"));
       if (o.cita_oferta) izq.append(nodo("p", `De la oferta: «${o.cita_oferta}»`, "suave"));
     }

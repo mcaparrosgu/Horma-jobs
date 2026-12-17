@@ -13,6 +13,7 @@ from horma.tools.evaluar_condiciones import faltas
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.lexico_genero import en_genero
 from horma.tools.nivel_pedido import pide_menos
+from horma.tools.no_consta import no_consta_del_todo
 from horma.tools.normalizar_oferta import normalizar_oferta, por_hora
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo_candidaturas
@@ -141,6 +142,10 @@ def listar(engine: Engine, usuaria_id: int) -> list[dict]:
             hay = bool(vigente) and f["id"] in completas
             f["eliminatorios"] = (eliminatorios(completas[f["id"]], vigente["datos"],
                                                 vigente["cv_maestro"] or "") if hay else [])  # RF-13.23
+            marcas = f.pop("marcas")   # RF-12.40: sale de las marcas guardadas, sin llamar al modelo
+            f["no_consta"] = ([] if f["id"] not in completas or f["retirada"] else no_consta_del_todo(
+                marcas, completas[f["id"]].requisitos, f["explicacion"] or "", f["eliminatorios"],
+                f["veredicto"]))
     with sesion_sistema(engine) as s:
         repo_ofertas.marcar_fuente_desconocida(filas, s)
     return filas
