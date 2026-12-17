@@ -133,6 +133,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     correo de Mar; la URL de ping la copia ella en `HORMA_LATIDO_URL`. UptimeRobot (Free, 0 €, sin tarjeta): monitor HTTP
     `https://hormajobs.com/salud`, cada 5 min, timeout 30 s, aviso al correo de Mar, **en pausa** (id 805060447); se reanuda
     en T16 («Resume») cuando `/salud` responda.
+  - **Tope del modelo (D-375, 17-dic):** espacio de trabajo «Horma producción», 5 USD al mes; se sube en T18.
   - **Falta:** Sentry (UE), WireGuard en el PC, token de GitHub, cliente de Google de
     producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
@@ -148,7 +149,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T18 — 🛑 Espera a T50 de la 014 y al OK de Mar (F27, entregado el 15-dic, no la bloquea): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); los originales de sus CV de antes ya se purgaron en el PC, con su
   OK (13-dic; RF-15.42, T36 de la 015); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con su
-  consentimiento) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
+  consentimiento) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); sube el tope del modelo de «Horma producción» (5 USD al mes, D-375) según el gasto real de Mar; `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
 - [ ] T19 — Puerta de la parte 2: 🛑 recorrido completo de Mar en producción. `specs/index.md`, PRD y `system.md` al
   día; PR.
 
