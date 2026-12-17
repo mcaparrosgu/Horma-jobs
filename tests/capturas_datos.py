@@ -96,7 +96,8 @@ with sesion_de(motor, u) as s:
             "'contable de empresa', 'Gestoría Norte', 'finanzas_contabilidad', 'junior', false, false) "
             "returning id"), {"u": u}).scalar_one())
     with sesion_sistema(motor) as sis:
-        sis.execute(text("update ofertas set requisitos = cast(:r as jsonb) where id = any(cast(:i as int[]))"),
+        sis.execute(text("update ofertas set requisitos = cast(:r as jsonb) "
+                         "where id = any(cast(:i as int[]))"),
                     {"r": json.dumps(["3 años de experiencia en sala", "Carné de conducir", "Inglés B2"]),
                      "i": ofertas})
     marcas = [{"requisito": 1, "tipo": "exigido", "cubierto": "a_medias"},
