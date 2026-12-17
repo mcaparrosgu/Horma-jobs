@@ -63,26 +63,30 @@ def test_al_tanda_se_llama_una_vez_por_tanda_con_las_explicaciones_ya_revisadas(
     llamadas = []
     cands = [_cand(i) for i in range(1, 46)]
     prov = ProveedorSimulado([{"matches": [_match(i) if i != 2 else _match(i, explicacion=SUCIA)
-                                           for i in range(1, 31)]},
-                              {"matches": [_match(i) for i in range(31, 46)]}])
+                                           for i in range(1, 11)]},
+                              {"matches": [_match(i) for i in range(11, 41)]},
+                              {"matches": [_match(i) for i in range(41, 46)]}])
     flujo = crear_recomendar(proveedor=prov, al_tanda=lambda n, h, p: llamadas.append((list(n), h, p)))
     e = flujo.run({"perfil": _perfil_dict(), "preferencias": Preferencias().model_dump(mode="json"),
                    "candidatas": cands})
-    assert TANDA == 30 and [(len(n), h, p) for n, h, p in llamadas] == [(30, 1, 2), (15, 2, 2)]
+    assert TANDA == 30 and [(len(n), h, p) for n, h, p in llamadas] == [(10, 1, 3), (30, 2, 3), (5, 3, 3)]
     segunda = {m["oferta_id"]: m for m in llamadas[0][0]}[2]
     assert segunda["retirada"] is True and segunda["explicacion"] == ""  # ya revisada al entregarla
     assert len(e["recomendaciones"]) == 45
 
 
-def test_las_previstas_son_las_tandas_que_hacen_falta_con_tope_de_cinco():
+def test_las_previstas_son_las_tandas_que_hacen_falta_con_tope_de_seis():
     llamadas = []
     cands = [_cand(i) for i in range(1, 30 * 7 + 1)]
-    respuestas = [{"matches": [_match(i) for i in range(t * 30 + 1, t * 30 + 31)]} for t in range(7)]
+    tamanos, desde, respuestas = [10, 30, 30, 30, 30, 20, 30], 1, []
+    for t in tamanos:
+        respuestas.append({"matches": [_match(i) for i in range(desde, desde + t)]})
+        desde += t
     crear_recomendar(proveedor=ProveedorSimulado(respuestas),
                      al_tanda=lambda n, h, p: llamadas.append((h, p))).run(
         {"perfil": _perfil_dict(), "preferencias": Preferencias().model_dump(mode="json"),
          "candidatas": cands})
-    assert llamadas == [(1, 5), (2, 5), (3, 5), (4, 5), (5, 5)]
+    assert llamadas == [(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 6)]
 
 
 def test_evals_de_recomendacion_en_simulado(monkeypatch):
@@ -175,11 +179,11 @@ def test_un_fallo_en_la_tercera_tanda_deja_guardadas_las_dos_primeras(app, motor
     ids = ofertas(motor_migrador, 95)[::-1]  # se puntúan de la más reciente a la más antigua
     r = c.post("/api/recomendar", headers=h, json={"motivo": "buscar"}).json()
     # dos tandas buenas y la tercera con una respuesta inválida: el modelo falla y el paso se corta
-    prov = ProveedorSimulado([matches(ids[:30]), matches(ids[30:60]), RuntimeError("caída del modelo")])
+    prov = ProveedorSimulado([matches(ids[:10]), matches(ids[10:40]), RuntimeError("caída del modelo")])
     estado = worker.procesar_una(motor_app, prov)
     assert estado == "pendiente"  # primer intento fallido: vuelve a la cola
     guardadas = notas(motor_migrador)
-    assert len(guardadas) == 60 and set(guardadas) == set(ids[:60])
+    assert len(guardadas) == 40 and set(guardadas) == set(ids[:40])
     fila = tarea_fila(motor_migrador, r["tarea_id"])
     assert 0 < fila.progreso < 100
 
@@ -200,10 +204,10 @@ def test_el_progreso_llega_a_cien_al_terminar_y_nunca_baja(app, motor_app, motor
 
     worker.repo_tareas.avanzar = espia
     try:
-        assert worker.procesar_una(motor_app, ProveedorSimulado([matches(ids[:30]), matches(ids[30:])])) == "hecha"  # noqa: E501
+        assert worker.procesar_una(motor_app, ProveedorSimulado([matches(ids[:10]), matches(ids[10:40]), matches(ids[40:])])) == "hecha"  # noqa: E501
     finally:
         worker.repo_tareas.avanzar = original
-    assert visto == sorted(visto) and visto[0] == 50 and visto[-1] == 99
+    assert visto == sorted(visto) and visto[0] == 33 and visto[-1] == 99
     assert tarea_fila(motor_migrador, t).progreso == 100 and len(notas(motor_migrador)) == 45
 
 

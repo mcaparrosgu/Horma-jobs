@@ -245,7 +245,7 @@ def test_ofertas_tabla_con_columnas_barra_meter_y_sin_progress():  # T08
 
 def test_ofertas_fila_desplegable_con_acciones():  # T09
     js = leer("ofertas.js")
-    for pieza in ("aria-expanded", "aria-controls", "Por qué te la recomendamos", "Corregir explicación",
+    for pieza in ("aria-expanded", "aria-controls", "TEXTOS.porqueTitulo", "Corregir explicación",
                   "/correccion", "Preparar candidatura", "Preparar otra igualmente",
                   "fila-detalle", "stopPropagation", "accionesCandidatura"):
         assert pieza in js, pieza
