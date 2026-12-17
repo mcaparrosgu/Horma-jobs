@@ -234,10 +234,12 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     después de cada pasada; sin su respuesta no se lanza la siguiente.
   - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
   - **Si pasan las tres:** `recomendacion` vuelve a `evals-reales` (RF-12.15).
-- [ ] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
-  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. Las dos hojas, en `docs/plan-pruebas-manuales.md` (fuera del repo):
+- [x] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
+  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. La hoja 1, en `docs/plan-pruebas-manuales.md`, y la 2, en `docs/examen-matcher-hoja-2.md` (las dos fuera del repo):
   la 1, con puesto, empresa y requisitos; la 2, con nota, franja y explicación, solo cuando la 1 esté rellena. No se le dice
   cuántas hay de cada franja y ese día no abre Ofertas hasta acabar.
+  - **Hecho (17-dic):** solo 33 ofertas nuevas cumplían S18 (107 candidatas sin nota; el resto, repetidas por empresa y puesto), no 60:
+    se puntuaron las 33 (0,18 USD de 0,3) y por código salieron 20, repartidas entre las franjas. Las dos hojas, preparadas.
 - **T21** (su casilla, en el bloque V) — 🛑 Revisión a ciegas de Mar (~1,5 h). Aprueba con D-116: 17 de 20 en su franja, ninguna a dos
   y 0 datos inventados. En cada fallo, una línea con el porqué. Después, spec, `specs/index.md` y PRD al día.
 
