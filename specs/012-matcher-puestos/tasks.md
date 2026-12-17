@@ -128,8 +128,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
   `recalcular_notas`, al guardar «Qué buscas», al llegar los sinónimos y al cambiar los puestos desde el CV o una
   oferta añadida (RF-12.37; D-085). **Test:** marcar «Teleoperador/a» quita la franja a las ofertas que casan y
   desmarcarlo la devuelve; sin llamar al modelo y con la misma huella.
-- [ ] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Las de T14t y T14u no pasaron (D-115): van tres nuevas,
-  en el bloque R.
+- [x] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Las de T14t y T14u no pasaron (D-115): van tres nuevas,
+  en el bloque R. **Medida, sin llegar la pasada 3** (regla de parada, D-363): ver su bloque R.
 - [x] T16 — 🛑 3 ejecuciones con el modelo pequeño. 🛑 Mar decide F1-E6 (D-117).
 - [x] T28 — Con T12 y antes de T14: el `matcher` con la copia y sin condiciones (RF-12.31), RF-12.32 en el prompt y
   `huella_compatibilidad` sobre la copia, con la migración 0032, que reescribe las huellas guardadas.
@@ -216,7 +216,13 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     trato con clientes si o si». Aprobada.
   - **Pasada 2 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 1,0; sin rechazos confirmados. 0,7952 USD en total: el sistema
     la cortó por falta de memoria en el caso 31 de 60 y se retomó con `--seguir` (los casos hechos no se repiten ni se pagan otra vez).
-    Gasto de T15: 1,61 de 2,7 USD. **Falta la pasada 3**, sin tocar nada.
+    Gasto de T15: 1,61 de 2,7 USD. 
+  - **Pasada 3 (17-dic): no llega.** Nota 0,98, orden 1,0, equidad 1,0, revisor 0,988, citas 0,983 (exigido, 1,0); 0,825 USD. Gasto de
+    T15: 2,44 de 2,7 USD. Un rechazo confirmado (caso 04, la misma explicación de la pasada 1), no grave por RF-12.21 (D-115). Lo que
+    no llega es `citas`, por el caso 40 (explicación retirada con la cita «Graduado/a en ESO» / «ESO», que sí existe). **Causa
+    probable, no probada:** `comprobar_motivos` rechaza como `pedido` motivos con negación («no pide experiencia en almacén»),
+    porque `_lo_pedido` no mira la negación; la traza solo guarda las citas, no el motivo rechazado. Por la regla de parada, no se
+    lanzan más pasadas ni se toca nada: T15 queda «medida» y el examen se hace igual. El arreglo de la negación, pendiente de Mar.
   - **Para seguir:** desde el worktree `carril-b`, en primer plano (en segundo plano el sistema lo corta si falta memoria):
     `python -c "from horma.cli import app; app()" eval correr recomendacion --tope-coste 1.0` (con `PYTHONIOENCODING=utf-8`); si se
     corta, el mismo con `--seguir evals/resultados/<fecha>-recomendacion-casos.jsonl`. Capturas: `CAPTURAS_PUERTO=8111`. Mi base,
