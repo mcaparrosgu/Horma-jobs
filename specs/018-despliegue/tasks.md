@@ -139,6 +139,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     abierto hasta T16 (`cerrar-22.sh`).
   - **17-dic, arreglo:** `copia.sh` y `restaurar.sh` cargan las `RCLONE_CONFIG_*` del `.env.produccion` (`cargar_rclone` en `lib.sh`);
     el temporizador de systemd no trae entorno y la copia de las 04:00 habría fallado (`tests/test_s18_t15_rclone_env.py`).
+  - **17-dic, claves de las copias:** las dos públicas `age1pq…` (17-dic) están en `/srv/horma/claves-copia.pub`; `age` 1.4.0 del
+    servidor cifra con ambas un texto inventado. Privadas: solo en el PC de Mar (A y B, en sitios distintos); se prueban en T17.
   - **Falta:** Sentry (UE), token de GitHub, cliente de Google de
     producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
