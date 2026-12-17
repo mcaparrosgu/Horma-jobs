@@ -63,26 +63,30 @@ def test_al_tanda_se_llama_una_vez_por_tanda_con_las_explicaciones_ya_revisadas(
     llamadas = []
     cands = [_cand(i) for i in range(1, 46)]
     prov = ProveedorSimulado([{"matches": [_match(i) if i != 2 else _match(i, explicacion=SUCIA)
-                                           for i in range(1, 31)]},
-                              {"matches": [_match(i) for i in range(31, 46)]}])
+                                           for i in range(1, 11)]},
+                              {"matches": [_match(i) for i in range(11, 41)]},
+                              {"matches": [_match(i) for i in range(41, 46)]}])
     flujo = crear_recomendar(proveedor=prov, al_tanda=lambda n, h, p: llamadas.append((list(n), h, p)))
     e = flujo.run({"perfil": _perfil_dict(), "preferencias": Preferencias().model_dump(mode="json"),
                    "candidatas": cands})
-    assert TANDA == 30 and [(len(n), h, p) for n, h, p in llamadas] == [(30, 1, 2), (15, 2, 2)]
+    assert TANDA == 30 and [(len(n), h, p) for n, h, p in llamadas] == [(10, 1, 3), (30, 2, 3), (5, 3, 3)]
     segunda = {m["oferta_id"]: m for m in llamadas[0][0]}[2]
     assert segunda["retirada"] is True and segunda["explicacion"] == ""  # ya revisada al entregarla
     assert len(e["recomendaciones"]) == 45
 
 
-def test_las_previstas_son_las_tandas_que_hacen_falta_con_tope_de_cinco():
+def test_las_previstas_son_las_tandas_que_hacen_falta_con_tope_de_seis():
     llamadas = []
     cands = [_cand(i) for i in range(1, 30 * 7 + 1)]
-    respuestas = [{"matches": [_match(i) for i in range(t * 30 + 1, t * 30 + 31)]} for t in range(7)]
+    tamanos, desde, respuestas = [10, 30, 30, 30, 30, 20, 30], 1, []
+    for t in tamanos:
+        respuestas.append({"matches": [_match(i) for i in range(desde, desde + t)]})
+        desde += t
     crear_recomendar(proveedor=ProveedorSimulado(respuestas),
                      al_tanda=lambda n, h, p: llamadas.append((h, p))).run(
         {"perfil": _perfil_dict(), "preferencias": Preferencias().model_dump(mode="json"),
          "candidatas": cands})
-    assert llamadas == [(1, 5), (2, 5), (3, 5), (4, 5), (5, 5)]
+    assert llamadas == [(1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 6)]
 
 
 def test_evals_de_recomendacion_en_simulado(monkeypatch):

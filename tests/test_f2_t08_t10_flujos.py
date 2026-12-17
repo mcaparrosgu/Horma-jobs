@@ -3,7 +3,7 @@ import pytest
 
 from horma.flows.base import ErrorDePaso
 from horma.flows.perfilar import crear as crear_perfilar
-from horma.flows.recomendar import MAX_TANDAS, TANDA
+from horma.flows.recomendar import MAX_TANDAS, PRIMERA, TANDA
 from horma.flows.recomendar import crear as crear_recomendar
 from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.perfil import Perfil
@@ -147,12 +147,13 @@ def _recomendar(respuestas, candidatas, **extra):
     return prov, e
 
 
-def test_recomendar_puntua_por_tandas_de_30():
-    cands = [_cand(i) for i in range(1, 46)]
-    prov, e = _recomendar([{"matches": [_match(i) for i in range(1, 31)]},
-                           {"matches": [_match(i) for i in range(31, 46)]}], cands)
-    assert TANDA == 30 and len(prov.llamadas) == 2
-    assert len(e["recomendaciones"]) == 45 and e["tandas"] == 2
+def test_recomendar_puntua_por_tandas_la_primera_de_10_y_las_demas_de_30():
+    cands = [_cand(i) for i in range(1, 56)]
+    prov, e = _recomendar([{"matches": [_match(i) for i in range(1, 11)]},
+                           {"matches": [_match(i) for i in range(11, 41)]},
+                           {"matches": [_match(i) for i in range(41, 56)]}], cands)
+    assert (PRIMERA, TANDA) == (10, 30) and len(prov.llamadas) == 3
+    assert len(e["recomendaciones"]) == 55 and e["tandas"] == 3
 
 
 def test_no_puntua_lo_que_ya_tiene_nota_para_esa_version_del_perfil():
@@ -179,17 +180,21 @@ def test_una_explicacion_con_rasgo_personal_se_retira_y_se_marca():
 
 def test_para_si_la_tanda_no_deja_ninguna_nota_dentro_del_rango():
     cands = [_cand(i) for i in range(1, 61)]
-    prov, e = _recomendar([{"matches": [_match(i, nota=10) for i in range(1, 31)]}], cands)
-    assert len(prov.llamadas) == 1 and e["tandas"] == 1  # rango por defecto 40-100
+    prov, e = _recomendar([{"matches": [_match(i, nota=80) for i in range(1, 11)]},
+                           {"matches": [_match(i, nota=10) for i in range(11, 41)]}], cands)
+    assert len(prov.llamadas) == 2 and e["tandas"] == 2  # rango por defecto 40-100
 
 
-def test_para_en_el_tope_de_5_tandas():
-    cands = [_cand(i) for i in range(1, 30 * 7 + 1)]
-    respuestas = [{"matches": [_match(i) for i in range(t * 30 + 1, t * 30 + 31)]}
-                  for t in range(7)]
+def test_para_en_el_tope_de_150_ofertas():
+    cands = [_cand(i) for i in range(1, 201)]
+    tamanos = [10, 30, 30, 30, 30, 20, 30]
+    respuestas, desde = [], 1
+    for t in tamanos:
+        respuestas.append({"matches": [_match(i) for i in range(desde, desde + t)]})
+        desde += t
     prov, e = _recomendar(respuestas, cands)
-    assert MAX_TANDAS == 5 and len(prov.llamadas) == 5 and len(e["recomendaciones"]) == 150
-    assert e["quedan_sin_puntuar"] == 60
+    assert MAX_TANDAS == 6 and len(prov.llamadas) == 6 and len(e["recomendaciones"]) == 150
+    assert e["quedan_sin_puntuar"] == 50
 
 
 def test_se_ignoran_matches_de_ofertas_que_no_estaban_en_la_tanda():
