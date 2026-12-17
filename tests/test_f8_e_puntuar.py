@@ -179,11 +179,11 @@ def test_un_fallo_en_la_tercera_tanda_deja_guardadas_las_dos_primeras(app, motor
     ids = ofertas(motor_migrador, 95)[::-1]  # se puntúan de la más reciente a la más antigua
     r = c.post("/api/recomendar", headers=h, json={"motivo": "buscar"}).json()
     # dos tandas buenas y la tercera con una respuesta inválida: el modelo falla y el paso se corta
-    prov = ProveedorSimulado([matches(ids[:30]), matches(ids[30:60]), RuntimeError("caída del modelo")])
+    prov = ProveedorSimulado([matches(ids[:10]), matches(ids[10:40]), RuntimeError("caída del modelo")])
     estado = worker.procesar_una(motor_app, prov)
     assert estado == "pendiente"  # primer intento fallido: vuelve a la cola
     guardadas = notas(motor_migrador)
-    assert len(guardadas) == 60 and set(guardadas) == set(ids[:60])
+    assert len(guardadas) == 40 and set(guardadas) == set(ids[:40])
     fila = tarea_fila(motor_migrador, r["tarea_id"])
     assert 0 < fila.progreso < 100
 
@@ -204,10 +204,10 @@ def test_el_progreso_llega_a_cien_al_terminar_y_nunca_baja(app, motor_app, motor
 
     worker.repo_tareas.avanzar = espia
     try:
-        assert worker.procesar_una(motor_app, ProveedorSimulado([matches(ids[:30]), matches(ids[30:])])) == "hecha"  # noqa: E501
+        assert worker.procesar_una(motor_app, ProveedorSimulado([matches(ids[:10]), matches(ids[10:40]), matches(ids[40:])])) == "hecha"  # noqa: E501
     finally:
         worker.repo_tareas.avanzar = original
-    assert visto == sorted(visto) and visto[0] == 50 and visto[-1] == 99
+    assert visto == sorted(visto) and visto[0] == 33 and visto[-1] == 99
     assert tarea_fila(motor_migrador, t).progreso == 100 and len(notas(motor_migrador)) == 45
 
 
