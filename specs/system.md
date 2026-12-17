@@ -142,7 +142,7 @@ Estado actual. La historia de cada fase está en su spec.
 - Tablas: `planes`, `codigos_pase` y cuatro claves de `ajustes_sistema` (sin dueña); `pases`, `paquetes` y `consumo` (con dueña y RLS). Admin solo ve agregados (`uso_por_usuaria`).
 - La puerta del modelo marca por código las órdenes a la IA en la entrada y detecta fugas del prompt en la salida.
 - `/costes` y las alertas (pantalla, log y correo SMTP) no llevan datos personales. Alertas de gasto: más de 5 USD al día o más de un 50 % de llamadas fallidas en la última hora (con al menos 10).
-- El avance de cada tarea se ve en su pantalla, nunca en la cabecera.
+- Esperas: lo que la usuaria espera mirando se mide en segundos ([`AGENTS.md`](../AGENTS.md), reglas de oro).
 - **Antes de usuarias reales:** el `matcher` debe pasar la puerta de salida del paso 2 del PRD (spec 012) y el red-teaming, su umbral (paso 9).
 
 ## Fases
@@ -158,5 +158,4 @@ Estado actual. La historia de cada fase está en su spec.
 | 10 | `010-simplificacion` | `analizador-oferta` (sustituye a tres, borrados en S11); aparcado `clasificador-respuesta` (`generador-cv-base` se borró en S11) | Evals `ofertas` y `red-teaming` en umbral con `analizador-oferta`; suite verde; prueba manual de Mar por bloque |
 | 13 | `013-calidad-cv-carta` | `lector-ia` (modelo pequeño: lee el CV como un filtro automático) e `ideas-logros` (preguntas para medir un logro); cambian `juez-candidatura` (preguntas E1-E10), los redactores y `extractor-perfil` | Sets `lector-ia`, `ideas-logros`, `ofertas`, `perfil` y `cv` en umbral; 0 frases sin origen |
 
-Las fases no tienen fechas: se pasa de una a otra cuando se cumple su puerta. Si hace falta
-recortar, se recortan pantallas, nunca agentes ni evals.
+Las fases no tienen fechas: se pasa de una a otra cuando se cumple su puerta.
