@@ -1,5 +1,6 @@
 """Spec 018 · T15: la copia diaria (systemd, sin entorno) y la restauración ven las claves del almacén
-(`RCLONE_CONFIG_*`) del `.env.produccion`, leídas igual que el resto de guiones, sin interpretarlas como shell."""
+(`RCLONE_CONFIG_*`) del `.env.produccion`, leídas igual que el resto de guiones,
+sin interpretarlas como shell."""
 import subprocess
 from pathlib import Path
 
@@ -19,7 +20,8 @@ def _bash() -> str:
 def _correr(env: Path, extra: str = "", entorno: dict | None = None) -> str:
     import os
 
-    orden = f'. "{(DEPLOY / "lib.sh").as_posix()}"; cargar_rclone; {extra} env | grep "^RCLONE_CONFIG_" | sort'
+    lib = (DEPLOY / "lib.sh").as_posix()
+    orden = f'. "{lib}"; cargar_rclone; {extra} env | grep "^RCLONE_CONFIG_" | sort'
     e = {**os.environ, "HORMA_ENV": env.as_posix(), **(entorno or {})}
     e.pop("RCLONE_CONFIG_ALMACEN_SECRET_ACCESS_KEY", None) if entorno is None else None
     r = subprocess.run([_bash(), "-c", orden], capture_output=True, text=True, env=e)
