@@ -30,6 +30,7 @@ def _curl_falso(tmp_path: Path, falla: str = "") -> Path:
         encoding="utf-8",
         newline="\n",
     )
+    curl.chmod(0o755)
     return curl
 
 
