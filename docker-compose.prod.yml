@@ -59,6 +59,20 @@ services:
     build: !reset null
     restart: unless-stopped
 
+  # Los volúmenes nuevos son de root y Caddy corre sin root (1000): sin esto no puede escribir sus certificados ni su
+  # registro de accesos y se reinicia en bucle (primera publicación, 18-dic). Corre una vez antes que Caddy y termina.
+  caddy-permisos:
+    image: caddy:2.11.9
+    user: "0:0"
+    command: chown -R 1000:1000 /data /config
+    restart: "no"
+    volumes:
+      - caddy_datos:/data
+      - caddy_config:/config
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+
   caddy:
     image: caddy:2.11.9
     restart: unless-stopped
@@ -84,6 +98,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      caddy-permisos:
+        condition: service_completed_successfully
 
 networks:
   default:
