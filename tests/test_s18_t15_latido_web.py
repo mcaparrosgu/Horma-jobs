@@ -83,3 +83,13 @@ def test_el_temporizador_es_de_5_minutos_y_se_activa():
 def test_la_variable_esta_en_el_ejemplo():
     ejemplo = (RAIZ / ".env.produccion.example").read_text(encoding="utf-8")
     assert "\nHORMA_LATIDO_WEB_URL=\n" in ejemplo and "\nHORMA_LATIDO_URL=\n" in ejemplo
+
+
+GUIONES = ["copia.sh", "latido-web.sh", "publicar.sh", "restaurar.sh", "cerrar-22.sh", "preparar-servidor.sh"]
+
+
+@pytest.mark.parametrize("guion", GUIONES)
+def test_los_guiones_se_ejecutan_en_git_con_permiso_de_ejecucion(guion):
+    """systemd y la clave de publicar los lanzan directamente: sin el bit, «Permission denied»."""
+    r = subprocess.run(["git", "ls-files", "-s", f"deploy/{guion}"], capture_output=True, text=True, cwd=RAIZ)
+    assert r.stdout.startswith("100755"), r.stdout
