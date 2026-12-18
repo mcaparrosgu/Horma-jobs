@@ -117,9 +117,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   dejar el cifrado al almacén de OVH: quien entrara en la cuenta leería los CV.
 - **14 días de copias:** cubre dos semanas de un fallo sin ver. Lo que una usuaria borra desaparece de las copias en
   14 días; se escribe en el registro del RGPD (spec 015).
-- **Servicio de aviso:** uno gratuito con comprobaciones web y latidos (supuesto del 11-dic, D-262): UptimeRobot
-  gratuito (web cada 5 min; admite uso comercial) y Healthchecks.io gratuito (latidos; 20, sin límite comercial en su página
-  de precios). Better Stack gratuito queda descartado: solo uso personal.
+- **Servicio de aviso (D-380, 18-dic):** solo Healthchecks.io gratuito (latidos; 20, sin límite comercial en su página de
+  precios), con dos checks: `copia-horma` (diario) y `horma-web` (5 min; el servidor pide `/salud` y `/salud/cola` y da
+  el latido). Si el servidor cae, el latido no llega y avisa igual. UptimeRobot, que el supuesto del 11-dic añadía para
+  la web, sale: una cuenta menos. Se pierde solo un fallo que se vea desde fuera y no desde el servidor. Better Stack
+  gratuito, descartado: solo uso personal.
 - **Secretos:** las claves de fuera las escribe Mar en su `.env.produccion` y el agente lo copia sin leerlo; las de
   dentro se generan en el servidor.
 - **`HORMA_CLAVE_DATOS` (D-344, 11-dic, 19:31):** «A · Clave nueva y reescribes (Recomendado)». Producción estrena la
@@ -137,6 +139,44 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   la consola del panel de Netcup (SCP).
 - **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
 - **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
+- **Supuestos de la parte 2 (15-dic, D-262; el carril B antes de T14):**
+  - **Ubuntu 24.04:** Netcup entregó el servidor con Debian 13. Mar lo reinstala desde el SCP («Media» → «Images» →
+    Ubuntu 24.04) con su clave pública SSH dada de alta allí; si no está entre sus imágenes, B prepara la oficial
+    (`noble-server-cloudimg-amd64.img`, formato qcow2, con la suma de `SHA256SUMS` de Ubuntu) para subirla al panel.
+    La contraseña de `root` que llega por correo va al gestor, nunca al chat; tras reinstalar, solo clave SSH
+    (`preparar-servidor.sh` ya cierra contraseña y `root`).
+  - **Sentry (RF-18.20):** el repositorio no lo usaba. Entra ahora: `sentry-sdk` (<3: la 3.x cambió las opciones),
+    `SENTRY_DSN` en `.env.produccion.example` y `horma/logs.py` (`iniciar_sentry`, desde `configurar_logs`). Solo
+    arranca con DSN; sin datos por defecto, sin trazas y con un filtro que deja tipo de error y pila (sin petición,
+    usuaria, mensaje de la excepción, variables ni migas de pan). Pequeño, sin migración ni pantalla (D-254).
+  - **Claves `age` (D-371):** poscuánticas (`age1pq…`); `preparar-servidor.sh` instala `age` 1.4.0 oficial con su
+    SHA-256 (solo x86_64) en vez del de Ubuntu 24.04 (1.1.1). Mar genera con la versión actual de su PC.
+  - **Cliente de Google:** uno nuevo para producción (RF-18.18), con la URI de vuelta de la guía.
+  - **Almacén de copias:** OVH Object Storage, clase Standard, contenedor S3 propio y usuario propio. Otra empresa que el
+    servidor (RF-18.14). Región final (16-dic): **París (`eu-west-par`, 3 zonas)**, no Gravelines: es la que OVH propone y
+    el formulario trae marcada; en la UE y con tres zonas. Un proyecto nuevo de Public Cloud está en modo Discovery y no
+    crea contenedores: hay que activarlo con una recarga de **10 €** (12,10 € con IVA, 16-dic; no reembolsable, 13 meses). Mar
+    lo aceptó. Endpoint de la guía, `https://s3.eu-west-par.io.cloud.ovh.net`: sin comprobar hasta T17.
+  - **DNS (16-dic):** los dos A que OVH traía de fábrica (raíz y `www`, a 213.186.33.5) se cambiaron a la IP del servidor.
+    MX, SPF, DKIM y `_dmarc` de SES, intactos.
+  - **Registro de accesos (F27 H4, RF-15.26):** Caddy rotaba solo por tamaño (100 MiB) y, con poco tráfico, el archivo
+    activo guardaba IP de hace meses. `roll_interval` no existe en la 2.10.2 (`caddy adapt` lo rechaza); sí en la
+    2.11: la imagen sube a `caddy:2.11.9` y el `Caddyfile` rota cada 24 h, borra lo rotado a los 30 días y no limita
+    el número de archivos (`roll_keep -1`; de fábrica son 10). Rota al escribir: lo garantiza el aviso web, que pide
+    `/salud` cada 5 min. En T16 se comprueba en marcha que rota.
+  - **`HORMA_CLAVE_DATOS` (D-344):** ya está en `.env.produccion.example`, vacía y con su aviso, antes de T15.
+  - **Administración (D-372):** `horma` usa `sudo` sin contraseña (`/etc/sudoers.d/horma`, validado con `visudo`); root
+    no entra por SSH (RF-18.17) y la clave de publicar (`restrict`) no llega a `sudo`. `horma` ya está en el grupo `docker`,
+    que equivale a root: el `sudo` no añade exposición y WireGuard y `cerrar-22.sh` se corren sin pasar por la consola.
+  - **Para seguir en T15 (16-dic):** servidor 62.83.186.175, Ubuntu 24.04.5. Se entra con `ssh horma@62.83.186.175` y la
+    clave `C:\Horma-secretos\horma_ssh` (con frase de paso: Mar la carga en un `ssh-agent` con `ssh-add -t 8h`; el agente
+    se abre con `ssh-agent -a <socket>` y se usa con `SSH_AUTH_SOCK=<socket>`). Root no entra; `sudo` sin contraseña.
+    Faltan: `.env.produccion` completo (Mar lo rellena; se copia con `scp` sin leerlo), `claves-copia.pub` con las dos
+    `age1pq…`, `GHCR_USUARIA`/`GHCR_TOKEN`, la clave de publicar (T16) y WireGuard (`cerrar-22.sh`, T16).
+  - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
+  - **GHCR:** «Desplegar» recreó `horma` y `horma-navegador` al fusionar #7 (15-dic, 18:17) y salieron públicos;
+    se pasaron a privados esa tarde (~18:55; 403 sin credenciales, D-269; la visibilidad del repositorio no se toca).
+    En cada fusión en `main` se comprueba que siguen privados, antes de T16.
 
 ## Sin comprobar (se mide al contratar o en producción con datos inventados)
 - Que el puerto 587 salga del servidor.

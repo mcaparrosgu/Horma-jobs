@@ -29,7 +29,22 @@ escribir() {  # escribir <ruta> <modo>  (contenido por la entrada estándar)
   rm -f "$tmp"
 }
 
-instalar ca-certificates curl gnupg git age rclone unattended-upgrades cron
+instalar ca-certificates curl gnupg git rclone unattended-upgrades cron sudo
+
+# `age` oficial y fijado (D-371): el de Ubuntu 24.04 es el 1.1.1 y no entiende las claves poscuánticas `age1pq…` de Mar.
+# Se baja de la versión oficial y se comprueba su SHA-256 antes de instalar nada. Hoy, solo x86_64 (el VPS de Netcup).
+AGE_VERSION="1.4.0"
+AGE_SHA256="63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"  # age-v1.4.0-linux-amd64.tar.gz
+if [ "$(age --version 2>/dev/null | sed 's/^v//')" != "$AGE_VERSION" ]; then
+  [ "$(uname -m)" = "x86_64" ] || { echo "age fijado solo para x86_64; este servidor es $(uname -m)." >&2; exit 1; }
+  age_tmp="$(mktemp -d)"
+  curl -fsSL -o "$age_tmp/age.tar.gz" "https://github.com/FiloSottile/age/releases/download/v$AGE_VERSION/age-v$AGE_VERSION-linux-amd64.tar.gz"
+  printf '%s  %s\n' "$AGE_SHA256" "$age_tmp/age.tar.gz" | sha256sum -c --quiet - \
+    || { echo "El SHA-256 de age no coincide: no se instala." >&2; rm -rf "$age_tmp"; exit 1; }
+  tar -xzf "$age_tmp/age.tar.gz" -C "$age_tmp"
+  install -m 755 "$age_tmp/age/age" "$age_tmp/age/age-keygen" /usr/local/bin/
+  rm -rf "$age_tmp"
+fi
 command -v ufw >/dev/null 2>&1 || instalar ufw
 
 # Usuaria sin contraseña y con tu clave
@@ -44,6 +59,12 @@ claves="/home/$USUARIA/.ssh/authorized_keys"
   fi
 } | escribir "$claves" 600
 chown "$USUARIA:$USUARIA" "$claves"
+
+# Administración (D-372): `horma` usa sudo sin contraseña; root no entra por SSH. La clave de publicar (`restrict`) no llega a sudo.
+escribir /etc/sudoers.d/horma 440 <<CFG
+$USUARIA ALL=(ALL) NOPASSWD:ALL
+CFG
+visudo -cf /etc/sudoers.d/horma >/dev/null
 
 # sshd: sin contraseña ni root. El 00- gana a lo que venga después.
 escribir /etc/ssh/sshd_config.d/00-horma.conf 644 <<'CFG'
@@ -60,7 +81,11 @@ fi
 # Cortafuegos: solo 22, 80 y 443
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
-for puerto in 22 80 443; do ufw allow "$puerto/tcp" >/dev/null; done
+# Si `cerrar-22.sh` ya dejó el 22 solo por wg0, repetir este guion no lo reabre.
+for puerto in 22 80 443; do
+  if [ "$puerto" = 22 ] && ufw status | grep -qE '^22/tcp on wg0'; then continue; fi
+  ufw allow "$puerto/tcp" >/dev/null
+done
 ufw --force enable >/dev/null
 
 # Actualizaciones automáticas solo de seguridad (Debian y Ubuntu: es lo que trae por defecto)
@@ -111,7 +136,7 @@ if ! grep -q '^DATABASE_URL_MIGRACIONES=' "$env_prod"; then
 fi
 
 # Imágenes privadas de GHCR (D-269): usuaria y token de solo lectura (`read:packages`), que pones tú en este archivo
-for v in GHCR_USUARIA GHCR_TOKEN HORMA_LATIDO_URL HORMA_ALMACEN; do
+for v in GHCR_USUARIA GHCR_TOKEN HORMA_LATIDO_URL HORMA_LATIDO_WEB_URL HORMA_ALMACEN; do
   grep -q "^$v=" "$env_prod" || echo "$v=" >> "$env_prod"
 done
 
@@ -133,9 +158,28 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 CFG
+
+# Vigilancia de la web cada 5 min (D-380): latido al check `horma-web`
+escribir /etc/systemd/system/horma-latido.service 644 <<CFG
+[Unit]
+Description=Vigilancia de la web de Horma
+[Service]
+Type=oneshot
+User=$USUARIA
+ExecStart=$HORMA_DIR/deploy/latido-web.sh
+CFG
+escribir /etc/systemd/system/horma-latido.timer 644 <<'CFG'
+[Unit]
+Description=Vigilancia de la web de Horma cada 5 minutos
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+CFG
 if command -v systemctl >/dev/null 2>&1; then
   systemctl daemon-reload
-  systemctl enable --now horma-copia.timer
+  systemctl enable --now horma-copia.timer horma-latido.timer
 fi
 
 echo "Servidor listo. Siguiente: copia tu .env.produccion completo a $env_prod (sin pasarlo por el chat), con GHCR_USUARIA y GHCR_TOKEN."

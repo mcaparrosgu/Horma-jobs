@@ -60,7 +60,7 @@ services:
     restart: unless-stopped
 
   caddy:
-    image: caddy:2.10.2
+    image: caddy:2.11.9
     restart: unless-stopped
     environment:
       HORMA_DOMINIO: ${HORMA_DOMINIO:-localhost}

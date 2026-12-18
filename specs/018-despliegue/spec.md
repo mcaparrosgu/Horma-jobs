@@ -98,8 +98,9 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
   una avería DEBERÁ poder hacerse con ella, el guion de RF-18.11 y los secretos que guarda Mar (RF-18.18), en un servidor
   nuevo: unas horas (estimado) y hasta un día de datos perdidos. La restauración DEBERÁ probarse antes de cerrar la parte 2 y antes de la primera usuaria,
   cada vez con las dos claves de Mar.
-- **RF-18.20** Un servicio externo gratuito que admita uso comercial DEBERÁ comprobar cada pocos minutos `/salud` y
-  `/salud/cola` y esperar el latido de la copia diaria. SI falla alguno, ENTONCES avisa a Mar por correo. Los errores
+- **RF-18.20** Cada 5 minutos, el servidor DEBERÁ pedir `/salud` y `/salud/cola` y dar un latido al servicio de aviso
+  (Healthchecks.io, gratuito y con uso comercial; D-380), o su `/fail` si alguno falla. El servicio DEBERÁ esperar ese
+  latido y el de la copia diaria. SI falta alguno o llega un `/fail`, ENTONCES avisa a Mar por correo. Los errores
   DEBERÁN ir a Sentry, en su región de la UE y sin datos personales.
 - **RF-18.21** Desde la parte 2 DEBERÁ haber dos entornos: producción y local con Docker, como hoy. El de pruebas, con
   su propia base y solo datos inventados, se monta en la puerta del paso 9 (D-261) y entonces se elige dónde (D-264).
