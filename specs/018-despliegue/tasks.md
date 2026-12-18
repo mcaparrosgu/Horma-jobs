@@ -151,8 +151,16 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     servidor cifra con ambas un texto inventado. Privadas: solo en el PC de Mar (A y B, en sitios distintos); se prueban en T17.
   - **17-dic, hecho:** espacio de trabajo «Horma producción» en Anthropic con límite de 5 USD al mes (D-375); falta su clave
     (`horma-produccion`, solo para ese espacio, sin caducidad).
-  - **Falta:** Sentry (UE), token de GitHub, cliente de Google de
-    producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
+  - **18-dic, secretos puestos (sin valores):** Mar los puso con `poner-secretos.ps1` por WireGuard; el servidor tiene 37 nombres
+    con valor y ninguno vacío. Sentry (UE, proyecto `horma-api`), token de GitHub (`horma-ghcr-lectura`, **sin caducidad**),
+    cliente de Google de producción, clave de Anthropic del espacio «Horma producción», claves del almacén, `HORMA_LATIDO_URL` y
+    `HORMA_LATIDO_WEB_URL`. Encargo del RGPD de OVH aceptado el 9-dic (versión ES 7.0; PDF en `docs/`, fuera de git).
+  - **18-dic, código y copia en el servidor:** `/srv/horma` en la rama `despliegue-produccion` (con `cargar_rclone`);
+    `preparar-servidor.sh` repetido (sin cambios salvo el temporizador nuevo). Los guiones iban sin permiso de ejecución
+    en git (`copia.sh` no habría arrancado por systemd): arreglado, con test. Copia de prueba con datos inventados
+    (`HORMA_PG_CMD`/`HORMA_ARCHIVOS_CMD`): cifrada con las dos claves, subida al almacén y borrada después. `horma-latido.timer`
+    queda **desactivado** hasta T16: sin la web publicada avisaría de fallo.
+  - **Falta:** las `age` privadas movidas a su sitio (A y B, en sitios distintos).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
