@@ -40,6 +40,8 @@ main() {
   if grep -qx "$sha" versiones 2>/dev/null; then
     registrar "vuelta atrás a $sha: sin copia ni migración"
   else
+    # En la primera publicación Postgres aún no existe: se levanta (y espera a estar sano) antes de volcar.
+    dc up -d --wait postgres
     mkdir -p copias-locales
     dc exec -T postgres pg_dump -Fc -U "$(leer_env POSTGRES_USER)" "$(leer_env POSTGRES_DB)" > copias-locales/previa.dump.tmp
     mv copias-locales/previa.dump.tmp copias-locales/previa.dump
