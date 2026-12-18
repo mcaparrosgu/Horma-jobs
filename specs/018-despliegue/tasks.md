@@ -96,38 +96,85 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   *(8-dic, 13:45: Mar pasó el lote: «T13 hecho y todo correcto». Parte 1 cerrada. 8-dic: «Desplegar» falla sin `SERVIDOR_HOST`; el paso SSH se salta hasta la parte 2.)*
 
 ### Parte 2 · Cuentas y `despliegue-produccion` (RF-18.16 a 18.23) — con el servidor ya entregado (contratado el 14-dic y entregado el 15-dic a las 11:54, D-365)
-- [ ] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365; contratado y pagado el 14-dic, entregado el 15-dic a las 11:54): Mar contrató en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
+- [x] T14 — 🛑 Gasto (19,50 € al mes con IVA, D-365; contratado y pagado el 14-dic, entregado el 15-dic a las 11:54): Mar contrató en Netcup el VPS 1000 G12.5, a 1 mes y en Núremberg. Justo
   antes de pagar se comprueba en el configurador que sigue habiendo, el precio y el aviso de entrega; si en 5 días no
   hay servidor, el suplente es Contabo. Mar genera en el panel de Netcup su contrato de encargo del RGPD y activa el
   doble factor; Netcup, al registro (spec 015). El servidor, con Ubuntu 24.04 (si no está en su lista, con la imagen
-  oficial subida al panel). El agente corre `preparar-servidor.sh` y apunta aquí una línea por cada casilla de RF-18.17.
+  oficial subida al panel; Netcup lo entregó con Debian 13 y Mar lo reinstala, ver aclaraciones). El agente corre `preparar-servidor.sh` y apunta aquí una línea por cada casilla de RF-18.17.
   De paso, en `despliegue-produccion`, «OVH» pasa a «el servidor» en los comentarios de
   `docker-compose.override.example.yml`, `docker/arranque-navegador.sh` y `docker/con-ca-local.sh`, y «otra región» a
   «otra empresa» en el de `deploy/copia.sh`.
+  - **16-dic, `preparar-servidor.sh` corrido en 62.83.186.175 (Ubuntu 24.04.5, 8 GB, disco 125 GB); casillas de RF-18.17:**
+    - SSH solo con clave y sin `root`: `sshd -T` da `passwordauthentication no` y `permitrootlogin no`; `root@` responde «Permission denied (publickey)». Entra `horma` con `mar-horma`; `sudo` sin contraseña (D-372).
+    - Cortafuegos: `ufw` activo, entrada denegada salvo 22, 80 y 443 (IPv4 e IPv6). El 22 solo por WireGuard y el UDP, en T16 con `cerrar-22.sh`.
+    - Actualizaciones de seguridad automáticas: `20auto-upgrades` y `unattended-upgrades` activos.
+    - `.env.produccion`: permisos 600, dueña `horma`; los secretos internos generados allí. Faltan los de fuera (T15).
+    - Clave de publicar: **sin dar de alta**; el guion la admite con `HORMA_CLAVE_PUBLICAR`; se crea y se añade en T16.
+    - Además: Docker 29.10.2 y `age` 1.4.0 (D-371) instalados; `horma` en el grupo `docker`; `/srv/horma` clonado (`e9fc93d`); temporizador de copia, el 17-dic a las 04:00 CET.
+    - Lo de Mar en Netcup, hecho el 14 y 15-dic: contrato de encargo del RGPD (PDF guardado) y doble factor en el CCP y el SCP.
 - [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
-  con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (UptimeRobot y
-  Healthchecks.io, gratuitos), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
+  con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (Healthchecks.io,
+  gratuito; D-380), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
   no pasa por el chat). Dominio del paso 7
   (D-180) apuntando al servidor, Google con su dirección de vuelta y límite de gasto mensual en la cuenta del modelo.
   Mar rellena su `.env.produccion` y el agente lo copia al servidor sin leerlo. Mar crea sus dos claves de las copias
   (el agente le da los comandos) y guarda cada privada en un sitio distinto; al servidor solo van las públicas. Guarda
   también aparte, fuera del servidor, la `HORMA_CLAVE_DATOS` de producción (D-336): una nueva, no la de su PC (D-344).
   Antes, `.env.produccion.example` gana `HORMA_CLAVE_DATOS`, vacía y con su aviso (hoy falta; test en
-  `tests/test_f4_t18_perfil_produccion.py`).
+  `tests/test_f4_t18_perfil_produccion.py`). Hecho el 15-dic en `despliegue-produccion`, con `SENTRY_DSN` y la
+  integración de Sentry (`tests/test_s18_t15_env_y_sentry.py`); las claves de las copias, poscuánticas con `age` 1.4.0
+  fijado en `preparar-servidor.sh` (D-371; `tests/test_s18_publicar.py`). F27 H4 (15-dic): el registro de accesos de Caddy
+  rota cada 24 h y se borra a los 30 días (RF-15.26; imagen `caddy:2.11.9`; `tests/test_s18_registro_accesos.py`).
+  - **16-dic, hecho:** DNS (los dos A de `hormajobs.com` y `www`, de 213.186.33.5 a 62.83.186.175; `nslookup` bien); almacén
+    de OVH: contenedor `horma-copias-2026`, París (`eu-west-par`, 3 zonas), S3, sin versiones ni Object Lock, cifrado del
+    servidor, usuario `horma-copias`, claves en el gestor de Mar. Gasto: **12,10 €** (recarga obligatoria de 10 € + IVA por
+    PayPal; créditos no reembolsables, caducan a los 13 meses) y céntimos al mes (~0,016 USD/GB, tráfico gratis).
+  - **16-dic, hecho (aviso):** Healthchecks.io (Hobbyist, 0 $): check `copia-horma`, periodo de 1 día, margen de 2 h, aviso al
+    correo de Mar; la URL de ping la copia ella en `HORMA_LATIDO_URL`.
+  - **18-dic, D-380:** UptimeRobot sale; la web la vigila Healthchecks.io. Cambio pequeño con su test: temporizador de
+    systemd de 5 min que pide `/salud` y `/salud/cola` y da el latido al check `horma-web` (o `/fail`); Mar crea el check
+    (periodo 5 min, margen 10) y pega su URL en `.env.produccion`. Los dos monitores de UptimeRobot (805060447 y
+    805068599), en pausa: Mar borra la cuenta cuando T16 haya probado `horma-web`.
+  - **Tope del modelo (D-375, 17-dic):** espacio de trabajo «Horma producción», 5 USD al mes; se sube en T18.
+  - **17-dic, hecho (WireGuard, D-328):** servidor 10.77.0.1 y PC de Mar 10.77.0.2 (red 10.77.0.0/24, UDP 51820; `AllowedIPs`
+    solo el /32 del servidor); handshake y ping por el túnel (48 ms), misma clave de host que por la IP pública. El 22 sigue
+    abierto hasta T16 (`cerrar-22.sh`).
+  - **18-dic, D-380 hecho en el repo:** `deploy/latido-web.sh` y `horma-latido.timer` (5 min, `preparar-servidor.sh`; lo prueba
+    `tests/test_s18_t15_latido_web.py`). Supuestos: se pide por el dominio público (así pasa por Caddy y el certificado), y su
+    variable es `HORMA_LATIDO_WEB_URL`, porque `HORMA_LATIDO_URL` ya es la de `copia-horma`. Falta `poner-secretos.ps1`.
+  - **18-dic, `deploy/cerrar-22.sh`** (`tests/test_s18_cerrar_22.py`): abre el UDP y el 22 por `wg0`, y solo entonces borra el 22
+    público; se niega si la sesión no viene de la red privada o `wg0` no tiene un apretón de manos reciente. Caddy aún no
+    restringe `/admin` a la red privada (plan, WireGuard): pendiente para T16.
+  - **17-dic, arreglo:** `copia.sh` y `restaurar.sh` cargan las `RCLONE_CONFIG_*` del `.env.produccion` (`cargar_rclone` en `lib.sh`);
+    el temporizador de systemd no trae entorno y la copia de las 04:00 habría fallado (`tests/test_s18_t15_rclone_env.py`).
+  - **17-dic, claves de las copias:** las dos públicas `age1pq…` (17-dic) están en `/srv/horma/claves-copia.pub`; `age` 1.4.0 del
+    servidor cifra con ambas un texto inventado. Privadas: solo en el PC de Mar (A y B, en sitios distintos); se prueban en T17.
+  - **17-dic, hecho:** espacio de trabajo «Horma producción» en Anthropic con límite de 5 USD al mes (D-375); falta su clave
+    (`horma-produccion`, solo para ese espacio, sin caducidad).
+  - **18-dic, secretos puestos (sin valores):** Mar los puso con `poner-secretos.ps1` por WireGuard; el servidor tiene 37 nombres
+    con valor y ninguno vacío. Sentry (UE, proyecto `horma-api`), token de GitHub (`horma-ghcr-lectura`, **sin caducidad**),
+    cliente de Google de producción, clave de Anthropic del espacio «Horma producción», claves del almacén, `HORMA_LATIDO_URL` y
+    `HORMA_LATIDO_WEB_URL`. Encargo del RGPD de OVH aceptado el 9-dic (versión ES 7.0; PDF en `docs/`, fuera de git).
+  - **18-dic, código y copia en el servidor:** `/srv/horma` en la rama `despliegue-produccion` (con `cargar_rclone`);
+    `preparar-servidor.sh` repetido (sin cambios salvo el temporizador nuevo). Los guiones iban sin permiso de ejecución
+    en git (`copia.sh` no habría arrancado por systemd): arreglado, con test. Copia de prueba con datos inventados
+    (`HORMA_PG_CMD`/`HORMA_ARCHIVOS_CMD`): cifrada con las dos claves, subida al almacén y borrada después. `horma-latido.timer`
+    queda **desactivado** hasta T16: sin la web publicada avisaría de fallo.
+  - **Falta:** las `age` privadas, en sus sitios (Mar).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
-  desde fuera, cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
-  aviso del servicio externo (los `worker` parados 15 min), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
+  desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
+  aviso de Healthchecks.io por `horma-web` (los `worker` parados 15 min; D-380), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
   (D-328): `deploy/cerrar-22.sh`, SSH y `/admin` por la red privada, el 22 y `/admin` cerrados desde fuera, publicar
   desde GitHub Actions entrando por WireGuard y reabrir el 22 desde la consola de Netcup. Dentro del sobre
   de 1 USD. Una línea aquí por resultado.
 - [ ] T17 — 🛑 Copias probadas con solo datos inventados: la del almacén de OVH, restaurada en una base aparte del
   Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar. Una línea aquí con lo que
   tarda: es la única copia (RF-18.19) y de ahí sale cuánto costaría volver de una avería.
-- [ ] T18 — 🛑 Tras cerrar T50 de la 014 (15-dic): mudanza de los datos de Mar (base y documentos; producción vaciada
+- [ ] T18 — 🛑 Espera a T50 de la 014 y al OK de Mar (F27, entregado el 15-dic, no la bloquea): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); los originales de sus CV de antes ya se purgaron en el PC, con su
   OK (13-dic; RF-15.42, T36 de la 015); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con su
-  consentimiento) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
+  consentimiento) se borra, y Mar vuelve a escribir sus datos del envío cuando un formulario los pida (D-344); sube el tope del modelo de «Horma producción» (5 USD al mes, D-375) según el gasto real de Mar; `worker` del PC y tarea programada de Windows apagados; la ingesta del servidor, encendida.
 - [ ] T19 — Puerta de la parte 2: 🛑 recorrido completo de Mar en producción. `specs/index.md`, PRD y `system.md` al
   día; PR.
 

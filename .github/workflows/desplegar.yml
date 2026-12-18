@@ -50,9 +50,20 @@ jobs:
     env:
       SHA: ${{ github.event.workflow_run.head_sha }}
       SERVIDOR_HOST: ${{ secrets.SERVIDOR_HOST }}
+      WG_CI_CONF: ${{ secrets.WG_CI_CONF }}
     steps:
       # Sin servidor todavía (parte 2 sin hacer) no hay a dónde publicar: el paso se salta y el flujo termina en verde.
       # Secretos del entorno `produccion` (parte 2): SERVIDOR_HOST, SERVIDOR_HUELLA (known_hosts), CLAVE_PUBLICAR (privada).
+      # El 22 solo responde por la red privada (D-328): el túnel se levanta con WG_CI_CONF (entorno `produccion`; su `Endpoint`
+      # es la IP pública del servidor y su `AllowedIPs`, solo el /32 del servidor). SERVIDOR_HOST es entonces 10.77.0.1.
+      - name: Túnel de WireGuard
+        if: env.SERVIDOR_HOST != '' && env.WG_CI_CONF != ''
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools
+          umask 077
+          printf '%s\n' "$WG_CI_CONF" | sudo tee /etc/wireguard/wg0.conf >/dev/null
+          sudo wg-quick up wg0
+          ping -c 2 -W 3 "$SERVIDOR_HOST" >/dev/null
       - name: "Publicar por SSH (clave restringida: solo lanza publicar.sh con el SHA)"
         if: env.SERVIDOR_HOST != ''
         run: |

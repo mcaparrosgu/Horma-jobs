@@ -3,10 +3,14 @@
 # Con un dominio real, Caddy pide y renueva el certificado solo.
 {$HORMA_DOMINIO:localhost} {
 	encode gzip
-	# Registro de accesos: 30 días y se borra solo (RF-15.26)
+	# Registro de accesos: 30 días como máximo y se borra solo (RF-15.26, F27 H4). Rota cada día (al escribir, y el aviso
+	# web de /salud escribe cada 5 min), borra lo rotado a los 30 días y no limita el número de archivos
+	# (`roll_keep` vale 10 de fábrica).
 	log {
 		output file /data/accesos.log {
+			roll_interval 24h
 			roll_keep_for 720h
+			roll_keep -1
 		}
 	}
 	reverse_proxy api:8000

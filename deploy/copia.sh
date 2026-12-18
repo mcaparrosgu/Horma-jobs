@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copia diaria cifrada de la base y de los documentos subidos (RF-18.14).
 # Cifra con age para TODAS las claves públicas de $HORMA_CLAVES_AGE (mínimo dos: cualquiera de las privadas la abre; ninguna
-# privada está en el servidor), la sube al almacén de otra región con rclone, borra lo de más de 14 días y da el
+# privada está en el servidor), la sube al almacén de otra empresa con rclone, borra lo de más de 14 días y da el
 # latido. Si el disco pasa del 80 %, o algo falla, latido de fallo.
 # Entorno: HORMA_ALMACEN (remoto rclone, p. ej. almacen:horma-copias; sus claves, en RCLONE_CONFIG_* del .env.produccion).
 # Para pruebas: HORMA_PG_CMD y HORMA_ARCHIVOS_CMD sustituyen a «docker compose exec» (ver restaurar.sh).
@@ -13,6 +13,7 @@ HORMA_DIR="${HORMA_DIR:-/srv/horma}"
 
 CLAVES="${HORMA_CLAVES_AGE:-$HORMA_DIR/claves-copia.pub}"
 ALMACEN="${HORMA_ALMACEN:-$(leer_env HORMA_ALMACEN)}"
+cargar_rclone
 PG_USUARIA="${POSTGRES_USER:-$(leer_env POSTGRES_USER)}"
 PG_BASE="${POSTGRES_DB:-$(leer_env POSTGRES_DB)}"
 TRABAJO="$(mktemp -d)"
