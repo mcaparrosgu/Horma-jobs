@@ -35,7 +35,8 @@ def test_solo_el_proxy_publica_puertos(servicios):
 
 
 def test_todos_los_servicios_se_reinician_solos(servicios):
-    sin = [n for n, s in servicios.items() if s.get("restart") != "unless-stopped"]
+    # `caddy-permisos` es de un solo uso (prepara los volúmenes y termina): no se reinicia
+    sin = [n for n, s in servicios.items() if s.get("restart") != "unless-stopped" and n != "caddy-permisos"]
     assert not sin, sin
 
 

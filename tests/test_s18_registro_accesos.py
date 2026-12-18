@@ -44,3 +44,19 @@ def test_caddy_acepta_el_caddyfile():
         capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert "roll_interval" in r.stdout
+
+
+def test_caddy_sin_root_tiene_sus_volumenes_preparados_antes_de_arrancar():
+    """Primera publicación (18-dic): el volumen nuevo es de root y Caddy (usuario 1000) no podía abrir su registro."""
+    import yaml
+
+    class Lector(yaml.SafeLoader):  # Compose usa etiquetas propias (`!reset`, `!override`)
+        pass
+
+    Lector.add_multi_constructor("!", lambda lector, etiqueta, nodo: None)
+    c = yaml.load((RAIZ / "docker-compose.prod.yml").read_text(encoding="utf-8"), Lector)["services"]
+    assert c["caddy"]["user"] == "1000:1000"
+    assert c["caddy"]["depends_on"]["caddy-permisos"]["condition"] == "service_completed_successfully"
+    p = c["caddy-permisos"]
+    assert p["user"] == "0:0" and "chown -R 1000:1000 /data /config" in p["command"] and p["restart"] == "no"
+    assert set(p["volumes"]) == set(c["caddy"]["volumes"][1:])
