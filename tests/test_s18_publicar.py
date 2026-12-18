@@ -220,3 +220,11 @@ def test_las_imagenes_privadas_se_bajan_con_login_y_el_token_no_va_en_los_argume
     assert "ghp_token_de_prueba" not in ll  # el token entra por la entrada estándar, no por la línea de órdenes
     assert (servidor.horma.parent / "login-stdin").read_text() == "ghp_token_de_prueba"
     assert ll.index("login") < ll.index(" pull")
+
+
+def test_el_flujo_levanta_el_tunel_de_wireguard_antes_del_ssh():
+    f = yaml.safe_load((RAIZ / ".github/workflows/desplegar.yml").read_text(encoding="utf-8"))
+    pasos = f["jobs"]["publicar"]["steps"]
+    nombres = [p["name"] for p in pasos]
+    assert nombres.index("Túnel de WireGuard") < next(i for i, n in enumerate(nombres) if n.startswith("Publicar por SSH"))
+    assert "WG_CI_CONF" in f["jobs"]["publicar"]["env"]
