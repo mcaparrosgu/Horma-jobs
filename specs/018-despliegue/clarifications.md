@@ -117,9 +117,11 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   dejar el cifrado al almacén de OVH: quien entrara en la cuenta leería los CV.
 - **14 días de copias:** cubre dos semanas de un fallo sin ver. Lo que una usuaria borra desaparece de las copias en
   14 días; se escribe en el registro del RGPD (spec 015).
-- **Servicio de aviso:** uno gratuito con comprobaciones web y latidos (supuesto del 11-dic, D-262): UptimeRobot
-  gratuito (web cada 5 min; admite uso comercial) y Healthchecks.io gratuito (latidos; 20, sin límite comercial en su página
-  de precios). Better Stack gratuito queda descartado: solo uso personal.
+- **Servicio de aviso (D-380, 18-dic):** solo Healthchecks.io gratuito (latidos; 20, sin límite comercial en su página de
+  precios), con dos checks: `copia-horma` (diario) y `horma-web` (5 min; el servidor pide `/salud` y `/salud/cola` y da
+  el latido). Si el servidor cae, el latido no llega y avisa igual. UptimeRobot, que el supuesto del 11-dic añadía para
+  la web, sale: una cuenta menos. Se pierde solo un fallo que se vea desde fuera y no desde el servidor. Better Stack
+  gratuito, descartado: solo uso personal.
 - **Secretos:** las claves de fuera las escribe Mar en su `.env.produccion` y el agente lo copia sin leerlo; las de
   dentro se generan en el servidor.
 - **`HORMA_CLAVE_DATOS` (D-344, 11-dic, 19:31):** «A · Clave nueva y reescribes (Recomendado)». Producción estrena la

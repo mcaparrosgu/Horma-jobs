@@ -100,7 +100,7 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 
 ## Parte 2 · Rama `despliegue-produccion` y cuentas (RF-18.16 a 18.23)
 - **Cuentas, en este orden (cada una con 🛑):** servidor de Netcup (VPS 1000 G12.5, en Núremberg, a 1 mes); almacén de
-  objetos de OVH en la UE; servicio de aviso (UptimeRobot y Healthchecks.io); Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
+  objetos de OVH en la UE; servicio de aviso (Healthchecks.io, D-380); Sentry. Después, dominio (el del paso 7, D-180) apuntando al servidor,
   Google con su dirección de vuelta y límite de gasto en la cuenta del modelo.
 - **WireGuard (D-328):** `deploy/cerrar-22.sh` (se puede repetir): instala WireGuard en el servidor, da de alta las claves
   públicas del PC de Mar y de la CI, abre su puerto UDP, comprueba que se entra por SSH por la red privada con la clave de

@@ -113,8 +113,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     - Además: Docker 29.10.2 y `age` 1.4.0 (D-371) instalados; `horma` en el grupo `docker`; `/srv/horma` clonado (`e9fc93d`); temporizador de copia, el 17-dic a las 04:00 CET.
     - Lo de Mar en Netcup, hecho el 14 y 15-dic: contrato de encargo del RGPD (PDF guardado) y doble factor en el CCP y el SCP.
 - [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
-  con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (UptimeRobot y
-  Healthchecks.io, gratuitos), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
+  con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (Healthchecks.io,
+  gratuito; D-380), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
   no pasa por el chat). Dominio del paso 7
   (D-180) apuntando al servidor, Google con su dirección de vuelta y límite de gasto mensual en la cuenta del modelo.
   Mar rellena su `.env.produccion` y el agente lo copia al servidor sin leerlo. Mar crea sus dos claves de las copias
@@ -130,9 +130,11 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     servidor, usuario `horma-copias`, claves en el gestor de Mar. Gasto: **12,10 €** (recarga obligatoria de 10 € + IVA por
     PayPal; créditos no reembolsables, caducan a los 13 meses) y céntimos al mes (~0,016 USD/GB, tráfico gratis).
   - **16-dic, hecho (aviso):** Healthchecks.io (Hobbyist, 0 $): check `copia-horma`, periodo de 1 día, margen de 2 h, aviso al
-    correo de Mar; la URL de ping la copia ella en `HORMA_LATIDO_URL`. UptimeRobot (Free, 0 €, sin tarjeta): monitor HTTP
-    `https://hormajobs.com/salud`, cada 5 min, timeout 30 s, aviso al correo de Mar, **en pausa** (id 805060447); se reanuda
-    en T16 («Resume») cuando `/salud` responda.
+    correo de Mar; la URL de ping la copia ella en `HORMA_LATIDO_URL`.
+  - **18-dic, D-380:** UptimeRobot sale; la web la vigila Healthchecks.io. Cambio pequeño con su test: temporizador de
+    systemd de 5 min que pide `/salud` y `/salud/cola` y da el latido al check `horma-web` (o `/fail`); Mar crea el check
+    (periodo 5 min, margen 10) y pega su URL en `.env.produccion`. Los dos monitores de UptimeRobot (805060447 y
+    805068599), en pausa: Mar borra la cuenta cuando T16 haya probado `horma-web`.
   - **Tope del modelo (D-375, 17-dic):** espacio de trabajo «Horma producción», 5 USD al mes; se sube en T18.
   - **17-dic, hecho (WireGuard, D-328):** servidor 10.77.0.1 y PC de Mar 10.77.0.2 (red 10.77.0.0/24, UDP 51820; `AllowedIPs`
     solo el /32 del servidor); handshake y ping por el túnel (48 ms), misma clave de host que por la IP pública. El 22 sigue
@@ -142,14 +144,13 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   - **17-dic, claves de las copias:** las dos públicas `age1pq…` (17-dic) están en `/srv/horma/claves-copia.pub`; `age` 1.4.0 del
     servidor cifra con ambas un texto inventado. Privadas: solo en el PC de Mar (A y B, en sitios distintos); se prueban en T17.
   - **17-dic, hecho:** espacio de trabajo «Horma producción» en Anthropic con límite de 5 USD al mes (D-375); falta su clave
-    (`horma-produccion`, solo para ese espacio, sin caducidad). UptimeRobot: segundo monitor `https://hormajobs.com/salud/cola`,
-    cada 5 min, aviso al correo de Mar, en pausa (id 805068599); en T16 se reanudan los dos (805060447 y este).
+    (`horma-produccion`, solo para ese espacio, sin caducidad).
   - **Falta:** Sentry (UE), token de GitHub, cliente de Google de
     producción, tope de gasto del modelo, claves `age`, `.env.produccion`.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
-  aviso del servicio externo (los `worker` parados 15 min), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
+  aviso de Healthchecks.io por `horma-web` (los `worker` parados 15 min; D-380), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
   (D-328): `deploy/cerrar-22.sh`, SSH y `/admin` por la red privada, el 22 y `/admin` cerrados desde fuera, publicar
   desde GitHub Actions entrando por WireGuard y reabrir el 22 desde la consola de Netcup. Dentro del sobre
   de 1 USD. Una línea aquí por resultado.
