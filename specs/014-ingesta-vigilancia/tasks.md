@@ -318,9 +318,10 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Apagado de fábrica** (`VIGIA_CANDIDATAS=false`): no pide nada con modelo hasta el OK de Mar. **Pantalla:** el informe sale en `/ingesta` («Informe del vigía»; `resumen` lleva `vigia`; escrita el 8-dic; comprobada el 8-dic a 1280 y 390 px, en claro y en oscuro, con datos inventados: `admin-ingesta-vigia` en `tests/capturas.js`). **Pendiente:** las semillas con lista propia: SIGETT (hace falta un lector de .xls,
     dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
     *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
-- [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot por IMAP (D-150), solo con ofertas
-  de fuentes aptas y sin quién publica. 🛑 Mar crea la contraseña de aplicación de `hormabot@gmail.com` y la pone en
-  `.env`.
+- [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot (D-150), solo con ofertas de
+  fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
+  IMAP): va detrás de su bloque G. Con esa dirección recibiendo, el `User-Agent` pasa a ella (`horma/ingesta/scrapy_base.py`
+  y `horma/tools/sigue_abierta.py`, con su test) y Mar pone el reenvío desde `hormabot@gmail.com`.
   - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
 - [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado

@@ -32,7 +32,8 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
   base de datos. Cada fuente declara su `conector` (plataforma) y su `via` (D-138): `api`, `feed`, `sitemap`, `html`,
   `navegador`, `apify` o `extracto`.
 - **RF-14.2** (RT-15) El ingestor DEBERÁ pedir solo fuentes activas con calificación apta, con el `User-Agent`
-  `HormaBot/0.1 (hormabot@gmail.com)` en Scrapy, Playwright y cualquier petición propia (D-105). Antes de pedir nada a
+  `HormaBot/0.1 (robot@hormajobs.com)` en Scrapy, Playwright y cualquier petición propia (D-105 y D-381; hasta que esa
+  dirección reciba correo, `hormabot@gmail.com`). Antes de pedir nada a
   un host, DEBERÁ leer su `robots.txt` y aplicar D-104: no apta si veta a agentes de IA o a todos los robots, o dice
   `ai-input=no`; un `robots.txt` con error 5xx cuenta como veto total. La excepción del dato abierto con licencia
   expresa (Lanbide, ECyL) solo vale si la fuente la declara, y cuenta como calificación apta. *(D-234)* El feed que un
