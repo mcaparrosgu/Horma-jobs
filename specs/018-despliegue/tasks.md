@@ -160,7 +160,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     en git (`copia.sh` no habría arrancado por systemd): arreglado, con test. Copia de prueba con datos inventados
     (`HORMA_PG_CMD`/`HORMA_ARCHIVOS_CMD`): cifrada con las dos claves, subida al almacén y borrada después. `horma-latido.timer`
     queda **desactivado** hasta T16: sin la web publicada avisaría de fallo.
-  - **Falta:** las `age` privadas movidas a su sitio (A y B, en sitios distintos).
+  - **Falta:** las `age` privadas, en sus sitios (Mar).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
