@@ -132,7 +132,7 @@ if ! grep -q '^DATABASE_URL_MIGRACIONES=' "$env_prod"; then
 fi
 
 # Imágenes privadas de GHCR (D-269): usuaria y token de solo lectura (`read:packages`), que pones tú en este archivo
-for v in GHCR_USUARIA GHCR_TOKEN HORMA_LATIDO_URL HORMA_ALMACEN; do
+for v in GHCR_USUARIA GHCR_TOKEN HORMA_LATIDO_URL HORMA_LATIDO_WEB_URL HORMA_ALMACEN; do
   grep -q "^$v=" "$env_prod" || echo "$v=" >> "$env_prod"
 done
 
@@ -154,9 +154,28 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 CFG
+
+# Vigilancia de la web cada 5 min (D-380): latido al check `horma-web`
+escribir /etc/systemd/system/horma-latido.service 644 <<CFG
+[Unit]
+Description=Vigilancia de la web de Horma
+[Service]
+Type=oneshot
+User=$USUARIA
+ExecStart=$HORMA_DIR/deploy/latido-web.sh
+CFG
+escribir /etc/systemd/system/horma-latido.timer 644 <<'CFG'
+[Unit]
+Description=Vigilancia de la web de Horma cada 5 minutos
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+CFG
 if command -v systemctl >/dev/null 2>&1; then
   systemctl daemon-reload
-  systemctl enable --now horma-copia.timer
+  systemctl enable --now horma-copia.timer horma-latido.timer
 fi
 
 echo "Servidor listo. Siguiente: copia tu .env.produccion completo a $env_prod (sin pasarlo por el chat), con GHCR_USUARIA y GHCR_TOKEN."

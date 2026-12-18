@@ -10,6 +10,8 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 | `publicar.sh <sha>` | Publica ese SHA de `main`: copia local de la base, migración con el rol migrador, `up -d` y espera a `/salud` (2 min); si no responde, vuelve a la versión anterior y da el latido de fallo. Un SHA ya publicado es una vuelta atrás: sin copia ni migración. | La CI por SSH (clave restringida) o tú a mano |
 | `copia.sh` | Cada día a las 04:00: `pg_dump` + documentos + manifiesto (filas por tabla y `sha256` de cada documento), cifrado con `age` para las claves de `claves-copia.pub` (mínimo dos), subida con `rclone`, borrado de lo de más de 14 días y latido. Disco por encima del 80 %: latido de fallo. | El temporizador `horma-copia.timer` |
 | `restaurar.sh` | Restaura una copia en una base aparte y comprueba filas y huellas. Se niega con la base de producción salvo `--encima-de-produccion` y confirmación escrita. | Tú |
+| `latido-web.sh` | Cada 5 min: pide `/salud` y `/salud/cola` por el dominio público y da el latido al check `horma-web` (o `/fail`). | El temporizador `horma-latido.timer` |
+| `cerrar-22.sh` | Cierra el 22 al público: SSH solo por `wg0`. Se niega si la sesión no viene de la red privada o el túnel no tiene un apretón de manos reciente. Respaldo: la consola de Netcup. | Tú, por el túnel, en T16 |
 | `lib.sh` | Funciones comunes (no se ejecuta). | — |
 
 ## Orden de la primera vez
@@ -24,8 +26,8 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 4. Cada PR fusionado en `main`: `desplegar.yml` construye `horma` y `horma-navegador` con el SHA y lanza `publicar.sh`.
 
 ## Variables
-`.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (servicio de aviso; el de fallo es la misma URL con `/fail`),
+`.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (check `copia-horma`; el de fallo es la misma URL con `/fail`), `HORMA_LATIDO_WEB_URL` (check `horma-web`: `latido-web.sh`, cada 5 min por `horma-latido.timer`, pide `/salud` y `/salud/cola`),
 `HORMA_ALMACEN` (remoto de `rclone`, p. ej. `almacen:horma-copias`) y las `RCLONE_CONFIG_ALMACEN_*` de su
 almacén, `COMPOSE_PROFILES` (`ingesta,navegador` cuando toque, tras la mudanza; `envio` para el navegador del envío,
 con `HORMA_CLAVE_ENVIO`: sin el contenedor en marcha, una clave puesta deja los envíos sin salir).
-Solo para pruebas: `HORMA_DIR`, `HORMA_PG_CMD`, `HORMA_ARCHIVOS_CMD`, `HORMA_CURL`, `HORMA_SALUD_ESPERA`, `HORMA_SALUD_INTENTOS`.
+Solo para pruebas: `HORMA_DIR`, `HORMA_PG_CMD`, `HORMA_ARCHIVOS_CMD`, `HORMA_CURL`, `HORMA_URL_WEB`, `HORMA_SALUD_ESPERA`, `HORMA_SALUD_INTENTOS`.
