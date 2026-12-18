@@ -170,6 +170,8 @@ def test_publica_la_version_y_la_anota(servidor):
     ll = servidor.llamadas()
     assert "pg_dump" in ll and "alembic upgrade head" in ll and " up -d" in ll
     assert (servidor.horma / "copias-locales/previa.dump").exists()
+    # Primera publicación: Postgres se levanta antes del volcado
+    assert ll.index("up -d --wait postgres") < ll.index("pg_dump")
 
 
 def test_una_b_que_no_responde_deja_a_en_marcha_y_da_el_latido_de_fallo(servidor):
@@ -184,10 +186,10 @@ def test_una_b_que_no_responde_deja_a_en_marcha_y_da_el_latido_de_fallo(servidor
 
 def test_una_migracion_que_falla_no_publica(servidor):
     assert servidor.publicar(servidor.shas["A"]).returncode == 0
-    antes = servidor.llamadas().count(" up -d")
+    antes = servidor.llamadas().count(" up -d --remove-orphans")
     r = servidor.publicar(servidor.shas["B"], STUB_MIGRA_RC="1")
     assert r.returncode != 0
-    assert servidor.llamadas().count(" up -d") == antes
+    assert servidor.llamadas().count(" up -d --remove-orphans") == antes
     assert servidor.version() == servidor.shas["A"] and "/fail" in servidor.llamadas()
 
 
@@ -203,7 +205,7 @@ def test_publicar_el_sha_anterior_vuelve_atras_sin_migrar(servidor):
 def test_un_sha_que_no_es_de_main_se_niega(servidor):
     r = servidor.publicar(servidor.shas["C"])
     assert r.returncode == 4 and servidor.version() is None
-    assert " up -d" not in servidor.llamadas()
+    assert " up -d --remove-orphans" not in servidor.llamadas()
 
 
 def test_solo_acepta_un_sha_completo_y_lee_el_de_ssh(servidor):
