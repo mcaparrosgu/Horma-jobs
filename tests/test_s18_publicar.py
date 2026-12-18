@@ -46,6 +46,7 @@ def test_el_servidor_se_endurece_sin_contrasena_ni_root_y_con_tres_puertos():
     s = (DEPLOY / "preparar-servidor.sh").read_text(encoding="utf-8")
     assert "PasswordAuthentication no" in s and "PermitRootLogin no" in s
     assert "for puerto in 22 80 443; do" in s
+    assert "ufw status | grep -qE '^22/tcp on wg0'" in s  # no reabre el 22 si cerrar-22.sh ya lo cerró
     assert s.count("ufw allow") == 1  # solo el bucle de 22, 80 y 443
 
 

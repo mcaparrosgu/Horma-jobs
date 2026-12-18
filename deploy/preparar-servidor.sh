@@ -81,7 +81,11 @@ fi
 # Cortafuegos: solo 22, 80 y 443
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
-for puerto in 22 80 443; do ufw allow "$puerto/tcp" >/dev/null; done
+# Si `cerrar-22.sh` ya dejó el 22 solo por wg0, repetir este guion no lo reabre.
+for puerto in 22 80 443; do
+  if [ "$puerto" = 22 ] && ufw status | grep -qE '^22/tcp on wg0'; then continue; fi
+  ufw allow "$puerto/tcp" >/dev/null
+done
 ufw --force enable >/dev/null
 
 # Actualizaciones automáticas solo de seguridad (Debian y Ubuntu: es lo que trae por defecto)
