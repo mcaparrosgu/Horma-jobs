@@ -3,7 +3,8 @@
 #   ssh horma@10.77.0.1 /srv/horma/deploy/cerrar-22.sh
 # Antes de cerrar comprueba tres cosas, para no dejar a nadie fuera: que `wg0` esté en marcha con un apretón de manos
 # reciente, que el UDP de WireGuard esté abierto y que esta misma sesión SSH venga de la red privada.
-# Respaldo si algo sale mal: la consola de Netcup (panel SCP) y `sudo ufw allow 22/tcp`.
+# Respaldo si algo sale mal: la consola de Netcup (panel SCP), donde se entra como `root` con su contraseña (`horma` no tiene),
+# y `ufw allow 22/tcp`.
 # Para pruebas: HORMA_SUDO (vacío = sin sudo), HORMA_SSH_ORIGEN (sustituye a SSH_CONNECTION).
 set -euo pipefail
 
