@@ -188,6 +188,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T17 — 🛑 Copias probadas con solo datos inventados: la del almacén de OVH, restaurada en una base aparte del
   Postgres local (nunca en la de la Horma de Mar) y comprobada, una vez con cada clave de Mar. Una línea aquí con lo que
   tarda: es la única copia (RF-18.19) y de ahí sale cuánto costaría volver de una avería.
+  - **19-dic, T17, clave A:** copia nueva a mano con `copia.sh` (4 s, 269 KB; datos inventados) subida al almacén de OVH, descargada de allí (1 s) y llevada al PC (2 s); restaurada con `C:\Horma-secretos\age-A.txt` en una base aparte del Postgres local (`restaurada_t17_a`, borrada después; ni `horma` ni las demás se tocaron) en 15 s: filas por tabla iguales y 0 documentos (iguales). Hallazgo corregido: `restaurar.sh` abortaba con una copia sin documentos (`tests/test_s18_restaurar_sin_documentos.py`). Esta copia es chica; con los datos de Mar (T18) el tiempo será otro.
 - [ ] T18 — 🛑 Espera a T50 de la 014 y al OK de Mar (F27, entregado el 15-dic, no la bloquea): mudanza de los datos de Mar (base y documentos; producción vaciada
   de lo inventado); los originales de sus CV de antes ya se purgaron en el PC, con su
   OK (13-dic; RF-15.42, T36 de la 015); lo cifrado con la clave del PC (`datos_envio` y, si los hubiera, originales guardados con su
