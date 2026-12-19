@@ -1,5 +1,6 @@
-"""018 T17: una copia sin documentos (la de producción con datos inventados) también se restaura. El `grep` de las huellas
-esperadas no encuentra nada y, con `set -e`, abortaba la restauración justo antes de dar el visto bueno."""
+"""018 T17: una copia sin documentos (la de producción con datos inventados) también se restaura.
+El `grep` de las huellas esperadas no encuentra nada y, con `set -e`, abortaba la restauración
+justo antes de dar el visto bueno."""
 from pathlib import Path
 
 GUION = (Path(__file__).resolve().parent.parent / "deploy" / "restaurar.sh").read_text(encoding="utf-8")
