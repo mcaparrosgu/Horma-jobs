@@ -159,7 +159,7 @@ usuaria (spec 017).
 | Unos segundos sin servicio al publicar | Se publica cuando Mar fusiona; los `worker` terminan su tarea antes de parar (RF-18.4) |
 | Con muchas usuarias, las tareas esperan turno | 5 `worker` (NFR-07); después, un servidor mayor (VPS 2000 G12.5: 8 núcleos, 16 GB; sin reinstalar, pero sin vuelta al pequeño) o más `worker`, sin tocar código |
 | El disco se llena (imágenes, base) | Las imágenes se construyen en la CI; aviso al 80 % (RF-18.14) |
-| El puerto 587 no sale del servidor | Se comprueba en T16; si no, las alertas, por la API de SES (paso 7) |
+| El puerto 587 no sale del servidor | Comprobado el 19-dic: no sale (ni 25 ni 465). Las alertas van por el 2587 de SES (STARTTLS); solo sale correo por SES |
 | Si se pierde `HORMA_CLAVE_DATOS`, se pierden los CV originales guardados (no el texto leído) y los datos cifrados del envío (D-336) | Mar la guarda aparte, fuera del servidor y de las copias (T15) |
 | Quien entre en la cuenta de Netcup llega al servidor en marcha, con la clave y los CV cifrados | Doble factor en esa cuenta (T14). Las copias, en otra empresa, no llevan la clave |
 | Los datos borrados siguen en las copias | 14 días como máximo; escrito en el registro del RGPD (spec 015) |
