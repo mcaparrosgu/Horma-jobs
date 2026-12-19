@@ -112,7 +112,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     - Clave de publicar: **sin dar de alta**; el guion la admite con `HORMA_CLAVE_PUBLICAR`; se crea y se añade en T16.
     - Además: Docker 29.10.2 y `age` 1.4.0 (D-371) instalados; `horma` en el grupo `docker`; `/srv/horma` clonado (`e9fc93d`); temporizador de copia, el 17-dic a las 04:00 CET.
     - Lo de Mar en Netcup, hecho el 14 y 15-dic: contrato de encargo del RGPD (PDF guardado) y doble factor en el CCP y el SCP.
-- [ ] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
+- [x] T15 — 🛑 Cuentas sin gasto o de céntimos: almacén de objetos de OVH en la UE, otra empresa que el servidor (RF-18.14),
   con el contrato de encargo del RGPD de OVH aceptado por Mar y la región apuntada aquí; aviso (Healthchecks.io,
   gratuito; D-380), Sentry (región de la UE) y WireGuard en el PC de Mar (D-328; sin cuenta; su clave privada
   no pasa por el chat). Dominio del paso 7
@@ -162,7 +162,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     queda **desactivado** hasta T16: sin la web publicada avisaría de fallo.
   - **18-dic, secretos de la CI (D-383):** el agente creó la clave de publicar (restringida a `publicar.sh`) y un par de WireGuard para la CI (10.77.0.3, alta en el servidor); `SERVIDOR_HOST`, `SERVIDOR_HUELLA`, `CLAVE_PUBLICAR` y `WG_CI_CONF` están en el entorno `produccion` de GitHub y las copias privadas locales, borradas. Primer intento de «Desplegar» de `98d84b11`: túnel, SSH e imágenes bien; falló `publicar.sh` porque en la primera vez no hay Postgres en marcha (arreglado: lo levanta antes del volcado).
   - **18-dic, primera publicación (`d048e391`, 29 s con migraciones):** hecha a mano por WireGuard, porque la clave restringida ejecuta el `publicar.sh` que ya está en el servidor (el arreglo solo vale desde la segunda vez). Caddy se reiniciaba en bucle: el volumen nuevo es de root y Caddy corre como 1000 (`/data/accesos.log: permission denied`). Desbloqueado con un `chown` único; arreglo permanente: servicio `caddy-permisos` en `docker-compose.prod.yml`. HTTPS con certificado de Let's Encrypt; `/salud` y `/salud/cola`, 200.
-  - **Falta:** las `age` privadas, en sus sitios (Mar).
+  - **19-dic, hecho (Mar, 18:34):** claves `age` A y B guardadas en su gestor y comparadas con los originales (idénticas); en su PC queda solo `C:\Horma-secretos\age-A.txt`, el segundo sitio, y `age-B.txt` se borró. `HORMA_CLAVE_DATOS` de producción guardada en su gestor, fuera del servidor y de las copias (D-336, D-344). `horma-web`: Mar confirma los dos correos, el de fallo y el de recuperación.
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
   Mar: migraciones, HTTPS, entrada con Google, salida de correo (el 587 no sale; el 2587 de SES sí), cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
