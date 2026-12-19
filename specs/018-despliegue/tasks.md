@@ -143,8 +143,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
     `tests/test_s18_t15_latido_web.py`). Supuestos: se pide por el dominio público (así pasa por Caddy y el certificado), y su
     variable es `HORMA_LATIDO_WEB_URL`, porque `HORMA_LATIDO_URL` ya es la de `copia-horma`. Falta `poner-secretos.ps1`.
   - **18-dic, `deploy/cerrar-22.sh`** (`tests/test_s18_cerrar_22.py`): abre el UDP y el 22 por `wg0`, y solo entonces borra el 22
-    público; se niega si la sesión no viene de la red privada o `wg0` no tiene un apretón de manos reciente. Caddy aún no
-    restringe `/admin` a la red privada (plan, WireGuard): pendiente para T16.
+    público; se niega si la sesión no viene de la red privada o `wg0` no tiene un apretón de manos reciente. Caddy restringe
+    las pantallas de administración a la red privada desde el 19-dic (`tests/test_s18_admin_por_tunel.py`).
   - **17-dic, arreglo:** `copia.sh` y `restaurar.sh` cargan las `RCLONE_CONFIG_*` del `.env.produccion` (`cargar_rclone` en `lib.sh`);
     el temporizador de systemd no trae entorno y la copia de las 04:00 habría fallado (`tests/test_s18_t15_rclone_env.py`).
   - **17-dic, claves de las copias:** las dos públicas `age1pq…` (17-dic) están en `/srv/horma/claves-copia.pub`; `age` 1.4.0 del
@@ -167,7 +167,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
   aviso de Healthchecks.io por `horma-web` (los `worker` parados 15 min; D-380), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
-  (D-328): `deploy/cerrar-22.sh`, SSH y `/admin` por la red privada, el 22 y `/admin` cerrados desde fuera, publicar
+  (D-328): `deploy/cerrar-22.sh`, SSH y las pantallas de administración por la red privada, el 22 y esas pantallas cerrados desde fuera, publicar
   desde GitHub Actions entrando por WireGuard y reabrir el 22 desde la consola de Netcup. Dentro del sobre
   de 1 USD. Una línea aquí por resultado.
   - **18-dic, T16, resultados hasta ahora:** publicar desde GitHub Actions entrando por WireGuard, bien (`c92842c7`, el 2.º intento; el 1.º, a mano). Vuelta atrás con imágenes reales a `d048e391` y de nuevo adelante, sin copia ni migración: 21 s y 23 s, `/salud` 200 en ambas. HTTPS con certificado de Let's Encrypt; solo responden el 22 (hasta `cerrar-22.sh`), el 80 (redirige al 443) y el 443; el 5432, el 8000 y el 8080 no. `/static`: `Cache-Control: no-cache` con `ETag`; cabeceras CSP, HSTS, `nosniff` y `X-Frame-Options` puestas. Entrada: cerrada (`HORMA_ENTRADA=cerrada`; solo `HORMA_ADMINS` y `HORMA_CUENTAS_PRUEBA`). Faltan: entrada con Google (Mar, 19-dic; si sale `redirect_uri_mismatch`, se añade la URI), salida por el 587 (solo STARTTLS a `email-smtp.eu-west-1.amazonaws.com:587` sin credenciales; los `SMTP_*` quedan vacíos hasta SES), registro de accesos rotando, cinco tareas a la vez, parada ordenada, aviso de `horma-web`, clave de ingesta, `/admin` por WireGuard (lo decide Mar el 19-dic) y `cerrar-22.sh`. Todo lo que necesita SSH espera a que Mar cargue su clave en el agente.
