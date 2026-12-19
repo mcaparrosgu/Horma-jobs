@@ -138,7 +138,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   (5) no hay tercero que coordine la red: nada nuevo que anotar en la 015; (6) si WireGuard falla, se reabre el 22 desde
   la consola del panel de Netcup (SCP).
 - **Errores:** Sentry gratuito (F14), en su región de la UE y sin datos personales.
-- **Alertas:** siguen por SMTP si el puerto 587 sale del servidor; si no, por la API de SES (paso 7).
+- **Alertas:** siguen por SMTP, con STARTTLS en el puerto 2587 de Amazon SES (supuesto, D-262, 19-dic): el servidor tiene cerrados el 25, 465 y 587 de salida y el 2587 sí abre. Desde este servidor solo sale correo por SES, no por smtp.gmail.com; `SMTP_PORT=2587` en `.env.produccion`.
 - **Supuestos de la parte 2 (15-dic, D-262; el carril B antes de T14):**
   - **Ubuntu 24.04:** Netcup entregó el servidor con Debian 13. Mar lo reinstala desde el SCP («Media» → «Images» →
     Ubuntu 24.04) con su clave pública SSH dada de alta allí; si no está entre sus imágenes, B prepara la oficial
@@ -179,7 +179,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
     En cada fusión en `main` se comprueba que siguen privados, antes de T16.
 
 ## Sin comprobar (se mide al contratar o en producción con datos inventados)
-- Que el puerto 587 salga del servidor.
+- Que el puerto 587 salga del servidor. **No sale** (19-dic): se usa el 2587 de SES.
 - Cuánto tarda restaurar la copia, la única que hay (T17).
 - Cuánto tarda Netcup en entregar el servidor (su web avisa de «un leve retraso») y si Ubuntu 24.04 está en su lista de
   imágenes; si no, se sube la oficial (T14).
