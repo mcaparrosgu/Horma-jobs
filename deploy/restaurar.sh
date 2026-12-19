@@ -65,7 +65,7 @@ if diff "$TRABAJO/esperado.txt" "$TRABAJO/restaurado.txt" >&2; then registrar "f
 DOCS="${DOCS:-$TRABAJO/documentos}"
 mkdir -p "$DOCS"; tar -xf "$TRABAJO/archivos.tar" -C "$DOCS"
 (cd "$DOCS" && find . -type f -print0 | sort -z | xargs -0 -r sha256sum | sed 's/^\([0-9a-f]*\)  /huella \1 /') > "$TRABAJO/huellas.txt"
-grep '^huella ' "$TRABAJO/manifiesto.txt" > "$TRABAJO/huellas-esperadas.txt"
+grep '^huella ' "$TRABAJO/manifiesto.txt" > "$TRABAJO/huellas-esperadas.txt" || true  # sin documentos no hay huellas: grep sin coincidencias no es un fallo
 if diff "$TRABAJO/huellas-esperadas.txt" "$TRABAJO/huellas.txt" >&2; then registrar "huellas de documentos: iguales ($(wc -l < "$TRABAJO/huellas.txt") archivos)"; else registrar "huellas de documentos: DISTINTAS"; malo=1; fi
 
 if [ "$malo" -eq 0 ]; then registrar "restauración correcta en «$DESTINO»"; else registrar "restauración con diferencias"; exit 1; fi
