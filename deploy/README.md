@@ -11,7 +11,7 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 | `copia.sh` | Cada día a las 04:00: `pg_dump` + documentos + manifiesto (filas por tabla y `sha256` de cada documento), cifrado con `age` para las claves de `claves-copia.pub` (mínimo dos), subida con `rclone`, borrado de lo de más de 14 días y latido. Disco por encima del 80 %: latido de fallo. | El temporizador `horma-copia.timer` |
 | `restaurar.sh` | Restaura una copia en una base aparte y comprueba filas y huellas. Se niega con la base de producción salvo `--encima-de-produccion` y confirmación escrita. | Tú |
 | `latido-web.sh` | Cada 5 min: pide `/salud` y `/salud/cola` por el dominio público y da el latido al check `horma-web` (o `/fail`). | El temporizador `horma-latido.timer` |
-| `cerrar-22.sh` | Cierra el 22 al público: SSH solo por `wg0`. Se niega si la sesión no viene de la red privada o el túnel no tiene un apretón de manos reciente. Respaldo: la consola de Netcup. | Tú, por el túnel, en T16 |
+| `cerrar-22.sh` | Cierra el 22 al público: SSH solo por `wg0`. Se niega si la sesión no viene de la red privada o el túnel no tiene un apretón de manos reciente. Respaldo: la consola de Netcup, donde se entra como `root` con su contraseña (`horma` no tiene), y `ufw allow 22/tcp`. | Tú, por el túnel, en T16 |
 | `lib.sh` | Funciones comunes (no se ejecuta). | — |
 
 ## Orden de la primera vez
