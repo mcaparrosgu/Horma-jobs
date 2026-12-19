@@ -103,6 +103,8 @@ case "$*" in
   *login*) cat > "$STUB_LOGIN"; exit 0 ;;
   *pg_dump*) echo volcado ;;
   *alembic*) exit "${STUB_MIGRA_RC:-0}" ;;
+  *sha256sum*) if [ -n "${STUB_CADDY_VIEJO:-}" ] && { [ -n "${STUB_CADDY_ATASCADO:-}" ] || ! grep -q force-recreate "$STUB_LOG"; }; then
+                 echo "0000 /etc/caddy/Caddyfile"; else sha256sum "$HORMA_DIR/Caddyfile"; fi ;;
   *urlopen*) grep -qxF "$(cat "$STUB_ESTADO" 2>/dev/null)" <<< "${STUB_ROTAS:-}" && exit 1; exit 0 ;;
   *" up "*) echo "$HORMA_VERSION" > "$STUB_ESTADO" ;;
 esac
@@ -121,6 +123,7 @@ def servidor(tmp_path):
     origen.mkdir()
     _git(origen, "init", "-q", "-b", "main")
     shutil.copytree(DEPLOY, origen / "deploy")
+    (origen / "Caddyfile").write_text("localhost {\n}\n", newline="\n")
     shas = {}
     for v in ("A", "B", "C"):  # A y B, de main; C, de otra rama
         if v == "C":
@@ -230,3 +233,22 @@ def test_el_flujo_levanta_el_tunel_de_wireguard_antes_del_ssh():
     nombres = [p["name"] for p in pasos]
     assert nombres.index("Túnel de WireGuard") < next(i for i, n in enumerate(nombres) if n.startswith("Publicar por SSH"))
     assert "WG_CI_CONF" in f["jobs"]["publicar"]["env"]
+
+
+def test_si_caddy_ve_un_caddyfile_viejo_se_recrea_solo_caddy(servidor):
+    """19-dic: tras publicar, Caddy seguía con el Caddyfile anterior y la trastienda quedó abierta."""
+    r = servidor.publicar(servidor.shas["A"], STUB_CADDY_VIEJO="1")
+    assert r.returncode == 0, r.stderr
+    ll = servidor.llamadas()
+    assert "up -d --no-deps --force-recreate caddy" in ll and "se recrea" in r.stderr
+
+
+def test_si_caddy_ya_tiene_el_caddyfile_publicado_no_se_recrea(servidor):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    assert "force-recreate" not in servidor.llamadas()
+
+
+def test_si_caddy_sigue_sin_el_caddyfile_tras_recrearlo_la_publicacion_falla_y_avisa(servidor):
+    r = servidor.publicar(servidor.shas["A"], STUB_CADDY_VIEJO="1", STUB_CADDY_ATASCADO="1")
+    assert r.returncode == 7
+    assert "/fail" in servidor.llamadas()

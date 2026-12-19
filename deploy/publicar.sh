@@ -2,6 +2,21 @@
 # Publica en el servidor exactamente la versión <sha> de main (RF-18.12, RF-18.13).
 # Lo lanza la CI por SSH con la clave restringida (el SHA llega en SSH_ORIGINAL_COMMAND) o tú a mano:
 #   deploy/publicar.sh <sha>        publicar o volver atrás (un SHA ya publicado no migra)
+# Caddy lee el Caddyfile como archivo suelto: `git checkout` lo sustituye por otro y el contenedor sigue viendo el viejo
+# (Compose no lo recrea si solo cambia ese contenido; 19-dic: las pantallas de administración quedaron abiertas). Si lo
+# que ve Caddy no es el Caddyfile publicado, recrea solo `caddy` (unos segundos de corte) y vuelve a comprobarlo.
+comprobar_caddy() {
+  local publicado activo
+  publicado="$(sha256sum "$HORMA_DIR/Caddyfile" | cut -d' ' -f1)"
+  activo="$(dc exec -T caddy sha256sum /etc/caddy/Caddyfile 2>/dev/null | cut -d' ' -f1 || true)"
+  if [ "$publicado" != "$activo" ]; then
+    registrar "Caddy no tiene el Caddyfile publicado: se recrea"
+    dc up -d --no-deps --force-recreate caddy
+    activo="$(dc exec -T caddy sha256sum /etc/caddy/Caddyfile 2>/dev/null | cut -d' ' -f1 || true)"
+  fi
+  [ "$publicado" = "$activo" ]
+}
+
 # Todo va dentro de main() para que bash lo lea entero antes de que el checkout reemplace este archivo.
 set -euo pipefail
 
@@ -63,6 +78,7 @@ main() {
       if [ -n "$anterior" ]; then
         git checkout --quiet --force --detach "$anterior"
         HORMA_VERSION="$anterior" dc up -d --remove-orphans
+        HORMA_VERSION="$anterior" comprobar_caddy || registrar "Caddy no tiene el Caddyfile de $anterior"
       fi
       latido fallo
       return 6
@@ -72,6 +88,11 @@ main() {
 
   printf '%s\n' "$sha" > version
   grep -qx "$sha" versiones 2>/dev/null || printf '%s\n' "$sha" >> versiones
+  if ! comprobar_caddy; then
+    registrar "Caddy sigue sin el Caddyfile de $sha tras recrearlo: revisar a mano (¿pantallas de administración abiertas?)"
+    latido fallo
+    return 7
+  fi
   registrar "publicado $sha"
 }
 
