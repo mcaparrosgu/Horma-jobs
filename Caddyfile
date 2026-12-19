@@ -32,3 +32,8 @@
 		reverse_proxy api:8000
 	}
 }
+
+# `www.` redirige al dominio sin `www` (19-dic, T16): Caddy le saca su propio certificado y conserva la ruta y la consulta.
+www.{$HORMA_DOMINIO:localhost} {
+	redir https://{$HORMA_DOMINIO:localhost}{uri} permanent
+}
