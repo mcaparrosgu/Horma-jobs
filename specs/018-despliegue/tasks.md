@@ -164,7 +164,7 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   - **18-dic, primera publicación (`d048e391`, 29 s con migraciones):** hecha a mano por WireGuard, porque la clave restringida ejecuta el `publicar.sh` que ya está en el servidor (el arreglo solo vale desde la segunda vez). Caddy se reiniciaba en bucle: el volumen nuevo es de root y Caddy corre como 1000 (`/data/accesos.log: permission denied`). Desbloqueado con un `chown` único; arreglo permanente: servicio `caddy-permisos` en `docker-compose.prod.yml`. HTTPS con certificado de Let's Encrypt; `/salud` y `/salud/cola`, 200.
   - **Falta:** las `age` privadas, en sus sitios (Mar).
 - [ ] T16 — Primera publicación y comprobaciones en producción con datos inventados (D-261), antes de mudar los de
-  Mar: migraciones, HTTPS, entrada con Google, salida por el 587, cabeceras de `/static`, puertos abiertos vistos
+  Mar: migraciones, HTTPS, entrada con Google, salida de correo (el 587 no sale; el 2587 de SES sí), cabeceras de `/static`, puertos abiertos vistos
   desde fuera, el registro de accesos rotando (F27 H4), cinco tareas a la vez de usuarias distintas, una parada ordenada al publicar, una vuelta atrás, el
   aviso de Healthchecks.io por `horma-web` (los `worker` parados 15 min; D-380), la clave de ingesta cambiada sin parar, y el acceso por WireGuard
   (D-328): `deploy/cerrar-22.sh`, SSH y las pantallas de administración por la red privada, el 22 y esas pantallas cerrados desde fuera, publicar
