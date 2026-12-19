@@ -131,7 +131,7 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
   mudanza (~medio día de código).
 - **WireGuard (D-328, 11-dic; supuestos técnicos, D-262):** (1) el servidor escucha en un puerto UDP (51820), que no
   contesta a quien no tenga una clave dada de alta; (2) `ufw` deja abiertos 80, 443 y ese UDP, y el 22 solo por `wg0`, y
-  no antes de comprobar que se entra por la red privada; (3) «páginas de administración» es `/admin` de Horma: Caddy lo
+  no antes de comprobar que se entra por la red privada; (3) «páginas de administración» son `/costes`, `/envios`, `/ingesta`, `/catalogo` y sus `/api` (las rutas con `exigir_admin`) (Horma no tiene `/admin`; corregido el 19-dic): Caddy las
   sirve solo a la red de WireGuard y da 404 al resto; en el PC de Mar, la IP del servidor va por el túnel (se comprueba en
   T16); (4) la clave privada de cada equipo se genera en él y no pasa por el chat; la de la CI es fija, vive como secreto
   `WG_CI_CONF` del entorno `produccion` y el cortafuegos solo la deja llegar al 22, donde la clave SSH solo publica;

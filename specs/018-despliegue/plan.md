@@ -105,7 +105,7 @@ Carpeta nueva `deploy/`, con `README.md` (qué hace cada guion y en qué orden).
 - **WireGuard (D-328):** `deploy/cerrar-22.sh` (se puede repetir): instala WireGuard en el servidor, da de alta las claves
   públicas del PC de Mar y de la CI, abre su puerto UDP, comprueba que se entra por SSH por la red privada con la clave de
   siempre y, solo entonces, cambia `ufw` a 80, 443 y el UDP abiertos y 22 solo por `wg0`. La CI queda limitada al 22.
-  Caddy sirve `/admin` solo a la red de WireGuard y devuelve 404 al resto. `desplegar.yml` levanta el túnel con
+  Caddy sirve las pantallas de administración (`/costes`, `/envios`, `/ingesta`, `/catalogo` y sus `/api` (las rutas con `exigir_admin`)) solo a la red de WireGuard y devuelve 404 al resto. `desplegar.yml` levanta el túnel con
   `WG_CI_CONF` (secreto del entorno `produccion`) antes del paso SSH. Respaldo: la consola de Netcup (acceso por navegador, en su panel SCP)
   para volver a abrir el 22. Primera vez: el 22 sigue abierto hasta que T16 prueba el acceso por WireGuard.
 - **Secretos:** Mar rellena `.env.produccion` en su PC (ignorado por git, nunca por el chat) con las claves de fuera

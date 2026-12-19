@@ -13,5 +13,22 @@
 			roll_keep -1
 		}
 	}
-	reverse_proxy api:8000
+	# Pantallas y API de administración (las rutas con `exigir_admin`): solo por la red privada WireGuard (D-328, 19-dic).
+	# Desde fuera, 404 como si no existieran. La sesión de admin se sigue pidiendo. Los ingestores hablan con la API
+	# por la red interna de Docker, no por aquí. `remote_ip` es la IP del que conecta (10.77.0.2 por el túnel).
+	@admin {
+		path /costes /costes/* /envios /envios/* /ingesta /ingesta/* /catalogo /catalogo/*
+		path /api/costes /api/costes/* /api/admin/* /api/ingesta/* /api/fuentes /api/fuentes/* /api/claves /api/claves/*
+		path /api/catalogo /api/catalogo/* /api/ofertas /api/ofertas/total /api/matches/*/exportar
+	}
+	@fuera_del_tunel {
+		not remote_ip 10.77.0.0/24
+	}
+	handle @admin {
+		respond @fuera_del_tunel 404
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy api:8000
+	}
 }

@@ -85,7 +85,7 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
   abiertos al público, más el UDP de WireGuard (D-328: el 22 solo responde por la red privada); actualizaciones de seguridad automáticas; el `.env.produccion` legible solo por su dueño; y una clave de
   publicar que solo puede publicar.
 - **RF-18.17b** *(D-299, D-328)* SSH y las páginas de administración DEBERÁN poder usarse solo desde una red privada
-  WireGuard propia: el puerto 22 se cierra al público y Caddy no sirve `/admin` fuera de ella. GitHub Actions DEBERÁ
+  WireGuard propia: el puerto 22 se cierra al público y Caddy no sirve fuera de ella las pantallas de administración (`/costes`, `/envios`, `/ingesta`, `/catalogo` y sus `/api`). GitHub Actions DEBERÁ
   entrar en esa red, con una clave fija limitada a publicar. La consola del proveedor (en Netcup, la de su panel SCP) DEBERÁ quedar de respaldo: SI WireGuard
   falla, ENTONCES esa consola DEBERÁ bastar para volver a abrir el 22.
 - **RF-18.18** *(D-336: `HORMA_CLAVE_DATOS` la guarda además Mar aparte, fuera del servidor, como las privadas de las
@@ -134,7 +134,7 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 **Parte 2 (puerta, PRD: recorrido completo de Mar en producción y una restauración de la copia hecha):**
 - Desde fuera solo responden los puertos 80 y 443 y el UDP de WireGuard (el 22, no); SSH con contraseña o como `root` se rechaza, y por la red
   privada de WireGuard se entra solo con clave (D-328).
-- `/admin` responde por la red privada y no por el dominio público; GitHub Actions publica entrando por WireGuard.
+- Las pantallas de administración responden por la red privada y no por el dominio público; GitHub Actions publica entrando por WireGuard.
 - Ninguna rama que no sea `main` se publica; una vuelta atrás funciona sin tocar la base.
 - La clave de ingesta se ha cambiado una vez sin parar la ingesta.
 - Con los `worker` parados 15 minutos y una tarea pendiente, a Mar le llega el aviso del servicio externo.
