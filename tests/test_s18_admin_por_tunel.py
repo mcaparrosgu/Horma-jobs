@@ -9,12 +9,18 @@ from pathlib import Path
 import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
-CADDYFILE = (RAIZ / "Caddyfile").read_text(encoding="utf-8")
+CADDYFILE_COMPLETO = (RAIZ / "Caddyfile").read_text(encoding="utf-8")
+CADDYFILE = CADDYFILE_COMPLETO.split("\n# `www.`")[0]  # el bloque principal; el de `www.` se prueba aparte
 ADMIN = ["/costes", "/envios", "/ingesta", "/catalogo", "/api/costes", "/api/costes/codigos", "/api/admin/envios/estado",
          "/api/ingesta/resumen", "/api/fuentes", "/api/claves", "/api/catalogo", "/api/ofertas", "/api/ofertas/total",
          "/api/matches/7/exportar"]
 USUARIA = ["/", "/salud", "/static/app.js", "/api/envio", "/api/envio/registro", "/api/ofertas/propias",
            "/api/ofertas/7/original", "/api/recomendaciones", "/api/matches/7/puntuar", "/ofertas", "/perfil"]
+
+
+def test_www_redirige_al_dominio_sin_www_conservando_la_ruta():
+    """Supuesto técnico (D-262): redirección permanente (301) con la ruta y la consulta; el certificado de `www.` lo pide Caddy."""
+    assert re.search(r"^www\.\{\$HORMA_DOMINIO:localhost\} \{\n\tredir https://\{\$HORMA_DOMINIO:localhost\}\{uri\} permanent\n\}", CADDYFILE_COMPLETO, re.M)
 
 
 def test_la_red_privada_es_la_del_tunel():
