@@ -90,6 +90,7 @@ log = logging.getLogger("horma.worker")
 
 
 MOTIVO_CERRADA = "La oferta ya no está abierta: no se ha gastado nada."
+MOTIVO_CUENTA_CERRADA = "cuenta cerrada"
 
 
 class OfertaCerrada(Exception):
@@ -645,6 +646,15 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
 
 
 def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: float) -> str:
+    if tarea["usuaria_id"]:   # F27 H5 (RF-15.10): si pidió la baja mientras corría, no se guarda nada suyo
+        with sesion() as s:
+            cerrada = s.execute(text("select cuenta_cerrada(:u)"), {"u": tarea["usuaria_id"]}).scalar_one()
+        if cerrada:
+            with sesion() as s:
+                if manejador:
+                    manejador.marcar_error(s, tarea, MOTIVO_CUENTA_CERRADA)
+                repo_tareas.actualizar(s, tarea["id"], "error", 0.0, MOTIVO_CUENTA_CERRADA)
+            return "error"
     motivo = None
     # Llegar al tope de lo que hace sola no es un fallo ni se avisa: lo puntuado ya está guardado (RF-17.13).
     # El flujo envuelve el corte en `ErrorDePaso`: se mira también lo gastado.

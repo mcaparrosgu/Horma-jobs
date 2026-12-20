@@ -6,7 +6,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from horma.web import legal
-from horma.web.auth.sesion import exigir_csrf, exigir_csrf_con_baja, usuaria_actual, usuaria_con_baja
+from horma.web.auth.sesion import en_baja, exigir_csrf, exigir_csrf_con_baja, usuaria_actual, usuaria_con_baja
 from horma.web.services import cuenta as servicio
 
 router = APIRouter()
@@ -60,7 +60,7 @@ def politica_vista(request: Request, usuaria_id: int = Depends(usuaria_actual)) 
 def estado(request: Request, usuaria_id: int = Depends(usuaria_con_baja)):
     """Para la pantalla de recuperar: la fecha del borrado y el CSRF (con la baja no hay `/api/yo`)."""
     return {**servicio.estado_de_baja(request.app.state.engine, usuaria_id),
-            "csrf": request.session.get("csrf", ""), "cerrada": bool(request.session.get("cuenta_cerrada"))}
+            "csrf": request.session.get("csrf", ""), "cerrada": en_baja(request, usuaria_id)}
 
 
 @router.post("/api/cuenta/baja", status_code=204, dependencies=[Depends(exigir_csrf)])
