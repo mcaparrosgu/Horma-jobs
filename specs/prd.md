@@ -43,7 +43,7 @@ y descarga. Corre en local, con datos inventados y 12 agentes en uso.
 
 **Qué falla hoy en Horma.**
 - La compatibilidad no es fiable: 0,67-0,71 de los casos dentro de ±10 puntos (21 casos) al decidir este PRD. Tras la
-  spec 012 llega a 0,907-0,926 (60 casos), pero con rechazos graves y sin aprobar la revisión a ciegas (D-127).
+  spec 012 llega a 0,907-0,926 (60 casos), pero con rechazos graves y sin aprobar la revisión a ciegas (D-127; examen del 20-dic: 14 de 20, pide 17).
 - Pocas ofertas de España: dos fuentes activas (Jobicy y Himalayas) más las que pega la usuaria.
 - Nadie comprueba el PDF final, que es lo que lee la empresa.
 - No hay textos legales, ni borrar la cuenta, ni descargar los datos: no puede entrar ninguna usuaria real.
@@ -177,7 +177,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
   recomendaciones.
 - **Depende de:** el paso 1. Cerrado como «medido, B11 sin aprobar» (D-127): se retoma antes de usuarias reales. El
   examen es la revisión a ciegas de Mar sobre 20 recomendaciones reales: aprueba con 17 de 20 en su franja, ninguna
-  a dos y 0 datos inventados (D-116).
+  a dos y 0 datos inventados (D-116). Examen del bloque R (20-dic): 14 de 20, la 3 y la 14 a dos franjas, 0 inventados; sin aprobar.
 
 ### Paso 5 · Ingesta y vigilancia (spec 014)
 
