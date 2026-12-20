@@ -196,7 +196,8 @@ bloque y se fusiona entero tras T18.
 
 ### X · `lotes-medida` (RF-17.39 a 17.52; D-376 a D-378) — carril B; ≤ 3 USD, sobre aparte, solo en T25 y T26 (y T27, si falta)
 🔒 Firma de Mar. T22 en adelante, además, 🔒 la regla del `matcher` (D-386) fusionada y examinada. T25 puede ir antes.
-- [ ] T20 — 🛑 Aclaraciones, spec, plan y tareas del bloque X, firmadas por Mar con su resumen de una página.
+- [ ] T20 — 🛑 Aclaraciones, spec, plan y tareas del bloque X, firmadas por Mar con su resumen de una página. *X-P2,
+  decidida (D-389); falta X-P1, tras F30: entonces se ajusta la spec y se firma.*
 - [ ] T21 — Registro (RF-17.48): migración con las columnas de `llm_llamadas` y `tareas`, y la puerta y el worker que las
   llenan. **Antes del examen de D-386.**
   - **Test:** con una respuesta que trae 700 tokens de pensamiento de 1.500, se guardan los dos; sin el desglose, nulo; una

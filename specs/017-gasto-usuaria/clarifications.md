@@ -289,6 +289,11 @@ para medir por tramos; confirmar, aparte), **D-377** (lotes para lo que nadie es
 la política) y **D-378** (primera tanda de 10, el resto de 30). **D-386** (20-dic): antes, la regla de la nota del `matcher`.
 
 ### Preguntas para Mar (en su resumen)
+**Estado (20-dic, por la coordinadora).** X-P2, **decidida: completarla (D-389)**. X-P1, **sin decidir**: lo mira Fable en F30 y
+la spec se ajusta después. Mar, ~14:35: «3, que valore pprofesionalidad en el método y ahorro y eficiencia/eficacia», a
+«¿Cómo las puntúa Horma?» (la 3 era «Que lo mire Fable»). X-P3, **sin firmar**: contestó «Sí, la firmo (Recomendado)»
+(~14:20) para firmar con lo que eligiera en las otras dos, y X-P1 sigue abierta.
+
 | # | Pregunta | Recomendada | Alternativas |
 |---|---|---|---|
 | X-P1 | Al abrir Ofertas, D-377 (todo por lotes, ~1 h) choca con D-378 (primeras notas en ~16-23 s). Y de los tres usos de D-377, dos casi no ahorran. ¿Qué va por lotes? | **A** · 10 en vivo y el resto por lotes; «Cómo escribes» y «Preparar mañana», en vivo. −1,0 a −2,0 USD por pase usado entero | B · todo lo que puntúa sola, por lotes: ~0,6-0,9 USD más de ahorro, pero al abrir no hay ninguna nota nueva en ~1 h. C · puntuar de madrugada, antes de que abra: ahorra como B y las notas están listas, pero se paga también por quien no entra, y Mar ya descartó la hora fija (D-274) |
