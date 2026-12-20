@@ -255,8 +255,9 @@ cambia cómo se repara, no qué se comprueba. Se construye con #150 (D-331) dent
   en los 29 casos medidos el 11-dic. SI no, Mar decide con el coste medido (D-286).
 
 ### X · Lotes y medida del ahorro (D-376 a D-378; informe F29; PRD US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09)
-**Sin firmar.** Puntuar pesa tanto como redactar y la API de lotes de Anthropic cuesta la mitad, a cambio de esperar:
-la mayoría vuelve en menos de 1 h y todos en 24 h como mucho. Hoy solo la usa la ingesta (RF-14.18). **Qué quita:**
+**Sin firmar:** falta decidir qué va por lotes (X-P1, informe F30); RF-17.39 y 17.43 pueden cambiar.
+
+Puntuar pesa tanto como redactar y la API de lotes de Anthropic cuesta la mitad, a cambio de esperar: la mayoría vuelve en menos de 1 h y todos en 24 h como mucho. Hoy solo la usa la ingesta (RF-14.18). **Qué quita:**
 nada; amplía la vía de lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
 
 **Lotes con datos de usuarias**
@@ -284,7 +285,7 @@ nada; amplía la vía de lotes que ya hay, sin servicio, cuenta ni pantalla nuev
   de RF-4.7b, sin identificadores. Una vez al día DEBERÁ buscar lotes que no tenga anotados, cancelarlos y borrarlos.
 - **RF-17.46** *(Baja; RF-15.10.)* CUANDO la usuaria pida la baja, Horma DEBERÁ cancelar sus lotes en marcha, no guardar
   nada de ellos y borrarlos en cuanto Anthropic lo permita.
-- **RF-17.47** *(Encender; D-377.)* Los lotes con datos de usuarias DEBERÁN estar apagados de fábrica; apagados, todo
+- **RF-17.47** *(Encender; D-377 y D-389.)* Los lotes con datos de usuarias DEBERÁN estar apagados de fábrica; apagados, todo
   funciona como antes de este bloque. SOLO DEBERÁN encenderse con la política publicada, en versión nueva (RF-15.22), con
   esta frase en «Quién más los ve»: «Anthropic puede conservar lo que le enviamos hasta 30 días; si sus sistemas lo marcan
   por un posible uso indebido, hasta 2 años.», y con la línea de los lotes en la evaluación de impacto.
