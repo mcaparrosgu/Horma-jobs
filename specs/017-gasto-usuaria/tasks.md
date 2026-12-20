@@ -232,8 +232,8 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     agente cambiado queda marcada en el resultado y no cuenta para la puerta del set.
 - [ ] T26 — 🛑 Medida, tramos 2 y 3 (≤ 2,0 USD), solo lo que digan las reglas de parada. Lo que valga, a Mar con las cifras
   y el coste de confirmarlo (RF-17.51). F1-E6, cerrada o reabierta, en la 012.
-- [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes: el OK de Mar a la frase de «La nota de encaje»**, la política
-  publicada con las dos frases y la línea de la evaluación de impacto, comprobadas. Después, `LOTES_USUARIAS` en el servidor y
+- [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes:** la política publicada con las dos
+  frases, ya aprobadas por Mar (D-389 y D-391), y la línea de la evaluación de impacto, comprobadas. Después, `LOTES_USUARIAS` en el servidor y
   un lote real con la cuenta de Mar, recogido y **comprobado en la consola de Anthropic que ya no está**.
   - **Se anota tras una semana (F30, apartado 5):** cuánto tarda un lote de 20-40 ofertas, a qué hora acaba la ingesta,
     cuántos días el lote ha llegado antes que ella, cuántas ofertas nuevas al día y el coste real por día.

@@ -293,12 +293,13 @@ la política) y **D-378** (primera tanda de 10, el resto de 30). **D-386** (20-d
 |---|---|---|---|
 | X-P1 (D-391) | Cuándo puntúa Horma las ofertas nuevas, con el informe F30 (~14:50). D-377 (todo por lotes, ~1 h) chocaba con D-378 (primeras notas en ~16-23 s) | **E** («E · Antes de que entre (Recomendado)»): por lotes cuando llegan las ofertas del día, para quien ha entrado en los últimos 3 días; si lleva más sin venir, 10 en ~20 s y el resto en ~1 h. −1,5 USD por pase [E]; 1-2 días más de trabajo | A · 10 en vivo y el resto por lotes: −0,8 a −1,2 USD por pase. B · todo por lotes: −1,5, pero sin ninguna nota nueva en ~1 h. C · de madrugada, a todas: se paga por quien no entra (descartada en D-274). D · como hoy: no ahorra |
 | X-P2 (D-389) | La frase de la política de D-377 («hasta 30 días») se queda corta: lo marcado por posible uso indebido, hasta 2 años (~14:20) | **Completarla** («Completarla (Recomendado)») | Dejarla como estaba |
-| X-P3 (D-391) | Firma del bloque, con los supuestos de abajo (~14:50) | **Firmado** («Sí, la firmo (Recomendado)»). Condición: la frase nueva de la política por la opción E se le enseña antes de publicarla (RF-17.47) | Cambios |
+| X-P3 (D-391) | Firma del bloque, con los supuestos de abajo (~14:50) | **Firmado** («Sí, la firmo (Recomendado)»). Condición: la frase nueva de la política por la opción E se le enseña antes de publicarla. Vista y aprobada el 20-dic por la tarde: «Sí, así (Recomendado)» (RF-17.47) | Cambios |
+| X-P4 (D-391) | «Preparar mañana» y «Cómo escribes», que D-377 mandaba por lotes (20-dic, tarde) | **En vivo, sin lotes** («Al momento, como hoy (Recomendado)») | Por lotes, como en D-377 |
 
 **Por qué «Cómo escribes» y «Preparar mañana» en vivo (X-P1).** «Cómo escribes» cuesta ~0,015 USD, una vez por usuaria: el
 lote ahorra menos de un céntimo, y la primera carta podría salir sin su forma de escribir. «Preparar mañana» ahorraría ~0,08 USD
 por candidatura en un caso raro (solo al agotar los 2 USD del día), pero son 3-5 llamadas encadenadas: varios lotes
-seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda (RF-10.19f). Recorta D-377.
+seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda (RF-10.19f). Recorta D-377; confirmado por Mar (X-P4).
 
 ### Comprobado (20-dic)
 | Qué | Dónde | Qué implica |

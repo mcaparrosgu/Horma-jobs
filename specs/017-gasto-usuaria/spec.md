@@ -301,9 +301,9 @@ lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
   impacto y la política publicada, en versión nueva (RF-15.22), con estas dos frases:
   - En «Quién más los ve» (D-389): «Anthropic puede conservar lo que le enviamos hasta 30 días; si sus sistemas lo marcan
     por un posible uso indebido, hasta 2 años.».
-  - En «La nota de encaje», **pendiente del OK de Mar** (bloquea el encendido, T27; no la construcción): «Con un pase, si
-    has entrado en los últimos días, comparamos tu perfil con las ofertas nuevas cuando llegan, aunque ese día no entres,
-    para que las encuentres ya puntuadas. Tu perfil va a Anthropic sin tu nombre completo ni tu contacto.».
+  - En «La nota de encaje» (D-391; aprobada por Mar el 20-dic): «Con un pase, si has entrado en los últimos días,
+    comparamos tu perfil con las ofertas nuevas cuando llegan, aunque ese día no entres, para que las encuentres ya
+    puntuadas. Tu perfil va a Anthropic sin tu nombre completo ni tu contacto.».
 
 **Medida**
 - **RF-17.48** *(Registro.)* Cada llamada al modelo DEBERÁ guardar cuántos tokens de su salida son de pensamiento y, en
