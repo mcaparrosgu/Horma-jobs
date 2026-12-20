@@ -158,7 +158,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
     sigue tras una versión nueva del perfil; «Quitar mi valoración» devuelve el 75. Ninguna llamada al modelo.
   - **Navegador:** 1280 y 390 px, claro y oscuro.
 - [x] T20 — Landing revisada: promete solo lo que funciona.
-- [ ] T21 — Cierre del paso (D-127: 15 de 20, sin aprobar; el examen nuevo, en el bloque R). 🛑 Revisión de Mar sobre 20
+- [x] T21 — Cierre del paso (D-127: 15 de 20, sin aprobar; el examen nuevo, en el bloque R). **Medido el 20-dic, sin aprobar: 14 de 20; ver su resultado en el bloque R.** 🛑 Revisión de Mar sobre 20
   recomendaciones (a ciegas si T14 se cierra como «medida»: apunta la franja antes de ver la nota; D-113; aprueba con 17 de 20 en su franja, ninguna a dos y 0 datos
   inventados, D-116) y prueba manual (lote 2, con B4, D-124; la espera del modelo al puntuar sube a 240 s, D-126);
   `specs/index.md`, PRD y `docs/decisiones.md` al día; PR.
@@ -242,6 +242,24 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     se puntuaron las 33 (0,18 USD de 0,3) y por código salieron 20, repartidas entre las franjas. Las dos hojas, preparadas.
 - **T21** (su casilla, en el bloque V) — 🛑 Revisión a ciegas de Mar (~1,5 h). Aprueba con D-116: 17 de 20 en su franja, ninguna a dos
   y 0 datos inventados. En cada fallo, una línea con el porqué. Después, spec, `specs/index.md` y PRD al día.
+  - **Resultado (20-dic): 14 de 20 en su franja (pide 17); no aprueba.** La 3 y la 14 caen a dos franjas; 0 datos inventados (revisión
+    contra el perfil). Paso «medido, sin aprobar», sin más cambios, examen ni gasto (regla de parada). Mar contestó en botones con el
+    resumen del perfil delante, no con el perfil entero; la 3 y la 5 las puso las últimas al ordenar las cinco y las subió después de
+    saber lo marcado en «Qué buscas». Con las anteriores tampoco aprobaba.
+  - **Fallos y porqué (confirmados por Mar):** 3 (Horma 35, Mar «muy compatible»): «no pide experiencia y la usuaria ha seleccionado
+    puestos como jefa de partida» · 7 y 10 (30 y 40, Mar «no te la recomendamos»): limpiar habitaciones es otro oficio y no tiene
+    experiencia · 9 y 13 (70 y 82, Mar «compatible»): sabe de sala, pero no constan copas ni coctelería · 14 (50, Mar «no te la
+    recomendamos»): le faltan el título de limpieza y la experiencia en cocina.
+  - **Diagnóstico de la 3 (solo lectura, sin arreglar):** RF-12.37 no se aplicó porque no le tocaba. `relacion_que_cuenta`
+    (`horma/tools/acotar_nota.py`) solo convierte `otro_oficio` en `buscada`; el modelo marcó esta oferta `afin`, sin marcas de requisitos
+    (no lista ninguno). La nota 35 es la del modelo (`nota_modelo` 35), sin acotar. «Jefe de partida de cocina» sí está marcado, con
+    «Jefe de partida» entre sus sinónimos; la explicación dice «no consta puesto de cocina». Es decir, el fallo es de la nota del modelo
+    para una oferta afín de otro puesto sin requisitos, no del comprobador de RF-12.37; arreglarlo es cambiar el prompt o la regla
+    (D-113: no se toca). **La 5** (80): no hay fila con ese título en la base de `main` para la usuaria 100; sin comprobar.
+  - **Tanda de 10 (D-378), de lo guardado:** el puntaje del 17-dic quedó en `matches` en dos tandas (10 filas a las 15:04:54 y 21 a las
+    15:06:00; la diferencia, ~65 s). **La espera real y el coste por tanda no constan:** `llm_llamadas` no guarda las llamadas del
+    `matcher` de esa pasada (solo `analizador-oferta`) y la hora de inicio no se registró. Lo único medido es el total de T36: 0,18 USD
+    por 33 ofertas.
 
 **Regla de parada**
 - **Tiempo:** lo que no esté el 18-dic por la noche, no entra. Ceden, por orden, T35, T34 y T33; nunca T32, T15 ni T36.
