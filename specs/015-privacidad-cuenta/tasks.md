@@ -174,6 +174,39 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T22 — 🛑 Lote de pruebas de Mar en el servidor (≤ 0,5 USD), puerta del paso 4 y cierre: suite en verde,
   `specs/index.md` y PRD al día, y PR.
 
+### P · `filtro-ampliado` (RF-15.43 a 15.46 y RF-15.7; F27, H1, H8 y H10) — tras la 020; ≤ 0,6 USD
+T41 es del carril A (H5). Orden: T43 antes que T44, para no ampliar sobre el fallo.
+
+- [ ] T42 — 🛑 Aclaraciones, spec, plan y tareas del bloque P: las firma Mar por su resumen de una página.
+- [ ] T43 — Lo del oficio no se quita, en las dos barreras (RF-15.45).
+  - **Test:** se quedan, en el filtro y en el perfil (extraído y escrito a mano), «Técnico Superior en Imagen para el
+    Diagnóstico», «Diagnóstico de averías en vehículos», «Profesora de Religión en primaria», «Enfermera en la Unidad de Salud
+    Mental», «Integradora social con población gitana», «Practicante de Contabilidad en Banco Andino», «Colegio Madre de Dios»,
+    «Universidad Católica de Valencia», «Gestión de nóminas y afiliación a la Seguridad Social», «Tramitación de NIE y DNI
+    para clientes», «Startup nacida en 2015», «Atención a niños de 3 a 6 años de edad» y «Soy auxiliar de personas con discapacidad»;
+    se quitan «Atiendo a personas mayores y tengo discapacidad», «Trabajo con niños. Soy celiaca», «Mi diagnóstico es TDAH» y
+    todo lo que hoy ven las dos barreras en sus tests; en una oferta, «personas jóvenes» se sigue viendo.
+- [ ] T44 — Filtro ampliado (RF-15.5 y RF-15.44), también en la edición del perfil y en «ideas para medir logros».
+  - **Test:** los 12 casos de F27 (H1); «Soy ecuatoriana», «Tengo 42 años y mucha energía», «33 % de discapacidad», «Superé un
+    cáncer en 2019», «Miembro del comité de empresa», «Concejala de Podemos», «Permiso de trabajo en vigor», «Nationality: Spanish»,
+    «Date of birth: 12/03/1985» y «Data de naixement: 12/03/1985»; «Española», «42 años» y «12/03/1985», solo en la cabecera. Se
+    quedan: «Tengo 20 años de experiencia», «Concejala de Cultura», «Administrativa en CCOO», «Formación en autismo y TDAH»,
+    «Español, inglés B2», «Permiso de conducir B», «Certificado de manipulación, 12/03/2019» y la fecha de una carta. En los textos de
+    `evals/`, lo único nuevo que quita es «Edad: 27 años»; un CV de 28.000 caracteres, en menos de 1 s.
+- [ ] T45 — Nombre de pila en saludo y firma (RF-15.43).
+  - **Test:** se tapa en «Un saludo, Lucía», «Atentamente,» con «Lucía» dos líneas después, «Fdo.: Lucía», «Gracias por su tiempo, Lucía», «Soy
+    Lucía», «me llamo lucía», «Lucia F. Gomez» y «Un saludo,» con «Mar» debajo; no en «Hotel Mar», «Mar Menor», «color Rosa»,
+    «Colegio El Pilar», «soy clara y directa» ni «Lucía vive en Madrid»; repuesto, el texto es idéntico y las citas casan (RT-08).
+- [ ] T46 — Test de RF-15.7 completo (H10): una línea de cada categoría nueva y el nombre en la firma, en todos los agentes, en el
+  reintento y, con base, en `lotes.peticiones` con filas reales. 🛑 Eval `perfil` pasando por `limpiar`:
+  `horma eval correr perfil --tope-coste 0.6`, con la firma de T42.
+  - **Test:** falla al quitar un patrón nuevo cualquiera; el eval no baja de su umbral (si baja, para y se lo trae a Mar con los casos).
+- [ ] T47 — Textos (RF-15.2, 15.20 y 15.46), recuento de lo guardado y cierre.
+  - **Test:** los textos son los de la spec; en `static/` no queda «la IA no lo ve» sin «completo», ni «no guarda datos delicados» ni «no guarda los
+    datos delicados»; capturas a 1280 y 390 px, en claro y en oscuro, de Perfil, la entrevista, la portada, la política y proveedores.
+  - **Recuento, solo lectura,** donde estén los datos de Mar: cuántos documentos y respuestas cambiarían con el filtro nuevo; ella
+    los vuelve a subir o los edita, y su perfil recupera lo que T43 le devuelva. Suite en verde, `specs/index.md` y PR.
+
 ### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril B (D-362); 0 USD
 - [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
   `correo_ofertas`.

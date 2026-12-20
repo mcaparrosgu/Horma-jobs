@@ -46,7 +46,8 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
 ### E · La entrevista (RF-9.7 a 9.7g)
 - **RF-16.5** CUANDO la usuaria tenga perfil, «Tu entrevista» DEBERÁ ofrecer «Empezar mi entrevista» con «Unos 25
   minutos. Puedes dejarla a medias y seguir luego.» y, debajo, «Cuenta solo lo profesional. No hace falta que hables
-  de salud, familia, creencias ni de nada personal: Horma no guarda los datos delicados.» (D-271 y D-276; solo ahí).
+  de salud, familia, creencias ni de nada personal: Horma no guarda los datos delicados.» (D-271 y D-276; solo ahí). *(Spec
+  015, RF-15.46, D-366: el aviso pasa a decir «los que detecta» al construirse su bloque P.)*
   CUANDO lo pulse, Horma DEBERÁ preparar la entrevista inicial: 10-12 preguntas del catálogo, en sus tres partes. SI
   no hay huecos ni avisos, la entrevista DEBERÁ hacerse igual.
 - **RF-16.6** Cada hueco (RF-9.1) sin dar por visto ni preguntado antes DEBERÁ tener una pregunta escrita por
@@ -89,7 +90,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   9, edad, nacionalidad o documentos de identidad, y las que cuentan una baja propia, con motivo o sin él (D-333); esas
   líneas NO DEBERÁN guardarse. Horma DEBERÁ enseñarle en ese
   momento qué ha quitado: «Hemos quitado esto porque Horma no guarda datos delicados. Si hace falta, escríbelo sin el
-  dato delicado.».
+  dato delicado.». *(Spec 015, RF-15.46: texto nuevo al construirse su bloque P.)*
 - **RF-16.16** Las respuestas son texto no fiable: las instrucciones que contengan DEBERÁN registrarse y no
   ejecutarse (RT-07).
 - **RF-16.17** *(Spec 020, D-329: lo sustituye RF-20.20 al construirse su bloque E.)* «Contar algo más» DEBERÁ estar siempre en «Tu entrevista»: la usuaria escribe o dicta, por su cuenta,
