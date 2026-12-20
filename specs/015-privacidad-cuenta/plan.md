@@ -178,3 +178,39 @@ Rutas relativas a `horma/web/`.
 Descartado: cifrar los originales de hoy (sin consentimiento); borrado a los 30 días (opción 2 de F25-D1);
 descifrar a un archivo temporal; preguntar solo si se detecta algo (el filtro no es infalible) y guardar el archivo en el
 servidor mientras contesta (D-353).
+
+## Rama `filtro-ampliado` (bloque P; RF-15.43 a 15.46) — tras la 020, ≤ 0,6 USD
+Rutas relativas a `horma/`. Sin migración, dependencias ni piezas nuevas: tres módulos que ya existen y textos.
+
+- **Lo del oficio, en un solo sitio (`tools/datos_delicados.py`):** `sin_lo_del_oficio(plano)` borra del texto, antes de buscar, lo que
+  habla de otras personas o del trabajo; los patrones se aplican a lo que queda. La usan las dos barreras. Aparta:
+  - un grupo de personas y hasta ocho palabras detrás («personas», «pacientes», «alumnado», «niños», «familias», «población»…),
+    parando en la puntuación y en la primera persona («…y tengo», «soy», «mi»), para que «Atiendo a personas mayores y tengo
+    discapacidad» se vea;
+  - expresiones fijas: «imagen para el diagnóstico», «diagnóstico de/por…» (sin dos puntos ni «mi»), «profesora de religión», centro +
+    «católico/religioso», «edad media», «tercera edad», «edades», «preparación al nacimiento», «empresa … nacida», «casa viuda de».
+- **Filtro ampliado (mismo archivo):** tres niveles.
+  1. *En cualquier línea,* frases en primera persona, etiquetas y cargos. Salud: «tengo», «padezco», «me diagnosticaron», «mi diagnóstico es», «superé»… + una
+     condición de una lista (TDAH, TEA, epilepsia, diabetes, cáncer, esclerosis, fibromialgia, VIH, ansiedad, depresión…), «en
+     tratamiento oncológico/médico/psicológico», «discapacidad» con un %. Partidos y sindicatos, solo tras un cargo o una
+     adhesión: «podemos», «uso» y «sumar» son palabras corrientes.
+  2. *Un tramo entero entre separadores* («·», «|», «;», coma, paréntesis, guion o varios espacios): adjetivos de salud y de
+     religión, «de etnia gitana», y lo que empieza por «nacida en», «natural de», «de origen» o «en tratamiento».
+  3. *Solo en la cabecera:* gentilicio, edad y fecha sueltos. Va en `limpiar`, que ve el documento entero; `filtrar` (textos
+     sueltos) no tiene cabecera. «Español» no cuenta si en la línea hay otro idioma o un nivel.
+- **Segunda barrera (`tools/rasgos_personales.py`):** `rasgos_personales(texto, de_ella=False)`. Con `de_ella=True` pasa antes por
+  `sin_lo_del_oficio`: en `flows/perfilar.py`, `web/services/perfil.py` y las comprobaciones del CV y la carta
+  (`web/services/candidaturas.py`, `flows/candidatura.py`). Ofertas, explicaciones del `matcher`, guía de estilo y evals siguen
+  igual: «buscamos personas jóvenes» se tiene que ver. La edición del perfil mira también `tiene_dato_delicado(…, contado=True)`.
+- **«Ideas para medir logros» (`web/services/ideas_logros.py`):** `filtrar` sobre cargo y descripción; si el cargo se queda vacío,
+  solo las preguntas generales, sin llamar al modelo.
+- **Nombre de pila (`llm/marcadores.py`):** cuatro patrones más en `_patrones_del_nombre`, con el nombre en un grupo, y la
+  comprobación de la mayúscula sobre el texto original. Se repone como los demás marcadores.
+- **Eval (`evals.py`):** la entrada de `perfil` pasa por `limpiar`.
+- **Textos (RF-15.46):** `static/perfil.html`, `textos.js`, `index.html`, `privacidad.html` y `proveedores.html`, o donde los haya dejado la
+  020; `legal.py`, en la versión única del paso 7 (D-311). `docs/revision-lineas-rojas.md`, fila de Anthropic: «los datos
+  delicados que el filtro detecta» (cambia la redacción, no lo firmado).
+
+**Cruces:** `textos.js` y las pantallas de Perfil los tocan `perfil-vistas` y `cuenta` (020) y T61 de la 014: esta rama, detrás.
+Descartado: un modelo que detecte nombres o datos delicados (habría que mandárselos, o alojarlo); quitar solo el trozo
+de la línea (deja medias frases en el CV); una pantalla para revisar las líneas una a una (descartada el 7-dic, pregunta 2).
