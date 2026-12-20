@@ -581,6 +581,22 @@ def pdfs_sin_guardar(engine: Engine, usuaria_id: int, candidatura_id: int) -> di
             if c[f"{cual}_pdf"] is None and (c[f"{cual}_contenido"] or "").strip()}
 
 
+def pdfs_en_el_ultimo_diseno(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict[str, bytes]:
+    """Los PDF de una aprobada compuestos ahora con el último diseño que eligió, para «Descargar mis datos».
+    Lo guardado al aprobar no se toca y la copia de lo enviado a una empresa (`envios`) no cambia nunca."""
+    with sesion_de(engine, usuaria_id) as s:
+        c = repo.detalle(s, candidatura_id)
+        if c is None or not _aprobada(s, c):
+            return {}
+        elegido = _diseno(s, usuaria_id, None)
+        contacto, nombre = servicio_contacto.para_pdf(s)
+    return {f"{cual}_pdf": generar_pdf(
+                c[f"{cual}_contenido"],
+                f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}",
+                cual, contacto=contacto.linea() or None, nombre=nombre, diseno=elegido)
+            for cual in ("cv", "carta") if (c[f"{cual}_contenido"] or "").strip()}
+
+
 def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str,
                   diseno: str | None = None) -> bytes:
     """PDF del CV adaptado o de la carta. Solo desde que se aprobó (RF-3.8c). Con `diseno` se compone ahora

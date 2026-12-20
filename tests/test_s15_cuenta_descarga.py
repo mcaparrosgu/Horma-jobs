@@ -78,3 +78,29 @@ def test_el_zip_lleva_lo_suyo_y_nada_de_otra(app, motor_app, archivos):  # noqa:
 
 def test_sin_sesion_no_hay_descarga(app):
     assert TestClient(app).get("/api/cuenta/descarga").status_code == 401
+
+
+def test_el_zip_lleva_lo_aprobado_en_el_ultimo_diseno_y_no_toca_lo_guardado(app, motor_app, monkeypatch):
+    # S11: el .zip lleva el último diseño elegido; lo guardado al aprobar sigue intacto en la fila
+    import horma.web.services.candidaturas as servicio
+
+    usadas = []
+
+    def falso(texto, titulo, tipo, **kw):
+        usadas.append(kw["diseno"])
+        return b"%PDF-en-" + kw["diseno"].encode()
+
+    monkeypatch.setattr(servicio, "generar_pdf", falso)
+    c, h, u = entrar(app, "google-A")
+    _perfil(motor_app, u)
+    cid = _candidatura(motor_app, u, _oferta(motor_app), _cv_base(motor_app, u), estado="aprobada",
+                       cv_pdf=b"%PDF-guardado-al-aprobar", carta_pdf=b"%PDF-guardado-al-aprobar")
+    from horma.web.repositories import perfiles as repo_perfiles
+    with sesion_de(motor_app, u) as s:
+        repo_perfiles.fijar_diseno(s, u, "2:granate")
+    z = _zip(c)
+    cv = z.read(f"candidaturas/{cid}/cv.pdf")
+    assert cv == b"%PDF-en-2:granate" and b"guardado" not in cv and "2:granate" in usadas
+    with sesion_de(motor_app, u) as s:   # la fila no cambia
+        assert bytes(s.execute(text("select cv_pdf from candidaturas where id = :i"), {"i": cid}).scalar_one()
+                     ) == b"%PDF-guardado-al-aprobar"
