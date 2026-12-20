@@ -177,7 +177,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### P · `filtro-ampliado` (RF-15.43 a 15.46 y RF-15.7; F27, H1, H8 y H10) — tras la 020; ≤ 0,6 USD
 T41 es del carril A (H5). Orden: T43 antes que T44, para no ampliar sobre el fallo.
 
-- [ ] T42 — 🛑 Aclaraciones, spec, plan y tareas del bloque P: las firma Mar por su resumen de una página.
+- [x] T42 — 🛑 Aclaraciones, spec, plan y tareas del bloque P: las firma Mar por su resumen de una página.
+  - **Firmado (20-dic, 10:25):** «si.», a «Filtro de datos delicados: ¿lo firmas, con un gasto máximo de 0,6 USD?».
 - [ ] T43 — Lo del oficio no se quita, en las dos barreras (RF-15.45).
   - **Test:** se quedan, en el filtro y en el perfil (extraído y escrito a mano), «Técnico Superior en Imagen para el
     Diagnóstico», «Diagnóstico de averías en vehículos», «Profesora de Religión en primaria», «Enfermera en la Unidad de Salud
