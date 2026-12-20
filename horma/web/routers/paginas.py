@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
+from horma.web.auth.sesion import en_baja
 from horma.web.services import perfil as servicio_perfil
 
 router = APIRouter()
@@ -21,14 +22,15 @@ def _pagina(archivo: str):
     def servir(request: Request):
         if not request.session.get("usuaria_id"):
             return RedirectResponse("/", status_code=302)
-        if request.session.get("cuenta_cerrada"):   # RF-15.10
+        if en_baja(request, request.session["usuaria_id"]):   # RF-15.10
             return RedirectResponse("/recuperar", status_code=302)
         return FileResponse(ESTATICOS / archivo)
     return servir
 
 
 def _recuperar(request: Request):
-    if not request.session.get("cuenta_cerrada"):
+    usuaria_id = request.session.get("usuaria_id")
+    if not usuaria_id or not en_baja(request, usuaria_id):
         return RedirectResponse("/", status_code=302)
     return FileResponse(ESTATICOS / "recuperar.html")
 
@@ -53,7 +55,7 @@ def _entrada(request: Request):
     usuaria_id = request.session.get("usuaria_id")
     if not usuaria_id:
         return FileResponse(ESTATICOS / "index.html")
-    if request.session.get("cuenta_cerrada"):
+    if en_baja(request, usuaria_id):
         return RedirectResponse("/recuperar", status_code=302)
     hay_perfil = servicio_perfil.hay_perfil(request.app.state.engine, usuaria_id)
     return RedirectResponse("/ofertas" if hay_perfil else "/perfil", status_code=302)
