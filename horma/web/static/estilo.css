@@ -465,9 +465,12 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 
 /* ── Móvil (< 900 px): menú arriba y tarjetas ── */
 @media (max-width: 900px){
-  html{ scroll-padding-top: 160px; }   /* la cabecera va fija: el foco no queda debajo (RF-20.5, 5) */
+  html{ scroll-padding-top: 112px; }   /* la cabecera va fija, en dos filas (unos 100 px): el foco no queda debajo (RF-20.5, 5; RF-20.27) */
+  html:has(.cabecera-admin){ scroll-padding-top: 160px; }
   main{ padding: 0 var(--pad-page-m) 3rem; }
   .cabecera{ padding: 8px var(--pad-page-m) 0; min-height: 56px; }
+  .cabecera:not(.cabecera-admin){ padding: 4px var(--pad-page-m) 0; min-height: 0; }
+  .cabecera:not(.cabecera-admin) #pestanas{ margin-top: 4px; }
   .cabecera{ position: sticky; top: 0; z-index: 30; background: var(--bg); flex-wrap: wrap; row-gap: 0; }
   .cabecera .derecha{ order: 2; }
   #pestanas, .cabecera-admin nav{
@@ -518,6 +521,11 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .detalle .acciones :is(.primario-mov, .casilla-carta, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* la casilla, justo antes del botón; su aviso, justo después */
   .detalle .acciones .corregir{ order: 1; }
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
+}
+/* Con poca altura (horizontal o con zoom) una cabecera fija come la pantalla: no se fija (RF-20.27, WCAG 1.4.10). */
+@media (max-height: 500px){
+  .cabecera{ position: static; }
+  html{ scroll-padding-top: 0; }
 }
 
 /* Portada en móvil: sin menú, los dos botones de la cabecera ocupan todo el ancho a partes iguales (RF-6.4b). */
