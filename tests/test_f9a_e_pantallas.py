@@ -62,7 +62,8 @@ def test_perfil_muestra_sus_bloques_cada_uno_en_su_vista():
     vistas = ["por-hacer", "tu-perfil", "documentos", "como-escribes", "entrevista"]
     marcas = [html.index(f'data-vista="{v}"') for v in vistas] + [len(html)]
     for vista, bloque in (("por-hacer", "pendientes"), ("tu-perfil", "mi-perfil"), ("documentos", "maestro"),
-                          ("documentos", "cvs-subidos"), ("como-escribes", "estilo"), ("entrevista", "entrevista")):
+                          ("documentos", "cvs-subidos"), ("como-escribes", "estilo"),
+                          ("entrevista", "entrevista")):
         k = vistas.index(vista)
         assert marcas[k] < html.index(f'id="{bloque}"', marcas[k]) < marcas[k + 1], (vista, bloque)
     assert "Tu CV completo" in html
