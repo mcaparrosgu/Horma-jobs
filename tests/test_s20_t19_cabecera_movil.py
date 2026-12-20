@@ -1,9 +1,11 @@
-"""Spec 020, T19 (RF-20.27): por debajo de 900 px la cabecera de la usuaria tiene dos filas (marca y pestañas, unos
-100 px) y `scroll-padding-top` a su alto; por debajo de 500 px de alto no va fija. Las capturas, en `capturas.js`."""
+"""Spec 020, T19 (RF-20.27): por debajo de 900 px la cabecera de la usuaria tiene dos filas (marca y pestañas,
+unos 100 px) y `scroll-padding-top` a su alto; por debajo de 500 px de alto no va fija. Las capturas, en
+`capturas.js`."""
 import re
 from pathlib import Path
 
-CSS = (Path(__file__).resolve().parent.parent / "horma" / "web" / "static" / "estilo.css").read_text(encoding="utf-8")
+ESTILO = Path(__file__).resolve().parent.parent / "horma" / "web" / "static" / "estilo.css"
+CSS = ESTILO.read_text(encoding="utf-8")
 
 
 def _bloque(inicio: str) -> str:

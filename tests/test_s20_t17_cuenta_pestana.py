@@ -1,4 +1,5 @@
-"""Spec 020, T17 (RF-20.23, RF-20.24): la cuarta pestaña «Cuenta», `/cuenta` y la redirección de `/configuracion`."""
+"""Spec 020, T17 (RF-20.23, RF-20.24): la cuarta pestaña «Cuenta», `/cuenta` y la redirección de
+`/configuracion`."""
 import re
 from pathlib import Path
 
@@ -24,8 +25,10 @@ def test_las_pestanas_son_cuatro_y_admin_va_despues():
     comun = _leer("comun.js")
     lista = re.search(r"const PESTANAS = \[(.*?)\];", comun, re.S).group(1)
     assert re.findall(r'\["([^"]+)", "([^"]+)"\]', lista) == [
-        ("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Perfil", "/perfil"), ("Cuenta", "/cuenta")]
-    assert comun.index("PESTANAS) {") < comun.index('nodo("a", "Admin"')   # «Admin», la última, solo si es admin
+        ("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Perfil", "/perfil"),
+        ("Cuenta", "/cuenta")]
+    # «Admin», la última, solo si es admin
+    assert comun.index("PESTANAS) {") < comun.index('nodo("a", "Admin"')
     assert "if (yo.admin)" in comun
     assert 'arrancar("/cuenta")' in _leer("configuracion.js")
 
@@ -45,4 +48,5 @@ def test_ningun_texto_visible_dice_configuracion():
         if f.suffix not in (".html", ".js"):
             continue
         assert "Configuración" not in f.read_text(encoding="utf-8"), f.name
-        assert 'href="/configuracion' not in f.read_text(encoding="utf-8") and '"/configuracion' not in f.read_text(encoding="utf-8"), f.name
+        texto = f.read_text(encoding="utf-8")
+        assert 'href="/configuracion' not in texto and '"/configuracion' not in texto, f.name

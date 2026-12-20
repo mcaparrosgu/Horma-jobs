@@ -1,5 +1,5 @@
-"""Spec 020, T18 (RF-20.25, RF-20.26): «Esta sesión» al principio de Cuenta, con el tema y «Salir», y la cabecera de
-la usuaria solo con la marca y las pestañas. La de admin no cambia."""
+"""Spec 020, T18 (RF-20.25, RF-20.26): «Esta sesión» al principio de Cuenta, con el tema y «Salir», y la
+cabecera de la usuaria solo con la marca y las pestañas. La de admin no cambia."""
 import re
 from pathlib import Path
 
