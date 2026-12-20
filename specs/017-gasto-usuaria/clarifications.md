@@ -1,8 +1,8 @@
 ---
 type: clarifications
 title: gasto por usuaria — Aclaraciones
-description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19; D-286 a D-288, con F8; D-320, D-331 y D-337, con F24 y F24b) y los supuestos de Opus. Firmada el 7-dic; ajustada el 9-dic con F8; bloque V (segunda vuelta por frase) el 11-dic.
-tags: [clarify, gasto, topes, planes, avisos]
+description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19; D-286 a D-288, con F8; D-320, D-331 y D-337, con F24 y F24b) y los supuestos de Opus. Firmada el 7-dic; ajustada el 9-dic con F8; bloque V (segunda vuelta por frase) el 11-dic; bloque X (lotes y medida del ahorro, D-376 a D-378) el 20-dic, sin firmar.
+tags: [clarify, gasto, topes, planes, avisos, lotes]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
 generated: { at: 2026-12-07 }
@@ -282,3 +282,48 @@ cada candidatura sin tocar lo que se comprueba.
 - El coste del retoque (~0,16-0,19 USD por candidatura) sale de precios y tamaños, no de una medida [E] (F24b).
 - Que el trozo retocado no desentone con el resto: se mira en el diagnóstico y en el eval `cv`.
 - Cuánto rehace todavía la reserva: las trazas de F24b se paran antes de la vuelta.
+
+## Lotes y medida del ahorro (bloque X, 20-dic; sin firmar)
+Informe F29 (`docs/investigacion/f29-abaratar.md`, fuera del repo). Ya decidido por Mar el 17-dic: **D-376** (hasta 3 USD
+para medir por tramos; confirmar, aparte), **D-377** (lotes para lo que nadie espera, borrando cada uno, con la frase en
+la política) y **D-378** (primera tanda de 10, el resto de 30). **D-386** (20-dic): antes, la regla de la nota del `matcher`.
+
+### Preguntas para Mar (en su resumen)
+| # | Pregunta | Recomendada | Alternativas |
+|---|---|---|---|
+| X-P1 | Al abrir Ofertas, D-377 (todo por lotes, ~1 h) choca con D-378 (primeras notas en ~16-23 s). Y de los tres usos de D-377, dos casi no ahorran. ¿Qué va por lotes? | **A** · 10 en vivo y el resto por lotes; «Cómo escribes» y «Preparar mañana», en vivo. −1,0 a −2,0 USD por pase usado entero | B · todo lo que puntúa sola, por lotes: ~0,6-0,9 USD más de ahorro, pero al abrir no hay ninguna nota nueva en ~1 h. C · puntuar de madrugada, antes de que abra: ahorra como B y las notas están listas, pero se paga también por quien no entra, y Mar ya descartó la hora fija (D-274) |
+| X-P2 | La frase de la política de D-377 («hasta 30 días») se queda corta: lo que Anthropic marca por posible uso indebido lo guarda hasta 2 años | **Completarla** (RF-17.47) | Dejarla como está: más corta, pero no es toda la verdad |
+| X-P3 | Firma del bloque, con los supuestos de abajo | **Firmar** | Cambios |
+
+**Por qué «Cómo escribes» y «Preparar mañana» en vivo (X-P1).** «Cómo escribes» cuesta ~0,015 USD, una vez por usuaria: el
+lote ahorra menos de un céntimo, y la primera carta podría salir sin su forma de escribir. «Preparar mañana» ahorraría ~0,08 USD
+por candidatura en un caso raro (solo al agotar los 2 USD del día), pero son 3-5 llamadas encadenadas: varios lotes
+seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda (RF-10.19f). Recorta D-377: lo decide Mar.
+
+### Comprobado (20-dic)
+| Qué | Dónde | Qué implica |
+|---|---|---|
+| Lotes: mitad de precio; la mayoría en menos de 1 h, 24 h como mucho; petición y respuesta guardadas 29 días; se borran cuando han terminado (antes, cancelar) | Documentación oficial de Anthropic, «Batch processing» | RF-17.44 a 17.46 |
+| API normal: borra entradas y salidas en 30 días; lo marcado por su política de uso, hasta 2 años | privacy.claude.com, «How long do you store my organization's data?» (fecha de la página: 1-jul-2026) | X-P2; resuelve el [FALTA] de la evaluación de impacto |
+| La petición de un lote no pasa por el tapado de nombre y contacto | `llm/lotes.py` (`peticion`) | Para usuarias, sí o sí por la puerta (RF-17.41) |
+| Nadie borra los lotes de la ingesta | `llm/anthropic_proveedor.py` (`LotesAnthropic`) | T22 los borra también |
+| El tope de 0,10 USD al día se comprueba antes de cada llamada y la segunda tanda es de 30 | `llm/metricas.py` (`comprobar_tope`), `flows/recomendar.py` | Un día con 40 ofertas o más cuesta ~0,17 USD, no 0,10. Lo admite RF-17.8; F29 contaba 0,10 |
+| Horma no guarda el pensamiento, las ofertas por llamada ni la hora de las primeras notas | `llm_llamadas`, `tareas` | RF-17.48 |
+| Los dos modelos piensan por defecto (mayor, esfuerzo alto; pequeño, medio) y se cobra como salida; pedirlo en el prompt no lo quita | Documentación oficial, «Effort» | Tramos 1 a 3 |
+
+### Supuestos de Opus del bloque X (técnicos, D-262)
+- **El tope de 0,10 USD al día no se toca.** Con lotes caben ~32 ofertas, y deja de pasarse. F29 proponía bajarlo si el
+  `matcher` abarataba: se mira con las cifras de T26.
+- **Sin notas en directo al volver el lote:** se ven al entrar otra vez en Ofertas. Avisar o refrescar sola la pantalla
+  sería otra pieza para ahorrar un clic.
+- **El tramo del `matcher` pequeño va antes que el de pensar menos** (F29 los daba al revés): cuesta 0,1-0,2 USD y, si vale,
+  ahorra 0,8 de medir el otro. Los límites de gasto de D-376 no cambian.
+- **El juez, primero con los errores sembrados:** 9 casos, tres pasadas, ~0,05 USD en el pequeño [E]. Solo si los caza
+  todos se pagan las 6 candidaturas. Son pocos casos para la última barrera: por eso no cambia sin el eval `cv` entero.
+- **Sin pensar, el pequeño puede contestar sin usar la herramienta `salida`:** se mira cuántas llamadas se repiten, que se
+  pagan; cuentan en el «≥ 15 % más barato».
+- **Se construye apagado** (RF-17.47): código y política pueden publicarse en cualquier orden.
+
+### Sin comprobar
+- Cuánto tarda de verdad un lote pequeño, de 20-30 ofertas: se ve en T27.
+- Cuántas ofertas nuevas casan cada día con una usuaria (F14): de eso depende si el ahorro es de 1 o de 2 USD.
