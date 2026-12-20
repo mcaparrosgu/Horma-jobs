@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 from protego import Protego
 from scrapy import Request
-from scrapy.exceptions import IgnoreRequest
+from scrapy.exceptions import DownloadTimeoutError, IgnoreRequest
 from scrapy.utils.asyncio import sleep
 from scrapy.utils.httpobj import urlparse_cached
 
@@ -26,6 +26,8 @@ _CAPTCHA = re.compile(r"g-recaptcha|h-captcha|hcaptcha\.com|cf-challenge|challen
                       re.I)
 _ESTILOS = re.compile(r"(?is)<style\b.*?</style>")  # una regla CSS no es un captcha
 _SESION = re.compile(r"<input[^>]+type\s*=\s*['\"]?password", re.I)
+# La ventana de acceso es un modal de Bootstrap: su `modal-body` abre justo antes del formulario.
+_EN_VENTANA = re.compile(r'class="modal-body"(?:(?!</div>\s*</div>\s*</div>).)*$', re.S)
 REINTENTOS = 3
 ESPERA_MAXIMA = 900  # segundos: si piden más, la ejecución queda en error y no se espera dentro
 
@@ -95,7 +97,8 @@ def bloqueo(texto: str, *, acceso_en_ventana: bool = False) -> str | None:
     if _CAPTCHA.search(_ESTILOS.sub("", texto)):
         return "la página es un captcha"
     # Si la página enseña la oferta (`JobPosting`), su ventana de acceso no la tapa.
-    if _SESION.search(texto) and not (acceso_en_ventana and '"JobPosting"' in texto):
+    if (clave := _SESION.search(texto)) and not (acceso_en_ventana and (
+            '"JobPosting"' in texto or _EN_VENTANA.search(texto[:clave.start()][-3000:]))):
         return "la página pide iniciar sesión"
     return None
 
@@ -201,6 +204,14 @@ class Reacciones:
         log.info("%s %s → %s · User-Agent: %s · %s", request.method, self._donde(request), response.status,
                  request.headers.get("User-Agent", b"").decode("latin-1"),
                  "primera" if antes is None else f"+{ahora - antes:.1f} s")
+
+    async def process_exception(self, request, exception):
+        """Una descarga que pasa de 30 s es un fallo pasajero (RT-17): espera y reintento, como un 429."""
+        hechos = request.meta.get("reintentos", 0)
+        if not isinstance(exception, DownloadTimeoutError) or hechos >= REINTENTOS:
+            return None
+        await sleep(2 ** (hechos + 1) * (1 + random.random() / 2))  # noqa: S311
+        return request.replace(meta={**request.meta, "reintentos": hechos + 1}, dont_filter=True)
 
     async def process_response(self, request, response):
         parte = self.crawler.spider.parte
