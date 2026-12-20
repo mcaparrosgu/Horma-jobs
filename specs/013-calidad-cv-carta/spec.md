@@ -161,7 +161,7 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
   (el de hoy), correo (prellenado con el de su cuenta de Google), teléfono, ciudad y LinkedIn (opcional). El
   contacto se guarda aparte del perfil que leen los agentes, solo lo ve su dueña (RLS) y NUNCA DEBERÁ llegar al
   modelo (NFR-04). *(Amplía RF-10.5f.)*
-- **RF-13.25** *(ampliado por la spec 015, RF-15.3)* Al componer el PDF, el código DEBERÁ poner el contacto en una línea de texto bajo el nombre del CV y
+- **RF-13.25** *(ampliado por la spec 015, RF-15.3 y RF-15.49)* Al componer el PDF, el código DEBERÁ poner el contacto en una línea de texto bajo el nombre del CV y
   en la cabecera de la carta, y el nombre al pie de la carta. SI falta el teléfono, la candidatura DEBERÁ avisar
   «Añade tu teléfono en Perfil: sin él, la empresa no puede llamarte».
 - **RF-13.26** *(Cambia RF-10.4d; D-281: de tres a seis diseños.)* Horma DEBERÁ ofrecer seis diseños de CV, numerados
