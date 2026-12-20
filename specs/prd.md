@@ -327,7 +327,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
   - Borrar la cuenta (con 30 días para recuperarla, D-265), borrar una candidatura, descargar los datos y plazos
     de conservación (F9-D8). Borrar y descargar recorren por código las tablas con dueña (RT-22).
   - Arreglos de F9 (apartado 3): borrar un CV borra lo derivado (RF-10.14); RLS en `llm_llamadas` (los puntos de control
-    que también la llevaban se borran, RF-10.19); filtro del art. 9 antes del modelo, con las líneas quitadas a su vista al subir, sin guardarlas (D-265 y D-353); plazos y limpieza de registros;
+    que también la llevaban se borran, RF-10.19); filtro del art. 9 antes del modelo, con las líneas quitadas a su vista al subir, sin guardarlas (D-265 y D-353), ampliado y sin prometer el 100 % (D-366); plazos y limpieza de registros;
     `exportar` y `--traza` sin datos reales; Anthropic y Google en `revision-lineas-rojas.md`.
   - Pantalla «Configuración», abierta desde el nombre en la cabecera: consentimientos, borrar y descargar. Los
     ajustes del envío se añaden en el paso 7. Solo preferencias de comodidad, nunca salvaguardas. Desde el paso 12 se
