@@ -17,7 +17,8 @@ def _css() -> str:
 
 def test_perfil_tiene_cinco_vistas_en_su_orden_y_cada_una_su_seccion():
     js = _js("perfil.js")
-    orden = re.findall(r'\["([a-z-]+)", "[^"]+", "[^"]*"\]', js.split("const VISTAS")[1].split("const contadores")[0])
+    trozo = js.split("const VISTAS")[1].split("const contadores")[0]
+    orden = re.findall(r'\["([a-z-]+)", "[^"]+", "[^"]*"\]', trozo)
     assert orden == ["por-hacer", "tu-perfil", "documentos", "como-escribes", "entrevista"]
     for clave in orden:
         assert f'data-vista="{clave}"' in _html()
@@ -26,7 +27,8 @@ def test_perfil_tiene_cinco_vistas_en_su_orden_y_cada_una_su_seccion():
 def test_el_menu_marca_la_vista_activa_y_los_contadores_a_cero_no_se_ven():
     js = _js("perfil.js")
     assert 'a.setAttribute("aria-current", "page")' in js
-    assert "if (n) {" in js and 'nodo("span", ` ${palabra}`, "solo-lector")' in js   # «4 pendientes» al lector
+    assert "if (n) {" in js
+    assert 'nodo("span", ` ${palabra}`, "solo-lector")' in js   # «4 pendientes» al lector
     assert 'nav id="menu-perfil"' in _html() and 'aria-label="Apartados de Perfil"' in _html()
 
 
