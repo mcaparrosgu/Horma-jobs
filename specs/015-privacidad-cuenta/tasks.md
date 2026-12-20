@@ -253,9 +253,9 @@ y firma esta versión (D-353).
     lleva el texto de la oferta, leído del catálogo con sesión de sistema (`test_f27_h10_agentes_delicados_reintento_lotes.py`).
     **Hecho (15-dic):** probados sin base; quitando el filtro, fallan 17. Falta, con H1, sembrar lo que H1 añada;
     y, con base, `lotes.peticiones` contra filas reales.
-- [ ] T41 — F27 H5, la baja cierra las otras sesiones y las tareas en curso (informe `f27-privacidad-seguridad`; cambio pequeño, sin spec nueva).
+- [x] T41 — F27 H5, la baja cierra las otras sesiones y las tareas en curso (informe `f27-privacidad-seguridad`; cambio pequeño, sin spec nueva).
   - **Test:** con la baja pedida desde un navegador, otro con sesión abierta recibe 403 y sus pantallas van a «recuperar»;
     al recuperar, vuelve a entrar; otra usuaria no se ve afectada; una tarea en curso al pedir la baja no guarda su resultado
     y queda en error «cuenta cerrada» (`test_f27_h5_baja_cierra_otras_sesiones.py`).
-    **Hecho (20-dic), sin pasar:** `usuaria_actual`, las pantallas y `_cerrar_tarea` leen `cuenta_cerrada` de la base; sin migración.
-    Falta pasar el test con base (a la espera del «adelante» de la coordinadora).
+    **Hecho (20-dic):** `usuaria_actual`, las pantallas y `_cerrar_tarea` leen `cuenta_cerrada` de la base; sin migración.
+    Falla sin el cambio y pasa con él; `-k "s15 or worker or cola"`: 302 en verde.
