@@ -16,9 +16,21 @@ def usuaria_con_baja(request: Request) -> int:
     return usuaria_id
 
 
+def en_baja(request: Request, usuaria_id: int) -> bool:
+    """F27 H5 (RF-15.10): la baja se lee de la base en cada petición, no de la cookie de quien la pidió,
+    así que cierra también las otras sesiones. La marca de la cookie se pone al día para las pantallas."""
+    with sesion_de(request.app.state.engine, usuaria_id) as s:
+        cerrada = bool(s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one())
+    if cerrada:
+        request.session["cuenta_cerrada"] = True
+    else:
+        request.session.pop("cuenta_cerrada", None)
+    return cerrada
+
+
 def usuaria_actual(request: Request) -> int:
     usuaria_id = usuaria_con_baja(request)
-    if request.session.get("cuenta_cerrada"):   # RF-15.10: con la baja pedida, solo puede recuperarla
+    if en_baja(request, usuaria_id):   # RF-15.10: con la baja pedida, solo puede recuperarla
         raise HTTPException(status_code=403, detail="Cuenta cerrada")
     return usuaria_id
 
