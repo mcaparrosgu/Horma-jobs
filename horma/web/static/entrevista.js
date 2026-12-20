@@ -19,7 +19,6 @@ async function cargarEntrevista() {
   const e = r.datos;
   entrevistaVista = e;
   caja.hidden = false;
-  $("n-entrevista").textContent = "";
   contadores.entrevista = e.sin_responder;
   tareaEntrevista = e.estado === "sin_empezar" ? { texto: TE.tareaSinEmpezar, boton: TE.tareaEmpezar }
     : e.sin_responder && e.estado !== "preparando" ? { texto: TE.sinResponder(e.sin_responder), boton: TE.tareaContinuar }

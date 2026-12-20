@@ -605,8 +605,9 @@ function actualizarPorHacer() {
   filas.replaceChildren(...(tareaEntrevista ? [filaDeEntrevista()] : []));
   const total = tareasDelPerfil + (tareaEntrevista ? 1 : 0);
   contadores["por-hacer"] = total;
-  $("pendientes").hidden = !tareasDelPerfil;
+  $("pendientes").hidden = total === 0;
   $("lista-tareas").hidden = !tareaEntrevista;
+  $("lista-pendientes").hidden = !tareasDelPerfil;
   $("al-dia").hidden = total > 0;
   pintarMenu();
 }
