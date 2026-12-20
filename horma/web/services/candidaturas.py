@@ -30,7 +30,11 @@ from horma.tools.muletillas_ia import errores_muletillas
 from horma.tools.rasgos_personales import rasgos_personales
 from horma.tools.validar_cv import validar_cv
 from horma.tools.validar_url import url_canonica, validar_url
-from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA, verificar_trazabilidad
+from horma.tools.verificar_trazabilidad import (
+    FORMULAS_CORTESIA,
+    citas_del_cv_adaptado,
+    verificar_trazabilidad,
+)
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo
 from horma.web.repositories import entrevista as repo_entrevista
@@ -392,8 +396,10 @@ def _avisos(s, c: dict, cv: str, carta: str) -> list[dict]:
     errores_cv += [f"Rasgo personal en el CV: {x}" for x in rasgos_personales(cv)]
     errores_cv += errores_muletillas("cv", cv)
     errores_cv += [f"Estructura del CV: {x}" for x in validar_cv(cv, maestro or None)]
+    # Como en el flujo: la carta puede citar el CV adaptado, y esa cita lleva a su línea en el maestro (D-331)
+    traza_carta = citas_del_cv_adaptado(c["carta_traza"] or [], c["cv_traza"] or [], cv, fuentes_carta)
     errores_carta = verificar_trazabilidad(
-        carta, c["carta_traza"], fuentes_carta or [""], formulas_cortesia=FORMULAS_CORTESIA, por_frase=True)
+        carta, traza_carta, fuentes_carta or [""], formulas_cortesia=FORMULAS_CORTESIA, por_frase=True)
     errores_carta += [f"Rasgo personal en la carta: {x}" for x in rasgos_personales(carta)]
     errores_carta += errores_muletillas("carta", carta)
     de_la_oferta = aviso_de_oferta(oferta) if oferta else None
