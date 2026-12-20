@@ -45,7 +45,7 @@ Formato: carpeta — qué es. **Estado.**
 - `015-privacidad-cuenta/` — privacidad y cuenta (RGPD y Configuración), con el CV original (bloque O) y el correo de ofertas nuevas (bloque N). **Construida y fusionada, con el bloque O y T37 a T40; faltan el lote de Mar (T22) y, antes del paso 9, la tabla de proveedores «Por leer»; bloque N, firmado y sin construir; bloque P (filtro de datos delicados ampliado y nombre de pila, F27), firmado el 20-dic y sin construir.**
 - `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida y fusionada; del lote de Mar (T16), quedan móvil y dictado, en el servidor.**
 - `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes, y la segunda vuelta por frase (bloque V). **Fusionadas `gasto-topes` (#1), `gasto-pantallas` (#2) y el bloque V (#150); falta la puerta (T12, lote de Mar en el servidor).**
-- `018-despliegue/` — Horma en un servidor propio, en Netcup: preparar (parte 1) y desplegar (parte 2). **Parte 1, cerrada; parte 2, en marcha (T15 a T17 hechas; faltan T18 y T19).**
+- `018-despliegue/` — Horma en un servidor propio, en Netcup: preparar (parte 1) y desplegar (parte 2). **Parte 1, cerrada; parte 2, en marcha (T15 a T17 hechas; T18: datos de Mar ya en el servidor y ingesta encendida el 20-dic, a falta de cerrar la primera pasada y de que Mar quite la tarea de Windows; falta T19).**
 - `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada el 11-dic (D-342); sin construir.**
 - `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Firmada el 11-dic; bloque R y `perfil-vistas` (M y E), hechos; C (`cuenta`), sin construir.**
 
