@@ -182,6 +182,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     - **D.4:** tras editar, programas dice «Comprobado con tus cambios»; IA y persona ya decían «Leído antes de tus
       cambios» (test). Sin esas líneas en candidaturas anteriores a la 0049 no hay nada que marcar.
     - **D.5:** no es código: la Horma de Mar recibe `403 Forbidden` de Apify (token o límite de su cuenta). Lo mira Mar.
+      **Probada el 20-dic, 12:28, en la Horma de Mar (por la coordinadora):** una oferta «Sin texto completo» de
+      Teamtailor leyó la original por su enlace (4.301 caracteres), creó la oferta 33524 y preparó la candidatura 91 en
+      2 min 25 s, sin aviso de extracto.
     - **D.6 (D-301):** «Ideas para medir mis logros»: cuadro de respuesta por idea y «Añadir al CV»; se guarda como
       respuesta de origen «formulario» (tabla de la 016, una por puesto y pregunta) y es fuente de CV y carta. Caso
       nuevo de eval `46-flujo-ideas-para-medir-logros-salen-en-el-cv`: aprobado, 0,28 USD.

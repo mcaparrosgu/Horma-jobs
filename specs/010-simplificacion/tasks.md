@@ -338,5 +338,9 @@ lo que usa la ingesta o cruza con #1 y #2, tras cerrar T50 (16-dic). Cada PR lle
 
 #### Cierre
 - [x] T91 — `specs/index.md`, PRD, `system.md`, README y Workbook al día; `grep` de cada nombre borrado en todo el repo.
-- [ ] T92 — 🛑 Prueba de Mar, en su Horma, con la copia de la base hecha: abrir Ofertas, aprobar una candidatura que ya
+- [x] T92 — 🛑 Prueba de Mar, en su Horma, con la copia de la base hecha: abrir Ofertas, aprobar una candidatura que ya
   tuviera preparada, descargar el CV y «Descargar mis datos», y ver su nombre y su diseño en los dos.
+  **Hecha (20-dic; prueba de Mar ~12:13, OK a las 12:26):** los cuatro PDF llevan el nombre del perfil y el diseño; el del `.zip` salía
+  con el de la aprobación y ahora lleva el último elegido (la copia de lo enviado a una empresa no cambia). Mejoras
+  de S11 en la rama `mejoras-s11`: «Dato dudoso» en una tarjeta, «Cómo lo leerán» con su ayuda «?», vista previa
+  también tras aprobar y editar con las mismas fuentes que preparar (RF-13.19b).
