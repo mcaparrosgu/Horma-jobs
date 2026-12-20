@@ -37,7 +37,7 @@ def test_la_pregunta_sale_siempre_y_sin_respuesta_no_guarda():
 def test_la_ficha_ya_no_guarda_lineas_y_solo_descarga_lo_que_hay():
     js = _leer("perfil.js")
     assert "Líneas que no hemos enviado" not in js
-    assert "if (c.original_legible) fila.append(descargar)" in js
+    assert "if (c.original_legible) masFila.append(descargar)" in js   # dentro de «Más» (spec 020, T12)
     assert "!c.original_legible" in js and "botonBorrarOriginal" in js
 
 
