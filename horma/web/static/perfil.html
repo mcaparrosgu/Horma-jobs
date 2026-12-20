@@ -51,10 +51,9 @@
 
         <section id="vista-por-hacer" data-vista="por-hacer" hidden>
           <p id="al-dia" class="suave" hidden>Tu perfil está al día.</p>
-          <ul id="lista-tareas" class="lista-editorial" hidden></ul>
-          <section id="pendientes" class="panel" aria-labelledby="t-pendientes" hidden>
-            <h3 id="t-pendientes" class="etiqueta-mono">Por hacer</h3>
-            <p class="suave" data-explicacion="pendientes">Horma no adivina: lo que falta o es ambiguo te lo pregunta a ti. Ninguno es obligatorio.</p>
+          <section id="pendientes" aria-label="Tareas pendientes" hidden>
+            <p class="suave">Horma no adivina: lo que falta o es ambiguo te lo pregunta a ti. Ninguna es obligatoria.</p>
+            <ul id="lista-tareas" class="lista-editorial" hidden></ul>
             <ul id="lista-pendientes" class="lista-editorial"></ul>
           </section>
         </section>
@@ -123,9 +122,7 @@
         </section>
 
         <section id="vista-entrevista" data-vista="entrevista" hidden>
-          <section id="entrevista" class="panel" aria-labelledby="t-entrevista" hidden>
-            <h3 id="t-entrevista" class="etiqueta-mono">Entrevista <span id="n-entrevista" class="estado"></span></h3>
-            <p class="suave" data-explicacion="entrevista"></p>
+          <section id="entrevista" class="panel" aria-label="Tu entrevista" hidden>
             <p id="avance-entrevista" class="solo-lector" aria-live="polite"></p>
             <div id="entrevista-cuerpo"></div>
             <div id="entrevista-contar"></div>
