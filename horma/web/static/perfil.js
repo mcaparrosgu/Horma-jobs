@@ -415,7 +415,7 @@ async function verAviso(a) {
     if (!r.ok) return avisar(r.motivo, true);
   }
   avisar("Hecho: no te lo volveremos a decir mientras no cambie.");
-  await cargarAvisos(perfilActual?.preguntas_pendientes || []);
+  await cargarAvisos(perfilActual?.preguntas_pendientes || []);   // también lo quita de «Por hacer»
 }
 
 const MENSAJE_LONGITUD = {
@@ -618,6 +618,33 @@ async function cargarAvisos(preguntas) {
   avisosActuales = items;
   tareasDelPerfil = preguntas.length + items.length;
   actualizarPorHacer();
+  colocarAvisos();
+}
+
+// RF-20.12: cada aviso se ve también junto a su dato, con su acción, «Dar por visto» e «Ideas para medirlo». Uno solo de
+// una experiencia va bajo ella; un grupo, al principio de su sección. «CV largo» y «CV sin contacto» van en Documentos.
+function colocarAvisos() {
+  document.querySelectorAll(".aviso-colocado").forEach((n) => n.remove());
+  const poner = (destino, nodoAviso, antes = false) => {
+    const caja = nodo("ul", null, "lista-editorial aviso-colocado");
+    caja.append(nodoAviso);
+    if (antes) destino.before(caja); else destino.after(caja);
+  };
+  for (const a of avisosActuales) {
+    if (a.clave === "largo") { $("aviso-largo").append(...avisoColocado(avisoFila(a))); continue; }
+    if (a.seccion === "cv_fuente") { poner($("cvs"), avisoFila(a), true); continue; }
+    const lista = document.querySelector(`#perfil [data-seccion="${a.seccion === "resumen" ? "resumen" : "experiencias"}"] > ul`);
+    if (!lista) continue;
+    const indice = a.seccion === "experiencia" && a.elementos.length === 1 ? a.elementos[0].indice : null;
+    const experiencia = indice != null ? lista.children[indice] : null;
+    if (experiencia) poner(experiencia, avisoFila(a));
+    else poner(lista, avisoFila(a), true);
+  }
+}
+
+function avisoColocado(fila) {   // «CV largo» va dentro del bloque de Tu CV completo, sin su lista
+  fila.classList.add("aviso-colocado");
+  return [fila];
 }
 
 // «Corregir» desde «Por hacer»: a la vista y al dato (RF-20.12).
@@ -753,6 +780,7 @@ async function cargarPerfil() {
     else cont.append(bloque);
     if (clave === "resumen" && (perfil.resumenes || []).length > 1) cont.append(otrosResumenes(perfil.resumenes));
   }
+  colocarAvisos();
   if (perfil.instrucciones_embebidas && perfil.instrucciones_embebidas.length) {
     cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigidas a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
   }
