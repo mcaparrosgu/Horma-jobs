@@ -622,7 +622,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
   #candidatura details, #mi-perfil .fila + details{ margin-top: 16px; }
 }
 
-/* ── Configuración (RF-15.17) ── */
+/* ── Cuenta (RF-15.17) ── */
 .acciones-datos{ display: flex; flex-wrap: wrap; gap: 12px; margin: 0.75rem 0; }
 .lista-enlaces{ list-style: none; margin: 0; padding: 0; }
 .lista-enlaces li{ margin: 0 0 0.5rem; }

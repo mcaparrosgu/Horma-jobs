@@ -104,9 +104,10 @@ pendiente).
   006, suite en verde y PR.
   **Hecho (20-dic):** 1280 y 390 px, en claro y en oscuro: las cinco vistas, la entrevista en sus estados y Perfil sin CV, sin desbordes; revisadas. La auditoría axe de la 006 **no se ha pasado** (el repo no tiene herramienta; la 006 usó una propia): sin comprobar el contraste con herramienta, solo con los tokens de siempre.
 ### C · `cuenta` (RF-20.23 a RF-20.27) · semanas 3 y 4
-- [ ] T17 — Pestaña «Cuenta», `/cuenta` y redirección (RF-20.23, RF-20.24).
+- [x] T17 — Pestaña «Cuenta», `/cuenta` y redirección (RF-20.23, RF-20.24).
   - **Test:** cuatro pestañas y «Admin» para administradoras; `/configuracion` redirige a `/cuenta`; ningún texto
     visible dice «Configuración» en `static/`.
+  **Hecho (20-dic):** `test_s20_t17_cuenta_pestana.py`. La página sigue en `configuracion.html` y `configuracion.js` (solo cambia lo visible y la dirección); `/configuracion` redirige con 308, como las de RF-10.1e.
 - [ ] T18 — «Esta sesión» en Cuenta y cabecera de la usuaria sin persona, tema ni «Salir» (RF-20.25, RF-20.26).
   - **Test:** «Salir» cierra la sesión desde Cuenta; el tema se cambia y se recuerda desde Cuenta; la cabecera de
     admin sigue con tema y «Salir».

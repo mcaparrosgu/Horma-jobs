@@ -84,11 +84,11 @@ def test_textos_js_no_usa_palabras_prohibidas():
     assert not fallos, fallos
 
 
-def test_el_menu_tiene_tres_pestanas_mas_admin():
+def test_el_menu_tiene_cuatro_pestanas_mas_admin():
     comun = (ESTATICOS / "comun.js").read_text(encoding="utf-8")
     bloque = re.search(r"const PESTANAS = \[(.*?)\];", comun, flags=re.S).group(1)
     assert re.findall(r'\["([^"]+)", "(/[^"]*)"\]', bloque) == [
-        ("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Perfil", "/perfil")]
+        ("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Perfil", "/perfil"), ("Cuenta", "/cuenta")]
     assert '"Admin"' in comun
 
 

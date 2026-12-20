@@ -1,4 +1,4 @@
-// Configuración (RF-15.17 y RF-15.18): consentimientos, tus datos y enlaces legales. Solo preferencias de comodidad.
+// Cuenta (RF-15.17, RF-20.24 y RF-15.18): consentimientos, tus datos y enlaces legales. Solo preferencias de comodidad.
 const TIPOS_CONSENTIMIENTO = {
   envio: "Horma envía por ti", guardar_datos_envio: "Guardar datos para otros envíos",
   permiso_trabajo: "Permiso de trabajo", dictado_nube: "Dictado por voz en la nube",
@@ -178,7 +178,7 @@ async function pintarEnvio() {
 }
 
 (async () => {
-  if (!(await arrancar(null))) return;
+  if (!(await arrancar("/cuenta"))) return;
   activarBorrado();
   pintarConsentimientos();
   pintarEnvio();
