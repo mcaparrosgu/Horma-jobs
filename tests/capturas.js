@@ -69,11 +69,9 @@ const dictando = (datos) => async (ctx) => {
     };
   });
 };
-const abrirEntrevista = async (p) => {
-  await p.locator('#entrevista').evaluate((d) => { d.open = true; });
-  await p.locator('#entrevista').scrollIntoViewIfNeeded();
-  await p.waitForTimeout(800);
-};
+// La entrevista es una vista de Perfil con su dirección (spec 020, RF-20.17): ya no hay que abrir nada.
+const abrirEntrevista = async (p) => { await p.waitForTimeout(800); };
+const ENTREVISTA = '/perfil/entrevista';
 
 // Uso por usuaria (spec 017): los estados se fuerzan en `/api/uso`, con datos inventados; nada se guarda.
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
@@ -157,15 +155,15 @@ const pantallas = (candidatura) => [
       await r.fulfill({ response: respuesta, json: datos });
     });
   } }],
-  ['entrevista-sin-empezar', '/perfil', { accion: abrirEntrevista }],
-  ['entrevista-en-curso', '/perfil', { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
-  ['entrevista-sugerencia', '/perfil', { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver respuesta sugerida")')(p); } }],
-  ['entrevista-hecha', '/perfil', { preparar: entrevista(HECHA), accion: abrirEntrevista }],
-  ['entrevista-pendientes', '/perfil', { preparar: entrevista(PENDIENTES), accion: abrirEntrevista }],
-  ['entrevista-a-medias', '/perfil', { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await pulsar('summary:has-text("Tus respuestas")')(p); } }],
-  ['entrevista-dictando', '/perfil', { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
-  ['entrevista-contar', '/perfil', { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
-  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
+  ['entrevista-sin-empezar', ENTREVISTA, { accion: abrirEntrevista }],
+  ['entrevista-en-curso', ENTREVISTA, { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
+  ['entrevista-sugerencia', ENTREVISTA, { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver una orientación")')(p); } }],
+  ['entrevista-hecha', ENTREVISTA, { preparar: entrevista(HECHA), accion: abrirEntrevista }],
+  ['entrevista-pendientes', ENTREVISTA, { preparar: entrevista(PENDIENTES), accion: abrirEntrevista }],
+  ['entrevista-a-medias', ENTREVISTA, { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await pulsar('summary:has-text("Tus respuestas")')(p); } }],
+  ['entrevista-dictando', ENTREVISTA, { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
+  ['entrevista-contar', ENTREVISTA, { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
+  ['perfil-ideas-logros', '/perfil/tu-perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
   // La cuenta de prueba ya la vio y saltaría a Ofertas: se le dice que la tiene pendiente.
   ['politica-nueva', '/politica-nueva', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
     const resp = await r.fetch();
@@ -173,12 +171,18 @@ const pantallas = (candidatura) => [
   }) }],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
-  ['perfil-ver-cv', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
-  ['perfil-pregunta-original', '/perfil', pregunta(1, [])],
-  ['perfil-pregunta-alerta', '/perfil', pregunta(1, LINEAS)],
-  ['perfil-pregunta-varios', '/perfil', pregunta(2, LINEAS)],
-  ['perfil-borrar-original', '/perfil', { accion: pulsar('#cvs-subidos button:has-text("Borrar el original")') }],
-  ['perfil-ver-sin-original', '/perfil', { preparar: async (ctx) => {
+  // Las cinco vistas de Perfil (spec 020, RF-20.28)
+  ['perfil-por-hacer', '/perfil/por-hacer'],
+  ['perfil-tu-perfil', '/perfil/tu-perfil'],
+  ['perfil-documentos', '/perfil/documentos'],
+  ['perfil-documentos-mas', '/perfil/documentos', { accion: pulsar('#cvs-subidos summary:has-text("Más")') }],
+  ['perfil-como-escribes', '/perfil/como-escribes'],
+  ['perfil-ver-cv', '/perfil/documentos', { accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
+  ['perfil-pregunta-original', '/perfil/documentos', pregunta(1, [])],
+  ['perfil-pregunta-alerta', '/perfil/documentos', pregunta(1, LINEAS)],
+  ['perfil-pregunta-varios', '/perfil/documentos', pregunta(2, LINEAS)],
+  ['perfil-borrar-original', '/perfil/documentos', { accion: async (p) => { await pulsar('#cvs-subidos summary:has-text("Más")')(p); await pulsar('#cvs-subidos button:has-text("Borrar el original")')(p); } }],
+  ['perfil-ver-sin-original', '/perfil/documentos', { preparar: async (ctx) => {
     await ctx.route('**/api/cv', (r) => r.fulfill({ json: [{ id: 1, nombre: 'Currículum sin archivo', nombre_original: 'cv.pdf', tipo: 'pdf', clase: 'fuente',
       tamano: 24000, creado_en: '2026-12-12T10:00:00', escrito_por_ella: false, tiene_original: false, original_legible: false }] }));
     await ctx.route('**/api/cv/1/texto', (r) => r.fulfill({ json: { aviso: 'Esto es el texto que Horma ha leído; no guardamos tu archivo.',
