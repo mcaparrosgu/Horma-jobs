@@ -816,7 +816,7 @@ function tarjetaCv(c, _i, todos) {
   marca.append(casilla, " Lo escribí yo");
   li.append(marca);
   const esCv = c.clase === "fuente";
-  const cambiar = nodo("button", esCv ? "¿No es un CV? Cámbialo" : "¿No es una carta? Cámbialo", "secundario");
+  const cambiar = nodo("button", esCv ? "Es una carta" : "Es un CV", "secundario");   // RF-20.13
   cambiar.type = "button";
   cambiar.addEventListener("click", async () => {
     const r = await api(`/api/cv/${c.id}/clase`, { metodo: "PATCH", cuerpo: { clase: esCv ? "carta" : "fuente" } });
@@ -827,6 +827,10 @@ function tarjetaCv(c, _i, todos) {
     await cargarEstilo();
   });
   const fila = nodo("div", null, "fila");
+  const mas = nodo("details", null, "mas-acciones");   // «Más» usa el Plegable de la guía (RF-20.16)
+  mas.append(nodo("summary", "Más"));
+  const masFila = nodo("div", null, "fila");
+  mas.append(masFila);
   const descargar = nodo("a", c.tipo === "docx" ? "Descargar original" : "Descargar", "boton secundario");
   descargar.href = `/api/cv/${c.id}/archivo`;
   const renombrar = nodo("button", "Cambiar nombre", "secundario");
@@ -858,12 +862,10 @@ function tarjetaCv(c, _i, todos) {
   ver.type = "button";
   ver.addEventListener("click", () => abrirVisor(c));
   fila.append(ver);
-  const papelera = nodo("button", null, "secundario icono");
+  const papelera = nodo("button", "Borrar", "secundario");
   papelera.type = "button";
   const ultimoCv = esCv && todos.filter((x) => x.clase === "fuente").length === 1;   // su borrado deja sin perfil
-  papelera.title = esCv ? "Eliminar CV" : "Eliminar carta";
-  papelera.setAttribute("aria-label", `${esCv ? "Eliminar el CV" : "Eliminar la carta"} ${c.nombre}`);
-  papelera.append(iconoPapelera());
+  papelera.setAttribute("aria-label", `${esCv ? "Borrar el CV" : "Borrar la carta"} ${c.nombre}`);
   papelera.addEventListener("click", () => {
     fila.hidden = true;
     const conf = nodo("div", null, "fila editor");
@@ -885,10 +887,11 @@ function tarjetaCv(c, _i, todos) {
     li.append(conf);
     no.focus();
   });
-  if (c.original_legible) fila.append(descargar);   // sin original no hay «Descargar» (RF-15.39)
-  fila.append(renombrar, cambiar);
-  if (c.tiene_original) fila.append(botonBorrarOriginal(c, li, fila));
-  fila.append(papelera);
+  if (c.original_legible) masFila.append(descargar);   // sin original no hay «Descargar» (RF-15.39)
+  masFila.append(renombrar, cambiar);
+  if (c.tiene_original) masFila.append(botonBorrarOriginal(c, li, fila));
+  masFila.append(papelera);
+  fila.append(mas);
   li.append(fila);
   return li;
 }
