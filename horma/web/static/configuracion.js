@@ -180,6 +180,10 @@ async function pintarEnvio() {
 (async () => {
   if (!(await arrancar("/cuenta"))) return;
   activarBorrado();
+  $("salir").addEventListener("click", async () => {
+    await fetch("/auth/logout", { method: "POST", headers: { "X-CSRF-Token": csrf } });
+    location.href = "/";
+  });
   pintarConsentimientos();
   pintarEnvio();
 })();

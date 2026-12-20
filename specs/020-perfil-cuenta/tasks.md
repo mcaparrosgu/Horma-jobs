@@ -108,9 +108,10 @@ pendiente).
   - **Test:** cuatro pestañas y «Admin» para administradoras; `/configuracion` redirige a `/cuenta`; ningún texto
     visible dice «Configuración» en `static/`.
   **Hecho (20-dic):** `test_s20_t17_cuenta_pestana.py`. La página sigue en `configuracion.html` y `configuracion.js` (solo cambia lo visible y la dirección); `/configuracion` redirige con 308, como las de RF-10.1e.
-- [ ] T18 — «Esta sesión» en Cuenta y cabecera de la usuaria sin persona, tema ni «Salir» (RF-20.25, RF-20.26).
+- [x] T18 — «Esta sesión» en Cuenta y cabecera de la usuaria sin persona, tema ni «Salir» (RF-20.25, RF-20.26).
   - **Test:** «Salir» cierra la sesión desde Cuenta; el tema se cambia y se recuerda desde Cuenta; la cabecera de
     admin sigue con tema y «Salir».
+  **Hecho (20-dic):** `test_s20_t18_esta_sesion.py`. Se borran `pintarPersona`, `.persona` y `.avatar`; el nombre ya no sale en ninguna cabecera de la usuaria.
 - [ ] T19 — Cabecera del móvil en dos filas (RF-20.27), con `scroll-padding-top` a su alto.
   - **Test:** capturas a 390 px (unos 100 px de cabecera); a 390 × 450 px, la cabecera no va fija.
 - [ ] T20 — Cierre del bloque: capturas de RF-20.28 para Cuenta y todas las cabeceras, suite en verde y PR.

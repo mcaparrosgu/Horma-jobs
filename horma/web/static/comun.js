@@ -133,8 +133,7 @@ function avisar(texto, esError) {
   if (esError && texto) a.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-// Cabecera común (RF-6.3): pestañas, nombre con su inicial, botón de tema y «Salir». Sin sesión, a la portada.
-// Nunca se pinta una foto. Sin nombre en el perfil, no se pinta ni el nombre ni la inicial.
+// Cabecera común (RF-20.26): la marca y las pestañas; el tema y «Salir» están en Cuenta. Sin sesión, a la portada.
 async function arrancar(activa) {
   const r = await fetch("/api/yo");
   if (!r.ok) {
@@ -163,23 +162,6 @@ async function arrancar(activa) {
     a.href = "/ingesta";
     nav.append(a);
   }
-  const derecha = $("derecha");
-  const persona = nodo("a", null, "persona");   // RF-15.17: el nombre abre Cuenta
-  persona.href = "/cuenta";
-  derecha.append(persona);
-  const tema = nodo("button", "Tema oscuro", "secundario");
-  tema.type = "button";
-  tema.id = "tema";
-  if (window.vincularTema) window.vincularTema(tema);
-  const salir = nodo("button", "Salir", "secundario");
-  salir.type = "button";
-  salir.id = "salir";
-  salir.addEventListener("click", async () => {
-    await fetch("/auth/logout", { method: "POST", headers: { "X-CSRF-Token": csrf } });
-    location.href = "/";
-  });
-  derecha.append(tema, salir);
-  pintarPersona(persona);
   return yo;
 }
 
@@ -223,24 +205,11 @@ async function arrancarAdmin() {
   return yo;
 }
 
-// `GET /api/perfil`, una sola vez por pantalla (RF-10.22): la cabecera y la pantalla comparten la respuesta.
+// `GET /api/perfil`, una sola vez por pantalla (RF-10.22): cada pantalla la pide una vez.
 let perfilDeLaPantalla = null;
 function pedirPerfil() {
   perfilDeLaPantalla = perfilDeLaPantalla || api("/api/perfil");
   return perfilDeLaPantalla;
-}
-
-// El nombre sale del perfil (GET /api/perfil); si falla o no hay nombre, la cabecera queda sin persona.
-async function pintarPersona(persona) {
-  try {
-    const r = await pedirPerfil();
-    const nombre = r.ok ? (((r.datos || {}).perfil || {}).nombre || "").trim() : "";
-    persona.append(nodo("span", (nombre || "T").charAt(0).toUpperCase(), "avatar"), nodo("span", nombre || "Tu cuenta", "nombre"));
-    persona.firstChild.setAttribute("aria-hidden", "true");
-    persona.setAttribute("aria-label", nombre ? `${nombre}: Cuenta` : "Tu cuenta");
-  } catch (e) {
-    /* la cabecera sigue funcionando */
-  }
 }
 
 // Barra de avance (RF-8.7): frase con el porcentaje y pista con `role="progressbar"`. Devuelve `poner(%)`,

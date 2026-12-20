@@ -56,7 +56,7 @@ def test_la_pagina_responde_con_sesion_y_la_cabecera_enlaza_a_ella(app):
     c, _, _ = entrar(app, "ana")
     assert c.get("/cuenta").status_code == 200
     comun = (ESTATICOS / "comun.js").read_text(encoding="utf-8")
-    assert 'persona.href = "/cuenta"' in comun and "Tu cuenta" in comun
+    assert '["Cuenta", "/cuenta"]' in comun
     html = (ESTATICOS / "configuracion.html").read_text(encoding="utf-8")
     for texto in ("Tus consentimientos", "Tus datos", "/privacidad", "/proveedores", "/aviso-legal"):
         assert texto in html
