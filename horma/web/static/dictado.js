@@ -215,7 +215,9 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
     estado.textContent = modoLocal ? "Tu voz se convierte en texto en tu dispositivo y no sale de él." : "";
   }
 
-  mic.addEventListener("click", empezar);
+  // RF-20.21: el aviso del modo del dictado («Dictado en tu dispositivo») sale al pulsar «Dictar», no antes.
+  let descargaPendiente = false;
+  mic.addEventListener("click", () => (descargaPendiente ? avisoDeDescarga() : empezar()));
 
   function mostrarAviso(titulo, texto, acciones, clase = "alerta") {
     aviso.replaceChildren(nodo("p", titulo, clase), nodo("p", texto));
@@ -258,6 +260,7 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
         try {
           await Reco.install({ langs: [DICTADO_IDIOMA], processLocally: true });
           modoLocal = true;
+          descargaPendiente = false;
           aviso.hidden = true;
           mic.hidden = false;
           estado.textContent = "Tu voz se convierte en texto en tu dispositivo y no sale de él.";
@@ -279,7 +282,8 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
     const modo = decidirDictado({ api: !!Reco, local, consentimiento, descargaOfrecida: ofrecida });
     if (modo === "sin_api") return sinDictado();
     if (modo === "local") { modoLocal = true; mic.hidden = false; estado.textContent = "Tu voz se convierte en texto en tu dispositivo y no sale de él."; return; }
-    if (modo === "descargar") return avisoDeDescarga();
+    descargaPendiente = modo === "descargar";
+    if (descargaPendiente) { mic.hidden = false; return; }
     if (modo === "nube") return usarNube();
     avisoDeNube();
     mic.hidden = true;

@@ -7,7 +7,7 @@ ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 
 def test_reglas_de_simetria_en_movil():
     css = (ESTATICOS / "estilo.css").read_text(encoding="utf-8")
-    assert ".pantalla-perfil{ align-items: stretch; }" in css
+    assert ".pantalla-perfil{ display: flex; flex-direction: column; align-items: stretch; }" in css
     assert "dialog.ventana > header{ flex-wrap: nowrap;" in css
     assert ".fila:not([hidden]):not(header):not(:has(> :not(button, .boton))){ display: grid;" in css
 

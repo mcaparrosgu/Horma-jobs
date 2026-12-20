@@ -194,8 +194,10 @@ def preparar(engine: Engine, usuaria_id: int) -> int:
 def _estilo_al_terminar(s: Session, usuaria_id: int, tipo: str) -> str | None:
     """RF-16.28: al terminar la inicial, la guía se reanaliza si no está editada; si lo está, se ofrece
     «Actualizar con mi entrevista» (que ya existe como «Volver a analizar»)."""
-    if tipo != "inicial":
-        return None
+    return _rehacer_estilo(s, usuaria_id) if tipo == "inicial" else None
+
+
+def _rehacer_estilo(s: Session, usuaria_id: int) -> str | None:
     guia = repo_estilo.guia(s)
     if guia and guia["origen"] == "usuaria":
         return "actualizar"
@@ -225,13 +227,17 @@ def _cerrar_si_completa(s: Session, usuaria_id: int) -> dict:
     return _terminar(s, usuaria_id, ultima)
 
 
-def terminar(engine: Engine, usuaria_id: int) -> dict | None:
-    """«He terminado»: da la entrevista por terminada con lo que haya; None si no hay ninguna abierta."""
+def pausar(engine: Engine, usuaria_id: int) -> dict | None:
+    """«Terminar por hoy» (RF-20.19, D-332): la entrevista sigue en curso. Con respuestas posteriores al
+    último análisis de «Cómo escribes», se rehace (guía sin editar, una vez) o se ofrece «Actualizar con mi
+    entrevista» (editada). None si aún no hay ninguna entrevista."""
     with sesion_de(engine, usuaria_id) as s:
         ultima = repo.ultima_entrevista(s)
         if ultima is None:
             return None
-        return _terminar(s, usuaria_id, ultima)
+        if ultima["terminada_en"] is not None or not repo.respuestas_nuevas(s):
+            return {"estilo": None}
+        return {"estilo": _rehacer_estilo(s, usuaria_id)}
 
 
 # --- Respuesta sugerida (RF-16.38; D-289 a D-293): sin cola y sin guardar nada ---------------------------

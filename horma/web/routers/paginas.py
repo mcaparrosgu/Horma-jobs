@@ -50,6 +50,25 @@ for _ruta, _archivo in PAGINAS.items():
     router.add_api_route(_ruta, _pagina(_archivo), methods=["GET"], include_in_schema=False)
 
 
+VISTAS_PERFIL = ("por-hacer", "tu-perfil", "documentos", "como-escribes", "entrevista")
+
+
+def _vista_de_perfil(vista: str, request: Request):
+    """RF-20.7 y 20.15: cada vista de Perfil es una dirección de la misma página. Una desconocida, o sin
+    perfil todavía (solo «Sube tu CV», sin menú), lleva a `/perfil`."""
+    usuaria_id = request.session.get("usuaria_id")
+    if not usuaria_id:
+        return RedirectResponse("/", status_code=302)
+    if en_baja(request, usuaria_id):
+        return RedirectResponse("/recuperar", status_code=302)
+    if vista not in VISTAS_PERFIL or not servicio_perfil.hay_perfil(request.app.state.engine, usuaria_id):
+        return RedirectResponse("/perfil", status_code=302)
+    return FileResponse(ESTATICOS / "perfil.html")
+
+
+router.add_api_route("/perfil/{vista}", _vista_de_perfil, methods=["GET"], include_in_schema=False)
+
+
 def _entrada(request: Request):
     """`/` (RF-10.1d): con sesión, a Ofertas (o a Perfil si aún no hay perfil); sin ella, la landing."""
     usuaria_id = request.session.get("usuaria_id")

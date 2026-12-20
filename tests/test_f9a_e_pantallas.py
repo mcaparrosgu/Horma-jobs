@@ -56,12 +56,17 @@ def test_ofertas_sin_palabras_prohibidas():
 
 
 # --- T16 · Perfil: orden y avisos -----------------------------------------------------------------------
-def test_perfil_muestra_los_bloques_en_el_orden_de_rf_9_5():
+def test_perfil_muestra_sus_bloques_cada_uno_en_su_vista():
+    # El orden de RF-9.5 lo sustituye el de las cinco vistas (spec 020, RF-20.6; ver test_s20_t09)
     html = leer("perfil.html")
-    orden = [html.index(x) for x in ('id="mi-perfil"', 'id="maestro"', 'id="pendientes"',
-                                     'id="cvs-subidos"', 'id="estilo"')]
-    assert orden == sorted(orden)
-    assert "Por resolver" in html and "Tu CV completo" in html
+    vistas = ["por-hacer", "tu-perfil", "documentos", "como-escribes", "entrevista"]
+    marcas = [html.index(f'data-vista="{v}"') for v in vistas] + [len(html)]
+    for vista, bloque in (("por-hacer", "pendientes"), ("tu-perfil", "mi-perfil"), ("documentos", "maestro"),
+                          ("documentos", "cvs-subidos"), ("como-escribes", "estilo"),
+                          ("entrevista", "entrevista")):
+        k = vistas.index(vista)
+        assert marcas[k] < html.index(f'id="{bloque}"', marcas[k]) < marcas[k + 1], (vista, bloque)
+    assert "Tu CV completo" in html
 
 
 def test_perfil_avisos_con_sus_acciones_y_otras_actividades():
@@ -70,7 +75,6 @@ def test_perfil_avisos_con_sus_acciones_y_otras_actividades():
                   "Que Horma lo sintetice", "Otras actividades", "/api/perfil/avisos",
                   "/api/perfil/avisos/visto", "/api/perfil/longitud"):
         assert texto in js, texto
-    assert "total && !pendientesPrevias" in js  # abierto al aparecer alguno
     assert "preguntas.length + items.length" in js  # el número suma preguntas y avisos
 
 

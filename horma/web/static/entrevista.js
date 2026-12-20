@@ -5,7 +5,6 @@
 const TE = TEXTOS.entrevista;
 let entrevistaVista = null;
 let esperaEntrevista = null;
-let aperturaHecha = false;
 const saltadas = new Set();   // «Saltar por ahora»: la pregunta sigue pendiente, solo pasa a la siguiente
 // Respuesta sugerida (RF-16.38): solo en la memoria de la página, para no volver a pedirla (clave → promesa).
 const sugerencias = new Map();
@@ -16,23 +15,29 @@ async function cargarEntrevista() {
   clearTimeout(esperaEntrevista);
   const r = await api("/api/entrevista");
   const caja = $("entrevista");
-  if (!r.ok || !perfilActual) { caja.hidden = true; return; }
+  if (!r.ok || !perfilActual) { caja.hidden = true; tareaEntrevista = null; actualizarPorHacer(); return; }
   const e = r.datos;
   entrevistaVista = e;
   caja.hidden = false;
-  $("n-entrevista").textContent = e.sin_responder ? TE.sinResponder(e.sin_responder) : "";
-  if (!aperturaHecha) { caja.open = e.sin_responder > 0; aperturaHecha = true; }   // abierto si hay pendientes
+  contadores.entrevista = e.sin_responder;
+  tareaEntrevista = e.estado === "sin_empezar" ? { texto: TE.tareaSinEmpezar, boton: TE.tareaEmpezar }
+    : e.sin_responder && e.estado !== "preparando" ? { texto: TE.sinResponder(e.sin_responder), boton: TE.tareaContinuar }
+    : null;
+  actualizarPorHacer();
   const cuerpo = $("entrevista-cuerpo");
   cuerpo.replaceChildren();
   if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
   if (e.estado === "sin_empezar") cuerpo.append(...vistaSinEmpezar());
   else if (e.estado === "preparando") cuerpo.append(vistaPreparando());
-  else if (e.estado === "en_curso") {
+  else if (e.estado === "en_curso" && preguntaActual(e)) {
     cuerpo.append(vistaEnCurso(e));
     if (e.respuestas.length) cuerpo.append(respuestasHastaAhora(e));
   }
-  else cuerpo.append(...vistaHecha(e));
-  pintarContarAlgoMas();
+  else cuerpo.append(...vistaHecha(e));   // tras la última pregunta, igual que hecha (RF-20.20)
+  const enCurso = e.estado === "en_curso" && preguntaActual(e);
+  if (enCurso) $("entrevista-contar").replaceChildren();   // «Contar algo más» va tras la última pregunta y en hecha
+  else pintarContarAlgoMas();
+  enfocarPregunta(enCurso);
   cuerpo.querySelector(".alerta[role=status]")?.scrollIntoView({ block: "nearest" });   // que vea lo que se ha quitado
   if (e.estado === "preparando") esperaEntrevista = setTimeout(cargarEntrevista, 3000);
 }
@@ -99,12 +104,36 @@ async function guardarRespuesta(p, texto, prefiereNo) {
   return true;
 }
 
+let ultimaPregunta = null;
+const avanceVivo = () => $("avance-entrevista");
+
+// RF-20.22: al cambiar de pregunta el foco va a la nueva y el avance se anuncia (región `aria-live`).
+function enfocarPregunta(p) {
+  const clave = p ? p.clave : null;
+  const cambio = clave && ultimaPregunta && clave !== ultimaPregunta;
+  ultimaPregunta = clave;
+  if (!cambio) return;
+  const h = document.querySelector("#entrevista-cuerpo .pregunta-entrevista");
+  if (h) { h.tabIndex = -1; h.focus(); }
+}
+
+function botonDeTexto(texto, alPulsar) {
+  const b = nodo("button", texto, "boton-texto");
+  b.type = "button";
+  b.addEventListener("click", alPulsar);
+  return b;
+}
+
+// De arriba abajo (RF-20.18): avance, pregunta y «Lo ideal», respuesta con dictado, «Guardar y seguir» y «Saltar»,
+// ayuda, salida y, aparte, «Tus respuestas».
 function vistaEnCurso(e) {
   const p = preguntaActual(e);
   const c = nodo("div", null, "entrevista-pregunta");
   if (!p) { c.append(nodo("p", TE.hecha)); return c; }
   const n = e.preguntas.findIndex((x) => x.clave === p.clave) + 1;
-  c.append(nodo("p", `${TE.partes[p.parte] || ""} · ${TE.avance(n, e.preguntas.length)}`, "etiqueta-mono"));
+  const avance = `${TE.partes[p.parte] || ""} · ${TE.avance(n, e.preguntas.length)}`;
+  c.append(nodo("p", avance, "etiqueta-mono"));
+  avanceVivo().textContent = ultimaPregunta && ultimaPregunta !== p.clave ? avance : "";
   const ideas = nodo("div", null, "ideas-medir");
   const guardar = nodo("button", TE.guardarSeguir, "primario");
   const campo = respuestaConDictado({ etiqueta: p.texto, oculta: true, alEnviar: () => guardar.click() });
@@ -118,31 +147,24 @@ function vistaEnCurso(e) {
   saltar.type = "button";
   saltar.addEventListener("click", () => { saltadas.add(p.clave); cargarEntrevista(); });
   fila.append(guardar, saltar);
-  if (p.origen === "hueco" || (p.tipos || []).includes("incómoda")) {   // RF-16.18
-    const no = nodo("button", TE.noContar, "secundario");
-    no.type = "button";
-    no.addEventListener("click", async () => { if (await guardarRespuesta(p, "", true)) await cargarEntrevista(); });
-    fila.append(no);
-  }
-  if (p.experiencia_indice !== null && p.experiencia_indice !== undefined) {   // RF-16.11: solo si no tiene cifras
-    const b = nodo("button", TEXTOS.ideasBoton, "secundario");
-    b.type = "button";
-    b.addEventListener("click", () => mostrarIdeas(ideas, p.experiencia_indice));
-    fila.append(b);
-  }
   const sugerencia = nodo("div", null, "sugerencia");
-  if (p.origen !== "hueco") fila.append(botonSugerencia(p, sugerencia));
-  const terminar = nodo("button", TE.terminar, "secundario");
-  terminar.type = "button";
-  terminar.addEventListener("click", terminarEntrevista);
-  if (e.estado === "en_curso") fila.append(terminar);
-  c.append(nodo("h3", p.texto, "pregunta-entrevista"), campo.caja, fila, sugerencia, ideas);
+  const ayuda = nodo("div", null, "fila linea-ayuda");
+  if (p.origen !== "hueco") ayuda.append(nodo("span", TE.ayudaEmpezar, "suave"), botonSugerencia(p, sugerencia));
+  if (p.experiencia_indice !== null && p.experiencia_indice !== undefined) {   // RF-16.11: solo si no tiene cifras
+    ayuda.append(botonDeTexto(TEXTOS.ideasBoton, () => mostrarIdeas(ideas, p.experiencia_indice)));
+  }
+  const salida = nodo("div", null, "fila linea-salida");
+  if (p.origen === "hueco" || (p.tipos || []).includes("incómoda")) {   // RF-16.18
+    salida.append(botonDeTexto(TE.noContar, async () => { if (await guardarRespuesta(p, "", true)) await cargarEntrevista(); }));
+  }
+  if (e.estado === "en_curso") salida.append(botonDeTexto(TE.terminar, () => terminarPorHoy(p, campo.campo)));
+  c.append(nodo("h3", p.texto, "pregunta-entrevista"), campo.caja, fila, ayuda, sugerencia, ideas, salida);
   return c;
 }
 
 // --- Respuesta sugerida (RF-16.38): una orientación al momento; no se guarda y no hay botón de copiar -------
 function botonSugerencia(p, caja) {
-  const b = nodo("button", TE.sugerenciaBoton, "secundario");
+  const b = nodo("button", TE.sugerenciaBoton, "boton-texto");
   b.type = "button";
   b.addEventListener("click", async () => {
     if (!sugerencias.has(p.clave)) {
@@ -173,12 +195,22 @@ function panelSugerencia(texto) {
   return panel;
 }
 
-async function terminarEntrevista() {
-  const r = await api("/api/entrevista/terminar", { metodo: "POST", cuerpo: {} });
+// «Terminar por hoy» (RF-20.19, D-332): guarda lo que haya en el cuadro como «Guardar y seguir», vuelve a Perfil y
+// deja la entrevista en curso; con respuestas nuevas, «Cómo escribes» se rehace u ofrece «Actualizar con mi entrevista».
+async function terminarPorHoy(p, campo) {
+  if (campo.value.trim() && !(await guardarRespuesta(p, campo.value, false))) return;
+  const r = await api("/api/entrevista/pausar", { metodo: "POST", cuerpo: {} });
   if (!r.ok) return avisar(r.motivo, true);
-  if (r.datos.estilo === "reanalizando") avisoEntrevista = { texto: TE.estilo };
-  if (r.datos.estilo === "actualizar") { ofertaEstilo = true; avisoEntrevista = { texto: TE.estiloEditado }; }
+  saltadas.clear();   // al volver, abre la primera sin responder
+  const partes = [TE.pausada];
+  if (r.datos.estilo === "reanalizando") partes.push(TE.estilo);
+  if (r.datos.estilo === "actualizar") { ofertaEstilo = true; partes.push(TE.estiloEditado); }
+  if (avisoEntrevista?.lineas?.length) partes.push(TE.quitadas);
+  avisoEntrevista = null;
   await cargarEntrevista();
+  if (typeof cargarEstilo === "function") await cargarEstilo();
+  volverAPerfil();
+  avisar(partes.join(" "));
 }
 
 // --- Hecha: sus respuestas, con Editar y Borrar; y el seguimiento -----------------------------------------

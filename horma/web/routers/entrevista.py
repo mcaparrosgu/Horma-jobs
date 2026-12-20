@@ -92,10 +92,10 @@ def preparar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
         raise HTTPException(status_code=429, detail=str(e)) from None
 
 
-@router.post("/api/entrevista/terminar", dependencies=[Depends(exigir_csrf)])
-def terminar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    """«He terminado»: cierra la entrevista; la inicial reanaliza el estilo si no está editado."""
-    r = servicio.terminar(request.app.state.engine, usuaria_id)
+@router.post("/api/entrevista/pausar", dependencies=[Depends(exigir_csrf)])
+def pausar(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """«Terminar por hoy» (D-332): sigue en curso; con respuestas nuevas, rehace «Cómo escribes»."""
+    r = servicio.pausar(request.app.state.engine, usuaria_id)
     if r is None:
         raise HTTPException(status_code=404, detail="Aún no tienes ninguna entrevista.")
     return r

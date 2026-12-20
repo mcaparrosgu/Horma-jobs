@@ -111,7 +111,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Hecho (9-dic; `tests/test_s16_t11_preparar.py`, 7 tests, 0 USD):** `POST /api/entrevista` (202; 409 sin perfil,
     con una entrevista abierta o con otra preparación en marcha), tarea `preparar_entrevista` (tope 0,20 USD,
     `tope_coste_entrevista`; flujo `entrevista` registrado), que deja la fila en `entrevistas` con
-    `{preguntas, preguntado}`, y `POST /api/entrevista/terminar` («He terminado»). Al responder la última pregunta
+    `{preguntas, preguntado}`, y `POST /api/entrevista/terminar` («He terminado»; sustituido por «Terminar por hoy», `/pausar`, spec 020, T15). Al responder la última pregunta
     (o «Prefiero no contarlo») la entrevista termina sola; la inicial encola `analizar_estilo` una vez si la guía no
     está editada y, si lo está, devuelve `estilo: "actualizar"` (el botón de T12 usa el «Volver a analizar» de
     siempre). Un seguimiento sin novedades no llama al modelo ni guarda nada. **Falta de T12:** el estado «Responder N
