@@ -68,7 +68,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - **Servicio y rutas:** `web/repositories/entrevista.py`, `web/services/entrevista.py`, `web/routers/entrevista.py`:
   `GET /api/entrevista` (estado, preguntas, respuestas y si hay seguimiento), `POST /api/entrevista` (preparar,
   202), `POST /api/entrevista/respuestas`, `PUT` y `DELETE /api/entrevista/respuestas/{id}`, `POST
-  /api/entrevista/terminar`. Guardar pasa por `datos_delicados.filtrar` y devuelve las líneas quitadas, que no se
+  /api/entrevista/terminar` (sustituido por `/api/entrevista/pausar`, spec 020, RF-20.19). Guardar pasa por `datos_delicados.filtrar` y devuelve las líneas quitadas, que no se
   guardan; con un hueco, `perfil.dar_por_visto`.
 - **Dictado (`static/dictado.js`, nuevo):** `SpeechRecognition` (o `webkitSpeechRecognition`), `lang = "es-ES"`,
   resultados intermedios en el campo. En el dispositivo, con la API de Chrome 139+ (`available`/`install` con
@@ -108,7 +108,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
   incómodas si el ajuste está apagado) → validar y topes → 10-12 en la inicial, 3-5 en el seguimiento, ordenadas por
   parte. Sin novedades, el seguimiento no se ofrece ni se llama.
 - **Tarea `preparar_entrevista`:** en la tabla de tareas del worker (RF-10.11), con su tope de coste (RT-14) y el
-  avance de RF-8.7. Al terminar la inicial (`POST /api/entrevista/terminar` o última pregunta), encola
+  avance de RF-8.7. Al terminar la inicial (`POST /api/entrevista/terminar`, sustituido por `/pausar` en la spec 020, o última pregunta), encola
   `analizar_estilo` si la guía no está editada.
 - **Perfil:** bloque «Tu entrevista» en `static/perfil.js` tras «Por resolver», con sus estados (RF-16.29), la línea
   de D-271 y D-276 («…: Horma no guarda los datos delicados.») junto a «Empezar mi entrevista» y «Ideas para medirlo»
