@@ -499,3 +499,23 @@ def test_me_han_contratado_cierra_con_motivo_contratada(app, motor_app):
     assert c.post(f"{ruta}/cerrar", headers=h, json={"motivo": "contratada"}).status_code == 200
     f = _fila(motor_app, u, cid)
     assert f["estado"] == "cerrada" and f["motivo_cierre"] == "contratada"
+
+
+def test_editar_no_da_dato_dudoso_si_la_carta_cita_el_cv_adaptado_y_si_una_frase_inventada(app, motor_app):
+    # RF-13.19b: las mismas fuentes que al preparar; la carta puede citar el CV adaptado (D-331)
+    cv = "## Experiencia\nAtendí barra y sala en Bar Sol, 2020-2023\nManejo de TPV"
+    traza_cv = [{"frase": "Atendí barra y sala en Bar Sol, 2020-2023",
+                 "fragmento": "Camarera en Bar Sol, 2020-2023"},
+                {"frase": "Manejo de TPV", "fragmento": "Manejo de TPV"}]
+    carta = "Hola equipo,\nAtendí barra y sala en Bar Sol, 2020-2023.\nUn saludo"
+    traza_carta = [{"frase": "Atendí barra y sala en Bar Sol, 2020-2023.",
+                    "fragmento": "Atendí barra y sala en Bar Sol, 2020-2023"}]
+    c, h, u, cb, oferta, cid = _escenario(app, motor_app, cv_contenido=cv, cv_traza=traza_cv,
+                                          carta_contenido=carta, carta_traza=traza_carta)
+    r = c.patch(f"/api/candidaturas/{cid}", headers=h, json={"carta_contenido": carta})
+    assert r.status_code == 200, r.text
+    assert [a for a in r.json()["avisos"] if a["documento"] == "carta"] == []
+    inventada = carta.replace("\nUn saludo", "\nDirigí un equipo de 30 personas.\nUn saludo")
+    r = c.patch(f"/api/candidaturas/{cid}", headers=h, json={"carta_contenido": inventada})
+    assert any(a["documento"] == "carta" and a["frase"].startswith("Dirigí un equipo de 30 personas")
+               for a in r.json()["avisos"])
