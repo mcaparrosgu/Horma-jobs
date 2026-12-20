@@ -1,7 +1,7 @@
 ---
 type: spec
 title: privacidad y cuenta — Spec funcional
-description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque. Bloque O (11-dic, D-336): el archivo original del CV se borra al leerlo y solo se guarda, cifrado, si ella dice que sí cuando Horma se lo pregunta tras leerlo (D-353, 12-dic).
+description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque. Bloque O (11-dic, D-336): el archivo original del CV se borra al leerlo y solo se guarda, cifrado, si ella dice que sí cuando Horma se lo pregunta tras leerlo (D-353, 12-dic). Bloque P (20-dic; F27, D-366 y D-367): filtro de datos delicados ampliado y sin quitar lo del oficio, nombre de pila tapado en saludo y firma, y textos que no prometen el 100 %.
 tags: [spec, rgpd, privacidad, cuenta, configuracion]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md]
@@ -12,7 +12,7 @@ stale_after: null
 
 # privacidad y cuenta — Especificación
 
-**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Bloque O (D-336): US-003 · RF-012, RF-013 · NFR-04, NFR-09. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
+**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Bloque O (D-336): US-003 · RF-012, RF-013 · NFR-04, NFR-09. Bloque P (D-366, D-367): US-003 · RF-013 · NFR-04. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
 Mar del 7-dic ([clarifications.md](./clarifications.md)).
 
 ## Contexto
@@ -31,19 +31,20 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   pida.
 
 ### A · Lo que llega al modelo (NFR-04; hallazgo 4)
-- **RF-15.2** *(Cambia RF-10.5f.)* Antes de subir su primer CV, «Sube tu CV» DEBERÁ pedir «Tu nombre (sale en tus CV y
-  cartas; la IA no lo ve)», prellenado con el nombre de su cuenta de Google. Sin nombre no se sube. El nombre DEBERÁ
+- **RF-15.2** *(Cambia RF-10.5f.)* Antes de subir su primer CV, «Sube tu CV» DEBERÁ pedir «Tu nombre completo (sale en tus CV y
+  cartas; la IA no lo ve)» (D-367), prellenado con el nombre de su cuenta de Google. Sin nombre no se sube. El nombre DEBERÁ
   guardarse con el contacto (RF-13.24) y cambiarse desde Perfil, y NO DEBERÁ estar en el perfil que leen los agentes.
 - **RF-15.3** El código DEBERÁ poner el nombre en «Tu CV completo», en la cabecera de los PDF y al pie de la carta
   (amplía RF-13.25).
 - **RF-15.4** Antes de cada llamada al modelo, la puerta única (`horma.llm`) DEBERÁ sustituir por marcadores el nombre
   y los apellidos de la usuaria (en mayúsculas o minúsculas y con o sin tildes), su dirección postal y cualquier
-  correo, teléfono o enlace, también de terceras personas. Al volver la respuesta, DEBERÁ reponer los valores en la
+  correo, teléfono o enlace, también de terceras personas. El nombre de pila a solas, según RF-15.43. Al volver la respuesta, DEBERÁ reponer los valores en la
   salida, de modo que las citas sigan casando con el CV (RT-08). *(RT-21 nuevo.)*
-- **RF-15.5** Antes de llevar al modelo un CV o un texto que la usuaria escribe, el código DEBERÁ quitar las líneas
-  con datos de salud o discapacidad, origen étnico, religión o creencias, opiniones políticas, afiliación sindical,
-  vida u orientación sexual, datos genéticos o biométricos, estado civil, hijos, fecha de nacimiento o edad,
-  nacionalidad, y DNI, NIE o pasaporte. El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
+- **RF-15.5** Antes de llevar al modelo un CV, una carta o un texto que la usuaria escribe, el código DEBERÁ quitar las
+  líneas en las que detecte datos suyos de salud o discapacidad, origen étnico, religión o creencias, opiniones, cargos o
+  afiliación políticos o sindicales, vida u orientación sexual, datos genéticos o biométricos, estado civil, hijos, edad,
+  fecha o lugar de nacimiento, nacionalidad, permiso de trabajo o de residencia, y DNI, NIE o pasaporte. Qué tiene que
+  ver y qué no puede quitar, en RF-15.44 y RF-15.45. El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
   (`quitar_sensibles`) DEBERÁ seguir como segunda barrera. En un CV, «baja por …» no quita la línea: antes del
   filtro, el código cambia la expresión por «Periodo cubierto» y apunta sus fechas como periodo cubierto (RF-9.1d,
   D-322); el motivo no se guarda. Lo mismo con «estar de baja» sin motivo, contado en primera persona (D-333). *(D-336)* El filtro actúa sobre el texto, no sobre el archivo, que puede llevar esos datos: por eso no se guarda sin consentimiento (RF-15.36).
@@ -51,8 +52,8 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   DEBERÁ enseñar esas líneas, tal como estaban, en la pregunta de RF-15.37, nada más leerlo. NO DEBERÁ guardarlas en
   la base, en los registros ni en ningún otro sitio: al cerrar la pregunta, desaparecen (como en la entrevista, RF-16.15).
 - **RF-15.7** Un test DEBERÁ recorrer todos los agentes con una usuaria de prueba con nombre, correo, teléfono,
-  dirección y datos delicados sembrados en su CV, su contacto y sus textos, y DEBERÁ fallar si alguno aparece en lo que
-  recibe el proveedor del modelo.
+  dirección y datos delicados de cada categoría de RF-15.5 sembrados en su CV, su contacto y sus textos, y DEBERÁ fallar
+  si alguno aparece en lo que recibe el proveedor del modelo, también en el reintento y en la vía de lotes.
 
 ### B · Borrar y descargar (US-003; hallazgos 2 y 3)
 - **RF-15.8** Configuración DEBERÁ tener «Descargar mis datos». CUANDO la usuaria lo pulse, DEBERÁ recibir al momento
@@ -101,9 +102,9 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   tienes 16 años o más. De Google solo tomamos un identificador, y tu nombre y tu correo para rellenar tu contacto:
   puedes cambiarlos.»
 - **RF-15.20** «Sube tu CV» DEBERÁ decir, antes de subir: «Horma lee tu CV con un modelo de IA (Claude, de
-  Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre, tu contacto y tu dirección, y las
-  líneas con datos delicados (salud, creencias, estado civil, fecha de nacimiento, nacionalidad…): te enseñamos
-  cuáles. No hace falta que los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo.
+  Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre completo, tu contacto y tu
+  dirección, y las líneas con datos delicados que detectamos (salud, creencias, estado civil, edad, nacionalidad…): te
+  enseñamos cuáles. Puede escaparse alguna: mejor no los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo.
   Puedes borrar tu CV cuando quieras.»
 - **RF-15.21** *(Spec 019: RF-19.20 y RF-19.24 añaden las condiciones de uso, el punto de contacto y Stripe.)* Horma DEBERÁ publicar, sin sesión y enlazadas desde la portada y Configuración: la política de
   privacidad (primera capa de F9, apartado 11, y segunda capa completa: responsable, finalidades, bases, plazos
@@ -204,6 +205,41 @@ Vale para todo documento subido (CV y cartas).
   qué se guarda, cómo y cuánto: en la versión única del paso 7 si aún no ha salido (D-311, como D-321); si no, con
   versión nueva (RF-15.22).
 
+### P · Filtro ampliado y nombre de pila (F27, H1, H8 y H10; D-366, D-367; PRD US-003 · RF-013 · NFR-04)
+- **RF-15.43** *(D-367; amplía RF-15.4.)* La puerta única DEBERÁ tapar también el nombre de pila a solas donde es seguro
+  que es el suyo: al firmar («Un saludo, Lucía», «Atentamente,» y «Lucía» en la línea siguiente, «Fdo.: Lucía»), al presentarse («Soy
+  Lucía», «Me llamo Lucía») y con la inicial de un apellido («Lucía F.»). En cualquier otro sitio NO DEBERÁ taparlo: «Mar», «Rosa» o «Pilar»
+  también son palabras («Hotel Mar», «soy clara y directa»).
+- **RF-15.44** *(D-366; precisa RF-15.5.)* El filtro DEBERÁ ver un dato suyo también sin etiqueta ni palabra clave:
+  - **En cualquier línea:** lo que dice de sí misma («Tengo TDAH», «Soy ecuatoriana», «Tengo 42 años»), lo que va solo entre
+    separadores («Celiaca», «Testigo de Jehová», «Natural de Quito»), un cargo sindical o de representación («Delegada
+    sindical de CCOO», «Miembro del comité de empresa»), un cargo político con el partido («Concejala de Podemos») y las
+    etiquetas en español, inglés, catalán, gallego y euskera («Nationality: Spanish»).
+  - **Solo en la cabecera de un documento** (hasta el primer apartado, y bajo «Datos personales»): un gentilicio, una edad
+    o una fecha sueltos («Española», «42 años», «12/03/1985»). La fecha, solo si por el año puede ser la de nacimiento.
+- **RF-15.45** El filtro y su segunda barrera NO DEBERÁN quitar lo que habla del oficio, de los estudios o de otras
+  personas: «Técnico Superior en Imagen para el Diagnóstico», «Profesora de Religión», «Enfermera en la Unidad de Salud
+  Mental», «Integradora social con población gitana», «Practicante de Contabilidad», «Universidad Católica». Las dos
+  barreras DEBERÁN usar el mismo criterio para lo que viene de ella. Ante la duda entre un dato suyo y una línea útil,
+  el filtro quita: ella ve la línea y puede escribirla sin el dato.
+- **RF-15.46** *(D-366.)* Ningún texto de Horma DEBERÁ prometer que quita, no guarda o no envía todos los datos delicados:
+  dice «los que detectamos». Textos ⚖️ (los de la política y el de la entrevista, con el dosier de la consulta, D-334):
+
+  | Dónde | Texto |
+  |---|---|
+  | Política, «Quién más los ve» | «Antes de enviar tu CV al modelo, quitamos tu nombre completo, tu contacto y tu dirección, y las líneas con datos delicados que detectamos (salud, creencias, estado civil, edad, nacionalidad…). Te enseñamos cuáles y no las guardamos. Las detecta un programa y puede escaparse alguna: mejor no las incluyas.» |
+  | Política, «Tu entrevista y el dictado» | «Antes de guardarlas quitamos las líneas con datos delicados que detectamos y te enseñamos cuáles.» · «sin tu nombre completo ni tu contacto» (respuesta sugerida y signos) · «Si detectamos un dato delicado, no se le envía.» |
+  | Proveedores, Anthropic | «El texto de tu CV, tu perfil y la oferta que necesita cada paso, sin tu nombre completo ni tu contacto y sin los datos delicados que detectamos. Es el modelo de IA que prepara tu perfil, tus notas y tus documentos.» |
+  | «Sube tu CV» | RF-15.2 y RF-15.20 |
+  | Aviso de la entrevista (cambia D-276) | «Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma quita los datos delicados que detecta, pero puede escaparse alguno.» |
+  | Al quitar algo de una respuesta | «Hemos quitado esto porque parece un dato delicado. Si hace falta, escríbelo sin él.» |
+  | Portada, «Tu entrevista» | «Responde por escrito o dictando preguntas de recruiter. Horma usa lo que cuentas en tus CV y cartas, y quita los datos delicados que detecta.» |
+
+  Los de la política van en la versión única del paso 7 si aún no ha salido (D-311); si no, con versión nueva (RF-15.22).
+
+Límites escritos (D-366): un filtro de patrones no lo ve todo: una enfermedad poco común, un dato contado con rodeos o un nombre
+de pila en mitad de una frase pueden pasar. Lo ya guardado no se vuelve a filtrar solo (T47).
+
 Límites escritos (D-336): el cifrado no protege si alguien toma el control del servidor en marcha; si se pierde la
 clave maestra, se pierden los originales, no el texto; quien entre en la cuenta del proveedor del servidor puede llegar a ellos (D-365); las copias anteriores a un borrado lo conservan, cifrado,
 hasta 14 días.
@@ -229,6 +265,9 @@ hasta 14 días.
 **Bloque O:** tests de RF-15.36 a RF-15.42; capturas a 1280 y 390 px, en claro y en oscuro; y Mar, en local, sube un
 CV con un dato delicado y otro sin él, contesta «No guardarlo» y «Guardar el original», los ve, borra un original y
 retira el consentimiento.
+
+**Bloque P:** tests de RF-15.7 y RF-15.43 a RF-15.46; el eval `perfil`, pasando por el filtro como en producción, sin bajar de su
+umbral (≤ 0,6 USD); capturas a 1280 y 390 px, en claro y en oscuro, de las pantallas cuyo texto cambia.
 
 **Bloque N (en la puerta del paso 7):** tests de RF-15.30 a RF-15.34 con el reloj falso y el correo simulado (sin
 repetir ofertas, sin correo vacío, baja en un toque y dos lanzamientos con un solo correo); y Mar recibe uno real en su

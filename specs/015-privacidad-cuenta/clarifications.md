@@ -257,3 +257,54 @@ siempre, guarde o no el original.
 - **La ventana se titula «Tu archivo original»**, con «Cerrar»; la alerta va antes de la pregunta.
 - **La purga, en dos pasos:** `python -m horma.web.services.purgar_originales` solo cuenta; con `--borrar`, borra. Los archivos sueltos de
   la carpeta, sin documento, se cuentan y no se tocan. Usa el propietario de la base: la app no ve a todas (RLS).
+
+## Bloque P · Filtro ampliado y nombre de pila (F27: H1, H8 y resto de H10; 20-dic)
+**Decisiones de Mar (15-dic), no se repreguntan:** D-366, los textos dicen «las que detectamos» y ampliar el filtro es arreglo de
+un fallo (D-265, RF-15.5); D-367, el nombre de pila se tapa solo en saludo y firma, y los textos dicen «tu nombre completo».
+
+**Medido el 20-dic** con funciones puras, sin modelo ni base, sobre `main` (`47ed18d2`) y un borrador de los patrones:
+
+| Qué | Hoy | Con el borrador |
+|---|---|---|
+| Los 12 casos de F27 (H1) | pasan los 12 | 0 pasan (la fecha y el gentilicio sueltos, solo en la cabecera) |
+| Otros 27 (etiquetas en inglés y catalán, «Soy ecuatoriana», «Delegada de personal»…) | pasan 24 | 0 pasan |
+| 60 líneas útiles de oficio y estudios | el filtro quita 17; la segunda barrera, otras tantas | 2 y 1 |
+| 2.592 líneas distintas de los evals | — | quita una más que hoy, y es delicada («Edad: 27 años») |
+| Nombre de pila en saludo y firma, 16 casos | pasan 15 | 0 pasan; 11 que no deben taparse, intactos |
+
+**Fallo nuevo, encontrado al medir:** las dos barreras borran oficios y estudios. Comprobado con `_limpiar_datos`: el perfil
+pierde la experiencia «Profesora de Religión en primaria» y la titulación «Técnico Superior en Imagen para el Diagnóstico»
+enteras, y al escribirlas a mano pasa lo mismo. Entra en este bloque (RF-15.45) porque ampliar el filtro sin corregirlo lo empeora.
+
+**Supuestos (D-262):**
+- **Sigue siendo código y por líneas.** Un modelo tendría que recibir el dato para quitarlo. Por frases, en vez de por líneas, se
+  escaparía el motivo contado en la frase siguiente («Estuve de baja. Fue por ansiedad.»). Consecuencia: si una respuesta
+  de la entrevista va en un solo párrafo, se quita entera, como hoy; ahora pasará algo más. Ella lo ve y la reescribe.
+- **La cabecera** son las líneas hasta el primer apartado (como mucho 15 con texto) y el bloque «Datos personales». Fuera de ahí,
+  una fecha suelta suele ser de un curso y «Italiano», un idioma. En una plantilla de dos columnas, el PDF puede dejar esos
+  datos al final: se escapan (límite escrito).
+- **La fecha suelta** cuenta si el año es de hace 16 o más (la edad mínima de Horma): la de una carta no se toca.
+- **Permiso de trabajo y de residencia** se añaden a RF-15.5: la línea roja ya dice que nunca llegan al modelo (constitución;
+  F9-D3) y hoy «Permiso de trabajo en vigor» pasa. «Permiso de conducir» y los permisos de trabajo en altura se quedan.
+- **Delegada de personal y comité de empresa** cuentan como cargo sindical: no siempre lo son, pero lo dan a entender.
+- **Un empleo en un sindicato, un partido o una entidad religiosa no se quita** («Administrativa en CCOO», «Voluntaria en
+  Cáritas»): es trabajo, como ya pasaba con «Sindicato de Hostelería». Un cargo público sin el partido («Concejala de Cultura»), tampoco.
+- **LGTBI sigue como hoy:** quita la línea también si habla del trabajo. Es art. 9 y es preferible quitar de más.
+- **Etiquetas en inglés y en las lenguas cooficiales:** Horma ya admite CV en inglés. El resto del texto, solo en español.
+- **Textos que ella escribe y hoy no pasan el filtro** (anexo de F27): la edición del perfil y las «ideas para medir logros». Los dos
+  entran, porque RF-15.5 ya los incluía. No hay ninguna instrucción de retoque que ella escriba.
+- **Nombre de pila:** con mayúscula, salvo tras «me llamo» o «mi nombre es», para no tapar «soy clara y directa». Un nombre
+  compuesto ya se tapa hoy (su segunda parte cuenta como apellido). Un diminutivo («Luci») no se ve.
+- **Sin migración, sin Docker y sin espera nueva:** 28.000 caracteres se filtran en unos 0,13 s con el borrador.
+- **Lo ya guardado** no se limpia solo, como en T23 y T30: T47 cuenta qué cambiaría y Mar lo vuelve a subir. Con usuarias
+  dentro, una ampliación posterior necesitará volver a filtrar lo guardado.
+
+**Qué quita:** las excepciones sueltas de «personas con discapacidad» y los patrones que borraban líneas útiles (`practicante`,
+`diagnóstico`, `afiliación`, `salud mental`, `madre de`, `nacida en`, DNI, NIE y pasaporte sin número), sustituidos por una sola
+función; el criterio distinto de la segunda barrera para lo que viene de ella; y las promesas absolutas de los textos. Ninguna
+tabla, pantalla ni agente: no hay ninguno que sobre por esto.
+
+**Volver a medir el eval `perfil`:** la última pasada costó 0,41 USD (20 casos, 11-dic); tope, 0,6 USD, dentro del sobre del paso
+(gastados 0,81 de 2,5; quedan reservados 0,5 para T22). **Ojo:** hoy el eval manda el texto sin pasar por el filtro, así que
+repetirlo tal cual no mediría nada. Se cambia para que pase por `limpiar`, como en producción: así cambian 5 de los 20 casos (01,
+02, 05, 06 y 16). Los demás evals no cambian de entrada: no se repiten.
