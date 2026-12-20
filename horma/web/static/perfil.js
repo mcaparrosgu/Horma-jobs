@@ -30,6 +30,7 @@ let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
 let temporizador = null;
+let avisosActuales = [];   // los avisos de «Tu perfil» (RF-20.12)
 let leyendo = false;   // ya se enseñó la barra «Estamos leyendo tu CV»
 let barraLectura = null;   // esa barra, que se conserva entre consultas
 let subiendoLote = false;   // hay un lote en camino: la barra no se quita aunque aún no haya tarea (RF-10.18h)
@@ -298,6 +299,7 @@ function pregunta(p, i) {
   }
   const descartar = nodo("button", "Dar por visto", acciones.children.length ? "secundario" : null);
   descartar.type = "button";
+  descartar.className = "boton-texto";   // un botón por fila (RF-20.11): «Dar por visto» pasa a botón de texto (D-262)
   descartar.addEventListener("click", () => responder(null));
   acciones.append(descartar);
   li.append(acciones);
@@ -380,6 +382,8 @@ function irASeccion(clave, anadir = false) {
   if (!s) { $("mi-perfil").scrollIntoView({ behavior: "smooth" }); return; }
   if (s.tagName === "DETAILS") { s.open = true; abiertas.add(clave); }
   s.scrollIntoView({ behavior: "smooth", block: "start" });
+  s.tabIndex = -1;   // el foco llega al dato (RF-20.12)
+  s.focus({ preventScroll: true });
   if (anadir) s.querySelector(`[data-anadir="${clave}"]`)?.click();
 }
 
@@ -563,19 +567,65 @@ function avisoFila(a) {
   return li;
 }
 
-// «Por resolver» reúne, en este orden, preguntas, huecos y avisos (RF-10.5c).
+// «Por hacer» (RF-20.11): una fila por tarea y un solo botón cada una. Las preguntas se responden ahí; un aviso
+// agrupado lleva con «Corregir» o «Añadir» a la vista y al dato donde se resuelve; la entrevista, a la suya.
+let tareasDelPerfil = 0;
+let tareaEntrevista = null;   // { texto, boton, titulo } cuando la entrevista está sin empezar o a medias
+
+function avisoTarea(a) {
+  const li = nodo("li", null, "tarjeta aviso-accion");
+  li.append(nodo("span", ETIQUETA_AVISO[a.regla] || "Aviso", "estado apagado"));
+  li.append(nodo("h3", a.texto));
+  const acciones = nodo("div", null, "fila acciones-aviso");
+  const hueco = a.seccion === "hueco";
+  const textoBoton = hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir";
+  const b = nodo("button", textoBoton);
+  b.type = "button";
+  b.addEventListener("click", () => irAlAviso(a));
+  acciones.append(b);
+  li.append(acciones);
+  return li;
+}
+
+function filaDeEntrevista() {
+  const li = nodo("li", null, "tarjeta aviso-accion");
+  li.append(nodo("span", "Entrevista", "estado apagado"));
+  li.append(nodo("h3", tareaEntrevista.texto));
+  const acciones = nodo("div", null, "fila acciones-aviso");
+  const b = nodo("button", tareaEntrevista.boton);
+  b.type = "button";
+  b.addEventListener("click", () => irAVista("entrevista"));
+  acciones.append(b);
+  li.append(acciones);
+  return li;
+}
+
+function actualizarPorHacer() {
+  const filas = $("lista-tareas");
+  filas.replaceChildren(...(tareaEntrevista ? [filaDeEntrevista()] : []));
+  const total = tareasDelPerfil + (tareaEntrevista ? 1 : 0);
+  contadores["por-hacer"] = total;
+  $("pendientes").hidden = !tareasDelPerfil;
+  $("lista-tareas").hidden = !tareaEntrevista;
+  $("al-dia").hidden = total > 0;
+  pintarMenu();
+}
+
 async function cargarAvisos(preguntas) {
   const r = await api("/api/perfil/avisos");
   const items = r.ok ? r.datos.grupos : [];
-  $("lista-pendientes").replaceChildren(...preguntas.map(pregunta));
-  $("lista-avisos").replaceChildren(...items.map(avisoFila));
-  $("avisos").hidden = !items.length;
-  $("n-avisos").textContent = String(items.length);
-  const total = preguntas.length + items.length;
-  $("pendientes").hidden = false;
-  $("n-pendientes").textContent = String(total);
-  contadores["por-hacer"] = total;
-  pintarMenu();
+  $("lista-pendientes").replaceChildren(...preguntas.map(pregunta), ...items.map(avisoTarea));
+  avisosActuales = items;
+  tareasDelPerfil = preguntas.length + items.length;
+  actualizarPorHacer();
+}
+
+// «Corregir» desde «Por hacer»: a la vista y al dato (RF-20.12).
+function irAlAviso(a) {
+  if (a.clave === "largo") { irAVista("documentos", { foco: false }); return $("maestro").scrollIntoView({ behavior: "smooth" }); }
+  if (a.seccion === "hueco") return irASeccion("actividades");
+  if (a.elementos[0]?.indice != null) return corregirExperiencia(a.elementos[0].indice);
+  corregirAviso(a);
 }
 
 // --- Tu CV completo (RF-9.4, RF-10.4): el texto que usan los redactores, con «Editar» por sección ------------

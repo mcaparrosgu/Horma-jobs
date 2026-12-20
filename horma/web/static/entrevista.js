@@ -15,13 +15,16 @@ async function cargarEntrevista() {
   clearTimeout(esperaEntrevista);
   const r = await api("/api/entrevista");
   const caja = $("entrevista");
-  if (!r.ok || !perfilActual) { caja.hidden = true; return; }
+  if (!r.ok || !perfilActual) { caja.hidden = true; tareaEntrevista = null; actualizarPorHacer(); return; }
   const e = r.datos;
   entrevistaVista = e;
   caja.hidden = false;
   $("n-entrevista").textContent = "";
   contadores.entrevista = e.sin_responder;
-  pintarMenu();
+  tareaEntrevista = e.estado === "sin_empezar" ? { texto: TE.tareaSinEmpezar, boton: TE.tareaEmpezar }
+    : e.sin_responder && e.estado !== "preparando" ? { texto: TE.sinResponder(e.sin_responder), boton: TE.tareaContinuar }
+    : null;
+  actualizarPorHacer();
   const cuerpo = $("entrevista-cuerpo");
   cuerpo.replaceChildren();
   if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
