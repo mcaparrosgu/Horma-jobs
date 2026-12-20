@@ -124,6 +124,16 @@ const responde = (ruta, json, status = 200) => async (ctx) => {
 const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null, cv_maestro: null, creado_en: null };
 const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
 
+// Fuerza la respuesta del detalle de una candidatura (GET), con datos inventados: nada se guarda.
+const candidaturaForzada = (cambiar) => async (ctx) => {
+  await ctx.route(/\/api\/candidaturas\/\d+$/, async (r) => {
+    const respuesta = await r.fetch();
+    const datos = await respuesta.json();
+    cambiar(datos);
+    await r.fulfill({ response: respuesta, json: datos });
+  });
+};
+
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
@@ -211,6 +221,13 @@ const pantallas = (candidatura) => [
   ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
   ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
   ['candidatura-borrar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Borrar esta")') }],
+  // S11 (#26): «Dato dudoso» en una sola tarjeta y la vista previa tras aprobar; el estado y los avisos se fuerzan en la respuesta.
+  ['candidatura-dudoso', `/candidaturas/${candidatura}`, { preparar: candidaturaForzada((d) => {
+    d.avisos = [...(d.avisos || []).filter((x) => x.tipo !== 'dudoso'),
+      { tipo: 'dudoso', documento: 'cv', frase: 'Dirigí un equipo de 12 personas durante tres años', mensaje: 'Este dato no aparece igual en tu perfil: compruébalo antes de enviarlo.' },
+      { tipo: 'dudoso', documento: 'carta', frase: 'Aumenté las ventas un 40 % en un año', mensaje: 'Este dato no aparece igual en tu perfil: compruébalo antes de enviarlo.' }];
+  }) }],
+  ['candidatura-aprobada', `/candidaturas/${candidatura}`, { preparar: candidaturaForzada((d) => { d.estado = 'aprobada'; }) }],
   ['configuracion', '/configuracion'],
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],

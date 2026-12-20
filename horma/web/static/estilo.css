@@ -392,6 +392,9 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 .panel > .subtitulo:first-child, .panel > h2:first-child{ margin-top: 0; }
 .panel .lista > li:first-child, .panel .lista-editorial > li:first-child{ padding-top: 0; }
 .lista-editorial > li.tarjeta{ margin: 0; }
+/* «Dato dudoso» (S11): las frases van dentro de la tarjeta, sin su propia línea ni su alto de fila. */
+.tarjeta .lista{ margin-top: 0.25rem; }
+.tarjeta .lista > li, .panel .tarjeta .lista > li:first-child{ border: 0; padding: 0.25rem 0; }
 .tablero{ display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; align-items: start; }   /* las 6 columnas, incluida Cerrada, en una fila */
 .columna{ min-width: 0; }
 .columna > h2{ font-family: var(--f-mono); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--muted); margin: 0 0 0.5rem; padding-bottom: 6px; border-bottom: var(--bw) solid var(--line-strong); }
