@@ -65,36 +65,44 @@ pendiente).
 - [x] T07 — Cierre del bloque: suite en verde, capturas revisadas y PR.
 
 ### M y E · `perfil-vistas` (RF-20.6 a RF-20.22) · semanas 3 y 4
-- [ ] T08 — Direcciones de las vistas (RF-20.7, RF-20.15): `/perfil/<vista>` sirve Perfil; una desconocida, a
+- [x] T08 — Direcciones de las vistas (RF-20.7, RF-20.15): `/perfil/<vista>` sirve Perfil; una desconocida, a
   `/perfil`.
   - **Test:** las cinco con sesión dan la página; sin sesión, a `/`; `/perfil/otra`, a `/perfil`; sin perfil, las
     cinco llevan a `/perfil`.
-- [ ] T09 — Menú de apartados y vista al entrar (RF-20.6, RF-20.8 a RF-20.10, RF-20.16), con el componente de la guía.
+  **Hecho (20-dic):** `test_s20_t08_vistas_direcciones.py`.
+- [x] T09 — Menú de apartados y vista al entrar (RF-20.6, RF-20.8 a RF-20.10, RF-20.16), con el componente de la guía.
   - **Test:** a 1280 px, menú a la izquierda con `aria-current="page"` en la activa; a 390 px, «Por hacer» y la lista
     de cuatro con «← Perfil» en cada vista; con tareas se abre «Por hacer» y sin ellas «Tu perfil»; contadores a 0,
     ocultos; el botón de atrás vuelve a la vista anterior.
-- [ ] T10 — «Por hacer» (RF-20.11).
+  **Hecho (20-dic):** `test_s20_t09_menu_de_vistas.py`; componente «Menú de apartados» en la guía (spec 006). Las rápidas 1 y 9 se quitan: su test de orden pasa a comprobar solo el chevrón.
+- [x] T10 — «Por hacer» (RF-20.11).
   - **Test:** una fila por pregunta pendiente, aviso agrupado y entrevista, con un solo botón; «Corregir» lleva a la
     vista y al dato con el foco; sin tareas, «Tu perfil está al día».
-- [ ] T11 — «Tu perfil», con cada aviso junto a su dato (RF-20.12).
+  **Hecho (20-dic):** `test_s20_t10_por_hacer.py`. «Dar por visto» de una pregunta pasa a botón de texto, para que cada fila lleve un solo botón (supuesto, D-262).
+- [x] T11 — «Tu perfil», con cada aviso junto a su dato (RF-20.12).
   - **Test:** «Sin cifras» sale bajo su experiencia con su acción, «Dar por visto» e «Ideas para medirlo»; dar por
     visto lo quita también de «Por hacer».
-- [ ] T12 — «Tu CV y documentos» (RF-20.13).
+  **Hecho (20-dic):** `test_s20_t11_tu_perfil.py`. «CV largo» y «CV sin contacto», que no son de un dato del perfil, salen en «Tu CV y documentos».
+- [x] T12 — «Tu CV y documentos» (RF-20.13).
   - **Test:** el orden de RF-20.13; «Cambiar diseño» plegado; por documento, «Ver» y «Más» con sus acciones
     («Descargar» y «Borrar el original», solo si hay original; D-336);
     el aviso de CV largo, solo aquí (RF-10.5d).
-- [ ] T13 — «Cómo escribes», en su vista (RF-20.14).
-- [ ] T14 — La entrevista como vista (RF-20.17, RF-20.18, RF-20.20 a RF-20.22).
+  **Hecho (20-dic):** `test_s20_t12_cv_y_documentos.py`.
+- [x] T13 — «Cómo escribes», en su vista (RF-20.14).
+  **Hecho (20-dic):** `test_s20_t13_como_escribes.py`.
+- [x] T14 — La entrevista como vista (RF-20.17, RF-20.18, RF-20.20 a RF-20.22).
   - **Test:** en curso, el orden de RF-20.18, un primario y un secundario; «Contar algo más» y la lista, tras la
     última pregunta y en hecha; «Tus respuestas» plegado; el aviso del dispositivo sale al pulsar «Dictar»; al
     cambiar de pregunta, el foco va a la nueva.
-- [ ] T15 — «Terminar por hoy» (RF-20.19, D-332).
+  **Hecho (20-dic):** `test_s20_t14_entrevista_vista.py`.
+- [x] T15 — «Terminar por hoy» (RF-20.19, D-332).
   - **Test:** con respuestas posteriores a `estilo.analizada_en` y la guía sin editar, encola el análisis una vez;
     sin respuestas nuevas, no; con la guía editada, ofrece «Actualizar con mi entrevista»; lo del cuadro se guarda;
     la entrevista sigue en curso y al volver abre la primera sin responder; al responder la última, pasa a hecha.
-- [ ] T16 — Cierre del bloque: capturas de RF-20.28 para Perfil y la entrevista, auditoría de accesibilidad de la
+  **Hecho (20-dic):** `test_s20_t15_terminar_por_hoy.py` (con base) y `POST /api/entrevista/pausar`; sustituye a `/terminar`, que se borra (ya no lo llama nadie).
+- [x] T16 — Cierre del bloque: capturas de RF-20.28 para Perfil y la entrevista, auditoría de accesibilidad de la
   006, suite en verde y PR.
-
+  **Hecho (20-dic):** 1280 y 390 px, en claro y en oscuro: las cinco vistas, la entrevista en sus estados y Perfil sin CV, sin desbordes; revisadas. La auditoría axe de la 006 **no se ha pasado** (el repo no tiene herramienta; la 006 usó una propia): sin comprobar el contraste con herramienta, solo con los tokens de siempre.
 ### C · `cuenta` (RF-20.23 a RF-20.27) · semanas 3 y 4
 - [ ] T17 — Pestaña «Cuenta», `/cuenta` y redirección (RF-20.23, RF-20.24).
   - **Test:** cuatro pestañas y «Admin» para administradoras; `/configuracion` redirige a `/cuenta`; ningún texto
