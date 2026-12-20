@@ -24,7 +24,7 @@ def test_el_trabajo_con_bajas_se_queda(frase):
 def test_tras_terminar_se_pueden_contestar_las_pendientes():
     js = _js("entrevista.js")
     assert "if (e.sin_responder) salida.push(vistaEnCurso(e)" in js
-    assert 'if (e.estado === "en_curso") fila.append(terminar);' in js
+    assert 'if (e.estado === "en_curso") salida.append(botonDeTexto(TE.terminar' in js   # solo a medias (T14)
 
 
 def test_a_medias_se_ven_las_respuestas_y_el_aviso_queda_a_la_vista():

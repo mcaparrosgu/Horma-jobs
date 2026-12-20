@@ -8,6 +8,14 @@ _CAMPOS = ("id, origen, clave, entrevista_id, catalogo, pregunta, respuesta, pre
            "creada_en, actualizada_en")
 
 
+def respuestas_nuevas(s: Session) -> bool:
+    """¿Hay respuestas con texto escritas o corregidas después del último análisis de estilo (o sin él)?"""
+    return bool(s.execute(text(
+        "select exists (select 1 from respuestas where not prefiere_no and respuesta <> '' "
+        "and actualizada_en > coalesce((select analizada_en from estilo), '-infinity'::timestamptz))"
+    )).scalar_one())
+
+
 def respuestas(s: Session) -> list[dict]:
     return [dict(f._mapping) for f in s.execute(text(f"select {_CAMPOS} from respuestas order by id"))]
 

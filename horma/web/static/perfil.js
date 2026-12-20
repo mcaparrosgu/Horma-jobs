@@ -29,8 +29,8 @@ const MOTIVOS = { falta: "Falta", ambiguo: "Una duda", contradiccion: "Contradic
 let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
-let pendientesPrevias = 0;
 let temporizador = null;
+let avisosActuales = [];   // los avisos de «Tu perfil» (RF-20.12)
 let leyendo = false;   // ya se enseñó la barra «Estamos leyendo tu CV»
 let barraLectura = null;   // esa barra, que se conserva entre consultas
 let subiendoLote = false;   // hay un lote en camino: la barra no se quita aunque aún no haya tarea (RF-10.18h)
@@ -299,6 +299,7 @@ function pregunta(p, i) {
   }
   const descartar = nodo("button", "Dar por visto", acciones.children.length ? "secundario" : null);
   descartar.type = "button";
+  descartar.className = "boton-texto";   // un botón por fila (RF-20.11): «Dar por visto» pasa a botón de texto (D-262)
   descartar.addEventListener("click", () => responder(null));
   acciones.append(descartar);
   li.append(acciones);
@@ -376,10 +377,13 @@ function seccion(titulo, hijos, clave) {
 // --- Avisos y huecos (RF-9.1c, RF-9.2) ------------------------------------------------------------
 // Lleva a una sección de tu perfil: la abre, se coloca en ella y, si se pide, abre su formulario de «Añadir».
 function irASeccion(clave, anadir = false) {
+  irAVista("tu-perfil", { foco: false });
   const s = document.querySelector(`#perfil [data-seccion="${clave}"]`);
   if (!s) { $("mi-perfil").scrollIntoView({ behavior: "smooth" }); return; }
   if (s.tagName === "DETAILS") { s.open = true; abiertas.add(clave); }
   s.scrollIntoView({ behavior: "smooth", block: "start" });
+  s.tabIndex = -1;   // el foco llega al dato (RF-20.12)
+  s.focus({ preventScroll: true });
   if (anadir) s.querySelector(`[data-anadir="${clave}"]`)?.click();
 }
 
@@ -393,6 +397,7 @@ function corregirAviso(a) {
   if (a.seccion === "hueco") return irASeccion("actividades", true);
   if (a.seccion === "resumen") return irASeccion("resumen", true);
   if (a.seccion === "experiencia") return irASeccion("experiencias");
+  irAVista("documentos", { foco: false });
   $("subir-otro").scrollIntoView({ behavior: "smooth" });   // lo que falta está en el CV original: se sube uno corregido
 }
 
@@ -410,7 +415,7 @@ async function verAviso(a) {
     if (!r.ok) return avisar(r.motivo, true);
   }
   avisar("Hecho: no te lo volveremos a decir mientras no cambie.");
-  await cargarAvisos(perfilActual?.preguntas_pendientes || []);
+  await cargarAvisos(perfilActual?.preguntas_pendientes || []);   // también lo quita de «Por hacer»
 }
 
 const MENSAJE_LONGITUD = {
@@ -562,20 +567,93 @@ function avisoFila(a) {
   return li;
 }
 
-// «Por resolver» reúne, en este orden, preguntas, huecos y avisos (RF-10.5c); se abre solo al aparecer alguno.
+// «Por hacer» (RF-20.11): una fila por tarea y un solo botón cada una. Las preguntas se responden ahí; un aviso
+// agrupado lleva con «Corregir» o «Añadir» a la vista y al dato donde se resuelve; la entrevista, a la suya.
+let tareasDelPerfil = 0;
+let tareaEntrevista = null;   // { texto, boton, titulo } cuando la entrevista está sin empezar o a medias
+
+function avisoTarea(a) {
+  const li = nodo("li", null, "tarjeta aviso-accion");
+  li.append(nodo("span", ETIQUETA_AVISO[a.regla] || "Aviso", "estado apagado"));
+  li.append(nodo("h3", a.texto));
+  const acciones = nodo("div", null, "fila acciones-aviso");
+  const hueco = a.seccion === "hueco";
+  const textoBoton = hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir";
+  const b = nodo("button", textoBoton);
+  b.type = "button";
+  b.addEventListener("click", () => irAlAviso(a));
+  acciones.append(b);
+  li.append(acciones);
+  return li;
+}
+
+function filaDeEntrevista() {
+  const li = nodo("li", null, "tarjeta aviso-accion");
+  li.append(nodo("span", "Entrevista", "estado apagado"));
+  li.append(nodo("h3", tareaEntrevista.texto));
+  const acciones = nodo("div", null, "fila acciones-aviso");
+  const b = nodo("button", tareaEntrevista.boton);
+  b.type = "button";
+  b.addEventListener("click", () => irAVista("entrevista"));
+  acciones.append(b);
+  li.append(acciones);
+  return li;
+}
+
+function actualizarPorHacer() {
+  const filas = $("lista-tareas");
+  filas.replaceChildren(...(tareaEntrevista ? [filaDeEntrevista()] : []));
+  const total = tareasDelPerfil + (tareaEntrevista ? 1 : 0);
+  contadores["por-hacer"] = total;
+  $("pendientes").hidden = total === 0;
+  $("lista-tareas").hidden = !tareaEntrevista;
+  $("lista-pendientes").hidden = !tareasDelPerfil;
+  $("al-dia").hidden = total > 0;
+  pintarMenu();
+}
+
 async function cargarAvisos(preguntas) {
   const r = await api("/api/perfil/avisos");
   const items = r.ok ? r.datos.grupos : [];
-  $("lista-pendientes").replaceChildren(...preguntas.map(pregunta));
-  $("lista-avisos").replaceChildren(...items.map(avisoFila));
-  $("avisos").hidden = !items.length;
-  $("n-avisos").textContent = String(items.length);
-  const total = preguntas.length + items.length;
-  $("pendientes").hidden = false;
-  $("n-pendientes").textContent = String(total);
-  if (total && !pendientesPrevias) $("pendientes").open = true;
-  if (!total) $("pendientes").open = false;
-  pendientesPrevias = total;
+  $("lista-pendientes").replaceChildren(...preguntas.map(pregunta), ...items.map(avisoTarea));
+  avisosActuales = items;
+  tareasDelPerfil = preguntas.length + items.length;
+  actualizarPorHacer();
+  colocarAvisos();
+}
+
+// RF-20.12: cada aviso se ve también junto a su dato, con su acción, «Dar por visto» e «Ideas para medirlo». Uno solo de
+// una experiencia va bajo ella; un grupo, al principio de su sección. «CV largo» y «CV sin contacto» van en Documentos.
+function colocarAvisos() {
+  document.querySelectorAll(".aviso-colocado").forEach((n) => n.remove());
+  const poner = (destino, nodoAviso, antes = false) => {
+    const caja = nodo("ul", null, "lista-editorial aviso-colocado");
+    caja.append(nodoAviso);
+    if (antes) destino.before(caja); else destino.after(caja);
+  };
+  for (const a of avisosActuales) {
+    if (a.clave === "largo") { $("aviso-largo").append(...avisoColocado(avisoFila(a))); continue; }
+    if (a.seccion === "cv_fuente") { poner($("cvs"), avisoFila(a), true); continue; }
+    const lista = document.querySelector(`#perfil [data-seccion="${a.seccion === "resumen" ? "resumen" : "experiencias"}"] > ul`);
+    if (!lista) continue;
+    const indice = a.seccion === "experiencia" && a.elementos.length === 1 ? a.elementos[0].indice : null;
+    const experiencia = indice != null ? lista.children[indice] : null;
+    if (experiencia) poner(experiencia, avisoFila(a));
+    else poner(lista, avisoFila(a), true);
+  }
+}
+
+function avisoColocado(fila) {   // «CV largo» va dentro del bloque de Tu CV completo, sin su lista
+  fila.classList.add("aviso-colocado");
+  return [fila];
+}
+
+// «Corregir» desde «Por hacer»: a la vista y al dato (RF-20.12).
+function irAlAviso(a) {
+  if (a.clave === "largo") { irAVista("documentos", { foco: false }); return $("maestro").scrollIntoView({ behavior: "smooth" }); }
+  if (a.seccion === "hueco") return irASeccion("actividades");
+  if (a.elementos[0]?.indice != null) return corregirExperiencia(a.elementos[0].indice);
+  corregirAviso(a);
 }
 
 // --- Tu CV completo (RF-9.4, RF-10.4): el texto que usan los redactores, con «Editar» por sección ------------
@@ -703,6 +781,7 @@ async function cargarPerfil() {
     else cont.append(bloque);
     if (clave === "resumen" && (perfil.resumenes || []).length > 1) cont.append(otrosResumenes(perfil.resumenes));
   }
+  colocarAvisos();
   if (perfil.instrucciones_embebidas && perfil.instrucciones_embebidas.length) {
     cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigidas a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
   }
@@ -738,7 +817,7 @@ function tarjetaCv(c, _i, todos) {
   marca.append(casilla, " Lo escribí yo");
   li.append(marca);
   const esCv = c.clase === "fuente";
-  const cambiar = nodo("button", esCv ? "¿No es un CV? Cámbialo" : "¿No es una carta? Cámbialo", "secundario");
+  const cambiar = nodo("button", esCv ? "Es una carta" : "Es un CV", "secundario");   // RF-20.13
   cambiar.type = "button";
   cambiar.addEventListener("click", async () => {
     const r = await api(`/api/cv/${c.id}/clase`, { metodo: "PATCH", cuerpo: { clase: esCv ? "carta" : "fuente" } });
@@ -749,6 +828,10 @@ function tarjetaCv(c, _i, todos) {
     await cargarEstilo();
   });
   const fila = nodo("div", null, "fila");
+  const mas = nodo("details", null, "mas-acciones");   // «Más» usa el Plegable de la guía (RF-20.16)
+  mas.append(nodo("summary", "Más"));
+  const masFila = nodo("div", null, "fila");
+  mas.append(masFila);
   const descargar = nodo("a", c.tipo === "docx" ? "Descargar original" : "Descargar", "boton secundario");
   descargar.href = `/api/cv/${c.id}/archivo`;
   const renombrar = nodo("button", "Cambiar nombre", "secundario");
@@ -780,12 +863,10 @@ function tarjetaCv(c, _i, todos) {
   ver.type = "button";
   ver.addEventListener("click", () => abrirVisor(c));
   fila.append(ver);
-  const papelera = nodo("button", null, "secundario icono");
+  const papelera = nodo("button", "Borrar", "secundario");
   papelera.type = "button";
   const ultimoCv = esCv && todos.filter((x) => x.clase === "fuente").length === 1;   // su borrado deja sin perfil
-  papelera.title = esCv ? "Eliminar CV" : "Eliminar carta";
-  papelera.setAttribute("aria-label", `${esCv ? "Eliminar el CV" : "Eliminar la carta"} ${c.nombre}`);
-  papelera.append(iconoPapelera());
+  papelera.setAttribute("aria-label", `${esCv ? "Borrar el CV" : "Borrar la carta"} ${c.nombre}`);
   papelera.addEventListener("click", () => {
     fila.hidden = true;
     const conf = nodo("div", null, "fila editor");
@@ -807,10 +888,11 @@ function tarjetaCv(c, _i, todos) {
     li.append(conf);
     no.focus();
   });
-  if (c.original_legible) fila.append(descargar);   // sin original no hay «Descargar» (RF-15.39)
-  fila.append(renombrar, cambiar);
-  if (c.tiene_original) fila.append(botonBorrarOriginal(c, li, fila));
-  fila.append(papelera);
+  if (c.original_legible) masFila.append(descargar);   // sin original no hay «Descargar» (RF-15.39)
+  masFila.append(renombrar, cambiar);
+  if (c.tiene_original) masFila.append(botonBorrarOriginal(c, li, fila));
+  masFila.append(papelera);
+  fila.append(mas);
   li.append(fila);
   return li;
 }
@@ -936,6 +1018,8 @@ async function cargarCvs() {
   $("cvs").replaceChildren(...r.datos.map(tarjetaCv));
   $("sin-cvs").hidden = r.datos.length > 0;
   $("n-cvs").textContent = String(r.datos.length);
+  contadores.documentos = r.datos.length;
+  pintarMenu();
 }
 
 // Al elegir los archivos se suben sin otro clic, hasta 5 a la vez en una sola llamada (RF-10.18). Horma detecta si cada
@@ -1182,6 +1266,7 @@ async function cargarEstilo() {
   const e = r.datos;
   estiloVisto = e;
   $("estilo").hidden = !(e.guia || e.hay_documentos || e.analizando);
+  $("sin-estilo").hidden = !$("estilo").hidden;   // la vista nunca queda vacía (RF-20.14)
   $("estilo-reanalizar").disabled = e.analizando || !e.hay_documentos;
   $("estilo-editar").hidden = !e.guia || e.analizando;   // lo editado durante el análisis se perdería
   if (e.analizando) document.querySelector("#estilo form.editor")?.remove();
@@ -1206,6 +1291,78 @@ $("estilo-reanalizar").addEventListener("click", async () => {
   await cargarEstilo();
 });
 
+
+// --- Las cinco vistas de Perfil (spec 020, RF-20.6 a RF-20.10): una sola página, una dirección por vista ---------
+const VISTAS = [["por-hacer", "Por hacer", "pendientes"], ["tu-perfil", "Tu perfil", ""],
+                ["documentos", "Tu CV y documentos", "documentos"], ["como-escribes", "Cómo escribes", ""],
+                ["entrevista", "Tu entrevista", "sin responder"]];
+const contadores = { "por-hacer": 0, documentos: 0, entrevista: 0 };
+const esMovil = window.matchMedia("(max-width: 900px)");
+let vistaActual = null;
+
+const vistaDeLaDireccion = () => {
+  const clave = (location.pathname.match(/^\/perfil\/([^/]+)\/?$/) || [])[1];
+  return VISTAS.some(([c]) => c === clave) ? clave : null;
+};
+
+// RF-20.8 y 20.10: en `/perfil`, «Por hacer» si hay tareas (en el móvil, siempre, con la lista de apartados debajo)
+// y, si no, «Tu perfil».
+const vistaPorDefecto = () => (esMovil.matches || contadores["por-hacer"] ? "por-hacer" : "tu-perfil");
+
+function pintarMenu() {
+  const menu = $("menu-perfil");
+  menu.replaceChildren();
+  for (const [clave, nombre, palabra] of VISTAS) {
+    const a = nodo("a", nombre);
+    a.href = `/perfil/${clave}`;
+    a.dataset.enlace = clave;
+    const n = contadores[clave] || 0;
+    if (n) {   // un contador a 0 no se ve; el lector de pantalla lo oye con su palabra («4 pendientes»)
+      const c = nodo("span", String(n), "estado");
+      c.append(nodo("span", ` ${palabra}`, "solo-lector"));
+      a.append(c);
+    }
+    if (clave === vistaActual) a.setAttribute("aria-current", "page");
+    menu.append(a);
+  }
+}
+
+function mostrarVista(foco = false) {
+  const enRaiz = !vistaDeLaDireccion();
+  vistaActual = vistaDeLaDireccion() || vistaPorDefecto();
+  for (const s of document.querySelectorAll("[data-vista]")) s.hidden = s.dataset.vista !== vistaActual;
+  $("titulo-vista").textContent = VISTAS.find(([c]) => c === vistaActual)[1];
+  document.body.classList.toggle("perfil-raiz", enRaiz);
+  pintarMenu();
+  if (foco) $("titulo-vista").focus();
+}
+
+// Cambia de vista como un enlace normal: con su dirección y el botón de atrás del navegador (RF-20.7).
+function irAVista(clave, { foco = true } = {}) {
+  if (vistaActual === clave && vistaDeLaDireccion() === clave) return;
+  history.pushState({}, "", `/perfil/${clave}`);
+  mostrarVista(foco);
+  window.scrollTo(0, 0);
+}
+
+$("menu-perfil").addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-enlace]");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  irAVista(a.dataset.enlace);
+});
+function volverAPerfil() {
+  history.pushState({}, "", "/perfil");
+  mostrarVista(true);
+  window.scrollTo(0, 0);
+}
+$("volver-perfil").addEventListener("click", (e) => {
+  e.preventDefault();
+  volverAPerfil();
+});
+window.addEventListener("popstate", () => mostrarVista(false));
+esMovil.addEventListener("change", () => mostrarVista(false));
+
 (async () => {
   if (!(await arrancar("/perfil"))) return;
   await leerUso();
@@ -1216,6 +1373,7 @@ $("estilo-reanalizar").addEventListener("click", async () => {
   await cargarCvs();
   await cargarPerfil();
   await cargarEntrevista();
+  mostrarVista(false);
 })();
 
 // El diseño del PDF de «Tu CV completo» (RF-13.26): el enlace lleva el diseño elegido.

@@ -119,4 +119,5 @@ def test_eliminar_una_carta_o_el_ultimo_cv_se_dice_en_su_idioma():
     for clave in ("confirmarEliminarCarta", "confirmarEliminarUltimoCv", "cartaEliminada",
                   "ultimoCvEliminado"):
         assert f"TEXTOS.{clave}" in js
-    assert 'avisar("CV eliminado.")' not in js and "Eliminar la carta" in js
+    # RF-20.13: el botón de cada documento se llama «Borrar»; su nombre accesible lo repite
+    assert 'avisar("CV eliminado.")' not in js and "Borrar la carta" in js

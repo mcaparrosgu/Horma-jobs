@@ -44,76 +44,90 @@
     </section>
 
     <div id="pantalla" class="pantalla-perfil" hidden>
-      <div class="col-izq">
-      <section id="mi-perfil" class="panel" aria-labelledby="t-perfil">
-        <h2 id="t-perfil" class="etiqueta-mono">Tu perfil</h2>
-        <div id="datos" hidden>
-          <p id="aviso-edicion" data-explicacion="perfil" data-explicacion-en="#t-perfil"></p>
-          <div id="perfil"></div>
-        </div>
-      </section>
-      </div>
-      <div class="col-der">
-      <section id="subir-otro" class="panel" aria-labelledby="t-subir">
-        <h2 id="t-subir" class="etiqueta-mono">Subir archivo</h2>
-        <p class="suave" data-explicacion="subir">¿Tienes un CV distinto para cada sector? Sube todos: Horma los junta en un solo perfil y adapta cada candidatura a su oferta. Las cartas le enseñan cómo escribes.</p>
-        <p class="suave">Formatos admitidos: <strong>PDF, DOCX o Markdown (.md)</strong>. Hasta 5 archivos a la vez; máximo 5 MB por archivo.</p>
-        <form id="subir-doc" class="fila">
-          <label class="archivo"><span class="solo-lector">Archivo</span>
-            <span class="selector-archivo">
-              <span class="boton secundario" aria-hidden="true">Subir archivos</span>
-            </span>
-            <input id="archivo-doc" class="solo-lector" type="file" multiple accept=".pdf,.docx,.md,.markdown">
-          </label>
-        </form>
-      </section>
+      <nav id="menu-perfil" class="menu-apartados" aria-label="Apartados de Perfil"></nav>
+      <div class="vistas-perfil">
+        <a id="volver-perfil" class="boton boton-texto volver-perfil" href="/perfil">← Perfil</a>
+        <h2 id="titulo-vista" class="titulo-vista" tabindex="-1"></h2>
 
-      <section id="maestro" class="panel" aria-labelledby="t-maestro" hidden>
-        <h2 id="t-maestro" class="etiqueta-mono">Tu CV completo</h2>
-        <p class="suave" data-explicacion="maestro">Es el texto del que Horma saca tus CV y cartas. Se cambia desde tu perfil.</p>
-        <p id="maestro-meta" class="suave maestro-meta"></p>
-        <div id="maestro-diseno"></div>
-        <div class="fila">
-          <button id="maestro-ver" class="secundario" type="button">Ver</button>
-          <a id="maestro-pdf" class="boton secundario" href="/api/perfil/cv.pdf">Descargar PDF</a>
-        </div>
-      </section>
+        <section id="vista-por-hacer" data-vista="por-hacer" hidden>
+          <p id="al-dia" class="suave" hidden>Tu perfil está al día.</p>
+          <section id="pendientes" aria-label="Tareas pendientes" hidden>
+            <p class="suave">Horma no adivina: lo que falta o es ambiguo te lo pregunta a ti. Ninguna es obligatoria.</p>
+            <ul id="lista-tareas" class="lista-editorial" hidden></ul>
+            <ul id="lista-pendientes" class="lista-editorial"></ul>
+          </section>
+        </section>
 
-      <details id="pendientes" class="panel-desplegado" hidden>
-        <summary>Por resolver <span id="n-pendientes" class="estado"></span></summary>
-        <p class="suave" data-explicacion="pendientes">Horma no adivina: lo que falta o es ambiguo te lo pregunta a ti. Ninguno es obligatorio.</p>
-        <ul id="lista-pendientes" class="lista-editorial"></ul>
-        <details id="avisos" class="seccion-plegable" hidden>
-          <summary>Avisos <span id="n-avisos" class="estado"></span></summary>
-          <p class="suave" data-explicacion="avisos">Te dicen qué mejorar. Si algo está bien como está, pulsa «Dar por visto».</p>
-          <ul id="lista-avisos" class="lista-editorial"></ul>
-        </details>
-      </details>
+        <section id="vista-tu-perfil" data-vista="tu-perfil" hidden>
+          <section id="mi-perfil" class="panel" aria-labelledby="t-perfil">
+            <h3 id="t-perfil" class="etiqueta-mono">Tus datos</h3>
+            <div id="datos" hidden>
+              <p id="aviso-edicion" data-explicacion="perfil" data-explicacion-en="#t-perfil"></p>
+              <div id="perfil"></div>
+            </div>
+          </section>
+        </section>
 
-      <details id="entrevista" class="panel-desplegado" hidden>
-        <summary>Tu entrevista <span id="n-entrevista" class="estado"></span></summary>
-        <p class="suave" data-explicacion="entrevista"></p>
-        <div id="entrevista-cuerpo"></div>
-        <div id="entrevista-contar"></div>
-      </details>
+        <section id="vista-documentos" data-vista="documentos" hidden>
+          <p class="entradilla">Horma hace tu CV completo con tu perfil; tus documentos son lo que tú subiste.</p>
+          <section id="maestro" class="panel" aria-labelledby="t-maestro" hidden>
+            <h3 id="t-maestro" class="etiqueta-mono">Tu CV completo</h3>
+            <p class="suave" data-explicacion="maestro">Es el texto del que Horma saca tus CV y cartas. Se cambia desde tu perfil.</p>
+            <p id="maestro-meta" class="suave maestro-meta"></p>
+            <div class="fila">
+              <button id="maestro-ver" class="secundario" type="button">Ver</button>
+              <a id="maestro-pdf" class="boton secundario" href="/api/perfil/cv.pdf">Descargar PDF</a>
+            </div>
+            <ul id="aviso-largo" class="lista-editorial"></ul>
+            <details class="mas-acciones">
+              <summary>Cambiar diseño</summary>
+              <div id="maestro-diseno"></div>
+            </details>
+          </section>
 
-      <details id="cvs-subidos" class="panel-desplegado seccion-plegable" open>
-        <summary>Documentos subidos <span id="n-cvs" class="estado">0</span></summary>
-        <p class="suave" data-explicacion="documentos">Tus CV y cartas. Horma saca de ellos tu perfil y tu manera de escribir.</p>
-        <ul id="cvs" class="lista-editorial"></ul>
-        <p id="sin-cvs" class="suave" hidden>Todavía no has subido ningún documento.</p>
-      </details>
+          <section id="cvs-subidos" class="panel seccion-plegable" aria-labelledby="t-cvs">
+            <h3 id="t-cvs" class="etiqueta-mono">Tus documentos <span id="n-cvs" class="estado">0</span></h3>
+            <p class="suave" data-explicacion="documentos">Tus CV y cartas. Horma saca de ellos tu perfil y tu manera de escribir.</p>
+            <ul id="cvs" class="lista-editorial"></ul>
+            <p id="sin-cvs" class="suave" hidden>Todavía no has subido ningún documento.</p>
+          </section>
 
-      <details id="estilo" class="panel-desplegado" hidden>
-        <summary>Cómo escribes</summary>
-        <p class="suave" data-explicacion="estilo"></p>
-        <p id="estilo-estado" class="suave"></p>
-        <div id="estilo-guia"></div>
-        <div class="fila">
-          <button id="estilo-editar" class="secundario" type="button" hidden>Editar guía</button>
-          <button id="estilo-reanalizar" class="secundario" type="button">Volver a analizar mi estilo</button>
-        </div>
-      </details>
+          <section id="subir-otro" class="panel" aria-labelledby="t-subir">
+            <h3 id="t-subir" class="etiqueta-mono">Subir archivo</h3>
+            <p class="suave" data-explicacion="subir">¿Tienes un CV distinto para cada sector? Sube todos: Horma los junta en un solo perfil y adapta cada candidatura a su oferta. Las cartas le enseñan cómo escribes.</p>
+            <p class="suave">Formatos admitidos: <strong>PDF, DOCX o Markdown (.md)</strong>. Hasta 5 archivos a la vez; máximo 5 MB por archivo.</p>
+            <form id="subir-doc" class="fila">
+              <label class="archivo"><span class="solo-lector">Archivo</span>
+                <span class="selector-archivo">
+                  <span class="boton secundario" aria-hidden="true">Subir archivos</span>
+                </span>
+                <input id="archivo-doc" class="solo-lector" type="file" multiple accept=".pdf,.docx,.md,.markdown">
+              </label>
+            </form>
+          </section>
+        </section>
+
+        <section id="vista-como-escribes" data-vista="como-escribes" hidden>
+          <p id="sin-estilo" class="suave">Todavía no hay nada que analizar: sube un CV o una carta y Horma aprende cómo escribes.</p>
+          <section id="estilo" class="panel" aria-labelledby="t-estilo" hidden>
+            <h3 id="t-estilo" class="etiqueta-mono">Tu guía de estilo</h3>
+            <p class="suave" data-explicacion="estilo"></p>
+            <p id="estilo-estado" class="suave"></p>
+            <div id="estilo-guia"></div>
+            <div class="fila">
+              <button id="estilo-editar" class="secundario" type="button" hidden>Editar guía</button>
+              <button id="estilo-reanalizar" class="secundario" type="button">Volver a analizar mi estilo</button>
+            </div>
+          </section>
+        </section>
+
+        <section id="vista-entrevista" data-vista="entrevista" hidden>
+          <section id="entrevista" class="panel" aria-label="Tu entrevista" hidden>
+            <p id="avance-entrevista" class="solo-lector" aria-live="polite"></p>
+            <div id="entrevista-cuerpo"></div>
+            <div id="entrevista-contar"></div>
+          </section>
+        </section>
       </div>
     </div>
   </main>
