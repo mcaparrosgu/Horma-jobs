@@ -160,20 +160,20 @@ def test_el_set_recomendacion_mide_la_segunda_persona():
 # --- T08-T09 · Perfil ------------------------------------------------------------------------------
 def test_perfil_en_el_orden_de_p3_con_el_texto_de_p4():
     html = leer("perfil.html")
-    orden = [html.index(x) for x in ('id="t-perfil"', 'id="pendientes"', 'id="estilo"')]
+    # El orden en una página lo sustituye el de las cinco vistas (spec 020, RF-20.6)
+    orden = [html.index(x) for x in ('id="pendientes"', 'id="t-perfil"', 'id="estilo"')]
     assert orden == sorted(orden)
-    assert 'id="pendientes" class="panel-desplegado"' in html and "<details id=\"estilo\"" in html
-    assert 'id="estilo" class="panel-desplegado" hidden>' in html
-    assert "open" not in html.split('id="estilo"')[1][:60]
+    assert 'id="estilo" class="panel" aria-labelledby="t-estilo" hidden>' in html
     assert 'data-explicacion="perfil"' in html   # el texto vive en la ayuda «?» (RF-10.14m)
-    assert 'id="n-pendientes"' in html
+    assert 'id="menu-perfil"' in html   # el número de tareas, en el menú (RF-20.6)
 
 
 def test_perfil_pendientes_abierto_solo_si_hay():
     js = leer("perfil.js")
     # RF-9.5 (spec 009): el número suma preguntas y avisos
-    assert '$("n-pendientes").textContent = String(total)' in js and "preguntas.length + items.length" in js
-    assert '$("pendientes").open = true' in js and '$("pendientes").open = false' in js
+    # RF-20.11: «Por hacer» sin tareas dice «Tu perfil está al día» y el menú no enseña un contador a 0
+    assert 'contadores["por-hacer"] = total' in js and "preguntas.length + items.length" in js
+    assert '$("pendientes").hidden = total === 0' in js and '$("al-dia").hidden = total > 0' in js
 
 
 def test_estilo_es_un_parrafo_corto_sin_ver_detalle():
