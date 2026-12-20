@@ -1,7 +1,7 @@
 ---
 type: spec
 title: gasto por usuaria — Spec funcional
-description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Dos planes, gratuito y pase de 30 días, con sus topes (candidaturas del periodo, USD del periodo, USD del día y lo que Horma puntúa sola) que la administradora cambia en Admin sin código; paquete de 5 candidaturas que no caduca; códigos de pase en Admin; candidatura de ejemplo; un solo cálculo del margen; contador de candidaturas del pase y avisos; candidatura sin margen en espera hasta mañana o guardada con pregunta al volver a tener candidaturas; puntuar sola con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores de F8 (D-286 a D-288). Firmada el 7-dic (D-273, D-274 y D-277) y ajustada el 9-dic con F8. Bloque V (D-337, 11-dic): la segunda vuelta de la candidatura retoca solo los trozos que fallan, con una tabla única de comprobaciones con su gravedad y su remedio, y rehace el documento entero solo de reserva. Bloque X (D-376 a D-378, 20-dic, sin firmar): lo que Horma puntúa sola tras las 10 primeras va por la API de lotes, a mitad de precio y borrando cada lote; medida del ahorro por tramos, con sobre de 3 USD aparte, y espera y coste reales de la primera tanda.
+description: Requisitos en notación EARS de la spec 017 (paso 8 del PRD). Dos planes, gratuito y pase de 30 días, con sus topes (candidaturas del periodo, USD del periodo, USD del día y lo que Horma puntúa sola) que la administradora cambia en Admin sin código; paquete de 5 candidaturas que no caduca; códigos de pase en Admin; candidatura de ejemplo; un solo cálculo del margen; contador de candidaturas del pase y avisos; candidatura sin margen en espera hasta mañana o guardada con pregunta al volver a tener candidaturas; puntuar sola con tope propio (sustituye a RF-8.5) y uso agregado para la administradora. Valores de F8 (D-286 a D-288). Firmada el 7-dic (D-273, D-274 y D-277) y ajustada el 9-dic con F8. Bloque V (D-337, 11-dic): la segunda vuelta de la candidatura retoca solo los trozos que fallan, con una tabla única de comprobaciones con su gravedad y su remedio, y rehace el documento entero solo de reserva. Bloque X (D-376 a D-378 y D-391, firmado el 20-dic): las ofertas nuevas se puntúan por la API de lotes cuando llegan, a mitad de precio, para quien ha entrado en los últimos 3 días, y se borra cada lote; medida del ahorro por tramos, con sobre de 3 USD aparte, y espera y coste reales de la primera tanda.
 tags: [spec, gasto, topes, planes, pase, paquete, avisos, segunda-vuelta, lotes, medida]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../003-candidatura/spec.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../013-calidad-cv-carta/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
@@ -17,8 +17,8 @@ RF-10.9, 10.9b, 10.9c, 10.9e, 10.6d y 10.18g (spec 010) y RF-18.10 (spec 018). D
 F8 (D-286 a D-288), F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-274 y D-277
 ([clarifications.md](./clarifications.md)). **Bloque V** (segunda vuelta por frase; D-320, D-331 y D-337, informe F24b; firmado el 11-dic, D-338):
 US-004, US-006 · RF-008, RF-015 · NFR-01, NFR-03, NFR-06. Cambia la vuelta única de RF-3.1 (spec 003) y RF-13.11,
-13.16 y 13.17 (spec 013). **Bloque X** (lotes y medida del ahorro; D-376, D-377 y D-378, informe F29; **sin firmar**):
-US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09. Cambia RF-17.11 a 17.13.
+13.16 y 13.17 (spec 013). **Bloque X** (lotes y medida del ahorro; D-376 a D-378, D-389 y
+D-391, informes F29 y F30; firmado el 20-dic): US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09. Cambia RF-17.11 a 17.13.
 
 ## Contexto
 Hoy Horma gasta como mucho 1 USD al día por usuaria en todo lo que hace para ella (RF-10.9), sin tope del periodo: el
@@ -254,18 +254,25 @@ cambia cómo se repara, no qué se comprueba. Se construye con #150 (D-331) dent
   en 0,24 USD o menos por candidatura, hay 0 frases inventadas o infladas y el eval `cv` pasa sus umbrales sin bajar
   en los 29 casos medidos el 11-dic. SI no, Mar decide con el coste medido (D-286).
 
-### X · Lotes y medida del ahorro (D-376 a D-378; informe F29; PRD US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09)
-**Sin firmar:** falta decidir qué va por lotes (X-P1, informe F30); RF-17.39 y 17.43 pueden cambiar.
-
-Puntuar pesa tanto como redactar y la API de lotes de Anthropic cuesta la mitad, a cambio de esperar: la mayoría vuelve en menos de 1 h y todos en 24 h como mucho. Hoy solo la usa la ingesta (RF-14.18). **Qué quita:**
-nada; amplía la vía de lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
+### X · Lotes y medida del ahorro (D-376 a D-378 y D-391; informes F29 y F30; PRD US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09)
+Puntuar pesa tanto como redactar y la API de lotes de Anthropic cuesta la mitad, a cambio de esperar: la mayoría vuelve en
+menos de 1 h y todos en 24 h como mucho. Hoy solo la usa la ingesta (RF-14.18). **Qué quita:** nada; amplía la vía de
+lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
 
 **Lotes con datos de usuarias**
-- **RF-17.39** *(Qué va por lotes; cambia RF-17.11 y 17.12.)* Con pase, CUANDO Horma puntúe sola al abrir Ofertas,
-  DEBERÁ puntuar en vivo las 10 más parecidas (D-378) y mandar por lotes las siguientes que quepan en lo que Horma hace
-  sola ese día, de más a menos parecida, hasta 150 ofertas en total. También DEBERÁ ir por lotes lo que se puntúe para el
-  correo de ofertas nuevas (RF-15.31), cuando se construya. Todo lo demás DEBERÁ seguir en vivo: guardar «Qué buscas»,
-  «Puntuar ahora», sus ofertas propias, las 10 del gratuito, «Cómo escribes» y «Preparar mañana».
+- **RF-17.39** *(Antes de que entre; D-391. Cambia RF-17.11 y 17.12.)* CUANDO hayan llegado las ofertas del día, Horma
+  DEBERÁ mandar un lote por cada usuaria con pase que haya entrado en los últimos 3 días (valor de Admin, RF-17.2), con las
+  ofertas que pasan «Qué buscas» y siguen sin nota, de más a menos parecida, las que quepan en lo que Horma hace sola ese
+  día y 150 como mucho. **Han llegado** cuando no queda ninguna pasada de la ingesta en marcha ni en cola ni análisis del
+  catálogo por volver, y hay para ella alguna oferta analizada después de la última vez que Horma puntuó sola. **Ha
+  entrado** cuando inicia sesión o abre Ofertas.
+- **RF-17.39b** *(Lo que siga sin nota al abrir.)* Con pase, CUANDO abra Ofertas y queden ofertas sin nota, Horma DEBERÁ
+  puntuar en vivo las 10 más parecidas (D-378) y mandar por lotes las siguientes que quepan, con las condiciones de
+  RF-17.11. Todo lo demás DEBERÁ seguir en vivo: guardar «Qué buscas», «Puntuar ahora», sus ofertas propias, las 10 del
+  gratuito, «Cómo escribes» y «Preparar mañana».
+- **RF-17.39c** *(Correo de ofertas nuevas; se hace con el bloque N de la 015.)* El correo de RF-15.31 DEBERÁ usar estas
+  notas, sin pasada propia. Quien lo tenga encendido y lo reciba en las 24 h siguientes cuenta, para RF-17.39, como si
+  hubiera entrado.
 - **RF-17.40** *(Tope.)* Un lote DEBERÁ estimarse antes de enviarlo, por lo alto, y llevar solo las ofertas que caben. Lo
   estimado DEBERÁ contar como gastado en el margen (RF-17.6) hasta que el lote vuelva; entonces, lo real.
 - **RF-17.41** *(Privacidad al enviar.)* Un lote DEBERÁ llevar datos de una sola usuaria, sin mezclarlos con los de otra ni
@@ -273,22 +280,30 @@ nada; amplía la vía de lotes que ya hay, sin servicio, cuenta ni pantalla nuev
   (RF-15.4) y con la vigilancia de RF-4.5. El identificador que ve Anthropic NO DEBERÁ ser el de la usuaria.
 - **RF-17.42** *(Al volver.)* Las notas DEBERÁN pasar las mismas comprobaciones que en vivo (citas, motivos, nota
   acotada, rasgos personales) antes de guardarse. NO DEBERÁN pisar una nota que ya exista. MIENTRAS una oferta esté en un
-  lote, Horma NO DEBERÁ mandarla a puntuar otra vez por su cuenta; «Puntuar ahora» SÍ DEBERÁ funcionar.
+  lote, Horma NO DEBERÁ mandarla a puntuar otra vez por su cuenta, salvo en un caso: SI abre Ofertas con el lote sin
+  volver, DEBERÁ puntuar en vivo las 10 más parecidas, una sola vez por lote. SI lo que reserva el lote no deja margen,
+  esas 10 DEBERÁN contar solo en el día y en el periodo. «Puntuar ahora» SÍ DEBERÁ funcionar siempre.
 - **RF-17.43** *(Lo que ve.)* MIENTRAS haya ofertas en un lote, Ofertas DEBERÁ decir bajo la lista, en lugar de la línea
-  de RF-17.13: «Estamos puntuando 26 ofertas más: suelen estar en una hora. Para ver ya la compatibilidad de una, ábrela
-  y pulsa «Puntuar ahora».». Esas ofertas DEBERÁN verse «Sin puntuar». **Espera:** las 10 primeras, como hoy (~16-23 s);
-  las demás, ~1 h y 24 h como mucho. Las notas nuevas se ven al volver a entrar en Ofertas.
+  de RF-17.13: «Estamos puntuando 26 ofertas más: suelen estar en una hora. Para ver ya la compatibilidad de una, ábrela y
+  pulsa «Puntuar ahora».». Esas ofertas DEBERÁN verse «Sin puntuar». **Espera:** ninguna si el lote del día ya ha vuelto;
+  si no, las 10 primeras, como hoy (~16-23 s), y las demás, ~1 h y 24 h como mucho. Las notas nuevas se ven al volver a
+  entrar en Ofertas.
 - **RF-17.44** *(Si no vuelve.)* SI un lote no ha vuelto en 24 h, o una oferta vuelve sin nota válida, ENTONCES DEBERÁN
   quedar «Sin puntuar» y entrar en la siguiente vez que Horma puntúe sola. Sin aviso de error y sin repetirlas en vivo.
-- **RF-17.45** *(Borrar; D-377.)* CUANDO Horma haya guardado lo que trae un lote, DEBERÁ borrarlo de Anthropic, también los del
-  catálogo. SI el borrado falla, DEBERÁ repetirlo en cada vuelta y, SI a las 24 h sigue sin borrar, avisar por los canales
-  de RF-4.7b, sin identificadores. Una vez al día DEBERÁ buscar lotes que no tenga anotados, cancelarlos y borrarlos.
+- **RF-17.45** *(Borrar; D-377.)* CUANDO Horma haya guardado lo que trae un lote, DEBERÁ borrarlo de Anthropic, también
+  los del catálogo. SI el borrado falla, DEBERÁ repetirlo en cada vuelta y, SI a las 24 h sigue sin borrar, avisar por los
+  canales de RF-4.7b, sin identificadores. Una vez al día DEBERÁ buscar lotes que no tenga anotados, cancelarlos y
+  borrarlos.
 - **RF-17.46** *(Baja; RF-15.10.)* CUANDO la usuaria pida la baja, Horma DEBERÁ cancelar sus lotes en marcha, no guardar
   nada de ellos y borrarlos en cuanto Anthropic lo permita.
-- **RF-17.47** *(Encender; D-377 y D-389.)* Los lotes con datos de usuarias DEBERÁN estar apagados de fábrica; apagados, todo
-  funciona como antes de este bloque. SOLO DEBERÁN encenderse con la política publicada, en versión nueva (RF-15.22), con
-  esta frase en «Quién más los ve»: «Anthropic puede conservar lo que le enviamos hasta 30 días; si sus sistemas lo marcan
-  por un posible uso indebido, hasta 2 años.», y con la línea de los lotes en la evaluación de impacto.
+- **RF-17.47** *(Encender; D-377, D-389 y D-391.)* Los lotes con datos de usuarias DEBERÁN estar apagados de fábrica;
+  apagados, todo funciona como antes de este bloque. SOLO DEBERÁN encenderse con la línea de los lotes en la evaluación de
+  impacto y la política publicada, en versión nueva (RF-15.22), con estas dos frases:
+  - En «Quién más los ve» (D-389): «Anthropic puede conservar lo que le enviamos hasta 30 días; si sus sistemas lo marcan
+    por un posible uso indebido, hasta 2 años.».
+  - En «La nota de encaje», **pendiente del OK de Mar** (bloquea el encendido, T27; no la construcción): «Con un pase, si
+    has entrado en los últimos días, comparamos tu perfil con las ofertas nuevas cuando llegan, aunque ese día no entres,
+    para que las encuentres ya puntuadas. Tu perfil va a Anthropic sin tu nombre completo ni tu contacto.».
 
 **Medida**
 - **RF-17.48** *(Registro.)* Cada llamada al modelo DEBERÁ guardar cuántos tokens de su salida son de pensamiento y, en
@@ -310,8 +325,9 @@ nada; amplía la vía de lotes que ya hay, sin servicio, cuenta ni pantalla nuev
   | 3 | Pensar menos (esfuerzo medio): `matcher`, una pasada de `recomendacion` (solo si el tramo 2 no vale), y las 6 candidaturas | 0,8 + 1,0 USD | Pasa sus umbrales, 0 graves, 0 inventadas o infladas y ≥ 15 % más barato | Cualquiera de esas cosas falla |
 
 - **RF-17.51** *(Qué cambia en producción.)* SI el tramo 1a vale, `analizador-oferta` DEBERÁ pasar a no pensar: su eval
-  entero ya es la confirmación. Lo demás que valga NO DEBERÁ cambiar en producción hasta confirmarlo con el eval `cv`
-  entero y tres pasadas de `recomendacion` (hasta 6,9 USD), que se piden a Mar aparte con las cifras (D-376).
+  entero ya es la confirmación. En todo caso, el tramo 1a DEBERÁ estar hecho antes de abrir Indeed y LinkedIn. Lo demás
+  que valga NO DEBERÁ cambiar en producción hasta confirmarlo con el eval `cv` entero y tres pasadas de `recomendacion`
+  (hasta 6,9 USD), que se piden a Mar aparte con las cifras (D-376).
 - **RF-17.52** *(Orden con D-386.)* Los tramos 2 y 3 NO DEBERÁN empezar hasta que la regla de la nota (D-386) esté
   fusionada y examinada: si no, se mediría un `matcher` que va a cambiar. El registro y el tramo 1 no lo tocan.
 
