@@ -70,20 +70,24 @@
         </section>
 
         <section id="vista-documentos" data-vista="documentos" hidden>
+          <p class="entradilla">Horma hace tu CV completo con tu perfil; tus documentos son lo que tú subiste.</p>
           <section id="maestro" class="panel" aria-labelledby="t-maestro" hidden>
             <h3 id="t-maestro" class="etiqueta-mono">Tu CV completo</h3>
             <p class="suave" data-explicacion="maestro">Es el texto del que Horma saca tus CV y cartas. Se cambia desde tu perfil.</p>
             <p id="maestro-meta" class="suave maestro-meta"></p>
-            <ul id="aviso-largo" class="lista-editorial"></ul>
-            <div id="maestro-diseno"></div>
             <div class="fila">
               <button id="maestro-ver" class="secundario" type="button">Ver</button>
               <a id="maestro-pdf" class="boton secundario" href="/api/perfil/cv.pdf">Descargar PDF</a>
             </div>
+            <ul id="aviso-largo" class="lista-editorial"></ul>
+            <details class="mas-acciones">
+              <summary>Cambiar diseño</summary>
+              <div id="maestro-diseno"></div>
+            </details>
           </section>
 
           <section id="cvs-subidos" class="panel seccion-plegable" aria-labelledby="t-cvs">
-            <h3 id="t-cvs" class="etiqueta-mono">Documentos subidos <span id="n-cvs" class="estado">0</span></h3>
+            <h3 id="t-cvs" class="etiqueta-mono">Tus documentos <span id="n-cvs" class="estado">0</span></h3>
             <p class="suave" data-explicacion="documentos">Tus CV y cartas. Horma saca de ellos tu perfil y tu manera de escribir.</p>
             <ul id="cvs" class="lista-editorial"></ul>
             <p id="sin-cvs" class="suave" hidden>Todavía no has subido ningún documento.</p>
