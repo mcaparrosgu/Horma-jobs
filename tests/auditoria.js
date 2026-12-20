@@ -44,12 +44,14 @@ const auditar = async (p) => {
       const r = el.getBoundingClientRect();
       const enTexto = el.tagName === 'A' && !el.classList.contains('boton') && !el.classList.contains('pestana') && getComputedStyle(el).display === 'inline';
       const casilla = el.type === 'checkbox' || el.type === 'radio';
-      if (!enTexto && !casilla && r.height < 43.5) out.push(`alto ${Math.round(r.height)} px < 44: ${etiqueta(el)}`);
+      const soloLector = el.classList.contains('solo-lector');   // el campo de archivo oculto: su botón es la etiqueta
+      if (!soloLector && !enTexto && !casilla && r.height < 43.5) out.push(`alto ${Math.round(r.height)} px < 44: ${etiqueta(el)}`);
       if (casilla && !(el.closest('label') && el.closest('label').getBoundingClientRect().height >= 43.5)) out.push(`casilla sin zona de 44 px: ${etiqueta(el)}`);
     }
     return out;
   });
   // 3. Foco con teclado: cada control, al recibirlo, se ve y no queda bajo la cabecera fija.
+  await p.keyboard.press('Shift');   // modo teclado: el foco puesto desde el código enseña `:focus-visible`
   const foco = await p.evaluate(async () => {
     const out = []; const sel = 'a[href], button, input:not([type=hidden]), select, textarea, summary';
     const lista = [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
@@ -63,7 +65,7 @@ const auditar = async (p) => {
       const s = getComputedStyle(el);
       const visible = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
       if (!visible) out.push(`foco invisible: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} «${(el.textContent || '').trim().slice(0, 25)}»`);
-      if (alto && el.getBoundingClientRect().top < alto - 1) out.push(`foco bajo la cabecera: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
+      if (alto && !el.closest('.cabecera') && el.getBoundingClientRect().top < alto - 1) out.push(`foco bajo la cabecera: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
     }
     return out;
   });
