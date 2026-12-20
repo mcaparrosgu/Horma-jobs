@@ -136,12 +136,12 @@ def test_las_paginas_de_usuaria_tienen_cabecera_nav_principal_y_un_h1(nombre):
     assert html.count("<h1") == 1 and "titulo-pantalla" in html
 
 
-def test_la_cabecera_de_comun_js_pinta_pestanas_persona_tema_y_salir():
+def test_la_cabecera_de_comun_js_pinta_solo_las_pestanas():
     js = leer("comun.js")
-    assert "aria-current" in js and "/api/perfil" in js and "nombre" in js
+    assert "aria-current" in js
     assert '"img"' not in js and "<img" not in js                         # nunca una foto (RF-6.3)
-    assert "vincularTema" in js and '"Salir"' in js and '"Tema oscuro"' in js
-    assert len(re.findall(r'\["[^"]+", "/[a-z-]+"\]', js)) == 3           # las tres pestañas (spec 010, RF-10.1c)  # noqa: E501
+    assert "vincularTema" not in js.split("async function arrancar(")[1].split("async function arrancarAdmin")[0]   # tema y «Salir», en Cuenta (RF-20.26)  # noqa: E501
+    assert len(re.findall(r'\["[^"]+", "/[a-z-]+"\]', js)) == 4           # las cuatro pestañas (spec 020, RF-20.23)  # noqa: E501
 
 
 @pytest.mark.parametrize("nombre", ("ingesta", "costes"))
