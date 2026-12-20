@@ -62,6 +62,20 @@ function avisoItem(a) {
   return li;
 }
 
+// «Dato dudoso»: una sola tarjeta. La explicación sale una vez y debajo, cada frase con su documento.
+function grupoDudoso(items) {
+  const li = nodo("li", null, "tarjeta alerta");
+  li.append(nodo("p", items[0].mensaje));
+  const ul = nodo("ul", null, "lista");
+  ul.append(...items.map((a) => {
+    const f = nodo("li");
+    f.append(nodo("strong", `${DOCUMENTOS[a.documento] || a.documento}: `), a.frase || "");
+    return f;
+  }));
+  li.append(ul);
+  return grupoAvisos("Dato dudoso", [li]);
+}
+
 // Eliminatorios (RF-13.22): arriba, antes de «Revisa esto». Avisan y no frenan nada.
 function eliminatorios() {
   const s = nodo("section", null, "panel");
@@ -86,8 +100,10 @@ function avisoTextoParcial() {
 // cambios» cuando ella editó después (RF-13.19).
 function lineaLector(titulo, queEs, texto, estado, extra, leidoAntes, nota) {
   const f = nodo("div", null, "linea-lector");
-  f.append(nodo("h4", titulo, "etiqueta-mono"));
-  f.append(nodo("p", queEs, "suave"));
+  const h = nodo("h4", titulo, "etiqueta-mono");
+  h.append(nodo("span", null, "explicacion"));
+  h.lastChild.append(...ayuda(titulo, queEs, `lector-${titulo.split(" ")[0]}`));   // la explicación, en la ayuda «?» (RF-6.7b)
+  f.append(h);
   f.append(nodo("p", texto, estado === "falla" ? "titulo-lector alerta" : "titulo-lector"));
   if (leidoAntes) f.append(nodo("p", TEXTOS.leidoAntes, "suave"));
   if (nota) f.append(nodo("p", nota, "suave"));
@@ -155,7 +171,7 @@ function revisaEsto() {
     s.append(grupoAvisos("No consta en tu CV", [li]));
   }
   if (de("revisa").length) s.append(grupoAvisos("Revisa", de("revisa").map(avisoItem)));
-  if (de("dudoso").length) s.append(grupoAvisos("Dato dudoso", de("dudoso").map(avisoItem)));
+  if (de("dudoso").length) s.append(grupoDudoso(de("dudoso")));
   return s;
 }
 
@@ -198,9 +214,31 @@ function documento(titulo, clave) {
 let disenoElegido = null;   // el diseño del PDF (RF-13.26): lo da el selector y Horma recuerda el último
 const conDiseno = (ruta) => `/api/candidaturas/${ID}/${ruta}${disenoElegido ? `?diseno=${encodeURIComponent(disenoElegido)}` : ""}`;
 
+// «Ver cómo quedaría» (RF-13.26c): el PDF de hoy con el diseño elegido, en otra pestaña y sin aprobar ni guardar nada.
+// Sale antes de aprobar y también después, junto al selector de diseño y la descarga.
+function vistasPrevias() {
+  const previas = [["Ver cómo quedaría el CV", "cv"], ["Ver cómo quedaría la carta", "carta"]].map(([texto, cual]) => {
+    const a = nodo("a", texto, "boton secundario");
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.dataset.cual = cual;
+    return a;
+  });
+  const apuntar = () => previas.forEach((a) => {
+    a.href = `/api/candidaturas/${ID}/vista-previa/${a.dataset.cual}.pdf${disenoElegido ? `?diseno=${encodeURIComponent(disenoElegido)}` : ""}`;
+  });
+  apuntar();
+  return { enlaces: c.carta_contenido && c.carta_contenido.trim() ? previas : [previas[0]], apuntar };
+}
+
 function descargas() {
   const s = nodo("div");
-  const selector = selectorDiseno((clave) => { disenoElegido = clave; enlaces.forEach((a, i) => { a.href = conDiseno(RUTAS[i]); }); });
+  const previas = vistasPrevias();
+  const selector = selectorDiseno((clave) => {
+    disenoElegido = clave;
+    previas.apuntar();
+    enlaces.forEach((a, i) => { a.href = conDiseno(RUTAS[i]); });
+  });
   const RUTAS = ["cv.pdf", "carta.pdf"];
   const fila = nodo("div", null, "fila");
   const enlaces = [["Descargar CV (PDF)", RUTAS[0]], ["Descargar carta (PDF)", RUTAS[1]]].map(([texto, ruta]) => {
@@ -210,6 +248,7 @@ function descargas() {
     fila.append(a);
     return a;
   });
+  fila.append(...previas.enlaces);
   s.append(selector.caja, fila);
   return s;
 }
@@ -232,21 +271,10 @@ async function aprobarYDescargar() {
 function aprobar() {
   const s = nodo("section", null, "panel");
   s.append(nodo("p", "Puedes aprobar aunque queden avisos: al aprobar, se dan por revisados.", "suave"));
-  // «Ver cómo quedaría» (RF-13.26c): el PDF de hoy con el diseño elegido, en otra pestaña y sin aprobar nada.
-  const previas = [["Ver cómo quedaría el CV", "cv"], ["Ver cómo quedaría la carta", "carta"]].map(([texto, cual]) => {
-    const a = nodo("a", texto, "boton secundario");
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.dataset.cual = cual;
-    return a;
-  });
-  const apuntar = () => previas.forEach((a) => {
-    a.href = `/api/candidaturas/${ID}/vista-previa/${a.dataset.cual}.pdf${disenoElegido ? `?diseno=${encodeURIComponent(disenoElegido)}` : ""}`;
-  });
-  s.append(selectorDiseno((clave) => { disenoElegido = clave; apuntar(); }).caja);
-  apuntar();
+  const previas = vistasPrevias();
+  s.append(selectorDiseno((clave) => { disenoElegido = clave; previas.apuntar(); }).caja);
   const fila = nodo("div", null, "fila");
-  fila.append(...(c.carta_contenido && c.carta_contenido.trim() ? previas : [previas[0]]));
+  fila.append(...previas.enlaces);
   fila.append(boton("Aprobar y descargar", aprobarYDescargar));
   s.append(fila);
   return s;

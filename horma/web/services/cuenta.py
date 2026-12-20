@@ -71,7 +71,8 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
             limpias = []
             for f in filas:
                 if t.nombre == "candidaturas":
-                    f = {**f, **servicio_candidaturas.pdfs_sin_guardar(engine, usuaria_id, f["id"])}
+                    f = {**f, **servicio_candidaturas.pdfs_sin_guardar(engine, usuaria_id, f["id"]),
+                         **servicio_candidaturas.pdfs_en_el_ultimo_diseno(engine, usuaria_id, f["id"])}
                 if t.nombre in ("candidaturas", "envios"):
                     for col, nombre in FICHEROS.items():
                         if f.get(col):
