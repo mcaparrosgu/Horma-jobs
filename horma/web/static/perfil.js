@@ -29,7 +29,6 @@ const MOTIVOS = { falta: "Falta", ambiguo: "Una duda", contradiccion: "Contradic
 let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
-let pendientesPrevias = 0;
 let temporizador = null;
 let leyendo = false;   // ya se enseñó la barra «Estamos leyendo tu CV»
 let barraLectura = null;   // esa barra, que se conserva entre consultas
@@ -376,6 +375,7 @@ function seccion(titulo, hijos, clave) {
 // --- Avisos y huecos (RF-9.1c, RF-9.2) ------------------------------------------------------------
 // Lleva a una sección de tu perfil: la abre, se coloca en ella y, si se pide, abre su formulario de «Añadir».
 function irASeccion(clave, anadir = false) {
+  irAVista("tu-perfil", { foco: false });
   const s = document.querySelector(`#perfil [data-seccion="${clave}"]`);
   if (!s) { $("mi-perfil").scrollIntoView({ behavior: "smooth" }); return; }
   if (s.tagName === "DETAILS") { s.open = true; abiertas.add(clave); }
@@ -393,6 +393,7 @@ function corregirAviso(a) {
   if (a.seccion === "hueco") return irASeccion("actividades", true);
   if (a.seccion === "resumen") return irASeccion("resumen", true);
   if (a.seccion === "experiencia") return irASeccion("experiencias");
+  irAVista("documentos", { foco: false });
   $("subir-otro").scrollIntoView({ behavior: "smooth" });   // lo que falta está en el CV original: se sube uno corregido
 }
 
@@ -562,7 +563,7 @@ function avisoFila(a) {
   return li;
 }
 
-// «Por resolver» reúne, en este orden, preguntas, huecos y avisos (RF-10.5c); se abre solo al aparecer alguno.
+// «Por resolver» reúne, en este orden, preguntas, huecos y avisos (RF-10.5c).
 async function cargarAvisos(preguntas) {
   const r = await api("/api/perfil/avisos");
   const items = r.ok ? r.datos.grupos : [];
@@ -573,9 +574,8 @@ async function cargarAvisos(preguntas) {
   const total = preguntas.length + items.length;
   $("pendientes").hidden = false;
   $("n-pendientes").textContent = String(total);
-  if (total && !pendientesPrevias) $("pendientes").open = true;
-  if (!total) $("pendientes").open = false;
-  pendientesPrevias = total;
+  contadores["por-hacer"] = total;
+  pintarMenu();
 }
 
 // --- Tu CV completo (RF-9.4, RF-10.4): el texto que usan los redactores, con «Editar» por sección ------------
@@ -936,6 +936,8 @@ async function cargarCvs() {
   $("cvs").replaceChildren(...r.datos.map(tarjetaCv));
   $("sin-cvs").hidden = r.datos.length > 0;
   $("n-cvs").textContent = String(r.datos.length);
+  contadores.documentos = r.datos.length;
+  pintarMenu();
 }
 
 // Al elegir los archivos se suben sin otro clic, hasta 5 a la vez en una sola llamada (RF-10.18). Horma detecta si cada
@@ -1206,6 +1208,75 @@ $("estilo-reanalizar").addEventListener("click", async () => {
   await cargarEstilo();
 });
 
+
+// --- Las cinco vistas de Perfil (spec 020, RF-20.6 a RF-20.10): una sola página, una dirección por vista ---------
+const VISTAS = [["por-hacer", "Por hacer", "pendientes"], ["tu-perfil", "Tu perfil", ""],
+                ["documentos", "Tu CV y documentos", "documentos"], ["como-escribes", "Cómo escribes", ""],
+                ["entrevista", "Tu entrevista", "sin responder"]];
+const contadores = { "por-hacer": 0, documentos: 0, entrevista: 0 };
+const esMovil = window.matchMedia("(max-width: 900px)");
+let vistaActual = null;
+
+const vistaDeLaDireccion = () => {
+  const clave = (location.pathname.match(/^\/perfil\/([^/]+)\/?$/) || [])[1];
+  return VISTAS.some(([c]) => c === clave) ? clave : null;
+};
+
+// RF-20.8 y 20.10: en `/perfil`, «Por hacer» si hay tareas (en el móvil, siempre, con la lista de apartados debajo)
+// y, si no, «Tu perfil».
+const vistaPorDefecto = () => (esMovil.matches || contadores["por-hacer"] ? "por-hacer" : "tu-perfil");
+
+function pintarMenu() {
+  const menu = $("menu-perfil");
+  menu.replaceChildren();
+  for (const [clave, nombre, palabra] of VISTAS) {
+    const a = nodo("a", nombre);
+    a.href = `/perfil/${clave}`;
+    a.dataset.enlace = clave;
+    const n = contadores[clave] || 0;
+    if (n) {   // un contador a 0 no se ve; el lector de pantalla lo oye con su palabra («4 pendientes»)
+      const c = nodo("span", String(n), "estado");
+      c.append(nodo("span", ` ${palabra}`, "solo-lector"));
+      a.append(c);
+    }
+    if (clave === vistaActual) a.setAttribute("aria-current", "page");
+    menu.append(a);
+  }
+}
+
+function mostrarVista(foco = false) {
+  const enRaiz = !vistaDeLaDireccion();
+  vistaActual = vistaDeLaDireccion() || vistaPorDefecto();
+  for (const s of document.querySelectorAll("[data-vista]")) s.hidden = s.dataset.vista !== vistaActual;
+  $("titulo-vista").textContent = VISTAS.find(([c]) => c === vistaActual)[1];
+  document.body.classList.toggle("perfil-raiz", enRaiz);
+  pintarMenu();
+  if (foco) $("titulo-vista").focus();
+}
+
+// Cambia de vista como un enlace normal: con su dirección y el botón de atrás del navegador (RF-20.7).
+function irAVista(clave, { foco = true } = {}) {
+  if (vistaActual === clave && vistaDeLaDireccion() === clave) return;
+  history.pushState({}, "", `/perfil/${clave}`);
+  mostrarVista(foco);
+  window.scrollTo(0, 0);
+}
+
+$("menu-perfil").addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-enlace]");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  irAVista(a.dataset.enlace);
+});
+$("volver-perfil").addEventListener("click", (e) => {
+  e.preventDefault();
+  history.pushState({}, "", "/perfil");
+  mostrarVista(true);
+  window.scrollTo(0, 0);
+});
+window.addEventListener("popstate", () => mostrarVista(false));
+esMovil.addEventListener("change", () => mostrarVista(false));
+
 (async () => {
   if (!(await arrancar("/perfil"))) return;
   await leerUso();
@@ -1216,6 +1287,7 @@ $("estilo-reanalizar").addEventListener("click", async () => {
   await cargarCvs();
   await cargarPerfil();
   await cargarEntrevista();
+  mostrarVista(false);
 })();
 
 // El diseño del PDF de «Tu CV completo» (RF-13.26): el enlace lleva el diseño elegido.

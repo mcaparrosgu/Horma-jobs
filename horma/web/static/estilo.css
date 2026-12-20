@@ -435,17 +435,33 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 .solo-lector{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ocultar-movil{ display: initial; }
 
-/* Perfil: a 1280 px, «Tu perfil» a la izquierda y lo demás a la derecha, a igual ancho (RF-10.5b). */
-.pantalla-perfil{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; align-items: start; }
-.pantalla-perfil > .col-izq, .pantalla-perfil > .col-der{ min-width: 0; }
+/* Perfil por vistas (spec 020, RF-20.6 a 20.10): menú de apartados a la izquierda desde 900 px y la vista a la derecha. */
+.pantalla-perfil{ display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 2rem; align-items: start; }
+.vistas-perfil{ min-width: 0; }
+.titulo-vista{ margin: 0 0 1rem; }
+.titulo-vista:focus{ outline: none; }
+.volver-perfil{ display: none; }
+.menu-apartados{ display: flex; flex-direction: column; position: sticky; top: calc(var(--alto-cabecera, 64px) + 1rem); }
+.menu-apartados a{
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); padding: 0 12px;
+  border-left: 3px solid transparent; color: var(--ink); text-decoration: none;
+}
+.menu-apartados a:hover{ background: var(--surface-2); }
+.menu-apartados a[aria-current="page"]{ border-left-color: var(--accent); font-weight: 700; }
 #subir-otro .fila{ align-items: end; }
 @media (max-width: 900px){
-  /* una columna: Subir archivo, Tu perfil, Tu CV completo, Por resolver, Documentos subidos, Cómo escribes */
-  .pantalla-perfil{ display: flex; flex-direction: column; }
-  .pantalla-perfil{ align-items: stretch; }
-  .pantalla-perfil > .col-izq, .pantalla-perfil > .col-der{ display: contents; }
-  #subir-otro{ order: 1; } #mi-perfil{ order: 2; } #maestro{ order: 3; } #pendientes{ order: 4; }
-  #entrevista{ order: 5; } #cvs-subidos{ order: 6; } #estilo{ order: 7; }
+  /* una columna: la vista y, en `/perfil`, la lista de los otros cuatro apartados debajo (RF-20.10) */
+  .pantalla-perfil{ display: flex; flex-direction: column; align-items: stretch; }
+  .vistas-perfil{ order: 1; }
+  .menu-apartados{ order: 2; position: static; margin-top: 1rem; }
+  .menu-apartados a{ border: var(--bw) solid var(--line); border-bottom-width: 0; background: var(--surface); padding: 0 16px; }
+  .menu-apartados a:last-child{ border-bottom-width: var(--bw); }
+  .menu-apartados a::after{ content: "›"; margin-left: auto; padding-left: 8px; }
+  .menu-apartados a .estado{ margin-left: auto; }
+  .menu-apartados a[aria-current="page"]{ border-left-width: var(--bw); font-weight: inherit; }
+  .menu-apartados a[data-enlace="por-hacer"]{ display: none; }
+  body:not(.perfil-raiz) .menu-apartados{ display: none; }
+  body:not(.perfil-raiz) .volver-perfil{ display: inline-flex; margin-bottom: 0.5rem; }
 }
 
 /* ── Móvil (< 900 px): menú arriba y tarjetas ── */

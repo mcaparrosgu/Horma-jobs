@@ -5,7 +5,6 @@
 const TE = TEXTOS.entrevista;
 let entrevistaVista = null;
 let esperaEntrevista = null;
-let aperturaHecha = false;
 const saltadas = new Set();   // «Saltar por ahora»: la pregunta sigue pendiente, solo pasa a la siguiente
 // Respuesta sugerida (RF-16.38): solo en la memoria de la página, para no volver a pedirla (clave → promesa).
 const sugerencias = new Map();
@@ -20,8 +19,9 @@ async function cargarEntrevista() {
   const e = r.datos;
   entrevistaVista = e;
   caja.hidden = false;
-  $("n-entrevista").textContent = e.sin_responder ? TE.sinResponder(e.sin_responder) : "";
-  if (!aperturaHecha) { caja.open = e.sin_responder > 0; aperturaHecha = true; }   // abierto si hay pendientes
+  $("n-entrevista").textContent = "";
+  contadores.entrevista = e.sin_responder;
+  pintarMenu();
   const cuerpo = $("entrevista-cuerpo");
   cuerpo.replaceChildren();
   if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());

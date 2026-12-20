@@ -31,9 +31,9 @@ def test_el_foco_no_queda_bajo_la_cabecera():
     assert "html{ scroll-padding-top:" in _css()
 
 
-def test_un_contador_vacio_no_mueve_el_chevron_y_la_entrevista_va_tras_por_resolver():
+def test_un_contador_vacio_no_mueve_el_chevron():
+    # las rápidas 1 y 9 dejan de hacer falta con el menú de apartados (RF-20.5, 1 y 9; spec 020, T09)
     assert "details > summary:has(> .estado:not(:empty))::after" in _css()
-    assert "#pendientes{ order: 4; }\n  #entrevista{ order: 5; }" in _css()
 
 
 def test_en_el_movil_un_boton_largo_ocupa_su_fila_y_el_primario_va_primero():
