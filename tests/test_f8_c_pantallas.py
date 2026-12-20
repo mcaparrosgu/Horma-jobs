@@ -130,11 +130,11 @@ def test_el_callback_de_google_vuelve_a_la_raiz_que_decide(app):
 
 
 # --- T09 · pestañas sin Preferencias --------------------------------------------------------------------
-def test_pestanas_son_tres_y_la_marca_lleva_a_ofertas():
+def test_pestanas_son_cuatro_y_la_marca_lleva_a_ofertas():
     js = leer("comun.js")
     bloque = js[js.index("const PESTANAS"):js.index("];", js.index("const PESTANAS"))]
     nombres = re.findall(r'\["([^"]+)", "/[^"]+"\]', bloque)
-    assert nombres == ["Ofertas", "Candidaturas", "Perfil"]
+    assert nombres == ["Ofertas", "Candidaturas", "Perfil", "Cuenta"]
     assert 'marca.href = "/ofertas"' in js
 
 

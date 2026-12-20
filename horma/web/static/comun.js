@@ -7,6 +7,7 @@ const PESTANAS = [
   ["Ofertas", "/ofertas"],
   ["Candidaturas", "/candidaturas"],
   ["Perfil", "/perfil"],
+  ["Cuenta", "/cuenta"],
 ];
 
 function nodo(etiqueta, texto, clase) {
@@ -163,8 +164,8 @@ async function arrancar(activa) {
     nav.append(a);
   }
   const derecha = $("derecha");
-  const persona = nodo("a", null, "persona");   // RF-15.17: el nombre abre Configuración
-  persona.href = "/configuracion";
+  const persona = nodo("a", null, "persona");   // RF-15.17: el nombre abre Cuenta
+  persona.href = "/cuenta";
   derecha.append(persona);
   const tema = nodo("button", "Tema oscuro", "secundario");
   tema.type = "button";
@@ -236,7 +237,7 @@ async function pintarPersona(persona) {
     const nombre = r.ok ? (((r.datos || {}).perfil || {}).nombre || "").trim() : "";
     persona.append(nodo("span", (nombre || "T").charAt(0).toUpperCase(), "avatar"), nodo("span", nombre || "Tu cuenta", "nombre"));
     persona.firstChild.setAttribute("aria-hidden", "true");
-    persona.setAttribute("aria-label", nombre ? `${nombre}: Configuración` : "Tu cuenta: Configuración");
+    persona.setAttribute("aria-label", nombre ? `${nombre}: Cuenta` : "Tu cuenta");
   } catch (e) {
     /* la cabecera sigue funcionando */
   }
