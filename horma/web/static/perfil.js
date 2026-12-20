@@ -1265,6 +1265,7 @@ async function cargarEstilo() {
   const e = r.datos;
   estiloVisto = e;
   $("estilo").hidden = !(e.guia || e.hay_documentos || e.analizando);
+  $("sin-estilo").hidden = !$("estilo").hidden;   // la vista nunca queda vacía (RF-20.14)
   $("estilo-reanalizar").disabled = e.analizando || !e.hay_documentos;
   $("estilo-editar").hidden = !e.guia || e.analizando;   // lo editado durante el análisis se perdería
   if (e.analizando) document.querySelector("#estilo form.editor")?.remove();
