@@ -449,7 +449,8 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 .menu-apartados a:hover{ background: var(--surface-2); }
 .menu-apartados a[aria-current="page"]{ border-left-color: var(--accent); font-weight: 700; }
 #subir-otro .fila{ align-items: end; }
-.linea-salida .boton-texto:first-child{ padding-left: 0; }
+.fila.linea-ayuda, .fila.linea-salida{ display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1rem; }
+.linea-ayuda .boton-texto, .linea-salida .boton-texto{ padding-left: 0; padding-right: 0; width: auto; flex: none; }
 .mas-acciones[open]{ flex-basis: 100%; }
 @media (max-width: 900px){
   /* una columna: la vista y, en `/perfil`, la lista de los otros cuatro apartados debajo (RF-20.10) */
