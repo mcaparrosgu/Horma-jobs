@@ -112,9 +112,11 @@ pendiente).
   - **Test:** «Salir» cierra la sesión desde Cuenta; el tema se cambia y se recuerda desde Cuenta; la cabecera de
     admin sigue con tema y «Salir».
   **Hecho (20-dic):** `test_s20_t18_esta_sesion.py`. Se borran `pintarPersona`, `.persona` y `.avatar`; el nombre ya no sale en ninguna cabecera de la usuaria.
-- [ ] T19 — Cabecera del móvil en dos filas (RF-20.27), con `scroll-padding-top` a su alto.
+- [x] T19 — Cabecera del móvil en dos filas (RF-20.27), con `scroll-padding-top` a su alto.
   - **Test:** capturas a 390 px (unos 100 px de cabecera); a 390 × 450 px, la cabecera no va fija.
-- [ ] T20 — Cierre del bloque: capturas de RF-20.28 para Cuenta y todas las cabeceras, suite en verde y PR.
+  **Hecho (20-dic):** `test_s20_t19_cabecera_movil.py`; la cabecera del móvil mide unos 102 px y `scroll-padding-top`, 112 px; a 450 px de alto no se fija.
+- [x] T20 — Cierre del bloque: capturas de RF-20.28 para Cuenta y todas las cabeceras, suite en verde y PR.
+  **Hecho (20-dic):** capturas de Cuenta, de la cabecera (390 y 1280 px, claro y oscuro; también a 450 px de alto) y de Perfil y la entrevista con la cabecera nueva, revisadas, sin desbordes. Auditoría de accesibilidad propia (`tests/auditoria.js`, con `AUDITORIA=1 node tests/capturas.js`): contraste, nombre de los controles, 44 px y foco con teclado, en las cinco vistas de Perfil, la entrevista en sus estados y Cuenta, a 1280 y 390 px, en claro y en oscuro, 40 pantallas, sin fallos. Cierra la que faltó en T16 (la 006 la hizo a 1280 px y sin guardar el script). La suite entera, en la CI.
 
 ### Puerta del paso 12
 - [ ] T21 — 🛑 Lote de pruebas de Mar (D-262), en el servidor, con los pasos de la spec («Puerta del paso 12», 3).
