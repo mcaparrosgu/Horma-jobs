@@ -11,7 +11,7 @@ from test_f2_t15_t19_api import (  # noqa: F401
     archivos,
     entrar,
 )
-from test_s16_t11_preparar import NORMALES, _entrevista
+from test_s16_t11_preparar import NORMALES, _dar_por_terminada, _entrevista
 
 from horma.tools import preguntas_entrevista as pe
 from horma.web.db import sesion_de
@@ -41,7 +41,7 @@ def test_los_cuatro_estados(app, motor_app):
     _entrevista(motor_app)
     e = _estado(c)
     assert e["estado"] == "en_curso" and e["sin_responder"] == len(e["preguntas"]) >= 10
-    c.post("/api/entrevista/terminar", headers=h)
+    _dar_por_terminada(motor_app)
     assert _estado(c)["estado"] == "hecha"
 
 
@@ -102,7 +102,7 @@ def test_el_ajuste_pide_sesion_y_booleano(app):
 
 def test_el_seguimiento_se_ofrece_solo_con_novedades(app, motor_app):
     c, h, u = _empezada(app, motor_app)
-    c.post("/api/entrevista/terminar", headers=h)
+    _dar_por_terminada(motor_app)
     assert _estado(c)["seguimiento"] is None   # nada nuevo desde la inicial
     with sesion_de(motor_app, u) as s:
         s.execute(text("update entrevistas set preguntas = jsonb_set(preguntas, '{preguntado}', "

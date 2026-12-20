@@ -42,6 +42,13 @@ def _entrevista(motor_app, numeros=None):
     return prov
 
 
+def _dar_por_terminada(motor):
+    """La entrevista se cierra sola al responder la última (RF-16.28); aquí, para partir de una hecha."""
+    with admin() as s:
+        s.execute(text("update entrevistas set terminada_en = now()"))
+        s.commit()
+
+
 def _responder_todo(c, h):
     r = None
     for p in c.get("/api/entrevista").json()["entrevista"]["preguntas"]["preguntas"]:
@@ -107,20 +114,21 @@ def test_con_la_guia_editada_no_se_reanaliza_y_se_ofrece_actualizar(app, motor_a
     assert ultima["estilo"] == "actualizar" and _tareas(motor_app, "analizar_estilo") == []
 
 
-def test_he_terminado_cierra_la_entrevista_a_medias(app, motor_app):
+def test_terminar_por_hoy_no_cierra_la_entrevista_a_medias(app, motor_app):
     c, h, _ = _preparar(app, motor_app)
     c.post("/api/entrevista", headers=h)
     _entrevista(motor_app)
-    r = c.post("/api/entrevista/terminar", headers=h)
-    assert r.status_code == 200 and r.json()["entrevista_terminada"] is True
-    assert c.post("/api/entrevista/terminar", headers=h).json()["estilo"] is None   # ya estaba terminada
+    r = c.post("/api/entrevista/pausar", headers=h)
+    assert r.status_code == 200 and "entrevista_terminada" not in r.json()
+    with admin() as s:
+        assert s.execute(text("select terminada_en from entrevistas")).scalar() is None
 
 
 def test_un_seguimiento_sin_novedades_no_llama_al_modelo_ni_guarda_nada(app, motor_app):
     c, h, _ = _preparar(app, motor_app)
     c.post("/api/entrevista", headers=h)
     _entrevista(motor_app)
-    c.post("/api/entrevista/terminar", headers=h)
+    _dar_por_terminada(motor_app)
     assert c.post("/api/entrevista", headers=h).status_code == 202
     prov = ProveedorSimulado([])
     assert worker.procesar_una(motor_app, prov) == "hecha"

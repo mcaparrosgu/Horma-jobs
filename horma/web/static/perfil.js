@@ -1350,11 +1350,14 @@ $("menu-perfil").addEventListener("click", (e) => {
   e.preventDefault();
   irAVista(a.dataset.enlace);
 });
-$("volver-perfil").addEventListener("click", (e) => {
-  e.preventDefault();
+function volverAPerfil() {
   history.pushState({}, "", "/perfil");
   mostrarVista(true);
   window.scrollTo(0, 0);
+}
+$("volver-perfil").addEventListener("click", (e) => {
+  e.preventDefault();
+  volverAPerfil();
 });
 window.addEventListener("popstate", () => mostrarVista(false));
 esMovil.addEventListener("change", () => mostrarVista(false));
