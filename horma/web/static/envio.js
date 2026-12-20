@@ -117,7 +117,7 @@ async function pedirActivacion(estado, encender) {
       nodo("p", TEXTOS.envio.copias(estado.correo)));
   } else {
     const a = nodo("a", TEXTOS.envio.anadeCorreo);
-    a.href = "/perfil";
+    a.href = "/perfil/tu-perfil";
     datos.append(a);
   }
   const aviso = nodo("p", "", "error");
