@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: gasto por usuaria — Aclaraciones
-description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19; D-286 a D-288, con F8; D-320, D-331 y D-337, con F24 y F24b) y los supuestos de Opus. Firmada el 7-dic; ajustada el 9-dic con F8; bloque V (segunda vuelta por frase) el 11-dic; bloque X (lotes y medida del ahorro, D-376 a D-378) el 20-dic, sin firmar.
+description: Decisiones que sostienen la spec 017 (paso 8 del PRD, gasto por usuaria) — F1 (apartados 4 y 12: E1 a E5 y E13 a E15), F14 (apartado 5 y conclusión 5), F17 (apartado 5: mecanismo ya, valores después), D-221, D-231, D-262, RF-15.24 y RF-18.10 —, el inventario comprobado en el código, las decisiones de Mar (D-273, D-274 y D-277, con F19; D-286 a D-288, con F8; D-320, D-331 y D-337, con F24 y F24b) y los supuestos de Opus. Firmada el 7-dic; ajustada el 9-dic con F8; bloque V (segunda vuelta por frase) el 11-dic; bloque X (lotes y medida del ahorro, D-376 a D-378, D-389 y D-391), firmado el 20-dic.
 tags: [clarify, gasto, topes, planes, avisos, lotes]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../008-portada-ofertas/spec.md, ../010-simplificacion/spec.md, ../015-privacidad-cuenta/spec.md, ../018-despliegue/spec.md]
@@ -283,27 +283,22 @@ cada candidatura sin tocar lo que se comprueba.
 - Que el trozo retocado no desentone con el resto: se mira en el diagnóstico y en el eval `cv`.
 - Cuánto rehace todavía la reserva: las trazas de F24b se paran antes de la vuelta.
 
-## Lotes y medida del ahorro (bloque X, 20-dic; sin firmar)
-Informe F29 (`docs/investigacion/f29-abaratar.md`, fuera del repo). Ya decidido por Mar el 17-dic: **D-376** (hasta 3 USD
+## Lotes y medida del ahorro (bloque X; firmado el 20-dic, D-391)
+Informes F29 y F30 (`docs/investigacion/f29-abaratar.md` y `f30-cuando-puntuar.md`, fuera del repo). Ya decidido por Mar el 17-dic: **D-376** (hasta 3 USD
 para medir por tramos; confirmar, aparte), **D-377** (lotes para lo que nadie espera, borrando cada uno, con la frase en
 la política) y **D-378** (primera tanda de 10, el resto de 30). **D-386** (20-dic): antes, la regla de la nota del `matcher`.
 
-### Preguntas para Mar (en su resumen)
-**Estado (20-dic, por la coordinadora).** X-P2, **decidida: completarla (D-389)**. X-P1, **sin decidir**: lo mira Fable en F30 y
-la spec se ajusta después. Mar, ~14:35: «3, que valore pprofesionalidad en el método y ahorro y eficiencia/eficacia», a
-«¿Cómo las puntúa Horma?» (la 3 era «Que lo mire Fable»). X-P3, **sin firmar**: contestó «Sí, la firmo (Recomendado)»
-(~14:20) para firmar con lo que eligiera en las otras dos, y X-P1 sigue abierta.
-
-| # | Pregunta | Recomendada | Alternativas |
+### Decisiones de Mar del 20-dic (por la coordinadora)
+| # | Pregunta | Elegida | Alternativas descartadas |
 |---|---|---|---|
-| X-P1 | Al abrir Ofertas, D-377 (todo por lotes, ~1 h) choca con D-378 (primeras notas en ~16-23 s). Y de los tres usos de D-377, dos casi no ahorran. ¿Qué va por lotes? | **A** · 10 en vivo y el resto por lotes; «Cómo escribes» y «Preparar mañana», en vivo. −1,0 a −2,0 USD por pase usado entero | B · todo lo que puntúa sola, por lotes: ~0,6-0,9 USD más de ahorro, pero al abrir no hay ninguna nota nueva en ~1 h. C · puntuar de madrugada, antes de que abra: ahorra como B y las notas están listas, pero se paga también por quien no entra, y Mar ya descartó la hora fija (D-274) |
-| X-P2 | La frase de la política de D-377 («hasta 30 días») se queda corta: lo que Anthropic marca por posible uso indebido lo guarda hasta 2 años | **Completarla** (RF-17.47) | Dejarla como está: más corta, pero no es toda la verdad |
-| X-P3 | Firma del bloque, con los supuestos de abajo | **Firmar** | Cambios |
+| X-P1 (D-391) | Cuándo puntúa Horma las ofertas nuevas, con el informe F30 (~14:50). D-377 (todo por lotes, ~1 h) chocaba con D-378 (primeras notas en ~16-23 s) | **E** («E · Antes de que entre (Recomendado)»): por lotes cuando llegan las ofertas del día, para quien ha entrado en los últimos 3 días; si lleva más sin venir, 10 en ~20 s y el resto en ~1 h. −1,5 USD por pase [E]; 1-2 días más de trabajo | A · 10 en vivo y el resto por lotes: −0,8 a −1,2 USD por pase. B · todo por lotes: −1,5, pero sin ninguna nota nueva en ~1 h. C · de madrugada, a todas: se paga por quien no entra (descartada en D-274). D · como hoy: no ahorra |
+| X-P2 (D-389) | La frase de la política de D-377 («hasta 30 días») se queda corta: lo marcado por posible uso indebido, hasta 2 años (~14:20) | **Completarla** («Completarla (Recomendado)») | Dejarla como estaba |
+| X-P3 (D-391) | Firma del bloque, con los supuestos de abajo (~14:50) | **Firmado** («Sí, la firmo (Recomendado)»). Condición: la frase nueva de la política por la opción E se le enseña antes de publicarla (RF-17.47) | Cambios |
 
 **Por qué «Cómo escribes» y «Preparar mañana» en vivo (X-P1).** «Cómo escribes» cuesta ~0,015 USD, una vez por usuaria: el
 lote ahorra menos de un céntimo, y la primera carta podría salir sin su forma de escribir. «Preparar mañana» ahorraría ~0,08 USD
 por candidatura en un caso raro (solo al agotar los 2 USD del día), pero son 3-5 llamadas encadenadas: varios lotes
-seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda (RF-10.19f). Recorta D-377: lo decide Mar.
+seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda (RF-10.19f). Recorta D-377.
 
 ### Comprobado (20-dic)
 | Qué | Dónde | Qué implica |
@@ -317,7 +312,16 @@ seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda
 | Los dos modelos piensan por defecto (mayor, esfuerzo alto; pequeño, medio) y se cobra como salida; pedirlo en el prompt no lo quita | Documentación oficial, «Effort» | Tramos 1 a 3 |
 
 ### Supuestos de Opus del bloque X (técnicos, D-262)
-- **El tope de 0,10 USD al día no se toca.** Con lotes caben ~32 ofertas, y deja de pasarse. F29 proponía bajarlo si el
+- **«Ha entrado» es `ultima_entrada`, apuntada también al abrir Ofertas.** Hoy solo se apunta al iniciar sesión, y la sesión
+  dura 7 días: quien entra a diario parecería ausente. Sin columna ni dato nuevo.
+- **«Han llegado las ofertas del día» es el catálogo en calma:** ninguna pasada en cola o en marcha ni análisis por volver.
+  Cada fuente tiene su hora, así que una hora fija llegaría pronto o tarde. Si las fuentes acaban en momentos separados, sale
+  un lote por cada vez (~0,004 USD más cada uno [E]), siempre dentro del tope. Si una pasada se atasca, queda lo de abrir.
+- **Quien recibe el correo de ofertas nuevas cuenta como si hubiera entrado,** solo para el correo que le toca: sin eso, la
+  del correo semanal lo recibiría sin notas. RF-15.31 ya pagaba esa puntuación; ahora cuesta la mitad. La política del
+  correo (RF-15.35) tendrá que decirlo.
+- **El valor de 3 días** se cambia en Admin; por encima de 7, hay que revisar la frase de la política («en los últimos días»).
+- **El tope de 0,10 USD al día no se toca.** Con lotes caben unas 45-55 ofertas, y deja de pasarse. F29 proponía bajarlo si el
   `matcher` abarataba: se mira con las cifras de T26.
 - **Sin notas en directo al volver el lote:** se ven al entrar otra vez en Ofertas. Avisar o refrescar sola la pantalla
   sería otra pieza para ahorrar un clic.
@@ -330,5 +334,5 @@ seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda
 - **Se construye apagado** (RF-17.47): código y política pueden publicarse en cualquier orden.
 
 ### Sin comprobar
-- Cuánto tarda de verdad un lote pequeño, de 20-30 ofertas: se ve en T27.
-- Cuántas ofertas nuevas casan cada día con una usuaria (F14): de eso depende si el ahorro es de 1 o de 2 USD.
+- Cuánto tarda de verdad un lote de 20-40 ofertas, a qué hora acaba la ingesta y si llega antes que ella: T27.
+- Cuántas ofertas nuevas casan cada día con una usuaria (F14) y cuántos días entra: de eso dependen los −1,5 USD por pase.

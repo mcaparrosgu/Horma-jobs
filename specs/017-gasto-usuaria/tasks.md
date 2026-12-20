@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: gasto por usuaria — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~11,6 USD como máximo (D-331, D-337, D-338, D-345 y D-352; ~10,3 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo). Bloque X (20-dic, sin firmar): lotes y medida del ahorro, con su sobre aparte de 3 USD.
+description: Tareas pequeñas y comprobables de la spec 017 (paso 8 del PRD), en dos ramas — topes y pantallas — y el bloque V (segunda vuelta por frase, D-337), cada tarea con su test, un sobre de ~11,6 USD como máximo (D-331, D-337, D-338, D-345 y D-352; ~10,3 gastados) y un solo lote de pruebas de Mar en el servidor. Ajustadas el 9-dic con F8 (gratuito, pase, paquete, códigos y candidatura de ejemplo). Bloque X (firmado el 20-dic, D-391): lotes y medida del ahorro, con su sobre aparte de 3 USD.
 tags: [tareas, gasto, topes, planes, avisos]
 status: active
 sources: [./plan.md]
@@ -194,10 +194,9 @@ bloque y se fusiona entero tras T18.
 - [x] T19 — Cierre: `specs/system.md` (el agente y la vuelta), suite en verde, `specs/index.md` al día y #150
   fusionado.
 
-### X · `lotes-medida` (RF-17.39 a 17.52; D-376 a D-378) — carril B; ≤ 3 USD, sobre aparte, solo en T25 y T26 (y T27, si falta)
-🔒 Firma de Mar. T22 en adelante, además, 🔒 la regla del `matcher` (D-386) fusionada y examinada. T25 puede ir antes.
-- [ ] T20 — 🛑 Aclaraciones, spec, plan y tareas del bloque X, firmadas por Mar con su resumen de una página. *X-P2,
-  decidida (D-389); falta X-P1, tras F30: entonces se ajusta la spec y se firma.*
+### X · `lotes-medida` (RF-17.39 a 17.52; D-376 a D-378 y D-391) — carril B; ≤ 3 USD, sobre aparte, solo en T25 y T26 (y T27, si falta)
+Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `matcher` (D-386) fusionada y examinada. T25 puede ir antes.
+- [x] T20 — 🛑 Aclaraciones, spec, plan y tareas del bloque X, firmadas por Mar con su resumen de una página (D-391).
 - [ ] T21 — Registro (RF-17.48): migración con las columnas de `llm_llamadas` y `tareas`, y la puerta y el worker que las
   llenan. **Antes del examen de D-386.**
   - **Test:** con una respuesta que trae 700 tokens de pensamiento de 1.500, se guardan los dos; sin el desglose, nulo; una
@@ -209,28 +208,37 @@ bloque y se fusiona entero tras T18.
     borra cuando ha terminado; el barrido borra uno sin anotar de más de 1 h y no toca los anotados ni los recientes; con
     `LOTES_USUARIAS` apagado no hay barrido.
 - [ ] T23 — Puntuar por lotes (RF-17.39 a 17.42, 17.44 y 17.46): la puerta prepara la petición, `puntuar_lote`, el estado
-  `en_lote`, la reserva en el margen, la recogida y la baja.
-  - **Test (proveedor y cliente simulados):** apagado, todo como hoy; encendido y con 40 pendientes, 10 en vivo y el resto
-    que cabe en un lote; lo estimado cuenta en los tres topes hasta que vuelve y el de lo que hace sola no se pasa con el
-    lote; dos usuarias, dos lotes; la petición no lleva nombre, correo, teléfono ni el número de la usuaria (se suma al
-    recorrido de RF-15.7); una instrucción embebida en una oferta no tiene efecto; una cita que no existe se rechaza igual
-    que en vivo; «Puntuar ahora» con la oferta en un lote funciona y su nota no se pisa; guardar «Qué buscas» no repite
-    las del lote; a las 24 h vuelven a «Sin puntuar» sin llamar al modelo; con un perfil nuevo mientras tanto, las notas no
-    salen como del perfil nuevo; tras pedir la baja no se guarda nada y el lote se cancela y se borra; otra tarea de la
-    misma usuaria corre con un lote en marcha; gratuito, «Cómo escribes» y «Preparar mañana», en vivo.
+  `en_lote`, la reserva en el margen, la recogida, la baja y los dos disparadores (ofertas del día y abrir Ofertas).
+  - **Test del disparador (reloj falso):** con una pasada en cola o en marcha, o un análisis por volver, no sale nada; en
+    calma, un lote para quien entró hace 2 días y ninguno para quien entró hace 4, ni en el gratuito, ni sin perfil, ni con
+    la baja pedida; abrir Ofertas sin volver a iniciar sesión cuenta como entrar; sin ofertas analizadas desde la última
+    vez no sale otro, tampoco a medianoche; con el valor de Admin a 0, solo al abrir; al abrir con todo puntuado no se
+    llama al modelo; al abrir con el lote sin volver, 10 en vivo una sola vez, también si el lote reserva todo el tope.
+  - **Test (proveedor y cliente simulados):** apagado, todo como hoy; encendido, al abrir con 40 sin nota, 10 en vivo y el
+    resto que cabe en un lote; lo estimado cuenta en los tres topes hasta que vuelve y el de lo que hace sola no se pasa
+    con el lote; dos usuarias, dos lotes; la petición no lleva nombre, correo, teléfono ni el número de la usuaria (se
+    suma al recorrido de RF-15.7); una instrucción embebida en una oferta no tiene efecto; una cita que no existe se
+    rechaza igual que en vivo; «Puntuar ahora» con la oferta en un lote funciona y su nota no se pisa; guardar «Qué
+    buscas» no repite las del lote; a las 24 h vuelven a «Sin puntuar» sin llamar al modelo; con un perfil nuevo mientras
+    tanto, las notas no salen como del perfil nuevo; tras pedir la baja no se guarda nada y el lote se cancela y se borra;
+    otra tarea de la misma usuaria corre con un lote en marcha; gratuito, «Cómo escribes» y «Preparar mañana», en vivo.
 - [ ] T24 — Lo que ve (RF-17.43).
-  - **Test:** con 26 en un lote sale su texto y no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver,
-    desaparece; `test_textos_usuaria` en verde. Capturas a 1280 y 390 px, claro y oscuro.
+  - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
+    no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.
+    Capturas a 1280 y 390 px, claro y oscuro.
 - [ ] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
   arnés (plan) en simulado. Cada pasada, con su tope; resultado y gasto, aquí.
   - **Test:** `--agente` cambia solo ese agente y no el código; varios `--solo` corren solo esos casos; una pasada con un
     agente cambiado queda marcada en el resultado y no cuenta para la puerta del set.
 - [ ] T26 — 🛑 Medida, tramos 2 y 3 (≤ 2,0 USD), solo lo que digan las reglas de parada. Lo que valga, a Mar con las cifras
   y el coste de confirmarlo (RF-17.51). F1-E6, cerrada o reabierta, en la 012.
-- [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49): frase de la política publicada y línea de la evaluación de impacto,
-  comprobadas; `LOTES_USUARIAS` encendido en el servidor; un lote real con la cuenta de Mar, recogido y **comprobado en la
-  consola de Anthropic que ya no está**; primera tanda medida y anotada aquí, en D-378 y en T35 de la 012;
-  `specs/system.md` (RT-06, RT-14 y RT-21: columnas, lotes de usuarias y borrado) y `specs/index.md` al día.
+- [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes: el OK de Mar a la frase de «La nota de encaje»**, la política
+  publicada con las dos frases y la línea de la evaluación de impacto, comprobadas. Después, `LOTES_USUARIAS` en el servidor y
+  un lote real con la cuenta de Mar, recogido y **comprobado en la consola de Anthropic que ya no está**.
+  - **Se anota tras una semana (F30, apartado 5):** cuánto tarda un lote de 20-40 ofertas, a qué hora acaba la ingesta,
+    cuántos días el lote ha llegado antes que ella, cuántas ofertas nuevas al día y el coste real por día.
+  - **Cierre:** primera tanda medida, aquí, en D-378 y en T35 de la 012; `specs/system.md` (RT-06, RT-14 y RT-21: columnas,
+    lotes de usuarias y borrado) y `specs/index.md` al día.
 
 > **Relevo (10-dic, 18:20; carril A).** Fusionados en `main`: #140, #141 (016, T18) y #142 (cierre de la 013). Sin fusionar
 > hasta el 16-dic: #138 y #139. T11, medido (falta anotarlo en el PRD, paso 8). Siguiente, por este orden:
