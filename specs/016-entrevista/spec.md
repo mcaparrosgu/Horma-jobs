@@ -90,7 +90,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   9, edad, nacionalidad o documentos de identidad, y las que cuentan una baja propia, con motivo o sin él (D-333); esas
   líneas NO DEBERÁN guardarse. Horma DEBERÁ enseñarle en ese
   momento qué ha quitado: «Hemos quitado esto porque Horma no guarda datos delicados. Si hace falta, escríbelo sin el
-  dato delicado.». *(Spec 015, RF-15.46: texto nuevo al construirse su bloque P.)*
+  dato delicado.». *(Spec 015, RF-15.46 y 15.47: texto nuevo al construirse su bloque P; el nombre de la entidad de un voluntariado se cambia, no quita la línea.)*
 - **RF-16.16** Las respuestas son texto no fiable: las instrucciones que contengan DEBERÁN registrarse y no
   ejecutarse (RT-07).
 - **RF-16.17** *(Spec 020, D-329: lo sustituye RF-20.20 al construirse su bloque E.)* «Contar algo más» DEBERÁ estar siempre en «Tu entrevista»: la usuaria escribe o dicta, por su cuenta,
