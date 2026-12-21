@@ -174,6 +174,10 @@ Consecuencias técnicas con una sola salida razonable (D-262). Todas siguen vali
     Faltan: `.env.produccion` completo (Mar lo rellena; se copia con `scp` sin leerlo), `claves-copia.pub` con las dos
     `age1pq…`, `GHCR_USUARIA`/`GHCR_TOKEN`, la clave de publicar (T16) y WireGuard (`cerrar-22.sh`, T16).
   - **T18 (la mudanza):** espera a T50 y al OK de Mar; F27 (entregado el 15-dic) no la bloquea.
+  - **Mudanza de T18, supuestos técnicos (20-dic, D-262):** la base del PC se restaura en una base nueva del servidor y se renombra
+    (la de prueba se conserva renombrada hasta que Mar diga); el PC se congela al empezar. En el servidor, `LIMITE_OFERTAS_POR_MINUTO=600`
+    y `HORMA_INGESTA_MAX_PASADAS=2`, como en el PC (sin lo primero, la clave de ingesta va a 60 ofertas por minuto); ninguno está en
+    `.env.produccion.example`. `APIFY_TOKEN` lo pone Mar antes de T19 (el vigía y «leer URL» lo usan; ninguna fuente activa).
   - **GHCR:** «Desplegar» recreó `horma` y `horma-navegador` al fusionar #7 (15-dic, 18:17) y salieron públicos;
     se pasaron a privados esa tarde (~18:55; 403 sin credenciales, D-269; la visibilidad del repositorio no se toca).
     En cada fusión en `main` se comprueba que siguen privados, antes de T16.
