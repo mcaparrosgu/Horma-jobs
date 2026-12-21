@@ -37,7 +37,7 @@ Esta spec modifica RF-2.8 y RF-2.11 (puestos), RF-7.5 (bloques de Perfil) y RF-8
   hasta hoy. Los periodos que se solapan cuentan juntos.
 - **RF-9.1d** Un periodo con otra actividad que conste en el CV (voluntariado, cuidados, viajes, baja u
   hospitalización…) NO DEBERÁ contar como hueco (P18). SI la actividad es un dato del art. 9 (salud), Horma
-  DEBERÁ guardar solo sus fechas como «periodo cubierto», sin el motivo.
+  DEBERÁ guardar solo sus fechas como «periodo cubierto», sin el motivo. *(Spec 015, RF-15.47: un voluntariado se conserva, sin el nombre de la entidad.)*
 - **RF-9.1b** Una fecha con solo el año DEBERÁ leerse a favor de la usuaria (inicio en enero, fin en
   diciembre), para no inventar huecos. Una entrada sin fechas no cuenta: ya es una pregunta pendiente (RF-2.3).
 - **RF-9.1c** En 9a, cada hueco DEBERÁ mostrarse como aviso neutro, sin pedir el motivo: «Entre marzo de 2019

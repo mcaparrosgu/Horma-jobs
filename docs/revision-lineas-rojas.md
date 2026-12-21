@@ -128,3 +128,6 @@ La revisión es mía; la responsabilidad de darla por buena es de Mar.
 **D-343 (11-dic):** la línea roja del art. 9 gana una excepción: el archivo original de un documento que ella pide
 guardar, cifrado y con consentimiento explícito (art. 9.2 a), que nunca llega al modelo (spec 015, bloque O). Esta
 revisión se rehace y se firma otra vez en el paso 9, con el resto.
+
+**D-388 (20-dic):** segunda excepción, con las mismas condiciones: el nombre de la entidad de un voluntariado (o de un empleo en una
+entidad LGTBI) que ella pide que salga en su CV (spec 015, bloque P, RF-15.48). Entra en la misma revisión del paso 9.
