@@ -210,6 +210,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     un 23 % más de media, frente al 15 % estimado. Total con 10: 48,7-61,7 s frente a 47-56 s con 30.
   - **Después (D-378, Mar, 17-dic):** la primera tanda de 10 y las demás de 30, 150 ofertas como mucho (10 + 4 × 30 + 20); la de
     10 no para sola. Probado sin gasto con el proveedor simulado (`tests/test_s12_t35_primera_tanda.py`); la espera real, en T36.
+    *No quedó registrada (T21): se mide en la 017, bloque X (RF-17.48 y 17.49).*
 - **T15** (su casilla, en el bloque N) — 🛑 Tres pasadas nuevas de los 60 casos, con revisor, por etapas (RF-12.12).
   - **Pasada 1 (17-dic):** nota 0,96, orden 1,0, equidad 1,0, revisor 0,9881; 0,8175 USD. Un rechazo confirmado (caso 04: «atención al
     público como parte del trabajo diario de camarero/a») que RF-12.21 (D-115) da por no grave; Mar, 12:25: «camarero/a implica
@@ -235,7 +236,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
   - **Si pasan las tres:** `recomendacion` vuelve a `evals-reales` (RF-12.15).
 - [x] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
-  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. La hoja 1, en `docs/plan-pruebas-manuales.md`, y la 2, en `docs/examen-matcher-hoja-2.md` (las dos fuera del repo):
+  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. La hoja 1, en `docs/plan-pruebas-manuales.md`, y la 2, en `Extra Horma jobs\Horma-archivo\limpieza-20dic\examen-matcher-hoja-2-1300.md` (las dos fuera del repo):
   la 1, con puesto, empresa y requisitos; la 2, con nota, franja y explicación, solo cuando la 1 esté rellena. No se le dice
   cuántas hay de cada franja y ese día no abre Ofertas hasta acabar.
   - **Hecho (17-dic):** solo 33 ofertas nuevas cumplían S18 (107 candidatas sin nota; el resto, repetidas por empresa y puesto), no 60:
