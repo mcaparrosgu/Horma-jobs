@@ -104,15 +104,19 @@ pendiente).
   006, suite en verde y PR.
   **Hecho (20-dic):** 1280 y 390 px, en claro y en oscuro: las cinco vistas, la entrevista en sus estados y Perfil sin CV, sin desbordes; revisadas. La auditoría axe de la 006 **no se ha pasado** (el repo no tiene herramienta; la 006 usó una propia): sin comprobar el contraste con herramienta, solo con los tokens de siempre.
 ### C · `cuenta` (RF-20.23 a RF-20.27) · semanas 3 y 4
-- [ ] T17 — Pestaña «Cuenta», `/cuenta` y redirección (RF-20.23, RF-20.24).
+- [x] T17 — Pestaña «Cuenta», `/cuenta` y redirección (RF-20.23, RF-20.24).
   - **Test:** cuatro pestañas y «Admin» para administradoras; `/configuracion` redirige a `/cuenta`; ningún texto
     visible dice «Configuración» en `static/`.
-- [ ] T18 — «Esta sesión» en Cuenta y cabecera de la usuaria sin persona, tema ni «Salir» (RF-20.25, RF-20.26).
+  **Hecho (20-dic):** `test_s20_t17_cuenta_pestana.py`. La página sigue en `configuracion.html` y `configuracion.js` (solo cambia lo visible y la dirección); `/configuracion` redirige con 308, como las de RF-10.1e.
+- [x] T18 — «Esta sesión» en Cuenta y cabecera de la usuaria sin persona, tema ni «Salir» (RF-20.25, RF-20.26).
   - **Test:** «Salir» cierra la sesión desde Cuenta; el tema se cambia y se recuerda desde Cuenta; la cabecera de
     admin sigue con tema y «Salir».
-- [ ] T19 — Cabecera del móvil en dos filas (RF-20.27), con `scroll-padding-top` a su alto.
+  **Hecho (20-dic):** `test_s20_t18_esta_sesion.py`. Se borran `pintarPersona`, `.persona` y `.avatar`; el nombre ya no sale en ninguna cabecera de la usuaria.
+- [x] T19 — Cabecera del móvil en dos filas (RF-20.27), con `scroll-padding-top` a su alto.
   - **Test:** capturas a 390 px (unos 100 px de cabecera); a 390 × 450 px, la cabecera no va fija.
-- [ ] T20 — Cierre del bloque: capturas de RF-20.28 para Cuenta y todas las cabeceras, suite en verde y PR.
+  **Hecho (20-dic):** `test_s20_t19_cabecera_movil.py`; la cabecera del móvil mide unos 102 px y `scroll-padding-top`, 112 px; a 450 px de alto no se fija.
+- [x] T20 — Cierre del bloque: capturas de RF-20.28 para Cuenta y todas las cabeceras, suite en verde y PR.
+  **Hecho (20-dic):** capturas de Cuenta, de la cabecera (390 y 1280 px, claro y oscuro; también a 450 px de alto) y de Perfil y la entrevista con la cabecera nueva, revisadas, sin desbordes. Auditoría de accesibilidad propia (`tests/auditoria.js`, con `AUDITORIA=1 node tests/capturas.js`): contraste, nombre de los controles, 44 px y foco con teclado, en las cinco vistas de Perfil, la entrevista en sus estados y Cuenta, a 1280 y 390 px, en claro y en oscuro, 40 pantallas, sin fallos. Cierra la que faltó en T16 (la 006 la hizo a 1280 px y sin guardar el script). La suite entera, en la CI.
 
 ### Puerta del paso 12
 - [ ] T21 — 🛑 Lote de pruebas de Mar (D-262), en el servidor, con los pasos de la spec («Puerta del paso 12», 3).

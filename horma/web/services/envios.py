@@ -184,7 +184,7 @@ def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
 
 
 def estado(engine: Engine, usuaria_id: int) -> dict:
-    """Todo lo que pintan la ventana de activación, «Qué buscas» y Configuración."""
+    """Todo lo que pintan la ventana de activación, «Qué buscas» y Cuenta."""
     with sesion_de(engine, usuaria_id) as s:
         prefs = perfiles.preferencias(s)
         _sembrar_puestos(s, usuaria_id, prefs)
