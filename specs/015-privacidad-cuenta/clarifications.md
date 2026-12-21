@@ -287,9 +287,9 @@ enteras, y al escribirlas a mano pasa lo mismo. Entra en este bloque (RF-15.45) 
 - **Permiso de trabajo y de residencia** se añaden a RF-15.5: la línea roja ya dice que nunca llegan al modelo (constitución;
   F9-D3) y hoy «Permiso de trabajo en vigor» pasa. «Permiso de conducir» y los permisos de trabajo en altura se quedan.
 - **Delegada de personal y comité de empresa** cuentan como cargo sindical: no siempre lo son, pero lo dan a entender.
-- **Un empleo en un sindicato, un partido o una entidad religiosa no se quita** («Administrativa en CCOO», «Voluntaria en
-  Cáritas»): es trabajo, como ya pasaba con «Sindicato de Hostelería». Un cargo público sin el partido («Concejala de Cultura»), tampoco.
-- **LGTBI sigue como hoy:** quita la línea también si habla del trabajo. Es art. 9 y es preferible quitar de más.
+- **Un empleo en un sindicato, un partido o una entidad religiosa no se quita** («Administrativa en CCOO»): es trabajo, como ya pasaba con
+  «Sindicato de Hostelería». Un cargo público sin el partido («Concejala de Cultura»), tampoco. *(Un voluntariado, sí cambia: D-387, abajo.)*
+- **LGTBI quita la línea,** salvo en un voluntariado o un empleo, que se conservan con el texto neutro (D-387, abajo).
 - **Etiquetas en inglés y en las lenguas cooficiales:** Horma ya admite CV en inglés. El resto del texto, solo en español.
 - **Textos que ella escribe y hoy no pasan el filtro** (anexo de F27): la edición del perfil y las «ideas para medir logros». Los dos
   entran, porque RF-15.5 ya los incluía. No hay ninguna instrucción de retoque que ella escriba.
@@ -304,7 +304,52 @@ enteras, y al escribirlas a mano pasa lo mismo. Entra en este bloque (RF-15.45) 
 función; el criterio distinto de la segunda barrera para lo que viene de ella; y las promesas absolutas de los textos. Ninguna
 tabla, pantalla ni agente: no hay ninguno que sobre por esto.
 
-**Volver a medir el eval `perfil`:** la última pasada costó 0,41 USD (20 casos, 11-dic); tope, 0,6 USD, dentro del sobre del paso
+**Volver a medir el eval `perfil`** *(con un caso más, D-387, abajo)***:** la última pasada costó 0,41 USD (20 casos, 11-dic); tope, 0,6 USD, dentro del sobre del paso
 (gastados 0,81 de 2,5; quedan reservados 0,5 para T22). **Ojo:** hoy el eval manda el texto sin pasar por el filtro, así que
 repetirlo tal cual no mediría nada. Se cambia para que pase por `limpiar`, como en producción: así cambian 5 de los 20 casos (01,
 02, 05, 06 y 16). Los demás evals no cambian de entrada: no se repiten.
+
+### Voluntariados que revelan un dato delicado (D-387; 20-dic)
+**Decisión de Mar (~13:10, por la coordinadora):** «si.», a «¿Quieres que Horma conserve el voluntariado, oculte a la IA el nombre de la entidad y deje
+que la usuaria decida si sale en su CV?». La misma regla para religión, orientación, salud, política, sindicato y origen. Si no elige, sale el texto neutro.
+
+**Firmado por Mar (20-dic, D-388, por la coordinadora):** la corrección, con el cambio en la línea roja, y los **empleos** en esas entidades: «A · Dejar el nombre
+(Recomendado)». El nombre sale en el CV y la IA lo ve, porque trabajar en un sitio no dice lo que ella es y un empleo sin empresa pierde fuerza; solo si la entidad es
+LGTBI se oculta a la IA y ella decide si sale. Descartado tratar todos los empleos como un voluntariado: colegios y hospitales religiosos saldrían sin nombre.
+
+**Medido el 20-dic** (funciones puras, sin modelo; `main` en `2243d0d8`, y un borrador de las listas sobre `70031971`):
+
+| Qué | Hoy | Con el borrador |
+|---|---|---|
+| 20 voluntariados que revelan algo | 19 llegan a la IA con su nombre, y la segunda barrera borra después 5 del perfil; 1 («LGTBIQA+») pierde la línea | 20 cambian y conservan la línea |
+| 14 que deben quedarse (8 voluntariados corrientes, 6 empleos) | — | 14 iguales |
+| Textos de `evals/` | — | ninguno cambia |
+| 28.000 caracteres | — | 0,04 s |
+
+El borrador dejó dos restos, que son casos de T48: las siglas «(AECC)» y el «30» de «M-30».
+
+**Dónde se guarda el nombre y por qué ahí:** cifrado, con el contacto. Es donde ya vive lo que sale en su CV y la IA no ve; se borra con la cuenta, sale en la
+descarga y no pide migración. Base legal: consentimiento explícito (art. 9.2 a; F25, fila 7 y apartado 2.2 bis): aparte, con su texto, registrado y tan fácil de
+retirar como de dar. **Añade una segunda excepción a la línea roja del art. 9** (la primera, D-343), firmada en D-388.
+
+**Supuestos (D-262):**
+- **El nombre se escribe en el perfil, no se pregunta al subir.** Para ofrecerlo al subir habría que guardarlo antes de que elija. Así hay un solo sitio
+  para poner, cambiar y quitar, y sirve igual para lo escrito a mano.
+- **El permiso vale para el CV y la carta:** van juntos a la misma empresa, y que se contradigan sería raro.
+- **Un solo consentimiento** para todos los nombres; «Quitar el nombre» del último no lo retira, como con los originales (RF-15.41).
+- **Un borrador de candidatura ya hecho** no cambia solo: sale como «de una versión anterior de tu perfil», con «Volver a preparar» (RF-5.1f).
+- **Si la IA cambia «una entidad social (1)» al escribir,** sale el texto neutro, nunca otro nombre. El redactor ya tiene la orden de copiar la empresa tal cual.
+- **La copia de lo enviado se borra al retirar el permiso;** en el registro quedan la empresa, la fecha y las respuestas. El envío real no está encendido.
+- **Un cargo** («Delegada sindical de CCOO», «Concejala de Podemos») sigue quitándose: no es un voluntariado (RF-15.44).
+
+**Qué quita:** que un voluntariado LGTBI se borre entero, que otro acabe en «periodo cubierto» sin su texto, y el consejo de volver a escribirlo a mano.
+
+**Hallazgo:** «Volver a leer» (D-314) manda a la IA el CV y la carta que ella ha editado sin pasar por el filtro. Incumple RF-15.5: entra en T44. Lo que ella
+escriba ahí sobre sí misma («Discapacidad del 33 %») se queda guardado en su CV, con un aviso; qué hacer con eso no es de este bloque y lo decide Mar aparte.
+
+**Política y evaluación de impacto:** cambian las dos. La política, con el apartado «Tus voluntariados» (RF-15.46), en la versión única del paso 7 (D-311) y
+con el dosier ⚖️. La evaluación, antes de rellenarla en Gestiona RGPD: un tratamiento nuevo (el nombre de la entidad; consentimiento explícito), su plazo y
+su medida.
+
+**Eval `perfil`:** un caso más, 21 en total: ~0,43 USD (0,0207 por caso el 11-dic), dentro de los 0,6 de D-384. Los otros cinco casos que cambian son los
+mismos. Escribir y probar los textos neutros no gasta.

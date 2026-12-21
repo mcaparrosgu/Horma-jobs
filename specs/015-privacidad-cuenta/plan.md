@@ -179,8 +179,8 @@ Descartado: cifrar los originales de hoy (sin consentimiento); borrado a los 30 
 descifrar a un archivo temporal; preguntar solo si se detecta algo (el filtro no es infalible) y guardar el archivo en el
 servidor mientras contesta (D-353).
 
-## Rama `filtro-ampliado` (bloque P; RF-15.43 a 15.46) — tras la 020, ≤ 0,6 USD
-Rutas relativas a `horma/`. Sin migración, dependencias ni piezas nuevas: tres módulos que ya existen y textos.
+## Rama `filtro-ampliado` (bloque P; RF-15.43 a 15.50) — tras la 020, ≤ 0,6 USD
+Rutas relativas a `horma/`. Sin migración, tabla, agente, pantalla ni dependencia nuevos: módulos que ya existen, una ventana y textos.
 
 - **Lo del oficio, en un solo sitio (`tools/datos_delicados.py`):** `sin_lo_del_oficio(plano)` borra del texto, antes de buscar, lo que
   habla de otras personas o del trabajo; los patrones se aplican a lo que queda. La usan las dos barreras. Aparta:
@@ -206,11 +206,44 @@ Rutas relativas a `horma/`. Sin migración, dependencias ni piezas nuevas: tres 
   solo las preguntas generales, sin llamar al modelo.
 - **Nombre de pila (`llm/marcadores.py`):** cuatro patrones más en `_patrones_del_nombre`, con el nombre en un grupo, y la
   comprobación de la mayúscula sobre el texto original. Se repone como los demás marcadores.
-- **Eval (`evals.py`):** la entrada de `perfil` pasa por `limpiar`.
+- **Eval (`evals.py`):** la entrada de `perfil` pasa por `limpiar`; un caso nuevo, el 21, con «Voluntaria en la Parroquia San Juan…».
+- **Texto neutro (RF-15.47; `tools/datos_delicados.py`):** `neutralizar(texto) -> (texto, cambiadas)`, por líneas y con el texto entero a la
+  vista (apartado y línea de al lado). `limpiar` y `filtrar` la llaman lo primero. Dos listas: nombres que revelan por sí solos («parroquia»,
+  «Cáritas», «mezquita», «CCOO», «Orgullo»…) y sustantivos de entidad («asociación», «colectivo», «campaña»…) que solo cuentan con una palabra
+  que revela detrás. El nombre acaba en la puntuación, una fecha o un gerundio, y se lleva sus siglas entre paréntesis.
+  - *Dónde se enseña:* la subida y la entrevista devuelven `nombres_cambiados` junto a `lineas_quitadas`; tampoco se guardan.
+  - *A mano:* `services/perfil.py` (todos los campos; una actividad ya no pasa a «periodo cubierto» por el nombre de la entidad),
+    `services/entrevista.py` y `editar` de `services/candidaturas.py`. `_limpiar_datos` (`flows/perfilar.py`) la llama antes de descartar nada.
+  - *Dos voluntariados distintos se llaman igual:* en `flows/perfilar.py`, `_clave` añade las fechas cuando la entidad es la neutra, y
+    `_contradicciones` no los compara. Sin esto, al rehacer el perfil se perdería uno o se preguntaría por fechas que no chocan.
+- **Nombre con permiso (RF-15.48 y 15.50; `services/contacto.py`):** en `usuarias.contacto`, junto al nombre de ella, la clave
+  `entidades`: `{"1": "<cifrado>"}`, con `web/cifrado.py`. No entra en el esquema `Contacto`, así que su API no la devuelve;
+  `repositories/contacto.py` guarda con `contacto || :c` para no pisarla. Un número borrado queda a `null` y no se reutiliza: una candidatura
+  antigua nunca enseñará otra entidad.
+  - *Enlace:* al poner el nombre, ese dato pasa a decir «una entidad social (1)» en una versión nueva del perfil. Sin número, nunca se sustituye.
+    `copia_ciega` quita el número: no cambian las huellas, y ni se recalculan notas ni se vuelve a clasificar (0 USD).
+  - *Rutas:* `PUT` y `DELETE /api/perfil/{campo}/{indice}/entidad`. `PUT` guarda nombre, versión y consentimiento, todo o nada; sin clave maestra, 503.
+  - *Retirar:* `cuenta.retirar_consentimiento`, rama `nombre_entidad`: pone los nombres a `null` y borra las copias cifradas de PDF. Al cambiar el
+    perfil se borran los nombres cuyo número ya no está en él.
+- **Al componer (RF-15.49; `services/pdf.py`):** `con_nombres(s, texto)` cambia «una entidad social (N)» por su nombre, o le quita el número si no lo
+  hay. La llaman los sitios que hoy usan `para_pdf`, para `generar_pdf` y para `leer_pdf` a la vez. Las respuestas de un formulario y la
+  sugerida quitan el número.
+  - *PDF aprobado:* con un nombre dentro no se guarda (`_entregar`); ya se compone al descargarlo cuando falta (RF-10.19e).
+  - *Copia de lo enviado (`envios.cv_pdf` y `carta_pdf`):* cifrada con la clave maestra si lleva un nombre; un PDF empieza por `%PDF` y lo cifrado
+    no, así que no hace falta otra columna. Se descifra en `para_enviar`, `fichero` y la descarga. Al retirar se borra; si aún no había salido, `_listo` ya la vuelve a preparar.
+  - *Puerta única:* `para_el_modelo` añade los nombres guardados y `marcadores.Tapador` los tapa como `[ENTIDAD_1]`: red por si uno vuelve a
+    entrar en un texto que las listas no ven. Si ella escribe a mano un nombre que ya puso, entra con su número.
+- **«Volver a leer» (`queue/worker.py`, `_Releer`):** hoy manda al modelo el CV y la carta que ella ha editado sin pasar por el filtro. Pasan por `filtrar`
+  en memoria; su texto no cambia.
+- **Pantallas:** `static/perfil.js` (el dato y la ventana, con el componente de la guía), el segundo aviso de la subida, `entrevista.js` y la nota en
+  la candidatura; `nombre_entidad` en «Tus consentimientos», «El nombre de la entidad de tus voluntariados», y en `legal.py` con su versión.
+- **Espera:** cambiar el texto, 0,04 s en 28.000 caracteres; poner o quitar el nombre, menos de 1 s (se comprueba en T49).
 - **Textos (RF-15.46):** `static/perfil.html`, `textos.js`, `index.html`, `privacidad.html` y `proveedores.html`, o donde los haya dejado la
   020; `legal.py`, en la versión única del paso 7 (D-311). `docs/revision-lineas-rojas.md`, fila de Anthropic: «los datos
   delicados que el filtro detecta» (cambia la redacción, no lo firmado).
 
 **Cruces:** `textos.js` y las pantallas de Perfil los tocan `perfil-vistas` y `cuenta` (020) y T61 de la 014: esta rama, detrás.
+Descartado en voluntariados: guardar el nombre al subir el CV (haría falta otra pregunta y guardarlo antes de que ella elija); una tabla o una
+columna nuevas (migración, y el contacto ya es donde vive lo que la IA no ve); guardarlo dentro del perfil (cada versión llevaría una copia que borrar).
 Descartado: un modelo que detecte nombres o datos delicados (habría que mandárselos, o alojarlo); quitar solo el trozo
 de la línea (deja medias frases en el CV); una pantalla para revisar las líneas una a una (descartada el 7-dic, pregunta 2).
