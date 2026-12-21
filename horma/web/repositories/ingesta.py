@@ -37,6 +37,11 @@ def crear_fuente(s: Session, f: Fuente) -> int:
 
 
 def actualizar_fuente(s: Session, fuente_id: int, f: Fuente) -> bool:
+    if f.activa:  # reactivar es empezar de cero: sus errores de antes no cuentan para pausarla
+        s.execute(text(
+            "update ejecuciones_ingesta set embudo = embudo || '{\"antes_de_reactivar\": true}' "
+            "where fuente_id=:id and estado in ('hecha', 'error') and exists "
+            "(select 1 from fuentes where id=:id and (not activa or estado <> 'activa'))"), {"id": fuente_id})
     return s.execute(text(
         "update fuentes set nombre=:nombre, web=:web, url=:url, metodo=:metodo, "
         "parametros=cast(:parametros as jsonb), cabeceras=cast(:cabeceras as jsonb), "
@@ -270,7 +275,8 @@ def pasadas_buenas(s: Session, fuente_id: int, antes_de: int, n: int = 7) -> lis
 def ultimos_estados(s: Session, fuente_id: int, n: int = 3) -> list[str]:
     return list(s.execute(text(
         "select estado from ejecuciones_ingesta where fuente_id=:f and estado in ('hecha', 'error') "
-        "order by id desc limit :n"), {"f": fuente_id, "n": n}).scalars())
+        "and coalesce(embudo->>'antes_de_reactivar', '') <> 'true' order by id desc limit :n"),
+        {"f": fuente_id, "n": n}).scalars())
 
 
 def marcar_estado(s: Session, fuente_id: int, estado: str, motivo: str | None) -> None:
