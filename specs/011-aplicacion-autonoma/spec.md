@@ -241,7 +241,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   6. La oferta no trae instrucciones embebidas ni aviso de fraude.
   7. La oferta sigue abierta (RF-14.21) y el portal está admitido y en marcha.
   8. Dentro del tope diario y del presupuesto (RES-06); interruptores encendidos; consentimiento vigente.
-- **RF-11.13** Cada envío DEBERÁ quedar en un registro a la vista de la usuaria: canal, hora, los PDF exactos, cada
+- **RF-11.13** *(Spec 015, RF-15.49 y 15.50: los PDF con el nombre de una entidad van cifrados y se borran si ella retira el permiso.)* Cada envío DEBERÁ quedar en un registro a la vista de la usuaria: canal, hora, los PDF exactos, cada
   respuesta con su origen, la captura, el resultado, el coste y el enlace a la política de privacidad de la empresa, si
   lo hubo.
 - **RF-11.14** Antes de pulsar «enviar», un fallo de red DEBERÁ reintentarse una vez; SI vuelve a fallar, el envío va a
