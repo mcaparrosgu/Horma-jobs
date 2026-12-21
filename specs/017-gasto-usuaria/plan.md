@@ -1,7 +1,7 @@
 ---
 type: plan
 title: gasto por usuaria — Plan
-description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD; firmado el 11-dic (D-338). Sobre del paso, ~11,6 USD como máximo (D-331, D-337, D-338, D-345 y D-352).
+description: Piezas, archivos, datos, ramas y costes de la spec 017 (paso 8 del PRD). Dos ramas — topes y pantallas —, una tabla de planes (gratuito y pase) con valores de fábrica que se cambian en Admin, pases de 30 días y códigos para activarlos, saldo de paquetes, un contador de candidaturas, un solo cálculo del margen al encolar y al empezar, una candidatura de ejemplo fija, agregados para la administradora y, para la candidatura sin margen, una espera hasta mañana o guardada con pregunta, con los botones de compra ocultos hasta el cobro (D-277, D-286 a D-288). 0 € al mes. Firmado el 7-dic (D-273, D-274 y D-277) y ajustado el 9-dic con F8. Bloque V (D-337, 11-dic): tabla única de comprobaciones, agente `retocador` y relectura de lo tocado, para bajar la candidatura de 0,348 a ~0,16-0,19 USD; firmado el 11-dic (D-338). Sobre del paso, ~11,6 USD como máximo (D-331, D-337, D-338, D-345 y D-352). Bloque X (firmado el 20-dic, D-391): lotes para puntuar las ofertas nuevas cuando llegan y medida del ahorro por tramos, con su sobre aparte de 3 USD (D-376).
 tags: [plan, gasto, topes, planes, avisos]
 status: active
 sources: [./spec.md, ./clarifications.md, ../system.md, ../015-privacidad-cuenta/plan.md, ../018-despliegue/plan.md]
@@ -221,6 +221,75 @@ juzgar ─> decidir_vuelta(fallos, COMPROBACIONES) por documento:
 Reglas comunes (RF-17.30): más de 6 trozos en un documento o un trozo que no se localiza, a rehacer; CV rehecho, carta
 rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy (NFR-03).
 
+## Bloque X · Lotes y medida del ahorro (RF-17.39 a 17.52; D-376 a D-378 y D-391)
+**Simple primero. Descartado:** una tabla de lotes (basta una columna en `tareas`), otra cola (sirve la periódica
+`lotes`, cada 5 min), una barra de avance (no hay avance que enseñar: el lote vuelve entero), guardar el mapa de
+marcadores (se recalcula al volver) y una pantalla para la medida (se lee por SQL). Lo nuevo: un estado y dos columnas en
+`tareas`, dos en `llm_llamadas`, un tipo de tarea, borrar y cancelar lotes, un valor de Admin y un ajuste apagado. También
+descartado: una hora fija para puntuar (la ingesta no tiene hora: cada fuente vuelve a las ~23 h de su pasada anterior).
+
+```
+periódica `lotes`, catálogo en calma ─> por cada usuaria con pase, ultima_entrada < 3 días y ofertas recién analizadas
+                                         └─> puntuar_lote (sola)
+Abrir Ofertas (pase) ─> ultima_entrada = ahora ─> recomendar (sola) ─> 10 en vivo ─> quedan ofertas y margen, y LOTES_USUARIAS encendido
+                                                             └─> puntuar_lote (sola): estimar ─> enviar ─> en_lote
+periódica `lotes` (5 min) ─> recoger catálogo (como hoy) + en_lote de cada usuaria
+      volvió ──> recomendar con YaRespondida ─> guardar (sin pisar) ─> hecha ─> borrar el lote
+      24 h ────> cancelar ─> hecha, ofertas sin puntuar ─> borrar al terminar
+      baja ────> cancelar ─> no guardar nada ─> borrar al terminar
+periódica diaria ─> lotes del espacio sin anotar y de más de 1 h ─> cancelar y borrar
+```
+
+**Datos (una migración; número, al fusionar):**
+- `tareas`: estado `en_lote` (amplía el `CHECK`), `lote` jsonb (`id`, `enviado_en`, `estimado`, `ofertas`,
+  `recogido_en`, `cancelar`, `borrado_en`) y `primeras_notas_en` timestamptz. `reclamar_tarea` solo mira `en_curso`: una
+  tarea en lote no para las demás de la usuaria.
+- `llm_llamadas`: `tokens_pensamiento` int y `ofertas` smallint, nulas en lo anterior.
+- `ajustes_sistema`: `puntuar_dias_activa`, 3 de fábrica (0: solo al abrir Ofertas). `GRANT UPDATE (ultima_entrada)` en
+  `usuarias` para `horma_app`, como el de `puntuadas_gratis_en` (0064).
+- `gasto_hoy_usuaria`, `gasto_periodo_usuaria` y `gasto_sola_hoy` suman además `lote->>'estimado'` de las `en_lote`
+  (RF-17.40). `pedir_baja_cuenta` marca `cancelar` en las `en_lote` en vez de cerrarlas a secas (RF-17.46).
+
+**Piezas:**
+- **`horma/llm/gateway.py`:** se saca de `completar` la preparación de la entrada (tapar y señales) a una función que usan
+  los dos caminos: `completar` y `lotes.peticion` (hoy `peticion` manda `entrada.model_dump_json()` sin tapar: vale para el
+  catálogo, no para usuarias). `completar` guarda `tokens_pensamiento` y `ofertas`; este lo da el agente (`unidades(entrada)`,
+  nulo salvo en `matcher`).
+- **`horma/llm/lotes.py`:** `ClienteLotes` gana `cancelar`, `borrar` y `listar`; `estimar` recibe la salida esperada (hoy
+  1.600 tokens fijos, los del analizador; el `matcher`, 320 por oferta: medido 8,3-9,2k por 30, T35).
+- **`horma/llm/anthropic_proveedor.py`:** los tres métodos nuevos, `thinking_tokens` (`usage.output_tokens_details`; el SDK
+  2.8.0 ya lo trae) y, para medir, `esfuerzo` y `sin_pensar`. La marca de caché de 1 h, solo en los lotes del catálogo: en
+  los de una usuaria, con una o dos peticiones, escribirla (2 veces la entrada) cuesta más de lo que ahorra leerla.
+- **`horma/agents/base.py`:** `esfuerzo` y `sin_pensar`, opcionales, como `modelo`. Solo cambian en un agente cuando su
+  tramo vale (RF-17.51). Para medir sin tocar el agente, `horma eval correr` y el guion de diagnóstico ganan
+  `--agente <nombre> --modelo … --esfuerzo … --sin-pensar`, y `eval correr`, varios `--solo`.
+- **`horma/flows/recomendar.py`:** `crear(..., primera=PRIMERA)`: al recoger, la tanda entera del lote de una vez. El
+  reintento de citas, en vivo, como en la ingesta, dentro del margen.
+- **`horma/web/queue/`:** manejador `puntuar_lote`, que deja la tarea `en_lote`; `lotes.py` recoge los de usuarias con
+  `sesion_de` de cada una y `contexto.de_usuaria`. `custom_id`, un número al azar, no el de la usuaria.
+- **Disparador (`web/queue/lotes.py`, al final de la periódica):** `catalogo_en_calma(s)` (ninguna `ejecuciones_ingesta`
+  `pendiente` o `en_curso` y ninguna oferta del catálogo `en_lote`; las que esperan al tope de mañana no cuentan) y
+  `usuarias_para_puntuar(s)` (pase, perfil, cuenta abierta, `ultima_entrada` reciente, sin otro lote en marcha y con alguna
+  candidata cuyo `procesada_en` sea posterior a su última tarea `sola`). Encola un `puntuar_lote` por usuaria.
+- **`horma/web/services/recomendaciones.py`:** `recomendar` con motivo `abrir` apunta `ultima_entrada` antes de nada (hoy
+  solo se apunta al iniciar sesión, que dura 7 días). Con los lotes encendidos, al abrir se limita a 10 y el resto excluye
+  lo que ya está en un lote; con un lote sin volver, las 10 en vivo salen una vez (marca en `lote`). `/api/uso` lleva
+  `en_lote` (cuántas) para el texto de `static/textos.js`.
+- **`horma/config.py`:** `LOTES_USUARIAS`, apagado. El barrido diario solo corre con él encendido: cuenta con que el
+  espacio de Anthropic es solo de ese Horma («Horma producción» lo es).
+
+**Coste por usuaria de lo que Horma puntúa sola** (F30 [E]; caso de 36 ofertas nuevas; «por pase», sobre los 3,0 USD de F29
+para quien entra cada día):
+
+| | Antes | Con el bloque X, si entra a menudo | El día que vuelve tras más de 3 sin entrar |
+|---|---|---|---|
+| 36 ofertas nuevas | ~0,13 USD | ~0,065 USD, todo listo al abrir | ~0,10 USD: 10 en ~20 s y el resto en ~1 h |
+| Por pase | 3,0 USD | **1,5 USD (−1,5)** | Si fuera siempre así, −0,8 a −1,2 |
+| Se paga sin que lo mire | 0 | ~0,20 USD por ausencia (3 lotes); ~0,30 con el tope agotado cada día | 0 |
+
+El tope de 0,10 USD al día no cambia: con lotes caben unas 45-55 ofertas. Hoy se pasa en una tanda de 30, como admite RF-17.8
+(un día con 40 ofertas cuesta ~0,17 USD, calculado con lo medido en T35); un lote se estima antes y no lo pasa.
+
 ## Costes
 | Qué | Cuánto |
 |---|---|
@@ -234,6 +303,8 @@ rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy
 | Medida del bloque V (T18): diagnóstico hasta el final (~1), eval `retoque` (~0,1) y eval `cv` real (≤ 2,6) | ~3,7 USD |
 | Por candidatura, con el bloque V | De 0,348 a ~0,16-0,19 USD [E] (F24b); límite de los topes, ~0,24 |
 | **Sobre del paso** | **~11,6 USD como máximo** (D-352; D-338 lo dejó en ~9,2 con T12, D-345 en ~10,6; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
+| Bloque X: medida por tramos, **sobre aparte** (D-376) | ≤ 3 USD; lo probable, ~1,2 [E] (F29). Construirlo, 0 USD: proveedor simulado |
+| Bloque X: confirmar lo que valga (RF-17.51) | Hasta 6,9 USD; se pide aparte |
 
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin
@@ -244,3 +315,7 @@ rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy
    011), `web/alertas.py` y `/costes` (015). La segunda en fusionar trae `main`; la migración se numera al fusionar.
 4. Bloque V: carril A, 3-4 días, en la rama de #150 (`segunda-vuelta`) con `main` traído; no cruza con `gasto-topes` ni
    `gasto-pantallas` (toca `flows/`, `tools/`, `agents/` y `evals/`). Se fusiona tras su medida (T18), antes de T12.
+5. Bloque X: carril B, en la rama `lotes-medida`, por este orden: registro (T21) → regla y examen del `matcher` (D-386, en la
+   012) → lotes (T22 a T24) y medida (T25, T26) → encender y cerrar (T27). El registro va antes del examen para que el
+   examen ya dé datos. Cruces: `web/queue/worker.py`, `web/queue/lotes.py`, `llm/gateway.py`, `static/ofertas.js` y
+   `textos.js`, y `pedir_baja_cuenta` (015). La frase de la política va en la versión que toque (D-311, #27).
