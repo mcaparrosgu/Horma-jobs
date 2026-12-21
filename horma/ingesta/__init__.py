@@ -64,7 +64,14 @@ def en_subproceso(api: ClienteApi, encargo: dict) -> None:
         motivo = f"La pasada superó los {minutos} minutos."
     if motivo:
         log.warning("ejecución %s: %s", encargo["ejecucion"]["id"], motivo)
-        api.cerrar(encargo["ejecucion"]["id"], recibidas=0, nuevas=0, repetidas=0, errores=0, motivo=motivo)
+        try:
+            api.cerrar(encargo["ejecucion"]["id"], recibidas=0, nuevas=0, repetidas=0, errores=0,
+                       motivo=motivo)
+        except ErrorApi as e:
+            if "→ 409" not in str(e):
+                raise
+            # La API ya la dio por cortada (30 min sin cerrar; p. ej. Docker se paró): nada que cerrar.
+            log.warning("ejecución %s: ya estaba cerrada", encargo["ejecucion"]["id"])
 
 
 def escuchar(api: ClienteApi, espera: float = 5.0) -> None:

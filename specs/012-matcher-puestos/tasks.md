@@ -235,7 +235,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Gasto:** ~0,8 USD por pasada (medido), 2,4 las tres; tope 2,7.
   - **Si pasan las tres:** `recomendacion` vuelve a `evals-reales` (RF-12.15).
 - [x] T36 — Preparar el examen, con el PR fusionado y la Horma de Mar reconstruida: puntuar unas 60 ofertas nuevas del catálogo
-  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. La hoja 1, en `docs/plan-pruebas-manuales.md`, y la 2, en `docs/examen-matcher-hoja-2.md` (las dos fuera del repo):
+  y sacar 20 por código (S18). ~0,2 USD; tope 0,3. La hoja 1, en `docs/plan-pruebas-manuales.md`, y la 2, en `Extra Horma jobs\Horma-archivo\limpieza-20dic\examen-matcher-hoja-2-1300.md` (las dos fuera del repo):
   la 1, con puesto, empresa y requisitos; la 2, con nota, franja y explicación, solo cuando la 1 esté rellena. No se le dice
   cuántas hay de cada franja y ese día no abre Ofertas hasta acabar.
   - **Hecho (17-dic):** solo 33 ofertas nuevas cumplían S18 (107 candidatas sin nota; el resto, repetidas por empresa y puesto), no 60:

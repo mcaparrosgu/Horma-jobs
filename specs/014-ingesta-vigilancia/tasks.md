@@ -611,21 +611,25 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   - [ ] Infoempleo: feed XML de todas las provincias y perfiles, citando la fuente (D-211). URL recibida el 4-dic (en
     `hormabot@gmail.com`); se actualiza cada mañana, de 7:00 a 8:30. Lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Hacesfalta: feed RSS recibido el 3-dic (URL, en `hormabot@gmail.com`); el 4-dic confirmaron que
-    el uso que les describí está bien. Lector conectado y «sí» anotado; activada el 5-dic.
+    el uso que les describí está bien. Lector conectado y «sí» anotado; activada el 5-dic; parada (`no_apta`) desde el 9-dic por un falso aviso de sesión (fallo de abajo).
   - [ ] Stratos: «sí» el 4-dic, con RSS, XML de Jooble o API con clave (todo en `hormabot@gmail.com`); piden retirar las
     ofertas que ya no estén vigentes. Por su XML de Jooble; lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
   - [ ] Colejobs: «sí» el 7-dic, con feed XML (URL, en `hormabot@gmail.com`; D-234). Sin conectar (5b).
-  - [ ] Portalento: «sí, en principio» el 9-dic. Es intermediación: se enlaza a su ficha y la persona se preinscribe
-    allí. Sin conectar (5b). Antes de conectarla, mirar el dato de discapacidad (salud, RGPD).
-  - Fuera: Tecnoempleo («no», 10-dic) y Welcome to the Jungle («no», 7-dic).
-- [ ] **Fallos (14-dic), tras cerrar T50:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin
-  completar (el `"$(...)".Trim()` de esa consulta rompe las comillas, `psql` falla y el vacío se lee como «ninguna»); la pausa
-  por 3 errores cuenta también los de antes de reactivar la fuente; y ver si el límite de descarga de 30 s se queda corto.
-- [ ] **Fallo (12-dic), tras cerrar T50:** `hacesfalta` está en `no_apta` desde el 9-dic (ejecución 452, «la página pide
-  iniciar sesión»), pero una ficha abierta sin sesión se ve entera: parece un falso positivo de `bloqueo()`
-  (`horma/ingesta/middlewares.py`), quizá por una ficha sin `JobPosting`. Arreglo con su test, en un PR propio;
-  reactivarla pide el OK de Mar.
+  - Fuera: Tecnoempleo («no», 10-dic), Welcome to the Jungle («no», 7-dic), Portalento («no» el 14-dic, con un servicio de pago;
+    antes había dicho «sí, en principio») y Jobijoba (20-dic: sus condiciones prohíben extraer sin licencia escrita de HelloWork).
+- [ ] **Solo de mi PC (14-dic), sin arreglar:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin completar (comillas rotas en esa consulta; `psql`
+  falla y el vacío se lee como «ninguna»). No se toca: la mudanza (T18) apaga la ingesta del PC.
+- [x] **Fallos de la ingesta del 20-dic** (rama `ingesta-fallos`; `tests/test_s14_ingesta_fallos.py`):
+  - Un corte por el límite de 30 s (Arbeitnow, Cloudflare e Himalayas, una vez cada uno en una semana; sus pasadas normales tardan segundos) se reintenta
+    con espera hasta 3 veces (RT-17), como un 429; el límite sigue en 30 s.
+  - La pausa por 3 errores no cuenta los de antes de reactivar la fuente (`antes_de_reactivar` en el embudo de esas ejecuciones; sin migración).
+  - Himalayas, 19-dic: el contenedor `ingestor` estuvo parado de 08:48 a 10:03 UTC (sin una sola línea de registro, de ninguna fuente), no fue un cuelgue de la
+    fuente. La API había dado la ejecución por cortada a los 30 min y el cierre recibía 409: ahora se anota «ya estaba cerrada». Teamtailor sí completó el 20-dic
+    (la segunda pasada, 09:07 UTC); su primera se corta a los 20 min por tamaño.
+  - `hacesfalta`: su ventana de acceso es un modal de Bootstrap y su ficha de hoy no lleva `JobPosting`. `bloqueo()` no cuenta un
+    `password` dentro del `modal-body` en las fuentes con ventana de acceso, y `FeedFichas` lee los datos de la página (título, provincia, fecha límite, ONG, texto;
+    «ya se ha cubierto» = retirada). Comprobado con una ficha real (cubierta); **sigue parada: reactivarla es decisión de Mar.**
 - Fallos vistos en T30 (1-dic; D-184): arreglados el 1-dic en la rama `ingesta-arreglos-t30` (PR #58, fusionada el 2-dic;
   `tests/test_s14_t30_arreglos.py`), cada uno con su test que fallaba antes:
   - [x] El cierre de una pasada con un sitemap grande daba 413: el cierre (`POST .../ejecuciones/{id}/fin`) admite hasta 16 MB.
