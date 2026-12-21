@@ -606,7 +606,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
       un subencargado, y qué datos personales entran; si hay subencargado, entra en la spec 015].
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
-  - Revisión de líneas rojas otra vez, firmada por Mar (D-343: excepción del archivo original del CV, spec 015).
+  - Revisión de líneas rojas otra vez, firmada por Mar (D-343 y D-388: excepciones del archivo original del CV y del nombre de una entidad de voluntariado, spec 015).
   - Prueba con cinco personas y repaso de Mar a 390 px.
   - Mejoras de pantalla de la auditoría F23 (D-329, D-330): las rápidas, Perfil con menú de vistas, la entrevista como
     vista y la pestaña «Cuenta», en el paso 12 (spec 020), antes de usuarias; las medianas 14 a 17 y «Candidaturas en
