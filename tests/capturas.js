@@ -124,6 +124,16 @@ const responde = (ruta, json, status = 200) => async (ctx) => {
 const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null, cv_maestro: null, creado_en: null };
 const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
 
+// Fuerza la respuesta del detalle de una candidatura (GET), con datos inventados: nada se guarda.
+const candidaturaForzada = (cambiar) => async (ctx) => {
+  await ctx.route(/\/api\/candidaturas\/\d+$/, async (r) => {
+    const respuesta = await r.fetch();
+    const datos = await respuesta.json();
+    cambiar(datos);
+    await r.fulfill({ response: respuesta, json: datos });
+  });
+};
+
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
@@ -211,7 +221,17 @@ const pantallas = (candidatura) => [
   ['candidatura-editar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Editar")') }],
   ['candidatura-releer', `/candidaturas/${candidatura}`, { editada: true }],
   ['candidatura-borrar', `/candidaturas/${candidatura}`, { accion: pulsar('button:has-text("Borrar esta")') }],
-  ['configuracion', '/configuracion'],
+  // S11 (#26): «Dato dudoso» en una sola tarjeta y la vista previa tras aprobar; el estado y los avisos se fuerzan en la respuesta.
+  ['candidatura-dudoso', `/candidaturas/${candidatura}`, { preparar: candidaturaForzada((d) => {
+    d.avisos = [...(d.avisos || []).filter((x) => x.tipo !== 'dudoso'),
+      { tipo: 'dudoso', documento: 'cv', frase: 'Dirigí un equipo de 12 personas durante tres años', mensaje: 'Este dato no aparece igual en tu perfil: compruébalo antes de enviarlo.' },
+      { tipo: 'dudoso', documento: 'carta', frase: 'Aumenté las ventas un 40 % en un año', mensaje: 'Este dato no aparece igual en tu perfil: compruébalo antes de enviarlo.' }];
+  }) }],
+  ['candidatura-aprobada', `/candidaturas/${candidatura}`, { preparar: candidaturaForzada((d) => { d.estado = 'aprobada'; }) }],
+  ['cuenta', '/cuenta'],
+  ['cuenta-oscuro-puesto', '/cuenta', { accion: pulsar('#tema') }],
+  // Poca altura (RF-20.27): la cabecera no va fija; el desplazamiento deja ver que no se queda arriba.
+  ['cabecera-poca-altura', '/ofertas', { alto: 450, ventana: true, accion: async (p) => { await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(300); } }],
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
   ['aviso-legal', '/aviso-legal', { anonima: true }],
@@ -250,8 +270,8 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada } = {}] of pantallas(candidatura).filter(([n]) => !solo.length || solo.some((x) => n.startsWith(x)))) {
-          const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, colorScheme: tema,
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada, alto } = {}] of pantallas(candidatura).filter(([n]) => !solo.length || solo.some((x) => n.startsWith(x)))) {
+          const ctx = await navegador.newContext({ viewport: { width: ancho, height: alto || 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' || r.request().url().endsWith('/api/envio/direccion')
@@ -309,6 +329,12 @@ const pantallas = (candidatura) => [
             await p.goto(BASE + ruta, { waitUntil: 'load', timeout: 60000 });
             await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
             if (accion) await accion(p);
+            if (process.env.AUDITORIA) {   // en lugar de la imagen, la auditoría de accesibilidad (tests/auditoria.js)
+              const fallos = await require('./auditoria').auditar(p);
+              console.log(fallos.length ? `FALLOS ${archivo}:\n  - ${[...new Set(fallos)].join('\n  - ')}` : `ok ${archivo}`);
+              await ctx.close();
+              continue;
+            }
             const total = await p.evaluate(() => document.documentElement.scrollWidth);
             await p.screenshot({ path: path.join(salida, archivo), fullPage: !ventana });
             console.log(total > ancho ? `DESBORDA (${total} px)` : 'ok', archivo);

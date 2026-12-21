@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Configuración · Horma</title>
+  <title>Cuenta · Horma</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
@@ -15,11 +15,18 @@
   <header id="cabecera" class="cabecera">
     <a class="marca" href="/">Horma</a>
     <nav id="pestanas" class="pestanas" aria-label="Principal"></nav>
-    <div id="derecha" class="derecha"></div>
   </header>
   <main class="ancho">
-    <h1 class="titulo-pantalla">Configuración</h1>
+    <h1 class="titulo-pantalla">Cuenta</h1>
     <p id="aviso" role="status"></p>
+
+    <section class="panel" aria-labelledby="t-sesion">
+      <h2 id="t-sesion" class="etiqueta-mono">Esta sesión</h2>
+      <div class="fila">
+        <button id="tema" class="secundario" type="button">Tema oscuro</button>
+        <button id="salir" class="secundario" type="button">Salir</button>
+      </div>
+    </section>
 
     <section class="panel" aria-labelledby="t-consent">
       <h2 id="t-consent" class="etiqueta-mono">Tus consentimientos</h2>

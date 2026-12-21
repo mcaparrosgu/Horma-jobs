@@ -1,4 +1,4 @@
-// «Horma envía por ti» (spec 011, RF-11.2 a 11.5c): la ventana de activación, común a Ofertas y Configuración.
+// «Horma envía por ti» (spec 011, RF-11.2 a 11.5c): la ventana de activación, común a Ofertas y Cuenta.
 // Los textos que ella acepta los da el servidor (se guardan tal cual con su consentimiento).
 
 // Cada opción y lo que guarda (RF-20.3): una sola elección, siempre con una marcada.
