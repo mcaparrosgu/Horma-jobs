@@ -1,7 +1,7 @@
 ---
 type: spec
 title: privacidad y cuenta — Spec funcional
-description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque. Bloque O (11-dic, D-336): el archivo original del CV se borra al leerlo y solo se guarda, cifrado, si ella dice que sí cuando Horma se lo pregunta tras leerlo (D-353, 12-dic). Bloque P (20-dic; F27, D-366 y D-367): filtro de datos delicados ampliado y sin quitar lo del oficio, nombre de pila tapado en saludo y firma, y textos que no prometen el 100 %.
+description: Requisitos en notación EARS de la spec 015 (paso 4 del PRD). Lo que llega al modelo (nombre, contacto y datos delicados fuera), borrar la cuenta con 30 días de gracia, descargar los datos, borrar un CV o una candidatura con todo lo derivado, Configuración con los consentimientos, textos legales y los arreglos de seguridad y plazos de F9. Cierra los nueve hallazgos de F9. Firmada el 7-dic. Bloque N (11-dic; paso 7, D-324): correo con tus ofertas nuevas, cada semana o cada día, con consentimiento y baja en un toque. Bloque O (11-dic, D-336): el archivo original del CV se borra al leerlo y solo se guarda, cifrado, si ella dice que sí cuando Horma se lo pregunta tras leerlo (D-353, 12-dic). Bloque P (20-dic; F27, D-366, D-367 y D-387): filtro de datos delicados ampliado y sin quitar lo del oficio, nombre de pila tapado en saludo y firma, voluntariados que se conservan sin el nombre de la entidad (sale en el CV solo con permiso expreso) y textos que no prometen el 100 %.
 tags: [spec, rgpd, privacidad, cuenta, configuracion]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../013-calidad-cv-carta/spec.md]
@@ -12,7 +12,7 @@ stale_after: null
 
 # privacidad y cuenta — Especificación
 
-**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Bloque O (D-336): US-003 · RF-012, RF-013 · NFR-04, NFR-09. Bloque P (D-366, D-367): US-003 · RF-013 · NFR-04. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
+**PRD:** paso 4 · US-003 · RF-012, RF-013 · NFR-04. Bloque N (paso 7; D-324): US-009 · RF-021 · NFR-06. Bloque O (D-336): US-003 · RF-012, RF-013 · NFR-04, NFR-09. Bloque P (D-366, D-367, D-387): US-003 · RF-012, RF-013 · NFR-04. Decisiones: F7-D7, F9-D1 a D8, D-039, D-262, D-264 y las tres de
 Mar del 7-dic ([clarifications.md](./clarifications.md)).
 
 ## Contexto
@@ -44,11 +44,12 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   líneas en las que detecte datos suyos de salud o discapacidad, origen étnico, religión o creencias, opiniones, cargos o
   afiliación políticos o sindicales, vida u orientación sexual, datos genéticos o biométricos, estado civil, hijos, edad,
   fecha o lugar de nacimiento, nacionalidad, permiso de trabajo o de residencia, y DNI, NIE o pasaporte. Qué tiene que
-  ver y qué no puede quitar, en RF-15.44 y RF-15.45. El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
+  ver y qué no puede quitar, en RF-15.44 y RF-15.45; el nombre de la entidad de un voluntariado no quita la línea, se cambia
+  (RF-15.47). El texto guardado del CV DEBERÁ ser ya el filtrado. El filtro de después
   (`quitar_sensibles`) DEBERÁ seguir como segunda barrera. En un CV, «baja por …» no quita la línea: antes del
   filtro, el código cambia la expresión por «Periodo cubierto» y apunta sus fechas como periodo cubierto (RF-9.1d,
   D-322); el motivo no se guarda. Lo mismo con «estar de baja» sin motivo, contado en primera persona (D-333). *(D-336)* El filtro actúa sobre el texto, no sobre el archivo, que puede llevar esos datos: por eso no se guarda sin consentimiento (RF-15.36).
-- **RF-15.6** *(Cambiado por D-353; se construye en el bloque O.)* CUANDO el filtro quite líneas de un documento o cambie una baja por «Periodo cubierto», Horma
+- **RF-15.6** *(Cambiado por D-353; se construye en el bloque O.)* CUANDO el filtro quite líneas de un documento o cambie una baja por «Periodo cubierto» o el nombre de una entidad (RF-15.47), Horma
   DEBERÁ enseñar esas líneas, tal como estaban, en la pregunta de RF-15.37, nada más leerlo. NO DEBERÁ guardarlas en
   la base, en los registros ni en ningún otro sitio: al cerrar la pregunta, desaparecen (como en la entrevista, RF-16.15).
 - **RF-15.7** Un test DEBERÁ recorrer todos los agentes con una usuaria de prueba con nombre, correo, teléfono,
@@ -170,7 +171,7 @@ Vale para todo documento subido (CV y cartas).
 - **RF-15.37** *(D-353: sustituye a la casilla de D-336.)* CUANDO Horma haya leído lo subido en «Sube tu CV» o «Subir
   archivos», DEBERÁ preguntar, una vez por subida y siempre, haya detectado algo o no:
   - **Alerta, solo si el filtro quitó o cambió algo (RF-15.6):** «Hemos visto datos delicados en «nombre.pdf»», con sus
-    líneas, y «Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta (p. ej., un
+    líneas, y *(texto nuevo en el bloque P, RF-15.46)* «Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta (p. ej., un
     voluntariado), escríbela en tu perfil sin el dato delicado.»
   - **Pregunta:** «¿Guardamos tu archivo original? Irá cifrado, para que puedas verlo y descargarlo aquí. Puede llevar
     datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar el original», consientes que los
@@ -205,7 +206,7 @@ Vale para todo documento subido (CV y cartas).
   qué se guarda, cómo y cuánto: en la versión única del paso 7 si aún no ha salido (D-311, como D-321); si no, con
   versión nueva (RF-15.22).
 
-### P · Filtro ampliado y nombre de pila (F27, H1, H8 y H10; D-366, D-367; PRD US-003 · RF-013 · NFR-04)
+### P · Filtro ampliado, nombre de pila y voluntariados (F27, H1, H8 y H10; D-366, D-367, D-387; PRD US-003 · RF-012, RF-013 · NFR-04)
 - **RF-15.43** *(D-367; amplía RF-15.4.)* La puerta única DEBERÁ tapar también el nombre de pila a solas donde es seguro
   que es el suyo: al firmar («Un saludo, Lucía», «Atentamente,» y «Lucía» en la línea siguiente, «Fdo.: Lucía»), al presentarse («Soy
   Lucía», «Me llamo Lucía») y con la inicial de un apellido («Lucía F.»). En cualquier otro sitio NO DEBERÁ taparlo: «Mar», «Rosa» o «Pilar»
@@ -221,7 +222,7 @@ Vale para todo documento subido (CV y cartas).
   personas: «Técnico Superior en Imagen para el Diagnóstico», «Profesora de Religión», «Enfermera en la Unidad de Salud
   Mental», «Integradora social con población gitana», «Practicante de Contabilidad», «Universidad Católica». Las dos
   barreras DEBERÁN usar el mismo criterio para lo que viene de ella. Ante la duda entre un dato suyo y una línea útil,
-  el filtro quita: ella ve la línea y puede escribirla sin el dato.
+  el filtro quita: ella ve la línea y puede escribirla sin el dato. Para un voluntariado manda RF-15.47.
 - **RF-15.46** *(D-366.)* Ningún texto de Horma DEBERÁ prometer que quita, no guarda o no envía todos los datos delicados:
   dice «los que detectamos». Textos ⚖️ (los de la política y el de la entrevista, con el dosier de la consulta, D-334):
 
@@ -233,12 +234,58 @@ Vale para todo documento subido (CV y cartas).
   | «Sube tu CV» | RF-15.2 y RF-15.20 |
   | Aviso de la entrevista (cambia D-276) | «Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma quita los datos delicados que detecta, pero puede escaparse alguno.» |
   | Al quitar algo de una respuesta | «Hemos quitado esto porque parece un dato delicado. Si hace falta, escríbelo sin él.» |
+  | Al subir, líneas quitadas (cambia RF-15.37) | «Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta, escríbela en tu perfil sin el dato delicado.» |
+  | Al subir, nombre cambiado, con sus líneas | «Hemos cambiado el nombre de esta entidad por «una entidad social», porque puede revelar un dato delicado. Así lo lee la IA y así sale en tu CV. Si quieres que salga el nombre, ponlo en tu perfil, en ese voluntariado.» (en un empleo, «en ese empleo»; con varias, en plural) |
+  | Al escribirlo a mano (perfil, entrevista o CV y carta de una candidatura) | «Hemos cambiado el nombre de la entidad por «una entidad social», porque puede revelar un dato delicado.» |
+  | Perfil, en ese dato | Sin nombre: «En tu CV sale «una entidad social» y la IA no ve el nombre.» y «Poner el nombre». Con él: «En tu CV y tu carta sale «Parroquia San Juan». La IA no lo ve.», «Cambiar» y «Quitar el nombre» |
+  | Ventana «El nombre de la entidad» ⚖️ | «Este nombre puede revelar un dato delicado (creencias, salud, orientación sexual, ideas políticas, sindicato u origen). Si pulsas «Que salga el nombre», consientes que Horma lo guarde, cifrado, y lo ponga en los CV y cartas que descargues o envíes. La IA no lo ve. Puedes quitarlo cuando quieras; lo que ya hayas descargado o enviado no cambia.» Botones, con el mismo peso: «Que salga el nombre» y «Dejar «una entidad social»» |
+  | Política, apartado nuevo «Tus voluntariados» | «Si has hecho voluntariado en una entidad que puede revelar un dato delicado (una parroquia, una asociación LGTBI, un sindicato…) y la detectamos, cambiamos su nombre por «una entidad social» antes de guardarlo y de enviarlo al modelo. Si quieres que salga en tu CV y tu carta, pon el nombre en tu perfil: lo guardamos cifrado, con tu consentimiento, y no se envía al modelo. Puedes quitarlo cuando quieras; en las copias de seguridad sigue, cifrado, como mucho 14 días. El nombre de las empresas en las que has trabajado sí lo lee el modelo, salvo el de una entidad LGTBI que detectemos.» |
   | Portada, «Tu entrevista» | «Responde por escrito o dictando preguntas de recruiter. Horma usa lo que cuentas en tus CV y cartas, y quita los datos delicados que detecta.» |
 
   Los de la política van en la versión única del paso 7 si aún no ha salido (D-311); si no, con versión nueva (RF-15.22).
 
+**Voluntariados (D-387 y D-388)**
+- **RF-15.47** *(Precisa RF-15.5.)* CUANDO un voluntariado lleve el nombre de una entidad que puede revelar religión o creencias,
+  orientación o identidad sexual, salud o discapacidad, ideas políticas, sindicato u origen étnico, el código DEBERÁ cambiar ese
+  nombre por «una entidad social» y conservar el resto: «Voluntaria en la Parroquia San Juan, 2019-2021, reparto de alimentos»
+  pasa a «Voluntaria en una entidad social, 2019-2021, reparto de alimentos».
+  - **Dónde:** antes de guardar y antes de lo demás del filtro, en todo lo de RF-15.5: CV y cartas que sube, perfil, entrevista,
+    correcciones de una oferta y el CV y la carta que edita en una candidatura. El nombre NO DEBERÁ llegar al modelo ni
+    guardarse en la base ni en los registros, salvo con RF-15.48.
+  - **Qué es un voluntariado:** la línea lo dice («voluntaria», «voluntariado», «colaboré con», «catequista»), va bajo un apartado
+    de voluntariado u otras actividades o es una actividad del perfil. El nombre puede ir en la línea de al lado.
+  - **Lo que lo siga revelando en esa línea** (siglas entre paréntesis, «catequesis para niños», «apoyo a personas LGTBI») se
+    quita por tramos entre separadores; si no se puede separar, se quita la línea, como en RF-15.5.
+  - **Se queda igual** lo que no revela nada («Cruz Roja», «banco de alimentos», «un hospital») y a quién ayudaba («personas
+    mayores», «pacientes»). El texto neutro es el mismo en todos los casos: uno por categoría la delataría.
+  - **Un empleo** conserva el nombre («Administrativa en la Parroquia San Juan», «Administrativa en CCOO»), salvo en una entidad
+    LGTBI: ahí se cambia como en un voluntariado, en vez de quitar la línea, y ella decide si el nombre sale (RF-15.48; D-388).
+- **RF-15.48** *(Art. 9.2 a; cambia RT-09 y la línea roja del art. 9.)* Ella DEBERÁ poder poner el nombre real en ese dato de su
+  perfil, en la ventana de RF-15.46. Solo con «Que salga el nombre» se guarda, cifrado con la clave maestra, junto a su contacto y
+  fuera del perfil, y se registra el consentimiento `nombre_entidad` con su versión y su texto (RF-15.18). SI no elige, cierra la
+  ventana o falta la clave maestra, ENTONCES no se guarda y sale el texto neutro.
+- **RF-15.49** Con permiso, el código DEBERÁ poner el nombre solo al componer un PDF: el de «Tu CV completo», el del CV y el de la
+  carta. En las respuestas de un formulario y en todo lo que lee o escribe la IA, el texto neutro. Un nombre NUNCA DEBERÁ salir en
+  otro voluntariado: ante la duda, el texto neutro. La puerta única DEBERÁ tapar también los nombres guardados (RF-15.4). Un PDF con uno de
+  esos nombres NO DEBERÁ guardarse en claro: el de una candidatura se compone al abrirlo, y la copia de lo enviado (RF-11.13) va cifrada.
+- **RF-15.50** «Quitar el nombre» (ese) o retirar `nombre_entidad` en «Tus consentimientos» (todos) DEBERÁ borrarlo al momento, con
+  las copias de PDF cifradas que lo lleven; desde entonces sale el texto neutro, también en los PDF ya aprobados. Se borra también
+  al borrar ese dato del perfil y con la cuenta (RF-15.11). «Descargar mis datos» DEBERÁ llevar los nombres, legibles, en
+  `cuenta.json` (RF-15.8).
+
+  | Dónde | Si no elige | Si pone el nombre |
+  |---|---|---|
+  | Al subir el CV | La línea, tal como estaba, y el aviso; al cerrar, la línea desaparece (RF-15.6) | Igual: el nombre se pone después, en el perfil |
+  | Su perfil | «una entidad social» y «Poner el nombre» | «una entidad social (1)» y, debajo, el nombre, con «Cambiar» y «Quitar el nombre» |
+  | CV y carta en pantalla | «una entidad social» | «una entidad social (1)» y «En el PDF sale el nombre que pusiste.» |
+  | PDF del CV y de la carta | «una entidad social» | «Parroquia San Juan» |
+  | «Descargar mis datos» | El texto neutro | El texto neutro en los datos; el nombre, en `cuenta.json` y en los PDF |
+
 Límites escritos (D-366): un filtro de patrones no lo ve todo: una enfermedad poco común, un dato contado con rodeos o un nombre
 de pila en mitad de una frase pueden pasar. Lo ya guardado no se vuelve a filtrar solo (T47).
+
+Límites escritos (D-387): una entidad que no está en las listas («Arcópoli») pasa; si la línea no deja claro que era un voluntariado,
+cuenta como empleo; «una entidad social» le cuadra menos a un partido o a un sindicato, y el resto de la línea puede dar pistas.
 
 Límites escritos (D-336): el cifrado no protege si alguien toma el control del servidor en marcha; si se pierde la
 clave maestra, se pierden los originales, no el texto; quien entre en la cuenta del proveedor del servidor puede llegar a ellos (D-365); las copias anteriores a un borrado lo conservan, cifrado,
@@ -266,8 +313,8 @@ hasta 14 días.
 CV con un dato delicado y otro sin él, contesta «No guardarlo» y «Guardar el original», los ve, borra un original y
 retira el consentimiento.
 
-**Bloque P:** tests de RF-15.7 y RF-15.43 a RF-15.46; el eval `perfil`, pasando por el filtro como en producción, sin bajar de su
-umbral (≤ 0,6 USD); capturas a 1280 y 390 px, en claro y en oscuro, de las pantallas cuyo texto cambia.
+**Bloque P:** tests de RF-15.7 y RF-15.43 a RF-15.50; el eval `perfil`, pasando por el filtro como en producción y con un caso más (un
+voluntariado en una parroquia), sin bajar de su umbral (≤ 0,6 USD); capturas a 1280 y 390 px, en claro y en oscuro, de las pantallas cuyo texto cambia.
 
 **Bloque N (en la puerta del paso 7):** tests de RF-15.30 a RF-15.34 con el reloj falso y el correo simulado (sin
 repetir ofertas, sin correo vacío, baja en un toque y dos lanzamientos con un solo correo); y Mar recibe uno real en su
