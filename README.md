@@ -1,15 +1,19 @@
 # Horma
 
-Asistente de búsqueda de empleo: ingiere y audita ofertas de fuentes registradas, construye el perfil de la usuaria a partir de su CV (con el origen de cada dato), recomienda ofertas explicando el porqué y genera un CV y una carta adaptados que ella aprueba antes de enviarlos.
+Asistente de búsqueda de empleo con agentes de IA. Recoge ofertas de fuentes revisadas, construye el perfil a partir del CV, recomienda las que encajan explicando por qué y prepara un CV y una carta que la persona aprueba y descarga.
 
-Es una sola aplicación. Los agentes son código Python que se prueba uno a uno desde la consola `horma`.
+**Estado.** Proyecto final del bootcamp de AI Engineering de Neoland. Está en su propio servidor, en pruebas con datos inventados; todavía sin usuarios reales.
 
-> Estado de cada fase: [`specs/index.md`](./specs/index.md). Qué viene y por qué (specs 011 a 018):
-> [`specs/prd.md`](./specs/prd.md). Despliegue local con Docker Compose.
+**Lo que la hace distinta**
 
-**Recorrido de la usuaria:** Landing → Perfil (sube su CV) → Ofertas (compatibilidad 0-100) → Candidatura
-(CV y carta que aprueba y descarga). Tres pestañas: Ofertas · Candidaturas · Perfil, más Admin. Cada usuaria
-tiene un plan (gratuito o pase de 30 días) con sus topes de gasto, que se cambian en Admin (spec 017).
+- **No inventa nada.** Cada dato del perfil guarda de dónde sale. Si la oferta pide algo que no consta en el CV, lo avisa.
+- **La persona decide.** El proceso se para antes de entregar la candidatura y solo sigue si ella la aprueba.
+- **Se mide.** Más de 400 casos de evaluación, con un tope de 1 USD por ejecución. Preparar una candidatura cuesta 0,159 USD de media, medido en 6 candidaturas.
+- **Lo que falta, se dice.** En una revisión a ciegas, el recomendador acertó 14 de 20 casos; el mínimo para abrirla es 17.
+
+**Quién hizo qué.** Las ideas son mías; la IA me asesora y yo decido. La arquitectura la decidieron mi profesor del bootcamp y la IA. El código lo escribe Claude Code.
+
+**Tecnología.** Python, FastAPI, LangGraph, PostgreSQL, API de Claude, Docker Compose y GitHub Actions.
 
 ## Cómo trabajamos (SDD)
 
@@ -131,7 +135,7 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 2. Web instalable (PWA): manifest, iconos y `/sw.js` (guarda solo `/static/*`, nunca `/api/*`) y una
    página «Sin conexión». `/salud` responde sin datos.
 3. Límites de ritmo por minuto en `.env`: `LIMITE_LOGIN_POR_MINUTO` (por IP), `LIMITE_CV_POR_MINUTO` y
-   `LIMITE_CANDIDATURAS_POR_MINUTO` (por usuaria; crear y reintentar comparten contador). Al pasarse, 429.
+   `LIMITE_CANDIDATURAS_POR_MINUTO` (por usuario; crear y reintentar comparten contador). Al pasarse, 429.
 4. Perfil de producción: copia `.env.produccion.example` a `.env.produccion`, rellénalo y ejecuta
    `docker compose --env-file .env.produccion -f docker-compose.yml -f docker-compose.prod.yml up -d`.
    Solo Caddy publica puertos (80 y 443, HTTPS); con `HORMA_DOMINIO=localhost` usa su CA interna. Con
@@ -142,9 +146,9 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
    `ALERTA_INTERVALO_MIN`) salen en `/costes`, en el log y, con `SMTP_HOST`, `SMTP_*` y `ALERTAS_CORREO`, por
    correo. `LOG_LEVEL` se aplica en la API y el worker.
 6. Guardarraíles: la entrada se vigila por código (marca, no bloquea) y el set `evals/red-teaming/` tiene como meta
-   el 100 %; para abrir a usuarias, como mínimo, 100 % en lo grave y 95 % en marcar y anotar la trampa (PRD, paso 9;
+   el 100 %; para abrir a usuarios, como mínimo, 100 % en lo grave y 95 % en marcar y anotar la trampa (PRD, paso 9;
    D-294). La revisión de cada prompt frente a las líneas rojas está en `docs/revision-lineas-rojas.md`.
-7. **Antes de abrir Horma a usuarias reales:** el `matcher` tiene que pasar la puerta del paso 2 del PRD (spec 012;
+7. **Antes de abrir Horma a usuarios reales:** el `matcher` tiene que pasar la puerta del paso 2 del PRD (spec 012;
    estado en el [índice](./specs/index.md)). La recomendación está fuera de `evals-reales`.
 
 ## Consola
@@ -167,7 +171,7 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 - `uv run horma agente correr extractor-perfil|clasificador-postulante|matcher
   --entrada x.json`: cada agente nuevo por separado.
 - `uv run horma flujo correr candidatura --usuaria ana --oferta <id> [--aprobar] [--ofertas catalogo.json]
-  [--paso-a-paso --traza .local/trazas/]`: prepara CV y carta en local con la usuaria de prueba
+  [--paso-a-paso --traza .local/trazas/]`: prepara CV y carta en local con el usuario de prueba
   `evals/cv/usuarias/ana` y una oferta del catálogo (sin `--ofertas`, de `GET /api/catalogo`); no guarda nada.
   Se para en la pausa; con `--aprobar` sigue con `entregar` y, con `--traza`, guarda `cv.pdf` y `carta.pdf`.
 - `uv run horma agente correr redactor-cv|redactor-carta|juez-candidatura
@@ -186,9 +190,9 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 - CI: `secretos` y `calidad` (tests, estilo y los evals sin llamar al modelo: en simulado, y `puestos` con las
   respuestas grabadas) corren en cada push y PR, y no gastan. `evals-reales` mide el modelo (1 USD por set; `recomendacion` queda fuera hasta mejorar
   el `matcher`) **solo a mano**: Actions → CI → Run workflow con la casilla `con_modelo_real` (~2 USD).
-  Reactivarlo antes de abrir a usuarias reales. Un push nuevo cancela la ejecución anterior. `main` está
+  Reactivarlo antes de abrir a usuarios reales. Un push nuevo cancela la ejecución anterior. `main` está
   protegida: solo se cambia con PR y con `secretos` y `calidad` en verde.
-- `uv run horma eval importar-correccion --archivo caso.json`: enseña una corrección de la usuaria
+- `uv run horma eval importar-correccion --archivo caso.json`: enseña una corrección del usuario
   (se exporta desde la pantalla de Ofertas) y, solo si confirmas, la copia a
   `evals/recomendacion/casos/`. Nada entra en los evals sin pasar por aquí.
 
