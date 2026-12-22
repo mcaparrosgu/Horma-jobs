@@ -618,7 +618,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     ofertas que ya no estén vigentes. Por su XML de Jooble; lector conectado y «sí» anotado; activada el 5-dic.
   - [ ] Servicio Navarro de Empleo: fichero periódico, con sus condiciones (D-212). Falta recibirlo.
   - [ ] Colejobs: «sí» el 7-dic, con feed XML (URL, en `hormabot@gmail.com`; D-234). Sin conectar (5b).
-    22-dic: `feed_xml` lo lee sin cambios de código (`tests/test_s14_feed_xml.py`, con un XML inventado). Falta comprobar el formato real y dar de alta la fuente.
+    22-dic: `feed_xml` lo lee sin cambios de código (`tests/test_s14_feed_xml.py`; formato Trovit, `ad`).
+    Leído una vez: 87 ofertas, 85 de España. Falta dar de alta la fuente.
   - Fuera: Tecnoempleo («no», 10-dic), Welcome to the Jungle («no», 7-dic), Portalento («no» el 14-dic, con un servicio de pago;
     antes había dicho «sí, en principio») y Jobijoba (20-dic: sus condiciones prohíben extraer sin licencia escrita de HelloWork).
 - [ ] **Solo de mi PC (14-dic), sin arreglar:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin completar (comillas rotas en esa consulta; `psql`
