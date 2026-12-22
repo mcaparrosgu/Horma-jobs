@@ -521,6 +521,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
 - [x] Segundo entorno (D-260; 7-dic; `tests/test_carriles_entorno.py`): el puerto de la API es un ajuste (`API_PORT`,
   8000 por defecto) y `tests/capturas.js` toma el suyo de `CAPTURAS_PUERTO` (8010 por defecto). Cada carril, en su
   worktree, con su `.env`, su `.venv` y su proyecto de Compose (`COMPOSE_PROJECT_NAME`): README, «Varios entornos a la vez».
+- [x] `tests/capturas.js` toma `CAPTURAS_PUERTO` del `.env` del worktree si no está en el entorno (22-dic;
+  `tests/test_carriles_entorno.py`): sin exportarlo, un carril borraba el contenedor de capturas del otro.
 - [x] Pausa del navegador desde la última petición (D-246; RF-14.3; 7-dic; `tests/test_s14_pausa_navegador.py`): `Sesion` anota la hora de la última petición
   del dominio y cada gesto espera, antes de su primera petición, solo lo que falte hasta la pausa de la fuente; sin petición, no espera. Sin parada temprana.
   La primera navegación espera también a la lectura del listado por Scrapy (mismo servidor, RF-14.3).

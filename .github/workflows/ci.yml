@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # Una vez por cambio (D-390): en el PR y al entrar en `main`; de ese `push` cuelga `desplegar.yml`.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
