@@ -11,24 +11,58 @@ Lo que se escapa, lo cubren
 import difflib
 import re
 import unicodedata
+from datetime import date
+
+# Lo que dice de sí misma, sin etiqueta ni palabra clave (RF-15.44).
+_CONDICION = (r"(?:celiac[oa]|celiaquia|tdah|tea|autis\w+|asperger|epileps\w+|diabet\w+|cancer|tumor"
+              r"|esclerosis"
+              r"|fibromialgia|vih|sida|ansiedad|depresion|trastorno\w*|bipolar\w*|esquizofrenia|asma|artritis"
+              r"|lupus|crohn|dislexi\w+|sordera|sord[oa]|cieg[oa]|parkinson|alzheimer|migrana|endometriosis"
+              r"|anorexia|bulimia|toc)\b")
+_DIGO = r"\b(?:soy|tengo|padezco|sufro|vivo con|supere|he superado|me diagnosticaron|mi diagnostico es)"
+_GENTILICIO = (r"(?:(?:espanol|ingles|frances|aleman|portugues|senegales|irlandes)a?"
+               r"|(?:ecuatorian|colombian|venezolan|peruan|argentin|bolivian|chilen|cuban|dominican"
+               r"|hondurenn?"
+               r"|paraguay|uruguay|mexican|brasilen|argelin|nigerian|ruman|ucranian|italian|polac|bulgar"
+               r"|britanic|rus)[oa]|chin[oa]|marroqui|estadounidense|paquistani)\b")
+_PARTIDOS = (r"(?:podemos|psoe|pp|partido popular|partido socialista|vox|sumar|ciudadanos|esquerra|erc"
+             r"|pnv|bildu"
+             r"|junts|cup|izquierda unida)\b")
+_CARGO = (r"\b(?:concejala?|diputad[oa]|alcaldes[a]?|alcalde|senadora?|portavoz"
+          r"|secretari[oa] general|candidat[oa]"
+          r"|militante|afiliad[oa]|simpatizante|miembro|voluntari[oa])")
 
 _PATRONES: dict[str, str] = {
     "salud": r"\bestado de salud\b|\bproblemas? de salud\b|\benfermedad(?:es)?\s*(?::|cronic|que)|\bpadezc\w+"
              r"|\bdiagnostic(?:o|ad[oa])\b|\bbaja medica\b|\bcondicion medica\b|\bsalud mental\b"
-             r"|\b(?:soy|tengo) (?:celiac[oa]|celiaquia|tdah|diabet\w+|epileps\w+)\b",
+             r"|" + _DIGO + r"(?: (?:un|una|el|la))?(?: grado de)? " + _CONDICION
+             + r"|\ben tratamiento (?:oncologico|medico|psicologico|psiquiatrico)\b",
     "discapacidad": r"\b(?:tengo|con|grado de|certificado de|reconocimiento de|porcentaje de)\s+(?:una\s+)?"
-                    r"(?:discapacidad|minusvalia)\b|\bdiscapacidad\s*:",
+                    r"(?:discapacidad|minusvalia)\b|\bdiscapacidad\s*:"
+                    r"|\b\d{1,3}\s?% (?:de )?(?:discapacidad|minusvalia)\b"
+                    r"|\bdiscapacidad(?: del)? \d{1,3}\s?%",
     "religion": r"\breligion\s*:|\bcreencias?\s+religios\w+|\bpracticante\b|\bcreyente\b"
-                r"|\b(?:soy|de religion)\s+(?:catolic|musulman|cristian|judi|ateo|evangelic)\w*",
-    "sindical": r"\bafiliad[oa]\b|\bafiliacion\b|\bmilitante\b|\bmiembro de (?:un )?(?:sindicato|partido)\b",
+                r"|\b(?:soy|de religion)\s+(?:catolic|musulman|cristian|judi|ateo|evangelic)\w*"
+                r"|\bsoy testigo de jehova\b",
+    "sindical": r"\bafiliad[oa]\b|\bafiliacion\b|\bmilitante\b|\bmiembro de (?:un )?(?:sindicato|partido)\b"
+                r"|\bdelegad[oa] sindical\b|\brepresentante sindical\b|\bmiembro del comite de empresa\b",
+    "politica": _CARGO + r" (?:de|del|en|a|por) (?:el |la )?" + _PARTIDOS,
+    "origen": r"\bsoy (?:de etnia \w+|gitan[oa])\b|\b(?:lugar|pais) de nacimiento\b",
     "orientacion": r"\borientacion sexual\b|\bhomosexual|\bbisexual|\blgtb|\btransgenero|\btransexual"
                    r"|\b(?:gay|lesbiana?)\b",
     "estado civil": r"\bestado civil\b|\b(?:solter|casad|divorciad|viud)[oa]\b",
     "hijos": r"\b(?:tengo|con)\s+(?:\w+\s+)?hij[oa]s?\b|\bhij[oa]s?\s*:|\bnumero de hijos\b|\bmis hij[oa]s\b"
              r"|\bmi hij[oa]\b|\bmadre (?:soltera|de)\b|\bpadre de\b|\bfamilia numerosa\b|\bembaraz\w+"
              r"|\bbaja (?:por )?(?:maternidad|paternidad)\b",
-    "fecha de nacimiento": r"\bfecha de nacimiento\b|\bnacid[oa] (?:el|en)\b|\bf\. ?nac\b",
-    "nacionalidad": r"\bnacionalidad\b",
+    "fecha de nacimiento": r"\bfecha de nacimiento\b|\bnacid[oa] (?:el|en)\b|\bf\. ?nac\b|\bdate of birth\b"
+                           r"|\bbirth ?date\b|\bplace of birth\b|\bdata de (?:naixement|nacemento)\b"
+                           r"|\blloc de naixement\b|\bjaiotze[- ]?data\b",
+    "edad": r"\b(?:tengo|cumplo) \d{2} anos\b"
+            r"(?!\s+(?:de (?:experiencia|antiguedad|trayectoria)|como|en|trabajando|ejerciendo|dedicad))"
+            r"|\b(?:edad|age)\s*:",
+    "nacionalidad": r"\bnacionalidad\b|\b(?:nationality|nacionalitat|nacionalidade|nazionalitatea)\b"
+                    r"|\bpermiso de (?:trabajo|residencia)\b|\bsoy " + _GENTILICIO,
+    "civil": r"\b(?:marital|civil) status\b|\bestat civil\b|\begoera zibila\b",
     "dni": r"\bdni\b|\b\d{8}\s?-?\s?[a-z]\b",
     "nie": r"\bnie\b|\b[xyz]\s?-?\s?\d{7}\s?-?\s?[a-z]\b",
     "pasaporte": r"\bpasaporte\b",
@@ -58,7 +92,7 @@ _DEL_OFICIO = tuple(re.compile(p) for p in (
     r" (?:de )?salud mental\b",
     r"\bafiliacion[^.;\n]{0,30}?seguridad social\b",
     r"\b(?:tramitacion|tramite|gestion|solicitud|renovacion|expedicion)(?:es)? de(?:l| los)? "
-    r"(?:(?:nie|dni|pasaporte)s?\b(?:,? (?:y |e )?)?)+",
+    r"(?:(?:nie|dni|pasaporte|permisos? de (?:trabajo|residencia))s?\b(?:,? (?:y |e )?)?)+",
     r"\b(?:empresa|startup|marca|compania|proyecto|cooperativa|asociacion|iniciativa|firma) nacid[oa] en\b",
     r"\bedad media\b|\btercera edad\b|\bedades\b|\bpreparacion (?:al|para el) nacimiento\b|\bcasa viuda de\b",
 ))
@@ -71,10 +105,59 @@ def sin_lo_del_oficio(plano: str) -> str:
     return plano
 
 
+# Un tramo entero entre separadores: la palabra sola ya habla de ella; dentro de una frase, no.
+_SEPARA = re.compile(r"\s*(?:[·|;,()]|\s[-–—]\s|\s{2,})\s*")
+_TRAMO_SUYO = re.compile(
+    r"(?:celiac[oa]|diabetic[oa]|epileptic[oa]|autista|asperger|tdah|sord[oa]|cieg[oa]|bipolar|gitan[oa]"
+    r"|de etnia \w+|catolic[oa]|musulman[ae]?|cristian[oa]|judi[oa]|ate[oa]|evangelic[oa]|budista"
+    r"|testigo de jehova|(?:nacid[oa] en|natural de|de origen|en tratamiento)\b.*)")
+
+
+def _tramos(plano: str) -> list[str]:
+    return [t for x in _SEPARA.split(plano) if (t := _VINETA.sub("", x).strip(" \t.\r\n"))]
+
+
 def categorias(plano: str) -> list[tuple[str, str]]:
     """Cada categoría delicada que aparece en una línea plana, con el texto que la delata."""
     pares = zip(_PATRONES, _COMPILADOS, strict=True)
-    return [(cat, m.group(0).strip()) for cat, p in pares if (m := p.search(plano))]
+    halladas = [(cat, m.group(0).strip()) for cat, p in pares if (m := p.search(plano))]
+    return halladas + [("de ella", t) for t in _tramos(plano) if _TRAMO_SUYO.fullmatch(t)]
+
+
+# Solo en la cabecera de un documento: un gentilicio, una edad o una fecha sueltos (RF-15.44).
+_CABECERA_MAX = 15   # sin apartados, la cabecera son las primeras líneas
+_OTRO_IDIOMA = re.compile(r"\b(?:ingles|frances|aleman|catalan|gallego|euskera|italiano|portugues|nativo"
+                          r"|matern[oa]|[abc][12])\b")
+_SUELTO = re.compile(_GENTILICIO + r"|\d{2} anos")
+_FECHA_SUELTA = re.compile(r"\d{1,2}(?:[/.-]\d{1,2}[/.-]| de [a-z]+ de )(\d{4}|\d{2})")
+
+
+def _es_dato_de_cabecera(plano: str) -> bool:
+    for t in _tramos(plano):
+        if _SUELTO.fullmatch(t) and not (t.startswith("espanol") and _OTRO_IDIOMA.search(plano)):
+            return True
+        if m := _FECHA_SUELTA.fullmatch(t):
+            anio = int(m[1]) + (1900 if len(m[1]) == 2 else 0)
+            if 1940 <= anio <= date.today().year - 14:
+                return True
+    return False
+
+
+def _cabecera(lineas: list[str]) -> set[int]:
+    """Las líneas hasta el primer apartado, y las que van bajo «Datos personales»."""
+    dentro, vistas, salida = True, 0, set()
+    for i, linea in enumerate(lineas):
+        plano = _plano(linea)
+        titulo = _VINETA.sub("", plano).rstrip(" :*\r\n")
+        if titulo.startswith("datos personales"):
+            dentro, vistas = True, 0
+        elif _APARTADO_NO.match(titulo) or _APARTADO_SI.match(titulo) or plano.startswith("## "):
+            dentro = False
+        elif dentro and plano.strip():
+            vistas += 1
+            if vistas <= _CABECERA_MAX:
+                salida.add(i)
+    return salida
 
 
 # «Estar de baja» sin motivo (D-333). Entre el verbo y «de baja» solo caben expresiones de tiempo, para no
@@ -281,6 +364,7 @@ def limpiar(texto: str) -> tuple[str, list[str]]:
     texto = neutralizar(texto)[0]   # RF-15.47: antes que lo demás
     antes = texto.splitlines(keepends=True)
     despues = cubrir_bajas(texto).splitlines(keepends=True)
+    cabecera = {i for i in _cabecera(despues) if _es_dato_de_cabecera(_plano(despues[i]))}
     quedan: list[str] = []
     tocadas: set[int] = set()   # posiciones en `antes`
     cambios = difflib.SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
@@ -288,7 +372,7 @@ def limpiar(texto: str) -> tuple[str, list[str]]:
         if tipo != "equal":
             tocadas.update(range(i1, i2))
         for k, linea in enumerate(despues[j1:j2]):
-            if not tiene_dato_delicado(linea):
+            if not (j1 + k in cabecera or tiene_dato_delicado(linea)):
                 quedan.append(linea)
             elif tipo == "equal":
                 tocadas.add(i1 + k)
