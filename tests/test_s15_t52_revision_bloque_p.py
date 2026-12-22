@@ -50,6 +50,35 @@ def test_catequista_no_queda_escrito(linea, queda):
     assert neutralizar(queda) == (queda, [])
 
 
+@pytest.mark.parametrize("linea, queda", [
+    ("Catequista de niños de primera comunión, 2019", f"Voluntariado en {NEUTRO}, 2019"),
+    ("Catequista, grupos de primera comunión, 2019", f"Voluntariado en {NEUTRO}, 2019"),
+    ("Catequista (preparación para la confirmación), 2019", f"Voluntariado en {NEUTRO}, 2019"),
+    ("Catequista de poscomunión 2019-2021", f"Voluntariado en {NEUTRO} 2019-2021"),
+    ("Voluntaria catequista: sacramentos y bautismos, Cruz Roja", f"Voluntaria en {NEUTRO}, Cruz Roja"),
+    ("Preparé bautismos como catequista, 2019", f"Voluntariado en {NEUTRO}, 2019"),
+    ("Monitora y catequista, 2017", f"Monitora y voluntariado en {NEUTRO}, 2017"),
+    ("Soy catequista desde 2015", f"Hago voluntariado en {NEUTRO} desde 2015"),
+    ("Monitora catequista, 2017", ""),
+])
+def test_catequista_sin_sacramentos_ni_restos(linea, queda):
+    assert neutralizar(linea) == (queda, [linea])
+    assert neutralizar(queda) == (queda, [])
+
+
+@pytest.mark.parametrize("linea", [
+    "Administrativa: confirmación de pedidos, 2019",
+    "Voluntaria: confirmación de asistencia en Cruz Roja",
+])
+def test_confirmacion_sin_catequista_no_se_toca(linea):
+    assert neutralizar(linea) == (linea, [])
+
+
+def test_sacramentos_en_otro_campo_del_mismo_dato():
+    dato = {"puesto": "Catequista", "descripcion": "Grupos de primera comunión"}
+    assert "comunión" not in str(neutralizar_dato(dato)[0])
+
+
 def test_catequista_en_un_dato_no_repite_la_entidad():
     dato = {"puesto": "Catequista", "empresa": "Parroquia San Juan", "fechas": "2019"}
     assert neutralizar_dato(dato)[0] == {"puesto": "Voluntariado", "empresa": "Una entidad social",

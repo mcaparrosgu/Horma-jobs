@@ -258,7 +258,9 @@ Vale para todo documento subido (CV y cartas).
     quita por tramos entre separadores; si no se puede separar, se quita la línea, como en RF-15.5.
   - **«Catequista»** ya lo revela: pasa a «Voluntariado» y, si la línea no nombraba una entidad, a «Voluntariado en una
     entidad social»; se conservan las fechas y el resto. «Catequista, 2019-2021» pasa a «Voluntariado en una entidad
-    social, 2019-2021».
+    social, 2019-2021». En esa línea se quita también lo que quede de comunión, poscomunión, confirmación,
+    bautismo o sacramentos; en un empleo que no dice «catequista», «confirmación de pedidos» no se toca. Si no se puede
+    separar sin dejar un resto suelto, se quita la línea.
   - **Se queda igual** lo que no revela nada («Cruz Roja», «banco de alimentos», «un hospital») y a quién ayudaba («personas
     mayores», «pacientes»). El texto neutro es el mismo en todos los casos: uno por categoría la delataría.
   - **Un empleo** conserva el nombre («Administrativa en la Parroquia San Juan», «Administrativa en CCOO»), salvo en una entidad

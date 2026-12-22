@@ -431,9 +431,9 @@ def _cambiar_entidades(linea: str, voluntariado: bool) -> str:
 
 # «Catequista» ya revela la religión: su papel pasa a «Voluntariado» (RF-15.47).
 _CATEQUISTA = re.compile(
-    r"(?:(?P<sido>\b(?:fui|he sido|era) )|(?P<como> como | de (?=catequista\b))"
+    r"(?:(?P<sido>\b(?:fui|he sido|era|soy) )|(?P<como> como | de (?=catequista\b))"
     r"|(?P<voluntaria>(?<=\bvoluntari[oa]) )"
-    r"|(?P<inicio>^[\s#*•·>\-–—]*|[,;:|·•(–—]\s*))"
+    r"|(?P<inicio>^[\s#*•·>\-–—]*|[,;:|·•(–—]\s*|\s[ye] ))"
     r"catequistas?\b(?P<grado> de (?:primera )?(?:(?:pos)?comunion|confirmacion))?")
 
 
@@ -441,7 +441,9 @@ def _cambiar_catequista(linea: str, suplir: bool) -> str:
     """Con `suplir`, si la línea no nombraba una entidad, queda dicho que fue en una."""
     for m in reversed(list(_CATEQUISTA.finditer(_mismo_largo(linea)))):
         if m["sido"]:
-            nuevo = "Hice voluntariado" if linea[m.start()].isupper() else "hice voluntariado"
+            nuevo = "hago voluntariado" if m["sido"] == "soy " else "hice voluntariado"
+            if linea[m.start()].isupper():
+                nuevo = nuevo[0].upper() + nuevo[1:]
         elif m["inicio"] is not None:
             resto = linea[m.start():m.end("inicio")]
             nuevo = resto + ("Voluntariado" if linea[m.end("inicio")].isupper() else "voluntariado")
@@ -452,6 +454,33 @@ def _cambiar_catequista(linea: str, suplir: bool) -> str:
             nuevo += f" en {NEUTRO}"
         linea = linea[:m.start()] + nuevo + despues
     return linea
+
+
+# Solo donde decía «catequista»: en un empleo, «confirmación de pedidos» no revela nada.
+_SACRAMENTO = re.compile(
+    r"\b(?:(?:pos)?comunion(?:es)?|confirmacion(?:es)?|(?:pre)?bautism\w+|sacrament\w+)\b")
+_HASTA_ELLA = re.compile(rf"^(?:.*\b{NEUTRO}|.*?\bvoluntari\w+)\b")
+_FECHA_AL_FINAL = re.compile(r"(?: (?:desde|en|de))? (?:19|20)\d\d(?: ?[-–] ?(?:19|20)?\d\d)?\.?$")
+
+
+def _quitar_sacramentos(linea: str) -> str:
+    """El tramo que nombra un sacramento se quita; si es el que dice lo que hizo,
+    queda solo eso y su fecha."""
+    partes = _TRAMO.split(linea)
+    for i in range(len(partes) - 1, -1, -2):
+        plano = _mismo_largo(partes[i])
+        if not _SACRAMENTO.search(plano):
+            continue
+        hasta = _HASTA_ELLA.match(plano)
+        if not hasta and i:
+            del partes[i - 1:i + 1]
+            continue
+        dicho = partes[i][:hasta.end()] if hasta else ""
+        if not dicho or _SACRAMENTO.search(_mismo_largo(dicho)):
+            dicho = f"Voluntariado en {NEUTRO}"
+        fecha = _FECHA_AL_FINAL.search(plano)
+        partes[i] = dicho + (partes[i][fecha.start():] if fecha else "")
+    return "".join(partes)
 
 
 def _quitar_lo_que_sigue_revelando(linea: str) -> str:
@@ -468,17 +497,19 @@ def _quitar_lo_que_sigue_revelando(linea: str) -> str:
         plano = _mismo_largo(partes[i])
         if not revela(plano):
             continue
-        if NEUTRO in plano or re.search(r"\bvoluntari|\bcolabor", plano):
+        # sin el primer tramo quedaría un resto suelto («, 2017»)
+        if not i or NEUTRO in plano or re.search(r"\bvoluntari|\bcolabor", plano):
             return ""
         del partes[max(i - 1, 0):i + 1]
     return "".join(partes)
 
 
-def neutralizar(texto: str, voluntariado: bool = False, suplir: bool = True) -> tuple[str, list[str]]:
+def neutralizar(texto: str, voluntariado: bool = False, suplir: bool = True,
+                catequista: bool = False) -> tuple[str, list[str]]:
     """El texto con «una entidad social» donde un voluntariado nombraba una entidad que puede revelar un dato
     delicado, y las líneas, tal como estaban, que ha cambiado o quitado. Una entidad LGTBI cambia siempre
     (D-388). Con `voluntariado`, todo el texto lo es (una actividad del perfil). Sin `suplir`, «catequista» no
-    añade la entidad: ya la nombra otro campo del mismo dato."""
+    añade la entidad: ya la nombra otro campo del mismo dato. Con `catequista`, lo dice otro campo."""
     lineas = texto.splitlines(keepends=True)
     cuerpos = [unicodedata.normalize("NFC", x.rstrip("\r\n")) for x in lineas]
     frases = _frases(cuerpos)
@@ -501,7 +532,10 @@ def neutralizar(texto: str, voluntariado: bool = False, suplir: bool = True) -> 
                 _solo_dice_voluntaria(planos[j]) for j in al_lado)
         nueva = _cambiar_entidades(unidas[i], es)
         if es:
-            nueva = _quitar_lo_que_sigue_revelando(_cambiar_catequista(nueva, suplir))
+            nueva = _cambiar_catequista(nueva, suplir)
+            if catequista or "catequist" in planos[i]:
+                nueva = _quitar_sacramentos(nueva)
+            nueva = _quitar_lo_que_sigue_revelando(nueva)
         if nueva != unidas[i]:
             primera, ultima = frases[i][0], frases[i][-1]
             fin = lineas[ultima][len(lineas[ultima].rstrip("\r\n")):]
@@ -518,12 +552,14 @@ def neutralizar_dato(dato: dict, actividad: bool = False) -> tuple[dict, bool]:
     textos = [v for k, v in dato.items() if k != "origen" and isinstance(v, str)]
     es = actividad or any(_es_voluntariado(_mismo_largo(v)) for v in textos)
     suplir = not any(NEUTRO in p or _entidades(v, p) for v in textos for p in (_mismo_largo(v),))
-    nuevo = {k: (neutralizar(v, es, suplir)[0] or (NEUTRO if v else v)
+    catequista = any("catequist" in _mismo_largo(v) for v in textos)
+    nuevo = {k: (neutralizar(v, es, suplir, catequista)[0] or (NEUTRO if v else v)
                  if k != "origen" and isinstance(v, str) else v)
              for k, v in dato.items()}
     origen = dato.get("origen")
     if isinstance(origen, dict) and isinstance(origen.get("fragmento"), str):
-        nuevo["origen"] = {**origen, "fragmento": neutralizar(origen["fragmento"], es)[0] or NEUTRO}
+        fragmento = neutralizar(origen["fragmento"], es, catequista=catequista)[0]
+        nuevo["origen"] = {**origen, "fragmento": fragmento or NEUTRO}
     return nuevo, nuevo != dato
 
 
