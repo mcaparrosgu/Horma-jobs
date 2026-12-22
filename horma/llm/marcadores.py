@@ -61,6 +61,9 @@ class Tapador:
 
     def __init__(self, datos: dict | None = None):
         self._nombre = _patrones_del_nombre((datos or {}).get("nombre"))
+        # Red por si un nombre con permiso vuelve a entrar en un texto que las listas no ven (RF-15.49).
+        self._entidades = [re.compile(rf"(?<!\w){re.escape(_plano(n))}(?!\w)")
+                           for n in (datos or {}).get("entidades") or []]
         self.mapa: dict[str, str] = {}
         self._por_forma: dict[tuple[str, str], str] = {}
         self._cuenta: dict[str, int] = {}
@@ -81,6 +84,10 @@ class Tapador:
             plano = _plano(texto)
             for patron in self._nombre:
                 hallazgos += [(m.start(), m.end(), "NOMBRE") for m in patron.finditer(plano)]
+        if self._entidades:
+            plano = _plano(texto)
+            for patron in self._entidades:
+                hallazgos += [(m.start(), m.end(), "ENTIDAD") for m in patron.finditer(plano)]
         if not hallazgos:
             return texto
         hallazgos.sort(key=lambda h: (h[0], -(h[1] - h[0])))

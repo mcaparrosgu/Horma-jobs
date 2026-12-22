@@ -18,7 +18,7 @@ from horma.tools import preguntas_entrevista as pe
 from horma.tools import sugerencia_respuesta as ss
 from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
 from horma.tools.catalogo_entrevista import cargar
-from horma.tools.datos_delicados import filtrar, neutralizar
+from horma.tools.datos_delicados import filtrar, neutralizar, sin_numeros
 from horma.tools.detectar_huecos import detectar_huecos
 from horma.tools.normalizar import normalizar_pregunta
 from horma.tools.puntuacion import mismas_palabras
@@ -272,7 +272,7 @@ def sugerir(engine: Engine, usuaria_id: int, clave: str, proveedor: Proveedor | 
     finally:
         _anotar_gasto(engine, usuaria_id, "sugerir_respuesta", ajustes().tope_coste_sugerencia, llamadas)
     texto, general = ss.comprobar(r.sugerencia, r.citas, pregunta["texto"], cv, vistas)
-    return {"sugerencia": texto, "general": general}
+    return {"sugerencia": sin_numeros(texto), "general": general}
 
 
 # --- Los signos al dictar (RF-16.24b; D-319): sin cola; ante cualquier duda, el texto tal como llegó ---

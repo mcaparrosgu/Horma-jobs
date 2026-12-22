@@ -240,6 +240,13 @@ def cubrir_bajas(texto: str) -> str:
 
 # --- Voluntariados (RF-15.47; D-387 y D-388): el nombre de una entidad que revela pasa a un texto neutro ---
 NEUTRO = "una entidad social"
+NUMERADA = re.compile(rf"(?i)\b({NEUTRO}) \((\d+)\)")   # con el número de su nombre con permiso
+
+
+def sin_numeros(texto: str) -> str:
+    return NUMERADA.sub(r"\1", texto) if texto else texto
+
+
 # Nombres que revelan por sí solos, y sustantivos de entidad que piden una palabra que revele detrás.
 _LGTB = r"(?:l[gq](?:tb|bt)\w*\+?)"
 _SOLOS = (r"parroquia|iglesia|mezquita|sinagoga|cofradia|hermandad|caritas|manos unidas|opus dei"
