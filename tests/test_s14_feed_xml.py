@@ -116,6 +116,29 @@ def test_una_pagina_que_solo_pide_acceso_sigue_parando_la_fuente():
     assert not api.publicadas and api.paradas and "sesión" in fin["motivo"]
 
 
+# Colejobs (D-203, D-234): como la de Infoempleo, solo vive en la base. Formato y mapeo, inventados hasta leer su feed.
+COLEJOBS = {
+    "nombre": "colejobs", "web": "https://www.colejobs.test", "url": "https://www.colejobs.test" + RUTA_PRIVADA,
+    "conector": "feed_xml", "via": "feed", "activa": True, "origen": "portal",
+    "atribucion": "Fuente: Colejobs", "parametros": {"etiqueta": "job"},
+    "mapeo": {"id": "id", "titulo": "title", "empresa": "company", "ubicacion": "city,region",
+              "fecha": "date", "url": "url", "descripcion": "description"},
+}
+
+
+def test_colejobs_se_lee_con_el_lector_que_ya_hay():
+    d = {"id": "c-1", "title": "Docente de Primaria", "company": "Colegio Inventado", "city": "Getafe",
+         "region": "Madrid", "date": AHORA.date().isoformat(), "url": "https://www.colejobs.test/o/c-1",
+         "email": "seleccion@colegio.test", "description": "Tutoría de 3.º de Primaria."}
+    job = "<job>" + "".join(f"<{k}><![CDATA[{v}]]></{k}>" for k, v in d.items()) + "</job>"
+    api, fin, web = _pasada(COLEJOBS, {"www.colejobs.test/robots.txt": VETO,
+                                       "www.colejobs.test" + RUTA_PRIVADA: _xml(f"<jobs>{job}</jobs>")})
+    (o,) = api.publicadas
+    assert o.id_externo == "c-1" and fin["completa"] and not api.paradas
+    assert "Tutoría" in o.texto and "Colegio Inventado" in o.texto and "Getafe, Madrid" in o.texto
+    assert "seleccion@" not in o.texto and web.pedidas() == [RUTA_PRIVADA]
+
+
 def test_las_dos_fuentes_publicas_van_sembradas_inactivas_y_con_atribucion():
     for nombre in ("stratos", "hacesfalta"):
         f = SEMILLA[nombre]
