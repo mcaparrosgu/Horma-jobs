@@ -155,11 +155,130 @@ def cubrir_bajas(texto: str) -> str:
     return texto
 
 
+# --- Voluntariados (RF-15.47; D-387 y D-388): el nombre de una entidad que revela pasa a un texto neutro ---
+NEUTRO = "una entidad social"
+# Nombres que revelan por sí solos, y sustantivos de entidad que piden una palabra que revele detrás.
+_LGTB = r"(?:l[gq](?:tb|bt)\w*\+?)"
+_SOLOS = (r"parroquia|iglesia|mezquita|sinagoga|cofradia|hermandad|caritas|manos unidas|opus dei"
+          r"|testigos de jehova|ccoo|comisiones obreras|ugt|cgt|csif|psoe|partido|sindicato|orgullo|" + _LGTB)
+_SUSTANTIVOS = (r"asociacion|asoc\.|colectivo|campana|fundacion|grupo|federacion|plataforma|agrupacion"
+                r"|juventudes|entidad|organizacion|club|coordinadora|comunidad")
+_REVELA = (_LGTB + r"|gay\w*|lesbian\w*|trans|transexual\w*|bisexual\w*|vih|sida|cancer|esclerosis|autis\w+"
+           r"|sindrome de down|alzheimer|parkinson|fibromialgia|diabet\w+|celiac\w+|salud mental|discapacidad"
+           r"|catolic\w+|cristian\w+|islam\w*|musulman\w+|judi[oa]s?|evangelic\w+|religios\w+"
+           r"|socialista|comunista|partido|sindicato|gitan\w+|inmigrantes?|ecuatorian\w+|colombian\w+|marroqui\w*|venezolan\w+"
+           r"|senegales\w+|rumanas?")
+_ARTICULO = r"(?:(?:del|al|la|el|las|los|una|un|mi|nuestra|nuestro) )?"
+_FIN_NOMBRE = (r"(?=[,;:()|·•–—]|\.(?:\s|$)|\s-\s|\s*$|\s(?:19|20)\d\d\b|\s\d{1,2}/"
+               r"|\s(?:desde|entre|durante|como|donde|hasta)\b|\s\w+(?:ando|iendo|yendo)\b)")
+_ENTIDAD = re.compile(
+    rf"(?<!\w)(?P<art>{_ARTICULO})(?P<nombre>(?:(?:{_SOLOS})(?!\w)"
+    rf"|(?:{_SUSTANTIVOS})(?=[^,;:()|·\n]*?(?<!\w)(?:{_REVELA})(?!\w))(?!\w)).*?){_FIN_NOMBRE}"
+    r"(?:\s*\([a-z0-9+]{2,10}\))?")
+_ENTIDAD_LGTB = re.compile(rf"(?:{_SUSTANTIVOS})[^,;:()|·\n]*?{_LGTB}")   # cambia también en un empleo
+_VOLUNTARIADO = re.compile(r"\bvoluntari[oa]s?\b|\bvoluntariado\b|\bcolabor\w* (?:con|en)\b|\bcateques?is\w*")
+_APARTADO_SI = re.compile(r"(?:voluntariado|otras actividades|actividades|colaboraciones)\b[^,.]{0,30}$")
+_APARTADO_NO = re.compile(
+    r"(?:experiencia|formacion|educacion|estudios|idiomas|habilidades|competencias|aptitudes|otros datos"
+    r"|datos|perfil|certificaciones|cursos|proyectos|resumen|sobre mi)\b[^,.]{0,30}$")
+_AUN_REVELA = re.compile(
+    rf"(?<!\w)(?:cateques?is\w*|vih|{_LGTB}|lesbian\w*|personas trans|catolic\w+|cristian\w+"
+    r"|islam\w*|parroquia\w*|iglesia)(?!\w)")
+_TRAMO = re.compile(r"(\s*(?:[,;|·•]|\s[-–—]\s)\s*)")
+_VINETA = re.compile(r"^[\s#*•·>\-–—]*")
+
+
+def _mismo_largo(texto: str) -> str:
+    """Sin tildes ni mayúsculas y con una letra por letra, para cortar el original por las posiciones."""
+    return "".join(unicodedata.normalize("NFD", c)[0].lower()[0] for c in texto)
+
+
+def _solo_dice_voluntaria(plano: str) -> bool:
+    """La línea de al lado de la entidad: dice que era un voluntariado y no nombra otro sitio."""
+    sitio = _ENTIDAD.search(plano) or re.search(r"\ben\b", plano)
+    return bool(_VOLUNTARIADO.search(plano)) and not sitio
+
+
+def _cambiar_entidades(linea: str, voluntariado: bool) -> str:
+    plano = _mismo_largo(linea)
+    for m in reversed(list(_ENTIDAD.finditer(plano))):
+        if not (voluntariado or _ENTIDAD_LGTB.search(m["nombre"])):
+            continue
+        if m["nombre"].startswith("orgullo") and not linea[m.start("nombre")].isupper():
+            continue   # «con orgullo» no es el Orgullo
+        previo = {"del ": "de ", "al ": "a "}.get(m["art"], "")
+        nuevo = previo + NEUTRO
+        if not _VINETA.sub("", linea[:m.start()]):
+            nuevo = nuevo[0].upper() + nuevo[1:]
+        linea = linea[:m.start()] + nuevo + linea[m.end():]
+    return linea
+
+
+def _quitar_lo_que_sigue_revelando(linea: str) -> str:
+    """Por tramos entre separadores; si el tramo que revela es el que dice lo que hizo, se va la línea."""
+    if not _AUN_REVELA.search(_mismo_largo(linea)):
+        return linea
+    partes = _TRAMO.split(linea)
+    for i in range(len(partes) - 1, -1, -2):
+        plano = _mismo_largo(partes[i])
+        if not _AUN_REVELA.search(plano):
+            continue
+        if NEUTRO in plano or re.search(r"\bvoluntari|\bcolabor", plano):
+            return ""
+        del partes[max(i - 1, 0):i + 1]
+    return "".join(partes)
+
+
+def neutralizar(texto: str, voluntariado: bool = False) -> tuple[str, list[str]]:
+    """El texto con «una entidad social» donde un voluntariado nombraba una entidad que puede revelar un dato
+    delicado, y las líneas, tal como estaban, que ha cambiado o quitado. Una entidad LGTBI cambia siempre
+    (D-388). Con `voluntariado`, todo el texto lo es (una actividad del perfil)."""
+    lineas = texto.splitlines(keepends=True)
+    cuerpos = [unicodedata.normalize("NFC", x.rstrip("\r\n")) for x in lineas]
+    planos = [_mismo_largo(x) for x in cuerpos]
+    llenas = [i for i, p in enumerate(planos) if p.strip()]
+    salida, cambiadas, apartado = list(lineas), [], False
+    for n, i in enumerate(llenas):
+        titulo = _VINETA.sub("", planos[i]).rstrip(" :*")
+        if _APARTADO_SI.match(titulo):
+            apartado = True
+        elif _APARTADO_NO.match(titulo) or cuerpos[i].startswith("# "):
+            apartado = False
+        es = voluntariado or apartado or bool(_VOLUNTARIADO.search(planos[i]))
+        if not es:
+            m = _ENTIDAD.search(planos[i])
+            al_lado = llenas[max(n - 1, 0):n] + llenas[n + 1:n + 2]
+            es = bool(m) and not _VINETA.sub("", planos[i][:m.start()]) and any(
+                _solo_dice_voluntaria(planos[j]) for j in al_lado)
+        nueva = _cambiar_entidades(cuerpos[i], es)
+        if es:
+            nueva = _quitar_lo_que_sigue_revelando(nueva)
+        if nueva != cuerpos[i]:
+            fin = lineas[i][len(lineas[i].rstrip("\r\n")):]
+            salida[i] = nueva + fin if nueva else ""
+            cambiadas.append(lineas[i].strip())
+    return ("".join(salida) if cambiadas else texto), cambiadas
+
+
+def neutralizar_dato(dato: dict, actividad: bool = False) -> tuple[dict, bool]:
+    """Un dato del perfil (puesto, empresa, descripción y su cita) con la entidad neutra, y si ha cambiado.
+    Lo que dice un campo («Voluntaria») vale para los demás."""
+    textos = [v for k, v in dato.items() if k != "origen" and isinstance(v, str)]
+    es = actividad or any(_VOLUNTARIADO.search(_mismo_largo(v)) for v in textos)
+    nuevo = {k: (neutralizar(v, es)[0] or NEUTRO if k != "origen" and isinstance(v, str) else v)
+             for k, v in dato.items()}
+    origen = dato.get("origen")
+    if isinstance(origen, dict) and isinstance(origen.get("fragmento"), str):
+        nuevo["origen"] = {**origen, "fragmento": neutralizar(origen["fragmento"], es)[0] or NEUTRO}
+    return nuevo, nuevo != dato
+
+
 def limpiar(texto: str) -> tuple[str, list[str]]:
     """El texto de un documento subido sin datos delicados, y las líneas, tal como estaban, que se han quitado
     o cambiado (RF-15.5 y 15.6). Esas líneas solo se le enseñan a ella: no se guardan.
 
     Las bajas se cubren sobre el texto entero, nunca línea a línea: un PDF parte el motivo en dos (T37)."""
+    texto = neutralizar(texto)[0]   # RF-15.47: antes que lo demás
     antes = texto.splitlines(keepends=True)
     despues = cubrir_bajas(texto).splitlines(keepends=True)
     quedan: list[str] = []
@@ -191,6 +310,7 @@ def tiene_dato_delicado(linea: str, contado: bool = False) -> bool:
 
 def filtrar(texto: str, contado: bool = False) -> tuple[str, list[str]]:
     """El texto sin las líneas con datos delicados y esas líneas (sin espacios en los bordes)."""
+    texto = neutralizar(texto)[0]
     quedan: list[str] = []
     quitadas: list[str] = []
     for linea in texto.splitlines(keepends=True):

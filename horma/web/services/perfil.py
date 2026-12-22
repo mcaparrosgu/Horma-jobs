@@ -12,6 +12,7 @@ from horma.config import ajustes
 from horma.schemas.perfil import CAMPO_PROPUESTA, Perfil, PeriodoCubierto
 from horma.tools.avisos_perfil import agrupar_avisos, aviso_de_hueco, avisos_perfil
 from horma.tools.componer_cv_maestro import componer_cv_maestro
+from horma.tools.datos_delicados import neutralizar_dato
 from horma.tools.detectar_huecos import detectar_huecos
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, elegir, generar_pdf, paletas
 from horma.tools.huella_perfil import huella_clasificacion
@@ -61,6 +62,7 @@ def _periodo_de(dato: dict) -> dict:
 
 def _actividad_nueva(p: dict, dato: dict, antigua: int | None = None) -> str | None:
     """Una actividad suya con un rasgo personal se guarda solo como periodo cubierto (RF-9.1d, RT-09)."""
+    dato = neutralizar_dato(dato, actividad=True)[0]   # RF-15.47: el nombre de la entidad no la convierte
     sensible = rasgos_personales(str(dato.get("descripcion") or ""), de_ella=True)
     if antigua is not None:
         p["actividades"].pop(antigua)
@@ -78,6 +80,7 @@ def _actividad_nueva(p: dict, dato: dict, antigua: int | None = None) -> str | N
 def _sin_sensibles(dato: dict) -> tuple[dict | None, bool]:
     """RT-09 en las ediciones a mano: el texto con un rasgo personal no se guarda. Si lo tiene el nombre del
     dato (puesto, título…), el dato entero se descarta; si lo tiene otro campo (descripción…), solo ese."""
+    dato = neutralizar_dato(dato)[0]   # RF-15.47
     for k in _NOMBRES_DE_DATO[:-1]:  # sin «descripcion»: esa se limpia, no descarta el dato
         if isinstance(dato.get(k), str) and rasgos_personales(dato[k], de_ella=True):
             return None, True

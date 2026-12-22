@@ -22,6 +22,7 @@ from horma.schemas.candidatura import (
 )
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.como_leeran import linea_ia, linea_persona, linea_programas
+from horma.tools.datos_delicados import neutralizar
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, elegir, generar_pdf
 from horma.tools.leer_pdf import leer_pdf
@@ -417,8 +418,8 @@ def editar(engine: Engine, usuaria_id: int, candidatura_id: int, cv: str | None,
         c = _cargar(s, candidatura_id)
         _en_borrador(c)
         _preparada(c)
-        cv_nuevo = c["cv_contenido"] if cv is None else cv
-        carta_nueva = c["carta_contenido"] if carta is None else carta
+        cv_nuevo = c["cv_contenido"] if cv is None else neutralizar(cv)[0]   # RF-15.47
+        carta_nueva = c["carta_contenido"] if carta is None else neutralizar(carta)[0]
         avisos = _avisos(s, c, cv_nuevo, carta_nueva)
         preparacion = "pendiente_de_ti" if hay_aviso_pendiente(avisos) else "lista"
         repo.guardar_edicion(s, candidatura_id, cv_nuevo, carta_nueva, avisos, preparacion)
