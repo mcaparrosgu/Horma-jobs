@@ -19,6 +19,11 @@ def test_hay_tres_jobs_y_se_lanza_en_push_pr_y_a_mano():
     assert {"push", "pull_request", "workflow_dispatch"} <= set(d["on"])
 
 
+def test_la_ci_corre_una_vez_por_cambio():
+    # D-390: en el PR y al entrar en `main` (de ese `push` cuelga `desplegar.yml`).
+    assert _ci()["on"]["push"] == {"branches": ["main"]}
+
+
 def test_calidad_corre_todo_en_simulado():
     texto = yaml.dump(_ci()["jobs"]["calidad"], width=10_000)
     assert "pytest" in texto and "ruff" in texto and "lint-imports" in texto

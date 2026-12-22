@@ -1,6 +1,6 @@
 // Capturas de las pantallas a 390 y 1280 px, en claro y en oscuro (RF-6.4b), contra la Horma local.
 // Uso: node tests/capturas.js [carpeta]   (antes: docker compose up -d --build)
-// Levanta una copia temporal de la API en el puerto 8010 (o CAPTURAS_PUERTO) con una cuenta de prueba (también admin), la llena
+// Levanta una copia temporal de la API en el puerto 8010 (o CAPTURAS_PUERTO, del entorno o del `.env`) con una cuenta de prueba (también admin), la llena
 // con datos inventados y lo borra todo al terminar. Solo deja pasar peticiones GET: no encola ni gasta API.
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 // Puerto de la copia temporal: un ajuste por entorno (D-260), para que dos carriles no choquen.
-const PUERTO = process.env.CAPTURAS_PUERTO || '8010';
+const PUERTO = require('./capturas_puerto')();
 const BASE = `http://localhost:${PUERTO}`;
 const COPIA = `horma-capturas-${PUERTO}`;
 const salida = process.argv[2] || path.join(os.tmpdir(), 'horma-capturas');
