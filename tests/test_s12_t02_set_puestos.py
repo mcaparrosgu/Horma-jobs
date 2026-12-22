@@ -135,7 +135,8 @@ def test_el_set_tiene_30_cv_los_18_de_perfil_y_12_dificiles_con_10_parejas():
     casos = casos_de(RAIZ, "puestos")
     assert len(casos) == 30
     de_perfil = {c.name for c in casos_de(RAIZ, "perfil")} - {"19-descripciones-sin-recortar",  # es de la 013
-                                                      "20-periodo-cubierto-al-subir"}  # es de la 015
+                                                      "20-periodo-cubierto-al-subir",  # de la 015
+                                                      "21-voluntariado-con-entidad"}  # de la 015
     assert de_perfil <= {c.name for c in casos}
     parejas = 0
     for c in casos:
