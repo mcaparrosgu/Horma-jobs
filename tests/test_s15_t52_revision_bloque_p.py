@@ -30,7 +30,31 @@ def clave(monkeypatch):
 @pytest.mark.parametrize("oficio", ["Catequista", "Catequistas"])
 def test_catequista_es_voluntariado(oficio):
     linea = f"{oficio} en la Parroquia San Juan"
-    assert neutralizar(linea) == (f"{oficio} en {NEUTRO}", [linea])
+    assert neutralizar(linea) == (f"Voluntariado en {NEUTRO}", [linea])
+
+
+@pytest.mark.parametrize("linea, queda", [
+    ("Catequista, 2019-2021", f"Voluntariado en {NEUTRO}, 2019-2021"),
+    ("- Catequista en una entidad social", f"- Voluntariado en {NEUTRO}"),
+    ("Catequista de la Parroquia San Juan, 2019, con niños", f"Voluntariado de {NEUTRO}, 2019, con niños"),
+    ("Catequista de primera comunión en la parroquia", f"Voluntariado en {NEUTRO}"),
+    ("Parroquia San Juan, catequista, 2019", "Una entidad social, voluntariado, 2019"),
+    ("Voluntaria como catequista en la Parroquia San Juan", f"Voluntaria en {NEUTRO}"),
+    ("Voluntario catequista, 2019", f"Voluntario en {NEUTRO}, 2019"),
+    ("Colaboré como catequista, 2019", f"Colaboré en {NEUTRO}, 2019"),
+    ("Fui catequista en la parroquia", f"Hice voluntariado en {NEUTRO}"),
+    ("Voluntaria en la Parroquia San Juan, formación de catequistas, 2019", f"Voluntaria en {NEUTRO}, 2019"),
+])
+def test_catequista_no_queda_escrito(linea, queda):
+    assert neutralizar(linea) == (queda, [linea])
+    assert neutralizar(queda) == (queda, [])
+
+
+def test_catequista_en_un_dato_no_repite_la_entidad():
+    dato = {"puesto": "Catequista", "empresa": "Parroquia San Juan", "fechas": "2019"}
+    assert neutralizar_dato(dato)[0] == {"puesto": "Voluntariado", "empresa": "Una entidad social",
+                                         "fechas": "2019"}
+    assert neutralizar_dato({"puesto": "Catequista"})[0] == {"puesto": f"Voluntariado en {NEUTRO}"}
 
 
 # --- 2. nombre partido en dos líneas ------------------------------------------------------------------------
