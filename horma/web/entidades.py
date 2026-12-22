@@ -58,15 +58,20 @@ def quitar(s: Session, usuaria_id: int, numeros: set[str] | None = None) -> None
     if not fuera:
         return
     legibles = [v for n, v in nombres(s).items() if n in fuera]
-    _borrar_copias(s, None if numeros is None else legibles)
+    _borrar_copias(s, fuera, None if numeros is None else legibles)
     _escribir(s, usuaria_id, {n: None if n in fuera else v for n, v in datos.items()})
 
 
-def _borrar_copias(s: Session, con: list[str] | None) -> None:
-    for col in ("cv_pdf", "carta_pdf"):
-        filas = s.execute(text(f"select id, {col} from envios where {_CIFRADAS.format(col=col)}")).all()
-        for fila_id, contenido in filas:
-            if con is None or _lleva(bytes(contenido), con):
+def _borrar_copias(s: Session, fuera: set[str], con: list[str] | None) -> None:
+    """Las copias de esos números: por el texto de su candidatura, que los lleva aunque el nombre haya
+    cambiado desde que se envió, y por el nombre que dicen. Con `con` a nulo, todas."""
+    for tipo in ("cv", "carta"):
+        col = f"{tipo}_pdf"
+        filas = s.execute(text(
+            f"select e.id, e.{col}, c.{tipo}_contenido from envios e join candidaturas c "
+            f"on c.id = e.candidatura_id where {_CIFRADAS.format(col='e.' + col)}")).all()
+        for fila_id, contenido, escrito in filas:
+            if con is None or fuera & numeros_en(escrito) or _lleva(bytes(contenido), con):
                 s.execute(text(f"update envios set {col} = null where id = :i"), {"i": fila_id})
 
 
@@ -74,10 +79,10 @@ def _lleva(copia: bytes, buscados: list[str]) -> bool:
     """Si la copia dice alguno de esos nombres; si no se puede abrir, se cuenta que sí."""
     try:
         paginas = PdfReader(io.BytesIO(abrir(copia))).pages
-        dicho = " ".join(" ".join(p.extract_text() for p in paginas).split())
+        dicho = " ".join(" ".join(p.extract_text() for p in paginas).split()).casefold()
     except Exception:  # noqa: BLE001 - ante la duda, se borra
         return True
-    return any(" ".join(n.split()) in dicho for n in buscados)
+    return any(" ".join(n.split()).casefold() in dicho for n in buscados)
 
 
 def con_nombres(s: Session, contenido: str) -> str:
