@@ -172,7 +172,7 @@ def test_el_manifiesto_y_los_theme_color_son_los_de_2c(cliente):
 
 def test_el_service_worker_precarga_tokens_tema_y_fuentes_con_cache_nueva():
     js = leer("sw.js")
-    assert 'const VERSION = "horma-v2"' in js
+    assert 'const VERSION = "horma-v3"' in js
     for archivo in ("/static/tokens.css", "/static/estilo.css", "/static/tema.js", "/static/offline.html",
                     *(f"/static/fuentes/{f}" for f in FUENTES)):
         assert archivo in js, archivo
@@ -184,6 +184,11 @@ def test_sin_conexion_se_ve_con_la_paleta_2c_y_solo_con_estilos_precargados():
     assert html.index("/static/tokens.css") < html.index("/static/estilo.css")
     assert "/static/tema.js" in html and 'class="marca"' in html
     assert "#6b3f2a" not in html and "<script src=\"/static/app.js\"" not in html
+
+
+def test_sin_conexion_deja_volver_a_intentarlo_sin_guiones():
+    # 015 T52: `href=""` recarga la dirección que no cargó, sin JavaScript (lo impide la CSP).
+    assert '<a class="boton" href="">Volver a intentarlo</a>' in leer("offline.html")
 
 
 # --- T06 · guardas de textos (RF-6.8) -----------------------------------------------------------

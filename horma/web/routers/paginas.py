@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
-from horma.web.auth.sesion import en_baja
+from horma.web.auth.sesion import en_baja, usuaria_de_sesion
 from horma.web.services import perfil as servicio_perfil
 
 router = APIRouter()
@@ -20,16 +20,17 @@ PAGINAS = {"/politica-nueva": "politica-nueva.html", "/perfil": "perfil.html",
 
 def _pagina(archivo: str):
     def servir(request: Request):
-        if not request.session.get("usuaria_id"):
+        usuaria_id = usuaria_de_sesion(request)
+        if not usuaria_id:
             return RedirectResponse("/", status_code=302)
-        if en_baja(request, request.session["usuaria_id"]):   # RF-15.10
+        if en_baja(request, usuaria_id):   # RF-15.10
             return RedirectResponse("/recuperar", status_code=302)
         return FileResponse(ESTATICOS / archivo)
     return servir
 
 
 def _recuperar(request: Request):
-    usuaria_id = request.session.get("usuaria_id")
+    usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id or not en_baja(request, usuaria_id):
         return RedirectResponse("/", status_code=302)
     return FileResponse(ESTATICOS / "recuperar.html")
@@ -56,7 +57,7 @@ VISTAS_PERFIL = ("por-hacer", "tu-perfil", "documentos", "como-escribes", "entre
 def _vista_de_perfil(vista: str, request: Request):
     """RF-20.7 y 20.15: cada vista de Perfil es una dirección de la misma página. Una desconocida, o sin
     perfil todavía (solo «Sube tu CV», sin menú), lleva a `/perfil`."""
-    usuaria_id = request.session.get("usuaria_id")
+    usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
         return RedirectResponse("/", status_code=302)
     if en_baja(request, usuaria_id):
@@ -71,7 +72,7 @@ router.add_api_route("/perfil/{vista}", _vista_de_perfil, methods=["GET"], inclu
 
 def _entrada(request: Request):
     """`/` (RF-10.1d): con sesión, a Ofertas (o a Perfil si aún no hay perfil); sin ella, la landing."""
-    usuaria_id = request.session.get("usuaria_id")
+    usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
         return FileResponse(ESTATICOS / "index.html")
     if en_baja(request, usuaria_id):
