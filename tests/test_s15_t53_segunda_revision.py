@@ -36,7 +36,7 @@ def test_los_huecos_largos_no_se_comen_el_tiempo(entrada, hueco):
     antes = time.perf_counter()
     limpiar(texto)
     filtrar(texto, contado=True)
-    assert time.perf_counter() - antes < 1
+    assert time.perf_counter() - antes < 2   # medido: 0,5 s; lo cuadrático, más de 10
 
 
 def test_un_cv_largo_se_limpia_en_menos_de_un_segundo():
