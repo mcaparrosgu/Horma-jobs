@@ -74,3 +74,4 @@ stale_after: null
   - Test: la prueba hecha y anotada, y la firma de Mar.
 - [x] T25 — Documentos y cierre: en `specs/system.md`, RT-12 con la pausa, la decisión de la fase 4, la tabla de fases y el módulo `grafo.py`; `specs/index.md`, README (`--aprobar`, `--flujo`, perfil de producción y `/costes`) y `.env.example`; el recordatorio del plan del `matcher` antes de usuarias reales · cubre: todos
   - Test: CI en verde en el PR de cierre.
+- [x] La CI corre una vez por cambio: `push` solo en `main` (D-390; 22-dic; `tests/test_f4_t10_ci.py`).

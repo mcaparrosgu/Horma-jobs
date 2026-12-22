@@ -8,9 +8,23 @@ from horma.config import ajustes
 from horma.web.db import sesion_de
 
 
+def usuaria_de_sesion(request: Request) -> int | None:
+    """La usuaria de la cookie, solo si sigue en la base. Si ya no existe, la sesión se borra."""
+    usuaria_id = request.session.get("usuaria_id")
+    if not usuaria_id:
+        return None
+    with sesion_de(request.app.state.engine, usuaria_id) as s:
+        consulta = text("select 1 from usuarias where id = :u")
+        existe = s.execute(consulta, {"u": usuaria_id}).scalar_one_or_none()
+    if not existe:
+        request.session.clear()
+        return None
+    return usuaria_id
+
+
 def usuaria_con_baja(request: Request) -> int:
     """La usuaria de la sesión, aunque su cuenta esté cerrada: solo para ver su baja y recuperarla."""
-    usuaria_id = request.session.get("usuaria_id")
+    usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
         raise HTTPException(status_code=401, detail="Sin sesión")
     return usuaria_id
