@@ -39,6 +39,22 @@ def _plano(texto: str) -> str:
     return "".join(unicodedata.normalize("NFD", c)[0].lower() for c in texto)
 
 
+_DESPEDIDA = (r"(?:un (?:cordial |atento )?saludo|(?:un )?saludos?(?: cordiales)?|un abrazo|atentamente|"
+              r"cordialmente|gracias por su (?:tiempo|atencion)|fdo\.?|firmado)")
+_ADORNO = r"[*_ \t]*"   # la firma puede ir en negrita
+
+
+def _patrones_de_la_pila(pila: str) -> list[tuple[re.Pattern, bool]]:
+    """El nombre de pila a solas, en el saludo o la firma (RF-15.43). El segundo valor: exige mayúscula."""
+    n = rf"({re.escape(pila)})\b"
+    return [
+        (re.compile(rf"\b{_DESPEDIDA}{_ADORNO}[,:.]?{_ADORNO}(?:\n{_ADORNO}){{0,3}}{n}"), True),
+        (re.compile(rf"^{_ADORNO}{n}{_ADORNO}\.?{_ADORNO}$", re.MULTILINE), True),   # sola en su línea
+        (re.compile(rf"\bsoy {n}"), True),                                        # «soy clara», no
+        (re.compile(rf"\bme llamo {n}"), False),
+    ]
+
+
 def _patrones_del_nombre(nombre: str | None) -> list[re.Pattern]:
     palabras = [_plano(p) for p in re.findall(r"[^\W\d_]+", nombre or "")]
     firmes = [p for p in palabras if len(p) >= 3 and p not in _PARTICULAS]
@@ -50,10 +66,16 @@ def _patrones_del_nombre(nombre: str | None) -> list[re.Pattern]:
     ap = "|".join(map(re.escape, apellidos))
     # «Lucía Fernández Gómez»; «Fernández Gómez, Lucía»; «Fernández» a solas
     return [
-        re.compile(rf"\b{re.escape(pila)}(?:\s+{_UNION}(?:{ap}))+\b"),
+        re.compile(rf"\b{re.escape(pila)}(?:\s+[a-z]\.)*(?:\s+{_UNION}(?:{ap}))+\b"),             # «F. Gómez»
         re.compile(rf"\b(?:{ap})(?:\s+{_UNION}(?:{ap}))*\s*,?\s*{re.escape(pila)}\b"),
         re.compile(rf"\b(?:{ap})\b"),                                                       # Fernández
     ]
+
+
+def _pila(nombre: str | None) -> list[tuple[re.Pattern, bool]]:
+    firmes = [p for p in (_plano(x) for x in re.findall(r"[^\W\d_]+", nombre or ""))
+              if len(p) >= 3 and p not in _PARTICULAS]
+    return _patrones_de_la_pila(firmes[0]) if len(firmes) > 1 else []   # sin apellidos ya se tapa entero
 
 
 class Tapador:
@@ -61,6 +83,7 @@ class Tapador:
 
     def __init__(self, datos: dict | None = None):
         self._nombre = _patrones_del_nombre((datos or {}).get("nombre"))
+        self._de_pila = _pila((datos or {}).get("nombre"))
         # Red por si un nombre con permiso vuelve a entrar en un texto que las listas no ven (RF-15.49).
         self._entidades = [re.compile(rf"(?<!\w){re.escape(_plano(n))}(?!\w)")
                            for n in (datos or {}).get("entidades") or []]
@@ -84,6 +107,11 @@ class Tapador:
             plano = _plano(texto)
             for patron in self._nombre:
                 hallazgos += [(m.start(), m.end(), "NOMBRE") for m in patron.finditer(plano)]
+        if self._de_pila:
+            plano = _plano(texto)
+            for patron, con_mayuscula in self._de_pila:
+                hallazgos += [(*m.span(1), "NOMBRE") for m in patron.finditer(plano)
+                              if not con_mayuscula or texto[m.start(1)].isupper()]
         if self._entidades:
             plano = _plano(texto)
             for patron in self._entidades:

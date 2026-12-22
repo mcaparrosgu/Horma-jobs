@@ -221,10 +221,11 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     Retirar borra nombres y copias de PDF al momento, y el PDF ya aprobado sale neutro; borrar el dato borra el suyo; `cuenta.json` los lleva legibles y
     otra usuaria no llega a ellos. Poner y quitar el nombre no encola tareas ni deja notas desfasadas.
   *Hecho (22-dic; `web/entidades.py`, sin migración ni gasto). Las pantallas, sin capturas: se miran en T47.*
-- [ ] T45 — Nombre de pila en saludo y firma (RF-15.43).
+- [x] T45 — Nombre de pila en saludo y firma (RF-15.43).
   - **Test:** se tapa en «Un saludo, Lucía», «Atentamente,» con «Lucía» dos líneas después, «Fdo.: Lucía», «Gracias por su tiempo, Lucía», «Soy
     Lucía», «me llamo lucía», «Lucia F. Gomez» y «Un saludo,» con «Mar» debajo; no en «Hotel Mar», «Mar Menor», «color Rosa»,
     «Colegio El Pilar», «soy clara y directa» ni «Lucía vive en Madrid»; repuesto, el texto es idéntico y las citas casan (RT-08).
+  *Hecho (22-dic; `llm/marcadores.py`, `tests/test_s15_t45_nombre_de_pila.py`).*
 - [ ] T46 — Test de RF-15.7 completo (H10): una línea de cada categoría nueva, un voluntariado de cada tipo con su nombre guardado y el nombre en la firma, en todos los agentes, en el
   reintento y, con base, en `lotes.peticiones` con filas reales. 🛑 Eval `perfil` pasando por `limpiar`:
   `horma eval correr perfil --tope-coste 0.6`, con la firma de T42.
