@@ -13,7 +13,7 @@ from horma.config import ajustes
 from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
-from horma.tools.datos_delicados import limpiar
+from horma.tools.datos_delicados import limpiar, neutralizar
 from horma.web import cifrado, legal, originales
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.originales import carpeta
@@ -81,6 +81,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
         texto = convertir_cv(contenido, tipo)
     except ArchivoNoValido as e:
         raise ArchivoRechazado(422, str(e)) from e
+    texto, cambiados = neutralizar(texto) if texto else (texto, [])   # RF-15.47
     texto, quitadas = limpiar(texto) if texto else (texto, [])   # RF-15.5
     if clase is None:
         detectada = clasificar_documento(texto or "")
@@ -107,7 +108,7 @@ def subir(engine: Engine, usuaria_id: int, *, contenido: bytes, nombre_original:
     except IntegrityError as e:
         raise NombreRepetido(nombre) from e
     return {"id": cv_id, "nombre": nombre, "tipo": tipo, "clase": clase, "perfil_id": perfil_id,
-            "lineas_quitadas": quitadas}
+            "lineas_quitadas": quitadas, "nombres_cambiados": cambiados}
 
 
 MAX_LOTE = 5
@@ -166,6 +167,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
         for i, (nombre_original, contenido) in enumerate(archivos):
             try:
                 tipo, texto = _comprobar(nombre_original, contenido)
+                texto, cambiados = neutralizar(texto) if texto else (texto, [])
                 texto, quitadas = limpiar(texto) if texto else (texto, [])
             except ArchivoRechazado as e:
                 fallidos.append({"nombre": nombre_original, "motivo": e.motivo})
@@ -175,7 +177,8 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
             if ya or huella in huellas:
                 # con su `id`, la pantalla puede ofrecerle guardar el original que no tiene (RF-15.37)
                 repetidos.append({"nombre": nombre_original, "motivo": "ya estaba subido",
-                                  **({**ya, "indice": i, "lineas_quitadas": quitadas} if ya else {})})
+                                  **({**ya, "indice": i, "lineas_quitadas": quitadas,
+                                      "nombres_cambiados": cambiados} if ya else {})})
                 continue
             clase = elegidas[i]
             if clase is None:
@@ -193,7 +196,7 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
             nombres.add(nombre.lower())
             listos.append({"nombre_original": nombre_original, "tamano": len(contenido), "huella": huella,
                            "tipo": tipo, "texto": texto, "clase": clase, "nombre": nombre,
-                           "quitadas": quitadas, "indice": i})
+                           "quitadas": quitadas, "cambiados": cambiados, "indice": i})
         for x in listos:
             try:
                 with s.begin_nested():
@@ -206,7 +209,8 @@ def subir_lote(engine: Engine, usuaria_id: int, *, archivos: list[tuple[str, byt
                                  "motivo": "ya tienes un documento con ese nombre"})
                 continue
             subidos.append({"id": cv_id, "nombre": x["nombre"], "tipo": x["tipo"], "clase": x["clase"],
-                            "indice": x["indice"], "lineas_quitadas": x["quitadas"]})
+                            "indice": x["indice"], "lineas_quitadas": x["quitadas"],
+                            "nombres_cambiados": x["cambiados"]})
         perfil = _rehacer_una_vez(s, usuaria_id, subidos, bool(dudosos))
     return {"subidos": subidos, "repetidos": repetidos, "fallidos": fallidos, "dudosos": dudosos,
             "perfil": perfil}

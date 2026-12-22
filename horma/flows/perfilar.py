@@ -25,7 +25,7 @@ from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools.componer_cv_maestro import componer_cv_maestro
 from horma.tools.copia_ciega import copia_ciega
-from horma.tools.datos_delicados import PERIODO_CUBIERTO
+from horma.tools.datos_delicados import NEUTRO, PERIODO_CUBIERTO, neutralizar_dato
 from horma.tools.detectar_huecos import MESES
 from horma.tools.puestos_del_perfil import puestos_del_perfil
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
@@ -70,7 +70,7 @@ def _contradicciones(campo: str, items: list[dict], clave_nombre: str, clave_lug
     """Mismo puesto (o titulación) en el mismo sitio con periodos distintos en CV distintos."""
     grupos: dict[tuple, list[dict]] = {}
     for x in items:
-        if x.get(clave_lugar):
+        if x.get(clave_lugar) and not _es_neutra(x):
             grupos.setdefault((_plano(x[clave_nombre]), _plano(x[clave_lugar])), []).append(x)
     quitar: set[int] = set()
     pendientes: list[dict] = []
@@ -185,6 +185,9 @@ def _limpiar_datos(datos: dict) -> tuple[bool, list[dict]]:
     una actividad con rasgo queda como periodo; `titular`/`resumen` y `nombre` con rasgo se vacían. Devuelve
     si quitó algo y los periodos cubiertos nuevos. Tolera campos que falten."""
     quitado = False
+    for campo in (*(c for c, _, _ in _LISTAS), "actividades"):   # RF-15.47: antes de descartar nada
+        if campo in datos:
+            datos[campo] = [neutralizar_dato(x, campo == "actividades")[0] for x in datos[campo] or []]
     for campo, nombre, opcionales in _LISTAS:
         limpios = []
         for x in datos.get(campo) or []:
@@ -221,8 +224,14 @@ _VACIAS = (("experiencias", "No encuentro experiencia en tu CV. ¿Quieres añadi
            ("idiomas", "No encuentro idiomas en tu CV. ¿Quieres añadirlos?"))
 
 
+def _es_neutra(x: dict) -> bool:
+    return any(NEUTRO in str(v).lower() for k, v in x.items() if k != "origen")
+
+
 def _clave(x: dict, nombre: str, lugar: str | None) -> tuple:
-    return (_plano(str(x.get(nombre) or "")), _plano(str(x.get(lugar) or "")) if lugar else "")
+    clave = (_plano(str(x.get(nombre) or "")), _plano(str(x.get(lugar) or "")) if lugar else "")
+    # Dos entidades distintas se llaman igual una vez neutras: las separan las fechas (RF-15.47).
+    return (*clave, _periodo(x)) if _es_neutra(x) else clave
 
 
 def resumenes_por_cv(perfil: dict, cvs: list[dict]) -> None:
