@@ -7,7 +7,7 @@ from horma.agents.ideas_logros.agent import IdeasLogros
 from horma.agents.ideas_logros.schemas import EntradaIdeasLogros
 from horma.llm import contexto
 from horma.llm.proveedor import Proveedor
-from horma.tools.datos_delicados import filtrar
+from horma.tools.datos_delicados import filtrar, neutralizar_dato
 from horma.tools.ideas_logros import GENERALES, huella, solo_preguntas
 from horma.tools.sin_jerga import sin_jerga
 from horma.web.db import sesion_de
@@ -23,7 +23,9 @@ __all__ = ["SinPresupuesto", "ideas"]
 def ideas(engine: Engine, usuaria_id: int, cargo: str, descripcion: str,
           proveedor: Proveedor | None = None) -> dict:
     clave = huella(cargo, descripcion)
-    cargo, descripcion = (filtrar(x)[0].strip() for x in (cargo, descripcion))   # RF-15.5
+    # RF-15.47: juntos, porque «Voluntaria» en el cargo vale para lo que dice la descripción.
+    neutro = neutralizar_dato({"puesto": cargo, "descripcion": descripcion})[0]
+    cargo, descripcion = (filtrar(neutro[k])[0].strip() for k in ("puesto", "descripcion"))   # RF-15.5
     if not cargo:
         return {"generales": list(GENERALES), "del_puesto": [], "guardadas": False}
     with sesion_de(engine, usuaria_id) as s:
