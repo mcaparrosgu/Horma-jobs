@@ -318,3 +318,5 @@ y firma esta versión (D-353).
   cambiado la política de privacidad» (cambio pequeño, sin spec nueva).
   - **Test:** la API responde 401 y borra la sesión; las pantallas vuelven a la entrada, que enseña la portada
     (`test_s15_t51_sesion_sin_usuaria.py`). **Hecho (22-dic):** `usuaria_de_sesion` en `web/auth/sesion.py`.
+- [x] T52 — «Sin conexión» no dejaba reintentar (20-dic, tras entrar con Google; no reproducido). Botón «Volver a
+  intentarlo» (OK de Mar, 22-dic) y caché del service worker a `horma-v3` (`test_f6_rediseno.py`).
