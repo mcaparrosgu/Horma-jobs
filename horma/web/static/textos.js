@@ -96,6 +96,21 @@ const TEXTOS = {
     confirmarBorrar: "Borramos el archivo. El texto que Horma ha leído se queda.",
     borrado: "Original borrado.",
   },
+  // Voluntariados (spec 015, RF-15.46 a 15.50)
+  entidad: {
+    sinNombre: "En tu CV sale «una entidad social» y la IA no ve el nombre.",
+    conNombre: (n) => `En tu CV y tu carta sale «${n}». La IA no lo ve.`,
+    poner: "Poner el nombre",
+    cambiar: "Cambiar",
+    quitar: "Quitar el nombre",
+    campo: "Nombre de la entidad",
+    falta: "Escribe el nombre de la entidad.",
+    si: "Que salga el nombre",
+    no: "Dejar «una entidad social»",
+    escrito: "Hemos cambiado el nombre de la entidad por «una entidad social», porque puede revelar un dato delicado.",
+    leido: (dato) => `Hemos cambiado el nombre de esta entidad por «una entidad social», porque puede revelar un dato delicado. Así lo lee la IA y así sale en tu CV. Si quieres que salga el nombre, ponlo en tu perfil, en ese ${dato}.`,
+    enPdf: "En el PDF sale el nombre que pusiste.",
+  },
   maxLote: "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos.",   // RF-10.18b
   actualizandoPerfil: "Actualizando tu perfil con los CV que quedan",   // tras borrar un CV (RF-10.14)
   leyendoArchivos: (n) => `Leyendo ${n} archivos`,   // RF-10.18h

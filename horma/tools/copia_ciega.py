@@ -7,6 +7,7 @@ import re
 
 from horma.schemas.perfil import Perfil
 from horma.schemas.perfil_ciego import PerfilCiego
+from horma.tools.datos_delicados import sin_numeros
 from horma.tools.lexico_genero import a_copia
 
 _CONTACTO = re.compile(
@@ -27,7 +28,7 @@ def _texto(valor: str, titulo: bool) -> str:
         limpio = re.sub(r"\(\s*[,;\s]*\)", "", limpio)
         limpio = re.sub(r"\s+([,;:.)])", r"\1", re.sub(r"\s{2,}", " ", limpio))
         limpio = re.sub(r"^[\s,;:.-]+", "", limpio).strip()
-    return a_copia(limpio, titulo=titulo)
+    return a_copia(sin_numeros(limpio), titulo=titulo)   # el número del nombre con permiso no dice nada
 
 
 def copia_ciega(perfil: Perfil, *, con_taxonomia: bool = False) -> PerfilCiego:

@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from horma.tools.ideas_logros import GENERALES
 from horma.web.auth.sesion import exigir_csrf, usuaria_actual
+from horma.web.cifrado import SinClave
 from horma.web.services import ideas_logros as servicio_ideas
 from horma.web.services import perfil as servicio
 from horma.web.services.pdf import PdfIlegible
@@ -130,3 +131,34 @@ def ideas_para_medirlo(datos: PedidoIdeas, request: Request, usuaria_id: int = D
         return servicio_ideas.ideas(request.app.state.engine, usuaria_id, datos.cargo, datos.descripcion)
     except servicio_ideas.SinPresupuesto as e:
         raise HTTPException(status_code=429, detail=str(e)) from e
+
+
+class NombreEntidad(BaseModel):
+    nombre: str = Field(max_length=120)
+
+
+def _con_entidad(accion):
+    try:
+        return accion()
+    except servicio.SinPerfil as e:
+        raise HTTPException(status_code=404, detail="Aún no tienes un perfil: sube un CV primero.") from e
+    except servicio.DatoNoValido as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except SinClave as e:
+        raise HTTPException(status_code=503, detail="No hemos podido guardar el nombre. En tu CV sigue "
+                                                    "saliendo «una entidad social».") from e
+
+
+@router.put("/api/perfil/{campo}/{indice}/entidad", dependencies=[Depends(exigir_csrf)])
+def poner_entidad(campo: str, indice: int, datos: NombreEntidad, request: Request,
+                  usuaria_id: int = Depends(usuaria_actual)):
+    """RF-15.48: «Que salga el nombre»."""
+    return _con_entidad(lambda: servicio.poner_entidad(
+        request.app.state.engine, usuaria_id, campo, indice, datos.nombre))
+
+
+@router.delete("/api/perfil/{campo}/{indice}/entidad", dependencies=[Depends(exigir_csrf)])
+def quitar_entidad(campo: str, indice: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """RF-15.50: «Quitar el nombre»."""
+    _con_entidad(lambda: servicio.quitar_entidad(request.app.state.engine, usuaria_id, campo, indice))
+    return {}

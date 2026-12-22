@@ -213,13 +213,14 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     una candidatura. Dos voluntariados en entidades distintas siguen siendo dos al subir otro CV.
   - **Hecho (22-dic; `tests/test_s15_t48_voluntariados.py`):** `neutralizar`; la subida y la entrevista devuelven
     `nombres_cambiados`. Los avisos en pantalla van en T47 y T49.
-- [ ] T49 — El nombre en su CV, con permiso (RF-15.48 a 15.50).
+- [x] T49 — El nombre en su CV, con permiso (RF-15.48 a 15.50).
   - **Test:** sin elegir, al cerrar la ventana o sin clave maestra, no se guarda nada y el PDF dice «una entidad social»; con «Que salga el nombre», la base
     solo lo tiene cifrado, hay un consentimiento `nombre_entidad` con su texto y el nombre sale en «Tu CV completo», en el CV y en la carta, y no en
     la petición al modelo, la pantalla de la candidatura, una respuesta de formulario ni la API del contacto. Con dos voluntariados y un nombre, el otro
     sigue neutro; tras quitar un nombre y poner otro, una candidatura antigua no enseña el nuevo. Guardar el contacto no borra los nombres.
     Retirar borra nombres y copias de PDF al momento, y el PDF ya aprobado sale neutro; borrar el dato borra el suyo; `cuenta.json` los lleva legibles y
     otra usuaria no llega a ellos. Poner y quitar el nombre no encola tareas ni deja notas desfasadas.
+  *Hecho (22-dic; `web/entidades.py`, sin migración ni gasto). Las pantallas, sin capturas: se miran en T47.*
 - [ ] T45 — Nombre de pila en saludo y firma (RF-15.43).
   - **Test:** se tapa en «Un saludo, Lucía», «Atentamente,» con «Lucía» dos líneas después, «Fdo.: Lucía», «Gracias por su tiempo, Lucía», «Soy
     Lucía», «me llamo lucía», «Lucia F. Gomez» y «Un saludo,» con «Mar» debajo; no en «Hotel Mar», «Mar Menor», «color Rosa»,

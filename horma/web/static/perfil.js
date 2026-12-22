@@ -143,6 +143,7 @@ async function cambiarPerfil(ruta, metodo, cuerpo) {
   const donde = c ? ` Actualizado en ${NOMBRES_SECCION[c.campo] || c.campo}: ${c.valor}.` : "";
   avisar(`Hecho: perfil actualizado.${donde}`);
   if (r.datos.aviso) mostrarAvisoDato();
+  if (r.datos.nombre_cambiado) avisar(TEXTOS.entidad.escrito);
   await cargarPerfil();
 }
 
@@ -306,6 +307,73 @@ function pregunta(p, i) {
   return li;
 }
 
+// Un dato cuya entidad ha pasado a «una entidad social» (RF-15.48): ella puede poner el nombre para sus PDF.
+const CON_ENTIDAD = ["actividades", "experiencias", "formacion", "certificaciones"];
+const ENTIDAD_NEUTRA = /una entidad social(?: \((\d+)\))?/i;
+let entidadesActuales = { nombres: {}, texto: "" };
+
+function bloqueEntidad(campoNombre, d, indice) {
+  if (!CON_ENTIDAD.includes(campoNombre)) return null;
+  const m = Object.entries(d).filter(([k, v]) => k !== "origen" && typeof v === "string")
+    .map(([, v]) => v.match(ENTIDAD_NEUTRA)).find(Boolean);
+  if (!m) return null;
+  const t = TEXTOS.entidad;
+  const nombre = m[1] ? entidadesActuales.nombres[m[1]] : null;
+  const caja = nodo("div", null, "entidad");
+  caja.append(nodo("p", nombre ? t.conNombre(nombre) : t.sinNombre, "suave"));
+  const fila = nodo("div", null, "fila");
+  const poner = nodo("button", nombre ? t.cambiar : t.poner, "secundario");
+  poner.type = "button";
+  poner.addEventListener("click", () => preguntarNombre(campoNombre, indice, nombre));
+  fila.append(poner);
+  if (nombre) {
+    const quitar = nodo("button", t.quitar, "secundario");
+    quitar.type = "button";
+    quitar.addEventListener("click", () => cambiarPerfil(`/api/perfil/${campoNombre}/${indice}/entidad`, "DELETE"));
+    fila.append(quitar);
+  }
+  caja.append(fila);
+  return caja;
+}
+
+// La ventana del permiso: solo «Que salga el nombre» guarda algo; cerrar o el otro botón, nada.
+function preguntarNombre(campoNombre, indice, actual) {
+  const t = TEXTOS.entidad;
+  const v = nodo("dialog", null, "ventana");
+  v.id = "nombre-entidad";
+  v.setAttribute("aria-labelledby", "nombre-entidad-titulo");
+  const cab = nodo("header", null, "fila");
+  const titulo = nodo("h3", t.poner, "titulo-oferta");
+  titulo.id = "nombre-entidad-titulo";
+  const cerrar = nodo("button", "Cerrar", "secundario");
+  cerrar.type = "button";
+  cerrar.addEventListener("click", () => v.close());
+  cab.append(titulo, cerrar);
+  const cuerpo = nodo("div", null, "ventana-cuerpo");
+  const etiqueta = nodo("label", t.campo);
+  const entrada = nodo("input");
+  entrada.maxLength = 120;
+  entrada.value = actual || "";
+  etiqueta.append(entrada);
+  const acciones = nodo("div", null, "fila");
+  const si = nodo("button", t.si, "secundario");
+  const no = nodo("button", t.no, "secundario");
+  si.type = no.type = "button";
+  no.addEventListener("click", () => v.close());
+  si.addEventListener("click", async () => {
+    const nombre = entrada.value.trim();
+    if (!nombre) { avisar(t.falta, true); entrada.focus(); return; }
+    v.close();
+    await cambiarPerfil(`/api/perfil/${campoNombre}/${indice}/entidad`, "PUT", { nombre });
+  });
+  acciones.append(si, no);
+  cuerpo.append(etiqueta, nodo("p", entidadesActuales.texto), acciones);
+  v.append(cab, cuerpo);
+  v.addEventListener("close", () => v.remove());
+  document.body.append(v);
+  v.showModal();
+}
+
 function dato(campoNombre, d, indice) {
   const li = nodo("li", null, "tarjeta");
   li.append(nodo("p", resumenDe(campoNombre, d), "dato"));
@@ -327,6 +395,8 @@ function dato(campoNombre, d, indice) {
   });
   quitar.addEventListener("click", () => enviar(null));
   acciones.append(editar, quitar);
+  const entidad = bloqueEntidad(campoNombre, d, indice);
+  if (entidad) li.append(entidad);
   li.append(acciones);
   return li;
 }
@@ -741,6 +811,7 @@ async function cargarPerfil() {
   }
 
   perfilActual = perfil;
+  entidadesActuales = { nombres: r.datos.entidades || {}, texto: r.datos.texto_entidad || "" };
   await cargarAvisos(perfil.preguntas_pendientes || []);
   pintarMaestro(perfil, maestro, creadoEn);
 
@@ -946,6 +1017,15 @@ function preguntarOriginales(documentos) {
     cuerpo.append(alerta);
   }
   if (documentos.some((x) => x.lineas.length)) cuerpo.append(nodo("p", t.quitados));
+  for (const d of documentos.filter((x) => x.cambiadas.length)) {   // RF-15.47: tal como estaban, solo aquí
+    const alerta = nodo("div", null, "datos-delicados");
+    const lista = nodo("ul");
+    lista.append(...d.cambiadas.map((l) => nodo("li", l)));
+    // «en ese empleo» solo cambia una entidad LGTBI (D-388); el resto son voluntariados
+    const empleo = d.cambiadas.every((l) => /lgtb|lgbt|arco[ií]ris|gay|lesbian|trans/i.test(l) && !/voluntari|colabor/i.test(l));
+    alerta.append(lista, nodo("p", TEXTOS.entidad.leido(empleo ? "empleo" : "voluntariado"), "alerta"));
+    cuerpo.append(alerta);
+  }
   cuerpo.append(nodo("p", varios ? t.preguntaVarios : t.pregunta));
   const acciones = nodo("div", null, "fila");
   const guardar = nodo("button", varios ? t.guardarVarios : t.guardar, "secundario");
@@ -1081,7 +1161,8 @@ async function enviarLote(archivos, { clases = null, cerrar = false } = {}) {
   // lo recién leído y lo repetido que aún no tiene original: por esos se pregunta al final (RF-15.37)
   for (const x of [...d.subidos, ...d.repetidos.filter((r) => r.id && !r.tiene_original)]) {
     const archivo = archivos[x.indice];
-    resumenLote.originales.set(x.id, { id: x.id, nombre: archivo.name, archivo, lineas: x.lineas_quitadas || [] });
+    resumenLote.originales.set(x.id, { id: x.id, nombre: archivo.name, archivo, lineas: x.lineas_quitadas || [],
+                                        cambiadas: x.nombres_cambiados || [] });
   }
   if (d.perfil === "pendiente_de_respuesta" || d.dudosos.length) {
     quitarBarraLote();
