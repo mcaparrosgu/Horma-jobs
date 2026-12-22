@@ -271,7 +271,7 @@ def test_al_borrar_un_cv_se_quitan_los_nombres_de_sus_datos(monkeypatch):
     fila = {"datos": {"experiencias": [dato(1, 7), dato(2, 8)], "genero_puestos": None}}
     quitados = []
     monkeypatch.setattr(cv.perfiles, "vigente", lambda s: fila)
-    monkeypatch.setattr(entidades, "quitar", lambda s, u, numeros: quitados.append(numeros))
+    monkeypatch.setattr(entidades, "quitar", lambda s, u, numeros, siguen: quitados.append(numeros))
     cv._quitar_nombres_de(None, 1, 7)
     assert quitados == [{"1"}]
 

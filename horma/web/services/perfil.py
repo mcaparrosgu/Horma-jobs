@@ -52,6 +52,16 @@ def _con_origen(dato: dict) -> dict:
 
 
 
+def _suyo(dato: dict, anterior: dict) -> dict:
+    """Como `_con_origen`; si el dato llevaba el nombre de una entidad, no olvida de qué CV salió, para
+    que al borrarlo se vaya con él (RF-15.13)."""
+    nuevo = _con_origen(dato)
+    cv_id = (anterior.get("origen") or {}).get("cv_id")
+    if cv_id and entidades.numeros_en(anterior):
+        nuevo["origen"]["cv_id"] = cv_id
+    return nuevo
+
+
 _NEUTRA = re.compile(rf"(?i)\b({NEUTRO})(?: \((\d+)\))?")
 _NOMBRES_DE_DATO = ("nombre", "puesto", "titulo", "idioma", "valor", "descripcion")
 
@@ -75,12 +85,11 @@ def _actividad_nueva(p: dict, dato: dict, antigua: int | None = None) -> str | N
     sensible = _sensible(str(dato.get("descripcion") or ""))
     if antigua is not None and sensible:
         return AVISO_DATO_PERSONAL   # RF-15.45: al corregir, la anterior se queda
-    if antigua is not None:
-        p["actividades"].pop(antigua)
+    anterior = p["actividades"].pop(antigua) if antigua is not None else None
     if sensible:
         p["periodos_cubiertos"].append(_periodo_de(dato))
         return AVISO_DATO_PERSONAL
-    nuevo = _con_origen(dato)
+    nuevo = _suyo(dato, anterior) if anterior else _con_origen(dato)
     if antigua is None:
         p["actividades"].append(nuevo)
     else:
@@ -135,7 +144,7 @@ def _nueva_version(engine: Engine, usuaria_id: int, cambio: Callable[[dict], str
             tambien(s)
         # RF-15.50: al borrar el dato, se borra su nombre.
         sobran = set(entidades.guardados(s)) - entidades.numeros_en(perfil.model_dump(mode="json"))
-        entidades.quitar(s, usuaria_id, sobran)
+        sin_abrir = entidades.quitar(s, usuaria_id, sobran, perfil.model_dump(mode="json"))
         if perfil.genero_puestos != anterior.genero_puestos:
             perfiles.reescribir_puestos(s, usuaria_id, perfil.genero_puestos)
         if cambia_clasificacion:  # RF-10.10d y RF-12.30h: solo si cambia lo que lee el clasificador
@@ -144,7 +153,8 @@ def _nueva_version(engine: Engine, usuaria_id: int, cambio: Callable[[dict], str
                                     a.tope_reintentos_tarea)
             except SinPresupuesto:
                 pass
-    return {"id": perfil_id, "version": version, **({"aviso": aviso} if aviso else {})}
+    return {"id": perfil_id, "version": version, **({"aviso": aviso} if aviso else {}),
+            **({"copias_sin_abrir": sin_abrir} if sin_abrir else {})}
 
 
 def _buscar(elementos: list[dict], clave: str) -> int | None:
@@ -222,7 +232,8 @@ def responder(engine: Engine, usuaria_id: int, indice: int, dato: dict | None,
                 p[seccion].append(_con_origen(nuevo))
                 cambiado.update(campo=seccion, valor=_nombre_de_dato(nuevo))
             else:
-                p[seccion][existente] = _con_origen({**p[seccion][existente], **nuevo})
+                anterior = p[seccion][existente]
+                p[seccion][existente] = _suyo({**anterior, **nuevo}, anterior)
                 cambiado.update(campo=seccion, valor=_nombre_de_dato(p[seccion][existente]))
         elif seccion in UNICOS:
             p[seccion] = _con_origen(nuevo)
@@ -263,7 +274,7 @@ def corregir(engine: Engine, usuaria_id: int, campo: str, indice: int | None,
             anterior = p[campo][indice]
             nuevo = _sin_perder(limpio, dato, anterior)
             if nuevo is not anterior:
-                p[campo][indice] = _con_origen(nuevo)
+                p[campo][indice] = _suyo(nuevo, anterior)
             return aviso
         elif campo in UNICOS:
             anterior = p.get(campo)
@@ -319,10 +330,7 @@ def poner_entidad(engine: Engine, usuaria_id: int, campo: str, indice: int, nomb
         if hecho["numero"] != m[2]:
             texto = dato[k]
             dato[k] = f"{texto[:m.start()]}{m[1]} ({hecho['numero']}){texto[m.end():]}"
-            suyo = _con_origen(dato)   # lo suyo manda al rehacer el perfil (RF-10.14)
-            if cv_id := dato["origen"].get("cv_id"):
-                suyo["origen"]["cv_id"] = cv_id   # y se va con su CV (RF-15.13)
-            p[campo][indice] = suyo
+            p[campo][indice] = _suyo(dato, dato)   # lo suyo manda al rehacer el perfil (RF-10.14)
 
     def guardar(s) -> None:
         entidades.guardar(s, usuaria_id, hecho["numero"], nombre)
@@ -332,15 +340,16 @@ def poner_entidad(engine: Engine, usuaria_id: int, campo: str, indice: int, nomb
     return _nueva_version(engine, usuaria_id, cambio, guardar)
 
 
-def quitar_entidad(engine: Engine, usuaria_id: int, campo: str, indice: int) -> None:
+def quitar_entidad(engine: Engine, usuaria_id: int, campo: str, indice: int) -> dict:
     """RF-15.50: al momento; el perfil no cambia y desde ahora sale el texto neutro."""
     with sesion_de(engine, usuaria_id) as s:
         fila = perfiles.vigente(s)
         if fila is None:
             raise SinPerfil
-        m = _dato_con_entidad(perfiles.perfil_modelo(fila).model_dump(mode="json"), campo, indice)[2]
-        if m[2]:
-            entidades.quitar(s, usuaria_id, {m[2]})
+        datos = perfiles.perfil_modelo(fila).model_dump(mode="json")
+        m = _dato_con_entidad(datos, campo, indice)[2]
+        sin_abrir = entidades.quitar(s, usuaria_id, {m[2]}, datos) if m[2] else 0
+    return {"copias_sin_abrir": sin_abrir} if sin_abrir else {}
 
 
 def hay_perfil(engine: Engine, usuaria_id: int) -> bool:
@@ -370,11 +379,11 @@ def ver(engine: Engine, usuaria_id: int) -> dict:
         maestro = fila["cv_maestro"]
         if nombre and maestro:
             maestro = f"# {nombre}\n\n{maestro}"
-        return {"perfil": perfiles.perfil_modelo(fila).model_dump(mode="json"),
-                "cv_maestro": maestro, "creado_en": fila["creado_en"],
+        return {"perfil": entidades.sin_quitados(s, perfiles.perfil_modelo(fila).model_dump(mode="json")),
+                "cv_maestro": entidades.sin_quitados(s, maestro), "creado_en": fila["creado_en"],
                 # RF-15.48: los nombres que ella puso y el texto del permiso, para la ventana.
                 "entidades": entidades.nombres(s), "texto_entidad": legal.TEXTO_NOMBRE_ENTIDAD,
-                "origenes": perfiles.origenes(s, fila["id"]), **estado}
+                "origenes": entidades.sin_quitados(s, perfiles.origenes(s, fila["id"])), **estado}
 
 
 class DisenoDesconocido(ValueError):
@@ -427,6 +436,9 @@ def avisos(engine: Engine, usuaria_id: int) -> dict:
         if fila is None:
             return {"huecos": [], "avisos": [], "grupos": [], "total": 0, "longitud": longitud}
         perfil = perfiles.perfil_modelo(fila)
+        datos = perfil.model_dump(mode="json")
+        if (visto := entidades.sin_quitados(s, datos)) != datos:
+            perfil = Perfil.model_validate(visto)
         textos = {c["cv_id"]: c["texto"] for c in perfiles.cvs_fuente(s)}
         vistos = perfiles.avisos_vistos(s)
         huecos = [aviso_de_hueco(h) for h in detectar_huecos(perfil, date.today())]

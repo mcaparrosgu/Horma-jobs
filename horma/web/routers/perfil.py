@@ -160,5 +160,4 @@ def poner_entidad(campo: str, indice: int, datos: NombreEntidad, request: Reques
 @router.delete("/api/perfil/{campo}/{indice}/entidad", dependencies=[Depends(exigir_csrf)])
 def quitar_entidad(campo: str, indice: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     """RF-15.50: «Quitar el nombre»."""
-    _con_entidad(lambda: servicio.quitar_entidad(request.app.state.engine, usuaria_id, campo, indice))
-    return {}
+    return _con_entidad(lambda: servicio.quitar_entidad(request.app.state.engine, usuaria_id, campo, indice))

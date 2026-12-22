@@ -280,33 +280,36 @@ def cambiar_clase(engine: Engine, usuaria_id: int, cv_id: int, clase: str) -> di
     return {"id": cv_id, "clase": clase}
 
 
-def _quitar_nombres_de(s, usuaria_id: int, cv_id: int) -> None:
+def _quitar_nombres_de(s, usuaria_id: int, cv_id: int) -> int:
     """RF-15.13 y 15.50: con el CV se van los nombres de entidad puestos en datos que salieron de él."""
     fila = perfiles.vigente(s)
-    datos = (fila["datos"] if fila else {}).values()
-    suyos = [x for v in datos if isinstance(v, list) for x in v
-             if isinstance(x, dict) and (x.get("origen") or {}).get("cv_id") == cv_id]
-    entidades.quitar(s, usuaria_id, entidades.numeros_en(suyos))
+    suyos, siguen = [], []
+    for v in (fila["datos"] if fila else {}).values():
+        for x in v if isinstance(v, list) else [v]:
+            suyo = isinstance(x, dict) and (x.get("origen") or {}).get("cv_id") == cv_id
+            (suyos if suyo else siguen).append(x)
+    numeros = entidades.numeros_en(suyos) - entidades.numeros_en(siguen)
+    return entidades.quitar(s, usuaria_id, numeros, siguen)
 
 
-def eliminar(engine: Engine, usuaria_id: int, cv_id: int) -> bool:
+def eliminar(engine: Engine, usuaria_id: int, cv_id: int) -> dict | None:
     """Quita el CV (fila y texto) y, ya confirmado, su archivo. Si era uno de los CV de los que sale el
     perfil,
     el perfil se rehace con los que quedan; sin ninguno, la usuaria vuelve a «Sube tu CV» (RF-10.14).
     Las candidaturas ya hechas no se tocan. Rehacer gasta del presupuesto del día: sin él, el CV se borra y
-    el perfil se rehace en cuanto vuelva a haberlo (`rehacer_aplazados`)."""
+    el perfil se rehace en cuanto vuelva a haberlo (`rehacer_aplazados`). None si ese CV no es suyo."""
     with sesion_de(engine, usuaria_id) as s:
         cv = repo.uno(s, cv_id)
         if cv is None:
-            return False
+            return None
         repo.eliminar(s, cv_id)
-        _quitar_nombres_de(s, usuaria_id, cv_id)
+        sin_abrir = _quitar_nombres_de(s, usuaria_id, cv_id)
         if cv["clase"] == "fuente":
             _rehacer_perfil(s, usuaria_id)
         if not perfiles.cvs_fuente(s):
             perfiles.purgar_de_cvs_borrados(s)   # RF-15.13: sin CV, nada que salga de ellos
     (carpeta() / cv["ruta"]).unlink(missing_ok=True)
-    return True
+    return {"id": cv_id, **({"copias_sin_abrir": sin_abrir} if sin_abrir else {})}
 
 
 def rehacer_aplazados(engine: Engine) -> int:
