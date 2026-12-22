@@ -3,6 +3,10 @@ datos delicados; dicen «los que detectamos»."""
 import re
 from pathlib import Path
 
+import pytest
+from sqlalchemy import text
+from test_f2_t15_t19_api import app, archivos, entrar  # noqa: F401
+
 WEB = Path(__file__).resolve().parents[1] / "horma" / "web"
 
 
@@ -36,3 +40,31 @@ def test_los_textos_son_los_de_la_spec():
     assert "Horma quita los datos delicados que detecta, pero puede escaparse alguno." in textos
     assert "Hemos quitado esto porque parece un dato delicado. Si hace falta, escríbelo sin él." in textos
     assert "Si alguna línea hace falta, escríbela en tu perfil sin el dato delicado." in textos
+
+
+@pytest.mark.bd
+def test_el_recuento_no_escribe_nada_y_solo_da_cuentas(app, motor_migrador, monkeypatch):  # noqa: F811
+    from horma import recuento_delicados
+
+    _, _, u = entrar(app)
+    with motor_migrador.begin() as c:
+        sql = ("insert into cv_archivos (usuaria_id, nombre, nombre_original, ruta, tipo, tamano, "
+               "clase, texto) "
+               "values (:u, 'CV', 'cv.md', 'cv.md', 'md', 1, 'fuente', :t)")
+        c.execute(text(sql),
+                  {"u": u, "t": "Voluntaria en la parroquia San Juan, 2019\nSoy celiaca\n"})
+    antes = _todo(motor_migrador)
+    monkeypatch.setattr(recuento_delicados, "motor", lambda: app.state.engine)
+    cuentas = recuento_delicados.recuento(u)
+    assert cuentas["documentos"] == {"total": 1, "con_lineas_que_se_quitarian": 1,
+                                     "con_nombre_de_entidad_que_cambiaria": 1}
+    assert all(isinstance(v, int) for x in cuentas.values()
+               for v in (x.values() if isinstance(x, dict) else [x]))
+    assert "San Juan" not in str(cuentas) and "celiaca" not in str(cuentas)
+    assert _todo(motor_migrador) == antes
+
+
+def _todo(motor):
+    with motor.connect() as c:
+        return [str(c.execute(text(f"select * from {t} order by 1")).fetchall())
+                for t in ("usuarias", "cv_archivos", "perfiles", "respuestas", "tareas")]
