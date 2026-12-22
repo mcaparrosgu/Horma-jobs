@@ -55,6 +55,7 @@ def test_en_los_cv_de_prueba_solo_quita_lo_delicado():
     assert quitadas == {
         "01-camarera-hosteleria": ["Fecha de nacimiento: 14/05/1996", "Nacionalidad: española"],
         "02-enfermera-sanidad": ["Estado civil: casada"],
+        "05-dependienta-comercio": ["Edad: 27 años"],
         "06-conductor-logistica": ["Estado de salud: excelente"],
     }
 
