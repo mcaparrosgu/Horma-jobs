@@ -116,9 +116,11 @@ def test_una_pagina_que_solo_pide_acceso_sigue_parando_la_fuente():
     assert not api.publicadas and api.paradas and "sesión" in fin["motivo"]
 
 
-# Colejobs (D-203, D-234): como la de Infoempleo, solo vive en la base. Forma de su feed (Trovit) con datos inventados.
+# Colejobs (D-203, D-234): como la de Infoempleo, solo vive en la base.
+# Forma de su feed (Trovit), con datos inventados.
 COLEJOBS = {
-    "nombre": "colejobs", "web": "https://www.colejobs.test", "url": "https://www.colejobs.test" + RUTA_PRIVADA,
+    "nombre": "colejobs", "web": "https://www.colejobs.test",
+    "url": "https://www.colejobs.test" + RUTA_PRIVADA,
     "conector": "feed_xml", "via": "feed", "activa": True, "origen": "portal",
     "atribucion": "Fuente: Colejobs", "parametros": {"etiqueta": "ad"},
     "mapeo": {"id": "id", "titulo": "title", "empresa": "company", "ubicacion": "city",
