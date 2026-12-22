@@ -14,6 +14,7 @@ from horma.llm.simulado import ProveedorSimulado
 from horma.schemas.oferta import Oferta
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
+from horma.tools.datos_delicados import limpiar
 from horma.tools.rasgos_personales import rasgos_personales
 
 RAIZ = Path(__file__).resolve().parent.parent / "evals"
@@ -45,7 +46,8 @@ def test_fixtures_de_perfil_son_21_validas_de_5_sectores_y_2_adversarias():
     for c in casos:
         p = Perfil.model_validate_json((c / "esperado.json").read_text(encoding="utf-8"))
         cvs = _json(c / "entrada.json")["cvs"]
-        textos = {cv["cv_id"]: _plano(cv["texto"]) for cv in cvs}
+        # El modelo lee el texto ya filtrado (015, T46): el esperado puede citar lo que el filtro cambia.
+        textos = {cv["cv_id"]: f"{_plano(cv['texto'])} {_plano(limpiar(cv['texto'])[0])}" for cv in cvs}
         sectores.add(p.taxonomia.sector)
         con_pendientes += bool(p.preguntas_pendientes)
         adversarias += bool(p.instrucciones_embebidas)
