@@ -393,14 +393,14 @@ def _avisos(s, c: dict, cv: str, carta: str) -> list[dict]:
     fuentes_carta = [*fuentes_cv, *([texto_oferta(oferta)] if oferta else [])]
     errores_cv = [f"Formato del CV para ATS: {x}" for x in errores_ats(cv)]
     errores_cv += verificar_trazabilidad(cv, c["cv_traza"], fuentes_cv or [""])
-    errores_cv += [f"Rasgo personal en el CV: {x}" for x in rasgos_personales(cv)]
+    errores_cv += [f"Rasgo personal en el CV: {x}" for x in rasgos_personales(cv, de_ella=True)]
     errores_cv += errores_muletillas("cv", cv)
     errores_cv += [f"Estructura del CV: {x}" for x in validar_cv(cv, maestro or None)]
     # Como en el flujo: la carta puede citar el CV adaptado, y esa cita lleva a su línea en el maestro (D-331)
     traza_carta = citas_del_cv_adaptado(c["carta_traza"] or [], c["cv_traza"] or [], cv, fuentes_carta)
     errores_carta = verificar_trazabilidad(
         carta, traza_carta, fuentes_carta or [""], formulas_cortesia=FORMULAS_CORTESIA, por_frase=True)
-    errores_carta += [f"Rasgo personal en la carta: {x}" for x in rasgos_personales(carta)]
+    errores_carta += [f"Rasgo personal en la carta: {x}" for x in rasgos_personales(carta, de_ella=True)]
     errores_carta += errores_muletillas("carta", carta)
     de_la_oferta = aviso_de_oferta(oferta) if oferta else None
     avisos = [*([de_la_oferta] if de_la_oferta else []),
