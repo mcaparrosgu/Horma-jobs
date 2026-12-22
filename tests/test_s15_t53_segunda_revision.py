@@ -338,3 +338,20 @@ def test_muchas_entidades_en_una_linea_no_se_comen_el_tiempo(trozo):
     antes = time.perf_counter()
     limpiar("Voluntaria en " + trozo * (28_000 // len(trozo)))
     assert time.perf_counter() - antes < 1
+
+
+# --- tercera revisión: la frase partida tras una preposición o un artículo ----------------------------------
+CORTES = ["con", "para", "a", "al", "por", "un", "una"]
+
+
+@pytest.mark.parametrize("corte", CORTES)
+def test_la_frase_partida_tras_una_preposicion_sigue_en_la_linea_de_abajo(corte):
+    texto = f"Voluntaria en tareas de apoyo {corte}\nCáritas"
+    queda = {"al": "a ", "un": "", "una": ""}.get(corte, f"{corte} ")   # el artículo se va con el nombre
+    assert neutralizar(texto)[0] == f"Voluntaria en tareas de apoyo {queda}{NEUTRO}"
+
+
+@pytest.mark.parametrize("corte", CORTES)
+def test_un_empleo_partido_tras_una_preposicion_no_cambia(corte):
+    for texto in (f"Administrativa de apoyo {corte}\nCáritas", f"Recepcionista {corte}\nParroquia San Juan"):
+        assert neutralizar(texto) == (texto, [])
