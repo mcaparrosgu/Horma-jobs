@@ -14,7 +14,8 @@ def usuaria_de_sesion(request: Request) -> int | None:
     if not usuaria_id:
         return None
     with sesion_de(request.app.state.engine, usuaria_id) as s:
-        existe = s.execute(text("select 1 from usuarias where id = :u"), {"u": usuaria_id}).scalar_one_or_none()
+        consulta = text("select 1 from usuarias where id = :u")
+        existe = s.execute(consulta, {"u": usuaria_id}).scalar_one_or_none()
     if not existe:
         request.session.clear()
         return None
