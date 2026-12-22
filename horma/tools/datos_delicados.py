@@ -4,8 +4,9 @@ Se trabaja por líneas: la que tiene un dato delicado se quita entera, y se devu
 Categorías: salud, discapacidad, religión, afiliación sindical o política, orientación sexual, estado civil,
 hijos y embarazo, fecha de nacimiento, nacionalidad, DNI, NIE y pasaporte.
 
-Es conservador con lo ambiguo: «5 años de experiencia», «Cruz Roja», «Centro de Salud», «personas con
-discapacidad» (el trabajo, no la persona) o «Profesora de Religión» no se quitan. Lo que se escapa, lo cubren
+Es conservador con lo ambiguo: «5 años de experiencia», «Cruz Roja» o «Centro de Salud» no se quitan, y lo que
+habla del oficio, de los estudios o de otras personas se aparta antes de buscar (RF-15.45).
+Lo que se escapa, lo cubren
 `rasgos_personales` en el flujo `perfilar` y los marcadores de la puerta única (RF-15.4)."""
 import difflib
 import re
@@ -13,11 +14,10 @@ import unicodedata
 
 _PATRONES: dict[str, str] = {
     "salud": r"\bestado de salud\b|\bproblemas? de salud\b|\benfermedad(?:es)?\s*(?::|cronic|que)|\bpadezc\w+"
-             r"|\bdiagnostic(?:o|ad[oa])\b|\bbaja medica\b|\bcondicion medica\b|\bsalud mental\b",
+             r"|\bdiagnostic(?:o|ad[oa])\b|\bbaja medica\b|\bcondicion medica\b|\bsalud mental\b"
+             r"|\b(?:soy|tengo) (?:celiac[oa]|celiaquia|tdah|diabet\w+|epileps\w+)\b",
     "discapacidad": r"\b(?:tengo|con|grado de|certificado de|reconocimiento de|porcentaje de)\s+(?:una\s+)?"
-                    r"(?:discapacidad|minusvalia)\b(?<!personas con discapacidad)(?<!personas con minusvalia)"
-                    r"(?<!usuarios con discapacidad)(?<!alumnos con discapacidad)(?<!ninos con discapacidad)"
-                    r"(?<!adultos con discapacidad)(?<!colectivos con discapacidad)|\bdiscapacidad\s*:",
+                    r"(?:discapacidad|minusvalia)\b|\bdiscapacidad\s*:",
     "religion": r"\breligion\s*:|\bcreencias?\s+religios\w+|\bpracticante\b|\bcreyente\b"
                 r"|\b(?:soy|de religion)\s+(?:catolic|musulman|cristian|judi|ateo|evangelic)\w*",
     "sindical": r"\bafiliad[oa]\b|\bafiliacion\b|\bmilitante\b|\bmiembro de (?:un )?(?:sindicato|partido)\b",
@@ -38,6 +38,43 @@ _COMPILADOS = [re.compile(p) for p in _PATRONES.values()]
 _BAJA_CONTADA = re.compile(
     r"\bbaja (?:laboral )?(?:por|a causa de) (?:una? |la |el )?"
     r"(?:ansiedad|depresion|estres|enfermedad|salud|accidente|operacion|cirugia|incapacidad)")
+
+
+# Lo que habla del oficio, de los estudios o de otras personas (RF-15.45): se aparta antes de buscar.
+# Tras un grupo de personas, hasta ocho palabras, parando en la puntuación y en la primera persona.
+_GRUPO = (r"\b(?:personas|pacientes|alumnado|alumnos|alumnas|ninos|ninas|menores|jovenes|mayores|adultos"
+          r"|familias|poblacion|usuarios|usuarias|residentes|colectivos?)\b"
+          r"(?:[ \t]+(?!(?:soy|tengo|padezco|sufro|estoy|me|mi|mis|yo)\b)[\w%]+){0,8}")
+_CENTRO = r"\b(?:universidad|colegio|centro|instituto|escuela|fundacion|hospital|residencia)"
+_DEL_OFICIO = tuple(re.compile(p) for p in (
+    _GRUPO,
+    r"\bimagen para el diagnostico\b",
+    r"(?<!\bmi )(?<!\btengo )(?<!\btengo un )\bdiagnostico (?:de(?!\s*:)|por)\b",
+    r"\bprofesora? de religion\b",
+    _CENTRO + r"(?:es|s)?(?: \w+){0,3}? (?:catolic[oa]|religios[oa])s?\b",
+    _CENTRO + r"(?: \w+){0,2}? madre de \w+|\bmadre de dios\b",
+    r"\bpracticante (?:de|en) (?!(?:la )?(?:religion|fe|catolic|islam|judaism))\w+",
+    r"\b(?:unidad|centro|servicio|area|departamento|equipo|enfermeria|planta|programa)"
+    r" (?:de )?salud mental\b",
+    r"\bafiliacion[^.;\n]{0,30}?seguridad social\b",
+    r"\b(?:tramitacion|tramite|gestion|solicitud|renovacion|expedicion)(?:es)? de(?:l| los)? "
+    r"(?:(?:nie|dni|pasaporte)s?\b(?:,? (?:y |e )?)?)+",
+    r"\b(?:empresa|startup|marca|compania|proyecto|cooperativa|asociacion|iniciativa|firma) nacid[oa] en\b",
+    r"\bedad media\b|\btercera edad\b|\bedades\b|\bpreparacion (?:al|para el) nacimiento\b|\bcasa viuda de\b",
+))
+
+
+def sin_lo_del_oficio(plano: str) -> str:
+    """El texto (ya sin tildes ni mayúsculas) sin lo que habla del trabajo o de otras personas."""
+    for patron in _DEL_OFICIO:
+        plano = patron.sub(" ", plano)
+    return plano
+
+
+def categorias(plano: str) -> list[tuple[str, str]]:
+    """Cada categoría delicada que aparece en una línea plana, con el texto que la delata."""
+    pares = zip(_PATRONES, _COMPILADOS, strict=True)
+    return [(cat, m.group(0).strip()) for cat, p in pares if (m := p.search(plano))]
 
 
 # «Estar de baja» sin motivo (D-333). Entre el verbo y «de baja» solo caben expresiones de tiempo, para no
@@ -148,7 +185,7 @@ def _plano(texto: str) -> str:
 
 def tiene_dato_delicado(linea: str, contado: bool = False) -> bool:
     plano = _plano(linea)
-    return any(p.search(plano) for p in _COMPILADOS) or (
+    return bool(categorias(sin_lo_del_oficio(plano))) or (
         contado and any(p.search(plano) for p in (_BAJA_CONTADA, _BAJA_SIN_MOTIVO)))
 
 

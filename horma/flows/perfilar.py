@@ -116,12 +116,17 @@ def _genero_puestos(perfil: dict) -> list[dict]:
                        ["femenino", "masculino"])]
 
 
+def _rasgos_de_ella(texto: str) -> list[str]:
+    """Todo lo que se mira aquí sale de sus CV o lo escribió ella (RF-15.45)."""
+    return rasgos_personales(texto, de_ella=True)
+
+
 def _actividades_sin_sensibles(actividades: list[dict]) -> tuple[list[dict], list[dict]]:
     """Una actividad con un rasgo personal (salud, familia…) se convierte en un periodo cubierto, solo con
     fechas, y se descarta su texto y su cita (RF-9.1d, RT-09). Sin fecha de inicio válida, se descarta."""
     quedan, periodos = [], []
     for a in actividades:
-        if not (rasgos_personales(a["descripcion"]) or rasgos_personales(a["origen"]["fragmento"])):
+        if not (_rasgos_de_ella(a["descripcion"]) or _rasgos_de_ella(a["origen"]["fragmento"])):
             quedan.append(a)
             continue
         try:
@@ -183,11 +188,11 @@ def _limpiar_datos(datos: dict) -> tuple[bool, list[dict]]:
     for campo, nombre, opcionales in _LISTAS:
         limpios = []
         for x in datos.get(campo) or []:
-            if rasgos_personales(str(x.get(nombre) or "")) or rasgos_personales(_fragmento(x)):
+            if _rasgos_de_ella(str(x.get(nombre) or "")) or _rasgos_de_ella(_fragmento(x)):
                 quitado = True
                 continue
             for o in opcionales:
-                if x.get(o) and rasgos_personales(x[o]):
+                if x.get(o) and _rasgos_de_ella(x[o]):
                     x[o] = None
                     quitado = True
             limpios.append(x)
@@ -198,7 +203,7 @@ def _limpiar_datos(datos: dict) -> tuple[bool, list[dict]]:
     quitado = quitado or len(datos["actividades"]) < len(actividades)
     for campo in _UNICOS:
         dato = datos.get(campo)
-        if dato and (rasgos_personales(dato.get("valor") or "") or rasgos_personales(_fragmento(dato))):
+        if dato and (_rasgos_de_ella(dato.get("valor") or "") or _rasgos_de_ella(_fragmento(dato))):
             datos[campo] = None
             quitado = True
     return quitado, periodos
@@ -227,7 +232,7 @@ def resumenes_por_cv(perfil: dict, cvs: list[dict]) -> None:
         datos = []
         for c in cvs:
             texto = extraer(c["texto"])
-            if texto and not rasgos_personales(texto):
+            if texto and not _rasgos_de_ella(texto):
                 datos.append({"valor": texto,
                               "origen": {"fuente": "cv", "cv_id": c["cv_id"], "fragmento": texto}})
         perfil[lista] = datos
@@ -329,10 +334,10 @@ def crear(proveedor: Proveedor | None = None) -> PlainFlow:
         perfil = e["extraccion"]["perfil"]
         quitado, perfil["periodos_cubiertos"] = _limpiar_datos(perfil)
         perfil["periodos_cubiertos"] = _cubiertos(perfil, [c["texto"] for c in e["cvs"]])
-        quitado = quitado or any(rasgos_personales(c["texto"]) for c in e["cvs"])
+        quitado = quitado or any(_rasgos_de_ella(c["texto"]) for c in e["cvs"])
         perfil["preguntas_pendientes"] = [
             p for p in perfil["preguntas_pendientes"]
-            if not rasgos_personales(" ".join([p["pregunta"], *p["opciones"]]))]
+            if not _rasgos_de_ella(" ".join([p["pregunta"], *p["opciones"]]))]
         if quitado:  # RF-11.25: se le dice siempre, con el mismo texto que al editar el perfil
             _aviso_dato_personal(perfil)
         return e

@@ -10,6 +10,8 @@ Salud» no son rasgos personales. Lo que se escapa, lo detecta el juez de los ev
 import re
 import unicodedata
 
+from horma.tools.datos_delicados import categorias, sin_lo_del_oficio
+
 # Lo que se le dice a la usuaria cuando Horma quita un dato personal (RF-11.25): el mismo texto en la
 # subida de un CV (flujo `perfilar`) y al editar el perfil.
 AVISO_DATO_PERSONAL = "Hemos quitado un dato personal que Horma no guarda."
@@ -61,12 +63,13 @@ def _plano(texto: str) -> str:
     return re.sub(r"\s+", " ", t)
 
 
-def rasgos_personales(texto: str) -> list[str]:
-    plano = _plano(texto)
-    encontrados: list[str] = []
-    for categoria, patron in _COMPILADOS:
-        for m in patron.finditer(plano):
-            marca = f"{categoria}: {m.group(0).strip()}"
-            if marca not in encontrados:
-                encontrados.append(marca)
-    return encontrados
+def rasgos_personales(texto: str, de_ella: bool = False) -> list[str]:
+    """Con `de_ella` (lo que viene de ella, RF-15.45) no cuenta lo del oficio y vale además el criterio del
+    filtro de la subida. Sin él (ofertas, explicaciones, evals), «personas jóvenes» se ve."""
+    hallados: list[tuple[str, str]] = []
+    for trozo in (texto.splitlines() if de_ella else [texto]):
+        plano = sin_lo_del_oficio(_plano(trozo)) if de_ella else _plano(trozo)
+        hallados += [(cat, m.group(0)) for cat, patron in _COMPILADOS for m in patron.finditer(plano)]
+        if de_ella:
+            hallados += categorias(plano)
+    return list(dict.fromkeys(f"{categoria}: {marca.strip()}" for categoria, marca in hallados))

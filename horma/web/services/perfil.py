@@ -61,7 +61,7 @@ def _periodo_de(dato: dict) -> dict:
 
 def _actividad_nueva(p: dict, dato: dict, antigua: int | None = None) -> str | None:
     """Una actividad suya con un rasgo personal se guarda solo como periodo cubierto (RF-9.1d, RT-09)."""
-    sensible = rasgos_personales(str(dato.get("descripcion") or ""))
+    sensible = rasgos_personales(str(dato.get("descripcion") or ""), de_ella=True)
     if antigua is not None:
         p["actividades"].pop(antigua)
     if sensible:
@@ -79,11 +79,11 @@ def _sin_sensibles(dato: dict) -> tuple[dict | None, bool]:
     """RT-09 en las ediciones a mano: el texto con un rasgo personal no se guarda. Si lo tiene el nombre del
     dato (puesto, título…), el dato entero se descarta; si lo tiene otro campo (descripción…), solo ese."""
     for k in _NOMBRES_DE_DATO[:-1]:  # sin «descripcion»: esa se limpia, no descarta el dato
-        if isinstance(dato.get(k), str) and rasgos_personales(dato[k]):
+        if isinstance(dato.get(k), str) and rasgos_personales(dato[k], de_ella=True):
             return None, True
     limpio, quitado = dict(dato), False
     for k, v in dato.items():
-        if k != "origen" and isinstance(v, str) and rasgos_personales(v):
+        if k != "origen" and isinstance(v, str) and rasgos_personales(v, de_ella=True):
             limpio[k], quitado = None, True
     return limpio, quitado
 
