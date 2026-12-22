@@ -1023,8 +1023,8 @@ function preguntarOriginales(documentos) {
     lista.append(...d.cambiadas.map((l) => nodo("li", l)));
     // «en ese empleo» solo cambia una entidad LGTBI (D-388); el resto son voluntariados
     const empleo = d.cambiadas.every((l) => /lgtb|lgbt|arco[ií]ris|gay|lesbian|trans/i.test(l) && !/voluntari|colabor/i.test(l));
-    alerta.append(lista, nodo("p", TEXTOS.entidad.leido(empleo ? "empleo" : "voluntariado"), "alerta"));
-    cuerpo.append(alerta);
+    alerta.append(lista);
+    cuerpo.append(alerta, nodo("p", TEXTOS.entidad.leido(empleo ? "empleo" : "voluntariado")));
   }
   cuerpo.append(nodo("p", varios ? t.preguntaVarios : t.pregunta));
   const acciones = nodo("div", null, "fila");

@@ -105,9 +105,10 @@ const abrirCitas = async (p) => { await pulsar('summary:has-text("Ver las citas"
 
 // La pregunta tras leer una subida (spec 015, RF-15.37): la respuesta se fuerza y nada se sube ni se guarda.
 const LINEAS = ['Estado civil: soltera', 'Voluntaria en la parroquia de mi barrio desde 2018, acompañando a personas mayores que viven solas'];
-const pregunta = (n, lineas) => ({
+const pregunta = (n, lineas, cambiadas = []) => ({
   preparar: (ctx) => ctx.route('**/api/cv/lote', (r) => r.fulfill({ json: { repetidos: [], fallidos: [], dudosos: [], perfil: null,
-    subidos: Array.from({ length: n }, (_, i) => ({ id: i + 1, nombre: `cv-${i}`, clase: 'fuente', indice: i, lineas_quitadas: i ? [] : lineas })) } })),
+    subidos: Array.from({ length: n }, (_, i) => ({ id: i + 1, nombre: `cv-${i}`, clase: 'fuente', indice: i, lineas_quitadas: i ? [] : lineas,
+      nombres_cambiados: i ? [] : cambiadas })) } })),
   accion: async (p) => {
     await p.locator('#archivo-doc').setInputFiles(Array.from({ length: n }, (_, i) => ({
       name: `curriculum-ana-prueba-hosteleria-${2026 - i}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from('%PDF') })));
@@ -116,6 +117,14 @@ const pregunta = (n, lineas) => ({
   },
   ventana: true,
 });
+
+// Voluntariados (spec 015, T47): el dato de Perfil, con las secciones desplegadas, y su ventana.
+const CAMBIADAS = ['Voluntaria en la Parroquia San Juan, 2019-2021, reparto de alimentos'];
+const desplegar = async (p) => {
+  await p.evaluate(() => document.querySelectorAll('#perfil details').forEach((x) => { x.open = true; }));
+  await p.locator('.entidad').first().scrollIntoViewIfNeeded();
+};
+const ventanaNombre = async (p) => { await desplegar(p); await pulsar('button:has-text("Poner el nombre")')(p); };
 
 // Lo que faltaba (spec 020, T01): Perfil sin CV, las esperas con barra de avance y los errores, en la respuesta.
 const responde = (ruta, json, status = 200) => async (ctx) => {
@@ -191,6 +200,9 @@ const pantallas = (candidatura) => [
   ['perfil-pregunta-original', '/perfil/documentos', pregunta(1, [])],
   ['perfil-pregunta-alerta', '/perfil/documentos', pregunta(1, LINEAS)],
   ['perfil-pregunta-varios', '/perfil/documentos', pregunta(2, LINEAS)],
+  ['perfil-aviso-entidad', '/perfil/documentos', pregunta(1, LINEAS, CAMBIADAS)],
+  ['perfil-entidad', '/perfil/tu-perfil', { accion: desplegar }],
+  ['perfil-entidad-ventana', '/perfil/tu-perfil', { accion: ventanaNombre, ventana: true }],
   ['perfil-borrar-original', '/perfil/documentos', { accion: async (p) => { await pulsar('#cvs-subidos summary:has-text("Más")')(p); await pulsar('#cvs-subidos button:has-text("Borrar el original")')(p); } }],
   ['perfil-ver-sin-original', '/perfil/documentos', { preparar: async (ctx) => {
     await ctx.route('**/api/cv', (r) => r.fulfill({ json: [{ id: 1, nombre: 'Currículum sin archivo', nombre_original: 'cv.pdf', tipo: 'pdf', clase: 'fuente',
