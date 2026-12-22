@@ -81,6 +81,11 @@ _GRUPO = (r"\b(?:personas|pacientes|alumnado|alumnos|alumnas|ninos|ninas|menores
           r"(?:[ \t]+(?!(?:soy|tengo|padezco|sufro|estoy|me|mi|mis|yo)\b)[\w%]+){0,8}")
 _CENTRO = r"\b(?:universidad|colegio|centro|instituto|escuela|fundacion|hospital|residencia)"
 _DEL_OFICIO = tuple(re.compile(p) for p in (
+    # «Tramitaba el permiso de residencia de clientes»: antes que los grupos, que se llevan «de personas».
+    r"\b(?:tramit|gestion)(?:aba|aban|e|o|ar|ando|amos)\b (?:(?:el|los|la|las|un|unos) )?"
+    r"(?:(?:nie|dni|pasaporte|permisos? de (?:trabajo|residencia))s?\b(?:,? (?:y |e )?)?)+"
+    r"(?= (?:de|a|para) (?:\w+ )?(?:clientes?|usuari\w+|extranjer\w+|terceros|trabajador\w+|emplead\w+"
+    r"|personas)\b)",
     _GRUPO,
     r"\bimagen para el diagnostico\b",
     r"(?<!\bmi )(?<!\btengo )(?<!\btengo un )\bdiagnostico (?:de(?!\s*:)|por)\b",
@@ -249,31 +254,52 @@ def sin_numeros(texto: str) -> str:
 
 # Nombres que revelan por sí solos, y sustantivos de entidad que piden una palabra que revele detrás.
 _LGTB = r"(?:l[gq](?:tb|bt)\w*\+?)"
+# Nombres propios que empiezan por la palabra que revela: solo con mayúsculas («Autismo Sevilla»).
+_PROPIOS = ("autismo", "alzheimer", "parkinson", "fibromialgia")
 _SOLOS = (r"parroquia|iglesia|mezquita|sinagoga|cofradia|hermandad|caritas|manos unidas|opus dei"
-          r"|testigos de jehova|ccoo|comisiones obreras|ugt|cgt|csif|psoe|partido|sindicato|orgullo|" + _LGTB)
+          r"|testigos de jehova|ccoo|comisiones obreras|ugt|cgt|csif|psoe|partido|sindicato|orgullo"
+          r"|aecc|atelsam|(?<=en el )pp|(?<=en )vox|" + "|".join(_PROPIOS) + "|" + _LGTB)
 _SUSTANTIVOS = (r"asociacion|asoc\.|colectivo|campana|fundacion|grupo|federacion|plataforma|agrupacion"
-                r"|juventudes|entidad|organizacion|club|coordinadora|comunidad")
+                r"|juventudes|entidad|organizacion|club|coordinadora|comunidad|asamblea|ong")
 _REVELA = (_LGTB + r"|gay\w*|lesbian\w*|trans|transexual\w*|bisexual\w*|vih|sida|cancer|esclerosis|autis\w+"
            r"|sindrome de down|alzheimer|parkinson|fibromialgia|diabet\w+|celiac\w+|salud mental|discapacidad"
            r"|catolic\w+|cristian\w+|islam\w*|musulman\w+|judi[oa]s?|evangelic\w+|religios\w+"
            r"|socialista|comunista|partido|sindicato|gitan\w+|inmigrantes?|ecuatorian\w+|colombian\w+|marroqui\w*|venezolan\w+"
-           r"|senegales\w+|rumanas?")
+           r"|senegales\w+|rumanas?|sord[oa]s|cieg[oa]s|enfermedad(?:es)?|neuromuscular\w*"
+           r"|(?<=de )(?:pp|vox)|(?<=del )(?:pp|vox)")
 _ARTICULO = r"(?:(?:del|al|la|el|las|los|una|un|mi|nuestra|nuestro) )?"
 _FIN_NOMBRE = (r"(?=[,;:()|·•–—]|\.(?:\s|$)|\s-\s|\s*$|\s(?:19|20)\d\d\b|\s\d{1,2}/"
                r"|\s(?:desde|entre|durante|como|donde|hasta)\b|\s\w+(?:ando|iendo|yendo)\b)")
 _ENTIDAD = re.compile(
-    rf"(?<!\w)(?P<art>{_ARTICULO})(?P<nombre>(?:(?:{_SOLOS})(?!\w)"
-    rf"|(?:{_SUSTANTIVOS})(?=[^,;:()|·\n]*?(?<!\w)(?:{_REVELA})(?!\w))(?!\w)).*?){_FIN_NOMBRE}"
+    rf"(?<!\w)(?P<art>{_ARTICULO})(?P<nombre>(?P<cabeza>(?:{_SOLOS})(?!\w)"
+    rf"|(?:{_SUSTANTIVOS})(?!\w)[^,;:()|·\n]{{0,120}}?(?<!\w)(?:{_REVELA})(?!\w)).*?){_FIN_NOMBRE}"
     r"(?:\s*\([a-z0-9+]{2,10}\))?")
 _ENTIDAD_LGTB = re.compile(rf"(?:{_SUSTANTIVOS})[^,;:()|·\n]*?{_LGTB}")   # cambia también en un empleo
-_VOLUNTARIADO = re.compile(r"\bvoluntari[oa]s?\b|\bvoluntariado\b|\bcolabor\w* (?:con|en)\b|\bcateques?is\w*")
+_LO_DICE = r"\bvoluntari[oa]s?\b|\bvoluntariado\b|\bcatequ(?:es|is)\w*"
+_VOLUNTARIADO = re.compile(_LO_DICE + r"|\bcolabor\w* (?:con|en)\b")
+_DICE_VOLUNTARIA = re.compile(_LO_DICE)
+_FIN_DE_FRASE = re.compile(r"(?<!\basoc)\.\s|;")
+# Donde el nombre ya ha terminado aunque no haya puntuación: lo que ella hizo, otro puesto o cuánto tiempo.
+# Se busca en el texto original: un verbo va en minúscula y un nombre propio, no («San José»).
+_SIGUE_OTRA_COSA = re.compile(
+    r"(?<!\bsan)(?<!\bsanto)(?<!\bsanta)(?<!\bde)\s+"
+    r"(?=(?:he|hice|estuve|fui|di|que|para|cada|[a-zñ]+(?:é|í|aba|ábamos))\b"
+    r"|(?:\d+|un|una|dos|tres|cuatro|cinco|varios|varias)\s+(?:horas?|años?|mes(?:es)?|d[ií]as?|semanas?"
+    r"|veces)\b)"
+    r"|\s+[ye]\s+(?=(?!(?:de|del|la|las|los)\b)(?P<sigue>[a-záéíóúñ]+))")
+_SOCIEDAD = re.compile(r"[^;:()|·\n]{0,60}?\bS\.?[LA]\.?U?\.?(?!\w)")
 _APARTADO_SI = re.compile(r"(?:voluntariado|otras actividades|actividades|colaboraciones)\b[^,.]{0,30}$")
 _APARTADO_NO = re.compile(
     r"(?:experiencia|formacion|educacion|estudios|idiomas|habilidades|competencias|aptitudes|otros datos"
     r"|datos|perfil|certificaciones|cursos|proyectos|resumen|sobre mi)\b[^,.]{0,30}$")
+# Apartados que también cierran el de voluntariado; no cuentan para la cabecera de un documento.
+_CIERRA = re.compile(
+    r"(?:trayectoria|historial|vida laboral|empleos?|carrera profesional|practicas|publicaciones|referencias"
+    r"|premios|conocimientos|informacion adicional)\b[^,.]{0,30}$")
 _AUN_REVELA = re.compile(
     rf"(?<!\w)(?:cateques?is\w*|vih|{_LGTB}|lesbian\w*|personas trans|catolic\w+|cristian\w+"
     r"|islam\w*|parroquia\w*|iglesia)(?!\w)")
+_SOLO_REVELA = re.compile(_REVELA)
 _TRAMO = re.compile(r"(\s*(?:[,;|·•]|\s[-–—]\s)\s*)")
 _VINETA = re.compile(r"^[\s#*•·>\-–—]*")
 
@@ -283,6 +309,72 @@ def _mismo_largo(texto: str) -> str:
     return "".join(unicodedata.normalize("NFD", c)[0].lower()[0] for c in texto)
 
 
+def _entidades(linea: str, plano: str) -> list[tuple[int, int, re.Match]]:
+    """Cada nombre de entidad de la línea: dónde empieza (con su artículo), dónde acaba y lo hallado."""
+    halladas = []
+    for m in _ENTIDAD.finditer(plano):
+        inicio, fin = m.start("nombre"), m.end()
+        cabeza, palabra = m.end("cabeza"), linea[inicio:m.end("cabeza")]
+        if m["cabeza"] == "orgullo" and not palabra.isupper():
+            continue   # «con orgullo» no es el Orgullo
+        if m["cabeza"] in _PROPIOS and not (
+                palabra[0].isupper() and linea[cabeza:].lstrip()[:1].isupper()):
+            continue   # «niños con autismo» habla de a quién ayudaba
+        if not _ENTIDAD_LGTB.search(m["nombre"]) and _SOCIEDAD.match(linea, inicio):
+            continue   # «Partido Doble SL» es una empresa
+        for corte in _SIGUE_OTRA_COSA.finditer(linea, cabeza, m.end("nombre")):
+            if corte["sigue"] and _SOLO_REVELA.fullmatch(_mismo_largo(corte["sigue"])):
+                continue   # «de gays y lesbianas» sigue siendo el nombre
+            fin = corte.start()
+            break
+        halladas.append((m.start(), fin, m))
+    return halladas
+
+
+def _es_voluntariado(plano: str) -> bool:
+    """La línea lo dice. «Colaboré con» solo cuenta si lo que sigue en la frase es la entidad: en «Abogada en
+    UGT. Colaboré con el área jurídica», UGT es un empleo (D-388)."""
+    if _DICE_VOLUNTARIA.search(plano):
+        return True
+    for m in re.finditer(r"\bcolabor\w*", plano):
+        frase = _FIN_DE_FRASE.split(plano[m.start():m.start() + 200])[0]
+        for n in re.finditer(r"\b(?:con|en)\s+", frase):
+            if _ENTIDAD.match(frase, n.end()) or _AUN_REVELA.search(frase[n.end():]):
+                return True
+    return False
+
+
+def _continua(linea: str, siguiente: str) -> bool:
+    """Si la siguiente puede ser la misma frase partida, como la parte un PDF."""
+    titulo = _VINETA.sub("", _plano(linea)).rstrip(" :*")
+    if linea.lstrip().startswith("#") or _APARTADO_SI.match(titulo) or _APARTADO_NO.match(titulo):
+        return False
+    resto = siguiente.strip()
+    if resto[:1].islower():
+        return True
+    return resto[:1].isalnum() and bool(
+        re.search(r"\b(?:de|del|la|las|los|el|y|e|en|contra|san|santa|santo)\s*$", _mismo_largo(linea)))
+
+
+def _frases(cuerpos: list[str]) -> list[list[int]]:
+    """Las líneas de cada frase: se juntan solo si el nombre de una entidad cruza el salto."""
+    frases, i = [], 0
+    while i < len(cuerpos):
+        hasta, unida = i, cuerpos[i].rstrip()
+        candidata = unida
+        for j in range(i + 1, min(i + 4, len(cuerpos))):
+            if not _continua(cuerpos[j - 1], cuerpos[j]):
+                break
+            salto = len(candidata)
+            candidata = f"{candidata} {cuerpos[j].strip()}"
+            plano = _mismo_largo(candidata)
+            if any(a < salto < b for a, b, _ in _entidades(candidata, plano)):
+                hasta, unida = j, candidata
+        frases.append(list(range(i, hasta + 1)) if unida else [i])
+        i = hasta + 1
+    return frases
+
+
 def _solo_dice_voluntaria(plano: str) -> bool:
     """La línea de al lado de la entidad: dice que era un voluntariado y no nombra otro sitio."""
     sitio = _ENTIDAD.search(plano) or re.search(r"\ben\b", plano)
@@ -290,28 +382,30 @@ def _solo_dice_voluntaria(plano: str) -> bool:
 
 
 def _cambiar_entidades(linea: str, voluntariado: bool) -> str:
-    plano = _mismo_largo(linea)
-    for m in reversed(list(_ENTIDAD.finditer(plano))):
+    for inicio, fin, m in reversed(_entidades(linea, _mismo_largo(linea))):
         if not (voluntariado or _ENTIDAD_LGTB.search(m["nombre"])):
             continue
-        if m["nombre"].startswith("orgullo") and not linea[m.start("nombre")].isupper():
-            continue   # «con orgullo» no es el Orgullo
         previo = {"del ": "de ", "al ": "a "}.get(m["art"], "")
         nuevo = previo + NEUTRO
-        if not _VINETA.sub("", linea[:m.start()]):
+        if not _VINETA.sub("", linea[:inicio]):
             nuevo = nuevo[0].upper() + nuevo[1:]
-        linea = linea[:m.start()] + nuevo + linea[m.end():]
+        linea = linea[:inicio] + nuevo + linea[fin:]
     return linea
 
 
 def _quitar_lo_que_sigue_revelando(linea: str) -> str:
     """Por tramos entre separadores; si el tramo que revela es el que dice lo que hizo, se va la línea."""
-    if not _AUN_REVELA.search(_mismo_largo(linea)):
-        return linea
+    neutra = NEUTRO in _mismo_largo(linea)
+
+    def revela(plano: str) -> bool:   # junto a la entidad, también un tramo que solo dice «salud mental»
+        return bool(_AUN_REVELA.search(plano) or (neutra and _SOLO_REVELA.fullmatch(plano.strip(" ."))))
+
     partes = _TRAMO.split(linea)
+    if not any(revela(_mismo_largo(x)) for x in partes[::2]):
+        return linea
     for i in range(len(partes) - 1, -1, -2):
         plano = _mismo_largo(partes[i])
-        if not _AUN_REVELA.search(plano):
+        if not revela(plano):
             continue
         if NEUTRO in plano or re.search(r"\bvoluntari|\bcolabor", plano):
             return ""
@@ -325,28 +419,34 @@ def neutralizar(texto: str, voluntariado: bool = False) -> tuple[str, list[str]]
     (D-388). Con `voluntariado`, todo el texto lo es (una actividad del perfil)."""
     lineas = texto.splitlines(keepends=True)
     cuerpos = [unicodedata.normalize("NFC", x.rstrip("\r\n")) for x in lineas]
-    planos = [_mismo_largo(x) for x in cuerpos]
+    frases = _frases(cuerpos)
+    unidas = [" ".join([cuerpos[f[0]].rstrip(), *(cuerpos[i].strip() for i in f[1:])]) if f[1:]
+              else cuerpos[f[0]] for f in frases]
+    planos = [_mismo_largo(x) for x in unidas]
     llenas = [i for i, p in enumerate(planos) if p.strip()]
     salida, cambiadas, apartado = list(lineas), [], False
     for n, i in enumerate(llenas):
         titulo = _VINETA.sub("", planos[i]).rstrip(" :*")
         if _APARTADO_SI.match(titulo):
             apartado = True
-        elif _APARTADO_NO.match(titulo) or cuerpos[i].startswith("# "):
+        elif _APARTADO_NO.match(titulo) or _CIERRA.match(titulo) or unidas[i].startswith("# "):
             apartado = False
-        es = voluntariado or apartado or bool(_VOLUNTARIADO.search(planos[i]))
+        es = voluntariado or apartado or _es_voluntariado(planos[i])
         if not es:
             m = _ENTIDAD.search(planos[i])
             al_lado = llenas[max(n - 1, 0):n] + llenas[n + 1:n + 2]
             es = bool(m) and not _VINETA.sub("", planos[i][:m.start()]) and any(
                 _solo_dice_voluntaria(planos[j]) for j in al_lado)
-        nueva = _cambiar_entidades(cuerpos[i], es)
+        nueva = _cambiar_entidades(unidas[i], es)
         if es:
             nueva = _quitar_lo_que_sigue_revelando(nueva)
-        if nueva != cuerpos[i]:
-            fin = lineas[i][len(lineas[i].rstrip("\r\n")):]
-            salida[i] = nueva + fin if nueva else ""
-            cambiadas.append(lineas[i].strip())
+        if nueva != unidas[i]:
+            primera, ultima = frases[i][0], frases[i][-1]
+            fin = lineas[ultima][len(lineas[ultima].rstrip("\r\n")):]
+            for k in frases[i]:
+                salida[k] = ""
+                cambiadas.append(lineas[k].strip())
+            salida[primera] = nueva + fin if nueva else ""
     return ("".join(salida) if cambiadas else texto), cambiadas
 
 
@@ -354,8 +454,8 @@ def neutralizar_dato(dato: dict, actividad: bool = False) -> tuple[dict, bool]:
     """Un dato del perfil (puesto, empresa, descripción y su cita) con la entidad neutra, y si ha cambiado.
     Lo que dice un campo («Voluntaria») vale para los demás."""
     textos = [v for k, v in dato.items() if k != "origen" and isinstance(v, str)]
-    es = actividad or any(_VOLUNTARIADO.search(_mismo_largo(v)) for v in textos)
-    nuevo = {k: (neutralizar(v, es)[0] or NEUTRO if k != "origen" and isinstance(v, str) else v)
+    es = actividad or any(_es_voluntariado(_mismo_largo(v)) for v in textos)
+    nuevo = {k: (neutralizar(v, es)[0] or (NEUTRO if v else v) if k != "origen" and isinstance(v, str) else v)
              for k, v in dato.items()}
     origen = dato.get("origen")
     if isinstance(origen, dict) and isinstance(origen.get("fragmento"), str):
