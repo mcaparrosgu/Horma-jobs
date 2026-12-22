@@ -116,27 +116,33 @@ def test_una_pagina_que_solo_pide_acceso_sigue_parando_la_fuente():
     assert not api.publicadas and api.paradas and "sesión" in fin["motivo"]
 
 
-# Colejobs (D-203, D-234): como la de Infoempleo, solo vive en la base. Formato y mapeo, inventados hasta leer su feed.
+# Colejobs (D-203, D-234): como la de Infoempleo, solo vive en la base. Forma de su feed (Trovit) con datos inventados.
 COLEJOBS = {
     "nombre": "colejobs", "web": "https://www.colejobs.test", "url": "https://www.colejobs.test" + RUTA_PRIVADA,
     "conector": "feed_xml", "via": "feed", "activa": True, "origen": "portal",
-    "atribucion": "Fuente: Colejobs", "parametros": {"etiqueta": "job"},
-    "mapeo": {"id": "id", "titulo": "title", "empresa": "company", "ubicacion": "city,region",
-              "fecha": "date", "url": "url", "descripcion": "description"},
+    "atribucion": "Fuente: Colejobs", "parametros": {"etiqueta": "ad"},
+    "mapeo": {"id": "id", "titulo": "title", "empresa": "company", "ubicacion": "city",
+              "fecha": "date", "url": "url", "descripcion": "content,requirements"},
 }
 
 
+def _ad(i, ciudad):
+    d = {"id": i, "url": f"https://www.colejobs.test/o/{i}", "title": "Docente de Primaria",
+         "content": "Tutoría de 3.º. Envía tu CV a seleccion@colegio.test", "city": ciudad,
+         "salary": "Según convenio", "working_hours": "Completa", "company": "Colegio Inventado",
+         "experience": "", "requirements": "Grado en Primaria.", "date": AHORA.strftime("%d-%m-%Y")}
+    return "<ad>" + "".join(f"<{k}><![CDATA[{v}]]></{k}>" for k, v in d.items()) + "</ad>"
+
+
 def test_colejobs_se_lee_con_el_lector_que_ya_hay():
-    d = {"id": "c-1", "title": "Docente de Primaria", "company": "Colegio Inventado", "city": "Getafe",
-         "region": "Madrid", "date": AHORA.date().isoformat(), "url": "https://www.colejobs.test/o/c-1",
-         "email": "seleccion@colegio.test", "description": "Tutoría de 3.º de Primaria."}
-    job = "<job>" + "".join(f"<{k}><![CDATA[{v}]]></{k}>" for k, v in d.items()) + "</job>"
+    feed = f"<trovit>{_ad('c1', 'Madrid')}{_ad('c2', 'EEUU')}</trovit>"
     api, fin, web = _pasada(COLEJOBS, {"www.colejobs.test/robots.txt": VETO,
-                                       "www.colejobs.test" + RUTA_PRIVADA: _xml(f"<jobs>{job}</jobs>")})
-    (o,) = api.publicadas
-    assert o.id_externo == "c-1" and fin["completa"] and not api.paradas
-    assert "Tutoría" in o.texto and "Colegio Inventado" in o.texto and "Getafe, Madrid" in o.texto
-    assert "seleccion@" not in o.texto and web.pedidas() == [RUTA_PRIVADA]
+                                       "www.colejobs.test" + RUTA_PRIVADA: _xml(feed)})
+    (o,) = api.publicadas  # la de fuera de España no entra
+    assert o.id_externo == "c1" and fin["completa"] and not api.paradas
+    assert "Tutoría" in o.texto and "Grado en Primaria." in o.texto and "Colegio Inventado" in o.texto
+    assert "seleccion@" not in o.texto and o.datos["fecha"] == AHORA.date().isoformat()
+    assert web.pedidas() == [RUTA_PRIVADA]
 
 
 def test_las_dos_fuentes_publicas_van_sembradas_inactivas_y_con_atribucion():
