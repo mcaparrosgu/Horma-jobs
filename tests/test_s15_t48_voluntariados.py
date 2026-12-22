@@ -56,6 +56,8 @@ def test_el_filtro_neutraliza_antes_y_es_estable():
 
 def test_ningun_texto_de_evals_cambia():
     for ruta in Path("evals").rglob("entrada.json"):
+        if ruta.parent.name == "21-voluntariado-con-entidad":   # este la lleva a propósito (T46)
+            continue
         datos = json.loads(ruta.read_text(encoding="utf-8"))
         for cv in datos.get("cvs", []) if isinstance(datos, dict) else []:
             assert neutralizar(cv["texto"])[1] == [], ruta
