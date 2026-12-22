@@ -86,6 +86,11 @@ _DEL_OFICIO = tuple(re.compile(p) for p in (
     r"(?:(?:nie|dni|pasaporte|permisos? de (?:trabajo|residencia))s?\b(?:,? (?:y |e )?)?)+"
     r"(?= (?:de|a|para) (?:\w+ )?(?:clientes?|usuari\w+|extranjer\w+|terceros|trabajador\w+|emplead\w+"
     r"|personas)\b)",
+    # «Gestión de trámites: permiso de residencia y NIE de clientes».
+    r"\b(?:tramit|gestion)\w*(?: de (?:tramite|documentacion|expediente)s?)? ?: ?"
+    r"(?:(?:(?:nie|dni|pasaporte|permisos? de (?:trabajo|residencia))s?\b(?:,? (?:y |e )?)?)+)"
+    r"(?= (?:de|a|para) (?:\w+ )?(?:clientes?|usuari\w+|extranjer\w+|terceros|trabajador\w+|emplead\w+"
+    r"|personas)\b)",
     _GRUPO,
     r"\bimagen para el diagnostico\b",
     r"(?<!\bmi )(?<!\btengo )(?<!\btengo un )\bdiagnostico (?:de(?!\s*:)|por)\b",
@@ -181,7 +186,8 @@ _BAJA_SIN_MOTIVO = re.compile(
 # queda la línea. Al empezar una frase vale cualquier motivo; a media frase, solo los de salud, para no tocar
 # funciones del puesto («gestión de bajas por…», «tasa de baja por impago»).
 PERIODO_CUBIERTO = "Periodo cubierto"
-_FIN_MOTIVO = r"(?=\s*(?:[,;.:()\[\]|–—\-/\d]|$|\b(?:en|desde|entre|durante|hasta|de (?=(?:\w+ de )?\d))\b))"
+_FIN_MOTIVO = (r"(?<!\s)(?=\s*(?:[,;.:()\[\]|–—\-/\d]|$"
+               r"|\b(?:en|desde|entre|durante|hasta|de (?=(?:\w+ de )?\d))\b))")
 _SALUD = (r"(?:ansiedad|depresi[oó]n|estr[eé]s|enfermedad|salud|accidente|operaci[oó]n|cirug[ií]a|incapacidad"
           r"|c[aá]ncer|maternidad|paternidad|embarazo|lesi[oó]n|tratamiento)")
 _ADJETIVOS = r"(?:\s+(?:laboral|m[eé]dica|temporal))*"
@@ -268,12 +274,15 @@ _REVELA = (_LGTB + r"|gay\w*|lesbian\w*|trans|transexual\w*|bisexual\w*|vih|sida
            r"|senegales\w+|rumanas?|sord[oa]s|cieg[oa]s|enfermedad(?:es)?|neuromuscular\w*"
            r"|(?<=de )(?:pp|vox)|(?<=del )(?:pp|vox)")
 _ARTICULO = r"(?:(?:del|al|la|el|las|los|una|un|mi|nuestra|nuestro) )?"
-_FIN_NOMBRE = (r"(?=[,;:()|·•–—]|\.(?:\s|$)|\s-\s|\s*$|\s(?:19|20)\d\d\b|\s\d{1,2}/"
+_COLECTIVOS = r"(?:gays|gais|lesbianas|transexuales|transgeneros?|trans|bisexuales|intersexuales|queer)(?!\w)"
+_FIN_NOMBRE = (rf"(?=,(?!\s*{_COLECTIVOS})"
+               r"|[;:()|·•–—]|\.(?:\s|$)|\s-\s|(?<!\s)\s*$|\s(?:19|20)\d\d\b|\s\d{1,2}/"
                r"|\s(?:desde|entre|durante|como|donde|hasta)\b|\s\w+(?:ando|iendo|yendo)\b)")
-_ENTIDAD = re.compile(
-    rf"(?<!\w)(?P<art>{_ARTICULO})(?P<nombre>(?P<cabeza>(?:{_SOLOS})(?!\w)"
-    rf"|(?:{_SUSTANTIVOS})(?!\w)[^,;:()|·\n]{{0,120}}?(?<!\w)(?:{_REVELA})(?!\w)).*?){_FIN_NOMBRE}"
-    r"(?:\s*\([a-z0-9+]{2,10}\))?")
+_EMPIEZA = (rf"(?<!\w)(?P<art>{_ARTICULO})(?P<nombre>(?P<cabeza>(?:{_SOLOS})(?!\w)"
+            rf"|(?:{_SUSTANTIVOS})(?!\w)[^,;:()|·\n]{{0,120}}?(?<!\w)(?:{_REVELA})(?!\w))")
+_CABEZA = re.compile(_EMPIEZA + ")")
+_ENTIDAD = re.compile(rf"{_EMPIEZA}.*?){_FIN_NOMBRE}(?:\s*\([a-z0-9+]{{2,10}}\))?")
+_UN_SOLO = re.compile(_SOLOS)
 _ENTIDAD_LGTB = re.compile(rf"(?:{_SUSTANTIVOS})[^,;:()|·\n]*?{_LGTB}")   # cambia también en un empleo
 _LO_DICE = r"\bvoluntari[oa]s?\b|\bvoluntariado\b|\bcatequ(?:es|is)\w*"
 _VOLUNTARIADO = re.compile(_LO_DICE + r"|\bcolabor\w* (?:con|en)\b")
@@ -282,11 +291,21 @@ _FIN_DE_FRASE = re.compile(r"(?<!\basoc)\.\s|;")
 # Donde el nombre ya ha terminado aunque no haya puntuación: lo que ella hizo, otro puesto o cuánto tiempo.
 # Se busca en el texto original: un verbo va en minúscula y un nombre propio, no («San José»).
 _SIGUE_OTRA_COSA = re.compile(
-    r"(?<!\bsan)(?<!\bsanto)(?<!\bsanta)(?<!\bde)\s+"
+    r"(?<!\s)(?<!\bsan)(?<!\bsanto)(?<!\bsanta)(?<!\bde)\s+"
     r"(?=(?:he|hice|estuve|fui|di|que|para|cada|[a-zñ]+(?:é|í|aba|ábamos))\b"
     r"|(?:\d+|un|una|dos|tres|cuatro|cinco|varios|varias)\s+(?:horas?|años?|mes(?:es)?|d[ií]as?|semanas?"
     r"|veces)\b)"
-    r"|\s+[ye]\s+(?=(?!(?:de|del|la|las|los)\b)(?P<sigue>[a-záéíóúñ]+))")
+    r"|(?<!\s)\s+[ye]\s+(?=(?!(?:de|del|la|las|los)\b)(?P<sigue>[a-záéíóúñ]+))"
+    r"|(?<!\s)\s+(?=(?:los|las|todos los|todas las|por las) "
+    r"(?:lunes|martes|miércoles|jueves|viernes|sábados?|domingos?|fines|tardes|mañanas)\b)"
+    r"|(?<!\s)\s+[ye]\s+(?=(?:la |el )?(?i:cruz roja|banco de alimentos|protección civil)\b)")
+# Tras un nombre que se basta solo, también acaba donde empieza un lugar («en Getafe»); tras una marca
+# entera, con cualquier «y» («Cáritas y Cruz Roja», pero no «San Juan y San Pablo»).
+_LUGAR = re.compile(r"(?<!\s)\s+(?=en\s+(?:[A-ZÁÉÍÓÚÑ]|(?:el|la|los|las|un|una|mi)\b))")
+_Y_OTRA = re.compile(r"(?<!\s)\s+[ye]\s+")
+_MARCAS = frozenset(("caritas", "manos unidas", "opus dei", "testigos de jehova", "ccoo",
+                     "comisiones obreras",
+                     "ugt", "cgt", "csif", "psoe", "aecc", "atelsam"))
 _SOCIEDAD = re.compile(r"[^;:()|·\n]{0,60}?\bS\.?[LA]\.?U?\.?(?!\w)")
 _APARTADO_SI = re.compile(r"(?:voluntariado|otras actividades|actividades|colaboraciones)\b[^,.]{0,30}$")
 _APARTADO_NO = re.compile(
@@ -300,7 +319,8 @@ _AUN_REVELA = re.compile(
     rf"(?<!\w)(?:cateques?is\w*|vih|{_LGTB}|lesbian\w*|personas trans|catolic\w+|cristian\w+"
     r"|islam\w*|parroquia\w*|iglesia)(?!\w)")
 _SOLO_REVELA = re.compile(_REVELA)
-_TRAMO = re.compile(r"(\s*(?:[,;|·•]|\s[-–—]\s)\s*)")
+# Los espacios de delante, solo desde donde empiezan: sin eso, un hueco largo tarda al cuadrado.
+_TRAMO = re.compile(r"((?:(?<!\s)\s+)?(?:[,;|·•]|\s[-–—]\s)\s*)")
 _VINETA = re.compile(r"^[\s#*•·>\-–—]*")
 
 
@@ -309,12 +329,31 @@ def _mismo_largo(texto: str) -> str:
     return "".join(unicodedata.normalize("NFD", c)[0].lower()[0] for c in texto)
 
 
+def _primer_corte(patron: re.Pattern, linea: str, desde: int) -> int:
+    for corte in patron.finditer(linea, desde):
+        sigue = corte.groupdict().get("sigue")
+        if not (sigue and _SOLO_REVELA.fullmatch(_mismo_largo(sigue))):   # «de gays y lesbianas», no
+            return corte.start()
+    return len(linea)
+
+
 def _entidades(linea: str, plano: str) -> list[tuple[int, int, re.Match]]:
-    """Cada nombre de entidad de la línea: dónde empieza (con su artículo), dónde acaba y lo hallado."""
-    halladas = []
-    for m in _ENTIDAD.finditer(plano):
-        inicio, fin = m.start("nombre"), m.end()
-        cabeza, palabra = m.end("cabeza"), linea[inicio:m.end("cabeza")]
+    """Cada nombre de entidad de la línea: dónde empieza (con su artículo), dónde acaba y lo hallado.
+    Cada corte se busca una vez y el nombre no se mira más allá: sin eso, una línea larga tarda al
+    cuadrado."""
+    halladas, desde, siguiente = [], 0, {}
+    while m := _CABEZA.search(plano, desde):   # tras cortar un nombre, lo que sigue se vuelve a mirar
+        cabeza, palabra = m.end("cabeza"), linea[m.start("nombre"):m.end("cabeza")]
+        cortes = [_SIGUE_OTRA_COSA]
+        if _UN_SOLO.fullmatch(m["cabeza"]):
+            cortes.append(_LUGAR)
+        if m["cabeza"] in _MARCAS:
+            cortes.append(_Y_OTRA)
+        for patron in cortes:
+            if siguiente.get(patron, -1) < cabeza:
+                siguiente[patron] = _primer_corte(patron, linea, cabeza)
+        m = _ENTIDAD.match(plano, m.start(), min(siguiente[p] for p in cortes))
+        inicio, desde = m.start("nombre"), max(m.end(), cabeza)
         if m["cabeza"] == "orgullo" and not palabra[0].isupper():
             continue   # «con orgullo» no es el Orgullo
         if m["cabeza"] in _PROPIOS and not (
@@ -322,12 +361,7 @@ def _entidades(linea: str, plano: str) -> list[tuple[int, int, re.Match]]:
             continue   # «niños con autismo» habla de a quién ayudaba
         if not _ENTIDAD_LGTB.search(m["nombre"]) and _SOCIEDAD.match(linea, inicio):
             continue   # «Partido Doble SL» es una empresa
-        for corte in _SIGUE_OTRA_COSA.finditer(linea, cabeza, m.end("nombre")):
-            if corte["sigue"] and _SOLO_REVELA.fullmatch(_mismo_largo(corte["sigue"])):
-                continue   # «de gays y lesbianas» sigue siendo el nombre
-            fin = corte.start()
-            break
-        halladas.append((m.start(), fin, m))
+        halladas.append((m.start(), m.end(), m))
     return halladas
 
 
@@ -357,7 +391,7 @@ def _continua(linea: str, siguiente: str) -> bool:
 
 
 def _frases(cuerpos: list[str]) -> list[list[int]]:
-    """Las líneas de cada frase: se juntan solo si el nombre de una entidad cruza el salto."""
+    """Las líneas de cada frase: se juntan solo si el nombre de una entidad cruza el salto o lo sigue."""
     frases, i = [], 0
     while i < len(cuerpos):
         hasta, unida = i, cuerpos[i].rstrip()
@@ -368,7 +402,8 @@ def _frases(cuerpos: list[str]) -> list[list[int]]:
             salto = len(candidata)
             candidata = f"{candidata} {cuerpos[j].strip()}"
             plano = _mismo_largo(candidata)
-            if any(a < salto < b for a, b, _ in _entidades(candidata, plano)):
+            # cruza el salto, o empieza justo en la línea siguiente de una frase sin acabar
+            if any(a < salto < b or a == salto + 1 for a, b, _ in _entidades(candidata, plano)):
                 hasta, unida = j, candidata
         frases.append(list(range(i, hasta + 1)) if unida else [i])
         i = hasta + 1
@@ -387,7 +422,7 @@ def _cambiar_entidades(linea: str, voluntariado: bool) -> str:
             continue
         previo = {"del ": "de ", "al ": "a "}.get(m["art"], "")
         nuevo = previo + NEUTRO
-        if not _VINETA.sub("", linea[:inicio]):
+        if _VINETA.fullmatch(linea, 0, inicio):
             nuevo = nuevo[0].upper() + nuevo[1:]
         linea = linea[:inicio] + nuevo + linea[fin:]
     return linea
@@ -474,7 +509,10 @@ def limpiar(texto: str) -> tuple[str, list[str]]:
     cabecera = {i for i in _cabecera(despues) if _es_dato_de_cabecera(_plano(despues[i]))}
     quedan: list[str] = []
     tocadas: set[int] = set()   # posiciones en `antes`
-    cambios = difflib.SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
+    if antes == despues:   # sin bajas que cubrir: comparar miles de líneas iguales tarda al cuadrado
+        cambios = [("equal", 0, len(antes), 0, len(despues))]
+    else:
+        cambios = difflib.SequenceMatcher(None, antes, despues, autojunk=False).get_opcodes()
     for tipo, i1, i2, j1, j2 in cambios:
         if tipo != "equal":
             tocadas.update(range(i1, i2))
