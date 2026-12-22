@@ -25,7 +25,8 @@ def recuento(usuaria_id: int) -> dict:
         datos = perfiles.perfil_modelo(fila).model_dump(mode="json") if fila else {}
     actividades = datos.get("actividades") or []
     otros = [x for k in ("experiencias", "formacion", "certificaciones") for x in datos.get(k) or []]
-    return {"documentos": _cuenta(documentos, limpiar), "respuestas": _cuenta(respuestas, filtrar),
+    return {"documentos": _cuenta(documentos, limpiar),
+            "respuestas": _cuenta(respuestas, lambda t: filtrar(t, contado=True)),   # como la entrevista
             "voluntariados_del_perfil_que_cambiarian": sum(
                 neutralizar_dato(x, actividad=True)[1] for x in actividades),
             "otros_datos_del_perfil_que_cambiarian": sum(neutralizar_dato(x)[1] for x in otros)}
