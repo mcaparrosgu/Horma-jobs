@@ -73,6 +73,8 @@ def _actividad_nueva(p: dict, dato: dict, antigua: int | None = None) -> str | N
     """Una actividad suya con un rasgo personal se guarda solo como periodo cubierto (RF-9.1d, RT-09)."""
     dato = neutralizar_dato(dato, actividad=True)[0]   # RF-15.47: el nombre de la entidad no la convierte
     sensible = _sensible(str(dato.get("descripcion") or ""))
+    if antigua is not None and sensible:
+        return AVISO_DATO_PERSONAL   # RF-15.45: al corregir, la anterior se queda
     if antigua is not None:
         p["actividades"].pop(antigua)
     if sensible:
@@ -98,6 +100,15 @@ def _sin_sensibles(dato: dict) -> tuple[dict | None, bool]:
         if k != "origen" and isinstance(v, str) and _sensible(v):
             limpio[k], quitado = None, True
     return limpio, quitado
+
+
+def _sin_perder(limpio: dict | None, dato: dict | None, anterior: dict | None) -> dict | None:
+    """Al corregir, lo que no se puede guardar no borra lo que había: se queda el valor anterior."""
+    if dato is None or anterior is None:
+        return limpio
+    if limpio is None:
+        return anterior
+    return {k: anterior.get(k) if v is None and dato.get(k) else v for k, v in limpio.items()}
 
 
 def _nueva_version(engine: Engine, usuaria_id: int, cambio: Callable[[dict], str | None],
@@ -248,13 +259,19 @@ def corregir(engine: Engine, usuaria_id: int, campo: str, indice: int | None,
                 raise DatoNoValido("Ese dato no existe.")
             if dato is None:
                 p[campo].pop(indice)
-            elif limpio is None:
-                p[campo].pop(indice)
-            else:
-                p[campo][indice] = _con_origen(limpio)
+                return aviso
+            anterior = p[campo][indice]
+            nuevo = _sin_perder(limpio, dato, anterior)
+            if nuevo is not anterior:
+                p[campo][indice] = _con_origen(nuevo)
             return aviso
         elif campo in UNICOS:
-            p[campo] = None if limpio is None else _con_origen(limpio)
+            anterior = p.get(campo)
+            nuevo = _sin_perder(limpio, dato, anterior)
+            if nuevo is None:
+                p[campo] = None
+            elif nuevo is not anterior:
+                p[campo] = _con_origen(nuevo)
             return aviso
         elif campo == "genero_puestos":
             valor = (dato or {}).get("valor")
@@ -302,7 +319,10 @@ def poner_entidad(engine: Engine, usuaria_id: int, campo: str, indice: int, nomb
         if hecho["numero"] != m[2]:
             texto = dato[k]
             dato[k] = f"{texto[:m.start()]}{m[1]} ({hecho['numero']}){texto[m.end():]}"
-            p[campo][indice] = _con_origen(dato)   # lo suyo manda al rehacer el perfil (RF-10.14)
+            suyo = _con_origen(dato)   # lo suyo manda al rehacer el perfil (RF-10.14)
+            if cv_id := dato["origen"].get("cv_id"):
+                suyo["origen"]["cv_id"] = cv_id   # y se va con su CV (RF-15.13)
+            p[campo][indice] = suyo
 
     def guardar(s) -> None:
         entidades.guardar(s, usuaria_id, hecho["numero"], nombre)
