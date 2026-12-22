@@ -315,7 +315,7 @@ def _entidades(linea: str, plano: str) -> list[tuple[int, int, re.Match]]:
     for m in _ENTIDAD.finditer(plano):
         inicio, fin = m.start("nombre"), m.end()
         cabeza, palabra = m.end("cabeza"), linea[inicio:m.end("cabeza")]
-        if m["cabeza"] == "orgullo" and not palabra.isupper():
+        if m["cabeza"] == "orgullo" and not palabra[0].isupper():
             continue   # «con orgullo» no es el Orgullo
         if m["cabeza"] in _PROPIOS and not (
                 palabra[0].isupper() and linea[cabeza:].lstrip()[:1].isupper()):
