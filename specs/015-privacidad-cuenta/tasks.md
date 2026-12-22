@@ -248,6 +248,8 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     «en» o «y» puede dejar fuera un trozo suyo que no revela nada («… en Acción»), o llevarse lo que venía detrás («la parroquia
     San Juan y el comedor»). «… para extranjeros» sigue contando como dato personal al editar el perfil. Miles de líneas vacías
     con una baja que cubrir tardan segundos.
+    Una copia cifrada por otro nombre que además menciona el borrado fuera del perfil también cae. Un empleo en la misma frase
+    que un voluntariado puede perder el nombre.
 
 ### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril B (D-362); 0 USD
 - [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento

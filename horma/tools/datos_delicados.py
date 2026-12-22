@@ -387,7 +387,8 @@ def _continua(linea: str, siguiente: str) -> bool:
     if resto[:1].islower():
         return True
     return resto[:1].isalnum() and bool(
-        re.search(r"\b(?:de|del|la|las|los|el|y|e|en|contra|san|santa|santo)\s*$", _mismo_largo(linea)))
+        re.search(r"\b(?:de|del|la|las|los|el|y|e|en|contra|san|santa|santo|con|para|a|al|por|un|una)\s*$",
+                  _mismo_largo(linea)))
 
 
 def _frases(cuerpos: list[str]) -> list[list[int]]:
