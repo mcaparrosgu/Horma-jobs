@@ -144,6 +144,7 @@ async function cambiarPerfil(ruta, metodo, cuerpo) {
   avisar(`Hecho: perfil actualizado.${donde}`);
   if (r.datos.aviso) mostrarAvisoDato();
   if (r.datos.nombre_cambiado) avisar(TEXTOS.entidad.escrito);
+  if (r.datos.copias_sin_abrir) avisar(TEXTOS.entidad.sinAbrir(r.datos.copias_sin_abrir), true);
   await cargarPerfil();
 }
 
@@ -334,6 +335,18 @@ function bloqueEntidad(campoNombre, d, indice) {
   }
   caja.append(fila);
   return caja;
+}
+
+// Si al borrar ese CV se va un nombre puesto: el de un dato suyo que no lleva ningún otro (RF-15.13).
+function cvSeLlevaNombre(perfil, nombres, cvId) {
+  const suyos = new Set();
+  const siguen = new Set();
+  for (const x of Object.values(perfil || {}).flat()) {
+    if (!x || typeof x !== "object") continue;
+    const donde = x.origen && x.origen.cv_id === cvId ? suyos : siguen;
+    for (const m of JSON.stringify(x).matchAll(/una entidad social \((\d+)\)/gi)) donde.add(m[1]);
+  }
+  return [...suyos].some((n) => nombres[n] && !siguen.has(n));
 }
 
 // La ventana del permiso: solo «Que salga el nombre» guarda algo; cerrar o el otro botón, nada.
@@ -950,12 +963,17 @@ function tarjetaCv(c, _i, todos) {
       const r = await api(`/api/cv/${c.id}`, { metodo: "DELETE" });
       if (!r.ok) return avisar(r.motivo, true);
       if (esCv && !ultimoCv) sessionStorage.setItem(CLAVE_REHACIENDO, "1");
-      avisar(!esCv ? TEXTOS.cartaEliminada : ultimoCv ? TEXTOS.ultimoCvEliminado : TEXTOS.cvEliminado);
+      const sinAbrir = r.datos.copias_sin_abrir;
+      avisar((!esCv ? TEXTOS.cartaEliminada : ultimoCv ? TEXTOS.ultimoCvEliminado : TEXTOS.cvEliminado)
+        + (sinAbrir ? ` ${TEXTOS.entidad.sinAbrir(sinAbrir)}` : ""), !!sinAbrir);
       await cargarCvs();
       await cargarPerfil();   // el perfil se rehace con los CV que quedan (RF-10.14)
     });
-    conf.append(nodo("span", !esCv ? TEXTOS.confirmarEliminarCarta : ultimoCv ? TEXTOS.confirmarEliminarUltimoCv
-      : TEXTOS.confirmarEliminarCv), si, no);
+    const conNombre = esCv && cvSeLlevaNombre(perfilActual, entidadesActuales.nombres, c.id);
+    const aviso = !esCv ? TEXTOS.confirmarEliminarCarta
+      : ultimoCv ? (conNombre ? TEXTOS.confirmarEliminarUltimoCvConNombre : TEXTOS.confirmarEliminarUltimoCv)
+        : (conNombre ? TEXTOS.confirmarEliminarCvConNombre : TEXTOS.confirmarEliminarCv);
+    conf.append(nodo("span", aviso), si, no);
     li.append(conf);
     no.focus();
   });

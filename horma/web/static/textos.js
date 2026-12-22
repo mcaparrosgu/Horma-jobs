@@ -110,6 +110,9 @@ const TEXTOS = {
     escrito: "Hemos cambiado el nombre de la entidad por «una entidad social», porque puede revelar un dato delicado.",
     leido: (dato) => `Hemos cambiado el nombre de esta entidad por «una entidad social», porque puede revelar un dato delicado. Así lo lee la IA y así sale en tu CV. Si quieres que salga el nombre, ponlo en tu perfil, en ese ${dato}.`,
     enPdf: "En el PDF sale el nombre que pusiste.",
+    sinAbrir: (n) => n === 1
+      ? "No hemos podido abrir una copia enviada para comprobar si lleva el nombre: sigue guardada, cifrada."
+      : `No hemos podido abrir ${n} copias enviadas para comprobar si llevan el nombre: siguen guardadas, cifradas.`,
   },
   maxLote: "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos.",   // RF-10.18b
   actualizandoPerfil: "Actualizando tu perfil con los CV que quedan",   // tras borrar un CV (RF-10.14)
@@ -120,6 +123,8 @@ const TEXTOS = {
   preguntaClase: "No sabemos si este documento es un CV o una carta. ¿Cuál es?",   // RF-10.14b
   confirmarEliminarCv: "¿Eliminar este CV? Rehacemos tu perfil sin él. No se puede deshacer.",   // RF-10.14
   confirmarEliminarUltimoCv: "¿Eliminar tu único CV? Borramos tu perfil y vuelves a «Sube tu CV». No se puede deshacer.",   // RF-10.14
+  confirmarEliminarCvConNombre: "¿Eliminar este CV? Rehacemos tu perfil sin él. También se borran el nombre que pusiste y las copias enviadas que lo llevan. No se puede deshacer.",   // RF-15.13
+  confirmarEliminarUltimoCvConNombre: "¿Eliminar tu único CV? Borramos tu perfil y vuelves a «Sube tu CV». También se borran el nombre que pusiste y las copias enviadas que lo llevan. No se puede deshacer.",
   confirmarEliminarCarta: "¿Eliminar esta carta? No se puede deshacer.",
   cvEliminado: "CV eliminado.",
   ultimoCvEliminado: "CV eliminado. Se ha borrado tu perfil: sube un CV para crearlo de nuevo.",
