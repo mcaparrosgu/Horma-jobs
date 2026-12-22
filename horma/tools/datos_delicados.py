@@ -317,7 +317,7 @@ _CIERRA = re.compile(
     r"|premios|conocimientos|informacion adicional)\b[^,.]{0,30}$")
 _AUN_REVELA = re.compile(
     rf"(?<!\w)(?:cateques?is\w*|vih|{_LGTB}|lesbian\w*|personas trans|catolic\w+|cristian\w+"
-    r"|islam\w*|parroquia\w*|iglesia)(?!\w)")
+    r"|islam\w*|parroquia\w*|iglesia|catequistas?)(?!\w)")
 _SOLO_REVELA = re.compile(_REVELA)
 # Los espacios de delante, solo desde donde empiezan: sin eso, un hueco largo tarda al cuadrado.
 _TRAMO = re.compile(r"((?:(?<!\s)\s+)?(?:[,;|·•]|\s[-–—]\s)\s*)")
@@ -429,6 +429,31 @@ def _cambiar_entidades(linea: str, voluntariado: bool) -> str:
     return linea
 
 
+# «Catequista» ya revela la religión: su papel pasa a «Voluntariado» (RF-15.47).
+_CATEQUISTA = re.compile(
+    r"(?:(?P<sido>\b(?:fui|he sido|era) )|(?P<como> como | de (?=catequista\b))"
+    r"|(?P<voluntaria>(?<=\bvoluntari[oa]) )"
+    r"|(?P<inicio>^[\s#*•·>\-–—]*|[,;:|·•(–—]\s*))"
+    r"catequistas?\b(?P<grado> de (?:primera )?(?:(?:pos)?comunion|confirmacion))?")
+
+
+def _cambiar_catequista(linea: str, suplir: bool) -> str:
+    """Con `suplir`, si la línea no nombraba una entidad, queda dicho que fue en una."""
+    for m in reversed(list(_CATEQUISTA.finditer(_mismo_largo(linea)))):
+        if m["sido"]:
+            nuevo = "Hice voluntariado" if linea[m.start()].isupper() else "hice voluntariado"
+        elif m["inicio"] is not None:
+            resto = linea[m.start():m.end("inicio")]
+            nuevo = resto + ("Voluntariado" if linea[m.end("inicio")].isupper() else "voluntariado")
+        else:   # «voluntaria catequista», «como catequista»: sobra
+            nuevo = ""
+        despues = linea[m.end():]
+        if suplir and NEUTRO not in _mismo_largo(linea) and not despues.startswith(" en "):
+            nuevo += f" en {NEUTRO}"
+        linea = linea[:m.start()] + nuevo + despues
+    return linea
+
+
 def _quitar_lo_que_sigue_revelando(linea: str) -> str:
     """Por tramos entre separadores; si el tramo que revela es el que dice lo que hizo, se va la línea."""
     neutra = NEUTRO in _mismo_largo(linea)
@@ -449,10 +474,11 @@ def _quitar_lo_que_sigue_revelando(linea: str) -> str:
     return "".join(partes)
 
 
-def neutralizar(texto: str, voluntariado: bool = False) -> tuple[str, list[str]]:
+def neutralizar(texto: str, voluntariado: bool = False, suplir: bool = True) -> tuple[str, list[str]]:
     """El texto con «una entidad social» donde un voluntariado nombraba una entidad que puede revelar un dato
     delicado, y las líneas, tal como estaban, que ha cambiado o quitado. Una entidad LGTBI cambia siempre
-    (D-388). Con `voluntariado`, todo el texto lo es (una actividad del perfil)."""
+    (D-388). Con `voluntariado`, todo el texto lo es (una actividad del perfil). Sin `suplir`, «catequista» no
+    añade la entidad: ya la nombra otro campo del mismo dato."""
     lineas = texto.splitlines(keepends=True)
     cuerpos = [unicodedata.normalize("NFC", x.rstrip("\r\n")) for x in lineas]
     frases = _frases(cuerpos)
@@ -475,7 +501,7 @@ def neutralizar(texto: str, voluntariado: bool = False) -> tuple[str, list[str]]
                 _solo_dice_voluntaria(planos[j]) for j in al_lado)
         nueva = _cambiar_entidades(unidas[i], es)
         if es:
-            nueva = _quitar_lo_que_sigue_revelando(nueva)
+            nueva = _quitar_lo_que_sigue_revelando(_cambiar_catequista(nueva, suplir))
         if nueva != unidas[i]:
             primera, ultima = frases[i][0], frases[i][-1]
             fin = lineas[ultima][len(lineas[ultima].rstrip("\r\n")):]
@@ -491,7 +517,9 @@ def neutralizar_dato(dato: dict, actividad: bool = False) -> tuple[dict, bool]:
     Lo que dice un campo («Voluntaria») vale para los demás."""
     textos = [v for k, v in dato.items() if k != "origen" and isinstance(v, str)]
     es = actividad or any(_es_voluntariado(_mismo_largo(v)) for v in textos)
-    nuevo = {k: (neutralizar(v, es)[0] or (NEUTRO if v else v) if k != "origen" and isinstance(v, str) else v)
+    suplir = not any(NEUTRO in p or _entidades(v, p) for v in textos for p in (_mismo_largo(v),))
+    nuevo = {k: (neutralizar(v, es, suplir)[0] or (NEUTRO if v else v)
+                 if k != "origen" and isinstance(v, str) else v)
              for k, v in dato.items()}
     origen = dato.get("origen")
     if isinstance(origen, dict) and isinstance(origen.get("fragmento"), str):

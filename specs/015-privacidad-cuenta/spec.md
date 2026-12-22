@@ -256,6 +256,9 @@ Vale para todo documento subido (CV y cartas).
     de voluntariado u otras actividades o es una actividad del perfil. El nombre puede ir en la línea de al lado.
   - **Lo que lo siga revelando en esa línea** (siglas entre paréntesis, «catequesis para niños», «apoyo a personas LGTBI») se
     quita por tramos entre separadores; si no se puede separar, se quita la línea, como en RF-15.5.
+  - **«Catequista»** ya lo revela: pasa a «Voluntariado» y, si la línea no nombraba una entidad, a «Voluntariado en una
+    entidad social»; se conservan las fechas y el resto. «Catequista, 2019-2021» pasa a «Voluntariado en una entidad
+    social, 2019-2021».
   - **Se queda igual** lo que no revela nada («Cruz Roja», «banco de alimentos», «un hospital») y a quién ayudaba («personas
     mayores», «pacientes»). El texto neutro es el mismo en todos los casos: uno por categoría la delataría.
   - **Un empleo** conserva el nombre («Administrativa en la Parroquia San Juan», «Administrativa en CCOO»), salvo en una entidad
