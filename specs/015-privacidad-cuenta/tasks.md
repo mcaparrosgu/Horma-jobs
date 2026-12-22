@@ -182,7 +182,7 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
 - [x] T50 — 🛑 Corrección por D-387 (voluntariados; RF-15.47 a 15.50, T48 y T49): la firma Mar por su resumen de una página, antes de T43.
   - **Firmado (20-dic, D-388):** «Sí, la firmo (Recomendado)», a «Voluntariados: ¿firmas la corrección de la spec, que cambia una línea roja?»; y los empleos,
     «A · Dejar el nombre (Recomendado)».
-- [ ] T43 — Lo del oficio no se quita, en las dos barreras (RF-15.45).
+- [x] T43 — Lo del oficio no se quita, en las dos barreras (RF-15.45).
   - **Test:** se quedan, en el filtro y en el perfil (extraído y escrito a mano), «Técnico Superior en Imagen para el
     Diagnóstico», «Diagnóstico de averías en vehículos», «Profesora de Religión en primaria», «Enfermera en la Unidad de Salud
     Mental», «Integradora social con población gitana», «Practicante de Contabilidad en Banco Andino», «Colegio Madre de Dios»,
@@ -190,7 +190,8 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     para clientes», «Startup nacida en 2015», «Atención a niños de 3 a 6 años de edad» y «Soy auxiliar de personas con discapacidad»;
     se quitan «Atiendo a personas mayores y tengo discapacidad», «Trabajo con niños. Soy celiaca», «Mi diagnóstico es TDAH» y
     todo lo que hoy ven las dos barreras en sus tests; en una oferta, «personas jóvenes» se sigue viendo.
-- [ ] T44 — Filtro ampliado (RF-15.5 y RF-15.44), también en la edición del perfil, en «ideas para medir logros» y en «Volver a leer».
+  - **Hecho (22-dic; `tests/test_s15_t43_lo_del_oficio.py`):** `sin_lo_del_oficio` y `rasgos_personales(…, de_ella=True)`.
+- [x] T44 — Filtro ampliado (RF-15.5 y RF-15.44), también en la edición del perfil, en «ideas para medir logros» y en «Volver a leer».
   - **Test:** los 12 casos de F27 (H1); «Soy ecuatoriana», «Tengo 42 años y mucha energía», «33 % de discapacidad», «Superé un
     cáncer en 2019», «Miembro del comité de empresa», «Concejala de Podemos», «Permiso de trabajo en vigor», «Nationality: Spanish»,
     «Date of birth: 12/03/1985» y «Data de naixement: 12/03/1985»; «Española», «42 años» y «12/03/1985», solo en la cabecera. Se
@@ -198,7 +199,9 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     «Español, inglés B2», «Permiso de conducir B», «Certificado de manipulación, 12/03/2019» y la fecha de una carta. En los textos de
     `evals/`, lo único nuevo que quita es «Edad: 27 años»; un CV de 28.000 caracteres, en menos de 1 s. Con «Tengo TDAH» escrito en el CV de una
     candidatura, «Volver a leer» no lo manda al modelo y el CV guardado no cambia.
-- [ ] T48 — Voluntariados con texto neutro (RF-15.47), en todo lo que ella sube o escribe.
+  - **Hecho (22-dic; `tests/test_s15_t44_filtro_ampliado.py` y `test_s15_t44_otras_entradas.py`):** tres niveles en
+    `tools/datos_delicados.py`; la cabecera, las líneas hasta el primer apartado (15 como mucho) y «Datos personales».
+- [x] T48 — Voluntariados con texto neutro (RF-15.47), en todo lo que ella sube o escribe.
   - **Test:** cambian, y conservan fechas y tareas, «Voluntaria en…»: «Cáritas», «la parroquia San Juan», «una iglesia cristiana», «la mezquita de la M-30»,
     «la asociación LGTBIQA+ de Sevilla», «LGBT», «LQTBIQA+», «el Orgullo de Madrid», «una asociación de lesbianas», «grupo de apoyo a personas trans», «la
     asociación de VIH», «la Asociación Española contra el Cáncer (AECC)» (sin dejar las siglas), «CCOO», «la campaña de un partido» y «la Asociación de
@@ -208,6 +211,8 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     Parroquia San Juan», «Administrativa en CCOO», «Profesora en el Colegio Católico San José». «Psicóloga en una asociación LGTBI» cambia, no se pierde y admite el nombre (T49).
     Ningún texto de `evals/` cambia. El nombre no está en la base ni en los registros tras subir un CV, editar el perfil, responder la entrevista y editar
     una candidatura. Dos voluntariados en entidades distintas siguen siendo dos al subir otro CV.
+  - **Hecho (22-dic; `tests/test_s15_t48_voluntariados.py`):** `neutralizar`; la subida y la entrevista devuelven
+    `nombres_cambiados`. Los avisos en pantalla van en T47 y T49.
 - [ ] T49 — El nombre en su CV, con permiso (RF-15.48 a 15.50).
   - **Test:** sin elegir, al cerrar la ventana o sin clave maestra, no se guarda nada y el PDF dice «una entidad social»; con «Que salga el nombre», la base
     solo lo tiene cifrado, hay un consentimiento `nombre_entidad` con su texto y el nombre sale en «Tu CV completo», en el CV y en la carta, y no en
