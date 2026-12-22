@@ -14,7 +14,7 @@ from horma.schemas.contacto import Contacto
 from horma.tools.clasificar_documento import clasificar_documento
 from horma.tools.convertir_cv import ArchivoNoValido, convertir_cv
 from horma.tools.datos_delicados import limpiar, neutralizar
-from horma.web import cifrado, legal, originales
+from horma.web import cifrado, entidades, legal, originales
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.originales import carpeta
 from horma.web.repositories import cv as repo
@@ -280,6 +280,15 @@ def cambiar_clase(engine: Engine, usuaria_id: int, cv_id: int, clase: str) -> di
     return {"id": cv_id, "clase": clase}
 
 
+def _quitar_nombres_de(s, usuaria_id: int, cv_id: int) -> None:
+    """RF-15.13 y 15.50: con el CV se van los nombres de entidad puestos en datos que salieron de él."""
+    fila = perfiles.vigente(s)
+    datos = (fila["datos"] if fila else {}).values()
+    suyos = [x for v in datos if isinstance(v, list) for x in v
+             if isinstance(x, dict) and (x.get("origen") or {}).get("cv_id") == cv_id]
+    entidades.quitar(s, usuaria_id, entidades.numeros_en(suyos))
+
+
 def eliminar(engine: Engine, usuaria_id: int, cv_id: int) -> bool:
     """Quita el CV (fila y texto) y, ya confirmado, su archivo. Si era uno de los CV de los que sale el
     perfil,
@@ -291,6 +300,7 @@ def eliminar(engine: Engine, usuaria_id: int, cv_id: int) -> bool:
         if cv is None:
             return False
         repo.eliminar(s, cv_id)
+        _quitar_nombres_de(s, usuaria_id, cv_id)
         if cv["clase"] == "fuente":
             _rehacer_perfil(s, usuaria_id)
         if not perfiles.cvs_fuente(s):
