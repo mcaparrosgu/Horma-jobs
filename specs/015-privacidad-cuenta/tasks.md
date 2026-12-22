@@ -242,6 +242,13 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
   *Recuento, tras fusionar y desplegar, en el servidor (solo lectura, solo cuentas):*
   `docker compose exec api python -m horma.recuento_delicados <id_de_usuaria>`
 
+- [x] T53 — Fallos de la segunda revisión del bloque P (RF-15.13, 15.45, 15.47 y 15.50; cambio pequeño, sin spec nueva).
+  - **Test:** `test_s15_t53_segunda_revision.py`; probado sin base (el de quitar, corregir y borrar el CV, con base, lo corre la CI).
+  - **Límites escritos:** dentro de un voluntariado hay falsos positivos menores («enfermedad del olivo»). Un nombre seguido de
+    «en» o «y» puede dejar fuera un trozo suyo que no revela nada («… en Acción»), o llevarse lo que venía detrás («la parroquia
+    San Juan y el comedor»). «… para extranjeros» sigue contando como dato personal al editar el perfil. Miles de líneas vacías
+    con una baja que cubrir tardan segundos.
+
 ### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril B (D-362); 0 USD
 - [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
   `correo_ofertas`.
