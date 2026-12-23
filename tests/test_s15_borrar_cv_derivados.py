@@ -57,7 +57,7 @@ def test_borrar_un_cv_borra_lo_hecho_con_el_y_conserva_lo_que_escribio_ella(app,
         oferta = _oferta(motor_migrador)
     base = _cv_base(motor_app, u)
     cid = _candidatura(motor_app, u, oferta, base)
-    assert servicio.eliminar(motor_app, u, a) is True
+    assert servicio.eliminar(motor_app, u, a) == {"id": a}
     with sesion_de(motor_app, u) as s:
         # El perfil se rehace con el CV que queda: hasta que esté, la versión vigente se conserva.
         assert s.execute(text("select count(*) from perfiles where id = :i"), {"i": v1}).scalar_one() == 1
@@ -80,7 +80,7 @@ def test_sin_ningun_cv_no_queda_ninguna_version_con_su_texto(app, motor_app):
         a = _cv(s, u, "cv-a")
         origen = {"fuente": "cv", "cv_id": a, "fragmento": "Camarera en Bar Sol"}
         _version(s, u, _perfil([("Camarera", origen)]))
-    assert servicio.eliminar(motor_app, u, a) is True
+    assert servicio.eliminar(motor_app, u, a) == {"id": a}
     with sesion_de(motor_app, u) as s:
         assert s.execute(text("select count(*) from perfiles")).scalar_one() == 0
         assert s.execute(text("select count(*) from origen where entidad = 'perfil'")).scalar_one() == 0

@@ -22,6 +22,7 @@ from horma.schemas.candidatura import (
 )
 from horma.tools.avisos_vigentes import avisos_vigentes
 from horma.tools.como_leeran import linea_ia, linea_persona, linea_programas
+from horma.tools.datos_delicados import neutralizar
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
 from horma.tools.generar_pdf import DISENO_POR_DEFECTO, elegir, generar_pdf
 from horma.tools.leer_pdf import leer_pdf
@@ -35,6 +36,7 @@ from horma.tools.verificar_trazabilidad import (
     citas_del_cv_adaptado,
     verificar_trazabilidad,
 )
+from horma.web import entidades
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import candidaturas as repo
 from horma.web.repositories import entrevista as repo_entrevista
@@ -325,6 +327,8 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
         oferta = repo_ofertas.completas(s, [f["oferta_id"]]).get(f["oferta_id"])
         parcial = _texto_parcial(repo_ofertas.para_original(s, f["oferta_id"]))
         contacto, nombre = servicio_contacto.para_pdf(s)
+        compuesta = _compuesta(s, f)
+        nombre_en_pdf = {k: entidades.lleva_nombre(s, f[k]) for k in ("cv_contenido", "carta_contenido")}
     # RF-13.22: lo eliminatorio sale arriba y no se repite en «No consta en tu CV»; avisa y no frena.
     elim = (eliminatorios(oferta, (perfil or {}).get("datos"), (perfil or {}).get("cv_maestro") or "")
             if oferta else [])
@@ -333,8 +337,9 @@ def detalle(engine: Engine, usuaria_id: int, candidatura_id: int) -> dict:
     maestro = (perfil or {}).get("cv_maestro") or ""
     return {**{k: v for k, v in f.items() if k not in union}, "desfasada": bool(f["desfasada"]),
             "respuestas_nuevas": bool(f["respuestas_nuevas"]),
-            "eliminatorios": elim, "texto_parcial": parcial,
-            "como_lo_leeran": _como_lo_leeran(f, f["oferta_titulo"], contacto, nombre, maestro),
+            "eliminatorios": elim, "texto_parcial": parcial, "nombre_en_pdf": nombre_en_pdf,
+            "como_lo_leeran": _como_lo_leeran(compuesta, f["oferta_titulo"], contacto, nombre,
+                                              entidades.sin_numeros(maestro)),
             "releyendo": releyendo,
             "huecos": sin_eliminatorios(f.get("huecos") or [], elim),
             "oferta": {"id": f["oferta_id"], "titulo": f["oferta_titulo"], "empresa": f["oferta_empresa"]},
@@ -393,14 +398,14 @@ def _avisos(s, c: dict, cv: str, carta: str) -> list[dict]:
     fuentes_carta = [*fuentes_cv, *([texto_oferta(oferta)] if oferta else [])]
     errores_cv = [f"Formato del CV para ATS: {x}" for x in errores_ats(cv)]
     errores_cv += verificar_trazabilidad(cv, c["cv_traza"], fuentes_cv or [""])
-    errores_cv += [f"Rasgo personal en el CV: {x}" for x in rasgos_personales(cv)]
+    errores_cv += [f"Rasgo personal en el CV: {x}" for x in rasgos_personales(cv, de_ella=True)]
     errores_cv += errores_muletillas("cv", cv)
     errores_cv += [f"Estructura del CV: {x}" for x in validar_cv(cv, maestro or None)]
     # Como en el flujo: la carta puede citar el CV adaptado, y esa cita lleva a su línea en el maestro (D-331)
     traza_carta = citas_del_cv_adaptado(c["carta_traza"] or [], c["cv_traza"] or [], cv, fuentes_carta)
     errores_carta = verificar_trazabilidad(
         carta, traza_carta, fuentes_carta or [""], formulas_cortesia=FORMULAS_CORTESIA, por_frase=True)
-    errores_carta += [f"Rasgo personal en la carta: {x}" for x in rasgos_personales(carta)]
+    errores_carta += [f"Rasgo personal en la carta: {x}" for x in rasgos_personales(carta, de_ella=True)]
     errores_carta += errores_muletillas("carta", carta)
     de_la_oferta = aviso_de_oferta(oferta) if oferta else None
     avisos = [*([de_la_oferta] if de_la_oferta else []),
@@ -417,12 +422,13 @@ def editar(engine: Engine, usuaria_id: int, candidatura_id: int, cv: str | None,
         c = _cargar(s, candidatura_id)
         _en_borrador(c)
         _preparada(c)
-        cv_nuevo = c["cv_contenido"] if cv is None else cv
-        carta_nueva = c["carta_contenido"] if carta is None else carta
+        cv_nuevo, del_cv = (c["cv_contenido"], []) if cv is None else neutralizar(cv)   # RF-15.47
+        carta_nueva, de_carta = (c["carta_contenido"], []) if carta is None else neutralizar(carta)
         avisos = _avisos(s, c, cv_nuevo, carta_nueva)
         preparacion = "pendiente_de_ti" if hay_aviso_pendiente(avisos) else "lista"
         repo.guardar_edicion(s, candidatura_id, cv_nuevo, carta_nueva, avisos, preparacion)
-    return {"id": candidatura_id, "avisos": avisos, "preparacion": preparacion}
+    return {"id": candidatura_id, "avisos": avisos, "preparacion": preparacion,
+            **({"nombre_cambiado": True} if del_cv or de_carta else {})}
 
 
 # --- aprobar y transiciones --------------------------------------------------------------------
@@ -438,13 +444,21 @@ def aprobar(engine: Engine, usuaria_id: int, candidatura_id: int, diseno: str | 
         oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
         contacto, nombre = servicio_contacto.para_pdf(s)
         diseno = _diseno(s, usuaria_id, diseno)
-    _exigir_pdf_legible(engine, c, oferta, contacto, nombre, diseno)   # RF-13.20: antes de aprobar
+        compuesta = _compuesta(s, c)
+        lleva = entidades.lleva_nombre(s, c["cv_contenido"], c["carta_contenido"])
+    _exigir_pdf_legible(engine, compuesta, oferta, contacto, nombre, diseno)   # RF-13.20: antes de aprobar
     with sesion_de(engine, usuaria_id) as s:
         c = _cargar(s, candidatura_id)
         _transicionar(s, usuaria_id, c, "aprobada")
         repo.aprobar(s, candidatura_id)
-    _entregar(engine, usuaria_id, c, oferta, contacto, nombre, diseno)
+    if not lleva:   # RF-15.49: un PDF con un nombre no se guarda en claro; se compone al descargarlo
+        _entregar(engine, usuaria_id, c, oferta, contacto, nombre, diseno)
     return {"id": candidatura_id, "estado": "aprobada"}
+
+
+def _compuesta(s, c: dict) -> dict:
+    """La candidatura como sale en sus PDF: con los nombres de entidad que ella pidió (RF-15.49)."""
+    return {**c, **{k: entidades.con_nombres(s, c[k]) for k in ("cv_contenido", "carta_contenido")}}
 
 
 def _titulo_oferta(oferta) -> str:
@@ -590,6 +604,7 @@ def pdfs_en_el_ultimo_diseno(engine: Engine, usuaria_id: int, candidatura_id: in
             return {}
         elegido = _diseno(s, usuaria_id, None)
         contacto, nombre = servicio_contacto.para_pdf(s)
+        c = _compuesta(s, c)
     return {f"{cual}_pdf": generar_pdf(
                 c[f"{cual}_contenido"],
                 f"{'CV' if cual == 'cv' else 'Carta de presentación'} · {c['oferta_titulo'] or 'oferta'}",
@@ -609,6 +624,7 @@ def documento_pdf(engine: Engine, usuaria_id: int, candidatura_id: int, cual: st
         guardado = repo.pdf_guardado(s, candidatura_id, cual) if aprobada and diseno is None else None
         contacto, nombre = servicio_contacto.para_pdf(s)
         elegido = _diseno(s, usuaria_id, diseno)
+        c = _compuesta(s, c)
     if not aprobada:
         raise ErrorCandidatura(403, "Los PDF se pueden descargar cuando apruebas la candidatura.")
     if guardado is not None:
@@ -632,6 +648,7 @@ def vista_previa(engine: Engine, usuaria_id: int, candidatura_id: int, cual: str
             raise ErrorCandidatura(404, "No existe esa candidatura")
         _preparada(c)
         contacto, nombre = servicio_contacto.para_pdf(s)
+        c = _compuesta(s, c)
         canonico = canonico or elegir(perfiles.diseno_pdf(s)) or DISENO_POR_DEFECTO
     texto = c["cv_contenido"] if cual == "cv" else c["carta_contenido"]
     if not (texto or "").strip():
