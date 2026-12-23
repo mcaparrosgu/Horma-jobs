@@ -47,7 +47,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - Colores (23-dic, D-404; RF-21.1 y 21.2): un solo verde, fondos y zonas nuevos e iconos de la app. La muestra del paso 4, quitada.
 
 ### N · `rediseno-menu` · 25-dic
-- [ ] T02 — Menú flotante y las dos direcciones nuevas de RF-21.16 que ya tienen página (RF-21.10 a 21.16).
+- [x] T02 — Menú flotante y las dos direcciones nuevas de RF-21.16 que ya tienen página (RF-21.10 a 21.16).
   - «Entrevista» sale de `perfil.html` a su página, con la vista de hoy. «Envío automático» llega en T04.
   - **Test:** cinco destinos, en orden, con `aria-current`; `/perfil/entrevista` redirige; a 320 y 390 px caben los cinco
     sin desplazamiento; con foco en el último botón de cada pantalla, la barra no lo tapa; el tema se dice y se guarda; el
@@ -145,3 +145,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T14 — 🛑 Puerta del paso 13: un solo lote de Mar en el servidor, unos 30 minutos, en el ordenador y en su móvil: el
   recorrido entero (entrar, filtrar, abrir una oferta, preparar, revisar, responder una pregunta dictando, mirar el
   envío, Cuenta) y «Avísame» con su correo (pedir, confirmar, borrarse).
+  - Cubre también lo que quedaba de 016 T16 y 020 T21 (D-405): móvil y dictado; 390 y 1280 px, en claro y en oscuro.

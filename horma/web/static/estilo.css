@@ -471,21 +471,21 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 
 /* ── Móvil (< 900 px): menú arriba y tarjetas ── */
 @media (max-width: 900px){
-  html{ scroll-padding-top: 112px; }   /* la cabecera va fija, en dos filas (unos 100 px): el foco no queda debajo (RF-20.5, 5; RF-20.27) */
+  html{ scroll-padding-top: 64px; }   /* la cabecera sin menú va fija (una fila): el foco no queda debajo */
+  html:has(.con-menu){ scroll-padding-top: 0; }
   html:has(.cabecera-admin){ scroll-padding-top: 160px; }
   main{ padding: 0 var(--pad-page-m) 3rem; }
   .cabecera{ padding: 8px var(--pad-page-m) 0; min-height: 56px; }
   .cabecera:not(.cabecera-admin){ padding: 4px var(--pad-page-m) 0; min-height: 0; }
-  .cabecera:not(.cabecera-admin) #pestanas{ margin-top: 4px; }
-  .cabecera{ position: sticky; top: 0; z-index: 30; background: var(--bg); flex-wrap: wrap; row-gap: 0; }
+  .cabecera:not(.con-menu){ position: sticky; top: 0; z-index: 30; background: var(--bg); flex-wrap: wrap; row-gap: 0; }
   .cabecera .derecha{ order: 2; }
-  #pestanas, .cabecera-admin nav{
+  .cabecera-admin nav{
     order: 3; flex: 1 1 100%; display: flex; flex-wrap: nowrap; gap: 0; overflow-x: auto; scrollbar-width: none;
     margin: 8px calc(-1 * var(--pad-page-m)) 0; padding: 0 var(--pad-page-m); border-top: var(--bw) solid var(--line);
   }
-  #pestanas::-webkit-scrollbar, .cabecera-admin nav::-webkit-scrollbar{ display: none; }
+  .cabecera-admin nav::-webkit-scrollbar{ display: none; }
   .cabecera-admin nav{ flex: 1 1 100%; }
-  .pestana{ flex: 1 0 auto; justify-content: center; white-space: nowrap; min-height: 48px; padding: 0 14px; font-size: 14px; }
+  .cabecera-admin .pestana{ flex: 1 0 auto; justify-content: center; white-space: nowrap; min-height: 48px; padding: 0 14px; font-size: 14px; }
   h1, .titulo-pantalla{ font-size: clamp(30px, 9.5vw, var(--fs-h1-m)); margin-top: 24px; overflow-wrap: anywhere; }
   .fila-titulo{ margin-top: 24px; }
   .fila-titulo .titulo-pantalla{ margin: 0; }
@@ -534,9 +534,60 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   html{ scroll-padding-top: 0; }
 }
 
+/* ── Menú flotante (spec 021, RF-21.10 a 21.15) ── */
+:root{ --alto-menu: 64px; --ancho-menu: 13rem; }
+.con-menu .menu-pie{ display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.con-menu .pestana{ gap: 10px; }
+.con-menu .pestana svg{ flex: none; }
+.con-menu .pestana .cuenta{
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; padding: 0 0.4em;
+  background: var(--accent); color: var(--on-accent); border: var(--bw) solid var(--accent-strong);
+  border-radius: var(--radius-pill); font-size: var(--fs-label); font-weight: 700; line-height: 1.4;
+}
+.con-menu .pestana.activa .cuenta{ background: var(--surface); color: var(--ink); }
+@media (min-width: 900px){
+  .cabecera.con-menu{
+    position: fixed; top: 16px; bottom: 16px; left: 16px; width: var(--ancho-menu); z-index: 30; overflow-y: auto;
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 16px; padding: 12px;
+    background: var(--surface); border: var(--bw) solid var(--panel-border); border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+  }
+  .cabecera.con-menu nav{ flex: 0 0 auto; flex-direction: column; flex-wrap: nowrap; }
+  .con-menu nav .cuenta{ margin-left: auto; }
+  .con-menu .menu-pie{ margin: auto 0 0; justify-content: space-between; flex-direction: row-reverse; }
+  .con-menu ~ main{ margin-left: max(calc(var(--ancho-menu) + 32px), calc((100% - 1280px) / 2)); }
+}
+@media (max-width: 899.98px){
+  .con-menu nav{
+    position: fixed; left: 4px; right: 4px; bottom: 8px; z-index: 30; margin: 0; padding: 4px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+    background: var(--surface); border: var(--bw) solid var(--panel-border); border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+  }
+  .con-menu nav .pestana{
+    position: relative; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: 52px;
+    padding: 4px 0; white-space: nowrap; font-size: clamp(10px, 3.1vw, 12px);
+  }
+  .con-menu nav .cuenta{ position: absolute; top: 2px; left: calc(50% + 4px); }
+  html:has(.con-menu){ scroll-padding-bottom: calc(var(--alto-menu) + 24px); }
+  body:has(.con-menu){ padding-bottom: calc(var(--alto-menu) + 16px); }
+  .con-menu ~ main .aviso-dato{ bottom: calc(var(--alto-menu) + 16px); }
+  /* con el teclado del móvil abierto, la barra estorba: se oculta mientras se escribe (RF-21.13) */
+  body:has(:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea):focus) .con-menu nav{ display: none; }
+}
+/* Con poca altura, el menú no va fijo (RF-21.13). */
+@media (max-height: 500px){
+  .con-menu nav{ position: static; }
+  html:has(.con-menu){ scroll-padding-bottom: 0; }
+  body:has(.con-menu){ padding-bottom: 0; }
+}
+@media (max-height: 500px) and (min-width: 900px){
+  .cabecera.con-menu{ position: absolute; bottom: auto; }
+}
+
 /* Portada en móvil: sin menú, los dos botones de la cabecera ocupan todo el ancho a partes iguales (RF-6.4b). */
 @media (max-width: 520px){
-  .cabecera:not(:has(nav)) .derecha{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr); width: 100%; padding-bottom: 8px; }
+  .cabecera:not(:has(nav)) .derecha{ display: grid; grid-template-columns: auto minmax(max-content, 1fr); width: 100%; padding-bottom: 8px; }
   .cabecera:not(:has(nav)) .derecha > *{ justify-content: center; text-align: center; white-space: nowrap; padding-inline: 8px; }
 }
 

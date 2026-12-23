@@ -19,7 +19,7 @@ def test_ningun_texto_viejo_queda():
 
 
 def test_el_boton_de_tema_dice_a_cual_cambia():
-    assert 'esOscuro() ? "Tema claro" : "Tema oscuro"' in _js("tema.js")
+    assert 'esOscuro() ? "Cambiar a tema claro" : "Cambiar a tema oscuro"' in _js("tema.js")
 
 
 def test_parar_todo_es_secundario_en_candidaturas_y_en_configuracion():
