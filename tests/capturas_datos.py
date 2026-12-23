@@ -14,7 +14,7 @@ from horma.config import ajustes
 from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.buscar_ofertas import buscar_ofertas
-from horma.web import cifrado, legal
+from horma.web import cifrado, entidades, legal
 from horma.web.buzon.local import Local
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import cv, matches, perfiles
@@ -23,6 +23,8 @@ from horma.web.services.correo import procesar_correo
 from horma.web.services.cv import carpeta
 
 CV = "## Experiencia\nCamarera de sala y barra en Bar Sol, 2020-2023\nManejo de TPV y arqueo de caja"
+# Un voluntariado con el nombre puesto y otro sin él (spec 015, RF-15.48).
+CV += "\n## Otras actividades\nVoluntaria en una entidad social (1), 2019-2021, reparto de alimentos"
 CARTA = "Hola equipo,\nTrabajé en Bar Sol desde 2020 atendiendo sala y barra.\nUn saludo"
 
 motor = create_engine(os.environ["DATABASE_URL"])
@@ -60,6 +62,9 @@ with sesion_de(motor, u) as s:
         "experiencias": [{"puesto": "Camarera de sala y barra", "empresa": "Restaurante Bar Sol de la Plaza",
                           "descripcion": "Atendía sala y barra y hacía el arqueo de caja.",
                           "origen": origen}],
+        "actividades": [{"descripcion": d, "inicio": "2019", "fin": "2021", "origen": origen}
+                        for d in ("Voluntaria en una entidad social (1), reparto de alimentos",
+                                  "Voluntaria en una entidad social, acompañamiento a personas mayores")],
         "preguntas_pendientes": [{"campo": "idiomas", "motivo": "ambiguo",
                                   "pregunta": "¿Qué nivel de inglés tienes?"}],
     }
@@ -121,6 +126,7 @@ with sesion_de(motor, u) as s:
     s.execute(text("update usuarias set contacto = cast(:c as jsonb) where id = :u"),
               {"c": json.dumps({"nombre": "Ana Prueba", "correo": "ana.prueba.correo.largo@ejemplo.test"}),
                "u": u})
+    entidades.guardar(s, u, "1", "Parroquia San Juan Bautista de la Santísima Trinidad")
     s.execute(text("insert into envio_usuaria (usuaria_id, activo, permiso_trabajo) "
                    "values (:u, true, cast(:p as jsonb)) on conflict (usuaria_id) do nothing"),
               {"u": u, "p": json.dumps({"ES": {"puedo": True, "patrocinio": False}})})

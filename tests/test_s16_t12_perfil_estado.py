@@ -120,7 +120,7 @@ def test_los_textos_de_la_entrevista_y_la_fila_de_rf_10_2():
     t = _leer("textos.js")
     assert ("Preguntas de recruiter que respondes por escrito o dictando. "
             "Horma usa lo que cuentas en tus CV y cartas.") in t
-    assert "Horma no guarda los datos delicados" in t
+    assert "Horma quita los datos delicados que detecta" in t
     assert "Incluir preguntas difíciles" in t and "Prefiero no contarlo" in t and "Saltar por ahora" in t
     bloque = t[t.index("entrevista: {\n    titulo"):t.index("leidoAntes")]
     for palabra in ("match", "ATS", "trazabilidad"):

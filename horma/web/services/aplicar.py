@@ -21,7 +21,7 @@ from horma.tools.horario_tanda import local
 from horma.tools.leer_pdf import fallos_graves, leer_pdf
 from horma.tools.puerta_envio import Freno, Puerta, puerta
 from horma.tools.responder_formulario import Datos
-from horma.web import legal
+from horma.web import entidades, legal
 from horma.web.canales.base import Canal, Captcha, FalloDeRed
 from horma.web.canales.guardia import PORTAL
 from horma.web.canales.mentira import CanalDeMentira
@@ -112,6 +112,9 @@ def cargar(s: Session, envio_id: int) -> dict:
     vigencia = repo_ofertas.vigencia_para_redactar(s, c["oferta_id"])
     return {
         "omitir": False, "envio": envio, "candidatura": c, "oferta": oferta, "contacto": contacto,
+        # RF-15.49: los textos como salen en el PDF, y cuál lleva un nombre (su copia va cifrada).
+        "compuesta": {k: entidades.con_nombres(s, c[k]) for k in ("cv_contenido", "carta_contenido")},
+        "lleva_nombre": {k: entidades.lleva_nombre(s, c[f"{k}_contenido"]) for k in ("cv", "carta")},
         "titulo": oferta.titulo or "oferta", "cv_maestro": perfil.get("cv_maestro") or "",
         "diseno": elegir(perfiles.diseno_pdf(s)) or DISENO_POR_DEFECTO,
         "cerrada": bool(vigencia["cerrada"]), "url": vigencia["url"],
@@ -141,9 +144,10 @@ def _pdfs(estado: dict) -> tuple[str, bytes | None, bytes | None]:
     if c["estado"] == "aprobada" and c["cv_pdf"]:   # los que ella aprobó ya pasaron la lectura
         return "comprobado", bytes(c["cv_pdf"]), bytes(c["carta_pdf"]) if c["carta_pdf"] else None
     linea = contacto.linea() or None
-    documentos = [("cv", c["cv_contenido"], f"CV · {estado['titulo']}")]
-    if (c["carta_contenido"] or "").strip():
-        documentos.append(("carta", c["carta_contenido"], f"Carta de presentación · {estado['titulo']}"))
+    textos = estado["compuesta"]
+    documentos = [("cv", textos["cv_contenido"], f"CV · {estado['titulo']}")]
+    if (textos["carta_contenido"] or "").strip():
+        documentos.append(("carta", textos["carta_contenido"], f"Carta de presentación · {estado['titulo']}"))
     hechos: dict[str, bytes] = {}
     resultado = "comprobado"
     try:
@@ -233,7 +237,9 @@ def guardar(s: Session, usuaria_id: int, estado: dict) -> None:
     if estado["cerrada"]:
         return _cambiar(s, envio, "enviala_tu", motivo="La oferta ya no está abierta.", pendientes=[],
                         **comunes)
-    comunes |= {"pdf": estado["pdf"], "cv_pdf": estado["cv_pdf"], "carta_pdf": estado["carta_pdf"],
+    comunes |= {"pdf": estado["pdf"],
+                **{f"{k}_pdf": entidades.proteger(estado[f"{k}_pdf"], estado["lleva_nombre"][k])
+                   for k in ("cv", "carta")},
                 "preparado_en": repo.hora_de_la_base(s)}
     if estado.get("captcha"):
         return _cambiar(s, envio, "enviala_tu", motivo=CAPTCHA, pendientes=[], **comunes)
@@ -242,6 +248,9 @@ def guardar(s: Session, usuaria_id: int, estado: dict) -> None:
 
     # Los datos de RF-11.9 no se copian en claro a la fila: se vuelven a descifrar al enviar.
     etiquetas = {x.id: x.etiqueta for x in estado["formulario"].campos}
+    for r in estado["respuestas"]:   # en un formulario, el texto neutro y sin número (RF-15.49)
+        if isinstance(r.valor, str):
+            r.valor = entidades.sin_numeros(r.valor)
     respuestas = [{**r.model_dump(), "etiqueta": etiquetas.get(r.campo),
                    "valor": None if r.origen == "datos" else r.valor} for r in estado["respuestas"]]
     pausas = [p.model_dump() for p in estado["pausas"]]
@@ -400,7 +409,8 @@ def para_enviar(s: Session, envio: dict) -> tuple[list[Respuesta], dict[str, byt
     respuestas = [Respuesta.model_validate(r) for r in envio["respuestas"]]
     respuestas = [r.model_copy(update={"valor": datos.get(r.dato)}) if r.origen == "datos" else r
                   for r in respuestas]
-    ficheros = {k: bytes(v) for k, v in (("cv", envio["cv_pdf"]), ("carta", envio["carta_pdf"])) if v}
+    ficheros = {k: entidades.abrir(v)
+                for k, v in (("cv", envio["cv_pdf"]), ("carta", envio["carta_pdf"])) if v}
     return respuestas, ficheros
 
 
@@ -421,7 +431,7 @@ def registro(engine: Engine, usuaria_id: int) -> list[dict]:
 
 def documento(engine: Engine, usuaria_id: int, envio_id: int, cual: str) -> bytes | None:
     with sesion_de(engine, usuaria_id) as s:
-        return repo.fichero(s, envio_id, DOCUMENTOS[cual])
+        return entidades.abrir(repo.fichero(s, envio_id, DOCUMENTOS[cual]))
 
 
 # --- programador --------------------------------------------------------------------------------------------

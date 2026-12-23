@@ -42,6 +42,13 @@ async function cargarEntrevista() {
   if (e.estado === "preparando") esperaEntrevista = setTimeout(cargarEntrevista, 3000);
 }
 
+// Lo que el filtro ha quitado o cambiado de lo que acaba de escribir, o `null` si nada.
+function avisoDelFiltro(d) {
+  const lineas = d.lineas_quitadas || [];
+  const cambiado = (d.nombres_cambiados || []).length;
+  return lineas.length || cambiado ? { lineas, texto: cambiado ? TEXTOS.entidad.escrito : "" } : null;
+}
+
 function avisoDeEntrevista() {
   const a = nodo("div", null, "alerta");
   a.setAttribute("role", "status");
@@ -98,6 +105,7 @@ async function guardarRespuesta(p, texto, prefiereNo) {
   const partes = [];
   if (d.estilo === "reanalizando") partes.push(TE.estilo);
   if (d.estilo === "actualizar") { ofertaEstilo = true; partes.push(TE.estiloEditado); }
+  if ((d.nombres_cambiados || []).length) partes.push(TEXTOS.entidad.escrito);
   if ((d.lineas_quitadas || []).length || partes.length) {
     avisoEntrevista = { lineas: d.lineas_quitadas || [], texto: partes.join(" ") };
   }
@@ -206,6 +214,7 @@ async function terminarPorHoy(p, campo) {
   if (r.datos.estilo === "reanalizando") partes.push(TE.estilo);
   if (r.datos.estilo === "actualizar") { ofertaEstilo = true; partes.push(TE.estiloEditado); }
   if (avisoEntrevista?.lineas?.length) partes.push(TE.quitadas);
+  if (avisoEntrevista?.texto?.includes(TEXTOS.entidad.escrito)) partes.push(TEXTOS.entidad.escrito);
   avisoEntrevista = null;
   await cargarEntrevista();
   if (typeof cargarEstilo === "function") await cargarEstilo();
@@ -293,7 +302,7 @@ function editarRespuesta(li, r) {
     if (!campo.campo.value.trim()) return avisar(TE.vacia, true);
     const res = await api(`/api/entrevista/respuestas/${r.id}`, { metodo: "PUT", cuerpo: { respuesta: campo.campo.value } });
     if (!res.ok) return avisar(res.motivo, true);
-    if ((res.datos.lineas_quitadas || []).length) avisoEntrevista = { lineas: res.datos.lineas_quitadas };
+    avisoEntrevista = avisoDelFiltro(res.datos) || avisoEntrevista;
     avisar(TE.guardada);
     await cargarEntrevista();
   });
@@ -332,7 +341,7 @@ function pintarContarAlgoMas() {
       const r = await api("/api/entrevista/respuestas", { metodo: "POST", cuerpo: {
         origen: "contado", pregunta: TE.contar, respuesta: campo.campo.value } });
       if (!r.ok) return avisar(r.motivo, true);
-      if ((r.datos.lineas_quitadas || []).length) avisoEntrevista = { lineas: r.datos.lineas_quitadas };
+      avisoEntrevista = avisoDelFiltro(r.datos) || avisoEntrevista;
       avisar(TE.guardada);
       await cargarEntrevista();
     });

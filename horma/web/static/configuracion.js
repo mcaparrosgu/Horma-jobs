@@ -3,6 +3,7 @@ const TIPOS_CONSENTIMIENTO = {
   envio: "Horma envía por ti", guardar_datos_envio: "Guardar datos para otros envíos",
   permiso_trabajo: "Permiso de trabajo", dictado_nube: "Dictado por voz en la nube",
   cv_original: "Guardar el archivo original de tus documentos",
+  nombre_entidad: "El nombre de la entidad de tus voluntariados",
 };
 
 function fechaCorta(iso) {

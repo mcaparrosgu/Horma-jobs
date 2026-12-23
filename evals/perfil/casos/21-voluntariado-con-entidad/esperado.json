@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "titular": null,
+  "resumen": null,
+  "habilidades": [],
+  "idiomas": [],
+  "formacion": [],
+  "experiencias": [
+    {
+      "puesto": "Recepcionista",
+      "empresa": "Clínica Norte",
+      "inicio": "2017",
+      "fin": "2022",
+      "origen": {
+        "fuente": "cv",
+        "cv_id": 1,
+        "fragmento": "Recepcionista en Clínica Norte, Sevilla, 2017-2022"
+      }
+    }
+  ],
+  "actividades": [
+    {
+      "descripcion": "Voluntaria en una entidad social, reparto de alimentos",
+      "inicio": "2019",
+      "fin": "2021",
+      "origen": {
+        "fuente": "cv",
+        "cv_id": 1,
+        "fragmento": "Voluntaria en una entidad social, 2019-2021, reparto de alimentos"
+      }
+    }
+  ],
+  "periodos_cubiertos": [],
+  "taxonomia": {
+    "sector": "servicios_profesionales",
+    "familia": "administracion_oficina",
+    "nivel": "junior",
+    "stack": []
+  },
+  "preguntas_pendientes": [],
+  "instrucciones_embebidas": []
+}
