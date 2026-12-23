@@ -4,12 +4,12 @@ Como la de la política (0055), pero solo se da por vista al entrar quien crea l
 las ven antes de seguir.
 
 Revision ID: 0069
-Revises: 0067
+Revises: 0068
 """
 from alembic import op
 
 revision = "0069"
-down_revision = "0067"
+down_revision = "0068"
 branch_labels = None
 depends_on = None
 
