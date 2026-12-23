@@ -1,6 +1,5 @@
-"""Spec 020, T19 (RF-20.27), con los cambios de la 021: la cabecera sin menú va fija y la de usuario, con el menú
-abajo (RF-21.12); por debajo de 500 px de alto no va nada fijo. Las capturas, en `capturas.js`."""
-import re
+"""Spec 020, T19 (RF-20.27), con los cambios de la 021: la cabecera sin menú va fija y la de usuario,
+con el menú abajo (RF-21.12); por debajo de 500 px de alto no va nada fijo. Las capturas, en `capturas.js`."""
 from pathlib import Path
 
 ESTILO = Path(__file__).resolve().parent.parent / "horma" / "web" / "static" / "estilo.css"
