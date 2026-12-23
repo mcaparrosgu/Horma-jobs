@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from horma.config import Ajustes, ajustes
 from horma.web.buzon import crear, sns
+from horma.web.services import avisame
 from horma.web.services import correo as servicio
 
 router = APIRouter()
@@ -46,6 +47,9 @@ def _notificacion(engine, a: Ajustes, mensaje: dict) -> None:
     tipo = mensaje.get("notificationType") or mensaje.get("eventType")
     if tipo in ("Bounce", "Complaint"):
         servicio.rebote(engine)
+        detalle = mensaje.get("bounce") or mensaje.get("complaint") or {}
+        afectados = detalle.get("bouncedRecipients") or detalle.get("complainedRecipients") or []
+        avisame.borrar_rebotados(engine, [d["emailAddress"] for d in afectados])  # RF-21.55
     if tipo != "Received":
         return
     accion = mensaje["receipt"]["action"]
