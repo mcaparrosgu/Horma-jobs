@@ -20,7 +20,8 @@ let csrf = "";
     $(`cambios-${clave}`).textContent = `Versión ${d[clave].version}: ${d[clave].cambios}`;
     $(`bloque-${clave}`).hidden = false;
   }
-  $("titulo").textContent = `${nombres.length > 1 ? "Han" : "Ha"} cambiado ${nombres.join(" y ")}`;
+  // «las condiciones» es plural; la política sola, singular.
+  $("titulo").textContent = `${sesion.condiciones_pendientes ? "Han" : "Ha"} cambiado ${nombres.join(" y ")}`;
   document.title = `${$("titulo").textContent} · Horma`;
 })();
 

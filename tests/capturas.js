@@ -193,7 +193,7 @@ const pantallas = (candidatura) => [
   ['condiciones-pago', '/condiciones'],
   ['condiciones-nuevas', '/politica-nueva', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
     const resp = await r.fetch();
-    await r.fulfill({ response: resp, json: { ...(await resp.json()), condiciones_pendientes: true, politica_pendiente: true } });
+    await r.fulfill({ response: resp, json: { ...(await resp.json()), condiciones_pendientes: true } });
   }) }],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
@@ -277,8 +277,11 @@ const pantallas = (candidatura) => [
   let navegador, id, fichero;
   try {
     docker(['compose', 'run', '-d', '--rm', '--no-deps', '--name', COPIA, '-p', `127.0.0.1:${PUERTO}:8000`,
-      // El cobro en «prueba» enseña a la cuenta (admin) la parte del pago de las condiciones (RF-19.21).
-      '-e', 'HORMA_ADMINS=prueba-capturas', '-e', 'HORMA_COBRO_MODO=prueba', 'api']);
+      // El cobro en «prueba» enseña a la cuenta (admin) la parte del pago de las condiciones (RF-19.21);
+      // `CAPTURAS_COBRO=apagado` la quita. La responsable es siempre inventada: las capturas se comparten.
+      '-e', 'HORMA_ADMINS=prueba-capturas', '-e', `HORMA_COBRO_MODO=${process.env.CAPTURAS_COBRO || 'prueba'}`,
+      ...['NOMBRE=Responsable Inventada', 'NIF=00000000T', 'DOMICILIO=Calle Falsa 1, Sevilla',
+        'CORREO=responsable@ejemplo.test'].flatMap((d) => ['-e', `HORMA_RESPONSABLE_${d}`]), 'api']);
     const [uid, cookie, candidatura, pdf] = docker(['exec', '-i', COPIA, 'python', '-'],
       fs.readFileSync(path.join(__dirname, 'capturas_datos.py'), 'utf8')).split(' ');
     id = uid;
