@@ -14,18 +14,7 @@ const COPIA = `horma-capturas-${PUERTO}`;
 let salida = process.argv[2] || path.join(os.tmpdir(), 'horma-capturas');
 let solo = (process.argv[3] || '').split(',').filter(Boolean);   // p. ej. «ofertas,configuracion»
 
-// Muestra del acento (spec 021, T01): `ACENTO=cian node tests/capturas.js ofertas` cambia las dos variables en el
-// navegador, sin tocar la web; `ACENTO=verde`, el de fábrica. Los nombres se piden enteros y van en el archivo.
-const ACENTOS = {
-  verde: { light: ['#c2f8cb', '#1f7a3a'], dark: ['#c2f8cb', '#c2f8cb'] },
-  cian: { light: ['#b2ffff', '#0b6e75'], dark: ['#b2ffff', '#b2ffff'] },
-};
-const ACENTO = process.env.ACENTO;
-if (ACENTO && !ACENTOS[ACENTO]) throw new Error(`ACENTO: ${Object.keys(ACENTOS).join(' o ')}`);
-// Sin carpeta, «ofertas» es el nombre de la pantalla, no la salida.
-const solaPantalla = ACENTO && process.argv[2] && !/[\\/]/.test(process.argv[2]) && !process.argv[3];
-if (solaPantalla) { solo = process.argv[2].split(','); salida = path.join(os.tmpdir(), 'horma-capturas'); }
-const elegida = (n) => !solo.length || solo.some((x) => (ACENTO ? n === x : n.startsWith(x)));
+const elegida = (n) => !solo.length || solo.some((x) => n.startsWith(x));
 
 function playwright() {
   try { return require('playwright'); } catch {}
@@ -361,14 +350,10 @@ const pantallas = (candidatura) => [
           });
           if (preparar) await preparar(ctx);
           const p = await ctx.newPage();
-          const archivo = `${nombre}-${ACENTO ? `${ACENTO}-` : ''}${ancho}-${tema}.png`;
+          const archivo = `${nombre}-${ancho}-${tema}.png`;
           try {
             await p.goto(BASE + ruta, { waitUntil: 'load', timeout: 60000 });
             await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-            if (ACENTO) await p.evaluate(([relleno, fuerte]) => {
-              document.documentElement.style.setProperty('--accent', relleno);
-              document.documentElement.style.setProperty('--accent-strong', fuerte);
-            }, ACENTOS[ACENTO][tema]);
             if (accion) await accion(p);
             if (process.env.AUDITORIA) {   // en lugar de la imagen, la auditoría de accesibilidad (tests/auditoria.js)
               const fallos = await require('./auditoria').auditar(p);

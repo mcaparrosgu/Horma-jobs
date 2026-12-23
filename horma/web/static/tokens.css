@@ -1,6 +1,6 @@
 /* Tokens del aspecto «Calma» (spec 021, sobre la 006). ÚNICA fuente de valores de diseño:
    fuera de este archivo no hay colores, familias, radios ni sombras escritos a mano (RF-6.1, RF-6.9).
-   El acento sale de `--accent` (relleno) y `--accent-strong` (líneas, foco, enlaces y barras); cambiarlo es tocar esas dos.
+   El verde sale de `--accent` (rellenos) y `--accent-strong` (bordes finos, líneas de selección y foco); cambiarlo es tocar esas dos.
    El tema oscuro se escribe dos veces (por preferencia del sistema y por [data-theme]); no hay preprocesado. */
 
 @font-face {
@@ -52,19 +52,19 @@
   --tap: 44px;
 
   /* Color · claro */
-  --bg: #f6f6f2;
-  --surface: #ffffff;
-  --surface-2: #ecece6;
-  --ink: #0a0a0a;
-  --muted: #55554f;
-  --line: #d9d9d2;           /* paneles y separadores */
-  --field-border: #86867f;   /* campos: 3:1 sobre el fondo */
+  --bg: #fbfbfb;
+  --surface: #ffffff;        /* zonas: paneles y lo que agrupa */
+  --surface-2: #eff0f1;
+  --ink: #1a1c1e;
+  --muted: #55585c;
+  --line: #dee0e2;           /* paneles y separadores */
+  --field-border: #85888c;   /* campos: 3:1 sobre el fondo */
   --accent: #c2f8cb;
   --accent-strong: #1f7a3a;
-  --on-accent: #0a0a0a;
+  --on-accent: #1a1c1e;
   --btn-border: var(--accent-strong);
-  --bar-track: #dcdcd5;      /* clara: el relleno se separa de ella 3:1 */
-  --bar-fill: var(--accent-strong);
+  --bar-track: #e4e5e7;      /* clara: el borde del relleno se separa de ella 3:1 */
+  --bar-fill: var(--accent);
   --tab-active-bg: var(--accent);
   --tab-active-fg: var(--on-accent);
   --panel-border: var(--line);
@@ -78,15 +78,15 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0a0a0a;
-    --surface: #161616;
-    --surface-2: #1d1d1d;
-    --ink: #f6f6f2;
-    --muted: #a9a9a2;
-    --line: #2c2c2a;
-    --field-border: #6a6a64;   /* 3:1 sobre la superficie oscura */
+    --bg: #0f1113;
+    --surface: #1a1d20;
+    --surface-2: #23272b;
+    --ink: #f4f5f6;
+    --muted: #a6aaaf;
+    --line: #2c3034;
+    --field-border: #6d7278;   /* 3:1 sobre la superficie oscura */
     --accent-strong: var(--accent);
-    --bar-track: #3a3a36;
+    --bar-track: #353a3f;
     --error: #ff8f87;
     --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
     --tag-l: 0.9;
@@ -95,15 +95,15 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --surface: #161616;
-  --surface-2: #1d1d1d;
-  --ink: #f6f6f2;
-  --muted: #a9a9a2;
-  --line: #2c2c2a;
-  --field-border: #6a6a64;   /* 3:1 sobre la superficie oscura */
+  --bg: #0f1113;
+  --surface: #1a1d20;
+  --surface-2: #23272b;
+  --ink: #f4f5f6;
+  --muted: #a6aaaf;
+  --line: #2c3034;
+  --field-border: #6d7278;   /* 3:1 sobre la superficie oscura */
   --accent-strong: var(--accent);
-  --bar-track: #3a3a36;
+  --bar-track: #353a3f;
   --error: #ff8f87;
   --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   --tag-l: 0.9;

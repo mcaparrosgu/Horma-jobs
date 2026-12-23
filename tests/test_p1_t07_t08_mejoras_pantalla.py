@@ -32,12 +32,12 @@ def test_el_boton_de_archivo_principal_es_primario_y_el_otro_secundario():
     assert 'id="sin-perfil-boton" class="boton"' in leer("ofertas.html")
 
 
-def test_ninguna_barra_lleva_borde_y_la_pista_se_ve_sola():
+def test_ninguna_pista_lleva_borde_y_se_ve_sola():
     css = leer("estilo.css")
     for regla in (".barra-compat{", ".barra-avance .pista{"):
         linea = next(x for x in css.splitlines() if x.startswith(regla))
         assert "outline" not in linea and not re.search(r"border(?!-radius)", linea)
-    assert "--bar-track: #dcdcd5" in leer("tokens.css")
+    assert "--bar-track: #e4e5e7" in leer("tokens.css")
 
 
 def test_el_cuerpo_de_la_ventana_deja_sitio_al_resaltado_de_foco():
