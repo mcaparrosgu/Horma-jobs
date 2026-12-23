@@ -6,7 +6,7 @@ tags: [spec, frontend, rediseno, accesibilidad, correo, privacidad]
 status: active
 sources: [./clarifications.md, ../prd.md, ../system.md, ../006-rediseno-2c/spec.md, ../020-perfil-cuenta/spec.md]
 generated: { at: 2026-12-23 }
-verified: { by: human, at: null }
+verified: { by: human, at: 2026-12-23 }
 stale_after: null
 ---
 
@@ -254,8 +254,12 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   desplegar; los campos de texto y de archivo DEBERÁN estar desactivados, y lo que guardaría algo DEBERÁ decir «En la demo no
   se guarda nada».
 - **RF-21.68** El comando DEBERÁ comprobar lo generado y, SI algo falla, borrarlo y decir qué: ni un correo que no sea de
-  ejemplo, ni claves, ni `hormajobs.com`, ni datos de Mar, ni una petición sin respuesta grabada o hacia fuera al recorrer
+  ejemplo, ni claves, ni `hormajobs.com`, ni una petición sin respuesta grabada o hacia fuera al recorrer
   todas las pantallas con un navegador.
+- **RF-21.68b** *(Línea roja: «mis datos no se suben».)* Los datos de la responsable (nombre, NIF, domicilio y correo) NUNCA
+  DEBERÁN salir en la demo, las capturas, las imágenes de la portada, el vídeo ni los ejemplos. La demo y las capturas
+  DEBERÁN arrancar con una responsable inventada. La comprobación DEBERÁ buscar los valores reales, leídos de `.env` al
+  momento, sin escribirlos en el repositorio ni en su salida; SI no puede leerlos, DEBERÁ fallar.
 - **RF-21.69** La demo DEBERÁ recorrer Ofertas, el detalle, una candidatura revisada, Candidaturas, Entrevista, Perfil y
   Cuenta. Las páginas legales, Admin y la entrada con Google NO DEBERÁN estar.
 
