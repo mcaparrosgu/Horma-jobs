@@ -218,7 +218,7 @@ def test_admin_no_esta_fijo_en_las_pestanas_y_se_pinta_solo_para_admin():
     pestanas = js[js.index("const PESTANAS"):js.index("];", js.index("const PESTANAS"))]
     assert "Admin" not in pestanas and "Ingesta" not in pestanas and "Costes" not in pestanas
     assert "if (yo.admin)" in js and '"Admin"' in js
-    assert js.index('"Admin"') > js.index("for (const [etiqueta, ruta] of PESTANAS)")
+    assert js.index('"Admin"') > js.index("for (const [etiqueta, ruta, dibujo] of PESTANAS)")
 
 
 def test_ingesta_y_costes_llevan_subpestañas_y_no_se_ven_sin_admin():

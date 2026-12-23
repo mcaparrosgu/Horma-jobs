@@ -15,11 +15,11 @@ def _css() -> str:
     return (ESTATICO / "estilo.css").read_text(encoding="utf-8")
 
 
-def test_perfil_tiene_cinco_vistas_en_su_orden_y_cada_una_su_seccion():
+def test_perfil_tiene_cuatro_vistas_en_su_orden_y_cada_una_su_seccion():
     js = _js("perfil.js")
     trozo = js.split("const VISTAS")[1].split("const contadores")[0]
     orden = re.findall(r'\["([a-z-]+)", "[^"]+", "[^"]*"\]', trozo)
-    assert orden == ["por-hacer", "tu-perfil", "documentos", "como-escribes", "entrevista"]
+    assert orden == ["por-hacer", "tu-perfil", "documentos", "como-escribes"]
     for clave in orden:
         assert f'data-vista="{clave}"' in _html()
 
