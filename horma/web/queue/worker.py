@@ -52,6 +52,7 @@ from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools import descargar, dominio, sigue_abierta
 from horma.tools.buscar_ofertas import buscar_ofertas
+from horma.tools.datos_delicados import filtrar
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
 from horma.tools.leer_pagina import leer_pagina
@@ -440,7 +441,10 @@ class _Releer:
                 "guia_estilo": guia["guia"] if guia else None}
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
-        return con_avance(releer.crear(proveedor=d.proveedor), d).run(estado)
+        # RF-15.5: lo que ella editó pasa el filtro en memoria; su texto no cambia.
+        suyo = {k: estado[k] for k in ("cv_contenido", "carta_contenido")}
+        limpio = {k: filtrar(v)[0] if v else v for k, v in suyo.items()}
+        return {**con_avance(releer.crear(proveedor=d.proveedor), d).run({**estado, **limpio}), **suyo}
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_candidaturas.guardar_relectura(s, tarea["entidad_id"], estado)

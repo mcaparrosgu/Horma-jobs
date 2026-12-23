@@ -11,7 +11,7 @@ from pathlib import Path
 
 from sqlalchemy import Engine, text
 
-from horma.web import originales
+from horma.web import entidades, originales
 from horma.web.cifrado import descifrar
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.privacidad.registro import TABLAS
@@ -76,7 +76,7 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                 if t.nombre in ("candidaturas", "envios"):
                     for col, nombre in FICHEROS.items():
                         if f.get(col):
-                            z.writestr(f"{t.nombre}/{f['id']}/{nombre}", bytes(f[col]))
+                            z.writestr(f"{t.nombre}/{f['id']}/{nombre}", entidades.abrir(f[col]))
                 if t.nombre == "datos_envio":  # son suyos: se le dan legibles
                     f = {**f, "valor": descifrar(f["valor"])}
                 limpias.append({k: _valor(v) for k, v in f.items()
@@ -90,6 +90,11 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
         cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
                                 "contacto, google_sub from usuarias where id = :u"),
                          {"u": usuaria_id}).mappings().one()
+        legibles = entidades.nombres(s)
+        if legibles:   # sus nombres, legibles (RF-15.50)
+            cuenta = {**cuenta, "contacto": {**cuenta["contacto"], "entidades": legibles}}
+        elif cuenta["contacto"]:
+            cuenta = {**cuenta, "contacto": {k: v for k, v in cuenta["contacto"].items() if k != "entidades"}}
         z.writestr("cuenta.json", cuenta_json(cuenta))
         z.writestr("LEEME.txt", LEEME.format(fecha=ahora.strftime("%d/%m/%Y")))
     return salida.getvalue()
@@ -138,6 +143,10 @@ def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: i
             s.execute(text("update consentimientos set retirado_en = now() where tipo = :t "
                            "and retirado_en is null"), {"t": tipo})
             rutas = repo_cv.quitar_claves(s)
+        if tipo == "nombre_entidad":  # RF-15.50: todos los nombres y sus copias, ya
+            s.execute(text("update consentimientos set retirado_en = now() where tipo = :t "
+                           "and retirado_en is null"), {"t": tipo})
+            entidades.quitar(s, usuaria_id)
     originales.borrar_archivos(rutas)
     return tipo is not None
 

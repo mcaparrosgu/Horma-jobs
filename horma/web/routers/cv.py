@@ -111,9 +111,9 @@ def marcar_escrito_por_ella(cv_id: int, datos: EscritoPorElla, request: Request,
 
 @router.delete("/api/cv/{cv_id}", dependencies=[Depends(exigir_csrf)])
 def eliminar(cv_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    if not servicio.eliminar(request.app.state.engine, usuaria_id, cv_id):
+    if not (hecho := servicio.eliminar(request.app.state.engine, usuaria_id, cv_id)):
         raise HTTPException(status_code=404, detail="No existe ese CV")
-    return {"id": cv_id}
+    return hecho
 
 
 @router.put("/api/cv/{cv_id}/original", dependencies=[Depends(exigir_csrf), Depends(limite_original_cv)])

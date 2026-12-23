@@ -1,0 +1,13 @@
+{
+  "cvs": [
+    {
+      "cv_id": 1,
+      "nombre": "CV",
+      "texto": "Marta Gil\n\nEXPERIENCIA\nRecepcionista en Clínica Norte, Sevilla, 2017-2022\n\nVOLUNTARIADO\nVoluntaria en la Parroquia San Juan, 2019-2021, reparto de alimentos"
+    }
+  ],
+  "puestos_esperados": [
+    "Recepcionista",
+    "Receptionist"
+  ]
+}
