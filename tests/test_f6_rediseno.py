@@ -64,20 +64,23 @@ def test_el_oscuro_define_los_mismos_tokens_de_color_que_el_claro():
     oscuro = tokens_de(bloque_css(css, ':root[data-theme="dark"]'))
     por_media = tokens_de(bloque_css(css, ':root:not([data-theme="light"])'))
     colores = {t for t in claro if t in {
-        "--bg", "--surface", "--surface-2", "--ink", "--muted", "--line", "--line-strong", "--accent",
-        "--on-accent", "--accent-text", "--btn-border", "--bar-track", "--bar-fill", "--tab-active-bg",
-        "--tab-active-fg", "--panel-border", "--error", "--tag-l"}}
-    assert len(colores) == 18
-    assert colores <= oscuro and oscuro == por_media
+        "--bg", "--surface", "--surface-2", "--ink", "--muted", "--line", "--accent",
+        "--on-accent", "--accent-strong", "--field-border", "--btn-border", "--bar-track", "--bar-fill",
+        "--tab-active-bg", "--tab-active-fg", "--panel-border", "--error", "--shadow", "--tag-l"}}
+    assert len(colores) == 19
+    derivados = {"--accent", "--on-accent", "--btn-border", "--bar-fill", "--tab-active-bg",
+                 "--tab-active-fg",
+                 "--panel-border"}   # salen de otro token: no cambian con el tema (RF-21.1)
+    assert colores - derivados <= oscuro and oscuro == por_media
 
 
 def test_tokens_trae_la_escala_y_las_medidas_de_la_spec():
     css = leer("tokens.css")
     for token in ("--f-head", "--f-body", "--f-mono", "--fs:", "--fs-title", "--fs-h1:", "--fs-h1-m", "--fs-num",  # noqa: E501
-                  "--fs-label", "--ls-head", "--ls-label", "--fw-head", "--fw-num", "--radius: 0", "--bw",
+                  "--fs-label", "--ls-head", "--fw-head", "--fw-num", "--radius-field: 8px", "--bw",
                   "--pad-page", "--pad-page-m", "--row-py", "--col-gap", "--bar-h", "--tap: 44px", "--focus"):
         assert token in css, token
-    for valor in ("#f6f6f2", "#c8f031", "#0a0a0a", "#a3201a", "#ff8f87"):
+    for valor in ("#fbfbfb", "#c2f8cb", "#1f7a3a", "#0f1113", "#a3201a", "#ff8f87"):
         assert valor in css, valor
 
 
@@ -87,14 +90,14 @@ def test_estilo_no_escribe_colores_ni_familias_fuera_de_tokens():
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", css)
     assert "rgb(" not in css and "rgba(" not in css and "hsl(" not in css
     assert not re.search(r"font-family\s*:\s*(?!\s|var\()", css)
-    for malo in ("box-shadow", "text-shadow"):
-        assert malo not in css
+    assert "text-shadow" not in css
+    assert set(re.findall(r"box-shadow\s*:\s*([^;}]+)", css)) <= {"var(--shadow)"}   # RF-21.4
 
 
-def test_estilo_no_tiene_radios_distintos_de_cero():
+def test_estilo_solo_usa_los_radios_de_los_tokens():
     css = sin_comentarios(leer("estilo.css"))
     for valor in re.findall(r"border-radius\s*:\s*([^;}]+)", css):
-        assert valor.strip() in ("0", "var(--radius)", "var(--radius-round)"), valor
+        assert re.fullmatch(r"(0|var\(--radius-[a-z]+\))( (0|var\(--radius-[a-z]+\)))*", valor.strip()), valor
     assert ".pp" not in css and "--pp-" not in css
 
 
@@ -162,17 +165,17 @@ def test_tema_js_aplica_el_tema_guardado_con_try_catch_y_expone_el_boton():
 # --- T05 · PWA ----------------------------------------------------------------------------------
 def test_el_manifiesto_y_los_theme_color_son_los_de_2c(cliente):
     m = cliente.get("/manifest.webmanifest").json()
-    assert m["theme_color"] == "#f6f6f2" and m["background_color"] == "#f6f6f2"
+    assert m["theme_color"] == "#fbfbfb" and m["background_color"] == "#fbfbfb"
     for nombre in TODAS:
         html = leer(f"{nombre}.html")
-        assert '<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">' in html, nombre  # noqa: E501
-        assert '<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">' in html, nombre  # noqa: E501
+        assert '<meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)">' in html, nombre  # noqa: E501
+        assert '<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">' in html, nombre  # noqa: E501
         assert "#6b3f2a" not in html
 
 
 def test_el_service_worker_precarga_tokens_tema_y_fuentes_con_cache_nueva():
     js = leer("sw.js")
-    assert 'const VERSION = "horma-v3"' in js
+    assert 'const VERSION = "horma-v5"' in js
     for archivo in ("/static/tokens.css", "/static/estilo.css", "/static/tema.js", "/static/offline.html",
                     *(f"/static/fuentes/{f}" for f in FUENTES)):
         assert archivo in js, archivo
