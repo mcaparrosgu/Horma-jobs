@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 import scrapy
 
-from horma.ingesta import limpiar
+from horma.ingesta import datos_oferta, limpiar
 from horma.ingesta.middlewares import Parada
 from horma.schemas.fuente import Fuente
 
@@ -81,9 +81,13 @@ class Conector(scrapy.Spider):
         self.parte.cortada = True
         return True
 
-    def emitir(self, elemento: dict, mapeo: dict[str, str]) -> str | None:
-        """Una oferta leída, ya sin datos personales (RT-19)."""
-        o = limpiar.oferta_limpia(elemento, mapeo, extracto=self.trabajo.fuente.extracto)
+    def emitir(self, elemento: dict, mapeo: dict[str, str], campos: dict | None = None) -> str | None:
+        """Una oferta leída, ya sin datos personales (RT-19). `campos` es lo que da la fuente tal cual,
+        cuando el conector ya lo ha traducido en `elemento` (de ahí salen contrato, jornada y modalidad)."""
+        f = self.trabajo.fuente
+        o = limpiar.oferta_limpia(elemento, mapeo, extracto=f.extracto)
+        clave = f.nombre if f.conector == "api_json" else f.conector
+        o.datos.update(datos_oferta.traducir(clave, elemento if campos is None else campos))
         self.visto(o.id_externo)
         return self.trabajo.al_leer(o)
 
