@@ -114,10 +114,11 @@
     {
       "nombre": "himalayas", "origen": "agregador",
       "web": "https://himalayas.app",
-      "url": "https://himalayas.app/jobs/api",
+      "url": "https://himalayas.app/jobs/api/search",
       "metodo": "GET",
       "parametros": {
-        "limit": 20
+        "country": "ES",
+        "sort": "recent"
       },
       "cabeceras": {},
       "variable_clave": null,
@@ -132,7 +133,7 @@
         "caduca": "expiryDate",
         "url": "applicationLink",
         "descripcion": "description",
-        "cursor": "nextCursor"
+        "pagina": "page"
       },
       "cada_horas": 24,
       "atribucion": "Fuente: Himalayas (himalayas.app)",
