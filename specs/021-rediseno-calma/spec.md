@@ -155,7 +155,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   servidas por Horma, con texto alternativo y tamaño reservado. La portada NO DEBERÁ decir nada que Horma no haga hoy (P9), tampoco el envío automático.
 - **RF-21.46** La línea «Al entrar aceptas…» (RF-19.23) DEBERÁ verse entera junto a **cada** botón de entrar.
 - **RF-21.47** Los precios DEBERÁN decir, a la vista: «Todavía no se vende» y, por opción, lo que incluye:
-  - «Pase de 30 días · 9,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.»
+  - «Pase de 30 días · 12,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.»
   - «Paquete de 5 candidaturas · 3,99 € (IVA incluido) · No caduca.»
 
 ### A · «Avísame cuando se pueda comprar» (D-394 y D-399; NFR-04; RF-024)
@@ -191,7 +191,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   esa fila NO se reintenta y se borra en su plazo.
   > **Asunto:** Ya se puede comprar en Horma
   > Hola:
-  > Nos pediste que te avisáramos: ya se puede comprar [el pase de 30 días, 9,99 € / el paquete de 5 candidaturas,
+  > Nos pediste que te avisáramos: ya se puede comprar [el pase de 30 días, 12,99 € / el paquete de 5 candidaturas,
   > 3,99 €], IVA incluido. Está en hormajobs.com.
   > Este es el único correo que te enviamos por esto: al enviártelo borramos tu dirección.
   > ¿Quieres asegurarte? Bórrala aquí: [enlace]

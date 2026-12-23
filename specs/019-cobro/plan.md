@@ -27,7 +27,7 @@ S22). Lo nuevo: un módulo de Stripe, una tabla, un aviso web, tres pantallas, u
 botón de compra (017: hueco `compra`) ─> /comprar/{pase|paquete} ─ dos casillas ─> POST /api/compras
    ─> compras (pendiente; importe de Admin; casillas y condiciones con su versión)
    ─> cobro_stripe.crear_sesion(ref opaca, importe, IVA 21 % incluido, factura, 30 min) ─> 303 a Stripe Checkout
-Stripe Checkout «Pagar 9,99 €» ─┬─> vuelta: /comprar/hecho?compra=ref ─> cobro_stripe.leer_sesion ─┐
+Stripe Checkout «Pagar 12,99 €» ─┬─> vuelta: /comprar/hecho?compra=ref ─> cobro_stripe.leer_sesion ─┐
                                 └─> POST /api/cobro/aviso (firma) ──────────────────────────────────┴─> cobro.confirmar()
 cobro.confirmar(): pendiente → pagada (una vez) + pases.activar(origen=compra) | paquetes(+5) + factura + correo
 Cuenta › Tus compras ─> /cuenta/desistir/{ref} ─> POST /api/compras/{ref}/desistir
@@ -48,7 +48,7 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
   017 (suma de `paquetes` menos `de_paquete`) no cambia de fórmula.
 - **`pases`** (017): `origen` ya admite `compra`. Al desistir, `hasta = now()`; el encadenado siguiente se mueve a
   `desde = now()` con sus días (S17).
-- **`ajustes_sistema`**: `precio_pase_cent` (999) y `precio_paquete_cent` (399), con su fábrica.
+- **`ajustes_sistema`**: `precio_pase_cent` (1299) y `precio_paquete_cent` (399), con su fábrica.
 - **`usuarias`**: `avisos_fin_pase` boolean, `true` de fábrica (RF-19.12). `condiciones_version` y
   `condiciones_vistas_en` van en `0069_s19_condiciones`, con la rama `condiciones` (S33).
 - **Función** (`SECURITY DEFINER`, como `canjear_codigo` de la 017): `confirmar_compra(ref, sesion, pago, importe)`

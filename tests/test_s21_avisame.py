@@ -266,7 +266,7 @@ def test_en_modo_prueba_salen_estos_dos_correos_y_ningun_otro(web, salida, tabla
     assert avisame.escribir_al_confirmado(motor_app, fila["id"])
     aviso = salida.enviados[-1]
     assert aviso["To"] == CORREO and aviso["Subject"] == "Ya se puede comprar en Horma"
-    assert "9,99 €" in aviso.get_content() and set(_fichas(aviso)) == {"borrar"}
+    assert "12,99 €" in aviso.get_content() and set(_fichas(aviso)) == {"borrar"}
     assert not avisame.escribir_al_confirmado(motor_app, fila["id"] + 1)   # solo a confirmados
     with pytest.raises(EnvioBloqueado):
         exigir_correo(CORREO)
