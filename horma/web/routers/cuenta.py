@@ -5,8 +5,16 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from horma.config import ajustes
 from horma.web import legal
-from horma.web.auth.sesion import en_baja, exigir_csrf, exigir_csrf_con_baja, usuaria_actual, usuaria_con_baja
+from horma.web.auth.sesion import (
+    en_baja,
+    es_admin,
+    exigir_csrf,
+    exigir_csrf_con_baja,
+    usuaria_actual,
+    usuaria_con_baja,
+)
 from horma.web.services import cuenta as servicio
 
 router = APIRouter()
@@ -45,14 +53,18 @@ def retirar(consentimiento_id: int, request: Request, usuaria_id: int = Depends(
 
 
 @router.get("/api/legal")
-def textos_legales():
-    """Sin sesión: la responsable (de los ajustes del servidor) y la versión de la política (RF-15.21)."""
-    return legal.datos()
+def textos_legales(request: Request):
+    """Sin sesión: la responsable (de los ajustes del servidor) y las versiones de la política y las
+    condiciones (RF-15.21, RF-19.20)."""
+    return legal.datos(ajustes().cobro_para(es_admin(request)))
 
 
 @router.post("/api/cuenta/politica/vista", status_code=204, dependencies=[Depends(exigir_csrf)])
 def politica_vista(request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
-    servicio.ver_politica(request.app.state.engine, usuaria_id, legal.POLITICA["version"])
+    """Al seguir quedan vistas las dos: la política y las condiciones (RF-19.22)."""
+    condiciones = legal.condiciones(ajustes().cobro_para(es_admin(request)))
+    servicio.ver_textos(request.app.state.engine, usuaria_id, legal.POLITICA["version"],
+                        condiciones["version"])
     return Response(status_code=204)
 
 

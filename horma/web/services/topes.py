@@ -44,6 +44,17 @@ def _leer(s: Session) -> dict:
             "ajustes_fabrica": {k: float(filas[k].fabrica) for k in AJUSTES}}
 
 
+def valores_publicos(engine: Engine) -> dict[str, int]:
+    """Lo que las condiciones de uso dicen de cada plan, con los valores de Admin (spec 019, RF-19.20)."""
+    with sesion_sistema(engine) as s:
+        topes = _leer(s)
+    pase = next(p["valores"] for p in topes["planes"] if p["clave"] == "pase")
+    return {"gratuito_puntuar": int(topes["ajustes"]["gratuito_puntuar"]),
+            "pase_dias": int(topes["ajustes"]["pase_dias"]),
+            "pase_candidaturas": int(pase["candidaturas_periodo"]),
+            "paquete_candidaturas": int(topes["ajustes"]["paquete_candidaturas"])}
+
+
 def resumen(s: Session) -> dict:
     """Para `GET /api/costes`: los topes con sus avisos y el uso agregado."""
     topes = _leer(s)

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cambios en la política · Horma</title>
+  <title>Cambios · Horma</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
@@ -14,9 +14,15 @@
 <body>
   <header class="cabecera"><a class="marca" href="/">Horma</a></header>
   <main class="ancho">
-    <h1 class="titulo-pantalla">Ha cambiado la política de privacidad</h1>
-    <p class="entradilla" id="cambios"></p>
-    <p><a href="/privacidad" target="_blank" rel="noopener">Leer la política completa</a></p>
+    <h1 class="titulo-pantalla" id="titulo">Hay cambios antes de seguir</h1>
+    <section id="bloque-condiciones" hidden>
+      <p class="entradilla" id="cambios-condiciones"></p>
+      <p><a href="/condiciones" target="_blank" rel="noopener">Leer las condiciones completas</a></p>
+    </section>
+    <section id="bloque-politica" hidden>
+      <p class="entradilla" id="cambios-politica"></p>
+      <p><a href="/privacidad" target="_blank" rel="noopener">Leer la política completa</a></p>
+    </section>
     <div class="fila"><button type="button" id="vista" class="primario">Entendido, seguir</button></div>
     <p id="aviso" role="status" class="suave"></p>
   </main>

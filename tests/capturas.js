@@ -188,6 +188,13 @@ const pantallas = (candidatura) => [
     const resp = await r.fetch();
     await r.fulfill({ response: resp, json: { ...(await resp.json()), politica_pendiente: true } });
   }) }],
+  // Spec 019, T05: las condiciones sin la parte del pago (sin sesión) y con ella, y «lo que cambia» de las dos.
+  ['condiciones', '/condiciones', { anonima: true }],
+  ['condiciones-pago', '/condiciones'],
+  ['condiciones-nuevas', '/politica-nueva', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
+    const resp = await r.fetch();
+    await r.fulfill({ response: resp, json: { ...(await resp.json()), condiciones_pendientes: true, politica_pendiente: true } });
+  }) }],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
   // Las cinco vistas de Perfil (spec 020, RF-20.28)
@@ -270,7 +277,8 @@ const pantallas = (candidatura) => [
   let navegador, id, fichero;
   try {
     docker(['compose', 'run', '-d', '--rm', '--no-deps', '--name', COPIA, '-p', `127.0.0.1:${PUERTO}:8000`,
-      '-e', 'HORMA_ADMINS=prueba-capturas', 'api']);
+      // El cobro en «prueba» enseña a la cuenta (admin) la parte del pago de las condiciones (RF-19.21).
+      '-e', 'HORMA_ADMINS=prueba-capturas', '-e', 'HORMA_COBRO_MODO=prueba', 'api']);
     const [uid, cookie, candidatura, pdf] = docker(['exec', '-i', COPIA, 'python', '-'],
       fs.readFileSync(path.join(__dirname, 'capturas_datos.py'), 'utf8')).split(' ');
     id = uid;

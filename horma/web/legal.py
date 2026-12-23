@@ -11,6 +11,24 @@ POLITICA = {
                "llegue a ella, el archivo original de tu CV y los signos al dictar en «Tu entrevista».",
 }
 
+# Condiciones de uso (spec 019, RF-19.20 a 19.22). Con el cobro encendido llevan la parte del pago y son otra
+# versión, así que quien ya las vio las vuelve a ver al entrar.
+CONDICIONES = {
+    "version": "2026-12-23",
+    "fecha": "23 de diciembre de 2026",
+    "cambios": "Son nuevas: qué es Horma y qué no, cómo redacta con IA, qué da cada plan y cómo reclamar.",
+}
+CONDICIONES_CON_PAGO = {
+    "version": "2026-12-23-pago",
+    "fecha": "23 de diciembre de 2026",
+    "cambios": "Ya se puede comprar: precios, factura y cómo desistir en 14 días.",
+}
+
+
+def condiciones(con_pago: bool) -> dict:
+    return CONDICIONES_CON_PAGO if con_pago else CONDICIONES
+
+
 # Texto del aviso del dictado en la nube (spec 016, RF-16.22): cambia si cambia el texto.
 VERSION_DICTADO_NUBE = "2026-12-09"
 CONSENTIMIENTOS = {"dictado_nube": VERSION_DICTADO_NUBE}
@@ -53,12 +71,13 @@ TEXTOS_ENVIO = {
 }
 
 
-def datos() -> dict:
+def datos(con_pago: bool = False) -> dict:
     a = config.ajustes()
     return {
         "responsable": {"nombre": a.horma_responsable_nombre, "nif": a.horma_responsable_nif,
                         "domicilio": a.horma_responsable_domicilio, "correo": a.horma_responsable_correo},
         "politica": POLITICA,
+        "condiciones": condiciones(con_pago),
     }
 
 # El nombre real de una entidad en su CV (spec 015, RF-15.48): solo con «Que salga el nombre», con este texto.

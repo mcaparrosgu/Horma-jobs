@@ -2,13 +2,16 @@
 
 Solo se sirven con sesión; sin ella, a la landing. Los datos los pide cada página a la API
 (que aplica RLS), así que aquí no hay datos de nadie. Las direcciones antiguas redirigen (RF-10.1e)."""
+import re
 from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
-from horma.web.auth.sesion import en_baja, usuaria_de_sesion
+from horma.config import ajustes
+from horma.web.auth.sesion import en_baja, es_admin, usuaria_de_sesion
 from horma.web.services import perfil as servicio_perfil
+from horma.web.services import topes
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -45,6 +48,20 @@ for _ruta, _archivo in {"/privacidad": "privacidad.html", "/proveedores": "prove
     router.add_api_route(_ruta, _publica(_archivo), methods=["GET"], include_in_schema=False)
 
 router.add_api_route("/recuperar", _recuperar, methods=["GET"], include_in_schema=False)
+
+
+def _condiciones(request: Request):
+    """RF-19.20 y 19.21: sin sesión. El servidor quita el bloque que no toca, para que con el cobro apagado no
+    salgan precios ni en el código de la página, y pone los valores de cada plan."""
+    fuera = "sin-pago" if ajustes().cobro_para(es_admin(request)) else "pago"
+    html = (ESTATICOS / "condiciones.html").read_text(encoding="utf-8")
+    html = re.sub(rf"<!--{fuera}-->.*?<!--/{fuera}-->", "", html, flags=re.DOTALL)
+    for clave, valor in topes.valores_publicos(request.app.state.engine).items():
+        html = html.replace("{" + clave + "}", str(valor))
+    return HTMLResponse(html)
+
+
+router.add_api_route("/condiciones", _condiciones, methods=["GET"], include_in_schema=False)
 
 
 for _ruta, _archivo in PAGINAS.items():

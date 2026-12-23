@@ -142,7 +142,7 @@ async function arrancar(activa) {
   }
   const yo = await r.json();
   csrf = yo.csrf;
-  if (yo.politica_pendiente) {   // RF-15.22: la política nueva, antes de seguir
+  if (yo.politica_pendiente || yo.condiciones_pendientes) {   // RF-15.22 y 19.22: lo nuevo, antes de seguir
     location.href = "/politica-nueva";
     return null;
   }

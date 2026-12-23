@@ -48,6 +48,8 @@ with sesion_de(motor, u) as s:
     # Con la política sin ver, todas las pantallas llevarían a /politica-nueva (RF-15.22).
     s.execute(text("select ver_politica(cast(:u as integer), cast(:v as text))"),
               {"u": u, "v": legal.POLITICA["version"]})
+    s.execute(text("select ver_condiciones(cast(:u as integer), cast(:v as text))"),   # igual (RF-19.22)
+              {"u": u, "v": legal.condiciones(ajustes().cobro_para(True))["version"]})
     cv_id = cv.crear(s, u, nombre="Currículum de hostelería y atención al público 2026",
                      nombre_original="curriculum-ana-prueba-hosteleria-2026.pdf", ruta=fichero.name,
                      tipo="pdf", clase="fuente", tamano=len(original), texto=CV,
