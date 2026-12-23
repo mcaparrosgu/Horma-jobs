@@ -37,6 +37,7 @@ class OfertaExtraida(BaseModel):
     remoto: bool | None = None
     modalidad: Modalidad | None = None
     contrato: str | None = None
+    jornada: Literal["completa", "parcial"] | None = None
     salario: Salario | None = None
     idiomas: list[str] = Field(default_factory=list)
     requisitos: list[str] = Field(default_factory=list)

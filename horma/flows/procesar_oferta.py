@@ -3,7 +3,7 @@ llamada al modelo, `analizador-oferta` (RF-10.10, RF-10.20). Sin bucle y sin acc
 recibe el estado y lo devuelve.
 
 Estado de entrada: {"texto": str, "fuente"?: str, "url"?: str, "repetida"?: bool,
-"de_fuente"?: {contrato?, modalidad?}}.
+"de_fuente"?: {contrato?, jornada?, modalidad?}}.
 Estado de salida: además, "oferta" (Oferta completa) y "origenes" ([[campo, línea], ...]).
 """
 from pydantic import BaseModel, Field

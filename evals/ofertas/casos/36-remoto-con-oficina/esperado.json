@@ -1,0 +1,32 @@
+{
+  "titulo": "Contable",
+  "empresa": "Asesoría Miralles",
+  "ubicacion": "Zaragoza",
+  "remoto": false,
+  "modalidad": "hibrido",
+  "contrato": "indefinido",
+  "jornada": null,
+  "salario": null,
+  "idiomas": [],
+  "requisitos": [],
+  "fecha_publicacion": "2026-12-01",
+  "url": null,
+  "instrucciones_embebidas": [],
+  "auditoria": {
+    "fantasma": false,
+    "motivos_fantasma": [],
+    "fraude": false,
+    "senales_fraude": [],
+    "dominio_empresa": null,
+    "empresa_validada": null,
+    "salario_publicado": false,
+    "salario_rango": null,
+    "frase_pedir_salario": "¿Podríais indicarme la banda salarial prevista para el puesto de Contable?"
+  },
+  "taxonomia": {
+    "sector": "servicios_profesionales",
+    "familia": "finanzas_contabilidad",
+    "nivel": "sin_especificar",
+    "stack": []
+  }
+}

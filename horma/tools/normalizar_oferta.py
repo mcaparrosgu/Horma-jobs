@@ -204,7 +204,7 @@ def normalizar_oferta(oferta: OfertaExtraida, texto: str = "") -> NormalizacionO
     return NormalizacionOferta(
         pais=_pais(oferta.ubicacion, oferta.remoto),
         tipo_contrato=_contrato(oferta.contrato),
-        jornada=_jornada(oferta.contrato),
+        jornada=oferta.jornada or _jornada(oferta.contrato),
         idiomas=_idiomas(oferta.idiomas),
         salario_anual_eur_min=minimo,
         salario_anual_eur_max=maximo,

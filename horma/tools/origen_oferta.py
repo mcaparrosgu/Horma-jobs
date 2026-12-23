@@ -48,7 +48,7 @@ DE_LA_FUENTE = "Dato de la fuente"
 def con_origen(texto: str, o: OfertaExtraida,
                de_fuente: dict | None = None) -> tuple[OfertaExtraida, Origenes]:
     """Conserva solo los datos que se pueden localizar en el texto; el resto se descarta. `de_fuente`
-    (contrato y modalidad que da la fuente en un campo propio) gana al analizador (RF-14.38)."""
+    (contrato, jornada y modalidad que da la fuente en un campo propio) gana al analizador (RF-14.38)."""
     origenes: Origenes = []
     datos: dict = {}
 
@@ -74,6 +74,12 @@ def con_origen(texto: str, o: OfertaExtraida,
             else:
                 datos["remoto"] = o.remoto
             origenes.append(("modalidad" if o.modalidad is not None else "remoto", linea))
+
+    if o.jornada:
+        marca = re.search(r"jornada|full.?time|part.?time|tiempo (completo|parcial)", texto, re.I)
+        if marca and (linea := linea_con(texto, marca.group(0))):
+            datos["jornada"] = o.jornada
+            origenes.append(("jornada", linea))
 
     if o.salario:
         s = o.salario
