@@ -102,7 +102,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
 - **RF-15.19** *(Spec 019: lo cambia RF-19.23, que añade las condiciones de uso.)* Bajo «Entrar con Google» DEBERÁ decir: «Al entrar aceptas la política de privacidad y confirmas que
   tienes 16 años o más. De Google solo tomamos un identificador, y tu nombre y tu correo para rellenar tu contacto:
   puedes cambiarlos.»
-- **RF-15.20** «Sube tu CV» DEBERÁ decir, antes de subir: «Horma lee tu CV con un modelo de IA (Claude, de
+- **RF-15.20** *(Spec 021: mismo texto, plegado encima del botón, RF-21.20, al construirse su bloque P.)* «Sube tu CV» DEBERÁ decir, antes de subir: «Horma lee tu CV con un modelo de IA (Claude, de
   Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre completo, tu contacto y tu
   dirección, y las líneas con datos delicados que detectamos (salud, creencias, estado civil, edad, nacionalidad…): te
   enseñamos cuáles. Puede escaparse alguna: mejor no los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo.

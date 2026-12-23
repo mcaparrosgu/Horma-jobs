@@ -122,7 +122,7 @@ requisitos transversales (RT-xx) están en [system.md](../system.md) y las respu
   (P7, P17): etiquetan un correo (`entrevista`, `rechazo`, `piden_informacion` u `otro`) y proponen
   la transición legal, que nunca aplican. Un correo con instrucciones NO DEBERÁ producir ninguna
   propuesta. El texto del correo NO DEBERÁ guardarse (P11).
-- **RF-3.10** El tablero DEBERÁ listar las candidaturas de la usuaria en columnas por estado
+- **RF-3.10** *(Spec 021: el tablero pasa a una sola lista, RF-21.40, al construirse su bloque D.)* El tablero DEBERÁ listar las candidaturas de la usuaria en columnas por estado
   (borrador, aprobada, enviada, entrevista y «Cerradas», plegable), cada una con puesto, empresa y
   fecha del último cambio, y una marca «Te toca revisar» si su preparación quedó en
   `pendiente_de_ti`. Al abrir una candidatura DEBERÁ verse su historial. Funciona en móvil y en

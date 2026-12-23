@@ -153,7 +153,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
 ### B · Activación, regla y Configuración (PRD RF-002; F3-D1, D2, D9; F4-D8; D-179)
 - **RF-11.2** Cada oferta DEBERÁ tener «Envíala por mí» junto a «Preparar candidatura». Al pulsarlo, Horma prepara la
   candidatura si no existe y, si pasa la puerta (RF-11.12), la pone en la tanda siguiente.
-- **RF-11.2b** «Qué buscas» DEBERÁ tener, debajo de los filtros y separado de «Guardar y buscar», el interruptor
+- **RF-11.2b** *(Spec 021: el interruptor pasa a «Envío automático», RF-21.23, al construirse su bloque C.)* «Qué buscas» DEBERÁ tener, debajo de los filtros y separado de «Guardar y buscar», el interruptor
   «Enviar candidaturas por mí», apagado de fábrica.
 - **RF-11.2c** La primera vez que la usuaria use cualquiera de los dos, Horma DEBERÁ pedir confirmación en una ventana
   con: las ofertas que entrarían hoy («Ver cuáles»); la compatibilidad mínima (75) y el tope diario (3, máximo 10);
@@ -180,7 +180,7 @@ Aplicados el 1-dic en el PR de esta parte, antes de firmarla, a petición de Mar
   marcados sin experiencia (RF-12.7), NO DEBERÁN enviar hasta que ella los marque ahí.
 - **RF-11.4b** CUANDO la usuaria pare una oferta de la regla, Horma DEBERÁ preguntarle por qué y proponerle el cambio
   concreto en los filtros. SI para más de una de cada cinco, DEBERÁ proponerle pausar la regla.
-- **RF-11.5** La pantalla «Configuración» (spec 015, PRD RF-012) DEBERÁ tener la sección «Horma envía por ti»: el
+- **RF-11.5** *(Spec 021: pasa a su propia página, RF-21.22, al construirse su bloque C.)* La pantalla «Configuración» (spec 015, PRD RF-012) DEBERÁ tener la sección «Horma envía por ti»: el
   interruptor; compatibilidad mínima y tope diario; hora y días de la tanda; reutilizar respuestas; puestos de envío
   (activar, desactivar, eliminar); permiso de trabajo («puedo trabajar» y «necesito patrocinio», sí o no por país);
   «Guardar para otros envíos» de nacionalidad, fecha de nacimiento y tipo de permiso, apagado de fábrica; su
@@ -295,7 +295,7 @@ ningún modelo. Con el paso 10, RF-11.19b, 11.20 y 11.20b.
   DEBERÁ salir una sola vez al encenderse ese día; nunca dos tandas en un día.
 - **RF-11.21b** La víspera, Horma DEBERÁ avisar por correo y en pantalla: «Mañana a las 8:30 Horma envía estas 3», con
   «Parar» en cada una y el enlace a la política de privacidad de cada empresa.
-- **RF-11.22** Candidaturas DEBERÁ tener arriba el bloque «Horma envía por ti»: activo o no, «Hoy: 1 de 3», «Parar
+- **RF-11.22** *(Spec 021: el bloque pasa a una línea, RF-21.42, al construirse su bloque D.)* Candidaturas DEBERÁ tener arriba el bloque «Horma envía por ti»: activo o no, «Hoy: 1 de 3», «Parar
   todo», la regla con «Ver» y «Pausar», y las listas «Pendientes de ti», «Para mañana» y «Enviadas».
 - **RF-11.22b** «Parar todo» DEBERÁ estar siempre visible y cortar antes del envío siguiente, también con una tanda en
   marcha. Las administradoras DEBERÁN tener un apagado general.

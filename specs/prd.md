@@ -87,7 +87,7 @@ usuaria real.
 
 **Cómo se lee.** El alcance va por **pasos de construcción**, en el orden en que se construyen. Se llaman
 «paso» y no «fase» para no chocar con las fases 0 a 10, ya hechas. El número de spec y el de paso son nombres
-fijos, no el orden: tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8, 12 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
+fijos, no el orden: tras el paso 2 va el 5 (D-095), que se parte en 5 y 5b (D-253). Se construye en dos carriles a la vez (D-260): A, producto (pasos 3, 4, 6, 7, 8, 12, 13 y 8b); B, plataforma e ingesta (cierre del 5, paso 11 en sus dos partes, 5b y lo técnico del 9). Cada paso dice: por qué va ahí, historia, qué incluye, puerta de salida y de qué depende. Quién hace
 qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 
 | Paso | Qué | Spec | Historia | Carril |
@@ -104,6 +104,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 | 7 | Envío y correo, en modo prueba | 011 (parte 2); 015, bloque N | US-001, US-009 | A; el B hace G (buzón y copia) y el bloque N (D-362) |
 | 8 | Gasto por usuaria | 017 | US-006 | A |
 | 12 | Perfil por vistas, la entrevista y «Cuenta» (auditoría F23) | 020 | — | A |
+| 13 | Rediseño «Calma», «Avísame» y demo pública (auditoría F31) | 021 | — | A; el B, la demo y el servidor de «Avísame» |
 | 8b | Cobro y condiciones de uso: se construye apagado y se enciende con el «sí» legal | 019 | — | A |
 | 9 | Salida a usuarias | sin spec propia | — | B, lo técnico; después, las personas |
 | 10 | Envío real y seguir las respuestas | 011 (parte 3 y, de la 2, lo que D-355 deja para después) | US-001, US-007 | — |
@@ -544,6 +545,25 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 - **Depende de:** el paso 6 (la entrevista) y el paso 7 (su parte de Configuración), en `main`. Antes va el bloque S11 de
   la spec 010, que quita lo que sobra (LangGraph y el código de reserva; D-354, D-356 y D-358).
 
+### Paso 13 · Rediseño «Calma», «Avísame» y demo pública (spec 021)
+
+- **Por qué va ahí:** la auditoría F31 encontró que cada pantalla enseña todo a la vez y que quien entra por primera vez
+  no sabe qué hacer. Se arregla antes de las cinco personas y del cobro (D-392, D-398).
+- **Historia:** ninguna nueva; mejora cómo se ven US-001 a US-004 y US-008. «Avísame» prepara US-006.
+- **Qué incluye** (RF-023 a RF-025; RF-012 y RF-014 cambian de sitio, no de función):
+  - Aspecto en calma, con el acento en una sola variable, y un menú flotante con cinco destinos: Ofertas, Candidaturas,
+    Entrevista, Perfil y Cuenta.
+  - Cada pantalla, con menos texto y una acción principal; la entrevista, como conversación; Candidaturas, en una lista.
+  - Portada nueva con los precios y «Todavía no se vende». «Avísame»: un correo único a quien lo pida y lo confirme, y
+    clics por plan sin datos personales (D-394, D-399).
+  - Demo pública con datos inventados, sin servidor ni IA, para el portfolio de Mar (D-400).
+- **Puerta de salida:** capturas de todas las pantallas a 1280 y 390 px, en claro y en oscuro; auditoría de accesibilidad
+  sin fallos; «Avísame» probado con un correo real; la demo, sin avisos de su comprobación; lote de Mar en el servidor.
+  Sobre del paso: 0 USD de modelo.
+- **Spec:** `specs/021-rediseno-calma/`.
+- **Depende de:** el paso 12 y las condiciones de uso (019, bloque de condiciones), en `main`; para encender «Avísame», el
+  correo saliente (DEP-06) y la política nueva publicada.
+
 ### Paso 8b · Cobro y condiciones de uso (spec 019)
 
 - **Por qué va ahí:** cobrar necesita los planes del paso 8 y el «sí» legal. Se
@@ -698,6 +718,9 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 | RF-020 | guardar contrato, jornada y modalidad por separado, tomados por código de los campos de las fuentes cuando los traen, y dejar pedir «solo las que lo dicen» | 014 | 5b |
 | RF-021 | enviar a quien lo pida, con su consentimiento, sus ofertas nuevas por correo cada semana o cada día, sin repetir ninguna y con baja en un toque | 015 | 7 |
 | RF-022 | ordenar Perfil en vistas con un menú que empieza por lo que falta, llevar la entrevista a una vista propia y dar a la cuenta su pestaña, «Cuenta», con el tema y «Salir» | 020 | 12 |
+| RF-023 | enseñar en cada pantalla una acción principal y lo que hace falta para decidirla, con un menú siempre presente de cinco destinos, en calma y cumpliendo WCAG 2.2 AA | 021 | 13 |
+| RF-024 | avisar una sola vez, a quien lo pida y lo confirme por correo, de que Horma se puede comprar, con baja en un toque, borrado con plazo y los clics por plan contados sin datos personales | 021 | 13 |
+| RF-025 | ofrecer una demo pública con datos inventados que funcione sin servidor ni IA y se rehaga con un comando | 021 | 13 |
 
 ### 5.2 Requisitos No Funcionales (NFR) y Criterios de Evaluación (Evals)
 
@@ -817,6 +840,6 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
 - DEP-10: cuenta de Stripe: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con los
   trámites previos, para encenderlo (D-297).
 
-**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-022, NFR-01 a NFR-10, RES-01 a RES-09 y las
+**Control de Trazabilidad:** este PRD mapea contra RF-001 a RF-025, NFR-01 a NFR-10, RES-01 a RES-09 y las
 historias US-001 a US-009. Cada requisito de una spec (RF-N.x) cita el suyo. Las decisiones que lo sostienen y
 las que cambiaron están en `docs/decisiones.md` (documento de trabajo).
