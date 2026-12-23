@@ -36,6 +36,8 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "El buzón de Horma lleva días callado", f"{valor:.0f} días sin correos"
     if tipo == "envio_limite":
         return "Demasiadas copias de correo", f"{valor:.0f} en una hora (tope {umbral:.0f})"
+    if tipo == "envio_avisame":
+        return "«Avísame» ha llegado a su tope", f"{valor:.0f} correos de confirmación hoy"
     if tipo == "envio_rebote":
         return "Un correo rebotado o marcado como no deseado", "mira la lista de supresión de SES"
     if tipo == "gasto_dia":

@@ -11,6 +11,13 @@ POLITICA = {
                "llegue a ella, el archivo original de tu CV y los signos al dictar en «Tu entrevista».",
 }
 
+# «Avísame» (spec 021, RF-21.50): lo que se enseña junto a la casilla y la versión que se guarda al confirmar.
+AVISAME = {
+    "version": "2026-12-23",
+    "texto": "Quiero que Horma me escriba una vez, cuando se pueda comprar. He leído la política de "
+             "privacidad.",
+}
+
 # Condiciones de uso (spec 019, RF-19.20 a 19.22). Con el cobro encendido llevan la parte del pago y son otra
 # versión, así que quien ya las vio las vuelve a ver al entrar.
 CONDICIONES = {
@@ -19,7 +26,7 @@ CONDICIONES = {
     "cambios": "Son nuevas: qué es Horma y qué no, cómo redacta con IA, qué da cada plan y cómo reclamar.",
 }
 CONDICIONES_CON_PAGO = {
-    "version": "2026-12-23-pago",
+    "version": "2026-12-23-pago-2",
     "fecha": "23 de diciembre de 2026",
     "cambios": "Ya se puede comprar: precios, factura y cómo desistir en 14 días.",
 }

@@ -24,6 +24,16 @@ def enviar(destino: str, asunto: str, cuerpo: str, a: Ajustes | None = None,
         exigir_correo(destino)
     except EnvioBloqueado:
         return False
+    return _entregar(destino, asunto, cuerpo, a, entregar)
+
+
+def enviar_de_avisame(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> bool:
+    """La excepción de RT-20 (spec 021, RF-21.57): solo los dos correos de «Avísame», que compone
+    `services/avisame.py`, y solo con «Avísame» encendido. Nada más puede usarla."""
+    return a.horma_avisame and _entregar(destino, asunto, cuerpo, a, None)
+
+
+def _entregar(destino: str, asunto: str, cuerpo: str, a: Ajustes, entregar: Callable | None) -> bool:
     if entregar is None and a.horma_buzon == "ses":
         entregar = _por_ses
     if entregar is None and not a.smtp_host:
