@@ -106,6 +106,20 @@ def crear(s: Session, texto: str, *, fuente_id: int | None = None, clave_id: int
     return oid, "pendiente", True
 
 
+_PALABRA_CONTRATO = {"practicas": "prácticas"}  # como se escribe en `contrato`
+
+
+def datos_de_fuente(s: Session, oferta_id: int, d: dict, *, exactos: bool = False) -> None:
+    """Contrato, jornada y modalidad que da la fuente (RF-14.38, RF-14.39). Con `exactos`, la oferta se va a
+    analizar otra vez y parte de lo que la fuente da ahora: lo que no da queda vacío."""
+    contrato, modalidad = d.get("contrato"), d.get("modalidad")
+    valores = {"tipo_contrato": contrato, "contrato": _PALABRA_CONTRATO.get(contrato, contrato),
+               "jornada": d.get("jornada"), "modalidad": modalidad,
+               "remoto": None if modalidad is None else modalidad == "remoto"}
+    cambios = ", ".join(f"{c}=:{c}" if exactos else f"{c}=coalesce(:{c}, {c})" for c in valores)
+    s.execute(text(f"update ofertas set {cambios} where id=:i"), {"i": oferta_id, **valores})
+
+
 def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
     """Marcas de la fuente, lugar y plazo de una oferta recién entrada; si su URL de candidatura (o su id de
     ATS) ya está en otra, queda agrupada como repetida, sin borrarla (RF-14.13)."""
@@ -126,8 +140,10 @@ _ANALISIS = ("titulo, empresa, ubicacion, remoto, modalidad, contrato, salario_m
              "salario_moneda, idiomas, requisitos, fecha_publicacion, instrucciones_embebidas, fantasma, "
              "motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
              "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack, pais, "
-             "tipo_contrato, idiomas_norm, salario_anual_eur_min, salario_anual_eur_max, titulo_norm")
+             "tipo_contrato, jornada, idiomas_norm, salario_anual_eur_min, salario_anual_eur_max, "
+             "titulo_norm")
 DIAS_HUELLA_BLANDA = 30
+_DE_FUENTE = ("contrato", "tipo_contrato", "jornada", "modalidad", "remoto")  # la suya gana a la heredada
 
 
 def heredar_analisis(s: Session, original_id: int) -> int:
@@ -135,7 +151,8 @@ def heredar_analisis(s: Session, original_id: int) -> int:
     (RF-14.13). Siguen agrupadas y escondidas mientras el original esté abierto."""
     return s.execute(text(
         "update ofertas r set estado='procesada', analisis='hecho', motivo_error=null, procesada_en=now(), "
-        + ", ".join(f"{c}=o.{c}" for c in _ANALISIS.split(", ")) +
+        + ", ".join(f"{c}=coalesce(r.{c}, o.{c})" if c in _DE_FUENTE else f"{c}=o.{c}"
+                    for c in _ANALISIS.split(", ")) +
         " from ofertas o where o.id=:o and o.analisis='hecho' and o.estado='procesada' "
         "and r.repetida_de=o.id and r.analisis='pendiente' and r.usuaria_id is null"),
         {"o": original_id}).rowcount
@@ -234,13 +251,18 @@ def para_procesar(s: Session, oferta_id: int) -> dict:
     dentro de la misma dueña (o dentro del catálogo común): la oferta de otra usuaria no la hace repetida."""
     fila = s.execute(text(
         "select o.texto_crudo, o.url, f.nombre as fuente, o.usuaria_id is not null as propia, "
+        "o.tipo_contrato, o.modalidad, "
         "exists(select 1 from ofertas p "
         "where p.huella = o.huella and p.id < o.id "
         "and p.usuaria_id is not distinct from o.usuaria_id) as repetida "
         "from ofertas o left join fuentes f on f.id = o.fuente_id where o.id=:i"),
         {"i": oferta_id}).mappings().one()
+    # Antes de analizarse, solo la fuente ha podido escribirlos (RF-14.38).
+    de_fuente = {"contrato": _PALABRA_CONTRATO.get(fila["tipo_contrato"], fila["tipo_contrato"]),
+                 "modalidad": fila["modalidad"]}
     return {"texto": fila["texto_crudo"], "url": fila["url"], "fuente": fila["fuente"],
-            "repetida": fila["repetida"], "propia": fila["propia"]}
+            "repetida": fila["repetida"], "propia": fila["propia"],
+            "de_fuente": {} if fila["propia"] else {k: v for k, v in de_fuente.items() if v}}
 
 
 def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str]]) -> None:
@@ -262,7 +284,7 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
         "empresa_validada=:validada, salario_publicado=:publicado, salario_rango=:rango, "
         "frase_pedir_salario=:frase, sector=:sector, familia=:familia, nivel=:nivel, "
         "stack=cast(:stack as jsonb), persona_seleccion=cast(:persona as jsonb), pais=:pais, "
-        "tipo_contrato=:tcontrato, "
+        "tipo_contrato=:tcontrato, jornada=coalesce(jornada, :jornada), "
         "idiomas_norm=cast(:idiomas_norm as text[]), salario_anual_eur_min=:anual_min, "
         "salario_anual_eur_max=:anual_max, titulo_norm=:titulo_norm where id=:id"),
         {"id": oferta_id, "titulo": o.titulo, "empresa": o.empresa, "ubicacion": o.ubicacion,
@@ -277,6 +299,7 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
          "validada": a.empresa_validada, "publicado": a.salario_publicado, "rango": a.salario_rango,
          "frase": a.frase_pedir_salario, "sector": t.sector, "familia": t.familia,
          "nivel": t.nivel, "stack": j(t.stack), "pais": n.pais, "tcontrato": n.tipo_contrato,
+         "jornada": n.jornada,
          "idiomas_norm": n.idiomas, "anual_min": n.salario_anual_eur_min,
          "anual_max": n.salario_anual_eur_max,
          "titulo_norm": normalizar_titulo(o.titulo)})

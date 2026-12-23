@@ -160,7 +160,7 @@ valores salen del CHECK y del `Literal` de `Contrato`. Las preferencias guardada
 | Ashby (por probar) | `employmentType`, `workplaceType` | Contract → freelance; Temporary → temporal; Intern → prácticas | FullTime → completa; PartTime → parcial | Remote, Hybrid, OnSite |
 | Personio (por probar) | `employmentType`, `schedule` | permanent → indefinido; temporary → temporal; intern o trainee → prácticas; freelance → freelance | full-time → completa; part-time → parcial | — |
 | Recruitee (por probar) | `employment_type_code`, `remote`, `hybrid`, `on_site` | su parte de contrato (`…_permanent`, `…_temporary`, `freelance`, `internship`) | su parte de jornada (`fulltime_…`, `parttime_…`) | según la casilla marcada |
-| Workable (por probar) | `type`, `workplace` | contract → vacío; temporary → temporal | full → completa; part → parcial | remote, hybrid, on_site |
+| Workable | `jobtype`, `remote` | temporary → temporal | full-time → completa; part-time → parcial | `remote: true` → remoto |
 | `JobPosting` (por probar) | `employmentType`, `jobLocationType` | CONTRACTOR → freelance; TEMPORARY → temporal; INTERN → prácticas | FULL_TIME → completa; PART_TIME → parcial | TELECOMMUTE → remoto |
 | InfoJobs, API (por probar) | `contractType`, `workingDay`, `teleworking` | Indefinido; De duración determinada → temporal; Formativo → prácticas; Autónomo → freelance; los demás → otro | Completa → completa; Parcial (cualquiera) → parcial | Solo teletrabajo → remoto; Híbrido → híbrido; Presencial → presencial |
 | SAE y Castilla-La Mancha (por probar) | «Jornada» en la ficha; columna «Tipo de jornada» | — | Completa; Parcial | — |

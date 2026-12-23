@@ -77,12 +77,15 @@ def fuentes(s: Session) -> list[dict]:
 
 
 def conocidas(s: Session, fuente_id: int) -> dict:
-    """Lo que ya se sabe de una fuente: sus ofertas (id_externo → huella) y su estado incremental."""
-    filas = s.execute(text("select id_externo, huella from ofertas where fuente_id=:f "
-                           "and id_externo is not null"), {"f": fuente_id}).all()
+    """Lo que ya se sabe de una fuente: sus ofertas (id_externo → huella, y contrato, jornada y modalidad
+    guardados) y su estado incremental."""
+    filas = s.execute(text("select id_externo, huella, tipo_contrato, jornada, modalidad from ofertas "
+                           "where fuente_id=:f and id_externo is not null"), {"f": fuente_id}).all()
     estado = s.execute(text("select estado_incremental from fuentes where id=:f"),
                        {"f": fuente_id}).scalar_one()
-    return {"ofertas": {i: h for i, h in filas}, "estado_incremental": estado}
+    return {"ofertas": {x.id_externo: x.huella for x in filas}, "estado_incremental": estado,
+            "datos": {x.id_externo: {"contrato": x.tipo_contrato, "jornada": x.jornada,
+                                     "modalidad": x.modalidad} for x in filas}}
 
 
 def guardar_estado(s: Session, fuente_id: int, estado: dict) -> None:

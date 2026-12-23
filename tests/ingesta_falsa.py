@@ -80,7 +80,8 @@ class ApiFalsa:
         self.intentos, self.lotes_enviados, self.fallos = [], [], set(fallos)
 
     def conocidas(self, fuente):
-        return {"ofertas": dict(self.conocidas_), "estado_incremental": dict(self.estado)}
+        return {"ofertas": dict(self.conocidas_), "estado_incremental": dict(self.estado),
+                "datos": dict(getattr(self, "datos", {}))}
 
     def guardar_estado(self, fuente, estado):
         self.estado = dict(estado)
