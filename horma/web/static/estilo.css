@@ -437,36 +437,23 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 .solo-lector{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ocultar-movil{ display: initial; }
 
-/* Perfil por vistas (spec 020, RF-20.6 a 20.10): menú de apartados a la izquierda desde 900 px y la vista a la derecha. */
-.pantalla-perfil{ display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 2rem; align-items: start; }
+/* Perfil en pestañas (spec 021, RF-21.17) y «Sube tu CV» (RF-21.20). */
 .vistas-perfil{ min-width: 0; }
-.titulo-vista{ margin: 0 0 1rem; }
-.titulo-vista:focus{ outline: none; }
-.volver-perfil{ display: none; }
-.menu-apartados{ display: flex; flex-direction: column; position: sticky; top: calc(var(--alto-cabecera, 64px) + 1rem); }
-.menu-apartados a{
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); padding: 0 12px;
-  border-left: 3px solid transparent; color: var(--ink); text-decoration: none;
+.apartados-perfil{ display: flex; flex-wrap: wrap; border-bottom: var(--bw) solid var(--line); margin: 0 0 1rem; }
+.apartados-perfil a{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 0 16px;
+  border-bottom: 3px solid transparent; color: var(--ink); text-decoration: none;
 }
-.menu-apartados a:hover{ background: var(--surface-2); }
-.menu-apartados a[aria-current="page"]{ border-left-color: var(--ink); font-weight: 700; }
+.apartados-perfil a:hover{ background: var(--surface-2); }
+.apartados-perfil a[aria-current="page"]{ border-bottom-color: var(--ink); font-weight: 700; }
+#subir{ grid-template-columns: minmax(0, 1fr); }
+.aviso-ia > p, .aviso-ia details > p{ margin: 0; }
 #subir-otro .fila{ align-items: end; }
 .fila.linea-ayuda, .fila.linea-salida{ display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1rem; }
 .linea-ayuda .boton-texto, .linea-salida .boton-texto{ padding-left: 0; padding-right: 0; width: auto; flex: none; }
 .mas-acciones[open]{ flex-basis: 100%; }
 @media (max-width: 900px){
-  /* una columna: la vista y, en `/perfil`, la lista de los otros cuatro apartados debajo (RF-20.10) */
-  .pantalla-perfil{ display: flex; flex-direction: column; align-items: stretch; }
-  .vistas-perfil{ order: 1; }
-  .menu-apartados{ order: 2; position: static; margin-top: 1rem; }
-  .menu-apartados a{ border: var(--bw) solid var(--line); border-bottom-width: 0; background: var(--surface); padding: 0 16px; }
-  .menu-apartados a:last-child{ border-bottom-width: var(--bw); }
-  .menu-apartados a::after{ content: "›"; margin-left: auto; padding-left: 8px; }
-  .menu-apartados a .estado{ margin-left: auto; }
-  .menu-apartados a[aria-current="page"]{ border-left-width: var(--bw); font-weight: inherit; }
-  .menu-apartados a[data-enlace="por-hacer"]{ display: none; }
-  body:not(.perfil-raiz) .menu-apartados{ display: none; }
-  body:not(.perfil-raiz) .volver-perfil{ display: inline-flex; margin-bottom: 0.5rem; }
+  .apartados-perfil a{ flex: 1 1 auto; padding: 0 6px; }
 }
 
 /* ── Móvil (< 900 px): menú arriba y tarjetas ── */

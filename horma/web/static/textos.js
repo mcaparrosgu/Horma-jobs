@@ -196,7 +196,7 @@ const TEXTOS = {
     tareaSinEmpezar: "Cuéntanos tu trayectoria en una entrevista de unos 25 minutos; puedes parar cuando quieras.",
     tareaEmpezar: "Empezar",
     tareaContinuar: "Continuar",
-    sinResponder: (n) => (n === 1 ? "1 sin responder" : `${n} sin responder`),
+    tareaSinResponder: (n) => (n === 1 ? "Responde la pregunta que te queda de la entrevista" : `Responde las ${n} preguntas que te quedan de la entrevista`),
     guardarSeguir: "Guardar y seguir",
     saltar: "Saltar por ahora",
     noContar: "Prefiero no contarlo",
