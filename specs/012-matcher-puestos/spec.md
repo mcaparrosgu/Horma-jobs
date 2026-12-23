@@ -257,8 +257,12 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   6. Otro oficio con todos los exigidos «sí»: entre 30 y 55, salvo RF-12.37 o un perfil sin ninguna experiencia
      (D-091).
   7. Un nivel de la oferta inferior al del perfil no cambia la nota.
+  8. (D-386) El primer requisito exigido «a medias»: máximo 69. Lo primero que se exige se toma como la
+     experiencia central.
+  9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
+     perfil («camarero de pisos» para un camarero): máximo 29.
 
-  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de siete reglas.
+  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de nueve reglas (D-386).
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
   otro oficio. CUANDO cambie «Qué buscas», la nota DEBERÁ recalcularse en código desde la nota del modelo, las
   marcas y la relación guardadas, sin llamar al modelo ni cambiar la huella (RF-12.30h).
