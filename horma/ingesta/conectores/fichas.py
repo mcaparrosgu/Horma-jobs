@@ -150,7 +150,8 @@ class Fichas(Conector):
                 self.parte.vistos.pop(e.clave, None)
                 descartadas[e.clave] = e.marca
                 continue
-            motivo = self.emitir(self.completar(e, datos), MAPEO)
+            oferta = self.completar(e, datos)
+            motivo = self.emitir(oferta, MAPEO, oferta.pop("campos", None))
             if motivo in NO_REPETIR:
                 descartadas[e.clave] = e.marca
             marcas[e.clave] = e.marca
@@ -362,4 +363,5 @@ class Manfred(Sitemap):
         remoto = o.get("remote") == 100
         return {"titulo": o.get("title"), "empresa": o.get("company"), "fecha": publicada,
                 "ubicacion": ", ".join(ciudades) or ("Remoto" if remoto else ""), "remoto": remoto or None,
+                "campos": {"remote": o.get("remote")},
                 "descripcion": "".join(f"<p>{x}</p>" for x in partes if x)}

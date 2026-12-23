@@ -23,13 +23,17 @@ def test_arbeitnow_sigue_su_pagina_siguiente():
     assert [o.id_externo for o in leer_fuente(_semilla("arbeitnow"), web.http(), limite=5)] == ["1", "2"]
 
 
-def test_himalayas_pagina_por_su_cursor_hasta_agotarlo():
-    """Su API no pasa de offset 10000 (4-dic): se sigue `nextCursor`."""
+def test_himalayas_busca_solo_espana_y_pagina_hasta_una_vacia():
+    """Su buscador público (sin clave): `country=ES` incluye lo abierto al mundo; pagina con `page`."""
+    vistas = []
+
     def lista(request):
-        n = int(request.url.params.get("cursor", 0))
-        return httpx.Response(200, json={"jobs": [{"guid": f"g{n}", "title": "Dev"}],
-                                         "nextCursor": str(n + 1) if n < 2 else None})
-    web = Web({"himalayas.app/jobs/api": lista})
+        vistas.append(dict(request.url.params))
+        n = int(request.url.params.get("page", "1"))
+        jobs = [{"guid": f"g{n}", "title": "Dev"}] if n < 4 else []  # las páginas pueden venir cortas
+        return httpx.Response(200, json={"jobs": jobs, "totalCount": 999})
+    web = Web({"himalayas.app/jobs/api/search": lista})
     assert [o.id_externo for o in leer_fuente(_semilla("himalayas"), web.http(), limite=9)] == [
-        "g0", "g1", "g2"]
-    assert len(web.pedidas()) == 3
+        "g1", "g2", "g3"]
+    assert [v.get("page") for v in vistas] == [None, "2", "3", "4"]
+    assert all(v["country"] == "ES" and "limit" not in v for v in vistas)

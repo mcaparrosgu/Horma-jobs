@@ -3,6 +3,8 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from horma.schemas.filtros import Contrato, Jornada
+from horma.schemas.oferta import Modalidad
 from horma.tools.validar_url import validar_url
 from horma.web import limites
 from horma.web.auth import claves
@@ -23,6 +25,13 @@ class NuevaOferta(BaseModel):
     municipio_ine: str | None = Field(default=None, pattern=r"^\d{5}$")
     provincia_ine: str | None = Field(default=None, pattern=r"^\d{2}$")
     comunidad_ine: str | None = Field(default=None, pattern=r"^\d{2}$")
+    # Lo que la fuente da en un campo propio (RF-14.37).
+    contrato: Contrato | None = None
+    jornada: Jornada | None = None
+    modalidad: Modalidad | None = None
+
+    def datos_de_fuente(self) -> dict:
+        return {"contrato": self.contrato, "jornada": self.jornada, "modalidad": self.modalidad}
 
 
 @router.post("/ofertas", status_code=201)
@@ -46,7 +55,7 @@ def crear(datos: NuevaOferta, request: Request, response: Response):
         r = servicio.recibir(engine, datos.texto, fuente=datos.fuente, clave_id=clave_id,
                              id_externo=datos.id_externo, url=datos.url,
                              usuaria_id=usuaria_id, caduca_en=datos.caduca_en,
-                             url_candidatura=datos.url_candidatura,
+                             url_candidatura=datos.url_candidatura, datos=datos.datos_de_fuente(),
                              lugar={c: getattr(datos, c) for c in
                                     ("municipio_ine", "provincia_ine", "comunidad_ine")})
     except servicio.NoPareceOferta as e:
@@ -77,7 +86,7 @@ def crear_lote(datos: LoteOfertas, request: Request):
         try:
             r = servicio.recibir(engine, o.texto, fuente=o.fuente, clave_id=clave.id,
                                  id_externo=o.id_externo, url=o.url, caduca_en=o.caduca_en,
-                                 url_candidatura=o.url_candidatura,
+                                 url_candidatura=o.url_candidatura, datos=o.datos_de_fuente(),
                                  lugar={c: getattr(o, c) for c in
                                         ("municipio_ine", "provincia_ine", "comunidad_ine")})
         except servicio.FuenteNoValida as e:

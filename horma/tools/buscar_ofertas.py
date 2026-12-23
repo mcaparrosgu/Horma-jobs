@@ -21,6 +21,7 @@ Reglas:
   casa con un puesto (una oferta de otra familia entra por su título). Un término excluido en el título
   saca la oferta. Sin familias ni puestos no se filtra por puesto. Un puesto genérico («Manager») solo
   casa con ofertas de la familia del perfil o sin familia (RF-12.9).
+- Contrato y jornada (RF-14.41): sin dato, pasa; con «solo las que lo dicen», no.
 - Lugares (RF-14.33): con alguno, la oferta tiene que casar con uno de ellos; aquí, sin dato, NO pasa.
 - Orden «compatibles»: primero la coincidencia de taxonomía con el perfil y con los puestos marcados,
   después la fecha. Orden «recientes»: solo la fecha. No se descarta nada por el orden."""
@@ -111,10 +112,15 @@ def buscar_ofertas(prefs: Preferencias, taxonomia: Taxonomia | None = None, *,
     if prefs.niveles:
         condiciones.append("(nivel IS NULL OR nivel = 'sin_especificar' OR "
                            f"nivel = ANY({lista('niveles', prefs.niveles)}))")
-    if prefs.contratos:
-        condiciones.append("(tipo_contrato IS NULL OR "
-                           "tipo_contrato IN ('jornada_completa', 'media_jornada') OR "
-                           f"tipo_contrato = ANY({lista('contratos', prefs.contratos)}))")
+    # RF-14.41: sin el dato, la oferta pasa, salvo con «solo las que lo dicen».
+    for columna, grupo, dicho in (("tipo_contrato", "contratos", prefs.solo_contrato_dicho),
+                                  ("jornada", "jornadas", prefs.solo_jornada_dicha)):
+        valores = getattr(prefs, grupo)
+        casa = f"{columna} = ANY({lista(grupo, valores)})" if valores else None
+        if dicho:
+            condiciones.append(casa or f"{columna} IS NOT NULL")
+        elif casa:
+            condiciones.append(f"({columna} IS NULL OR {casa})")
     if prefs.paises:
         extra = " OR remoto IS TRUE" if "REMOTO" in prefs.paises else ""
         condiciones.append("(pais IS NULL OR pais = 'REMOTO' OR "

@@ -108,7 +108,9 @@ def actualizar_fuente(engine: Engine, fuente_id: int, f: Fuente) -> None:
 def resumen(engine: Engine) -> dict:
     with sesion_sistema(engine) as s:
         lista = repo.fuentes(s)
+        datos = repo.datos_por_fuente(s)
         for f in lista:
+            f["datos_oferta"] = datos.get(f["id"])
             f["calificacion"] = repo.ultima_calificacion(s, dominio.de_calificacion(f["web"]) or "")
             f["apta"], f["solo_extracto"] = es_apta(s, f), solo_extracto(s, f)
             f["sin_copiar"], f["a_permiso"] = sin_copiar(s, f), a_permiso(s, f)
