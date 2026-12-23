@@ -75,6 +75,14 @@ def lo_de_la_usuaria(s: Session, usuaria_id: int) -> dict | None:
     for c in ("titular", "resumen"):
         if datos[c] and datos[c]["origen"]["fuente"] == "usuaria":
             suyo[c] = datos[c]
+    # RF-15.13: lo que venía de un CV que ya no está no pasa a la versión nueva, aunque ella lo retocara.
+    quedan = set(s.execute(text("select id from cv_archivos")).scalars())
+
+    def sigue(x: dict) -> bool:
+        return x["origen"].get("cv_id") is None or x["origen"]["cv_id"] in quedan
+
+    suyo = {c: [x for x in v if sigue(x)] if isinstance(v, list) else v
+            for c, v in suyo.items() if isinstance(v, list) or sigue(v)}
     suyo["genero_puestos"] = datos.get("genero_puestos")
     # Lo que propuso guardar y aún no ha confirmado sigue en «Por resolver» (RF-10.15d).
     suyo["propuestas"] = [p for p in datos["preguntas_pendientes"] if p["campo"] == CAMPO_PROPUESTA]

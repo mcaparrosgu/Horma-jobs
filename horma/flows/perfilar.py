@@ -25,7 +25,7 @@ from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools.componer_cv_maestro import componer_cv_maestro
 from horma.tools.copia_ciega import copia_ciega
-from horma.tools.datos_delicados import PERIODO_CUBIERTO
+from horma.tools.datos_delicados import NEUTRO, PERIODO_CUBIERTO, neutralizar_dato, sin_numeros
 from horma.tools.detectar_huecos import MESES
 from horma.tools.puestos_del_perfil import puestos_del_perfil
 from horma.tools.rasgos_personales import AVISO_DATO_PERSONAL, rasgos_personales
@@ -70,7 +70,7 @@ def _contradicciones(campo: str, items: list[dict], clave_nombre: str, clave_lug
     """Mismo puesto (o titulación) en el mismo sitio con periodos distintos en CV distintos."""
     grupos: dict[tuple, list[dict]] = {}
     for x in items:
-        if x.get(clave_lugar):
+        if x.get(clave_lugar) and not _es_neutra(x):
             grupos.setdefault((_plano(x[clave_nombre]), _plano(x[clave_lugar])), []).append(x)
     quitar: set[int] = set()
     pendientes: list[dict] = []
@@ -116,12 +116,17 @@ def _genero_puestos(perfil: dict) -> list[dict]:
                        ["femenino", "masculino"])]
 
 
+def _rasgos_de_ella(texto: str) -> list[str]:
+    """Todo lo que se mira aquí sale de sus CV o lo escribió ella (RF-15.45)."""
+    return rasgos_personales(texto, de_ella=True)
+
+
 def _actividades_sin_sensibles(actividades: list[dict]) -> tuple[list[dict], list[dict]]:
     """Una actividad con un rasgo personal (salud, familia…) se convierte en un periodo cubierto, solo con
     fechas, y se descarta su texto y su cita (RF-9.1d, RT-09). Sin fecha de inicio válida, se descarta."""
     quedan, periodos = [], []
     for a in actividades:
-        if not (rasgos_personales(a["descripcion"]) or rasgos_personales(a["origen"]["fragmento"])):
+        if not (_rasgos_de_ella(a["descripcion"]) or _rasgos_de_ella(a["origen"]["fragmento"])):
             quedan.append(a)
             continue
         try:
@@ -180,14 +185,17 @@ def _limpiar_datos(datos: dict) -> tuple[bool, list[dict]]:
     una actividad con rasgo queda como periodo; `titular`/`resumen` y `nombre` con rasgo se vacían. Devuelve
     si quitó algo y los periodos cubiertos nuevos. Tolera campos que falten."""
     quitado = False
+    for campo in (*(c for c, _, _ in _LISTAS), "actividades"):   # RF-15.47: antes de descartar nada
+        if campo in datos:
+            datos[campo] = [neutralizar_dato(x, campo == "actividades")[0] for x in datos[campo] or []]
     for campo, nombre, opcionales in _LISTAS:
         limpios = []
         for x in datos.get(campo) or []:
-            if rasgos_personales(str(x.get(nombre) or "")) or rasgos_personales(_fragmento(x)):
+            if _rasgos_de_ella(str(x.get(nombre) or "")) or _rasgos_de_ella(_fragmento(x)):
                 quitado = True
                 continue
             for o in opcionales:
-                if x.get(o) and rasgos_personales(x[o]):
+                if x.get(o) and _rasgos_de_ella(x[o]):
                     x[o] = None
                     quitado = True
             limpios.append(x)
@@ -198,7 +206,7 @@ def _limpiar_datos(datos: dict) -> tuple[bool, list[dict]]:
     quitado = quitado or len(datos["actividades"]) < len(actividades)
     for campo in _UNICOS:
         dato = datos.get(campo)
-        if dato and (rasgos_personales(dato.get("valor") or "") or rasgos_personales(_fragmento(dato))):
+        if dato and (_rasgos_de_ella(dato.get("valor") or "") or _rasgos_de_ella(_fragmento(dato))):
             datos[campo] = None
             quitado = True
     return quitado, periodos
@@ -216,8 +224,14 @@ _VACIAS = (("experiencias", "No encuentro experiencia en tu CV. ¿Quieres añadi
            ("idiomas", "No encuentro idiomas en tu CV. ¿Quieres añadirlos?"))
 
 
+def _es_neutra(x: dict) -> bool:
+    return any(NEUTRO in str(v).lower() for k, v in x.items() if k != "origen")
+
+
 def _clave(x: dict, nombre: str, lugar: str | None) -> tuple:
-    return (_plano(str(x.get(nombre) or "")), _plano(str(x.get(lugar) or "")) if lugar else "")
+    clave = tuple(_plano(sin_numeros(str(x.get(c) or ""))) if c else "" for c in (nombre, lugar))
+    # Dos entidades distintas se llaman igual una vez neutras: las separan las fechas (RF-15.47).
+    return (*clave, _periodo(x)) if _es_neutra(x) else clave
 
 
 def resumenes_por_cv(perfil: dict, cvs: list[dict]) -> None:
@@ -227,7 +241,7 @@ def resumenes_por_cv(perfil: dict, cvs: list[dict]) -> None:
         datos = []
         for c in cvs:
             texto = extraer(c["texto"])
-            if texto and not rasgos_personales(texto):
+            if texto and not _rasgos_de_ella(texto):
                 datos.append({"valor": texto,
                               "origen": {"fuente": "cv", "cv_id": c["cv_id"], "fragmento": texto}})
         perfil[lista] = datos
@@ -329,10 +343,10 @@ def crear(proveedor: Proveedor | None = None) -> PlainFlow:
         perfil = e["extraccion"]["perfil"]
         quitado, perfil["periodos_cubiertos"] = _limpiar_datos(perfil)
         perfil["periodos_cubiertos"] = _cubiertos(perfil, [c["texto"] for c in e["cvs"]])
-        quitado = quitado or any(rasgos_personales(c["texto"]) for c in e["cvs"])
+        quitado = quitado or any(_rasgos_de_ella(c["texto"]) for c in e["cvs"])
         perfil["preguntas_pendientes"] = [
             p for p in perfil["preguntas_pendientes"]
-            if not rasgos_personales(" ".join([p["pregunta"], *p["opciones"]]))]
+            if not _rasgos_de_ella(" ".join([p["pregunta"], *p["opciones"]]))]
         if quitado:  # RF-11.25: se le dice siempre, con el mismo texto que al editar el perfil
             _aviso_dato_personal(perfil)
         return e

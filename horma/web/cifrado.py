@@ -39,3 +39,11 @@ def abrir_clave(clave_envuelta: bytes) -> bytes:
 
 def descifrar_archivo(cifrado: bytes, clave_envuelta: bytes) -> bytes:
     return Fernet(abrir_clave(clave_envuelta)).decrypt(cifrado)
+
+
+def cifrar_bytes(contenido: bytes) -> bytes:
+    return _fernet().encrypt(contenido)
+
+
+def descifrar_bytes(cifrado_: bytes) -> bytes:
+    return _fernet().decrypt(bytes(cifrado_))

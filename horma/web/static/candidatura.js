@@ -181,6 +181,7 @@ function documento(titulo, clave) {
   s.append(nodo("h3", titulo, "subtitulo"));
   const hoja = clave === "carta_contenido" ? cartaBonita(c[clave]) : cvBonito(c[clave]);
   s.append(hoja);
+  if (c.nombre_en_pdf?.[clave]) s.append(nodo("p", TEXTOS.entidad.enPdf, "suave"));
   if (c.estado === "borrador" && !EJEMPLO) {
     const acciones = nodo("div", null, "fila");
     const editar = boton("Editar", () => {
@@ -198,7 +199,7 @@ function documento(titulo, clave) {
         if (!texto.trim()) return avisar("El texto no puede quedar vacío.", true);
         const r = await api(`/api/candidaturas/${ID}`, { metodo: "PATCH", cuerpo: { [clave]: texto } });
         if (!r.ok) return avisar(r.motivo, true);
-        avisar("Guardado.");
+        avisar(r.datos.nombre_cambiado ? `Guardado. ${TEXTOS.entidad.escrito}` : "Guardado.");
         await cargar();
       });
       s.append(f);
