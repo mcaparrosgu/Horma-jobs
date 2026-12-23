@@ -1,5 +1,5 @@
-"""Spec 020, T18 (RF-20.25), con los cambios de la 021: «Esta sesión» al principio de Cuenta, con «Salir»; el tema,
-en el menú (RF-21.14). La cabecera de admin no cambia."""
+"""Spec 020, T18 (RF-20.25), con los cambios de la 021: «Esta sesión» al principio de Cuenta,
+con «Salir»; el tema, en el menú (RF-21.14). La cabecera de admin no cambia."""
 import re
 from pathlib import Path
 
