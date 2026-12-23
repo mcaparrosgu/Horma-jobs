@@ -143,8 +143,8 @@ def test_la_cabecera_de_comun_js_pinta_solo_las_pestanas():
     js = leer("comun.js")
     assert "aria-current" in js
     assert '"img"' not in js and "<img" not in js                         # nunca una foto (RF-6.3)
-    assert "vincularTema" not in js.split("async function arrancar(")[1].split("async function arrancarAdmin")[0]   # tema y «Salir», en Cuenta (RF-20.26)  # noqa: E501
-    assert len(re.findall(r'\["[^"]+", "/[a-z-]+"\]', js)) == 4           # las cuatro pestañas (spec 020, RF-20.23)  # noqa: E501
+    assert "vincularTema" in js.split("async function arrancar(")[1].split("async function arrancarAdmin")[0]   # el tema, en el menú (RF-21.14)  # noqa: E501
+    assert len(re.findall(r'\["[^"]+", "/[a-z-]+", "[a-z]+"\]', js)) == 5   # los cinco destinos (RF-21.10)
 
 
 @pytest.mark.parametrize("nombre", ("ingesta", "costes"))
@@ -157,7 +157,7 @@ def test_portada_e_ingesta_y_costes_llevan_cabecera_minima(nombre):
 def test_tema_js_aplica_el_tema_guardado_con_try_catch_y_expone_el_boton():
     js = leer("tema.js")
     assert "horma-tema" in js and "try" in js and "catch" in js
-    assert "data-theme" in js and "aria-pressed" in js
+    assert "data-theme" in js and "aria-label" in js
     assert "vincularTema" in js and "alternarTema" in js
     assert "innerHTML" not in js
 

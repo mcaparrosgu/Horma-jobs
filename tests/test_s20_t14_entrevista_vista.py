@@ -1,4 +1,4 @@
-"""Spec 020, T14 y T15 (RF-20.17 a RF-20.22, D-332): la entrevista como vista de Perfil."""
+"""Spec 020, T14 y T15 (RF-20.17 a RF-20.22, D-332): la entrevista, hoy en su página (spec 021, RF-21.16)."""
 import re
 
 from tests.test_s16_t06_dictado import _js
@@ -46,13 +46,13 @@ def test_al_cambiar_de_pregunta_el_foco_va_a_la_nueva_y_el_avance_se_anuncia():
     js = _js("entrevista.js")
     assert "h.tabIndex = -1; h.focus();" in js and "enfocarPregunta(enCurso);" in js
     assert 'avanceVivo().textContent = ultimaPregunta && ultimaPregunta !== p.clave ? avance : ""' in js
-    html = open("horma/web/static/perfil.html", encoding="utf-8").read()
+    html = open("horma/web/static/entrevista.html", encoding="utf-8").read()
     assert re.search(r'id="avance-entrevista"[^>]*aria-live="polite"', html)
 
 
-def test_terminar_por_hoy_guarda_vuelve_a_perfil_y_deja_la_entrevista_en_curso():
+def test_terminar_por_hoy_guarda_va_a_perfil_y_deja_la_entrevista_en_curso():
     js = _js("entrevista.js")
     por_hoy = js.split("async function terminarPorHoy(")[1].split("// --- Hecha")[0]
     assert "if (campo.value.trim() && !(await guardarRespuesta(p, campo.value, false))) return;" in por_hoy
-    assert '"/api/entrevista/pausar"' in por_hoy and "volverAPerfil();" in por_hoy
+    assert '"/api/entrevista/pausar"' in por_hoy and 'location.assign("/perfil")' in por_hoy
     assert "saltadas.clear();" in por_hoy and "/terminar" not in js

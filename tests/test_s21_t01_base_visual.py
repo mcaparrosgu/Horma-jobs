@@ -148,7 +148,8 @@ def test_los_radios_salen_de_cuatro_tokens():
 
 def test_una_sola_sombra_y_solo_en_lo_que_flota():
     assert "--shadow" in tema("claro") and "--shadow" in tema("oscuro")
-    flotan = ("dialog.ventana", ".ayuda-globo, .ayuda-texto", "details.grupo > .casillas", ".aviso-dato")
+    flotan = ("dialog.ventana", ".ayuda-globo, .ayuda-texto", "details.grupo > .casillas", ".aviso-dato",
+              ".cabecera.con-menu", ".con-menu nav")
     con_sombra = {s for s, c in reglas(leer("estilo.css")) if "box-shadow" in c}
     assert con_sombra and con_sombra <= set(flotan)
     for s, c in reglas(leer("estilo.css")):

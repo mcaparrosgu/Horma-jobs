@@ -526,74 +526,6 @@ function preguntarTipoDeHueco(li, acciones) {
 
 // «Ideas para medirlo» (RF-13.4b): las preguntas generales salen al momento; las del puesto, cuando las da Horma.
 // Son solo preguntas: no entran en el CV (lo que cuenta es lo que ella escribe en la experiencia).
-function claveDeIdea(x, pregunta) {   // la misma pregunta del mismo puesto actualiza su respuesta, no la duplica
-  let h = 5381;
-  for (const ch of `${x.puesto}|${x.empresa || ""}|${pregunta}`) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
-  return `logro:${h.toString(36)}`;
-}
-
-async function mostrarIdeas(caja, indice) {
-  if (caja.dataset.listo) { caja.hidden = !caja.hidden; return; }
-  caja.dataset.listo = "1";
-  const x = perfilActual?.experiencias?.[indice];
-  const cuadros = [];   // [pregunta, cuadro de texto]: lo que escribe se guarda con «Añadir al CV» (D-301)
-  const previas = {};
-  const guardadas = await api("/api/entrevista");
-  if (guardadas.ok) for (const r of guardadas.datos.respuestas) if (r.clave) previas[r.clave] = r.respuesta;
-  const lista = (titulo, preguntas) => {
-    const g = nodo("div", null, "grupo-avisos");
-    g.append(nodo("h4", titulo, "etiqueta-mono"));
-    const ul = nodo("ul", null, "lista");
-    ul.append(...preguntas.map((p) => {
-      const li = nodo("li");
-      const area = nodo("textarea");
-      area.rows = 2;
-      area.maxLength = 5000;
-      area.setAttribute("aria-label", `${TEXTOS.ideasRespuesta}: ${p}`);
-      if (x?.puesto) area.value = previas[claveDeIdea(x, p)] || "";
-      cuadros.push([p, area]);
-      li.append(nodo("span", p), area);
-      return li;
-    }));
-    g.append(ul);
-    return g;
-  };
-  const anadir = () => {
-    if (!x?.puesto) return;
-    const b = nodo("button", TEXTOS.ideasAnadir);
-    b.type = "button";
-    const estado = nodo("p", null, "suave");
-    estado.setAttribute("role", "status");
-    b.addEventListener("click", async () => {
-      const con = cuadros.filter(([, a]) => a.value.trim());
-      if (!con.length) { estado.textContent = TEXTOS.ideasNadaQueGuardar; return; }
-      b.disabled = true;
-      let hechas = 0;
-      for (const [pregunta, area] of con) {
-        const r = await api("/api/entrevista/respuestas", { metodo: "POST", cuerpo: {
-          origen: "formulario", clave: claveDeIdea(x, pregunta), pregunta: `${x.puesto}${x.empresa ? ` en ${x.empresa}` : ""}: ${pregunta}`,
-          respuesta: area.value } });
-        if (!r.ok) { estado.textContent = r.motivo; break; }
-        hechas += 1;
-      }
-      b.disabled = false;
-      if (hechas === con.length) estado.textContent = TEXTOS.ideasGuardadas(hechas);
-    });
-    caja.append(b, estado);
-  };
-  caja.append(nodo("p", TEXTOS.ideasAviso, "suave"));
-  const generales = await api("/api/perfil/ideas-logros/generales");
-  if (generales.ok) caja.append(lista(TEXTOS.ideasGenerales, generales.datos.generales));
-  if (!x?.puesto) return;
-  const espera = nodo("p", TEXTOS.ideasCargando, "suave");
-  caja.append(espera);
-  const r = await api("/api/perfil/ideas-logros", { metodo: "POST", cuerpo: { cargo: x.puesto, descripcion: x.descripcion || "" } });
-  espera.remove();
-  if (r.ok && r.datos.del_puesto.length) caja.append(lista(TEXTOS.ideasDelPuesto(x.empresa), r.datos.del_puesto));
-  else caja.append(nodo("p", r.ok ? TEXTOS.ideasSinPuesto : r.motivo, "suave"));
-  anadir();
-}
-
 // Mismo diseño que las preguntas: etiqueta, titular y acciones (la primera, destacada).
 function avisoFila(a) {
   const li = nodo("li", null, "tarjeta aviso-accion");
@@ -651,9 +583,9 @@ function avisoFila(a) {
 }
 
 // «Por hacer» (RF-20.11): una fila por tarea y un solo botón cada una. Las preguntas se responden ahí; un aviso
-// agrupado lleva con «Corregir» o «Añadir» a la vista y al dato donde se resuelve; la entrevista, a la suya.
+// agrupado lleva con «Corregir» o «Añadir» a la vista y al dato donde se resuelve; la entrevista, a su página.
 let tareasDelPerfil = 0;
-let tareaEntrevista = null;   // { texto, boton, titulo } cuando la entrevista está sin empezar o a medias
+let tareaEntrevista = null;   // { texto, boton } cuando la entrevista está sin empezar o a medias
 
 function avisoTarea(a) {
   const li = nodo("li", null, "tarjeta aviso-accion");
@@ -677,10 +609,21 @@ function filaDeEntrevista() {
   const acciones = nodo("div", null, "fila acciones-aviso");
   const b = nodo("button", tareaEntrevista.boton);
   b.type = "button";
-  b.addEventListener("click", () => irAVista("entrevista"));
+  b.addEventListener("click", () => location.assign("/entrevista"));
   acciones.append(b);
   li.append(acciones);
   return li;
+}
+
+// La fila «Entrevista» de «Por hacer»: la entrevista vive en su página (RF-21.16); aquí solo se dice si falta.
+async function cargarFilaEntrevista() {
+  const r = await api("/api/entrevista");
+  const e = r.ok && perfilActual ? r.datos : null;
+  const TE = TEXTOS.entrevista;
+  tareaEntrevista = !e ? null : e.estado === "sin_empezar" ? { texto: TE.tareaSinEmpezar, boton: TE.tareaEmpezar }
+    : e.sin_responder && e.estado !== "preparando" ? { texto: TE.sinResponder(e.sin_responder), boton: TE.tareaContinuar }
+    : null;
+  actualizarPorHacer();
 }
 
 function actualizarPorHacer() {
@@ -1391,11 +1334,10 @@ $("estilo-reanalizar").addEventListener("click", async () => {
 });
 
 
-// --- Las cinco vistas de Perfil (spec 020, RF-20.6 a RF-20.10): una sola página, una dirección por vista ---------
+// --- Las vistas de Perfil (spec 020, RF-20.6 a RF-20.10): una sola página, una dirección por vista ---------
 const VISTAS = [["por-hacer", "Por hacer", "pendientes"], ["tu-perfil", "Tu perfil", ""],
-                ["documentos", "Tu CV y documentos", "documentos"], ["como-escribes", "Cómo escribes", ""],
-                ["entrevista", "Tu entrevista", "sin responder"]];
-const contadores = { "por-hacer": 0, documentos: 0, entrevista: 0 };
+                ["documentos", "Tu CV y documentos", "documentos"], ["como-escribes", "Cómo escribes", ""]];
+const contadores = { "por-hacer": 0, documentos: 0 };
 const esMovil = window.matchMedia("(max-width: 900px)");
 let vistaActual = null;
 
@@ -1471,8 +1413,10 @@ esMovil.addEventListener("change", () => mostrarVista(false));
   if (op.ok) idiomasValidos = op.datos.grupos.idiomas.map((x) => x.valor);
   await cargarCvs();
   await cargarPerfil();
-  await cargarEntrevista();
+  await cargarFilaEntrevista();
   mostrarVista(false);
+  const nota = sessionStorage.getItem("horma-aviso");   // lo que dejó dicho «Terminar por hoy» en la entrevista
+  if (nota) { sessionStorage.removeItem("horma-aviso"); avisar(nota); }
 })();
 
 // El diseño del PDF de «Tu CV completo» (RF-13.26): el enlace lleva el diseño elegido.
