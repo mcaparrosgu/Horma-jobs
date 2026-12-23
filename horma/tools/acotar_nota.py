@@ -11,7 +11,7 @@ from horma.schemas.oferta import Oferta
 from horma.schemas.perfil_ciego import PerfilCiego
 from horma.schemas.preferencias import Preferencias
 from horma.tools.nivel_pedido import por_encima
-from horma.tools.normalizar_titulo import casa_con_puestos
+from horma.tools.normalizar_titulo import casa_con_puestos, normalizar_titulo, variantes_genero
 
 SUELO_TODO_CUBIERTO = 90   # regla 1 (D-100 quita el 95 de D-092)
 SUELO_SIN_EXIGIDOS = 80    # regla 2
@@ -84,9 +84,10 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
 
 
 def nombra_tu_puesto(titulo: str | None, puestos: list[str]) -> bool:
-    """¿El título lleva el nombre de un puesto que ya ha tenido? Con otra relación, es otro trabajo que solo
-    se parece en el nombre (regla 8)."""
-    return casa_con_puestos(titulo, puestos)
+    """¿El título lleva el nombre de un puesto que ya ha tenido y algo más? Con otra relación, es otro trabajo
+    que solo se parece en el nombre (regla 8). Si el título es justo su puesto, es su puesto."""
+    propios = {v for p in puestos for v in variantes_genero(normalizar_titulo(p))}
+    return normalizar_titulo(titulo) not in propios and casa_con_puestos(titulo, puestos)
 
 
 def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferencias) -> int:

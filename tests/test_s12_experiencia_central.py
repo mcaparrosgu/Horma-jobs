@@ -40,3 +40,8 @@ def test_la_regla_del_nombre_no_toca_el_mismo_puesto_ni_otros_titulos_ni_lo_que_
     assert _nota(40, [], "mismo_puesto", "Camarero/a de sala") == 80
     assert _nota(35, [], "afin", "Jefe/a de partida") == 35
     assert _nota(62, ["ea", "es"], "afin", "Ayudante de camarero/a y cocina") == 62
+
+
+def test_un_titulo_que_es_justo_tu_puesto_no_se_capa():
+    assert _nota(85, [], "afin", "Camarera", puesto="Camarera") == 85
+    assert _nota(85, [], "afin", "Camarero/a", puesto="Camarera") == 85

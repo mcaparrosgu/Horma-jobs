@@ -260,7 +260,7 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   8. (D-386) El primer requisito exigido «a medias»: máximo 69. Lo primero que se exige se toma como la
      experiencia central.
   9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
-     perfil («camarero de pisos» para un camarero): máximo 29.
+     perfil y algo más («camarero de pisos» para un camarero): máximo 29.
 
   Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de nueve reglas (D-386).
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
