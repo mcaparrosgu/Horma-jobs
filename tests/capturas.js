@@ -249,6 +249,7 @@ const pantallas = (candidatura) => [
   ['aviso-legal', '/aviso-legal', { anonima: true }],
   ['recuperar', '/recuperar', { anonima: true }],
   ['admin-ingesta', '/ingesta'],
+  ['admin-ingesta-datos', '/ingesta', { ventana: true, accion: async (p) => { await p.fill('#buscar-fuente', 'arbeitnow'); await p.locator('#t-fuentes').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
   ['admin-ingesta-excluidos', '/ingesta', { excluidos: true, ventana: true, accion: async (p) => { await p.locator('#t-exclusiones').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
   ['admin-ingesta-vigia', '/ingesta', { vigia: true, ventana: true, accion: async (p) => { await p.locator('#t-vigia').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
   ['admin-ingesta-permiso', '/ingesta', { permiso: true, ventana: true, accion: async (p) => { await p.getByRole('button', { name: 'Anotar permiso' }).first().click(); await p.waitForTimeout(500); } }],

@@ -71,7 +71,7 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
             usuaria_id: int | None = None, caduca_en: datetime | None = None,
             tope_coste: float | None = None,
             tope_reintentos: int | None = None, url_candidatura: str | None = None,
-            lugar: dict | None = None) -> dict:
+            lugar: dict | None = None, datos: dict | None = None) -> dict:
     """Guarda la oferta cruda y, si es nueva, encola su procesado. La carga de la cola es el id.
     Con `usuaria_id` la oferta es privada de esa usuaria (RF-5.3c)."""
     a = ajustes()
@@ -104,12 +104,14 @@ def recibir(engine: Engine, texto: str, *, fuente: str | None = None, clave_id: 
         cambio = None
         if nueva and fuente_id:
             repo.marcar_ingesta(s, oferta_id, marcas)
+            repo.datos_de_fuente(s, oferta_id, datos or {})
             if clave := huella_blanda.clave(texto, marcas.get("municipio_ine")):
                 repo.agrupar_blanda(s, oferta_id, fuente_id, clave)
         if not nueva and fuente_id and id_externo:
             if marcas["sin_copiar"]:  # guardada antes de la regla
                 repo.marcar_sin_copiar(s, oferta_id)
             cambio = repo.cambio_de_fuente(s, oferta_id, texto, url, caduca_en)
+            repo.datos_de_fuente(s, oferta_id, datos or {}, exactos=cambio == "reanalizar")
         encolar = nueva or (cambio == "reanalizar" and not tareas.pendiente(s, TIPO_TAREA, oferta_id))
         if fuente_id and a.horma_ingesta_lotes:  # la recoge el lote, dentro del tope (RF-14.17)
             encolar = False

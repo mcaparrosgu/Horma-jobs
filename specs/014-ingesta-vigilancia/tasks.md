@@ -384,27 +384,39 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   *(5-dic: E.1 a E.3, bien. 6-dic: E.4, bien con una oferta de Teamtailor (CONVOTIS Iberia): marca «Sin texto completo», «Léela en la web de <empresa>» con enlace y ningún texto ni extracto. Hecha con los puestos de la usuaria vaciados un rato, ya restaurados.)*
 
 ### I · Datos de la oferta (rama `ingesta-datos`; RF-14.36 a 14.43; D-324, paso 5b)
-- [ ] T57 — Migración: `ofertas.jornada`; la jornada sale de `tipo_contrato` (ofertas y preferencias guardadas).
+- [x] T57 — Migración: `ofertas.jornada`; la jornada sale de `tipo_contrato` (ofertas y preferencias guardadas).
   - **Test:** una oferta con `media_jornada` como contrato queda con jornada `parcial` y sin contrato; el CHECK no admite
     `jornada_completa` como contrato; unas preferencias con `jornada_completa` pasan a `jornadas`.
-- [ ] T58 — Mapa de datos por fuente (`ingesta/datos_oferta.py`) y cada conector activo le pasa sus campos (RF-14.37).
+- [x] T58 — Mapa de datos por fuente (`ingesta/datos_oferta.py`) y cada conector activo le pasa sus campos (RF-14.37).
   - **Test:** por fuente activa, su fixture da los tres datos del plan; un valor fuera del mapa da vacío; «Contract» da
     freelance en Himalayas y vacío en Jobicy. Las fuentes «por probar», cada una con una respuesta real como fixture al
     activarse; si el campo no llega, se quita del mapa.
-- [ ] T59 — Guardar: la fuente gana y el analizador rellena lo vacío; actualizar datos sin reanalizar; `con_origen`
+  *(23-dic: SAE, Castilla-La Mancha y las fuentes con `JobPosting` siguen sin mapa: falta una respuesta real de cada
+  una. Workable lee `jobtype` y `remote`, los campos que trae su fichero.)*
+- [x] T59 — Guardar: la fuente gana y el analizador rellena lo vacío; actualizar datos sin reanalizar; `con_origen`
   (RF-14.38, RF-14.39).
   - **Test:** con contrato de la fuente y otro en el texto, queda el de la fuente; sin dato de la fuente, el del
     analizador; una reentrega con la jornada cambiada no encola análisis; `con_origen` no descarta el dato de la fuente.
-- [ ] T60 — 🛑 `analizador-oferta` con la jornada aparte y el set `ofertas` con los casos nuevos (RF-14.40). Gasto: ~0,1-0,2
+  *(23-dic, para T60 a T63: `jornada` está en `ofertas`, `preferencias.jornadas` y `NormalizacionOferta`; hoy el
+  analizador no la da y sale solo del texto de `contrato`. T60: campo `jornada` en `OfertaExtraida` y el prompt;
+  `con_origen` ya admite `de_fuente` y `para_procesar` tendrá que pasarle la jornada. T61: faltan las dos casillas
+  «solo las que lo dicen» (sin columna aún; se pueden sumar a la 0068 mientras no esté fusionada), el filtro por
+  `jornadas` en `buscar_ofertas`, la línea en `evaluar_condiciones` y «Jornada» en el catálogo de
+  `routers/preferencias.py`.)*
+- [x] T60 — 🛑 `analizador-oferta` con la jornada aparte y el set `ofertas` con los casos nuevos (RF-14.40). Gasto: ~0,1-0,2
   USD (sobre del bloque, 0,3 USD).
   - **Test:** el set, con el modelo real, en su umbral (campos ≥ 0,90) y los casos nuevos en verde; con el simulado, el
     esquema nuevo.
-- [ ] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
+  *(23-dic: set `ofertas`, 37 de 37, `jornada` 1,00 y el resto ≥ 0,95; 0,06 USD en dos pasadas.)*
+- [x] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
   - **Test:** con la casilla apagada, una oferta sin jornada pasa; encendida, no; «Media jornada» no esconde una
     «indefinido, parcial»; la línea dice «No dice la jornada»; la regla del envío copia los filtros nuevos; capturas a
     1280 y 390 px, en claro y en oscuro.
-- [ ] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
+- [x] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
   - **Test:** con datos inventados, el panel da por fuente el porcentaje con dato y cuánto viene de la fuente.
+- [x] T64 — Himalayas lee solo las ofertas que admiten España, con su buscador público y sin clave (~366 peticiones
+  en vez de ~1.000; Mar, 23-dic). El lector genérico pagina por número de página; va en la 0068.
+  - **Test:** pide `country=ES` y `page` hasta una vacía; la 0068 cambia la fuente y borra su cursor anterior.
 - [ ] T63 — Primera pasada completa con datos, en el servidor (0 USD), y medida antes y después en el panel (hoy, 69 % sin
   contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
 

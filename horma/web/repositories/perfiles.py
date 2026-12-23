@@ -14,7 +14,7 @@ from horma.tools.puestos_del_perfil import en_su_genero
 _j = lambda v: json.dumps(v, ensure_ascii=False)  # noqa: E731
 GRUPOS_DEL_CV = ("puestos", "sectores", "idiomas")   # el área ya no se rellena ni se elige
 _COLUMNAS_PREFS = ("familias", "puestos", "puestos_sugeridos", "sinonimos", "excluidos", "sectores",
-                   "contratos",
+                   "contratos", "jornadas", "solo_contrato_dicho", "solo_jornada_dicha",
                    "niveles", "paises", "idiomas", "solo_remoto",
                    "solo_salario", "sueldo_minimo", "incluir_propias", "orden", "rango_min", "rango_max",
                    "origen", "lugares")

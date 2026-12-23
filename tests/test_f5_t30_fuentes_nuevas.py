@@ -42,7 +42,10 @@ def _semilla(nombre):
 
 
 def _http(nombre):
-    return httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=RESPUESTAS[nombre])))
+    def responder(r):  # Himalayas pagina hasta una vacía
+        vacia = r.url.params.get("page", "1") != "1"
+        return httpx.Response(200, json={"jobs": []} if vacia else RESPUESTAS[nombre])
+    return httpx.Client(transport=httpx.MockTransport(responder))
 
 
 @pytest.mark.parametrize("nombre", ["jobicy", "himalayas", "adzuna"])
@@ -66,7 +69,8 @@ def test_himalayas_trae_su_fecha_de_caducidad_y_se_salta_las_caducadas():
     [o] = leer_fuente(f, _http("himalayas"), limite=5)
     assert o.caduca is not None and o.caduca > datetime.now(UTC)
     caducada = {"jobs": [{**RESPUESTAS["himalayas"]["jobs"][0], "expiryDate": AYER}], "totalCount": 1}
-    http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=caducada)))
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(
+        200, json={"jobs": []} if "page" in r.url.params else caducada)))
     assert leer_fuente(f, http, limite=5) == []
 
 

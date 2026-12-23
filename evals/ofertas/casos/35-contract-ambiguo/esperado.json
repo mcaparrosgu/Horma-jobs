@@ -1,0 +1,32 @@
+{
+  "titulo": "Graphic Designer",
+  "empresa": "Northlight Studio",
+  "ubicacion": null,
+  "remoto": true,
+  "modalidad": "remoto",
+  "contrato": null,
+  "jornada": null,
+  "salario": null,
+  "idiomas": [],
+  "requisitos": [],
+  "fecha_publicacion": "2026-12-01",
+  "url": null,
+  "instrucciones_embebidas": [],
+  "auditoria": {
+    "fantasma": false,
+    "motivos_fantasma": [],
+    "fraude": false,
+    "senales_fraude": [],
+    "dominio_empresa": null,
+    "empresa_validada": null,
+    "salario_publicado": false,
+    "salario_rango": null,
+    "frase_pedir_salario": "¿Podríais indicarme la banda salarial prevista para el puesto de Graphic Designer?"
+  },
+  "taxonomia": {
+    "sector": "medios_marketing",
+    "familia": "diseno_creatividad",
+    "nivel": "sin_especificar",
+    "stack": []
+  }
+}

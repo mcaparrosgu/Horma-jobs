@@ -1,0 +1,32 @@
+{
+  "titulo": "Dependiente",
+  "empresa": "Supermercados Levante",
+  "ubicacion": "Murcia",
+  "remoto": false,
+  "modalidad": "presencial",
+  "contrato": "temporal",
+  "jornada": "parcial",
+  "salario": null,
+  "idiomas": [],
+  "requisitos": [],
+  "fecha_publicacion": "2026-12-01",
+  "url": null,
+  "instrucciones_embebidas": [],
+  "auditoria": {
+    "fantasma": false,
+    "motivos_fantasma": [],
+    "fraude": false,
+    "senales_fraude": [],
+    "dominio_empresa": null,
+    "empresa_validada": null,
+    "salario_publicado": false,
+    "salario_rango": null,
+    "frase_pedir_salario": "¿Podríais indicarme la banda salarial prevista para el puesto de Dependiente?"
+  },
+  "taxonomia": {
+    "sector": "comercio_retail",
+    "familia": "ventas_comercial",
+    "nivel": "sin_especificar",
+    "stack": []
+  }
+}

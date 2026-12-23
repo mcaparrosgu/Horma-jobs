@@ -11,7 +11,11 @@ auditoría: `generica`, `fraude`, `senales_fraude` y `dominio_empresa`.
   calificativos del puesto («bilingüe», «junior») (p. ej. «Camarera/o», no «Camarera/o para
   restaurante»).
 - `contrato`: solo el tipo de contrato en una o dos palabras (p. ej. «indefinido», «temporal»,
-  «prácticas», «autónomo»); sin jornada ni otros datos. Vacío si el texto no lo dice.
+  «prácticas», «autónomo»); sin jornada ni otros datos. Vacío si el texto no lo dice. «Contract» a secas (en
+  inglés) no dice el tipo: vacío.
+- `jornada`: `completa` si el texto dice jornada completa, tiempo completo o full-time; `parcial` si dice media
+  jornada, jornada o tiempo parcial o part-time. Vacío si no lo dice: no la deduzcas de los turnos, del horario,
+  de las horas ni del tipo de puesto.
 - `persona_seleccion`: solo si la oferta da el nombre de una persona de selección o de contacto, el `nombre`
   tal cual está escrito en el texto (no lo inventes ni lo completes). `trato`: `sra` o `sr` solo si el texto
   deja claro cuál («nuestra técnica de selección», «el responsable de personal»); si no está claro, nulo.
