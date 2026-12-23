@@ -18,6 +18,7 @@ from horma.web.limites import Limitador
 from horma.web.portal_prueba import rutas as portal_de_mentira
 from horma.web.routers import (
     auth,
+    avisame,
     candidaturas,
     contacto,
     correo,
@@ -134,6 +135,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(portal_de_mentira.router)
     app.include_router(navegador_envio.router)
     app.include_router(correo.router)
+    app.include_router(avisame.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
               candidaturas, paginas, pase, uso):

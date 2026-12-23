@@ -97,7 +97,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     los precios, con IVA y «Todavía no se vende»; ni «Envíala por mí» ni nada que Horma no haga; sin recursos de fuera.
 
 ### A · «Avísame»
-- [ ] T10 — `avisame-servidor` · 30-dic a 2-ene · carril B (recomendado). Migración 0072, rutas, confirmación, alta, baja,
+- [x] T10 — `avisame-servidor` · 30-dic a 2-ene · carril B (recomendado). Migración 0072, rutas, confirmación, alta, baja,
   borrado por plazo, topes, contador y la excepción de RT-20 (RF-21.48 y 21.49, 21.51 a 21.53, 21.55 a 21.57). Matiza RT-20
   en `system.md`.
   - **Test:** apagado, 404; pedir no deja la dirección en ninguna tabla ni en el registro; enlace caducado, manipulado o de
@@ -106,6 +106,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     ningún otro; subir y bajar la migración.
 - [ ] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
   21.52, 21.53, 21.58 y 21.59).
+  - **Rutas (hechas en T10):** `GET /api/avisame` → `{texto, version}` del consentimiento (404: sin botón);
+    `POST /api/avisame/clic` `{plan}`; `POST /api/avisame` `{correo, plan, consentimiento: true}`;
+    `POST /api/avisame/confirmar` `{token}`; `POST /api/avisame/baja` `{token}`. `plan` es `pase` o `paquete`; las que
+    responden texto, en `mensaje` (errores, en `detail`).
+  - **Enlaces:** `/aviso#confirmar=<token>` y `/aviso#borrar=<token>`. La página de borrarse abre también con
+    `HORMA_AVISAME` apagado (RF-21.48).
   - 🛑 Antes de encender: Mar aprueba los textos (aclaraciones, M2), la política nueva está publicada y SES ha pasado su
     prueba real, con las direcciones de prueba de AWS y con el correo de Mar.
   - **Test:** sin casilla no se envía; abrir el enlace no confirma ni borra; el plan elegido llega hasta la fila; el clic se

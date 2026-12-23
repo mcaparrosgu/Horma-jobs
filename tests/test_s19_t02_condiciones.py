@@ -72,7 +72,7 @@ def test_con_el_cobro_real_sale_la_parte_del_pago_y_otra_version(app, ajuste):
     t = texto_de(c)
     assert SIN_COBRO not in t
     cierre = "Si Horma cierra, te devolvemos las candidaturas de paquete sin usar."
-    for frase in ("IVA incluido", "Stripe", "9,99 €", "3,99 €", "8,50 €", "2,40 €", "14 días",
+    for frase in ("IVA incluido", "Stripe", "12,99 €", "3,99 €", "11,05 €", "2,40 €", "14 días",
                   "Desistir del contrato aquí", cierre):
         assert frase in t
     version = c.get("/api/legal").json()["condiciones"]["version"]
