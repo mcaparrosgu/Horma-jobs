@@ -16,7 +16,8 @@ MAX_LARGO_TERMINO = 80
 MAX_LUGARES = 20
 OrigenGrupo = Literal["cv", "usuaria"]
 # Grupos de casillas y campos que cuentan como «escritos por ella» al cambiarlos.
-GRUPOS_CON_ORIGEN = ("familias", "puestos", "sectores", "contratos", "jornadas", "niveles", "paises",
+GRUPOS_CON_ORIGEN = ("familias", "puestos", "sectores", "contratos", "jornadas", "solo_contrato_dicho",
+                     "solo_jornada_dicha", "niveles", "paises",
                      "idiomas", "solo_remoto", "solo_salario", "sueldo_minimo", "lugares")
 
 
@@ -70,6 +71,8 @@ class Preferencias(BaseModel):
     idiomas: list[Idioma] = Field(default_factory=list)
     lugares: list[LugarPreferido] = Field(default_factory=list, max_length=MAX_LUGARES,
                                           description="Casa con cualquiera de ellos (RF-14.33).")
+    solo_contrato_dicho: bool = Field(default=False, description="Solo las que lo dicen (RF-14.41).")
+    solo_jornada_dicha: bool = False
     solo_remoto: bool = False
     solo_salario: bool = False
     sueldo_minimo: float | None = Field(default=None, ge=0, description="Euros brutos al año.")

@@ -117,7 +117,12 @@ def datos_de_fuente(s: Session, oferta_id: int, d: dict, *, exactos: bool = Fals
                "jornada": d.get("jornada"), "modalidad": modalidad,
                "remoto": None if modalidad is None else modalidad == "remoto"}
     cambios = ", ".join(f"{c}=:{c}" if exactos else f"{c}=coalesce(:{c}, {c})" for c in valores)
-    s.execute(text(f"update ofertas set {cambios} where id=:i"), {"i": oferta_id, **valores})
+    dados = [k for k in ("contrato", "jornada", "modalidad") if d.get(k)]
+    anotados = "cast(:dados as text[])"
+    if not exactos:
+        anotados = f"array(select distinct unnest(de_fuente || {anotados}))"
+    s.execute(text(f"update ofertas set {cambios}, de_fuente={anotados} where id=:i"),
+              {"i": oferta_id, "dados": dados, **valores})
 
 
 def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
@@ -355,7 +360,7 @@ def aplicar_sin_copiar(s: Session, fuente_ids: list[int]) -> None:
 
 
 _GRUPOS = {"familias": "familia", "sectores": "sector", "niveles": "nivel", "contratos": "tipo_contrato",
-           "paises": "pais"}
+            "jornadas": "jornada",           "paises": "pais"}
 _BASE = "from ofertas where estado = 'procesada' and recomendable"
 
 
