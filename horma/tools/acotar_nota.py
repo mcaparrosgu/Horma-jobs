@@ -23,6 +23,8 @@ TOPE_SUPERIOR_Y_DISTINTO = 15  # regla 5, nivel superior y no es el mismo puesto
 OTRO_OFICIO = (30, 55)     # regla 6
 TOPE_CENTRAL_A_MEDIAS = 69      # regla 7 (D-386): el primer exigido «a medias»
 TOPE_OTRO_CON_TU_NOMBRE = 29    # regla 8 (D-386): «camarero de pisos» para un camarero, sin nada exigido
+TOPE_SIN_EL_TITULO = 29         # regla 10 (D-386): la oferta exige un título que no tiene
+SUELO_AFIN_MARCADO = 50         # regla 2: sin requisitos, puesto afín que tiene marcado en «Qué buscas»
 
 _TITULACION = re.compile(r"(grado|master|licenciatura|ingenieria|diplomatura|doctorado|ciclo|bachillerato|"
                          r"fp|titulo)\b")
@@ -45,7 +47,7 @@ def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, 
 
 def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[str],
                 nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool,
-                con_tu_nombre: bool = False) -> int:
+                con_tu_nombre: bool = False, marcado: bool = False) -> int:
     exigidos = [m for m in marcas if m.tipo == "exigido"]
     cercano = relacion in ("mismo_puesto", "afin")
     todo = bool(exigidos) and all(m.cubierto == "si" for m in exigidos)
@@ -55,6 +57,8 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
     # D-093: una oferta sin requisitos no permite comprobar nada; solo sube si ya ha tenido ese puesto.
     if not exigidos and (relacion == "mismo_puesto" or (cercano and requisitos)):
         nota = max(nota, SUELO_SIN_EXIGIDOS)
+    if marcado and not requisitos and relacion == "afin":  # antes que los topes: ellos mandan
+        nota = max(nota, SUELO_AFIN_MARCADO)
     if cercano and todo:
         falta = any(m.tipo == "valorable" and m.cubierto == "no" for m in marcas)
         nota = max(nota, SUELO_FALTA_VALORABLE if falta else SUELO_TODO_CUBIERTO)
@@ -80,6 +84,8 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
         nota = min(nota, TOPE_CENTRAL_A_MEDIAS)
     if con_tu_nombre and not exigidos and relacion == "afin":
         nota = min(nota, TOPE_OTRO_CON_TU_NOMBRE)
+    if any(m.cubierto == "no" and _es_titulacion(requisitos[m.requisito - 1]) for m in exigidos):
+        nota = min(nota, TOPE_SIN_EL_TITULO)
     return nota
 
 
@@ -96,7 +102,9 @@ def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferenci
     tax = perfil.taxonomia
     relacion = relacion_que_cuenta(m["relacion"], oferta.titulo, prefs, tax.familia if tax else None,
                                    oferta.taxonomia.familia)
+    marcado = casa_con_puestos(oferta.titulo, prefs.puestos, familia_oferta=oferta.taxonomia.familia,
+                               familia_perfil=tax.familia if tax else None, sinonimos=prefs.sinonimos)
+    propios = [e.puesto for e in perfil.experiencias]
     return acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
                        oferta.requisitos, oferta.taxonomia.nivel, tax.nivel if tax else None,
-                       bool(perfil.experiencias),
-                       nombra_tu_puesto(oferta.titulo, [e.puesto for e in perfil.experiencias]))
+                       bool(perfil.experiencias), nombra_tu_puesto(oferta.titulo, propios), marcado)

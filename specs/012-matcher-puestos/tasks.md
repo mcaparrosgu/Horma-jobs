@@ -286,6 +286,21 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - [x] Iconos de la app instalable (192, 512 y maskable) con el cuadrado de la marca sobre fondo oscuro.
 - [x] Nota más baja cuando falta la experiencia central (D-386): regla en código, sin migración ni gasto; medida sobre
   las notas grabadas del examen de T21. Test: `tests/test_s12_experiencia_central.py`.
-  - Medida a 0 USD (23-dic): examen de T21, de 14 a 17 de 20 (19 notas grabadas; la 5 no se conserva y por código no
-    cambia). Siguen la 3 y la 14, a dos franjas, y la 10. Los 60 casos, tres pasadas del 17-dic: nota 0,96 y orden 1,0,
-    como antes. Las reglas salen de esos mismos 20: lo que vale es el examen nuevo.
+  - Cuatro reglas (RF-12.35, 2 y 8 a 10; D-386 y D-402), medidas a 0 USD (23-dic): examen de T21, de 14 a 18 de 20 y
+    ninguna a dos franjas (siguen la 3 y la 10, a una; 19 notas grabadas, la 5 no se conserva y por código no cambia).
+    Los 60 casos, tres pasadas del 17-dic: nota 0,96 y orden 1,0, como antes. **Las reglas salen de esas mismas 20:**
+    lo que vale es el examen nuevo. RF-12.35 pasa de siete reglas como mucho a diez. El PR sigue en borrador.
+- [ ] Examen nuevo de 20, a ciegas (D-386; como T36 y T21; aprueba con D-116). Gasto, 0,3 USD como máximo, con el
+  «adelante» de la coordinadora; Mar, ~1,5 h.
+  - **Base:** la de `main` del PC (contenedor `horma-jobs-postgres-1`, solo él; `docker start` y `docker stop`), solo en
+    transacciones `BEGIN READ ONLY`. Sin api ni worker. Es la copia de antes de la mudanza: ofertas hasta esa fecha.
+  - **Qué entra (S18):** ofertas del catálogo que pasan «Qué buscas», sin las añadidas a mano, sin nota en `matches`
+    para el usuario, un anuncio por empresa y puesto, tres sin requisitos como mucho. Fuera las 20 de T21 y cualquiera
+    con su mismo puesto y empresa (hoja 2 en `Extra Horma jobs\Horma-archivo\docs\plan-pruebas-manuales-20dic-examen-matcher.md`).
+  - **Puntuar sin escribir en ninguna base:** con el código de la rama, `horma.flows.recomendar.crear().run(...)` con el
+    perfil vigente, las preferencias y las candidatas leídas de la base; la salida, a un fichero fuera del repositorio.
+    La base guarda `contratos` de antes de separar la jornada: quitarlos antes de validar `Preferencias`. Unas 33
+    ofertas costaron 0,18 USD (T36); de ahí salen las 20 por código, al azar y repartidas entre franjas.
+  - **Hojas:** la 1 (puesto, empresa, requisitos y franja en blanco), sección nueva de `docs/plan-pruebas-manuales.md`
+    de la carpeta principal; la 2 (nota, franja y explicación), en `Extra Horma jobs`, y no se abre hasta acabar la 1.
+    No se dice cuántas hay de cada franja y ese día no se abre Ofertas. Ninguna va a git.

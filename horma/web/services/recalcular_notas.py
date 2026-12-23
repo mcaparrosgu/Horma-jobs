@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from horma.schemas.match import Marca, sin_frase_de_franja
 from horma.tools.acotar_nota import acotar_nota, nombra_tu_puesto, relacion_que_cuenta
+from horma.tools.normalizar_titulo import casa_con_puestos
 from horma.web.repositories import matches, perfiles
 
 
@@ -21,7 +22,9 @@ def recalcular(s: Session) -> None:
         requisitos = m["requisitos"] or []
         nota = acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
                            requisitos, m["nivel"], nivel, bool(perfil.experiencias),
-                           nombra_tu_puesto(m["titulo"], [e.puesto for e in perfil.experiencias]))
+                           nombra_tu_puesto(m["titulo"], [e.puesto for e in perfil.experiencias]),
+                           casa_con_puestos(m["titulo"], prefs.puestos, familia_perfil=familia,
+                                            familia_oferta=m["familia"], sinonimos=prefs.sinonimos))
         if nota == m["nota"]:
             continue
         matches.cambiar_nota(s, m["oferta_id"], m["perfil_version"], nota,

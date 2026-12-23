@@ -246,7 +246,8 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   Reglas de partida, con sus valores en un solo sitio:
   1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100).
   2. Ningún exigido que aplique y mismo puesto o afín: mínimo 80. SI la oferta no trae ningún requisito, solo
-     el mismo puesto (D-093).
+     el mismo puesto (D-093). Matiz (D-402): sin ningún requisito, puesto afín marcado en «Qué buscas»:
+     mínimo 50; los topes de las reglas 8 a 10 mandan.
   3. Todos los exigidos «sí» y algún valorable «no»: mínimo 85. Manda sobre la 1 (D-089).
   4. Mismo puesto, la titulación exigida «sí» y sin mayoría de exigidos «no»: mínimo 70 (D-091). Es titulación el requisito que
      empieza por grado, máster, licenciatura, ingeniería, diplomatura, doctorado, ciclo, bachillerato, FP o
@@ -261,8 +262,9 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
      experiencia central.
   9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
      perfil y algo más («camarero de pisos» para un camarero): máximo 29.
+  10. (D-402) Un título exigido «no»: máximo 29. Es título lo mismo que en la regla 4.
 
-  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de nueve reglas (D-386).
+  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402).
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
   otro oficio. CUANDO cambie «Qué buscas», la nota DEBERÁ recalcularse en código desde la nota del modelo, las
   marcas y la relación guardadas, sin llamar al modelo ni cambiar la huella (RF-12.30h).
