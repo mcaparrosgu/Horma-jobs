@@ -72,6 +72,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S22 | La demo es un bloque de esta spec, no una spec propia | Son las mismas pantallas y se prueba con ellas; una firma en lugar de dos |
 | S23 | La demo se sirve en la raíz de una dirección propia, en el mismo alojamiento que el portfolio, y se abre desde un botón de él | Las pantallas usan direcciones desde la raíz (`/ofertas`, `/static/…`). En una subcarpeta habría que reescribirlas todas. El alojamiento se comprueba en T15 |
 | S24 | Pulsar algo que guarda («Preparar candidatura», «Descartar») enseña «En la demo no se guarda nada» y, si lo hay, dónde ver el resultado ya hecho | Simular cada acción sería construir otra Horma |
+| S25 | Con «Avísame» apagado, la baja sigue funcionando; lo demás responde 404 | El enlace de borrado no caduca (RF-21.53): quien dejó su correo puede borrarlo siempre |
+| S26 | El tope de un correo al día por dirección vive en memoria: se reinicia al desplegar. El total de 100 al día, no | Guardar la dirección o su huella antes de confirmar iría contra «no guardar la dirección» (RF-21.51) |
 
 ## Comprobado sobre el correo (23-dic)
 

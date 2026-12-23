@@ -1,4 +1,5 @@
-"""«Avísame» (spec 021): sin sesión. Apagado, 404; las que cambian algo, solo desde la propia web."""
+"""«Avísame» (spec 021): sin sesión. Apagado, 404, salvo la baja, que vale siempre (RF-21.48); las que cambian
+algo, solo desde la propia web."""
 import re
 from typing import Literal
 from urllib.parse import urlsplit
@@ -27,7 +28,8 @@ def _mismo_origen(request: Request) -> None:
         raise HTTPException(status_code=403, detail="Origen no permitido")
 
 
-router = APIRouter(prefix="/api/avisame", dependencies=[Depends(_encendido)])
+router = APIRouter(prefix="/api/avisame")
+ENCENDIDO = [Depends(_encendido)]
 PROPIO = [Depends(_mismo_origen)]
 limite_peticiones = limitar("avisame_ip", lambda a: 5, "ip", ventana=3600,
                             mensaje="Has hecho demasiadas peticiones. Prueba dentro de un rato.")
@@ -56,19 +58,19 @@ class Ficha(BaseModel):
     token: str = Field(max_length=2000)
 
 
-@router.get("")
+@router.get("", dependencies=ENCENDIDO)
 def texto() -> dict:
     """Lo que la portada enseña junto a la casilla: el mismo texto y versión que se guardan."""
     return AVISAME
 
 
-@router.post("/clic", status_code=204, dependencies=PROPIO)
+@router.post("/clic", status_code=204, dependencies=[*ENCENDIDO, *PROPIO])
 def clic(cuerpo: Clic, request: Request) -> Response:
     servicio.contar_clic(request.app.state.engine, cuerpo.plan)
     return Response(status_code=204)
 
 
-@router.post("", dependencies=[*PROPIO, Depends(limite_peticiones)])
+@router.post("", dependencies=[*ENCENDIDO, *PROPIO, Depends(limite_peticiones)])
 def pedir(cuerpo: Peticion, request: Request) -> dict:
     try:
         servicio.pedir(request.app.state.engine, cuerpo.correo, cuerpo.plan, request.app.state.limitador)
@@ -84,7 +86,7 @@ def _con_ficha(accion, request: Request, ficha: str) -> None:
         raise HTTPException(status_code=400, detail="Este enlace ya no vale.") from None
 
 
-@router.post("/confirmar", dependencies=PROPIO)
+@router.post("/confirmar", dependencies=[*ENCENDIDO, *PROPIO])
 def confirmar(cuerpo: Ficha, request: Request) -> dict:
     _con_ficha(servicio.confirmar, request, cuerpo.token)
     return {"mensaje": "Apuntado. Te escribiremos una vez, cuando se pueda comprar."}
