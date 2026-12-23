@@ -43,6 +43,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     calculado de las dos parejas, de los bordes de campo y de las barras (≥ 4,5 en texto, ≥ 3 en lo demás); radios solo de
     token; una sola sombra y solo en lo que flota. Se adaptan `test_f6_rediseno.py`, `test_s7_t36_ajustes.py`,
     `test_f7_ajustes.py` y `test_f8_c_pantallas.py`.
+  - Auditoría (23-dic): sin tipos de fallo que no estuvieran en `main`; todo lo marcado era falso positivo y `auditoria.js` queda corregido. Los colores cambian después (D-404): repetirla al aplicarlos.
 
 ### N · `rediseno-menu` · 25-dic
 - [ ] T02 — Menú flotante y las dos direcciones nuevas de RF-21.16 que ya tienen página (RF-21.10 a 21.16).
