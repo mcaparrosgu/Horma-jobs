@@ -11,8 +11,10 @@ const path = require('node:path');
 const PUERTO = require('./capturas_puerto')();
 const BASE = `http://localhost:${PUERTO}`;
 const COPIA = `horma-capturas-${PUERTO}`;
-const salida = process.argv[2] || path.join(os.tmpdir(), 'horma-capturas');
-const solo = (process.argv[3] || '').split(',').filter(Boolean);   // p. ej. «ofertas,configuracion»
+let salida = process.argv[2] || path.join(os.tmpdir(), 'horma-capturas');
+let solo = (process.argv[3] || '').split(',').filter(Boolean);   // p. ej. «ofertas,configuracion»
+
+const elegida = (n) => !solo.length || solo.some((x) => n.startsWith(x));
 
 function playwright() {
   try { return require('playwright'); } catch {}
@@ -294,7 +296,7 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada, alto } = {}] of pantallas(candidatura).filter(([n]) => !solo.length || solo.some((x) => n.startsWith(x)))) {
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada, alto } = {}] of pantallas(candidatura).filter(([n]) => elegida(n))) {
           const ctx = await navegador.newContext({ viewport: { width: ancho, height: alto || 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).

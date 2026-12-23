@@ -29,7 +29,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T00 — 🛑 Aclaraciones, spec, plan y tareas, firmadas por Mar el 23-dic, por su resumen de una página (D-401).
 
 ### B · `rediseno-base` · 24-dic
-- [ ] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
+- [x] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
   1. Tokens: `--accent` y `--accent-strong`, y los que hoy repiten el color (`--bar-fill`, `--tab-active-bg`…) derivados de
      ellos con `var()`; los cuatro radios, la sombra, el borde de panel y la escala de letra. Claro y oscuro.
   2. Componentes de hoy con los tokens nuevos, `theme-color` y `manifest.webmanifest`. La pista de las barras, más clara:
@@ -43,6 +43,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     calculado de las dos parejas, de los bordes de campo y de las barras (≥ 4,5 en texto, ≥ 3 en lo demás); radios solo de
     token; una sola sombra y solo en lo que flota. Se adaptan `test_f6_rediseno.py`, `test_s7_t36_ajustes.py`,
     `test_f7_ajustes.py` y `test_f8_c_pantallas.py`.
+  - Auditoría (23-dic): la primera pasada no dejó tipos de fallo que no estuvieran en `main`; `auditoria.js`, corregido.
+  - Colores (23-dic, D-404; RF-21.1 y 21.2): un solo verde, fondos y zonas nuevos e iconos de la app. La muestra del paso 4, quitada.
 
 ### N · `rediseno-menu` · 25-dic
 - [ ] T02 — Menú flotante y las dos direcciones nuevas de RF-21.16 que ya tienen página (RF-21.10 a 21.16).
