@@ -33,26 +33,8 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
 - **RF-6.1** Todos los valores de diseño (colores, fuentes, tamaños, grosores, espaciados) DEBERÁN
   vivir en **un único archivo de tokens**. Fuera de él NO DEBERÁ haber colores escritos a mano, ni
   radios, sombras ni familias tipográficas (P3; radios y sombra, RF-21.3 y 21.4).
-- **RF-6.1b** *(Cambiado por la spec 021, RF-21.1 y 21.2.)* El acento sale de `--accent` (relleno) y `--accent-strong`
-  (líneas, foco, enlaces y barras); ningún otro token repite su valor. Paleta clara (por defecto):
-
-  | Token | Valor | Uso |
-  |---|---|---|
-  | fondo | `#f6f6f2` | página |
-  | superficie | `#ffffff` | campos, paneles desplegados |
-  | superficie-2 | `#ecece6` | hover de secundarios |
-  | tinta | `#0a0a0a` | texto |
-  | apagado | `#55554f` | texto secundario, etiquetas |
-  | línea | `#d9d9d2` | bordes de panel y separadores |
-  | borde de campo | `#86867f` | campos y botones secundarios (3:1) |
-  | acento | `#c2f8cb` | relleno de primarios y pestaña activa |
-  | acento fuerte | `#1f7a3a` | enlaces, foco, líneas y relleno de barra |
-  | pista de barra | `#dcdcd5` | fondo de barras; el relleno se separa de ella 3:1 |
-  | error | `#a3201a` | avisos de error |
-
-- **RF-6.1c** *(Cambiado por la spec 021.)* Paleta oscura: fondo `#0a0a0a`, superficie `#161616`, superficie-2 `#1d1d1d`,
-  tinta `#f6f6f2`, apagado `#a9a9a2`, línea `#2c2c2a`, borde de campo `#6a6a64`, pista de barra `#3a3a36`. En oscuro, el
-  acento fuerte es el propio acento.
+- **RF-6.1b y 6.1c** *(Sustituidos por la spec 021, RF-21.1 y 21.2: un solo verde, fondos, zonas y texto.)* Los valores,
+  en `horma/web/static/tokens.css`.
 - **RF-6.1d** El tema oscuro DEBERÁ aplicarse cuando el sistema lo prefiera. CUANDO la usuaria
   elija un tema con el botón de la cabecera, su elección DEBERÁ mandar sobre la del sistema y
   recordarse en ese navegador. SI el navegador no permite guardarla, la página DEBERÁ funcionar igual
@@ -114,8 +96,8 @@ mientras uno de estos sirva (RF-6.9).
 | **Botón de texto** | subrayado con desplazamiento de 4 px, peso 600, 44 px de alto |
 | **Campo** | 44 px de alto, superficie, borde de 1 px que contrasta 3:1, radio de 8 px; en móvil, texto de 16 px (para que iOS no haga zoom). La etiqueta va encima, en estilo de etiqueta |
 | **Cuadro de texto** (añadido por la spec 011) | campo de varias líneas con el ancho de su columna: crece en alto con lo que se escribe (hasta el 70 % de la pantalla; después se desplaza por dentro), nunca en ancho, y solo se estira en vertical (`resize: vertical`, `contain: inline-size`). Mismo borde y fondo que el campo |
-| **Casilla** | 22 px, con la fila entera clicable de 44 px; color de marca: acento fuerte |
-| **Panel** | transparente, borde de 1 px en línea, radio de 12 px, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
+| **Casilla** | 22 px, con la fila entera clicable de 44 px; marcada, en el verde, con borde de 1 px en acento fuerte |
+| **Panel** | superficie, sin sombra, borde de 1 px en línea, radio de 12 px, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
 | **Panel desplegado** | superficie y borde de 1 px en línea. Para guías y detalles |
 | **Lista editorial** | filas sin caja, separadas por una línea inferior de 1 px y 26 px de relleno vertical. Sustituye a las tarjetas con sombra |
 | **Fila desplegable** | toda la fila es clicable, con un chevrón de 44 px dibujado con bordes que lleva `aria-expanded` y `aria-controls`; el contenido desplegado va tras una línea superior. Los clics en los enlaces y botones de dentro no la pliegan |

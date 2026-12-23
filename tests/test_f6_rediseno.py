@@ -80,7 +80,7 @@ def test_tokens_trae_la_escala_y_las_medidas_de_la_spec():
                   "--fs-label", "--ls-head", "--fw-head", "--fw-num", "--radius-field: 8px", "--bw",
                   "--pad-page", "--pad-page-m", "--row-py", "--col-gap", "--bar-h", "--tap: 44px", "--focus"):
         assert token in css, token
-    for valor in ("#f6f6f2", "#c2f8cb", "#1f7a3a", "#0a0a0a", "#a3201a", "#ff8f87"):
+    for valor in ("#fbfbfb", "#c2f8cb", "#1f7a3a", "#0f1113", "#a3201a", "#ff8f87"):
         assert valor in css, valor
 
 
@@ -165,17 +165,17 @@ def test_tema_js_aplica_el_tema_guardado_con_try_catch_y_expone_el_boton():
 # --- T05 · PWA ----------------------------------------------------------------------------------
 def test_el_manifiesto_y_los_theme_color_son_los_de_2c(cliente):
     m = cliente.get("/manifest.webmanifest").json()
-    assert m["theme_color"] == "#f6f6f2" and m["background_color"] == "#f6f6f2"
+    assert m["theme_color"] == "#fbfbfb" and m["background_color"] == "#fbfbfb"
     for nombre in TODAS:
         html = leer(f"{nombre}.html")
-        assert '<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">' in html, nombre  # noqa: E501
-        assert '<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">' in html, nombre  # noqa: E501
+        assert '<meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)">' in html, nombre  # noqa: E501
+        assert '<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">' in html, nombre  # noqa: E501
         assert "#6b3f2a" not in html
 
 
 def test_el_service_worker_precarga_tokens_tema_y_fuentes_con_cache_nueva():
     js = leer("sw.js")
-    assert 'const VERSION = "horma-v4"' in js
+    assert 'const VERSION = "horma-v5"' in js
     for archivo in ("/static/tokens.css", "/static/estilo.css", "/static/tema.js", "/static/offline.html",
                     *(f"/static/fuentes/{f}" for f in FUENTES)):
         assert archivo in js, archivo

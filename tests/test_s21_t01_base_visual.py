@@ -67,7 +67,7 @@ def test_cada_color_de_acento_aparece_una_sola_vez_y_solo_en_tokens():
 
 def test_los_tokens_que_repetian_el_color_salen_del_acento():
     css = sin_comentarios(leer("tokens.css"))
-    for token, origen in (("--bar-fill", "--accent-strong"), ("--tab-active-bg", "--accent"),
+    for token, origen in (("--bar-fill", "--accent"), ("--tab-active-bg", "--accent"),
                           ("--btn-border", "--accent-strong")):
         assert set(re.findall(token + r"\s*:\s*([^;]+);", css)) == {f"var({origen})"}, token
     assert "--accent-text" not in css and "--accent-text" not in leer("estilo.css")
@@ -75,29 +75,64 @@ def test_los_tokens_que_repetian_el_color_salen_del_acento():
     assert tema("oscuro")["--accent-strong"].lower() == VERDE
 
 
-# --- RF-21.2 y 21.4 · contraste ------------------------------------------------------------------
+# --- RF-21.1 y 21.2 · colores (D-404) ------------------------------------------------------------
+@pytest.mark.parametrize("cual, bg, surface", [("claro", "#fbfbfb", "#ffffff"), ("oscuro", "#0f1113", "#1a1d20")])
+def test_fondo_zonas_y_verde_son_los_elegidos(cual, bg, surface):
+    t = tema(cual)
+    assert (t["--bg"].lower(), t["--surface"].lower(), t["--accent"].lower()) == (bg, surface, VERDE)
+    if cual == "claro":
+        assert (t["--line"].lower(), t["--ink"].lower()) == ("#dee0e2", "#1a1c1e")
+
+
 @pytest.mark.parametrize("cual", ["claro", "oscuro"])
-def test_contraste_del_acento_de_los_campos_y_de_las_barras(cual):
+def test_contraste_del_texto_de_los_campos_del_foco_y_de_las_barras(cual):
     t = tema(cual)
     assert contraste(t["--on-accent"], t["--accent"]) >= 4.5
+    for fondo in (t["--bg"], t["--surface"], t["--surface-2"]):
+        assert contraste(t["--ink"], fondo) >= 4.5             # textos y enlaces
+        assert contraste(t["--muted"], fondo) >= 4.5
+        assert contraste(t["--error"], fondo) >= 4.5
+        assert contraste(t["--accent-strong"], fondo) >= 3     # foco y líneas
     for fondo in (t["--bg"], t["--surface"]):
-        assert contraste(t["--accent-strong"], fondo) >= 4.5     # enlaces
-        assert contraste(t["--field-border"], fondo) >= 3        # campos (RF-6.7)
-    assert contraste(t["--bar-fill"], t["--bar-track"]) >= 3     # el relleno se separa de la pista
+        assert contraste(t["--field-border"], fondo) >= 3      # campos (RF-6.7)
+    assert contraste(t["--accent-strong"], t["--bar-track"]) >= 3   # el relleno (su borde) se separa de la pista
 
 
-def test_la_muestra_del_cian_tambien_cumple():
-    for fondo in (tema("claro")["--bg"], tema("claro")["--surface"]):
-        assert contraste("#0b6e75", fondo) >= 4.5
-    assert contraste("#0b6e75", tema("claro")["--bar-track"]) >= 3
-    assert contraste("#b2ffff", tema("oscuro")["--bar-track"]) >= 3
+def test_los_textos_y_enlaces_no_van_en_verde():
+    for selector, cuerpo in reglas(leer("estilo.css")):
+        for propiedad, valor in re.findall(r"(?<![a-z-])(color)\s*:\s*([^;]+)", cuerpo):
+            assert "--accent" not in valor, f"{selector}: {propiedad}"
+
+
+@pytest.mark.parametrize("selector", [
+    "button, .boton", ".pestana.activa", ".estado.bien", ".barra-compat > span", ".barra-avance .relleno",
+    ".rango-tramo", ".cabecera .marca::before",
+])
+def test_cada_relleno_verde_lleva_su_borde(selector):
+    todas = reglas(leer("estilo.css"))
+    cuerpo = " ; ".join(c for s, c in todas if s == selector)
+    assert re.search(r"var\(--(accent|tab-active-bg|bar-fill)\)", cuerpo), selector
+    assert re.search(r"border[a-z-]*\s*:[^;]*var\(--(accent-strong|btn-border)\)", cuerpo), selector
+
+
+def test_el_deslizador_usa_el_verde_con_su_borde():
+    css = dict(reglas(leer("estilo.css")))
+    for tirador in ("::-webkit-slider-thumb", "::-moz-range-thumb"):
+        cuerpo = css[f'.rango-pista input[type="range"]{tirador}']
+        assert "var(--accent)" in cuerpo and "var(--accent-strong)" in cuerpo
+
+
+def test_las_zonas_van_en_el_color_de_superficie():
+    todas = reglas(leer("estilo.css"))
+    for selector in (".panel", "fieldset.grupo"):
+        assert any("background: var(--surface)" in c for s, c in todas if s == selector), selector
 
 
 def test_el_pastel_no_dibuja_lineas_ni_texto():
     for selector, cuerpo in reglas(leer("estilo.css")):
         for propiedad, valor in re.findall(r"([a-z-]+)\s*:\s*([^;]+)", cuerpo):
             if "var(--accent)" in valor:
-                assert propiedad == "background", f"{selector}: {propiedad}"
+                assert propiedad in ("background", "accent-color"), f"{selector}: {propiedad}"
 
 
 # --- RF-21.3 y 21.4 · radios, sombra y bordes ----------------------------------------------------
@@ -142,3 +177,19 @@ def test_el_aviso_de_error_ocupa_su_fila_y_no_flota_sobre_lo_de_debajo():
     regla = dict(reglas(leer("estilo.css")))["#aviso.error"]
     assert "display: block" in regla and "flex-basis: 100%" in regla
     assert "sticky" not in regla and "fixed" not in regla and "absolute" not in regla
+
+
+def test_los_iconos_de_la_app_llevan_el_verde_y_no_la_lima():
+    from PIL import Image
+
+    for nombre in ("favicon.ico", "icono-192.png", "icono-512.png", "icono-maskable-512.png"):
+        colores = {c[:3] for _, c in Image.open(ESTATICOS / "iconos" / nombre).convert("RGBA").getcolors(100000)}
+        assert (194, 248, 203) in colores and (200, 240, 49) not in colores, nombre
+
+
+def test_el_tono_fuerte_solo_dibuja_bordes_finos_y_foco():
+    """D-404: un solo verde; el oscuro, nunca en una línea gruesa."""
+    for selector, cuerpo in reglas(leer("estilo.css")):
+        for propiedad, valor in re.findall(r"(?<![a-z-])(border[a-z-]*)\s*:\s*([^;]+)", cuerpo):
+            if "--accent-strong" in valor:
+                assert propiedad == "border-color" or valor.startswith("var(--bw)"), f"{selector}: {propiedad}"

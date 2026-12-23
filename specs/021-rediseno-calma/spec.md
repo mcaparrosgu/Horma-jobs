@@ -30,16 +30,20 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 ## Requisitos (EARS)
 
 ### B · Base visual (R23; cambia RF-6.1 a 6.2c)
-- **RF-21.1** Los colores de acento DEBERÁN salir de dos tokens: `--accent` (relleno) y `--accent-strong` (líneas, foco,
-  enlaces y barras). Ningún otro token ni archivo DEBERÁ repetir su valor. *(Cambia RF-6.1b y 6.1c.)*
+- **RF-21.1** Todo lo que lleve color (barras de compatibilidad y de avance, deslizador, etiquetas, botones, pestaña
+  activa y casillas marcadas) DEBERÁ usar un solo verde, el token `--accent` (`#C2F8CB`). Su tono fuerte,
+  `--accent-strong` (`#1F7A3A` en claro; el mismo verde en oscuro), DEBERÁ quedar para bordes finos, líneas de selección
+  y foco. Ningún otro token ni archivo DEBERÁ repetir esos valores. Los textos y enlaces DEBERÁN ir en el color del
+  texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
+- **RF-21.2** En claro, el verde NUNCA DEBERÁ ser la única señal: todo relleno DEBERÁ llevar borde fino de
+  `--accent-strong` (3:1). En oscuro, sin borde. *(Sustituye RF-6.7d.)*
 
-  | Acento | Relleno | Tono fuerte en claro | En oscuro |
-  |---|---|---|---|
-  | Verde (de fábrica) | `#C2F8CB` | `#1F7A3A` (4,97:1 sobre el fondo) | el relleno (16,58:1) |
-  | Cian | `#B2FFFF` | `#0B6E75` (5,54:1 sobre el fondo) | el relleno (17,57:1) |
+  | Tema | Fondo | Zonas (paneles y lo que agrupa) | Borde de zona | Texto |
+  |---|---|---|---|---|
+  | Claro | `#FBFBFB` | `#FFFFFF`, sin sombra | `#DEE0E2` | `#1A1C1E` |
+  | Oscuro | `#0F1113` | `#1A1D20`, sin sombra | gris neutro | claro, neutro |
 
-- **RF-21.2** El relleno NUNCA DEBERÁ ser la única señal sobre fondo claro: ni barra, ni foco, ni enlace, ni borde.
-  *(Sustituye RF-6.7d.)*
+  Los demás grises DEBERÁN ser neutros.
 - **RF-21.3** Los radios DEBERÁN salir de cuatro tokens: 8 px (campos), 12 px (botones y paneles), 20 px (ventanas y
   menú) y píldora (chips). *(Sustituye el radio 0 de la 006.)*
 - **RF-21.4** Los paneles y separadores DEBERÁN llevar borde gris claro; los campos, un borde de al menos 3:1 con su

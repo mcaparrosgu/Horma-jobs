@@ -27,9 +27,9 @@ def test_ofertas_sin_el_parrafo_largo_de_que_buscas():
     assert "Marca lo que buscas" not in leer("ofertas.html")
 
 
-def test_barras_con_el_tono_fuerte_del_acento_en_todos_los_temas():
+def test_barras_con_el_verde_en_todos_los_temas():
     tokens = leer("tokens.css")
-    assert re.findall(r"--bar-fill:\s*([^;]+);", tokens) == ["var(--accent-strong)"]
+    assert re.findall(r"--bar-fill:\s*([^;]+);", tokens) == ["var(--accent)"]
 
 
 def test_candidatura_sin_preparando_sobre_la_barra_y_con_frase_clara():

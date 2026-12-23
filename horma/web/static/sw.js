@@ -1,5 +1,5 @@
 // Service worker de Horma (RF-4.6): guarda solo archivos estáticos; nunca respuestas de la API.
-const VERSION = "horma-v4";
+const VERSION = "horma-v5";
 const BASICOS = [
   "/static/offline.html", "/static/tokens.css", "/static/estilo.css", "/static/tema.js",
   "/static/fuentes/familjen-grotesk-latin-wght.woff2", "/static/fuentes/dm-mono-latin-400.woff2",
