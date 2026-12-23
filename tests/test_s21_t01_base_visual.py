@@ -76,7 +76,8 @@ def test_los_tokens_que_repetian_el_color_salen_del_acento():
 
 
 # --- RF-21.1 y 21.2 · colores (D-404) ------------------------------------------------------------
-@pytest.mark.parametrize("cual, bg, surface", [("claro", "#fbfbfb", "#ffffff"), ("oscuro", "#0f1113", "#1a1d20")])
+@pytest.mark.parametrize("cual, bg, surface", [("claro", "#fbfbfb", "#ffffff"),
+                                               ("oscuro", "#0f1113", "#1a1d20")])
 def test_fondo_zonas_y_verde_son_los_elegidos(cual, bg, surface):
     t = tema(cual)
     assert (t["--bg"].lower(), t["--surface"].lower(), t["--accent"].lower()) == (bg, surface, VERDE)
@@ -95,7 +96,7 @@ def test_contraste_del_texto_de_los_campos_del_foco_y_de_las_barras(cual):
         assert contraste(t["--accent-strong"], fondo) >= 3     # foco y líneas
     for fondo in (t["--bg"], t["--surface"]):
         assert contraste(t["--field-border"], fondo) >= 3      # campos (RF-6.7)
-    assert contraste(t["--accent-strong"], t["--bar-track"]) >= 3   # el relleno (su borde) se separa de la pista
+    assert contraste(t["--accent-strong"], t["--bar-track"]) >= 3   # el borde del relleno, de la pista
 
 
 def test_los_textos_y_enlaces_no_van_en_verde():
@@ -183,7 +184,8 @@ def test_los_iconos_de_la_app_llevan_el_verde_y_no_la_lima():
     from PIL import Image
 
     for nombre in ("favicon.ico", "icono-192.png", "icono-512.png", "icono-maskable-512.png"):
-        colores = {c[:3] for _, c in Image.open(ESTATICOS / "iconos" / nombre).convert("RGBA").getcolors(100000)}
+        imagen = Image.open(ESTATICOS / "iconos" / nombre).convert("RGBA")
+        colores = {c[:3] for _, c in imagen.getcolors(100000)}
         assert (194, 248, 203) in colores and (200, 240, 49) not in colores, nombre
 
 
@@ -192,4 +194,5 @@ def test_el_tono_fuerte_solo_dibuja_bordes_finos_y_foco():
     for selector, cuerpo in reglas(leer("estilo.css")):
         for propiedad, valor in re.findall(r"(?<![a-z-])(border[a-z-]*)\s*:\s*([^;]+)", cuerpo):
             if "--accent-strong" in valor:
-                assert propiedad == "border-color" or valor.startswith("var(--bw)"), f"{selector}: {propiedad}"
+                fino = propiedad == "border-color" or valor.startswith("var(--bw)")
+                assert fino, f"{selector}: {propiedad}"
