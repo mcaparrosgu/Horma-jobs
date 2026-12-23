@@ -232,15 +232,17 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
   - **Test:** falla al quitar un patrón nuevo cualquiera; el eval no baja de su umbral (si baja, para y se lo trae a Mar con los casos).
   *Hecho (22-dic): eval `perfil` 21/21 APROBADO, 0,4293 USD, una pasada (D-384); sector y familia 0,95 por el caso 21.*
   *El sector esperado del caso 21 (una recepcionista de clínica como «servicios_profesionales») parece mal puesto; no se cambia sin volver a medir.*
-- [ ] T47 — Textos (RF-15.2, 15.20, 15.46 y la política), recuento de lo guardado y cierre.
+- [x] T47 — Textos (RF-15.2, 15.20, 15.46 y la política), recuento de lo guardado y cierre.
   - **Test:** los textos son los de la spec; en `static/` no queda «la IA no lo ve» sin «completo», ni «no guarda datos delicados» ni «no guarda los
     datos delicados»; capturas a 1280 y 390 px, en claro y en oscuro, de Perfil (con la ventana del nombre, abierta y con él puesto), el aviso al subir, la entrevista, la portada, la política y proveedores.
   - **Recuento, solo lectura,** donde estén los datos de Mar: cuántos documentos, respuestas y voluntariados cambiarían con el filtro nuevo; ella
     los vuelve a subir o los edita, y su perfil recupera lo que T43 le devuelva. Suite en verde, `specs/index.md` y PR.
-  *Estado (22-dic), sin marcar hasta tener el recuento. Textos hechos (`tests/test_s15_t47_textos.py`) y capturas a 1280 y 390 px, en claro y en
+  *Hecho (22 y 23-dic). Textos hechos (`tests/test_s15_t47_textos.py`) y capturas a 1280 y 390 px, en claro y en
   oscuro, miradas. La política va en este PR, para que diga lo que hace el código, sin versión nueva (D-311): la versión única se sube al cerrar el paso 7.*
   *Recuento, tras fusionar y desplegar, en el servidor (solo lectura, solo cuentas):*
   `docker compose exec api python -m horma.recuento_delicados <id_de_usuaria>`
+  *23-dic, con la usuaria de Mar: de 3 documentos, 2 perderían líneas y 0 cambiarían un nombre de entidad; de 7 respuestas, 0 y 0; en el
+  perfil, 0 voluntariados y 0 datos más. La otra cuenta, todo 0. No se ha cambiado nada.*
 
 - [x] T53 — Fallos de la segunda revisión del bloque P (RF-15.13, 15.45, 15.47 y 15.50; cambio pequeño, sin spec nueva).
   - **Test:** `test_s15_t53_segunda_revision.py`; probado sin base (el de quitar, corregir y borrar el CV, con base, lo corre la CI).
@@ -249,7 +251,8 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     San Juan y el comedor»). «… para extranjeros» sigue contando como dato personal al editar el perfil. Miles de líneas vacías
     con una baja que cubrir tardan segundos.
     Una copia cifrada por otro nombre que además menciona el borrado fuera del perfil también cae. Un empleo en la misma frase
-    que un voluntariado puede perder el nombre.
+    que un voluntariado puede perder el nombre. Si «Catequista» va sola en una línea, «Grupo de primera comunión» en la
+    siguiente no se quita (visto el 22-dic); «Monitora catequista», sin «y», quita la línea entera.
 
 ### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril B (D-362); 0 USD
 - [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
