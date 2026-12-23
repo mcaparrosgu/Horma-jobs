@@ -32,49 +32,50 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
 ### Tokens y temas (RF-6.1)
 - **RF-6.1** Todos los valores de diseño (colores, fuentes, tamaños, grosores, espaciados) DEBERÁN
   vivir en **un único archivo de tokens**. Fuera de él NO DEBERÁ haber colores escritos a mano, ni
-  radios distintos de 0, ni familias tipográficas (P3).
-- **RF-6.1b** *(Spec 021: cambia el acento, RF-21.1, al construirse su bloque B.)* Paleta clara (por defecto):
+  radios, sombras ni familias tipográficas (P3; radios y sombra, RF-21.3 y 21.4).
+- **RF-6.1b** *(Cambiado por la spec 021, RF-21.1 y 21.2.)* El acento sale de `--accent` (relleno) y `--accent-strong`
+  (líneas, foco, enlaces y barras); ningún otro token repite su valor. Paleta clara (por defecto):
 
   | Token | Valor | Uso |
   |---|---|---|
   | fondo | `#f6f6f2` | página |
   | superficie | `#ffffff` | campos, paneles desplegados |
-  | superficie-2 | `#ecece6` | hover de secundarios, avatar |
-  | tinta | `#0a0a0a` | texto, bordes fuertes, relleno de barra |
+  | superficie-2 | `#ecece6` | hover de secundarios |
+  | tinta | `#0a0a0a` | texto |
   | apagado | `#55554f` | texto secundario, etiquetas |
-  | línea | `#cfcfc8` | separadores de filas |
-  | acento | `#c8f031` | fondo de primarios y pestaña activa, marca |
-  | sobre-acento | `#0a0a0a` | texto sobre lima |
-  | texto-acento | `#0a0a0a` | enlaces-botón, foco (el lima no sirve como texto en claro) |
-  | pista de barra | `#d9d9d2` | fondo de la barra de compatibilidad |
-  | error | a fijar en el plan, ≥ 4,5:1 sobre el fondo | avisos de error |
+  | línea | `#d9d9d2` | bordes de panel y separadores |
+  | borde de campo | `#86867f` | campos y botones secundarios (3:1) |
+  | acento | `#c2f8cb` | relleno de primarios y pestaña activa |
+  | acento fuerte | `#1f7a3a` | enlaces, foco, líneas y relleno de barra |
+  | pista de barra | `#dcdcd5` | fondo de barras; el relleno se separa de ella 3:1 |
+  | error | `#a3201a` | avisos de error |
 
-- **RF-6.1c** Paleta oscura: fondo `#0a0a0a`, superficie `#161616`, superficie-2 `#1d1d1d`, tinta
-  `#f6f6f2`, apagado `#a9a9a2`, línea `#2c2c2a`. En oscuro, el lima `#c8f031` SÍ DEBERÁ usarse
-  como texto-acento, borde de primarios y relleno de barra.
+- **RF-6.1c** *(Cambiado por la spec 021.)* Paleta oscura: fondo `#0a0a0a`, superficie `#161616`, superficie-2 `#1d1d1d`,
+  tinta `#f6f6f2`, apagado `#a9a9a2`, línea `#2c2c2a`, borde de campo `#6a6a64`, pista de barra `#3a3a36`. En oscuro, el
+  acento fuerte es el propio acento.
 - **RF-6.1d** El tema oscuro DEBERÁ aplicarse cuando el sistema lo prefiera. CUANDO la usuaria
   elija un tema con el botón de la cabecera, su elección DEBERÁ mandar sobre la del sistema y
   recordarse en ese navegador. SI el navegador no permite guardarla, la página DEBERÁ funcionar igual
   con el tema del sistema.
 
 ### Tipografía (RF-6.2)
-- **RF-6.2** Titulares y texto en **Familjen Grotesk** (400-700). Etiquetas de campo, cabeceras de
-  tabla y notas de compatibilidad en **DM Mono** (400-500).
+- **RF-6.2** Titulares, texto y etiquetas en **Familjen Grotesk** (400-700). **DM Mono** (400-500) queda para cifras y
+  Admin (RF-21.5).
 - **RF-6.2b** Las fuentes DEBERÁN servirse desde la propia Horma, sin pedir nada a terceros (la CSP no
   se relaja). SI no cargan, DEBERÁ verse la fuente del sistema.
-- **RF-6.2c** *(Spec 021: cambia la escala, RF-21.5, al construirse su bloque B.)* Escala tipográfica:
+- **RF-6.2c** *(Cambiado por la spec 021, RF-21.5.)* Escala tipográfica:
 
   | Elemento | Tamaño | Otros |
   |---|---|---|
   | texto base | 16 px | interlineado 1,4-1,5 |
-  | h1 de pantalla | 76 px (móvil 56 px) | peso 600, tracking −0,035 em, interlineado 1,05 |
-  | título de elemento de lista | 21 px | peso 600, tracking −0,035 em |
+  | h1 de pantalla | 36 px (móvil 28 px) | peso 600, tracking −0,02 em, interlineado 1,05 |
+  | título de elemento de lista | 21 px | peso 600, tracking −0,02 em |
   | nota de compatibilidad | 28 px | DM Mono, peso 500 |
-  | etiqueta (mono) | 11,5 px | DM Mono, mayúsculas, tracking 0,08 em, peso 600, apagado |
+  | etiqueta | 13 px | texto del cuerpo, peso 600, apagado, sin mayúsculas |
   | entradilla bajo el h1 | 17 px | apagado, máx. 62 caracteres de ancho |
   | pregunta de la entrevista *(añadida por la spec 020, RF-20.1)* | 21 px | texto del cuerpo, peso 600, interlineado 1,3, sin tracking negativo, tinta, máx. 62 caracteres de ancho |
 
-  *(Añadido por la spec 020, RF-20.2.)* La etiqueta mono, en mayúsculas, solo para etiquetas de hasta cuatro palabras
+  *(Añadido por la spec 020, RF-20.2.)* El estilo de etiqueta, solo para etiquetas de hasta cuatro palabras
   (de campo, de cabecera de tabla y de título de bloque). Preguntas, frases y textos de casillas, en el texto del cuerpo.
 
 ### Cabecera y navegación (RF-6.3)
@@ -108,13 +109,13 @@ mientras uno de estos sirva (RF-6.9).
 | Componente | Cómo es |
 |---|---|
 | **Título de pantalla** | h1 editorial (RF-6.2c) y entradilla en apagado |
-| **Botón primario** | 44 px de alto mínimo, fondo lima, texto sobre-acento, borde de 1 px (tinta en claro, lima en oscuro), peso 700, sin radio; hover `brightness(1.05)`. Uno por bloque como mucho |
-| **Botón secundario** | transparente, borde de 1 px en tinta, texto tinta; hover en superficie-2 |
+| **Botón primario** | 44 px de alto mínimo, fondo de acento, texto sobre-acento, borde de 1 px en acento fuerte, peso 700, radio de 12 px; hover `brightness(1.05)`. Uno por vista como mucho (RF-21.6) |
+| **Botón secundario** | transparente, borde de 1 px del color de campo, radio de 12 px, texto tinta; hover en superficie-2 |
 | **Botón de texto** | subrayado con desplazamiento de 4 px, peso 600, 44 px de alto |
-| **Campo** | 44 px de alto, superficie, borde de 1 px en tinta, sin radio; en móvil, texto de 16 px (para que iOS no haga zoom). La etiqueta va encima, en estilo mono |
+| **Campo** | 44 px de alto, superficie, borde de 1 px que contrasta 3:1, radio de 8 px; en móvil, texto de 16 px (para que iOS no haga zoom). La etiqueta va encima, en estilo de etiqueta |
 | **Cuadro de texto** (añadido por la spec 011) | campo de varias líneas con el ancho de su columna: crece en alto con lo que se escribe (hasta el 70 % de la pantalla; después se desplaza por dentro), nunca en ancho, y solo se estira en vertical (`resize: vertical`, `contain: inline-size`). Mismo borde y fondo que el campo |
-| **Casilla** | 22 px, con la fila entera clicable de 44 px; color de marca: tinta en claro y lima en oscuro |
-| **Panel** | transparente, borde de 1 px en tinta, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
+| **Casilla** | 22 px, con la fila entera clicable de 44 px; color de marca: acento fuerte |
+| **Panel** | transparente, borde de 1 px en línea, radio de 12 px, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
 | **Panel desplegado** | superficie y borde de 1 px en línea. Para guías y detalles |
 | **Lista editorial** | filas sin caja, separadas por una línea inferior de 1 px y 26 px de relleno vertical. Sustituye a las tarjetas con sombra |
 | **Fila desplegable** | toda la fila es clicable, con un chevrón de 44 px dibujado con bordes que lleva `aria-expanded` y `aria-controls`; el contenido desplegado va tras una línea superior. Los clics en los enlaces y botones de dentro no la pliegan |
@@ -122,17 +123,17 @@ mientras uno de estos sirva (RF-6.9).
 | **Menú de apartados** (añadido por la spec 020) | `<nav>` con enlaces de 44 px de alto, uno por vista y cada uno con su dirección; el activo lleva `aria-current="page"`, una línea izquierda de 3 px y peso 700. A la izquierda desde 900 px; por debajo, una fila por apartado, con su contador y un chevrón, bajo la vista de entrada. Un contador a 0 no se ve y cada contador se lee con su palabra |
 | **De dónde sale cada línea** (añadido por la spec 017) | panel propio, fuera de los documentos, con un plegable «Ver las citas» cerrado de entrada; dentro, por documento (etiqueta en mono), una lista con la línea en tinta y debajo cada cita de la fuente en `blockquote` |
 | **Etiqueta de puesto** | 28 px de alto, borde de 1 px, fondo transparente, texto de 13 px y peso 600. El color sale del tono de la familia, con un contraste de al menos 4,5:1 en los dos temas. El texto siempre visible |
-| **Barra de compatibilidad** | 6 px de alto, sin radio y sin línea de borde (la pista ya contrasta 3:1), pista y relleno según el tema; `role="meter"` con valor, mínimo y máximo. A su lado, la nota en DM Mono |
+| **Barra de compatibilidad** | 6 px de alto, en píldora y sin línea de borde (el relleno contrasta 3:1 con la pista), pista y relleno según el tema; `role="meter"` con valor, mínimo y máximo. A su lado, la nota en DM Mono |
 | **Línea de compatibilidad** (añadida por la spec 012) | una frase corta bajo la barra, en texto de 14 px y color apagado, alineada con la barra; dice qué pasa sin depender del color («Pide menos de lo que tienes»). No cambia la nota. La primera es el veredicto («Muy compatible»), en tinta y peso 600; debajo van las condiciones que faltan, unidas con « · ». Con nota de la usuaria, la barra y el número son los suyos y se añade, al final, «Mi valoración: 40 · Horma: 75» y su motivo. Orden: veredicto, condiciones que faltan, «Pide menos de lo que tienes», la valoración y el motivo |
 | **Ayuda «?»** | botón de 44 × 44 px con un círculo de 20 px; abre una ayuda propia con foco o clic (no basta con `title`) y lleva `aria-label` «Qué significa …», `aria-expanded` y `aria-describedby`. Se cierra con Esc (el foco vuelve al «?»), con un clic fuera o al perder el foco |
 | **Explicación plegable** | la ayuda «?» junto al título de un bloque, con la explicación del bloque dentro (`montarExplicaciones()` en `comun.js`, sobre un párrafo marcado con `data-explicacion`). Sustituye a los párrafos explicativos sueltos (RF-10.14m) |
 | **Respuesta con dictado** (añadida por la spec 016) | cuadro de texto (el de la spec 011) con, debajo, un botón secundario de 44 px con el icono de un micrófono (`aria-label` «Dictar»); mientras dicta, «Descartar», unas barras que se mueven cuando oye, el tiempo, el botón primario de enviar y el estado dicho con texto («Te estamos oyendo» o «Escuchando… habla cuando quieras»); sin movimiento si el sistema pide reducirlo y el contador «n de 5000». Si el navegador pide aviso o descarga, un panel con sus botones; sin reconocimiento de voz, no hay botón y la ayuda lo dice. Utilizable con teclado |
 | **Respuesta sugerida** (añadida por la spec 016) | bajo la pregunta en curso, el botón secundario «Ver respuesta sugerida» de 44 px (en la entrevista como vista, el botón de texto «Ver una orientación», RF-20.18); mientras escribe, una frase con `role="status"`. La sugerencia va en un panel con el título «Una orientación, no tu respuesta», el texto y la línea «Escríbela con tus palabras…». Cada hueco va entre corchetes, subrayado y en peso 600: se distingue sin color. Sin botón de copiar |
-| **Aviso** | texto con `role="status"` (o `alert` si es un error), con el color de error y nunca solo con color: el texto dice qué pasó |
+| **Aviso** | texto con `role="status"` (o `alert` si es un error; en su propia fila, sin flotar sobre lo de debajo, RF-21.7), con el color de error y nunca solo con color: el texto dice qué pasó |
 | **Tabla de datos** (admin) | cabeceras mono, filas con línea inferior, desplazamiento horizontal dentro de su caja en móvil |
 | **Documento** (CV y carta) | hoja de superficie con borde de 1 px en línea, tipografía del cuerpo y anchura de lectura |
 | **Diferencias** | lo añadido, en tinta, con una línea izquierda de 3 px y peso 500 (`.linea-anadida`); lo quitado, tachado y en apagado (`.linea-quitada`). Nunca solo con color (RF-6.7e) |
-| **Ventana** (añadida por la spec 008) | `<dialog class="ventana">` modal de ancho de lectura (60 rem como máximo), borde de 1 px en tinta, cabecera con el título y «Cerrar» (secundario de 44 px), cuerpo con desplazamiento propio; con un documento (CV o carta), el documento ocupa todo el cuerpo (spec 011, T08o). Esc la cierra y el foco vuelve al botón que la abrió. Generaliza el visor de CV de Perfil |
+| **Ventana** (añadida por la spec 008) | `<dialog class="ventana">` modal de ancho de lectura (60 rem como máximo), borde de 1 px en línea, radio de 20 px y sombra, cabecera con el título y «Cerrar» (secundario de 44 px), cuerpo con desplazamiento propio; con un documento (CV o carta), el documento ocupa todo el cuerpo (spec 011, T08o). Esc la cierra y el foco vuelve al botón que la abrió. Generaliza el visor de CV de Perfil |
 | **Barra de avance** (añadida por la spec 008) | pista de 6 px sin radio ni borde con relleno según el tema, `role="progressbar"` con `aria-valuenow`, mínimo y máximo, y encima una frase en mono con el porcentaje («Calculando la compatibilidad de las ofertas · 40 %»). Entre pasos avanza sola según lo que suele tardar la tarea, rápida al principio y cada vez más despacio, hacia el 95 %; si el % no cambia en 3 s, el relleno late; al volver de otra pestaña cuenta el tiempo fuera (RF-10.8c, D-035). El color nunca es la única señal. Sin animación si se pide reducir el movimiento |
 | **Aviso con dos acciones** (añadido por la spec 009) | fila con el texto a la izquierda y dos botones a la derecha, ambos de 44 px de alto (la acción que arregla y «Dar por visto»), separada por una línea inferior de 1 px. En móvil, el texto arriba y los botones debajo. Lleva el texto del aviso, nunca solo un color |
 | **Aviso con elección de longitud** (añadido por la spec 009) | el aviso con dos acciones con el texto arriba y las dos opciones debajo, de igual ancho («Mantener la longitud» y «Que Horma lo sintetice») |
@@ -237,8 +238,8 @@ Ofertas (RF-10.6b).
   bordes de los controles), en claro y en oscuro.
 - **RF-6.7b** Todo objetivo táctil DEBERÁ medir al menos 44 × 44 px, incluidas las ayudas «?» y los
   chevrones.
-- **RF-6.7c** El foco DEBERÁ verse siempre: contorno de 3 px en texto-acento, separado 2 px.
-- **RF-6.7d** *(Spec 021: lo sustituye RF-21.2 al construirse su bloque B.)* El lima NUNCA DEBERÁ usarse como color de texto sobre un fondo claro.
+- **RF-6.7c** El foco DEBERÁ verse siempre: contorno de 3 px en acento fuerte, separado 2 px.
+- **RF-6.7d** — Sustituido por RF-21.2 (spec 021).
 - **RF-6.7e** El color NUNCA DEBERÁ ser la única señal: los puestos, las notas, los estados, las
   diferencias y los avisos siempre llevan texto.
 - **RF-6.7f** CUANDO el sistema pida reducir el movimiento, los giros de chevrón y los despliegues

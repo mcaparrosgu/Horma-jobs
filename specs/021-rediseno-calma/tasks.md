@@ -29,7 +29,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T00 — 🛑 Aclaraciones, spec, plan y tareas, firmadas por Mar el 23-dic, por su resumen de una página (D-401).
 
 ### B · `rediseno-base` · 24-dic
-- [ ] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
+- [x] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
   1. Tokens: `--accent` y `--accent-strong`, y los que hoy repiten el color (`--bar-fill`, `--tab-active-bg`…) derivados de
      ellos con `var()`; los cuatro radios, la sombra, el borde de panel y la escala de letra. Claro y oscuro.
   2. Componentes de hoy con los tokens nuevos, `theme-color` y `manifest.webmanifest`. La pista de las barras, más clara:
