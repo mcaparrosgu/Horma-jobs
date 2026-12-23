@@ -75,6 +75,10 @@ def test_con_poca_altura_el_menu_no_va_fijo():
     bajo = _media(css, "@media (max-height: 500px){\n  .con-menu")
     assert "position: static" in bajo or "position: absolute" in bajo
     assert "scroll-padding-bottom: 0" in bajo
+    # En móvil la fila de la marca sigue en el flujo: `absolute` la montaría encima del principio de la página.
+    assert ".cabecera.con-menu" not in bajo
+    lateral = _media(css, "@media (max-height: 500px) and (min-width: 900px){")
+    assert "position: absolute" in lateral
 
 
 def test_el_aviso_de_dato_queda_por_encima_de_la_barra():

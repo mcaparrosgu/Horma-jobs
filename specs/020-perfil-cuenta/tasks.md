@@ -120,3 +120,4 @@ pendiente).
 
 ### Puerta del paso 12
 - [ ] T21 — 🛑 Lote de pruebas de Mar (D-262), en el servidor, con los pasos de la spec («Puerta del paso 12», 3).
+  - Se cierra con la puerta de la 021 (T14, D-405).

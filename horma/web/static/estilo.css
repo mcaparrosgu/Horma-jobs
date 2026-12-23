@@ -578,9 +578,11 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 /* Con poca altura, el menú no va fijo (RF-21.13). */
 @media (max-height: 500px){
   .con-menu nav{ position: static; }
-  .cabecera.con-menu{ position: absolute; bottom: auto; }
   html:has(.con-menu){ scroll-padding-bottom: 0; }
   body:has(.con-menu){ padding-bottom: 0; }
+}
+@media (max-height: 500px) and (min-width: 900px){
+  .cabecera.con-menu{ position: absolute; bottom: auto; }
 }
 
 /* Portada en móvil: sin menú, los dos botones de la cabecera ocupan todo el ancho a partes iguales (RF-6.4b). */
