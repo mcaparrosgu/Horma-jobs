@@ -6,7 +6,7 @@ tags: [tareas, frontend, rediseno, correo, privacidad]
 status: active
 sources: [./plan.md]
 generated: { at: 2026-12-23 }
-verified: { by: human, at: null }
+verified: { by: human, at: 2026-12-23 }
 stale_after: null
 ---
 
@@ -26,7 +26,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - **Gasto:** 0 USD. **Pruebas manuales (D-262):** un solo lote, en T14.
 
 ### Spec
-- [ ] T00 — 🛑 Mar firma las aclaraciones, la spec, el plan y las tareas, por su resumen de una página.
+- [x] T00 — 🛑 Aclaraciones, spec, plan y tareas, firmadas por Mar el 23-dic, por su resumen de una página (D-401).
 
 ### B · `rediseno-base` · 24-dic
 - [ ] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
@@ -104,7 +104,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     ningún otro; subir y bajar la migración.
 - [ ] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
   21.52, 21.53, 21.58 y 21.59).
-  - 🛑 Antes de encender: Mar aprueba los textos (aclaraciones, M2 y M3), la política nueva está publicada y SES ha pasado su
+  - 🛑 Antes de encender: Mar aprueba los textos (aclaraciones, M2), la política nueva está publicada y SES ha pasado su
     prueba real, con las direcciones de prueba de AWS y con el correo de Mar.
   - **Test:** sin casilla no se envía; abrir el enlace no confirma ni borra; el plan elegido llega hasta la fila; el clic se
     cuenta una vez por carga; el foco va al mensaje de resultado; el consentimiento enseñado es el de la versión guardada.
@@ -114,14 +114,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     al salir, la fila se borra y los números quedan.
 
 ### X · Demo pública · carril B
-- [ ] T15 — `demo` · 28 y 29-dic. El comando, los datos inventados y su comprobación (RF-21.64 a 21.69). Comprobar dónde está
+- [ ] T15 — `demo` · 28 y 29-dic. El comando, los datos inventados y su comprobación (RF-21.64 a 21.69, con 21.68b; las capturas de `capturas.js`, también con la
+  responsable inventada). Comprobar dónde está
   alojado el portfolio y si admite otra dirección sin pagar (S23).
-  - **Test:** la comprobación falla con un correo real, una clave, `hormajobs.com` o una petición sin grabar puestos a
-    propósito; todas las pantallas de RF-21.69 cargan sin servidor; los campos, desactivados; el aviso, en todas; volver a
+  - **Test:** la comprobación falla con un correo real, una clave, `hormajobs.com`, un dato de la responsable (de prueba) o una
+    petición sin grabar, puestos a propósito, y si no puede leer `.env`; el fallo no enseña el dato; todas las pantallas de RF-21.69 cargan sin servidor; los campos, desactivados; el aviso, en todas; volver a
     lanzarlo da lo mismo.
 - [ ] T16 — `demo-final` · 3-ene, tras T13. Regenerarla con el diseño final y prepararla para el 4-ene.
   - 🛑 Mar la recorre y da permiso para publicarla en el portfolio.
-- [ ] T17 — 🛑 Vídeo de 2 minutos en YouTube (Mar), grabado sobre la demo, con un guion corto que se le da hecho.
+- [ ] T17 — 🛑 Vídeo de 2 minutos en YouTube (Mar), grabado solo sobre la demo (RF-21.68b), con un guion corto que se le da hecho.
 
 ### R · `rediseno-repaso` · 3-ene
 - [ ] T13 — Repaso final (RF-21.8, 21.61 a 21.63).

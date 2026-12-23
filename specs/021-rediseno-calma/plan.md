@@ -6,7 +6,7 @@ tags: [plan, frontend, rediseno, correo, privacidad]
 status: active
 sources: [./spec.md, ./clarifications.md, ../006-rediseno-2c/spec.md, ../020-perfil-cuenta/plan.md]
 generated: { at: 2026-12-23 }
-verified: { by: human, at: null }
+verified: { by: human, at: 2026-12-23 }
 stale_after: null
 ---
 
@@ -110,5 +110,5 @@ cobro.
 | La app instalada enseña archivos antiguos | Subir `VERSION` en `sw.js` en cada tarea que cambia `tokens.css` o `estilo.css` |
 | Se usa «Avísame» para mandar correos a otros | Tres topes, una dirección solo recibe uno al día y el texto es fijo |
 | Muchos rebotes dañan la reputación del dominio, que también manda los avisos del envío | El tope diario, la lista de supresión de AWS y el borrado al rebotar |
-| La demo enseña algo real | Base propia y vacía; la comprobación de RF-21.68 borra lo generado si encuentra algo |
+| La demo enseña algo real | Base propia y vacía; la comprobación de RF-21.68 borra lo generado si encuentra algo, también los datos de la responsable |
 | AWS ve un uso distinto del solicitado | Contarlo en el caso de soporte el 26-dic (aclaraciones) |

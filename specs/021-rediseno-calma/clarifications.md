@@ -6,7 +6,7 @@ tags: [aclaraciones, frontend, rediseno, correo, privacidad]
 status: active
 sources: [../prd.md, ../006-rediseno-2c/spec.md, ../020-perfil-cuenta/spec.md]
 generated: { at: 2026-12-23 }
-verified: { by: human, at: null }
+verified: { by: human, at: 2026-12-23 }
 stale_after: null
 ---
 
@@ -27,6 +27,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 | Entrevista | Pestaña propia y formato de conversación | D-395 |
 | Tema | Sol y luna, en el menú | D-395 |
 | Textos | Menos texto. Masculino genérico | D-395, D-396 |
+| Datos de Mar | Su nombre, NIF, domicilio y correo como responsable, nunca en la demo, las capturas, el vídeo ni los ejemplos: «mis datos no se suben» | Mar, 23-dic |
+| Plazo de «Avísame» | Un correo confirmado se guarda 6 meses como máximo si la venta no abre | D-401 |
 | Fuera | La línea «Hoy» y la Candidatura reordenada: mejora posterior | F31, apartado 7 |
 | «Avísame» | Campo de correo en la portada, con consentimiento, confirmación por correo, baja fácil, borrado y línea en la política. Los clics se cuentan por plan, sin guardar quién pulsa | D-394, D-399 |
 | Demo pública y vídeo | Pantallas reales con respuestas grabadas, sin IA ni servidor; persona y ofertas inventadas; se puede pulsar, no subir ni escribir; aviso «Demo con datos inventados»; en el portfolio de Mar, sin enlazar hormajobs.com. Sale el 4-ene. El correo de ofertas nuevas (015, bloque N) pasa al 7 y 8-ene | D-400 |
@@ -38,8 +40,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 |---|---|---|
 | M1 | El acento, con la muestra de T01 | #C2F8CB: su tono fuerte (#1F7A3A) se lee como «bien» y se separa mejor del azul de los enlaces del navegador |
 | M2 | El consentimiento, los dos correos y la línea de la política de «Avísame» (spec, bloque A) | Los textos propuestos, antes de encender |
-| M3 | Cuánto se guarda un correo confirmado si la venta no abre | 6 meses como máximo; después se borra sin avisar |
-| M4 | Los textos legales que cambian de sitio (spec, bloque L) | Ninguno cambia de contenido; todos quedan antes de la acción que cubren |
+| M3 | Cuánto se guarda un correo confirmado si la venta no abre | Decidido: 6 meses como máximo; después se borra sin avisar (D-401) |
+| M4 | Los textos legales que cambian de sitio (spec, bloque L) | Decidido: firmados con la spec (D-401). Ninguno cambia de contenido; todos quedan antes de la acción que cubren |
 
 ## Supuestos (D-262: lo técnico con una sola salida razonable)
 
