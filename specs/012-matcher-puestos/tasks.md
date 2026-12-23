@@ -297,6 +297,15 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Qué entra (S18):** ofertas del catálogo que pasan «Qué buscas», sin las añadidas a mano, sin nota en `matches`
     para el usuario, un anuncio por empresa y puesto, tres sin requisitos como mucho. Fuera las 20 de T21 y cualquiera
     con su mismo puesto y empresa (hoja 2 en `Extra Horma jobs\Horma-archivo\docs\plan-pruebas-manuales-20dic-examen-matcher.md`).
+  - **Origen (23-dic):** las ofertas salen del catálogo del servidor (solo lectura, `ofertas` y `fuentes`; vigentes,
+    analizadas, de España), porque en el PC solo quedaban 7 utilizables. «Qué buscas», perfil y notas, del PC.
+    Como alguna pudo verse en el servidor, la hoja 1 lleva la casilla «ya la había visto» y hay 5 de reserva,
+    puntuadas igual y dentro del gasto, que la sustituyen en orden sin mirar la nota.
+  - **Cambio de criterio (S18, 23-dic):** se admiten ofertas ya puntuadas, porque sin nota solo salían 10 utilizables.
+    Fuera las de T21 y T36, las de los evals y las ya tratadas; entran primero las que no tienen nota y las que la
+    app no enseñaba. Límite: no son ofertas nuevas del todo (casilla «ya la había visto, o su nota»; si tras las
+    reservas quedan menos de 20 válidas, ni aprueba ni suspende: se completa).
+  - **Preparado (23-dic):** 28 puntuadas (0,197 USD de 0,3); 20 y 5 de reserva. Falta el examen de Mar.
   - **Puntuar sin escribir en ninguna base:** con el código de la rama, `horma.flows.recomendar.crear().run(...)` con el
     perfil vigente, las preferencias y las candidatas leídas de la base; la salida, a un fichero fuera del repositorio.
     La base guarda `contratos` de antes de separar la jornada: quitarlos antes de validar `Preferencias`. Unas 33
