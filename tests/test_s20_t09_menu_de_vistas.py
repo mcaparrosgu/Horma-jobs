@@ -59,7 +59,7 @@ def test_en_el_escritorio_el_menu_va_a_la_izquierda_con_enlaces_de_44_px_y_linea
     regla = css.split(".menu-apartados a{")[1].split("}")[0]
     assert "min-height: var(--tap)" in regla and "border-left: 3px solid transparent" in regla
     activa = css.split('.menu-apartados a[aria-current="page"]{')[1].split("}")[0]
-    assert "font-weight: 700" in activa and "border-left-color: var(--accent-strong)" in activa
+    assert "font-weight: 700" in activa and "border-left-color: var(--ink)" in activa
 
 
 def test_corregir_lleva_a_la_vista_del_dato():
