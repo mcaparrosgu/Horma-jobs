@@ -97,7 +97,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     los precios, con IVA y «Todavía no se vende»; ni «Envíala por mí» ni nada que Horma no haga; sin recursos de fuera.
 
 ### A · «Avísame»
-- [ ] T10 — `avisame-servidor` · 30-dic a 2-ene · carril B (recomendado). Migración 0072, rutas, confirmación, alta, baja,
+- [x] T10 — `avisame-servidor` · 30-dic a 2-ene · carril B (recomendado). Migración 0072, rutas, confirmación, alta, baja,
   borrado por plazo, topes, contador y la excepción de RT-20 (RF-21.48 y 21.49, 21.51 a 21.53, 21.55 a 21.57). Matiza RT-20
   en `system.md`.
   - **Test:** apagado, 404; pedir no deja la dirección en ninguna tabla ni en el registro; enlace caducado, manipulado o de
