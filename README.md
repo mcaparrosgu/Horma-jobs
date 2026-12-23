@@ -2,18 +2,18 @@
 
 Asistente de búsqueda de empleo con agentes de IA. Recoge ofertas de fuentes revisadas, construye el perfil a partir del CV, recomienda las que encajan explicando por qué y prepara un CV y una carta que la persona aprueba y descarga.
 
-**Estado.** Proyecto final del bootcamp de AI Engineering de Neoland. Está en su propio servidor, en pruebas con datos inventados; todavía sin usuarios reales.
+**Estado.** Proyecto final del bootcamp de AI Engineering de Neoland. Está en su propio servidor, en pruebas con mis datos; todavía sin usuarios reales.
 
 **Lo que la hace distinta**
 
 - **No inventa nada.** Cada dato del perfil guarda de dónde sale. Si la oferta pide algo que no consta en el CV, lo avisa.
 - **La persona decide.** El proceso se para antes de entregar la candidatura y solo sigue si ella la aprueba.
-- **Se mide.** Más de 400 casos de evaluación, con un tope de 1 USD por ejecución. Preparar una candidatura cuesta 0,159 USD de media, medido en 6 candidaturas.
+- **Se mide.** Casi 400 casos de evaluación, con un tope de 1 USD por ejecución. Preparar una candidatura cuesta 0,159 USD de media, medido en 6 candidaturas.
 - **Lo que falta, se dice.** En una revisión a ciegas, el recomendador acertó 14 de 20 casos; el mínimo para abrirla es 17.
 
 **Quién hizo qué.** Las ideas son mías; la IA me asesora y yo decido. La arquitectura la decidieron mi profesor del bootcamp y la IA. El código lo escribe Claude Code.
 
-**Tecnología.** Python, FastAPI, LangGraph, PostgreSQL, API de Claude, Docker Compose y GitHub Actions.
+**Tecnología.** Python, FastAPI, PostgreSQL, API de Claude, Docker Compose y GitHub Actions.
 
 ## Cómo trabajamos (SDD)
 
