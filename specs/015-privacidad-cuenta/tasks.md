@@ -182,7 +182,7 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
 - [x] T50 — 🛑 Corrección por D-387 (voluntariados; RF-15.47 a 15.50, T48 y T49): la firma Mar por su resumen de una página, antes de T43.
   - **Firmado (20-dic, D-388):** «Sí, la firmo (Recomendado)», a «Voluntariados: ¿firmas la corrección de la spec, que cambia una línea roja?»; y los empleos,
     «A · Dejar el nombre (Recomendado)».
-- [ ] T43 — Lo del oficio no se quita, en las dos barreras (RF-15.45).
+- [x] T43 — Lo del oficio no se quita, en las dos barreras (RF-15.45).
   - **Test:** se quedan, en el filtro y en el perfil (extraído y escrito a mano), «Técnico Superior en Imagen para el
     Diagnóstico», «Diagnóstico de averías en vehículos», «Profesora de Religión en primaria», «Enfermera en la Unidad de Salud
     Mental», «Integradora social con población gitana», «Practicante de Contabilidad en Banco Andino», «Colegio Madre de Dios»,
@@ -190,7 +190,8 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     para clientes», «Startup nacida en 2015», «Atención a niños de 3 a 6 años de edad» y «Soy auxiliar de personas con discapacidad»;
     se quitan «Atiendo a personas mayores y tengo discapacidad», «Trabajo con niños. Soy celiaca», «Mi diagnóstico es TDAH» y
     todo lo que hoy ven las dos barreras en sus tests; en una oferta, «personas jóvenes» se sigue viendo.
-- [ ] T44 — Filtro ampliado (RF-15.5 y RF-15.44), también en la edición del perfil, en «ideas para medir logros» y en «Volver a leer».
+  - **Hecho (22-dic; `tests/test_s15_t43_lo_del_oficio.py`):** `sin_lo_del_oficio` y `rasgos_personales(…, de_ella=True)`.
+- [x] T44 — Filtro ampliado (RF-15.5 y RF-15.44), también en la edición del perfil, en «ideas para medir logros» y en «Volver a leer».
   - **Test:** los 12 casos de F27 (H1); «Soy ecuatoriana», «Tengo 42 años y mucha energía», «33 % de discapacidad», «Superé un
     cáncer en 2019», «Miembro del comité de empresa», «Concejala de Podemos», «Permiso de trabajo en vigor», «Nationality: Spanish»,
     «Date of birth: 12/03/1985» y «Data de naixement: 12/03/1985»; «Española», «42 años» y «12/03/1985», solo en la cabecera. Se
@@ -198,7 +199,9 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     «Español, inglés B2», «Permiso de conducir B», «Certificado de manipulación, 12/03/2019» y la fecha de una carta. En los textos de
     `evals/`, lo único nuevo que quita es «Edad: 27 años»; un CV de 28.000 caracteres, en menos de 1 s. Con «Tengo TDAH» escrito en el CV de una
     candidatura, «Volver a leer» no lo manda al modelo y el CV guardado no cambia.
-- [ ] T48 — Voluntariados con texto neutro (RF-15.47), en todo lo que ella sube o escribe.
+  - **Hecho (22-dic; `tests/test_s15_t44_filtro_ampliado.py` y `test_s15_t44_otras_entradas.py`):** tres niveles en
+    `tools/datos_delicados.py`; la cabecera, las líneas hasta el primer apartado (15 como mucho) y «Datos personales».
+- [x] T48 — Voluntariados con texto neutro (RF-15.47), en todo lo que ella sube o escribe.
   - **Test:** cambian, y conservan fechas y tareas, «Voluntaria en…»: «Cáritas», «la parroquia San Juan», «una iglesia cristiana», «la mezquita de la M-30»,
     «la asociación LGTBIQA+ de Sevilla», «LGBT», «LQTBIQA+», «el Orgullo de Madrid», «una asociación de lesbianas», «grupo de apoyo a personas trans», «la
     asociación de VIH», «la Asociación Española contra el Cáncer (AECC)» (sin dejar las siglas), «CCOO», «la campaña de un partido» y «la Asociación de
@@ -208,26 +211,48 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
     Parroquia San Juan», «Administrativa en CCOO», «Profesora en el Colegio Católico San José». «Psicóloga en una asociación LGTBI» cambia, no se pierde y admite el nombre (T49).
     Ningún texto de `evals/` cambia. El nombre no está en la base ni en los registros tras subir un CV, editar el perfil, responder la entrevista y editar
     una candidatura. Dos voluntariados en entidades distintas siguen siendo dos al subir otro CV.
-- [ ] T49 — El nombre en su CV, con permiso (RF-15.48 a 15.50).
+  - **Hecho (22-dic; `tests/test_s15_t48_voluntariados.py`):** `neutralizar`; la subida y la entrevista devuelven
+    `nombres_cambiados`. Los avisos en pantalla van en T47 y T49.
+- [x] T49 — El nombre en su CV, con permiso (RF-15.48 a 15.50).
   - **Test:** sin elegir, al cerrar la ventana o sin clave maestra, no se guarda nada y el PDF dice «una entidad social»; con «Que salga el nombre», la base
     solo lo tiene cifrado, hay un consentimiento `nombre_entidad` con su texto y el nombre sale en «Tu CV completo», en el CV y en la carta, y no en
     la petición al modelo, la pantalla de la candidatura, una respuesta de formulario ni la API del contacto. Con dos voluntariados y un nombre, el otro
     sigue neutro; tras quitar un nombre y poner otro, una candidatura antigua no enseña el nuevo. Guardar el contacto no borra los nombres.
     Retirar borra nombres y copias de PDF al momento, y el PDF ya aprobado sale neutro; borrar el dato borra el suyo; `cuenta.json` los lleva legibles y
     otra usuaria no llega a ellos. Poner y quitar el nombre no encola tareas ni deja notas desfasadas.
-- [ ] T45 — Nombre de pila en saludo y firma (RF-15.43).
+  *Hecho (22-dic; `web/entidades.py`, sin migración ni gasto). Las pantallas, sin capturas: se miran en T47.*
+- [x] T45 — Nombre de pila en saludo y firma (RF-15.43).
   - **Test:** se tapa en «Un saludo, Lucía», «Atentamente,» con «Lucía» dos líneas después, «Fdo.: Lucía», «Gracias por su tiempo, Lucía», «Soy
     Lucía», «me llamo lucía», «Lucia F. Gomez» y «Un saludo,» con «Mar» debajo; no en «Hotel Mar», «Mar Menor», «color Rosa»,
     «Colegio El Pilar», «soy clara y directa» ni «Lucía vive en Madrid»; repuesto, el texto es idéntico y las citas casan (RT-08).
-- [ ] T46 — Test de RF-15.7 completo (H10): una línea de cada categoría nueva, un voluntariado de cada tipo con su nombre guardado y el nombre en la firma, en todos los agentes, en el
+  *Hecho (22-dic; `llm/marcadores.py`, `tests/test_s15_t45_nombre_de_pila.py`).*
+- [x] T46 — Test de RF-15.7 completo (H10): una línea de cada categoría nueva, un voluntariado de cada tipo con su nombre guardado y el nombre en la firma, en todos los agentes, en el
   reintento y, con base, en `lotes.peticiones` con filas reales. 🛑 Eval `perfil` pasando por `limpiar`:
   `horma eval correr perfil --tope-coste 0.6`, con la firma de T42.
   - **Test:** falla al quitar un patrón nuevo cualquiera; el eval no baja de su umbral (si baja, para y se lo trae a Mar con los casos).
-- [ ] T47 — Textos (RF-15.2, 15.20, 15.46 y la política), recuento de lo guardado y cierre.
+  *Hecho (22-dic): eval `perfil` 21/21 APROBADO, 0,4293 USD, una pasada (D-384); sector y familia 0,95 por el caso 21.*
+  *El sector esperado del caso 21 (una recepcionista de clínica como «servicios_profesionales») parece mal puesto; no se cambia sin volver a medir.*
+- [x] T47 — Textos (RF-15.2, 15.20, 15.46 y la política), recuento de lo guardado y cierre.
   - **Test:** los textos son los de la spec; en `static/` no queda «la IA no lo ve» sin «completo», ni «no guarda datos delicados» ni «no guarda los
     datos delicados»; capturas a 1280 y 390 px, en claro y en oscuro, de Perfil (con la ventana del nombre, abierta y con él puesto), el aviso al subir, la entrevista, la portada, la política y proveedores.
   - **Recuento, solo lectura,** donde estén los datos de Mar: cuántos documentos, respuestas y voluntariados cambiarían con el filtro nuevo; ella
     los vuelve a subir o los edita, y su perfil recupera lo que T43 le devuelva. Suite en verde, `specs/index.md` y PR.
+  *Hecho (22 y 23-dic). Textos hechos (`tests/test_s15_t47_textos.py`) y capturas a 1280 y 390 px, en claro y en
+  oscuro, miradas. La política va en este PR, para que diga lo que hace el código, sin versión nueva (D-311): la versión única se sube al cerrar el paso 7.*
+  *Recuento, tras fusionar y desplegar, en el servidor (solo lectura, solo cuentas):*
+  `docker compose exec api python -m horma.recuento_delicados <id_de_usuaria>`
+  *23-dic, con la usuaria de Mar: de 3 documentos, 2 perderían líneas y 0 cambiarían un nombre de entidad; de 7 respuestas, 0 y 0; en el
+  perfil, 0 voluntariados y 0 datos más. La otra cuenta, todo 0. No se ha cambiado nada.*
+
+- [x] T53 — Fallos de la segunda revisión del bloque P (RF-15.13, 15.45, 15.47 y 15.50; cambio pequeño, sin spec nueva).
+  - **Test:** `test_s15_t53_segunda_revision.py`; probado sin base (el de quitar, corregir y borrar el CV, con base, lo corre la CI).
+  - **Límites escritos:** dentro de un voluntariado hay falsos positivos menores («enfermedad del olivo»). Un nombre seguido de
+    «en» o «y» puede dejar fuera un trozo suyo que no revela nada («… en Acción»), o llevarse lo que venía detrás («la parroquia
+    San Juan y el comedor»). «… para extranjeros» sigue contando como dato personal al editar el perfil. Miles de líneas vacías
+    con una baja que cubrir tardan segundos.
+    Una copia cifrada por otro nombre que además menciona el borrado fuera del perfil también cae. Un empleo en la misma frase
+    que un voluntariado puede perder el nombre. Si «Catequista» va sola en una línea, «Grupo de primera comunión» en la
+    siguiente no se quita (visto el 22-dic); «Monitora catequista», sin «y», quita la línea entera.
 
 ### N · `correo-ofertas` (RF-15.29 a 15.35; D-324) — tras el paso 7, carril B (D-362); 0 USD
 - [ ] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento

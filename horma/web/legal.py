@@ -60,3 +60,12 @@ def datos() -> dict:
                         "domicilio": a.horma_responsable_domicilio, "correo": a.horma_responsable_correo},
         "politica": POLITICA,
     }
+
+# El nombre real de una entidad en su CV (spec 015, RF-15.48): solo con «Que salga el nombre», con este texto.
+VERSION_NOMBRE_ENTIDAD = "2026-12-22"
+TEXTO_NOMBRE_ENTIDAD = (
+    "Este nombre puede revelar un dato delicado (creencias, salud, orientación sexual, ideas políticas, "
+    "sindicato u origen). Si pulsas «Que salga el nombre», consientes que Horma lo guarde, cifrado, y lo "
+    "ponga en los CV y cartas que descargues o envíes. La IA no lo ve. Puedes quitarlo cuando quieras; "
+    "lo que ya hayas descargado o enviado no cambia."
+)

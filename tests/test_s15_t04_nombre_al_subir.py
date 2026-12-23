@@ -85,7 +85,7 @@ def test_con_el_nombre_de_google_ya_se_puede_subir(cliente):
 def test_la_pantalla_pide_el_nombre_y_dice_que_hace_horma_con_el_cv():
     html = (ESTATICOS / "perfil.html").read_text(encoding="utf-8")
     js = (ESTATICOS / "perfil.js").read_text(encoding="utf-8")
-    assert 'id="tu-nombre"' in html and "Tu nombre (sale en tus CV y cartas; la IA no lo ve)" in html
+    assert 'id="tu-nombre"' in html and "Tu nombre completo (sale en tus CV y cartas; la IA no lo ve)" in html
     assert "Horma lee tu CV con un modelo de IA (Claude, de Anthropic, en EE. UU.)" in html
     assert "Puedes borrar tu CV cuando quieras." in html
     assert "tu_nombre" in js and "Escribe tu nombre" in js
