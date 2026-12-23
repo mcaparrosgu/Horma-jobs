@@ -37,6 +37,9 @@ async def callback(request: Request):
     with sesion_sin_usuaria(request.app.state.engine) as s:
         usuaria_id = s.execute(text("select obtener_o_crear_usuaria(:s)"), {"s": sub}).scalar_one()
     with sesion_sin_usuaria(request.app.state.engine) as s:   # RF-15.16: anota la entrada; dice si hay baja
+        s.execute(text("select condiciones_de_cuenta_nueva(:u, :v)"),   # RF-19.22: antes de registrar_entrada
+                  {"u": usuaria_id,
+                   "v": legal.condiciones(ajustes().cobro_para(sub in ajustes().admins()))["version"]})
         en_baja = s.execute(text("select registrar_entrada(:u, :v)"),
                             {"u": usuaria_id, "v": legal.POLITICA["version"]}).scalar_one()
     contacto.prellenar_correo(request.app.state.engine, usuaria_id, correo)
@@ -53,9 +56,13 @@ async def callback(request: Request):
 
 @router.get("/api/yo")
 def yo(request: Request, usuaria_id: int = Depends(usuaria_actual)):
-    vista = servicio_cuenta.politica_vista(request.app.state.engine, usuaria_id)
-    return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"], "admin": es_admin(request),
-            "politica_pendiente": vista != legal.POLITICA["version"]}   # RF-15.22: la ve antes de seguir
+    politica, condiciones = servicio_cuenta.versiones_vistas(request.app.state.engine, usuaria_id)
+    admin = es_admin(request)
+    vigentes = legal.condiciones(ajustes().cobro_para(admin))
+    return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"], "admin": admin,
+            # RF-15.22 y 19.22: lo nuevo se ve antes de seguir.
+            "politica_pendiente": politica != legal.POLITICA["version"],
+            "condiciones_pendientes": condiciones != vigentes["version"]}
 
 
 @router.post("/auth/logout", status_code=204, dependencies=[Depends(exigir_csrf_con_baja)])

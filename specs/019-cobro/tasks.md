@@ -35,13 +35,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   (T08) con ellas.
 
 ### L · `condiciones` (RF-19.20 a 19.24) · 7 y 8-ene
-- [ ] T02 — Condiciones de uso en `/condiciones` (RF-19.20, 19.21): el texto con el índice de RF-19.20, el aviso de
+- [x] T02 — Condiciones de uso en `/condiciones` (RF-19.20, 19.21): el texto con el índice de RF-19.20, el aviso de
   D-284 literal y la línea de F25; la parte del pago, con los dos ejemplos de RF-19.17, solo con el cobro encendido.
   - **Test:** sin sesión responde 200; con el cobro `apagado`, «Hoy Horma no cobra: el pase llega con un código.» y sin
     precios; con `real`, la parte del pago y otra versión; con `prueba`, la parte del pago solo para administradoras;
     el aviso de D-284 y «No uses Horma ni otras herramientas para quitar esa marca.», literales; datos de la
     responsable desde los ajustes; enlaces desde la portada, «Cuenta» y el aviso legal.
-- [ ] T03 — Versión de las condiciones vista al entrar y línea de la entrada (RF-19.22, RF-19.23).
+- [x] T03 — Versión de las condiciones vista al entrar y línea de la entrada (RF-19.22, RF-19.23).
   - **Test:** quien entra por primera vez queda con la versión vigente; con una versión nueva, al entrar ve lo que
     cambia antes de seguir y, al seguir, se registran la política y las condiciones; la línea de la entrada, con los
     dos enlaces.
@@ -49,7 +49,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `docs/revision-lineas-rojas.md` (RF-19.24).
   - **Test:** el aviso legal lleva el correo de contacto con «también para pedirnos que retiremos una oferta»; la
     política sube de versión y nombra a Stripe con su finalidad, lo que recibe, su país y el plazo de lo que guarda.
-- [ ] T05 — Cierre del bloque: capturas de las condiciones (con y sin la parte del pago), la entrada y «lo que cambia»;
+- [x] T05 — Cierre del bloque: capturas de las condiciones (con y sin la parte del pago), la entrada y «lo que cambia»;
   suite en verde y PR.
 
 ### C · `cobro` (RF-19.1 a 19.19, 19.26 a 19.29) · del 8 al 14-ene
@@ -57,8 +57,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** `apagado` de fábrica: `compra` nulo y rutas de compra 404; `prueba`: solo administradoras; `real` no
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.
-- [ ] T07 — Migración `s19_cobro` (número, al fusionar): `compras`, `paquetes.desistido_en`, precios en
-  `ajustes_sistema`, columnas de `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
+- [ ] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
+  `ajustes_sistema`, `avisos_fin_pase` en `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
   dueña, con RLS (RF-19.26).
   - **Test:** el de RT-22 (la base frente al registro) en verde; una usuaria no lee las compras de otra; `CHECK` de
     producto y estado.
