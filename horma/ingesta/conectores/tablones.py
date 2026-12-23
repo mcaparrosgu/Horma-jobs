@@ -113,7 +113,7 @@ class PorTablones(Conector):
             if host not in saltados:
                 try:
                     ofertas = await self.ofertas_de(host)
-                    self.leido(host, [self.emitir(o, MAPEO) for o in ofertas])
+                    self.leido(host, [self.emitir(o, MAPEO, o.pop("campos", None)) for o in ofertas])
                     consumidas += len(ofertas)
                     self.parte.leidos.append(host)
                 except Parada:
@@ -158,7 +158,8 @@ class Teamtailor(PorTablones):
                     "empresa": empresa, "ubicacion": ", ".join(x for x in (c.get("city"),
                         c.get("country")) if x),
                     "pais": c.get("country"), "fecha": c.get("pubDate"), "url": c.get("link"),
-                    "remoto": c.get("remoteStatus") == "fully" or None, "descripcion": c.get("description")})
+                    "remoto": c.get("remoteStatus") == "fully" or None, "descripcion": c.get("description"),
+                    "campos": {"remoteStatus": c.get("remoteStatus")}})
             if len(elementos) < 100:
                 return salida
         raise SinLeer("demasiadas páginas")
@@ -303,6 +304,8 @@ class Lever(PorApi):
         return {"id": d.get("id"), "titulo": d.get("text"), "sitios": sitios, "url": d.get("hostedUrl"),
                 "fecha": datetime.fromtimestamp(creada / 1000, tz=UTC).date().isoformat() if creada else None,
                 "remoto": d.get("workplaceType") == "remote" or None,
+                "campos": {"workplaceType": d.get("workplaceType"),
+                           "commitment": categorias.get("commitment")},
                 "descripcion": "".join([d.get("description") or "", *listas, d.get("additional") or ""])}
 
 

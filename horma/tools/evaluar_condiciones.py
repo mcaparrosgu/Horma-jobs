@@ -13,7 +13,6 @@ RF-12.25, D-120), y si la oferta no casa con ningún puesto marcado (RF-12.39). 
 la nota."""
 from typing import Literal
 
-from horma.schemas.filtros import JORNADAS
 from horma.schemas.oferta import Oferta
 from horma.schemas.preferencias import Preferencias
 from horma.tools.normalizar_oferta import normalizar_oferta, por_hora
@@ -24,7 +23,6 @@ Nivel = Literal["bajo", "medio", "alto"]
 
 
 _CONTRATOS = {"indefinido": "Contrato indefinido", "temporal": "Contrato temporal",
-              "jornada_completa": "Jornada completa", "media_jornada": "Media jornada",
               "practicas": "Contrato en prácticas", "freelance": "Autónoma o freelance",
               "otro": "Otro tipo de contrato"}
 _EN_PAIS = {
@@ -56,7 +54,7 @@ def _comprobar(oferta: Oferta, prefs: Preferencias, frase: str = "") -> list[tup
     r: list[tuple[bool | None, str]] = []
 
     if prefs.contratos:
-        if n.tipo_contrato is None or n.tipo_contrato in JORNADAS:
+        if n.tipo_contrato is None:
             r.append((None, "No dice el tipo de contrato"))
         else:
             r.append((n.tipo_contrato in prefs.contratos, _CONTRATOS[n.tipo_contrato]))

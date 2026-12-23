@@ -1,4 +1,4 @@
-"""Deduce de una oferta su país, tipo de contrato, idiomas y sueldo anual en euros (P16, P17).
+"""Deduce de una oferta su país, tipo de contrato, jornada, idiomas y sueldo anual en euros (P16, P17).
 
 Código puro, sin IA y sin coste. Sirve para que los filtros de la usuaria (casillas de país,
 contrato e idioma y el sueldo mínimo) funcionen en la base de datos. Lo que no se puede deducir
@@ -99,11 +99,20 @@ _CONTRATOS = [
     ("indefinido", ["indefinido", "permanent", "unbefristet", "cdi", "fijo", "open-ended"]),
     ("temporal", ["temporal", "temporary", "befristet", "cdd", "fixed-term", "fixed term", "determinado",
                   "obra y servicio", "seasonal", "de temporada"]),
-    ("jornada_completa", ["jornada completa", "full-time", "full time", "vollzeit", "tiempo completo"]),
-    ("media_jornada", ["media jornada", "part-time", "part time", "teilzeit", "tiempo parcial",
-                       "jornada parcial"]),
+]
+_JORNADAS = [
+    ("completa", ["jornada completa", "full-time", "full time", "vollzeit", "tiempo completo"]),
+    ("parcial", ["media jornada", "part-time", "part time", "teilzeit", "tiempo parcial", "jornada parcial"]),
 ]
 _CONTRATO_RE = [(tipo, _regex({t: tipo for t in terminos})) for tipo, terminos in _CONTRATOS]
+
+
+_JORNADA_RE = [(tipo, _regex({t: tipo for t in terminos})) for tipo, terminos in _JORNADAS]
+
+
+def _jornada(contrato: str | None) -> str | None:
+    halladas = [tipo for tipo, patron in _JORNADA_RE if patron.search(_plano(contrato))]
+    return halladas[0] if len(halladas) == 1 else None
 
 
 def _contrato(contrato: str | None) -> str | None:
@@ -113,6 +122,8 @@ def _contrato(contrato: str | None) -> str | None:
     for tipo, patron in _CONTRATO_RE:
         if patron.search(texto):
             return tipo
+    if any(patron.search(texto) for _, patron in _JORNADA_RE):
+        return None  # solo dice las horas
     return "otro"
 
 
@@ -193,6 +204,7 @@ def normalizar_oferta(oferta: OfertaExtraida, texto: str = "") -> NormalizacionO
     return NormalizacionOferta(
         pais=_pais(oferta.ubicacion, oferta.remoto),
         tipo_contrato=_contrato(oferta.contrato),
+        jornada=_jornada(oferta.contrato),
         idiomas=_idiomas(oferta.idiomas),
         salario_anual_eur_min=minimo,
         salario_anual_eur_max=maximo,

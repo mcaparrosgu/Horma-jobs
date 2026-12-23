@@ -42,8 +42,13 @@ def _linea_numero(texto: str, n: float) -> str | None:
     return None
 
 
-def con_origen(texto: str, o: OfertaExtraida) -> tuple[OfertaExtraida, Origenes]:
-    """Conserva solo los datos que se pueden localizar en el texto; el resto se descarta."""
+DE_LA_FUENTE = "Dato de la fuente"
+
+
+def con_origen(texto: str, o: OfertaExtraida,
+               de_fuente: dict | None = None) -> tuple[OfertaExtraida, Origenes]:
+    """Conserva solo los datos que se pueden localizar en el texto; el resto se descarta. `de_fuente`
+    (contrato y modalidad que da la fuente en un campo propio) gana al analizador (RF-14.38)."""
     origenes: Origenes = []
     datos: dict = {}
 
@@ -86,4 +91,8 @@ def con_origen(texto: str, o: OfertaExtraida) -> tuple[OfertaExtraida, Origenes]
     for campo in ("idiomas", "requisitos", "instrucciones_embebidas"):
         datos[campo], o_campo = literales(texto, getattr(o, campo), campo)
         origenes += o_campo
+    for campo, valor in (de_fuente or {}).items():
+        datos[campo] = valor
+        sobran = (campo, "remoto") if campo == "modalidad" else (campo,)
+        origenes = [x for x in origenes if x[0] not in sobran] + [(campo, DE_LA_FUENTE)]
     return OfertaExtraida(**datos), origenes

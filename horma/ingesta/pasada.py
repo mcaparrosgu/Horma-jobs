@@ -89,7 +89,7 @@ def _peso(o: normalizar.OfertaNormalizada, extra: dict) -> int:
 
 
 def _entrega(api: ClienteApi, fuente: Fuente, conocidas: dict, antiguedad: float, numeros: dict,
-             embudo: dict):
+             embudo: dict, guardados: dict):
     """Lo que se hace con cada oferta leída: filtro (RF-14.12), lugar (RF-14.14) y entrega en lotes de ~100 a
     `POST /ofertas/lote` (D-248). Devuelve `al_leer` y `vaciar`, que entrega lo que queda en el lote."""
     lote: list[tuple[normalizar.OfertaNormalizada, dict]] = []
@@ -111,12 +111,16 @@ def _entrega(api: ClienteApi, fuente: Fuente, conocidas: dict, antiguedad: float
         embudo["con_texto"] += bool(o.datos.get("descripcion")) and not fuente.extracto
         sitio = lugar.reconocer(o.datos.get("ubicacion"), o.datos.get("pais"))
         embudo["sin_lugar"] += not (sitio.municipio or sitio.provincia or sitio.comunidad)
-        if conocidas.get(o.id_externo) == normalizar.huella(o.texto):
+        de_fuente = {k: o.datos.get(k) for k in ("contrato", "jornada", "modalidad")}
+        guardado = guardados.get(o.id_externo, {})
+        cambian = any(v and v != guardado.get(k) for k, v in de_fuente.items())  # RF-14.39
+        if conocidas.get(o.id_externo) == normalizar.huella(o.texto) and not cambian:
             numeros["repetidas"] += 1
             embudo["sin_cambios"] += 1
             return
         extra = {"municipio_ine": sitio.municipio, "provincia_ine": sitio.provincia,
-                 "comunidad_ine": sitio.comunidad, "url_candidatura": o.datos.get("url_candidatura")}
+                 "comunidad_ine": sitio.comunidad, "url_candidatura": o.datos.get("url_candidatura"),
+                 **{k: v for k, v in de_fuente.items() if v}}
         peso = _peso(o, extra)
         if lote and lote_bytes[0] + peso > BYTES_POR_LOTE:
             vaciar()
@@ -178,7 +182,7 @@ def ejecutar(api: ClienteApi, encargo: dict, transporte: httpx.Client | None = N
             previo = api.conocidas(fuente.nombre)
 
             al_leer, vaciar = _entrega(api, fuente, previo["ofertas"], encargo.get("antiguedad_dias", 60),
-                                       numeros, embudo)
+                                       numeros, embudo, previo.get("datos", {}))
 
             def al_pagina(estado: dict) -> None:
                 vaciar()  # el cursor solo avanza sobre lo ya entregado

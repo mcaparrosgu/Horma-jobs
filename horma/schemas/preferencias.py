@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from horma.schemas.filtros import JORNADAS, Contrato, Idioma, Pais
+from horma.schemas.filtros import Contrato, Idioma, Jornada, Pais
 from horma.schemas.taxonomia import Familia, Nivel, Sector
 from horma.tools import lugar
 
@@ -16,8 +16,8 @@ MAX_LARGO_TERMINO = 80
 MAX_LUGARES = 20
 OrigenGrupo = Literal["cv", "usuaria"]
 # Grupos de casillas y campos que cuentan como «escritos por ella» al cambiarlos.
-GRUPOS_CON_ORIGEN = ("familias", "puestos", "sectores", "contratos", "niveles", "paises", "idiomas",
-                     "solo_remoto", "solo_salario", "sueldo_minimo", "lugares")
+GRUPOS_CON_ORIGEN = ("familias", "puestos", "sectores", "contratos", "jornadas", "niveles", "paises",
+                     "idiomas", "solo_remoto", "solo_salario", "sueldo_minimo", "lugares")
 
 
 def _sin_duplicados(v: list) -> list:
@@ -64,6 +64,7 @@ class Preferencias(BaseModel):
     excluidos: list[str] = Field(default_factory=list, description="Términos que sacan una oferta.")
     sectores: list[Sector] = Field(default_factory=list)
     contratos: list[Contrato] = Field(default_factory=list)
+    jornadas: list[Jornada] = Field(default_factory=list)
     niveles: list[Nivel] = Field(default_factory=list)
     paises: list[Pais] = Field(default_factory=list)
     idiomas: list[Idioma] = Field(default_factory=list)
@@ -86,16 +87,11 @@ class Preferencias(BaseModel):
             raise ValueError(f"como mucho {MAX_TERMINOS} términos de {MAX_LARGO_TERMINO} caracteres")
         return limpios
 
-    @field_validator("familias", "puestos", "excluidos", "sectores", "contratos", "niveles", "paises",
-                     "idiomas")
+    @field_validator("familias", "puestos", "excluidos", "sectores", "contratos", "jornadas", "niveles",
+                     "paises", "idiomas")
     @classmethod
     def _unicos(cls, v: list) -> list:
         return _sin_duplicados(v)
-
-    @field_validator("contratos")
-    @classmethod
-    def _sin_jornada(cls, v: list) -> list:
-        return [c for c in v if c not in JORNADAS]   # lo guardado antes de D-325 se ignora
 
     @field_validator("lugares")
     @classmethod

@@ -1,4 +1,4 @@
-"""Listas cerradas para los filtros de búsqueda (fase 2): país, tipo de contrato e idioma.
+"""Listas cerradas para los filtros de búsqueda (fase 2): país, tipo de contrato, jornada e idioma.
 
 Las usan las preferencias de la usuaria y la normalización de las ofertas. Cambiarlas es un cambio
 de contrato (como la taxonomía)."""
@@ -12,10 +12,9 @@ Pais = Literal[
     "PL", "CZ", "SK", "HU", "RO", "BG", "GR", "HR", "SI", "EE", "LV", "LT", "MT", "CY",
     "US", "CA", "MX", "AR", "CO", "CL", "PE", "UY", "BR", "REMOTO", "OTRO",
 ]
-# Tipo de contrato o de jornada, tal como los muestra un portal de empleo.
-Contrato = Literal[
-    "indefinido", "temporal", "jornada_completa", "media_jornada", "practicas", "freelance", "otro",
-]
+# Tipo de contrato, tal como lo muestra un portal de empleo. La jornada es un dato aparte (RF-14.36).
+Contrato = Literal["indefinido", "temporal", "practicas", "freelance", "otro"]
+Jornada = Literal["completa", "parcial"]
 # Idioma (ISO 639-1).
 Idioma = Literal[
     "es", "en", "fr", "de", "it", "pt", "ca", "eu", "gl", "nl", "pl", "ru", "zh", "ar", "ro", "otro",
@@ -24,10 +23,6 @@ Idioma = Literal[
 PAISES: tuple[str, ...] = get_args(Pais)
 CONTRATOS: tuple[str, ...] = get_args(Contrato)
 IDIOMAS: tuple[str, ...] = get_args(Idioma)
-# La jornada no es un contrato (D-325): hasta que sea un dato propio (D-324), no se puede elegir y la oferta
-# que solo la dice cuenta como «sin dato».
-JORNADAS: tuple[str, ...] = ("jornada_completa", "media_jornada")
-CONTRATOS_ELEGIBLES: tuple[str, ...] = tuple(c for c in CONTRATOS if c not in JORNADAS)
 
 
 class NormalizacionOferta(BaseModel):
@@ -37,6 +32,7 @@ class NormalizacionOferta(BaseModel):
 
     pais: Pais | None = None
     tipo_contrato: Contrato | None = None
+    jornada: Jornada | None = None
     idiomas: list[Idioma] = Field(default_factory=list)
     salario_anual_eur_min: float | None = None
     salario_anual_eur_max: float | None = None
