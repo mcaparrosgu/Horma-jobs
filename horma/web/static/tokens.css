@@ -1,5 +1,6 @@
-/* Tokens de la dirección 2c «Editorial» (spec 006). ÚNICA fuente de valores de diseño:
-   fuera de este archivo no hay colores, familias ni radios escritos a mano (RF-6.1, RF-6.9).
+/* Tokens del aspecto «Calma» (spec 021, sobre la 006). ÚNICA fuente de valores de diseño:
+   fuera de este archivo no hay colores, familias, radios ni sombras escritos a mano (RF-6.1, RF-6.9).
+   El acento sale de `--accent` (relleno) y `--accent-strong` (líneas, foco, enlaces y barras); cambiarlo es tocar esas dos.
    El tema oscuro se escribe dos veces (por preferencia del sistema y por [data-theme]); no hay preprocesado. */
 
 @font-face {
@@ -26,17 +27,19 @@
   --f-mono: "DM Mono", ui-monospace, Consolas, monospace;
   --fs: 16px;
   --fs-title: 21px;
-  --fs-h1: 76px;
-  --fs-h1-m: 56px;
+  --fs-h1: 36px;
+  --fs-h1-m: 28px;
   --fs-num: 28px;
-  --fs-label: 11.5px;
-  --ls-head: -0.035em;
-  --ls-label: 0.08em;
+  --fs-label: 13px;
+  --ls-head: -0.02em;
   --fw-head: 600;
   --fw-num: 500;
 
-  /* Forma: todo recto */
-  --radius: 0;
+  /* Forma: cuatro radios (RF-21.3) */
+  --radius-field: 8px;
+  --radius-panel: 12px;
+  --radius-window: 20px;
+  --radius-pill: 999px;
   --radius-round: 50%;   /* solo el avatar y el círculo del «?» */
   --bw: 1px;
 
@@ -54,21 +57,22 @@
   --surface-2: #ecece6;
   --ink: #0a0a0a;
   --muted: #55554f;
-  --line: #cfcfc8;
-  --line-strong: #0a0a0a;
-  --accent: #c8f031;
+  --line: #d9d9d2;           /* paneles y separadores */
+  --field-border: #86867f;   /* campos: 3:1 sobre el fondo */
+  --accent: #c2f8cb;
+  --accent-strong: #1f7a3a;
   --on-accent: #0a0a0a;
-  --accent-text: #0a0a0a;
-  --btn-border: #0a0a0a;
-  --bar-track: #8f8f88;   /* 3:1 sobre el fondo: sin borde, la pista se ve sola */
-  --bar-fill: #c8f031;
-  --tab-active-bg: #c8f031;
-  --tab-active-fg: #0a0a0a;
-  --panel-border: #0a0a0a;
+  --btn-border: var(--accent-strong);
+  --bar-track: #dcdcd5;      /* clara: el relleno se separa de ella 3:1 */
+  --bar-fill: var(--accent-strong);
+  --tab-active-bg: var(--accent);
+  --tab-active-fg: var(--on-accent);
+  --panel-border: var(--line);
   --error: #a3201a;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.14);   /* solo lo que flota (RF-21.4) */
   --tag-l: 0.25;
   --tag-c: 0.02;
-  --focus: 3px solid var(--accent-text);
+  --focus: 3px solid var(--accent-strong);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -80,17 +84,11 @@
     --ink: #f6f6f2;
     --muted: #a9a9a2;
     --line: #2c2c2a;
-    --line-strong: #f6f6f2;
-    --accent: #c8f031;
-    --on-accent: #0a0a0a;
-    --accent-text: #c8f031;
-    --btn-border: #c8f031;
-    --bar-track: #6a6a64;   /* 3:1 sobre la superficie oscura */
-    --bar-fill: #c8f031;
-    --tab-active-bg: #c8f031;
-    --tab-active-fg: #0a0a0a;
-    --panel-border: #f6f6f2;
+    --field-border: #6a6a64;   /* 3:1 sobre la superficie oscura */
+    --accent-strong: var(--accent);
+    --bar-track: #3a3a36;
     --error: #ff8f87;
+    --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
     --tag-l: 0.9;
   }
 }
@@ -103,16 +101,10 @@
   --ink: #f6f6f2;
   --muted: #a9a9a2;
   --line: #2c2c2a;
-  --line-strong: #f6f6f2;
-  --accent: #c8f031;
-  --on-accent: #0a0a0a;
-  --accent-text: #c8f031;
-  --btn-border: #c8f031;
-  --bar-track: #6a6a64;   /* 3:1 sobre la superficie oscura */
-  --bar-fill: #c8f031;
-  --tab-active-bg: #c8f031;
-  --tab-active-fg: #0a0a0a;
-  --panel-border: #f6f6f2;
+  --field-border: #6a6a64;   /* 3:1 sobre la superficie oscura */
+  --accent-strong: var(--accent);
+  --bar-track: #3a3a36;
   --error: #ff8f87;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   --tag-l: 0.9;
 }

@@ -36,8 +36,8 @@ def test_ninguna_barra_lleva_borde_y_la_pista_se_ve_sola():
     css = leer("estilo.css")
     for regla in (".barra-compat{", ".barra-avance .pista{"):
         linea = next(x for x in css.splitlines() if x.startswith(regla))
-        assert "outline" not in linea and "border" not in linea
-    assert "--bar-track: #8f8f88" in leer("tokens.css")
+        assert "outline" not in linea and not re.search(r"border(?!-radius)", linea)
+    assert "--bar-track: #dcdcd5" in leer("tokens.css")
 
 
 def test_el_cuerpo_de_la_ventana_deja_sitio_al_resaltado_de_foco():
