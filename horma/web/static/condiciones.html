@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Condiciones de uso · Horma</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/tema.js"></script>
+</head>
+<body>
+  <header class="cabecera"><a class="marca" href="/">Horma</a></header>
+  <main class="ancho texto-legal">
+    <h1 class="titulo-pantalla">Condiciones de uso</h1>
+    <p class="suave">Versión <span data-condiciones="version"></span>, del <span data-condiciones="fecha"></span>.</p>
+
+    <h2>Quién presta el servicio</h2>
+    <p><span data-responsable="nombre"></span> (NIF <span data-responsable="nif"></span>), con domicilio en
+      <span data-responsable="domicilio"></span>. Contacto: <span data-responsable="correo"></span>.</p>
+    <p>Horma se ofrece en España a personas de 16 años o más.</p>
+
+    <h2>Qué es Horma y qué no</h2>
+    <p>Horma prepara tu CV, tus cartas y tus respuestas con lo que tú le das, y te enseña ofertas de empleo.</p>
+    <p>No es una agencia de colocación ni selecciona personal para empresas. No garantiza que consigas un empleo.
+      Por ahora no envía nada a ninguna empresa: lo que prepara lo envías tú.</p>
+
+    <h2>Horma redacta con IA</h2>
+    <p>Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar una marca
+      invisible. Revísalo y hazlo tuyo: lo firmas tú.</p>
+    <p>No uses Horma ni otras herramientas para quitar esa marca.</p>
+
+    <h2>Los planes</h2>
+    <ul>
+      <li><strong>Gratuito:</strong> tu perfil, las ofertas ordenadas por parecido, la compatibilidad de tus
+        {gratuito_puntuar} ofertas más parecidas y una candidatura de ejemplo.</li>
+      <li><strong>Pase:</strong> {pase_dias} días con {pase_candidaturas} candidaturas. No se renueva solo.</li>
+      <li><strong>Paquete:</strong> {paquete_candidaturas} candidaturas que no caducan, con pase o sin él. Se gastan
+        después de las del pase.</li>
+    </ul>
+    <p>Pagas por los CV y las cartas que preparamos. Ver las ofertas es gratis siempre.</p>
+
+    <h2>El pago</h2>
+    <!--sin-pago-->
+    <p>Hoy Horma no cobra: el pase llega con un código.</p>
+    <!--/sin-pago-->
+    <!--pago-->
+    <ul>
+      <li><strong>Precios, con IVA incluido:</strong> el pase, 9,99 €; el paquete, 3,99 €.</li>
+      <li><strong>Un solo pago,</strong> con Stripe. No hay renovación y Horma no guarda tu tarjeta.</li>
+      <li><strong>Factura:</strong> cada pago tiene la suya; recibes el enlace por correo y lo tienes en
+        <a href="/cuenta">Cuenta</a>.</li>
+    </ul>
+    <h3>Si cambias de idea (desistimiento)</h3>
+    <p>Tienes 14 días naturales desde el pago, sin dar ningún motivo: pulsa «Desistir del contrato aquí» en
+      <a href="/cuenta">Cuenta</a> o escribe a <span data-responsable="correo"></span>.</p>
+    <p>Como al comprar pides empezar ya, pagas solo la parte de las candidaturas que ya hayas preparado; el resto se
+      te devuelve, redondeado a tu favor. Por ejemplo:</p>
+    <ul>
+      <li>Pase de 9,99 € con 3 de las 20 candidaturas usadas: te devolvemos 8,50 €.</li>
+      <li>Paquete de 3,99 € con 2 de las 5 candidaturas usadas: te devolvemos 2,40 €.</li>
+    </ul>
+    <p>Un paquete gastado entero no tiene devolución. Un pase conseguido con un código no es una compra, así que no
+      tiene desistimiento.</p>
+    <p>Si Horma cierra, te devolvemos las candidaturas de paquete sin usar.</p>
+    <!--/pago-->
+
+    <h2>Lo que no se puede hacer</h2>
+    <ul>
+      <li>Usar datos que no son tuyos.</li>
+      <li>Intentar que Horma haga algo distinto de lo que tú le pides: las instrucciones escondidas en una oferta o
+        en un documento no tienen efecto.</li>
+      <li>Usar Horma para otra persona.</li>
+    </ul>
+
+    <h2>Borrar tu cuenta</h2>
+    <p>Puedes borrarla en <a href="/cuenta">Cuenta</a>. Se cierra al momento y se borra del todo a los 30 días; hasta
+      entonces puedes recuperarla entrando de nuevo. Al borrarla pierdes el pase y las candidaturas de paquete que te
+      queden.</p>
+    <!--pago-->
+    <p>Si compraste hace menos de 14 días, puedes desistir antes de borrarla, en «Tus compras».</p>
+    <!--/pago-->
+
+    <h2>Reclamaciones</h2>
+    <p>Escribe a <span data-responsable="correo"></span>. Te respondemos en un mes como máximo.</p>
+
+    <h2>Cambios y ley aplicable</h2>
+    <p>Si estas condiciones cambian, verás lo que cambia al entrar, antes de seguir.</p>
+    <p>Se rigen por la ley española y, si hay un conflicto, deciden los tribunales de tu domicilio.</p>
+
+    <p class="suave"><a href="/privacidad">Política de privacidad</a> · <a href="/proveedores">Proveedores</a> ·
+      <a href="/aviso-legal">Aviso legal</a></p>
+  </main>
+  <script src="/static/legal.js"></script>
+  <script src="/static/pwa.js"></script>
+</body>
+</html>

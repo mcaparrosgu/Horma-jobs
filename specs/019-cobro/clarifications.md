@@ -76,3 +76,8 @@ Cada uno, con la opción que descarta y por qué. ⚖️ = el texto o la regla v
 | S30 | Un solo módulo importa el SDK de Stripe (`horma/web/cobro_stripe.py`), con un simulado para los tests; la CI no sale a la red | Como la puerta única del modelo (RT-02): se prueba sin red y se cambia en un sitio |
 | S31 | El SDK oficial `stripe` (dependencia nueva), no llamadas a mano | Verificar la firma del aviso a mano es donde se cuelan los fallos |
 | S32 | El texto de las condiciones lo redacta el carril A con el índice de RF-19.20 y Mar lo lee en el lote (T13) | Es un texto en su nombre; el abogado lo revisa antes de encender (D-334) |
+| S33 | (23-dic, rama `condiciones`) Las dos columnas de las condiciones en `usuarias` van en su propia migración, `0069_s19_condiciones`; `s19_cobro` (T07) queda sin ellas | T03 se adelanta a T07 |
+| S34 | T02 solo lee `HORMA_COBRO_MODO` (`apagado` de fábrica; `prueba`, solo administradores; `real`); las comprobaciones de arranque siguen en T06 | La parte del pago depende del modo |
+| S35 | La parte del pago la quita el servidor de la página, no `legal.js` | Con el cobro apagado no hay precios ni en el código de la página, y se prueba sin navegador |
+| S36 | Los valores de cada plan salen de Admin; los precios y los dos ejemplos de la parte del pago van escritos hasta que T09 los lea de Admin | Los precios de Admin aún no existen |
+| S37 | Solo quien crea la cuenta queda con las condiciones vistas; las cuentas que ya existían las ven antes de seguir | No las aceptaron con la línea de la entrada |

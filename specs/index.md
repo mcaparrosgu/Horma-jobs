@@ -46,7 +46,7 @@ Formato: carpeta — qué es. **Estado.**
 - `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida y fusionada; del lote de Mar (T16), quedan móvil y dictado, en el servidor.**
 - `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes, y la segunda vuelta por frase (bloque V). **Fusionadas `gasto-topes` (#1), `gasto-pantallas` (#2) y el bloque V (#150); falta la puerta (T12, lote de Mar en el servidor). Bloque X (lotes y medida del ahorro, F29 y F30), firmado el 20-dic (D-391); sin construir.**
 - `018-despliegue/` — Horma en un servidor propio, en Netcup: preparar (parte 1) y desplegar (parte 2). **Partes 1 y 2, cerradas (T19, 22-dic: Horma en producción en hormajobs.com con los datos de Mar); T20, en el paso 9.**
-- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada el 11-dic (D-342); sin construir.**
+- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada el 11-dic (D-342); condiciones de uso (T02 y T03), construidas; faltan el resto del bloque (T04 espera, D-311; T05) y el cobro.**
 - `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Firmada el 11-dic; bloques R, M, E y C (`cuenta`, T17 a T20), construidos y fusionados (#25 y #30); falta el lote de Mar (T21).**
 
 **Antes de usuarias reales:** lo que pide el [PRD](./prd.md), paso 9 (qué incluye y de qué depende), y además

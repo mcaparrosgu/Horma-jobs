@@ -37,6 +37,7 @@ class Ajustes(BaseSettings):
     # de la lista de pruebas. Abrirla exige `abierta` y los datos de la responsable (RF-15.21).
     horma_entrada: str = "cerrada"
     horma_envio_modo: str = "prueba"  # «real» solo en la parte 3 de la spec 011 (RF-11.16)
+    horma_cobro_modo: str = "apagado"  # «prueba» (solo administradores) o «real» (spec 019, RF-19.1)
     horma_correos_prueba: str = ""  # RT-20: en modo prueba, solo se escribe a estas (con comas)
     horma_portal_prueba: str = "normal"  # variante del portal de mentira (RF-11.16)
     tope_coste_envio: float = 0.05  # USD: responder un formulario (modelo pequeño)
@@ -121,6 +122,11 @@ class Ajustes(BaseSettings):
         datos = (self.horma_responsable_nombre, self.horma_responsable_nif,
                  self.horma_responsable_domicilio, self.horma_responsable_correo)
         return self.horma_entrada.strip().lower() == "abierta" and all(d.strip() for d in datos)
+
+    def cobro_para(self, es_admin: bool) -> bool:
+        """Si el cobro está encendido para quien pregunta (RF-19.1); cualquier otro valor es «apagado»."""
+        modo = self.horma_cobro_modo.strip().lower()
+        return modo == "real" or (modo == "prueba" and es_admin)
 
     def admins(self) -> set[str]:
         return {s.strip() for s in self.horma_admins.split(",") if s.strip()}

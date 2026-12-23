@@ -88,6 +88,7 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                     if original is not None:
                         z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
         cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
+                                "condiciones_version, condiciones_vistas_en, "
                                 "contacto, google_sub from usuarias where id = :u"),
                          {"u": usuaria_id}).mappings().one()
         legibles = entidades.nombres(s)
@@ -151,15 +152,17 @@ def retirar_consentimiento(engine: Engine, usuaria_id: int, consentimiento_id: i
     return tipo is not None
 
 
-def politica_vista(engine: Engine, usuaria_id: int) -> str | None:
-    """La versión de la política que vio por última vez (RF-15.22)."""
+def versiones_vistas(engine: Engine, usuaria_id: int) -> tuple[str | None, str | None]:
+    """La política y las condiciones que vio por última vez (RF-15.22, RF-19.22)."""
     with sesion_de(engine, usuaria_id) as s:
-        return s.execute(text("select politica_vista(:u)"), {"u": usuaria_id}).scalar_one()
+        return tuple(s.execute(text("select politica_vista(:u), condiciones_vistas(:u)"),
+                               {"u": usuaria_id}).one())
 
 
-def ver_politica(engine: Engine, usuaria_id: int, version: str) -> None:
+def ver_textos(engine: Engine, usuaria_id: int, politica: str, condiciones: str) -> None:
     with sesion_de(engine, usuaria_id) as s:
-        s.execute(text("select ver_politica(:u, :v)"), {"u": usuaria_id, "v": version})
+        s.execute(text("select ver_politica(:u, :p), ver_condiciones(:u, :c)"),
+                  {"u": usuaria_id, "p": politica, "c": condiciones})
 
 
 def pedir_baja(engine: Engine, usuaria_id: int) -> None:

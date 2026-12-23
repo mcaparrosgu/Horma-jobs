@@ -36,7 +36,7 @@ Stripe «charge.refunded» (hecha en su panel) ─> cobro.reflejar_devolucion()
 worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones · aviso de tres días
 ```
 
-## Datos (migración `s19_cobro`; número, al fusionar)
+## Datos (migración `0070_s19_cobro`)
 - **`compras`** (con dueña, RLS, en el registro de tablas de la 015): `id`, `ref` (uuid, lo único que ve Stripe),
   `usuaria_id`, `producto` (`pase` o `paquete`; `CHECK`), `importe_cent`, `candidaturas` (20 o 5: las de la compra,
   para la cuenta de RF-19.17), `estado` (`pendiente`, `pagada`, `caducada`, `fallida`, `desistida`; `CHECK`),
@@ -49,8 +49,8 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
 - **`pases`** (017): `origen` ya admite `compra`. Al desistir, `hasta = now()`; el encadenado siguiente se mueve a
   `desde = now()` con sus días (S17).
 - **`ajustes_sistema`**: `precio_pase_cent` (999) y `precio_paquete_cent` (399), con su fábrica.
-- **`usuarias`**: `condiciones_version` y `condiciones_vistas_en` (como `politica_version`, 0055) y `avisos_fin_pase`
-  boolean, `true` de fábrica (RF-19.12).
+- **`usuarias`**: `avisos_fin_pase` boolean, `true` de fábrica (RF-19.12). `condiciones_version` y
+  `condiciones_vistas_en` van en `0069_s19_condiciones`, con la rama `condiciones` (S33).
 - **Función** (`SECURITY DEFINER`, como `canjear_codigo` de la 017): `confirmar_compra(ref, sesion, pago, importe)`
   (pendiente → pagada y activa, o nada si ya lo estaba).
 - **Sin migrar datos:** no hay compras antes de esta spec.
@@ -59,8 +59,8 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
 - **Textos (`web/legal.py`):** `CONDICIONES` con `version`, `fecha`, `cambios` y la versión con la parte del pago;
   `vigente(cobro_encendido)` elige cuál. `datos()` la devuelve con la de la política.
 - **Página (`web/static/condiciones.html`):** como `aviso-legal.html` (cabecera común, `legal.js` para la responsable
-  y la versión); la parte del pago en un bloque que `legal.js` enseña o cambia por «Hoy Horma no cobra…» según
-  `/api/legal` (RF-19.21). Ruta sin sesión en `web/routers/paginas.py`, junto a `/privacidad`.
+  y la versión); la parte del pago en un bloque que el servidor deja o cambia por «Hoy Horma no cobra…» (S35;
+  RF-19.21). Ruta sin sesión en `web/routers/paginas.py`.
 - **Versión vista:** `routers/auth.py` y `services/cuenta.py` comparan también `condiciones_version`;
   `politica-nueva.html` y `.js` enseñan lo que cambia de las dos y registran las dos al seguir.
 - **Entrada y enlaces:** la línea de RF-19.23 en `static/index.html`; enlace a las condiciones en la portada, en
