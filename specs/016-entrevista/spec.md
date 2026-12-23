@@ -60,7 +60,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   haber un dilema por entrevista, siempre de trabajo (D-272). Las incómodas (un error, un conflicto, una crítica,
   algo que salió mal) solo DEBERÁN elegirse SI ella ha encendido «Incluir preguntas difíciles» (RF-16.7b, D-270), y
   como mucho dos por entrevista, con «Prefiero no contarlo», como los huecos (D-275).
-- **RF-16.7b** Configuración (RF-15.17) DEBERÁ tener un apartado «Tu entrevista» con el ajuste «Incluir preguntas
+- **RF-16.7b** *(Spec 021: pasa a los ajustes de Entrevista, RF-21.24, al construirse su bloque C.)* Configuración (RF-15.17) DEBERÁ tener un apartado «Tu entrevista» con el ajuste «Incluir preguntas
   difíciles», apagado de fábrica (D-270). Apagado, las incómodas NO DEBERÁN salir, tampoco las ya preparadas y sin
   responder.
 - **RF-16.8** El código DEBERÁ comprobar cada pregunta del agente: que su número existe en el catálogo, que no se
@@ -175,7 +175,7 @@ filtro de datos delicados del paso 4 (spec 015) y deja lista la tabla de respues
   el registro sigue siendo el de CV y cartas. Su umbral de hoy.
 
 ### S · Respuesta sugerida (D-289 a D-291; US-008, RF-014, NFR-01, NFR-03, NFR-04, NFR-06, NFR-09)
-- **RF-16.38** Junto a cada pregunta sin responder de su entrevista, salvo las de hueco (RF-16.6), Horma DEBERÁ
+- **RF-16.38** *(Spec 021: pasa a un chip, RF-21.37, al construirse su bloque E.)* Junto a cada pregunta sin responder de su entrevista, salvo las de hueco (RF-16.6), Horma DEBERÁ
   ofrecer «Ver respuesta sugerida». CUANDO la pulse, Horma DEBERÁ escribir al momento, con el agente
   `orientador_respuesta`, una orientación para que ella escriba su respuesta, y enseñarla en un recuadro «Una
   orientación, no tu respuesta» con la línea «Escríbela con tus palabras. Horma no guarda esta sugerencia ni la usa en

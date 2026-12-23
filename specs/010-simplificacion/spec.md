@@ -130,7 +130,7 @@ Admin (solo administradoras): Ingesta · Catálogo · Costes
   el nombre) no sale; si ella quiere otro nombre, lo cambia a mano.
 
 ### Perfil en una pantalla (RF-10.5)
-- **RF-10.5** CUANDO la usuaria no tenga perfil, Perfil DEBERÁ mostrar solo «Sube tu CV» (entradilla y un
+- **RF-10.5** *(Spec 021: lo cambia RF-21.20 al construirse su bloque P.)* CUANDO la usuaria no tenga perfil, Perfil DEBERÁ mostrar solo «Sube tu CV» (entradilla y un
   botón de elegir archivo). Al elegir el archivo, DEBERÁ subirse sin otro clic, como CV de perfil.
 - **RF-10.5b** *(Spec 020, D-329: lo sustituye RF-20.6 a RF-20.16 (Perfil por vistas) al construirse su bloque M.)* Con perfil, Perfil DEBERÁ mostrar *(orden cambiado el 22-nov; la spec 016, RF-16.29, añade «Tu entrevista» tras «Por resolver»)*:
   - **Izquierda** (a 1280 px): **Tu perfil**, por secciones plegables con su número («Experiencia (4)») y «Añadir».
