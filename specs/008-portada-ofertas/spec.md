@@ -27,7 +27,7 @@ admin), RF-6.3e (portada sin sesión), RF-6.5, RF-6.5d y RF-6.5f (Recomendadas) 
 ### Landing y entrada (RF-8.1)
 - **RF-8.1, RF-8.1c, RF-8.1d y RF-8.1e** — Sustituidos por RF-10.1 a RF-10.1e (spec 010), que dejan sin efecto
   P6 en lo de `/entrar` y RF-6.3e.
-- **RF-8.1b** *(Cambiado por la spec 010: «Cómo empezar» y los botones, RF-10.1 y RF-10.1b.)* La landing DEBERÁ
+- **RF-8.1b** *(Spec 021: lo sustituye RF-21.44 al construirse su bloque W.)* *(Cambiado por la spec 010: «Cómo empezar» y los botones, RF-10.1 y RF-10.1b.)* La landing DEBERÁ
   decir lo que Horma hace hoy, sin prometer nada más (P9):
   - **h1:** «Ofertas que encajan contigo, y tu CV listo para cada una.»
   - **Entradilla:** «Horma busca ofertas de empleo, te dice cuáles encajan con tu experiencia y por qué, y
@@ -84,7 +84,7 @@ admin), RF-6.3e (portada sin sesión), RF-6.5, RF-6.5d y RF-6.5f (Recomendadas) 
   manual de la fase 8: nunca fue una pantalla de la usuaria). Se mantiene que el CV rellena lo que la usuaria no ha tocado.
 - **RF-8.4e** Al pulsar «Guardar y buscar», MIENTRAS Horma busca y arranca la puntuación, la pantalla DEBERÁ
   mostrar una barra de espera con el texto «Buscando y puntuando ofertas…», para que no parezca bloqueada (prueba manual de la fase 8).
-- **RF-8.4c** Los filtros de vista DEBERÁN ser: nota mínima y máxima, orden (recientes / más compatibles) y estado
+- **RF-8.4c** *(Spec 021: los filtros pasan a un panel, RF-21.25 y 21.26, al construirse su bloque O.)* Los filtros de vista DEBERÁN ser: nota mínima y máxima, orden (recientes / más compatibles) y estado
   (RF-8.6c). NO DEBERÁN guardarse en el servidor ni llamar al modelo; este navegador los recuerda (P2).
   *(«Recientes» = por la llegada a Horma: spec 011, RF-11.32. Tercer orden, «Añadidas por mí primero»: RF-11.33.)*
 - **RF-8.4d** Lo que se puntúa NO DEBERÁ depender de la vista: Horma puntúa en orden de más a menos parecido al
@@ -112,7 +112,7 @@ admin), RF-6.3e (portada sin sesión), RF-6.5, RF-6.5d y RF-6.5f (Recomendadas) 
 - **RF-8.6b** El detalle de una oferta sin candidatura abierta DEBERÁ tener «Descartar» (botón de texto). Al
   pulsarlo, la oferta DEBERÁ salir de la vista «Nuevas» sin confirmar y con el aviso «Oferta descartada.
   Deshacer». Las ofertas con candidatura abierta NO DEBERÁN tener «Descartar» (P4).
-- **RF-8.6c** El filtro de estado DEBERÁ tener: **Nuevas** (por defecto: sin candidatura y sin descartar) ·
+- **RF-8.6c** *(Spec 021: «Mostrar» pasa a cuatro chips, RF-21.25, al construirse su bloque O.)* El filtro de estado DEBERÁ tener: **Nuevas** (por defecto: sin candidatura y sin descartar) ·
   **Con candidatura** (abierta o cerrada) · **Descartadas**. Cada opción con su número. *(Ampliado por la spec 011,
   RF-11.31: «Añadidas por mí»; RF-11.34: «Todas».)*
 - **RF-8.6d** En «Descartadas», cada oferta DEBERÁ tener «Recuperar», que la devuelve a «Nuevas». Descartar no

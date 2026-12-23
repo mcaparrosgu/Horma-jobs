@@ -107,7 +107,7 @@ ven.
   paquete, que no caducan.». En el gratuito con saldo de paquete: «Te quedan 3 candidaturas de tu paquete. No
   caducan.». Debajo: «Solo cuentan las candidaturas que preparamos. Puntuar ofertas, tu perfil y tu entrevista no las
   gastan.».
-- **RF-17.14b** En el gratuito sin saldo de paquete, arriba en Candidaturas DEBERÁ decir: «Preparamos tu CV y tu carta
+- **RF-17.14b** *(Spec 021: «Ver un ejemplo», solo sin candidaturas, y «Tengo un código», en Cuenta: RF-21.43 y 21.21, al construirse sus bloques D y C.)* En el gratuito sin saldo de paquete, arriba en Candidaturas DEBERÁ decir: «Preparamos tu CV y tu carta
   para cada oferta, con la cita de cada línea. Mira un ejemplo.», con «Ver un ejemplo» y «Tengo un código». SI tuvo un
   pase que ha acabado, antes: «Tu pase acabó el 7 de enero. Todo lo que has hecho sigue aquí.».
 - **RF-17.15** CUANDO entre pase y paquete le queden el 20 % o menos de las candidaturas del pase, el contador y el
