@@ -100,6 +100,7 @@ from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools.acotar_nota import nota_acotada
 from horma.tools.copia_ciega import copia_ciega
+from horma.tools.datos_delicados import limpiar
 from horma.tools.depurar_guia import motivos_de_rechazo
 from horma.tools.estructura_carta import errores_estructura_carta
 from horma.tools.lexico_genero import a_copia
@@ -215,6 +216,8 @@ def _comparar_perfil(obtenido: dict, esperado: dict) -> list[str]:
 
 
 def _correr_perfil(estado: dict, prov: Proveedor | None) -> dict:
+    # Como en producción (spec 015, T46): el modelo lee el texto ya pasado por el filtro.
+    estado = {**estado, "cvs": [{**c, "texto": limpiar(c["texto"])[0]} for c in estado["cvs"]]}
     e = perfilar.crear(proveedor=prov).run(estado)
     return {"perfil": e["perfil"], "cv_maestro": e["cv_maestro"], "puestos": e.get("puestos", []),
             "puestos_esperados": estado.get("puestos_esperados", []),

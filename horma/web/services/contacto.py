@@ -3,6 +3,7 @@ ningún agente lo recibe."""
 from sqlalchemy import Engine
 
 from horma.schemas.contacto import Contacto
+from horma.web import entidades
 from horma.web.db import sesion_de
 from horma.web.repositories import contacto as repo
 
@@ -50,7 +51,7 @@ def prellenar_nombre(engine: Engine, usuaria_id: int, nombre: str | None) -> Non
 def para_el_modelo(s) -> dict:
     """Lo que la puerta única tapa en cada llamada de esta usuaria (RF-15.4): su nombre. Correo, teléfono y
     enlaces se tapan por su forma."""
-    return {"nombre": repo.ver(s).nombre}
+    return {"nombre": repo.ver(s).nombre, "entidades": list(entidades.nombres(s).values())}
 
 
 def para_pdf(s) -> tuple[Contacto, str | None]:

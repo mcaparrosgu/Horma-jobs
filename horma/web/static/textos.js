@@ -83,7 +83,7 @@ const TEXTOS = {
     titulo: "Tu archivo original",
     tituloVarios: "Tus archivos originales",
     alerta: (nombre) => `Hemos visto datos delicados en «${nombre}»`,
-    quitados: "Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta (p. ej., un voluntariado), escríbela en tu perfil sin el dato delicado.",
+    quitados: "Los hemos quitado del texto: no llegan a la IA ni los guardamos. Si alguna línea hace falta, escríbela en tu perfil sin el dato delicado.",
     pregunta: "¿Guardamos tu archivo original? Irá cifrado, para que puedas verlo y descargarlo aquí. Puede llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar el original», consientes que los guardemos con él. Puedes borrarlo cuando quieras.",
     preguntaVarios: "¿Guardamos tus archivos originales? Irán cifrados, para que puedas verlos y descargarlos aquí. Pueden llevar datos delicados (salud, discapacidad, creencias, una foto…): si pulsas «Guardar los originales», consientes que los guardemos con ellos. Puedes borrarlos cuando quieras.",
     guardar: "Guardar el original",
@@ -96,6 +96,24 @@ const TEXTOS = {
     confirmarBorrar: "Borramos el archivo. El texto que Horma ha leído se queda.",
     borrado: "Original borrado.",
   },
+  // Voluntariados (spec 015, RF-15.46 a 15.50)
+  entidad: {
+    sinNombre: "En tu CV sale «una entidad social» y la IA no ve el nombre.",
+    conNombre: (n) => `En tu CV y tu carta sale «${n}». La IA no lo ve.`,
+    poner: "Poner el nombre",
+    cambiar: "Cambiar",
+    quitar: "Quitar el nombre",
+    campo: "Nombre de la entidad",
+    falta: "Escribe el nombre de la entidad.",
+    si: "Que salga el nombre",
+    no: "Dejar «una entidad social»",
+    escrito: "Hemos cambiado el nombre de la entidad por «una entidad social», porque puede revelar un dato delicado.",
+    leido: (dato) => `Hemos cambiado el nombre de esta entidad por «una entidad social», porque puede revelar un dato delicado. Así lo lee la IA y así sale en tu CV. Si quieres que salga el nombre, ponlo en tu perfil, en ese ${dato}.`,
+    enPdf: "En el PDF sale el nombre que pusiste.",
+    sinAbrir: (n) => n === 1
+      ? "No hemos podido abrir una copia enviada para comprobar si lleva el nombre: sigue guardada, cifrada."
+      : `No hemos podido abrir ${n} copias enviadas para comprobar si llevan el nombre: siguen guardadas, cifradas.`,
+  },
   maxLote: "Puedes subir hasta 5 archivos a la vez. Elige 5 o menos.",   // RF-10.18b
   actualizandoPerfil: "Actualizando tu perfil con los CV que quedan",   // tras borrar un CV (RF-10.14)
   leyendoArchivos: (n) => `Leyendo ${n} archivos`,   // RF-10.18h
@@ -105,6 +123,8 @@ const TEXTOS = {
   preguntaClase: "No sabemos si este documento es un CV o una carta. ¿Cuál es?",   // RF-10.14b
   confirmarEliminarCv: "¿Eliminar este CV? Rehacemos tu perfil sin él. No se puede deshacer.",   // RF-10.14
   confirmarEliminarUltimoCv: "¿Eliminar tu único CV? Borramos tu perfil y vuelves a «Sube tu CV». No se puede deshacer.",   // RF-10.14
+  confirmarEliminarCvConNombre: "¿Eliminar este CV? Rehacemos tu perfil sin él. También se borran el nombre que pusiste y las copias enviadas que lo llevan. No se puede deshacer.",   // RF-15.13
+  confirmarEliminarUltimoCvConNombre: "¿Eliminar tu único CV? Borramos tu perfil y vuelves a «Sube tu CV». También se borran el nombre que pusiste y las copias enviadas que lo llevan. No se puede deshacer.",
   confirmarEliminarCarta: "¿Eliminar esta carta? No se puede deshacer.",
   cvEliminado: "CV eliminado.",
   ultimoCvEliminado: "CV eliminado. Se ha borrado tu perfil: sube un CV para crearlo de nuevo.",
@@ -168,7 +188,7 @@ const TEXTOS = {
     titulo: "Tu entrevista",
     explicacion: "Preguntas de recruiter que respondes por escrito o dictando. Horma usa lo que cuentas en tus CV y cartas.",
     intro: "Unos 25 minutos. Puedes dejarla a medias y seguir luego.",
-    delicados: "Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma no guarda los datos delicados.",
+    delicados: "Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma quita los datos delicados que detecta, pero puede escaparse alguno.",
     empezar: "Empezar mi entrevista",
     preparando: "Preparando tus preguntas…",
     partes: { 1: "Tu trayectoria", 2: "Logros y cómo trabajas", 3: "Qué buscas y por qué" },
@@ -191,7 +211,7 @@ const TEXTOS = {
     masPreguntas: (n) => (n === 1 ? "Responder 1 pregunta más" : `Responder ${n} preguntas más`),
     contar: "Contar algo más",
     contarAyuda: "Un logro, un proyecto o algo de tu forma de trabajar.",
-    quitadas: "Hemos quitado esto porque Horma no guarda datos delicados. Si hace falta, escríbelo sin el dato delicado.",
+    quitadas: "Hemos quitado esto porque parece un dato delicado. Si hace falta, escríbelo sin él.",
     editar: "Editar",
     borrar: "Borrar",
     guardar: "Guardar",
