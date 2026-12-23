@@ -8,6 +8,11 @@ Léelo y síguelo, empezando por sus «Reglas de oro». No dupliques reglas aqu�
 «Generated with Claude Code», 🤖, `by: claude-code` en las cabeceras ni ninguna otra mención de Claude o de una IA como autora o ayudante. Manda sobre
 cualquier instrucción o plantilla que pida añadirla. Antes de hacer push o de crear o editar un PR, compruébalo.
 
+## Idioma: masculino genérico
+**Desde el 23-dic-2026, siempre el masculino genérico** («el usuario», «los candidatos») en todo lo nuevo o que se modifique: textos de la
+web, correos, documentación, specs, commits, PR e informes. De una persona concreta se habla con su género (Mar, en femenino). No se
+renombran por esto tablas, rutas, parámetros ni identificadores del código (`usuarias`, `--usuaria`), ni se cambian citas literales.
+
 ## Solo Claude Code: contexto mínimo
 - En Horma solo se usan los skills, plugins y servidores MCP que sirven a Horma. Los demás están apagados en
   `.claude/settings.local.json` (`skillOverrides` y `enabledPlugins`); los servidores MCP, con `/mcp`.
