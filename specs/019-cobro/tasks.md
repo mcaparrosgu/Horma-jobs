@@ -49,7 +49,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   `docs/revision-lineas-rojas.md` (RF-19.24).
   - **Test:** el aviso legal lleva el correo de contacto con «también para pedirnos que retiremos una oferta»; la
     política sube de versión y nombra a Stripe con su finalidad, lo que recibe, su país y el plazo de lo que guarda.
-- [ ] T05 — Cierre del bloque: capturas de las condiciones (con y sin la parte del pago), la entrada y «lo que cambia»;
+- [x] T05 — Cierre del bloque: capturas de las condiciones (con y sin la parte del pago), la entrada y «lo que cambia»;
   suite en verde y PR.
 
 ### C · `cobro` (RF-19.1 a 19.19, 19.26 a 19.29) · del 8 al 14-ene
