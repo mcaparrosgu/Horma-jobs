@@ -253,13 +253,14 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 - **RF-21.67** Cada pantalla DEBERÁ llevar siempre a la vista «Demo con datos inventados». Se DEBERÁ poder navegar, filtrar y
   desplegar; los campos de texto y de archivo DEBERÁN estar desactivados, y lo que guardaría algo DEBERÁ decir «En la demo no
   se guarda nada».
-- **RF-21.68** El comando DEBERÁ comprobar lo generado y, SI algo falla, borrarlo y decir qué: ni un correo que no sea de
-  ejemplo, ni claves, ni `hormajobs.com`, ni una petición sin respuesta grabada o hacia fuera al recorrer
+- **RF-21.68** El comando DEBERÁ comprobar lo generado y, SI algo falla, borrarlo y decir qué: ni un correo que no acabe
+  en `.test`, ni claves, ni `hormajobs.com`, ni una petición sin respuesta grabada o hacia fuera al recorrer
   todas las pantallas con un navegador.
 - **RF-21.68b** *(Línea roja: «mis datos no se suben».)* Los datos de la responsable (nombre, NIF, domicilio y correo) NUNCA
   DEBERÁN salir en la demo, las capturas, las imágenes de la portada, el vídeo ni los ejemplos. La demo y las capturas
-  DEBERÁN arrancar con una responsable inventada. La comprobación DEBERÁ buscar los valores reales, leídos de `.env` al
-  momento, sin escribirlos en el repositorio ni en su salida; SI no puede leerlos, DEBERÁ fallar.
+  DEBERÁN arrancar con una responsable inventada, fijada en el generador. La comprobación DEBERÁ fallar SI el bloque legal
+  lleva cualquier otro valor, o SI en lo generado hay un NIF o NIE con formato válido que no sea el inventado o un correo
+  que no acabe en `.test`. NO DEBERÁ leer ni guardar los datos reales en ningún sitio.
 - **RF-21.69** La demo DEBERÁ recorrer Ofertas, el detalle, una candidatura revisada, Candidaturas, Entrevista, Perfil y
   Cuenta. Las páginas legales, Admin y la entrada con Google NO DEBERÁN estar.
 
