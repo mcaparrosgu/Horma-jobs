@@ -117,8 +117,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T15 — `demo` · 28 y 29-dic. El comando, los datos inventados y su comprobación (RF-21.64 a 21.69, con 21.68b; las capturas de `capturas.js`, también con la
   responsable inventada). Comprobar dónde está
   alojado el portfolio y si admite otra dirección sin pagar (S23).
-  - **Test:** la comprobación falla con un correo real, una clave, `hormajobs.com`, un dato de la responsable (de prueba) o una
-    petición sin grabar, puestos a propósito, y si no puede leer `.env`; el fallo no enseña el dato; todas las pantallas de RF-21.69 cargan sin servidor; los campos, desactivados; el aviso, en todas; volver a
+  - **Test:** la comprobación falla con un correo que no acabe en `.test`, una clave, `hormajobs.com`, otro valor en el bloque legal, otro NIF o NIE
+    con formato válido o una petición sin grabar, puestos a propósito; todas las pantallas de RF-21.69 cargan sin servidor; los campos, desactivados; el aviso, en todas; volver a
     lanzarlo da lo mismo.
 - [ ] T16 — `demo-final` · 3-ene, tras T13. Regenerarla con el diseño final y prepararla para el 4-ene.
   - 🛑 Mar la recorre y da permiso para publicarla en el portfolio.
