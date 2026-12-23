@@ -475,7 +475,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
       compatibilidad del modelo en sus 10 más parecidas, una vez, y una candidatura de ejemplo, marcada como tal.
       Ninguna candidatura propia gratis y no puntúa sola. Topes: 0,30 USD al mes y al día (0,50 al día con saldo de
       paquete; F8, apartado 2).
-    - **Pase de 30 días** (D-286): 9,99 € con IVA, un solo pago que no se renueva solo, con 20 candidaturas. Topes:
+    - **Pase de 30 días** (D-286, D-406): 12,99 € con IVA, un solo pago que no se renueva solo, con 20 candidaturas. Topes:
       8 USD por pase, 2 USD al día y 0,10 USD al día para lo que Horma puntúa sola (D-274). Al acabar, vuelve al
       gratuito y conserva todo; lo no usado no pasa al pase siguiente (E14).
   - **Paquete de 5 candidaturas** (D-288): 3,99 € con IVA. No caduca, vale con pase y sin él, se gasta después del
@@ -575,18 +575,18 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
   - Pago único con Stripe Checkout, con tarjeta y Bizum (cuando Stripe lo apruebe), solo en España (D-286). Activa el
     pase o suma el paquete al confirmarlo Stripe; nunca un cargo automático ni una renovación (ley de consumo, art. 60
     bis). Tres modos: apagado (de fábrica), prueba (solo administradoras) y real.
-  - Los botones de compra que la spec 017 deja ocultos, con el precio con IVA a la vista: «Pase de 30 días · 9,99 €» y
+  - Los botones de compra que la spec 017 deja ocultos, con el precio con IVA a la vista: «Pase de 30 días · 12,99 €» y
     «5 candidaturas · 3,99 €» (D-286, D-288). Los precios, cambiables en Admin.
-  - Antes de pagar, «Pase de 30 días: 20 candidaturas. 9,99 €, IVA incluido. Un solo pago: no se renueva. Puedes
+  - Antes de pagar, «Pase de 30 días: 20 candidaturas. 12,99 €, IVA incluido. Un solo pago: no se renueva. Puedes
     desistir en 14 días.» y dos casillas sin marcar, obligatorias para pagar (D-341; F25, 2.4, corrige la casilla única
     «Quiero empezar ya» que decía este PRD): «Quiero empezar a usarlo ahora, sin esperar 14 días.» y «Sé que, si
     desisto, pago las candidaturas que ya haya preparado, y que no hay devolución de un paquete gastado entero.». El
-    botón «Pagar 9,99 €» es el último, el de Stripe (art. 98.2). Después, un correo con lo comprado, el precio, cómo
+    botón «Pagar 12,99 €» es el último, el de Stripe (art. 98.2). Después, un correo con lo comprado, el precio, cómo
     desistir y el modelo de desistimiento, y la factura simplificada de Stripe; y tres días antes de acabar el pase,
     otro: «Tu pase acaba el 7 de enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
   - «Tus compras», en «Cuenta», con «Desistir del contrato aquí» durante 14 días (Real Decreto-ley 44/2026, art. 106
     bis, desde el 25-ene-2027; F25 corrige a F8, que daba la Directiva (UE) 2023/2673 sin transponer): devuelve lo no
-    usado, proporcional (9,99 € × sin usar ÷ 20; 0,80 € por candidatura de paquete), al momento y por Stripe.
+    usado, proporcional (12,99 € × sin usar ÷ 20; 0,80 € por candidatura de paquete), al momento y por Stripe.
   - Condiciones de uso, publicadas sin sesión y enlazadas desde la portada y «Cuenta», con el aviso de D-284 en
     condicional: «Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar
     una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.» y «No uses Horma ni otras herramientas para quitar esa

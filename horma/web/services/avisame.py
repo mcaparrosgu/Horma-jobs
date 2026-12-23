@@ -22,7 +22,7 @@ from horma.web.repositories import avisame as repo
 
 log = logging.getLogger("horma.avisame")
 
-PLANES = {"pase": ("el pase de 30 días", "9,99 €"), "paquete": ("el paquete de 5 candidaturas", "3,99 €")}
+PLANES = {"pase": ("el pase de 30 días", "12,99 €"), "paquete": ("el paquete de 5 candidaturas", "3,99 €")}
 CADUCA_S = 48 * 3600
 TOPE_DIA = 100
 DIA_S = 24 * 3600

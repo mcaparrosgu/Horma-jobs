@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Cobro y condiciones de uso — Spec funcional
-description: Requisitos en notación EARS de la spec 019 (paso 8b del PRD). Cobro del pase y del paquete con pago único en Stripe Checkout, apagado de fábrica y con un modo de prueba solo para administradoras; precios con IVA cambiables en Admin; los botones de compra en los huecos que deja la 017; pantalla antes de pagar con dos casillas sin marcar (F25, que corrige la casilla única del PRD); activación por el aviso firmado de Stripe; correo de confirmación, factura simplificada y aviso de tres días antes de acabar el pase; «Tus compras» en Cuenta con «Desistir del contrato aquí» (Real Decreto-ley 44/2026) y devolución proporcional; y condiciones de uso publicadas con el aviso de D-284. D-284, D-286 a D-288, D-297, D-330, D-334 y D-341.
+description: Requisitos en notación EARS de la spec 019 (paso 8b del PRD). Cobro del pase y del paquete con pago único en Stripe Checkout, apagado de fábrica y con un modo de prueba solo para administradoras; precios con IVA cambiables en Admin; los botones de compra en los huecos que deja la 017; pantalla antes de pagar con dos casillas sin marcar (F25, que corrige la casilla única del PRD); activación por el aviso firmado de Stripe; correo de confirmación, factura simplificada y aviso de tres días antes de acabar el pase; «Tus compras» en Cuenta con «Desistir del contrato aquí» (Real Decreto-ley 44/2026) y devolución proporcional; y condiciones de uso publicadas con el aviso de D-284. D-284, D-286 a D-288, D-406, D-297, D-330, D-334 y D-341.
 tags: [spec, cobro, stripe, desistimiento, condiciones, consumo]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../015-privacidad-cuenta/spec.md, ../017-gasto-usuaria/spec.md, ../020-perfil-cuenta/spec.md]
@@ -15,7 +15,7 @@ stale_after: null
 **PRD:** paso 8b · RF-018 y RF-019 · completa US-006 (el pase y el paquete, comprados), sin historia nueva · NFR-04,
 NFR-09, NFR-10 · RES-04 y RES-09 · DEP-04 y DEP-10. Completa RF-17.1b, 17.1c, 17.11b, 17.16, 17.16b y 17.17 (spec
 017: los botones que deja ocultos); cambia RF-15.19 y amplía RF-15.21 y RF-15.22 (spec 015); añade un apartado a
-«Cuenta» (RF-20.25, spec 020); matiza RT-20 (`system.md`). Decisiones: D-284, D-286 a D-288, D-297, D-330, D-334,
+«Cuenta» (RF-20.25, spec 020); matiza RT-20 (`system.md`). Decisiones: D-284, D-286 a D-288, D-406, D-297, D-330, D-334,
 D-341 y D-361. Evidencia: F8 (apartados 6 a 8) y F25 (apartado 2.4), documentos de trabajo fuera del repo. Supuestos:
 [clarifications.md](./clarifications.md).
 
@@ -42,7 +42,7 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   La API NO DEBERÁ arrancar en `real` con una clave de prueba, sin el secreto del aviso de Stripe o sin los datos de la
   responsable (RF-15.21), ni en `prueba` con una clave real; el registro DEBERÁ decir qué falta.
 - **RF-19.2** La administradora DEBERÁ poder cambiar los precios en Admin › Costes, bloque «Precios», y volver al de
-  fábrica, sin código ni reinicio (como RF-17.2): pase, 9,99 €, y paquete, 3,99 €, con IVA (D-286, D-288). Un precio
+  fábrica, sin código ni reinicio (como RF-17.2): pase, 12,99 €, y paquete, 3,99 €, con IVA (D-286, D-288, D-406). Un precio
   nuevo DEBERÁ valer para la compra siguiente, nunca para una hecha.
 - **RF-19.3** Todo precio que vea la usuaria DEBERÁ ser el total con IVA, con «IVA incluido» al menos una vez en cada
   pantalla de compra (arts. 20.1 c y 60.2 c). Horma DEBERÁ vender en euros, con Checkout en español; las condiciones
@@ -54,14 +54,14 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   pantallas DEBERÁN pintarlos en los huecos que deja la 017, primero, antes de «Guardar oferta»:
   - con pase y sin candidaturas, o sin margen del periodo: «Añadir 5 candidaturas · 3,99 €»;
   - sin pase ni saldo de paquete, en «Preparar candidatura» y en las ofertas sin puntuar del gratuito: «5
-    candidaturas · 3,99 €» y «Pase de 30 días · 9,99 €», por este orden.
+    candidaturas · 3,99 €» y «Pase de 30 días · 12,99 €», por este orden.
 
   Cada botón DEBERÁ llevar a la pantalla antes de pagar de su producto. Ninguna compra DEBERÁ hacerse sin que ella la
   pida con su botón (art. 60 bis).
 - **RF-19.5** *(Antes de pagar; sustituye la casilla única del PRD por las dos de F25.)* La pantalla `/comprar/pase` o
   `/comprar/paquete` DEBERÁ tener, de arriba abajo:
   1. lo que compra, con los valores de Admin y de la 017:
-     - pase: «Pase de 30 días: 20 candidaturas. 9,99 €, IVA incluido. Un solo pago: no se renueva. Puedes desistir en
+     - pase: «Pase de 30 días: 20 candidaturas. 12,99 €, IVA incluido. Un solo pago: no se renueva. Puedes desistir en
        14 días.»; con un pase en vigor, además: «Empieza el 7 de enero, cuando acabe el que tienes.»;
      - paquete: «5 candidaturas que no caducan. 3,99 €, IVA incluido. Un solo pago. Puedes desistir en 14 días.»;
   2. «Pagas por los CV y las cartas que preparamos. Ver las ofertas es gratis siempre.» (F8, apartado 7);
@@ -76,7 +76,7 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   La API NO DEBERÁ crear la compra SI no llegan las dos casillas marcadas (D-341).
 - **RF-19.6** CUANDO pulse «Ir al pago», Horma DEBERÁ crear la compra, pendiente, con el producto, el importe de Admin,
   el texto y la versión de las dos casillas y la versión de las condiciones que vio, y llevarla a Stripe Checkout
-  alojado (S3): pago único en euros, en español, con el botón final «Pagar 9,99 €» (`submit_type = pay`; art. 98.2),
+  alojado (S3): pago único en euros, en español, con el botón final «Pagar 12,99 €» (`submit_type = pay`; art. 98.2),
   con los métodos activados en el panel de Stripe (tarjeta y, cuando Stripe lo apruebe, Bizum; S6) y que caduca a los 30
   minutos. El importe DEBERÁ salir del servidor, nunca de la página. A Stripe solo DEBERÁ ir un identificador opaco de
   la compra (S7). Crear compras DEBERÁ exigir CSRF y tener límite de ritmo por usuaria (RF-4.6d).
@@ -121,7 +121,7 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   las candidaturas de esta compra: no hay nada que devolver.» (S16).
 - **RF-19.15** CUANDO pulse «Desistir del contrato aquí», Horma DEBERÁ enseñar una pantalla con la compra, lo usado, lo
   que se devuelve y lo que pasa:
-  - pase: «Has usado 3 de las 20 candidaturas de este pase. Te devolvemos 8,50 €. Tu pase acaba ahora; todo lo que has
+  - pase: «Has usado 3 de las 20 candidaturas de este pase. Te devolvemos 11,05 €. Tu pase acaba ahora; todo lo que has
     hecho sigue aquí.»;
   - paquete: «Has usado 2 de las 5 candidaturas de este paquete. Te devolvemos 2,40 €. Las 3 que te quedan de este
     paquete se quitan.»
@@ -136,7 +136,7 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   cargo = parte entera, en céntimos, de precio × usadas ÷ candidaturas de la compra; devolución = precio − cargo.
   - Pase: usadas = las contadas del pase en su periodo (RF-17.9). Sin empezar o sin ninguna usada, todo.
   - Paquete: el saldo se gasta del paquete más antiguo al más nuevo (S15); usadas = las gastadas de ese paquete.
-  - Ejemplos para las condiciones: pase con 3 usadas, 9,99 − 1,49 = 8,50 €; paquete con 2 usadas, 3,99 − 1,59 =
+  - Ejemplos para las condiciones: pase con 3 usadas, 12,99 − 1,94 = 11,05 €; paquete con 2 usadas, 3,99 − 1,59 =
     2,40 €.
 - **RF-19.18** CUANDO Stripe avise de una devolución que no pidió Horma (hecha en su panel, por ejemplo tras un
   desistimiento por correo), Horma DEBERÁ anotarla en la compra y acabar el pase o quitar lo que quede del paquete,
@@ -216,7 +216,7 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
 ## Puerta del paso 8b
 1. Tests de RF-19.29 y suite en verde, en la CI sin red.
 2. Recorrido en el servidor con el cobro en `prueba`, como administradora: comprar un pase y un paquete con la tarjeta
-   de prueba de Stripe (y Bizum de prueba, si Stripe lo ha aprobado); el botón final de Stripe dice «Pagar 9,99 €»; llegan
+   de prueba de Stripe (y Bizum de prueba, si Stripe lo ha aprobado); el botón final de Stripe dice «Pagar 12,99 €»; llegan
    el correo de confirmación y la factura; «Tus compras» con «Desistir del contrato aquí»; desistir con la cuenta bien
    hecha, el acuse y la devolución en el panel de Stripe; el aviso de tres días con el reloj adelantado. Capturas de
    RF-19.28 a 1280 y 390 px, en claro y en oscuro.

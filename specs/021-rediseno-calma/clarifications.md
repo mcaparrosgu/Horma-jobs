@@ -32,7 +32,7 @@ Mar (documentos de trabajo, fuera del repositorio).
 | Fuera | La línea «Hoy» y la Candidatura reordenada: mejora posterior | F31, apartado 7 |
 | «Avísame» | Campo de correo en la portada, con consentimiento, confirmación por correo, baja fácil, borrado y línea en la política. Los clics se cuentan por plan, sin guardar quién pulsa | D-394, D-399 |
 | Demo pública y vídeo | Pantallas reales con respuestas grabadas, sin IA ni servidor; persona y ofertas inventadas; se puede pulsar, no subir ni escribir; aviso «Demo con datos inventados»; en el portfolio de Mar, sin enlazar hormajobs.com. Sale el 4-ene. El correo de ofertas nuevas (015, bloque N) pasa al 7 y 8-ene | D-400 |
-| Precios que se enseñan | Pase de 30 días, 9,99 €, 20 candidaturas. Paquete de 5 candidaturas, 3,99 €, no caduca. Con IVA | D-286, D-288 |
+| Precios que se enseñan | Pase de 30 días, 9,99 €, 20 candidaturas. Paquete de 5 candidaturas, 3,99 €, no caduca. Con IVA | D-286, D-288 → D-406 (pase, 12,99 €) |
 
 ## Lo que tiene que mirar Mar (toca datos personales o lo que se ve)
 

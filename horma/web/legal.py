@@ -26,7 +26,7 @@ CONDICIONES = {
     "cambios": "Son nuevas: qué es Horma y qué no, cómo redacta con IA, qué da cada plan y cómo reclamar.",
 }
 CONDICIONES_CON_PAGO = {
-    "version": "2026-12-23-pago",
+    "version": "2026-12-23-pago-2",
     "fecha": "23 de diciembre de 2026",
     "cambios": "Ya se puede comprar: precios, factura y cómo desistir en 14 días.",
 }
