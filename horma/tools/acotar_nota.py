@@ -21,6 +21,8 @@ TOPE_SIN_LO_EXIGIDO = 30   # regla 5; también si cubre algún exigido (D-111)
 TOPE_ADEMAS_LEJOS = 20     # regla 5, nivel superior u otro oficio, sin ningún exigido «sí»
 TOPE_SUPERIOR_Y_DISTINTO = 15  # regla 5, nivel superior y no es el mismo puesto (D-091; 10 → 15, D-100)
 OTRO_OFICIO = (30, 55)     # regla 6
+TOPE_CENTRAL_A_MEDIAS = 69      # regla 7 (D-386): el primer exigido «a medias»
+TOPE_OTRO_CON_TU_NOMBRE = 29    # regla 8 (D-386): «camarero de pisos» para un camarero, sin nada exigido
 
 _TITULACION = re.compile(r"(grado|master|licenciatura|ingenieria|diplomatura|doctorado|ciclo|bachillerato|"
                          r"fp|titulo)\b")
@@ -42,7 +44,7 @@ def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, 
 
 
 def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[str],
-                nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool) -> int:
+                nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool, con_tu_nombre: bool = False) -> int:
     exigidos = [m for m in marcas if m.tipo == "exigido"]
     cercano = relacion in ("mismo_puesto", "afin")
     todo = bool(exigidos) and all(m.cubierto == "si" for m in exigidos)
@@ -72,7 +74,18 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
     if relacion == "otro_oficio" and todo and con_experiencia:
         minimo, maximo = OTRO_OFICIO
         nota = min(max(nota, minimo), maximo)
+    # D-386: falta la experiencia central. Lo primero que se exige se toma como lo central.
+    if exigidos and min(exigidos, key=lambda m: m.requisito).cubierto == "a_medias":
+        nota = min(nota, TOPE_CENTRAL_A_MEDIAS)
+    if con_tu_nombre and not exigidos and relacion == "afin":
+        nota = min(nota, TOPE_OTRO_CON_TU_NOMBRE)
     return nota
+
+
+def nombra_tu_puesto(titulo: str | None, puestos: list[str]) -> bool:
+    """¿El título lleva el nombre de un puesto que ya ha tenido? Con otra relación, es otro trabajo que solo
+    se parece en el nombre (regla 8)."""
+    return casa_con_puestos(titulo, puestos)
 
 
 def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferencias) -> int:
@@ -83,4 +96,5 @@ def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferenci
                                    oferta.taxonomia.familia)
     return acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
                        oferta.requisitos, oferta.taxonomia.nivel, tax.nivel if tax else None,
-                       bool(perfil.experiencias))
+                       bool(perfil.experiencias),
+                       nombra_tu_puesto(oferta.titulo, [e.puesto for e in perfil.experiencias]))

@@ -284,3 +284,8 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - [x] Simetría a 390 px: paneles de Perfil a todo el ancho, ventanas con «Cerrar» junto al título, filas de
   botones en columnas iguales y sin la caja vacía en Candidatura. Test: `tests/test_s12_simetria_movil.py`.
 - [x] Iconos de la app instalable (192, 512 y maskable) con el cuadrado de la marca sobre fondo oscuro.
+- [x] Nota más baja cuando falta la experiencia central (D-386): regla en código, sin migración ni gasto; medida sobre
+  las notas grabadas del examen de T21. Test: `tests/test_s12_experiencia_central.py`.
+  - Medida a 0 USD (23-dic): examen de T21, de 14 a 17 de 20 (19 notas grabadas; la 5 no se conserva y por código no
+    cambia). Siguen la 3 y la 14, a dos franjas, y la 10. Los 60 casos, tres pasadas del 17-dic: nota 0,96 y orden 1,0,
+    como antes. Las reglas salen de esos mismos 20: lo que vale es el examen nuevo.
