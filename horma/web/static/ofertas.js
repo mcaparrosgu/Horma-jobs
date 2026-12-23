@@ -934,6 +934,8 @@ for (const [id, boton] of [["nuevo-puesto", "anadir-puesto"], ["nuevo-excluido",
   $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $(boton).click(); } });
 }
 
+const DICHAS = [["contratos", "solo_contrato_dicho"], ["jornadas", "solo_jornada_dicha"]];
+
 function pintarQueBuscas() {
   puestos = (opciones.puestos || []).map((p) => ({ ...p }));
   for (const t of guardadas.puestos || []) {   // los que ella escribió y ya no son sugeridos
@@ -948,6 +950,16 @@ function pintarQueBuscas() {
   $("grupos").replaceChildren(...GRUPOS.map(([clave, titulo]) =>
     grupoCasillas(clave, titulo, opciones.grupos[clave] || [], guardadas[clave] || [],
                   { origen: (guardadas.origen || {})[clave] })));
+  // RF-14.41: «solo las que lo dicen», fuera de las casillas del grupo para que «Seleccionar todo» no la toque.
+  for (const [clave, campo] of DICHAS) {
+    const l = nodo("label", null, "casilla solo-dicho");
+    const i = nodo("input");
+    i.type = "checkbox";
+    i.id = campo;
+    i.checked = !!guardadas[campo];
+    l.append(i, nodo("span", "Solo las que lo dicen"));
+    document.querySelector(`[data-grupo="${clave}"]`).append(l);
+  }
   $("solo-remoto").checked = guardadas.solo_remoto;
   $("solo-salario").checked = guardadas.solo_salario;
   $("incluir-propias").checked = guardadas.incluir_propias !== false;
@@ -960,7 +972,8 @@ $("formulario-busca").addEventListener("submit", async (e) => {
   e.preventDefault();
   if ($("nuevo-lugar").value.trim()) await reconocerLugares();   // lo escrito sin pulsar «Añadir» también cuenta
   const nuevas = { ...guardadas };
-  for (const [clave] of GRUPOS) nuevas[clave] = marcadas(document.querySelector(`[data-grupo="${clave}"]`));
+  for (const [clave] of GRUPOS) nuevas[clave] = marcadas(document.querySelector(`[data-grupo="${clave}"] > .casillas`));
+  for (const [, campo] of DICHAS) nuevas[campo] = $(campo).checked;
   nuevas.familias = [];   // el área ya no se elige: lo que hubiera guardado deja de filtrar
   nuevas.puestos = puestos.filter((p) => p.marcado).map((p) => p.valor);
   nuevas.excluidos = [...excluidos];

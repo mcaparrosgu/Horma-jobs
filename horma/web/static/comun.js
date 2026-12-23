@@ -617,7 +617,9 @@ function nombreIdioma(codigo) {
 }
 const MODALIDADES = { remoto: "Remoto", hibrido: "Híbrido", presencial: "Presencial" };
 function nombreModalidad(valor) { return MODALIDADES[valor] || ""; }
+const JORNADAS = { completa: "Jornada completa", parcial: "Media jornada" };
 function nombreOpcion(clave, valor) {
+  if (clave === "jornadas") return JORNADAS[valor] || valor;
   if (clave === "paises") return nombrePais(valor);
   if (clave === "idiomas") return nombreIdioma(valor);
   return etiqueta(valor);
@@ -625,7 +627,7 @@ function nombreOpcion(clave, valor) {
 
 // --- Casillas por grupo (Preferencias y barra de filtros de Recomendadas) ------------------------
 const GRUPOS = [
-  ["sectores", "Sector"], ["contratos", "Tipo de contrato"],
+  ["sectores", "Sector"], ["contratos", "Tipo de contrato"], ["jornadas", "Jornada"],
   ["niveles", "Nivel"], ["paises", "País"], ["idiomas", "Idiomas"],
 ];
 

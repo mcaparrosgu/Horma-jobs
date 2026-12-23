@@ -91,6 +91,11 @@ with sesion_de(motor, u) as s:
                     ("Camarera de sala y barra para temporada de verano", "Grupo Restaurador La Plaza Mayor"),
                     ("Camarera de eventos", "Salones Sol"), ("Camarera", "Bar Luna"),
                     ("Camarera de desayunos", "Hotel Mirador"))]
+    with sesion_sistema(motor) as sis:   # RF-14.43: que una fuente del panel enseñe sus datos y su origen
+        sis.execute(text(
+            "update ofertas set fuente_id=(select id from fuentes where nombre='arbeitnow'), "
+            "jornada='parcial', de_fuente='{jornada}' "
+            "where texto_crudo='captura-inventada' and usuaria_id is null"))
     # Spec 012, bloque R: una oferta que añadió ella de otro puesto («No está en lo que buscas») y requisitos
     # con marcas, para «También pide…» (RF-12.40); las notas llegan por debajo de 50 («Por qué no te la
     # recomendamos», RF-12.41).

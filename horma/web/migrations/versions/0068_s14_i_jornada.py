@@ -1,8 +1,9 @@
 """Spec 014, bloque I (RF-14.36, RF-14.39; D-324, D-325): la jornada deja de ser un tipo de contrato.
 
-`ofertas.jornada` y `preferencias.jornadas` reciben lo que antes iba en el contrato. Las fuentes con mapa de
-datos pierden su estado incremental para que la siguiente pasada entregue los datos de todas sus ofertas
-vigentes, sin coste.
+`ofertas.jornada` y `preferencias.jornadas` reciben lo que antes iba en el contrato. `ofertas.de_fuente` dice
+qué datos da la fuente (para el panel, RF-14.43) y las preferencias ganan «solo las que lo dicen».
+Las fuentes con mapa de datos pierden su estado incremental para que la siguiente
+pasada entregue los datos de todas sus ofertas vigentes, sin coste.
 
 Revision ID: 0068
 Revises: 0067
@@ -24,7 +25,10 @@ def upgrade() -> None:
         ELSE 'parcial' END, tipo_contrato = NULL WHERE tipo_contrato = ANY({_DE_JORNADA});
     ALTER TABLE ofertas ADD CONSTRAINT ofertas_tipo_contrato_check
         CHECK (tipo_contrato IN ('indefinido', 'temporal', 'practicas', 'freelance', 'otro'));
+    ALTER TABLE ofertas ADD COLUMN de_fuente text[] NOT NULL DEFAULT '{{}}';
     ALTER TABLE preferencias ADD COLUMN jornadas text[] NOT NULL DEFAULT '{{}}';
+    ALTER TABLE preferencias ADD COLUMN solo_contrato_dicho boolean NOT NULL DEFAULT false;
+    ALTER TABLE preferencias ADD COLUMN solo_jornada_dicha boolean NOT NULL DEFAULT false;
     UPDATE preferencias SET
         jornadas = array_remove(ARRAY[
             CASE WHEN 'jornada_completa' = ANY(contratos) THEN 'completa' END,
@@ -32,6 +36,7 @@ def upgrade() -> None:
         contratos = array_remove(array_remove(contratos, 'jornada_completa'), 'media_jornada')
         WHERE contratos && {_DE_JORNADA};
     UPDATE envio_usuaria SET filtros = filtros || jsonb_build_object(
+        'solo_contrato_dicho', false, 'solo_jornada_dicha', false,
         'jornadas', to_jsonb(array_remove(ARRAY[
             CASE WHEN filtros->'contratos' ? 'jornada_completa' THEN 'completa' END,
             CASE WHEN filtros->'contratos' ? 'media_jornada' THEN 'parcial' END], NULL)),
@@ -49,9 +54,13 @@ def downgrade() -> None:
     UPDATE ofertas SET tipo_contrato = CASE jornada WHEN 'completa' THEN 'jornada_completa'
         ELSE 'media_jornada' END WHERE tipo_contrato IS NULL AND jornada IS NOT NULL;
     ALTER TABLE ofertas DROP COLUMN jornada;
+    ALTER TABLE ofertas DROP COLUMN de_fuente;
     UPDATE preferencias SET contratos = contratos
         || CASE WHEN 'completa' = ANY(jornadas) THEN ARRAY['jornada_completa'] ELSE '{}'::text[] END
         || CASE WHEN 'parcial' = ANY(jornadas) THEN ARRAY['media_jornada'] ELSE '{}'::text[] END;
     ALTER TABLE preferencias DROP COLUMN jornadas;
-    UPDATE envio_usuaria SET filtros = filtros - 'jornadas' WHERE jsonb_typeof(filtros) = 'object';
+    ALTER TABLE preferencias DROP COLUMN solo_contrato_dicho;
+    ALTER TABLE preferencias DROP COLUMN solo_jornada_dicha;
+    UPDATE envio_usuaria SET filtros = filtros - 'jornadas' - 'solo_contrato_dicho' - 'solo_jornada_dicha'
+        WHERE jsonb_typeof(filtros) = 'object';
     """)

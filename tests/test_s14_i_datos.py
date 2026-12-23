@@ -57,7 +57,8 @@ def test_0068_convierte_ofertas_preferencias_y_reglas_del_envio(bd_migrada, moto
         p = c.execute(text("select contratos, jornadas from preferencias")).one()
         assert tuple(p) == (["indefinido"], ["completa"])
         assert c.execute(text("select filtros from envio_usuaria")).scalar_one() == {
-            "contratos": ["temporal"], "jornadas": ["parcial"]}
+            "contratos": ["temporal"], "jornadas": ["parcial"],
+            "solo_contrato_dicho": False, "solo_jornada_dicha": False}
         estados = dict(c.execute(text("select nombre, estado_incremental from fuentes "
                                       "where nombre in ('jobicy', 'boe')")).all())
         assert estados == {"jobicy": {}, "boe": {"etag": "x"}}  # solo las que tienen mapa se releen enteras
@@ -153,7 +154,7 @@ def test_una_reentrega_con_datos_distintos_los_cambia_sin_analizar_otra_vez(moto
         assert c.execute(text("select count(*) from tareas")).scalar_one() == 0
         assert repo_ingesta.conocidas(c, c.execute(text(
             "select id from fuentes where nombre='arbeitnow'")).scalar_one())["datos"] == {
-                "a1": {"contrato": "indefinido", "jornada": "parcial", "modalidad": "presencial"}}
+                "a1": {"contrato": "indefinido", "jornada": "parcial", "modalidad": None}}  # no es suya
 
 
 @pytest.mark.bd

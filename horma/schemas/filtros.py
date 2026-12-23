@@ -22,6 +22,7 @@ Idioma = Literal[
 
 PAISES: tuple[str, ...] = get_args(Pais)
 CONTRATOS: tuple[str, ...] = get_args(Contrato)
+JORNADAS: tuple[str, ...] = get_args(Jornada)
 IDIOMAS: tuple[str, ...] = get_args(Idioma)
 
 

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from horma.schemas.fuente import CalificacionFuente, Fuente
 from horma.tools import dominio
+from horma.tools.buscar_ofertas import VIGENTE
 
 CAMPOS_FUENTE = ("id, nombre, web, url, metodo, parametros, cabeceras, variable_clave, mapeo, activa, "
                  "auth_basica, detalle, cada_horas, atribucion, conector, via, pausa_s, licencia_abierta, "
@@ -78,14 +79,33 @@ def fuentes(s: Session) -> list[dict]:
 
 def conocidas(s: Session, fuente_id: int) -> dict:
     """Lo que ya se sabe de una fuente: sus ofertas (id_externo → huella, y contrato, jornada y modalidad
-    guardados) y su estado incremental."""
-    filas = s.execute(text("select id_externo, huella, tipo_contrato, jornada, modalidad from ofertas "
-                           "where fuente_id=:f and id_externo is not null"), {"f": fuente_id}).all()
+    que constan como suyos) y su estado incremental. Lo que leyó el analizador no cuenta: así la
+    fuente lo entrega aunque diga lo mismo y queda anotado (RF-14.43)."""
+    filas = s.execute(text("select id_externo, huella, tipo_contrato, jornada, modalidad, de_fuente "
+                           "from ofertas where fuente_id=:f "
+                           "and id_externo is not null"), {"f": fuente_id}).all()
     estado = s.execute(text("select estado_incremental from fuentes where id=:f"),
                        {"f": fuente_id}).scalar_one()
     return {"ofertas": {x.id_externo: x.huella for x in filas}, "estado_incremental": estado,
-            "datos": {x.id_externo: {"contrato": x.tipo_contrato, "jornada": x.jornada,
-                                     "modalidad": x.modalidad} for x in filas}}
+            "datos": {x.id_externo: {k: v if k in x.de_fuente else None
+                                     for k, v in (("contrato", x.tipo_contrato), ("jornada", x.jornada),
+                                                  ("modalidad", x.modalidad))} for x in filas}}
+
+
+def datos_por_fuente(s: Session) -> dict[int, dict]:
+    """RF-14.43: de las ofertas vigentes de cada fuente, cuántas tienen cada dato y cuántas de ellas lo
+    traen de la fuente; el resto lo leyó del texto."""
+    columnas = (("contrato", "tipo_contrato"), ("jornada", "jornada"), ("modalidad", "modalidad"))
+    cuentas = ", ".join(f"count({c}) as con_{k}, "
+                        f"count({c}) filter (where '{k}' = any(de_fuente)) as fuente_{k}"
+                        for k, c in columnas)
+    filas = s.execute(text(f"select fuente_id, count(*) as total, {cuentas} from ofertas where "
+                           f"usuaria_id is null and fuente_id is not null and {' and '.join(VIGENTE)} "
+                           "group by fuente_id")).mappings().all()
+    return {f["fuente_id"]: {"total": f["total"],
+                             **{k: {"con": f[f"con_{k}"], "de_fuente": f[f"fuente_{k}"]}
+                                for k, _ in columnas}}
+            for f in filas}
 
 
 def guardar_estado(s: Session, fuente_id: int, estado: dict) -> None:
