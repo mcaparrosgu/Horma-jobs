@@ -256,7 +256,7 @@ def para_procesar(s: Session, oferta_id: int) -> dict:
     dentro de la misma dueña (o dentro del catálogo común): la oferta de otra usuaria no la hace repetida."""
     fila = s.execute(text(
         "select o.texto_crudo, o.url, f.nombre as fuente, o.usuaria_id is not null as propia, "
-        "o.tipo_contrato, o.modalidad, "
+        "o.tipo_contrato, o.jornada, o.modalidad, "
         "exists(select 1 from ofertas p "
         "where p.huella = o.huella and p.id < o.id "
         "and p.usuaria_id is not distinct from o.usuaria_id) as repetida "
@@ -264,7 +264,7 @@ def para_procesar(s: Session, oferta_id: int) -> dict:
         {"i": oferta_id}).mappings().one()
     # Antes de analizarse, solo la fuente ha podido escribirlos (RF-14.38).
     de_fuente = {"contrato": _PALABRA_CONTRATO.get(fila["tipo_contrato"], fila["tipo_contrato"]),
-                 "modalidad": fila["modalidad"]}
+                 "jornada": fila["jornada"], "modalidad": fila["modalidad"]}
     return {"texto": fila["texto_crudo"], "url": fila["url"], "fuente": fila["fuente"],
             "repetida": fila["repetida"], "propia": fila["propia"],
             "de_fuente": {} if fila["propia"] else {k: v for k, v in de_fuente.items() if v}}
@@ -420,8 +420,9 @@ def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
     if not ids:
         return {}
     filas = s.execute(text(
-        "select id, titulo, empresa, ubicacion, remoto, modalidad, contrato, salario_minimo, salario_maximo, "
-        "salario_moneda, idiomas, requisitos, fecha_publicacion, url, instrucciones_embebidas, "
+        "select id, titulo, empresa, ubicacion, remoto, modalidad, contrato, jornada, salario_minimo, "
+        "salario_maximo, salario_moneda, idiomas, requisitos, fecha_publicacion, url, "
+        "instrucciones_embebidas, "
         "fantasma, motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
         "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack, "
         "persona_seleccion from ofertas where estado = 'procesada' and id = any(cast(:ids as int[]))"),
@@ -436,7 +437,8 @@ def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
                 moneda=f["salario_moneda"])
         salida[f["id"]] = Oferta(
             titulo=f["titulo"] or "sin título", empresa=f["empresa"], ubicacion=f["ubicacion"],
-            remoto=f["remoto"], modalidad=f["modalidad"], contrato=f["contrato"], salario=salario,
+            remoto=f["remoto"], modalidad=f["modalidad"], contrato=f["contrato"], jornada=f["jornada"],
+            salario=salario,
             idiomas=f["idiomas"],
             requisitos=f["requisitos"], persona_seleccion=f["persona_seleccion"],
             fecha_publicacion=f["fecha_publicacion"], url=_url_valida(f["url"]),

@@ -5,6 +5,7 @@
   "remoto": false,
   "modalidad": "presencial",
   "contrato": "indefinido",
+  "jornada": "completa",
   "salario": {
     "minimo": 16000.0,
     "maximo": 18000.0,
