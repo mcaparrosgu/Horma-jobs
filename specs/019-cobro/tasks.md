@@ -103,7 +103,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
-  con la tarjeta de prueba; el botón final de Stripe dice «Pagar 9,99 €» (captura); la vuelta activa; desistir y ver la
+  con la tarjeta de prueba; el botón final de Stripe dice «Pagar 12,99 €» (captura); la vuelta activa; desistir y ver la
   devolución en el modo de prueba de Stripe. Lo que falle se anota aquí como tarea.
 
 ### Puerta del paso 8b

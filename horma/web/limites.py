@@ -37,6 +37,11 @@ class Limitador:
             marcas.append(ahora)
             return True
 
+    def soltar(self, clave: Hashable) -> None:
+        """Devuelve el hueco de algo que al final no se hizo."""
+        with self._cerrojo:
+            self._marcas.pop(clave, None)
+
 
 def _ip(request: Request) -> str:
     return request.client.host if request.client else "desconocida"
