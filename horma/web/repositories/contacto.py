@@ -13,5 +13,7 @@ def ver(s: Session) -> Contacto:
 
 
 def guardar(s: Session, usuaria_id: int, c: Contacto) -> None:
-    s.execute(text("update usuarias set contacto = cast(:c as jsonb) where id = :u"),
+    # Se suma a lo que hay: junto al contacto van los nombres con permiso (`web/entidades.py`).
+    s.execute(text("update usuarias set contacto = coalesce(contacto, '{}'::jsonb) || cast(:c as jsonb) "
+                   "where id = :u"),
               {"c": json.dumps(c.model_dump(mode="json"), ensure_ascii=False), "u": usuaria_id})

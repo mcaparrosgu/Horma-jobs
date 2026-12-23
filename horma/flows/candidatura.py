@@ -246,8 +246,8 @@ def definicion(proveedor: Proveedor | None = None) -> Definicion:
     def _rasgos(documento: str, texto: str, prefijo: str) -> list[Fallo]:
         lineas = [x.strip() for x in texto.splitlines() if x.strip()]
         return [Fallo(f"{prefijo}{r}", "rasgo_personal",
-                      next((x for x in lineas if r in rasgos_personales(x)), None), documento)
-                for r in rasgos_personales(texto)]
+                      next((x for x in lineas if r in rasgos_personales(x, de_ella=True)), None), documento)
+                for r in rasgos_personales(texto, de_ella=True)]
 
     def comprobar(e: dict) -> dict:
         """Todo con código: trazabilidad, rasgos personales y muletillas de IA de los dos documentos, y
