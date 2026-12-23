@@ -1,7 +1,7 @@
 """Cuánto se parecen las condiciones de una oferta a las que busca la usuaria (RF-2.12).
 
-Código puro, sin IA y sin coste. Solo se miran las condiciones que el usuario ha marcado: contrato, jornada, país,
-remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale «cumple», «no cumple» o
+Código puro, sin IA y sin coste. Solo se miran las condiciones que el usuario ha marcado: contrato, jornada,
+país, remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale «cumple», «no cumple» o
 «sin dato» (la oferta no lo dice, o no se puede comparar):
 
 - `bajo`: alguna condición marcada no se cumple.

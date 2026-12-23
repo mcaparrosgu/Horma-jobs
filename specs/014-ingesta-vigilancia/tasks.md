@@ -407,11 +407,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   USD (sobre del bloque, 0,3 USD).
   - **Test:** el set, con el modelo real, en su umbral (campos ≥ 0,90) y los casos nuevos en verde; con el simulado, el
     esquema nuevo.
-- [ ] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
+- [x] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
   - **Test:** con la casilla apagada, una oferta sin jornada pasa; encendida, no; «Media jornada» no esconde una
     «indefinido, parcial»; la línea dice «No dice la jornada»; la regla del envío copia los filtros nuevos; capturas a
     1280 y 390 px, en claro y en oscuro.
-- [ ] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
+- [x] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
   - **Test:** con datos inventados, el panel da por fuente el porcentaje con dato y cuánto viene de la fuente.
 - [x] T64 — Himalayas lee solo las ofertas que admiten España, con su buscador público y sin clave (~366 peticiones
   en vez de ~1.000; Mar, 23-dic). El lector genérico pagina por número de página; va en la 0068.
