@@ -22,6 +22,7 @@ pytestmark = pytest.mark.bd
 ORIGEN = {"Origin": "http://testserver"}
 CORREO = "ana@ejemplo.test"
 SIN_SITIO = "Ahora mismo no podemos apuntarte. Prueba mañana."
+BORRADO = "Hecho. Hemos borrado tu correo y no te escribiremos."
 
 
 class SesDoble:
@@ -100,11 +101,11 @@ def _alta(web, salida, correo=CORREO, plan="pase") -> str:
 
 
 # --- Interruptor y origen ----------------------------------------------------------------------------------
-def test_apagado_de_fabrica_y_todas_las_rutas_responden_404(web, ajuste, monkeypatch):
+def test_apagado_de_fabrica_y_las_rutas_responden_404(web, ajuste):
     assert config.Ajustes.model_fields["horma_avisame"].default is False
     ajuste(HORMA_AVISAME="false")
     assert web.get("/api/avisame").status_code == 404
-    for ruta in ("/api/avisame", "/api/avisame/clic", "/api/avisame/confirmar", "/api/avisame/baja"):
+    for ruta in ("/api/avisame", "/api/avisame/clic", "/api/avisame/confirmar"):
         assert web.post(ruta, json={}).status_code == 404
 
 
@@ -198,7 +199,7 @@ def test_la_baja_no_caduca_borra_y_responde_igual_si_no_estaba(web, salida, tabl
     _alta(web, salida)
     vieja = avisame.crear_ficha("borrar", CORREO, "pase", ahora=datetime.now(UTC) - timedelta(days=400))
     primera = web.post("/api/avisame/baja", json={"token": vieja})
-    assert primera.json()["mensaje"] == "Hecho. Hemos borrado tu correo y no te escribiremos."
+    assert primera.json()["mensaje"] == BORRADO
     assert _filas(tablas) == []
     segunda = web.post("/api/avisame/baja", json={"token": _fichas(salida.enviados[0])["borrar"]})
     assert (segunda.status_code, segunda.json()) == (200, primera.json())
@@ -230,6 +231,25 @@ def test_la_tarea_diaria_de_plazos_borra_los_vencidos(web, salida, tablas, motor
 
     _alta(web, salida)
     worker._plazos(motor_app, lambda: datetime.now(UTC) + timedelta(days=200))
+    assert _filas(tablas) == []
+
+
+def test_apagado_la_baja_sigue_y_tambien_el_borrado_por_rebote_y_por_plazo(web, salida, tablas, motor_app,
+                                                                        ajuste):
+    for correo in (CORREO, "bea@ejemplo.test", "eva@ejemplo.test"):
+        _alta(web, salida, correo)
+    ficha = _fichas(salida.enviados[0])["borrar"]
+    ajuste(HORMA_AVISAME="false")
+    r = web.post("/api/avisame/baja", json={"token": ficha})
+    assert (r.status_code, r.json()["mensaje"]) == (200, BORRADO)
+    assert web.post("/api/avisame/baja", json={"token": "basura"}).status_code == 400
+    assert web.post("/api/avisame/baja", json={"token": ficha},
+                    headers={"Origin": "https://otra.test"}).status_code == 403
+    assert len(_filas(tablas)) == 2
+    rebote = {"bouncedRecipients": [{"emailAddress": "bea@ejemplo.test"}]}
+    ruta_correo._notificacion(motor_app, config.ajustes(), {"notificationType": "Bounce", "bounce": rebote})
+    assert len(_filas(tablas)) == 1
+    avisame.borrar_vencidos(motor_app, datetime.now(UTC) + timedelta(days=200))
     assert _filas(tablas) == []
 
 

@@ -160,7 +160,9 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 
 ### A · «Avísame cuando se pueda comprar» (D-394 y D-399; NFR-04; RF-024)
 - **RF-21.48** *(Interruptor.)* «Avísame» DEBERÁ depender de `HORMA_AVISAME`, apagado de fábrica. Apagado, la portada enseña
-  los precios sin botón y las rutas responden 404.
+  los precios sin botón y las rutas responden 404,
+  salvo la de borrarse (y su página), que DEBERÁ funcionar siempre (RF-21.53); el borrado por plazo y por rebote o queja
+  sigue (RF-21.55; S25).
 - **RF-21.49** *(Clics.)* CUANDO alguien pulse «Avísame cuando se pueda comprar», Horma DEBERÁ sumar uno al contador de ese
   plan y día, una vez por carga de página, sin guardar IP, cookie ni identificador, y abrir el formulario.
 - **RF-21.50** *(Formulario.)* DEBERÁ tener el correo, la casilla sin marcar y el botón, con estos textos:
