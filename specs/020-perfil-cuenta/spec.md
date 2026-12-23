@@ -73,7 +73,7 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
   | 11 | En el móvil, la oferta desplegada pone el primario primero y «Corregir explicación» al final | RF-6.5e |
 
 ### M · Perfil por vistas (mejora 12; D-329; sustituye RF-10.5b y RF-10.5c)
-- **RF-20.6** Con perfil, Perfil DEBERÁ tener cinco vistas, en este orden, y enseñar una cada vez:
+- **RF-20.6** *(Spec 021: lo sustituye RF-21.17 (tres pestañas) al construirse su bloque P.)* Con perfil, Perfil DEBERÁ tener cinco vistas, en este orden, y enseñar una cada vez:
   1. **Por hacer**, con el número de tareas;
   2. **Tu perfil**;
   3. **Tu CV y documentos**, con el número de documentos subidos;
@@ -87,10 +87,10 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
   DEBERÁN llevar a la vista. Una dirección que no existe DEBERÁ llevar a `/perfil`.
 - **RF-20.8** CUANDO la usuaria abra `/perfil`, Horma DEBERÁ enseñar «Por hacer» SI tiene alguna tarea y, si no,
   «Tu perfil» (en el móvil, RF-20.10).
-- **RF-20.9** Desde 900 px, el menú DEBERÁ ir a la izquierda (unos 14 rem) y la vista a la derecha, con el resto
+- **RF-20.9** *(Spec 021: lo sustituye RF-21.17 al construirse su bloque P.)* Desde 900 px, el menú DEBERÁ ir a la izquierda (unos 14 rem) y la vista a la derecha, con el resto
   del ancho. Cada apartado es un enlace de al menos 44 px de alto; el activo lleva `aria-current="page"`, una línea
   izquierda de 3 px y peso 700, de modo que no dependa solo del color (RF-6.7e).
-- **RF-20.10** Por debajo de 900 px, `/perfil` DEBERÁ enseñar «Por hacer» y, debajo, la lista de los otros cuatro
+- **RF-20.10** *(Spec 021: lo sustituye RF-21.17 al construirse su bloque P.)* Por debajo de 900 px, `/perfil` DEBERÁ enseñar «Por hacer» y, debajo, la lista de los otros cuatro
   apartados, una fila por apartado con su contador y un chevrón. Al tocar uno, se abre su vista con el enlace «←
   Perfil» arriba.
 - **RF-20.11** «Por hacer» DEBERÁ reunir, una fila por tarea y con un solo botón cada una:
@@ -120,10 +120,10 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
   (RF-6.4, RF-6.9). El plegable «Más» usa el «Plegable» de la guía, sin componente nuevo.
 
 ### E · La entrevista como vista (mejora 18; D-329 y D-332; sustituye RF-16.29)
-- **RF-20.17** «Tu entrevista» DEBERÁ ser la vista `/perfil/entrevista`, con ancho de lectura, con los estados de
+- **RF-20.17** *(Spec 021: lo sustituye RF-21.33 (página propia) al construirse su bloque E.)* «Tu entrevista» DEBERÁ ser la vista `/perfil/entrevista`, con ancho de lectura, con los estados de
   RF-16.29: sin empezar (RF-16.5), preparando (con la barra de avance), en curso y hecha. En curso, una pregunta por
   pantalla.
-- **RF-20.18** En curso, la vista DEBERÁ tener, de arriba abajo:
+- **RF-20.18** *(Spec 021: lo sustituye RF-21.33 a 21.37 al construirse su bloque E.)* En curso, la vista DEBERÁ tener, de arriba abajo:
   1. la parte y el avance: «Tu trayectoria · pregunta 3 de 11»;
   2. la pregunta (RF-20.1) y «Lo ideal: lo que dirías en 1 o 2 minutos…» (RF-16.13);
   3. la respuesta con dictado (RF-16.20) y su contador;
@@ -149,16 +149,16 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
   (`aria-live`).
 
 ### C · Cuenta y cabecera (mejora 13; D-329)
-- **RF-20.23** *(Sustituye RF-10.1c.)* Las pestañas de la usuaria DEBERÁN ser cuatro: **Ofertas · Candidaturas ·
+- **RF-20.23** *(Spec 021: lo sustituye RF-21.10 (cinco destinos) al construirse su bloque N.)* *(Sustituye RF-10.1c.)* Las pestañas de la usuaria DEBERÁN ser cuatro: **Ofertas · Candidaturas ·
   Perfil · Cuenta**, más «Admin» para las administradoras.
 - **RF-20.24** «Configuración» DEBERÁ llamarse «Cuenta» en toda Horma, en la dirección `/cuenta`. `/configuracion`
   DEBERÁ redirigir a `/cuenta` (como RF-10.1e). Donde una spec anterior diga «Configuración», se entiende «Cuenta».
-- **RF-20.25** *(Cambia RF-15.17. La spec 019 añade «Tus compras» tras «Esta sesión», RF-19.14.)* «Cuenta» DEBERÁ empezar por el apartado «Esta sesión», con el botón de tema
+- **RF-20.25** *(Spec 021: lo cambia RF-21.21 (dos bloques) al construirse su bloque C.)* *(Cambia RF-15.17. La spec 019 añade «Tus compras» tras «Esta sesión», RF-19.14.)* «Cuenta» DEBERÁ empezar por el apartado «Esta sesión», con el botón de tema
   (rápida 4) y «Salir», los dos secundarios. Debajo, lo de Configuración de hoy, en su orden: «Horma envía por ti»
   (RF-11.5), «Tu entrevista» (RF-16.7b), «Tus consentimientos», «Tus datos» y los enlaces legales (RF-15.17).
-- **RF-20.26** *(Cambia RF-6.3.)* La cabecera de la usuaria DEBERÁ llevar solo la marca y las pestañas: sin nombre,
+- **RF-20.26** *(Spec 021: lo sustituye RF-21.11 y 21.12 al construirse su bloque N.)* *(Cambia RF-6.3.)* La cabecera de la usuaria DEBERÁ llevar solo la marca y las pestañas: sin nombre,
   inicial, botón de tema ni «Salir». La de admin NO DEBERÁ cambiar (marca, tema y «Salir»).
-- **RF-20.27** *(Cambia RF-6.3c.)* Por debajo de 900 px, la cabecera DEBERÁ tener dos filas: la marca y, debajo, las
+- **RF-20.27** *(Spec 021: lo sustituye RF-21.12 y 21.13 al construirse su bloque N.)* *(Cambia RF-6.3c.)* Por debajo de 900 px, la cabecera DEBERÁ tener dos filas: la marca y, debajo, las
   pestañas (unos 100 px en total). Por debajo de 500 px de alto (horizontal o zoom), NO DEBERÁ ir fija.
 
 ### V · Comprobación (NFR-09)

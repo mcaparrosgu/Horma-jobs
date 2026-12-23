@@ -33,7 +33,7 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
 - **RF-6.1** Todos los valores de diseño (colores, fuentes, tamaños, grosores, espaciados) DEBERÁN
   vivir en **un único archivo de tokens**. Fuera de él NO DEBERÁ haber colores escritos a mano, ni
   radios distintos de 0, ni familias tipográficas (P3).
-- **RF-6.1b** Paleta clara (por defecto):
+- **RF-6.1b** *(Spec 021: cambia el acento, RF-21.1, al construirse su bloque B.)* Paleta clara (por defecto):
 
   | Token | Valor | Uso |
   |---|---|---|
@@ -62,7 +62,7 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
   tabla y notas de compatibilidad en **DM Mono** (400-500).
 - **RF-6.2b** Las fuentes DEBERÁN servirse desde la propia Horma, sin pedir nada a terceros (la CSP no
   se relaja). SI no cargan, DEBERÁ verse la fuente del sistema.
-- **RF-6.2c** Escala tipográfica:
+- **RF-6.2c** *(Spec 021: cambia la escala, RF-21.5, al construirse su bloque B.)* Escala tipográfica:
 
   | Elemento | Tamaño | Otros |
   |---|---|---|
@@ -78,7 +78,7 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
   (de campo, de cabecera de tabla y de título de bloque). Preguntas, frases y textos de casillas, en el texto del cuerpo.
 
 ### Cabecera y navegación (RF-6.3)
-- **RF-6.3** Todas las pantallas con sesión DEBERÁN llevar la misma cabecera, generada en un solo
+- **RF-6.3** *(Spec 021: para el usuario, lo sustituye el menú flotante, RF-21.10 a 21.13, al construirse su bloque N.)* Todas las pantallas con sesión DEBERÁN llevar la misma cabecera, generada en un solo
   sitio:
   - **Marca:** cuadrado lima de 22 px y «Horma» en 26 px, que enlaza a Ofertas (RF-10.1d).
   - **Navegación:** «Principal», con las pestañas de RF-10.1c (spec 010):
@@ -92,7 +92,7 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
   - Las pantallas de admin DEBERÁN llevar la misma marca, tema y «Salir», sin las pestañas de usuaria. Sus
     enlaces entre ellas, en RF-8.2b (spec 008).
 - **RF-6.3b** — Sustituido por RF-10.1c (spec 010), que deja sin efecto P2. El aspecto de las pestañas sigue en RF-6.3.
-- **RF-6.3c** *(Spec 020: dos filas, RF-20.27, al construirse su bloque C.)* En móvil (< 900 px), la navegación DEBERÁ ir en una **barra superior**, bajo la marca y fija al
+- **RF-6.3c** *(Spec 021: lo sustituye RF-21.12 al construirse su bloque N.)* *(Spec 020: dos filas, RF-20.27, al construirse su bloque C.)* En móvil (< 900 px), la navegación DEBERÁ ir en una **barra superior**, bajo la marca y fija al
   desplazarse:
   - las pestañas, en una sola fila con línea superior; si no caben, la fila se desplaza de lado y la activa
     queda centrada;
@@ -175,7 +175,7 @@ Ofertas (`/ofertas`) es la antigua Recomendadas con otro nombre (RF-10.6, spec 0
   3. Contador «N ofertas» (con «· M sin compatibilidad en total» si las hay) con `aria-live` y el plegable
      «Cómo leer las recomendaciones».
   4. La lista.
-- **RF-6.5b** En escritorio (≥ 900 px), la lista DEBERÁ ser una tabla con estas columnas:
+- **RF-6.5b** *(Spec 021: la tabla pasa a tarjetas, RF-21.27, al construirse su bloque O.)* En escritorio (≥ 900 px), la lista DEBERÁ ser una tabla con estas columnas:
   - Oferta · Puesto · Compatibilidad · Salario · Lugar · Publicado, más el chevrón.
   - Cada cabecera lleva su ayuda «?» con los textos actuales.
   - NO DEBERÁ aparecer «Condiciones» (RF-5.2). *(Ampliado por la spec 012, RF-12.25: una línea junto a la nota.)*
@@ -203,7 +203,7 @@ Ofertas (`/ofertas`) es la antigua Recomendadas con otro nombre (RF-10.6, spec 0
     - «Ver oferta original» (RF-8.3) y «Descartar» (RF-8.6b).
   - SI la oferta no tiene nota, DEBERÁ verse el texto que lo explica y «Puntuar ahora» (RF-8.5e, RF-10.6d).
   - Pueden quedar varias filas abiertas. La primera sale desplegada.
-- **RF-6.5e** En móvil (< 900 px), cada oferta DEBERÁ verse como una tarjeta (`<article>`) sin caja,
+- **RF-6.5e** *(Spec 021: lo sustituye RF-21.27 al construirse su bloque O.)* En móvil (< 900 px), cada oferta DEBERÁ verse como una tarjeta (`<article>`) sin caja,
   con una línea inferior. Contenido, en este orden:
   1. Título y empresa, con el chevrón a la derecha.
   2. La etiqueta de puesto y el nivel.
@@ -238,7 +238,7 @@ Ofertas (RF-10.6b).
 - **RF-6.7b** Todo objetivo táctil DEBERÁ medir al menos 44 × 44 px, incluidas las ayudas «?» y los
   chevrones.
 - **RF-6.7c** El foco DEBERÁ verse siempre: contorno de 3 px en texto-acento, separado 2 px.
-- **RF-6.7d** El lima NUNCA DEBERÁ usarse como color de texto sobre un fondo claro.
+- **RF-6.7d** *(Spec 021: lo sustituye RF-21.2 al construirse su bloque B.)* El lima NUNCA DEBERÁ usarse como color de texto sobre un fondo claro.
 - **RF-6.7e** El color NUNCA DEBERÁ ser la única señal: los puestos, las notas, los estados, las
   diferencias y los avisos siempre llevan texto.
 - **RF-6.7f** CUANDO el sistema pida reducir el movimiento, los giros de chevrón y los despliegues
