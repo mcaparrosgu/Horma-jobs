@@ -47,8 +47,12 @@ def test_0068_convierte_ofertas_preferencias_y_reglas_del_envio(bd_migrada, moto
                            "values (:u, '{indefinido,jornada_completa}')"), {"u": u})
             c.execute(text("insert into envio_usuaria (usuaria_id, filtros) values (:u, cast(:f as jsonb))"),
                       {"u": u, "f": json.dumps({"contratos": ["media_jornada", "temporal"]})})
-            c.execute(text("update fuentes set estado_incremental = '{\"etag\": \"x\"}' "
-                           "where nombre in ('jobicy', 'boe')"))
+            c.execute(text("update fuentes set estado_incremental = cast(:e as jsonb) "
+                           "where nombre in ('jobicy', 'boe', 'manfred', 'lever')"),
+                      {"e": json.dumps({"etag": "x", "modificado": "y", "marcas": {"1": "a"}})})
+            c.execute(text("update fuentes set estado_incremental = cast(:e as jsonb) "
+                           "where nombre='himalayas'"),
+                      {"e": json.dumps({"cursor": {"url": "https://himalayas.app/jobs/api?cursor=9"}})})
     finally:
         command.upgrade(cfg, "head")
     with motor_migrador.begin() as c:
@@ -60,8 +64,16 @@ def test_0068_convierte_ofertas_preferencias_y_reglas_del_envio(bd_migrada, moto
             "contratos": ["temporal"], "jornadas": ["parcial"],
             "solo_contrato_dicho": False, "solo_jornada_dicha": False}
         estados = dict(c.execute(text("select nombre, estado_incremental from fuentes "
-                                      "where nombre in ('jobicy', 'boe')")).all())
-        assert estados == {"jobicy": {}, "boe": {"etag": "x"}}  # solo las que tienen mapa se releen enteras
+                                      "where nombre in ('jobicy', 'boe', 'manfred', 'lever', "
+                                      "'himalayas')")).all())
+        entero = {"etag": "x", "modificado": "y", "marcas": {"1": "a"}}
+        # Basta con quitar el 304; solo Manfred salta ofertas por su estado; el cursor de Himalayas no vale.
+        assert estados == {"jobicy": {"marcas": {"1": "a"}}, "boe": entero, "lever": entero,
+                           "manfred": {}, "himalayas": {}}
+        mapeo = c.execute(text("select url, parametros, mapeo from fuentes where nombre='himalayas'")).one()
+        assert mapeo.url == "https://himalayas.app/jobs/api/search"
+        assert mapeo.parametros == {"country": "ES", "sort": "recent"}
+        assert mapeo.mapeo["pagina"] == "page" and "cursor" not in mapeo.mapeo
     with pytest.raises(Exception, match="tipo_contrato"), motor_migrador.begin() as c:
         c.execute(text("insert into ofertas (texto_crudo, estado, tipo_contrato) "
                        "values ('t', 'procesada', 'jornada_completa')"))

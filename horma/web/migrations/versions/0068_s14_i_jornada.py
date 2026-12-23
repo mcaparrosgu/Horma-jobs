@@ -2,8 +2,9 @@
 
 `ofertas.jornada` y `preferencias.jornadas` reciben lo que antes iba en el contrato. `ofertas.de_fuente` dice
 qué datos da la fuente (para el panel, RF-14.43) y las preferencias ganan «solo las que lo dicen».
-Las fuentes con mapa de datos pierden su estado incremental para que la siguiente
-pasada entregue los datos de todas sus ofertas vigentes, sin coste.
+Para que la siguiente pasada entregue los datos de todas sus ofertas
+vigentes, sin coste, se quita lo que la saltaría: el 304 (`etag`, `modificado`) y las marcas de Manfred.
+Himalayas pasa a su buscador con `country=ES` (Mar, 23-dic), paginado: su cursor anterior ya no vale.
 
 Revision ID: 0068
 Revises: 0067
@@ -42,14 +43,21 @@ def upgrade() -> None:
             CASE WHEN filtros->'contratos' ? 'media_jornada' THEN 'parcial' END], NULL)),
         'contratos', coalesce(filtros->'contratos', '[]'::jsonb) - 'jornada_completa' - 'media_jornada')
         WHERE jsonb_typeof(filtros) = 'object';
-    UPDATE fuentes SET estado_incremental = '{{}}'::jsonb
-        WHERE nombre IN ('jobicy', 'himalayas', 'arbeitnow', 'adzuna')
-        OR conector IN ('teamtailor', 'workable', 'manfred', 'lever');
+    UPDATE fuentes SET estado_incremental = estado_incremental - 'etag' - 'modificado'
+        WHERE nombre IN ('jobicy', 'arbeitnow', 'adzuna');
+    UPDATE fuentes SET estado_incremental = '{{}}'::jsonb WHERE nombre IN ('manfred', 'himalayas');
+    UPDATE fuentes SET url = 'https://himalayas.app/jobs/api/search',
+        parametros = '{{"country": "ES", "sort": "recent"}}'::jsonb,
+        mapeo = (mapeo - 'cursor') || '{{"pagina": "page"}}'::jsonb
+        WHERE nombre = 'himalayas';
     """)
 
 
 def downgrade() -> None:
     op.execute("""
+    UPDATE fuentes SET url = 'https://himalayas.app/jobs/api', parametros = '{"limit": 20}'::jsonb,
+        mapeo = (mapeo - 'pagina') || '{"cursor": "nextCursor"}'::jsonb, estado_incremental = '{}'::jsonb
+        WHERE nombre = 'himalayas';
     ALTER TABLE ofertas DROP CONSTRAINT ofertas_tipo_contrato_check;
     UPDATE ofertas SET tipo_contrato = CASE jornada WHEN 'completa' THEN 'jornada_completa'
         ELSE 'media_jornada' END WHERE tipo_contrato IS NULL AND jornada IS NOT NULL;

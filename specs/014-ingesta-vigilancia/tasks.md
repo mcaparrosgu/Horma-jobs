@@ -413,6 +413,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     1280 y 390 px, en claro y en oscuro.
 - [ ] T62 — Panel: los tres datos por fuente, con su origen (RF-14.43).
   - **Test:** con datos inventados, el panel da por fuente el porcentaje con dato y cuánto viene de la fuente.
+- [x] T64 — Himalayas lee solo las ofertas que admiten España, con su buscador público y sin clave (~366 peticiones
+  en vez de ~1.000; Mar, 23-dic). El lector genérico pagina por número de página; va en la 0068.
+  - **Test:** pide `country=ES` y `page` hasta una vacía; la 0068 cambia la fuente y borra su cursor anterior.
 - [ ] T63 — Primera pasada completa con datos, en el servidor (0 USD), y medida antes y después en el panel (hoy, 69 % sin
   contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
 
