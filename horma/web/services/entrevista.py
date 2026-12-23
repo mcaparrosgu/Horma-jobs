@@ -18,7 +18,7 @@ from horma.tools import preguntas_entrevista as pe
 from horma.tools import sugerencia_respuesta as ss
 from horma.tools.avisos_perfil import _con_cifras, aviso_de_hueco
 from horma.tools.catalogo_entrevista import cargar
-from horma.tools.datos_delicados import filtrar
+from horma.tools.datos_delicados import filtrar, neutralizar, sin_numeros
 from horma.tools.detectar_huecos import detectar_huecos
 from horma.tools.normalizar import normalizar_pregunta
 from horma.tools.puntuacion import mismas_palabras
@@ -99,13 +99,15 @@ def fijar_dificiles(engine: Engine, usuaria_id: int, valor: bool) -> None:
         repo.fijar_dificiles(s, usuaria_id, valor)
 
 
-def _limpiar(texto: str) -> tuple[str, list[str]]:
-    return filtrar(texto.strip(), contado=True)
+def _limpiar(texto: str) -> tuple[str, list[str], list[str]]:
+    """El texto filtrado, las líneas quitadas y las de entidad cambiada (RF-15.47)."""
+    neutro, cambiados = neutralizar(texto.strip())
+    return (*filtrar(neutro, contado=True), cambiados)
 
 
 def guardar(engine: Engine, usuaria_id: int, *, origen: str, clave: str | None, catalogo: int | None,
             pregunta: str, respuesta: str, prefiere_no: bool, hueco: dict | None) -> dict:
-    texto, quitadas = ("", []) if prefiere_no else _limpiar(respuesta)
+    texto, quitadas, cambiados = ("", [], []) if prefiere_no else _limpiar(respuesta)
     with sesion_de(engine, usuaria_id) as s:
         fila = repo.guardar_respuesta(s, usuaria_id, origen=origen, clave=clave, catalogo=catalogo,
                                       pregunta=pregunta, normalizada=normalizar_pregunta(pregunta),
@@ -113,14 +115,14 @@ def guardar(engine: Engine, usuaria_id: int, *, origen: str, clave: str | None, 
         if hueco:   # responder el hueco o no contarlo lo quita de «Por resolver» (RF-16.18)
             perfiles.marcar_visto(s, usuaria_id, hueco["clave"], hueco["huella"])
         cierre = _cerrar_si_completa(s, usuaria_id)
-    return {**fila, "lineas_quitadas": quitadas, **cierre}
+    return {**fila, "lineas_quitadas": quitadas, "nombres_cambiados": cambiados, **cierre}
 
 
 def editar(engine: Engine, usuaria_id: int, respuesta_id: int, respuesta: str) -> dict | None:
-    texto, quitadas = _limpiar(respuesta)
+    texto, quitadas, cambiados = _limpiar(respuesta)
     with sesion_de(engine, usuaria_id) as s:
         fila = repo.editar_respuesta(s, respuesta_id, texto)
-    return {**fila, "lineas_quitadas": quitadas} if fila else None
+    return {**fila, "lineas_quitadas": quitadas, "nombres_cambiados": cambiados} if fila else None
 
 
 def borrar(engine: Engine, usuaria_id: int, respuesta_id: int) -> bool:
@@ -270,12 +272,12 @@ def sugerir(engine: Engine, usuaria_id: int, clave: str, proveedor: Proveedor | 
     finally:
         _anotar_gasto(engine, usuaria_id, "sugerir_respuesta", ajustes().tope_coste_sugerencia, llamadas)
     texto, general = ss.comprobar(r.sugerencia, r.citas, pregunta["texto"], cv, vistas)
-    return {"sugerencia": texto, "general": general}
+    return {"sugerencia": sin_numeros(texto), "general": general}
 
 
 # --- Los signos al dictar (RF-16.24b; D-319): sin cola; ante cualquier duda, el texto tal como llegó ---
 def puntuar(engine: Engine, usuaria_id: int, dictado: str, proveedor: Proveedor | None = None) -> str:
-    if _limpiar(dictado)[1]:   # RF-15.5: con un dato delicado no va al modelo; al guardar se quita
+    if any(_limpiar(dictado)[1:]):   # RF-15.5 y 15.47: con un dato delicado no va al modelo
         return dictado
     with sesion_de(engine, usuaria_id) as s:
         if (s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one()
