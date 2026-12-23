@@ -68,7 +68,7 @@ for _ruta, _archivo in PAGINAS.items():
     router.add_api_route(_ruta, _pagina(_archivo), methods=["GET"], include_in_schema=False)
 
 
-VISTAS_PERFIL = ("por-hacer", "tu-perfil", "documentos", "como-escribes", "entrevista")
+VISTAS_PERFIL = ("por-hacer", "tu-perfil", "documentos", "como-escribes")
 
 
 def _vista_de_perfil(vista: str, request: Request):
@@ -84,6 +84,21 @@ def _vista_de_perfil(vista: str, request: Request):
     return FileResponse(ESTATICOS / "perfil.html")
 
 
+def _entrevista(request: Request):
+    """RF-21.16: la entrevista, en su página. Sin perfil todavía no hay entrevista: a «Sube tu CV»."""
+    usuaria_id = usuaria_de_sesion(request)
+    if not usuaria_id:
+        return RedirectResponse("/", status_code=302)
+    if en_baja(request, usuaria_id):
+        return RedirectResponse("/recuperar", status_code=302)
+    if not servicio_perfil.hay_perfil(request.app.state.engine, usuaria_id):
+        return RedirectResponse("/perfil", status_code=302)
+    return FileResponse(ESTATICOS / "entrevista.html")
+
+
+router.add_api_route("/entrevista", _entrevista, methods=["GET"], include_in_schema=False)
+router.add_api_route("/perfil/entrevista", lambda: RedirectResponse("/entrevista", status_code=308),
+                     methods=["GET"], include_in_schema=False)
 router.add_api_route("/perfil/{vista}", _vista_de_perfil, methods=["GET"], include_in_schema=False)
 
 

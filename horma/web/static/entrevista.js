@@ -1,8 +1,9 @@
-// «Tu entrevista» en Perfil (spec 016, RF-16.29 a 16.31): sin empezar, preparando, en curso y hecha, más «Contar algo
+// «Tu entrevista», en su página (spec 021, RF-21.16; spec 016, RF-16.29 a 16.31): sin empezar, preparando, en curso y hecha, más «Contar algo
 // más» y el seguimiento. Todo se pinta con textContent (helper nodo, comun.js). Usa el componente «Respuesta con
 // dictado» (dictado.js) y las «Ideas para medirlo» de Perfil (perfil.js). Nada de esto llama al modelo salvo
 // «Empezar» y el seguimiento, que encolan la preparación.
 const TE = TEXTOS.entrevista;
+let perfilActual = null;   // para las «Ideas para medirlo» (ideas.js)
 let entrevistaVista = null;
 let esperaEntrevista = null;
 const saltadas = new Set();   // «Saltar por ahora»: la pregunta sigue pendiente, solo pasa a la siguiente
@@ -15,15 +16,10 @@ async function cargarEntrevista() {
   clearTimeout(esperaEntrevista);
   const r = await api("/api/entrevista");
   const caja = $("entrevista");
-  if (!r.ok || !perfilActual) { caja.hidden = true; tareaEntrevista = null; actualizarPorHacer(); return; }
+  if (!r.ok) { caja.hidden = true; return avisar(r.motivo, true); }
   const e = r.datos;
   entrevistaVista = e;
   caja.hidden = false;
-  contadores.entrevista = e.sin_responder;
-  tareaEntrevista = e.estado === "sin_empezar" ? { texto: TE.tareaSinEmpezar, boton: TE.tareaEmpezar }
-    : e.sin_responder && e.estado !== "preparando" ? { texto: TE.sinResponder(e.sin_responder), boton: TE.tareaContinuar }
-    : null;
-  actualizarPorHacer();
   const cuerpo = $("entrevista-cuerpo");
   cuerpo.replaceChildren();
   if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
@@ -203,7 +199,7 @@ function panelSugerencia(texto) {
   return panel;
 }
 
-// «Terminar por hoy» (RF-20.19, D-332): guarda lo que haya en el cuadro como «Guardar y seguir», vuelve a Perfil y
+// «Terminar por hoy» (RF-20.19, D-332): guarda lo que haya en el cuadro como «Guardar y seguir», va a Perfil y
 // deja la entrevista en curso; con respuestas nuevas, «Cómo escribes» se rehace u ofrece «Actualizar con mi entrevista».
 async function terminarPorHoy(p, campo) {
   if (campo.value.trim() && !(await guardarRespuesta(p, campo.value, false))) return;
@@ -216,10 +212,8 @@ async function terminarPorHoy(p, campo) {
   if (avisoEntrevista?.lineas?.length) partes.push(TE.quitadas);
   if (avisoEntrevista?.texto?.includes(TEXTOS.entidad.escrito)) partes.push(TEXTOS.entidad.escrito);
   avisoEntrevista = null;
-  await cargarEntrevista();
-  if (typeof cargarEstilo === "function") await cargarEstilo();
-  volverAPerfil();
-  avisar(partes.join(" "));
+  sessionStorage.setItem("horma-aviso", partes.join(" "));   // Perfil lo dice al llegar
+  location.assign("/perfil");
 }
 
 // --- Hecha: sus respuestas, con Editar y Borrar; y el seguimiento -----------------------------------------
@@ -262,7 +256,6 @@ function bloqueActualizarEstilo() {
     ofertaEstilo = false;
     avisar(TE.estilo);
     await cargarEntrevista();
-    if (typeof cargarEstilo === "function") await cargarEstilo();
   });
   c.append(b);
   return c;
@@ -349,3 +342,12 @@ function pintarContarAlgoMas() {
   });
   cont.append(abrir);
 }
+
+(async () => {
+  if (!(await arrancar("/entrevista"))) return;
+  await leerUso();
+  $("aviso-uso").textContent = usoActual ? textoDeMargen(usoActual) : "";   // RF-17.18
+  const p = await api("/api/perfil");
+  if (p.ok) perfilActual = p.datos.perfil;
+  await cargarEntrevista();
+})();

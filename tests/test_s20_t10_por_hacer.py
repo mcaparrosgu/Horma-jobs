@@ -16,10 +16,10 @@ def test_cada_aviso_agrupado_es_una_fila_con_un_solo_boton_que_lleva_al_dato():
 
 
 def test_la_entrevista_es_una_fila_con_empezar_o_continuar():
-    js = _js("entrevista.js")
+    js = _js("perfil.js")   # la entrevista tiene su página (spec 021, RF-21.16); aquí queda la fila
     assert "boton: TE.tareaEmpezar" in js and "boton: TE.tareaContinuar" in js
     fila = _js("perfil.js").split("function filaDeEntrevista()")[1].split("function actualizarPorHacer")[0]
-    assert fila.count('nodo("button"') == 1 and 'irAVista("entrevista")' in fila
+    assert fila.count('nodo("button"') == 1 and 'location.assign("/entrevista")' in fila
     textos = _js("textos.js")
     assert 'tareaEmpezar: "Empezar"' in textos and 'tareaContinuar: "Continuar"' in textos
 

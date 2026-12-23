@@ -62,8 +62,10 @@ const auditar = async (p) => {
     const modal = document.querySelector('dialog:modal');
     const lista = [...(modal || document).querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !el.disabled && !el.closest('[hidden]') && !el.closest('details:not([open]) > :not(summary)'); });
+    // Solo la cabecera de arriba tapa por arriba: el menú lateral ocupa casi todo el alto y va al lado (RF-21.11).
     const cab = document.querySelector('.cabecera'); const fija = cab && getComputedStyle(cab).position !== 'static';
-    const alto = fija ? cab.getBoundingClientRect().height : 0;
+    const alto = fija && cab.getBoundingClientRect().height < 200 ? cab.getBoundingClientRect().height : 0;
+    const barra = document.querySelector('.con-menu nav');   // en el móvil, el menú flota abajo (RF-21.13)
     for (const el of lista.slice(0, 80)) {
       el.focus({ preventScroll: false });
       await new Promise((r) => setTimeout(r, 0));
@@ -73,6 +75,8 @@ const auditar = async (p) => {
       const visible = el.type === 'range' || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
       if (!visible) out.push(`foco invisible: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} «${(el.textContent || '').trim().slice(0, 25)}»`);
       if (alto && !modal && !el.closest('.cabecera') && el.getBoundingClientRect().top < alto - 1) out.push(`foco bajo la cabecera: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
+      const abajo = barra && getComputedStyle(barra).position === 'fixed' && getComputedStyle(barra).display !== 'none' && barra.getBoundingClientRect();
+      if (abajo && abajo.width > abajo.height && !modal && !el.closest('.cabecera') && el.getBoundingClientRect().bottom > abajo.top + 1) out.push(`foco bajo el menú: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
     }
     return out;
   });

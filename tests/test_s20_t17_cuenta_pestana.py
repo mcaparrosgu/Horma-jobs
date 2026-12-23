@@ -21,11 +21,12 @@ def _leer(nombre: str) -> str:
     return (ESTATICOS / nombre).read_text(encoding="utf-8")
 
 
-def test_las_pestanas_son_cuatro_y_admin_va_despues():
+def test_las_pestanas_son_cinco_y_admin_va_despues():
     comun = _leer("comun.js")
     lista = re.search(r"const PESTANAS = \[(.*?)\];", comun, re.S).group(1)
-    assert re.findall(r'\["([^"]+)", "([^"]+)"\]', lista) == [
-        ("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Perfil", "/perfil"),
+    assert re.findall(r'\["([^"]+)", "([^"]+)", "[a-z]+"\]', lista) == [
+        ("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Entrevista", "/entrevista"),
+        ("Perfil", "/perfil"),
         ("Cuenta", "/cuenta")]
     # «Admin», la última, solo si es admin
     assert comun.index("PESTANAS) {") < comun.index('nodo("a", "Admin"')

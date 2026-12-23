@@ -3,12 +3,38 @@
 const $ = (id) => document.getElementById(id);
 let csrf = null;
 
+// El menú (RF-21.10): cinco destinos, con su dibujo.
 const PESTANAS = [
-  ["Ofertas", "/ofertas"],
-  ["Candidaturas", "/candidaturas"],
-  ["Perfil", "/perfil"],
-  ["Cuenta", "/cuenta"],
+  ["Ofertas", "/ofertas", "lupa"],
+  ["Candidaturas", "/candidaturas", "avion"],
+  ["Entrevista", "/entrevista", "bocadillo"],
+  ["Perfil", "/perfil", "persona"],
+  ["Cuenta", "/cuenta", "ajustes"],
 ];
+
+const DIBUJOS = {
+  lupa: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.3-4.3"],
+  avion: ["M22 2L11 13", "M22 2l-7 20-4-9-9-4z"],
+  bocadillo: ["M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"],
+  persona: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21a8 8 0 0 1 16 0"],
+  ajustes: ["M4 6h10", "M18 6h2", "M16 4v4", "M4 12h2", "M10 12h10", "M8 10v4", "M4 18h12", "M20 18h0",
+            "M18 16v4"],
+};
+
+// Dibujo del menú (SVG con DOM, sin HTML): adorna; el nombre del destino va al lado.
+function icono(nombre) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "22", height: "22", fill: "none",
+    stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
+    "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of DIBUJOS[nombre]) {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    svg.append(p);
+  }
+  return svg;
+}
 
 function nodo(etiqueta, texto, clase) {
   const el = document.createElement(etiqueta);
@@ -133,7 +159,7 @@ function avisar(texto, esError) {
   if (esError && texto) a.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-// Cabecera común (RF-20.26): la marca y las pestañas; el tema y «Salir» están en Cuenta. Sin sesión, a la portada.
+// Cabecera común (RF-21.10 a 21.15): la marca, el menú y, aparte, el tema (y «Admin»). Sin sesión, a la portada.
 async function arrancar(activa) {
   const r = await fetch("/api/yo");
   if (!r.ok) {
@@ -149,19 +175,30 @@ async function arrancar(activa) {
   const marca = document.querySelector(".cabecera .marca");   // RF-10.1d: la marca lleva a Ofertas
   if (marca) marca.href = "/ofertas";
   const nav = $("pestanas");
-  for (const [etiqueta, ruta] of PESTANAS) {
+  for (const [etiqueta, ruta, dibujo] of PESTANAS) {
     const activaAhora = ruta === activa;
-    const a = nodo("a", etiqueta, activaAhora ? "pestana activa" : "pestana");
+    const a = nodo("a", null, activaAhora ? "pestana activa" : "pestana");
     a.href = ruta;
+    a.append(icono(dibujo), nodo("span", etiqueta, "nombre"));
+    if (ruta === "/candidaturas" && yo.te_toca) {   // RF-21.15: el número se ve y se lee
+      const n = nodo("span", String(yo.te_toca), "cuenta");
+      n.append(nodo("span", " te toca a ti", "solo-lector"));
+      a.append(n);
+    }
     if (activaAhora) a.setAttribute("aria-current", "page");
     nav.append(a);
-    if (activaAhora) requestAnimationFrame(() => a.scrollIntoView({ inline: "center", block: "nearest" }));
   }
-  if (yo.admin) {   // RF-7.7: «Admin» solo para administradoras, la última pestaña
-    const a = nodo("a", "Admin", "pestana");
-    a.href = "/ingesta";
-    nav.append(a);
+  const pie = nodo("div", null, "menu-pie");
+  if (yo.admin) {   // RF-7.7: «Admin» solo para administradoras, fuera de los cinco destinos
+    const admin = nodo("a", "Admin", "pestana");
+    admin.href = "/ingesta";
+    pie.append(admin);
   }
+  const tema = nodo("button", null, "secundario tema");
+  tema.type = "button";
+  vincularTema(tema);
+  pie.append(tema);
+  $("cabecera").append(pie);
   return yo;
 }
 

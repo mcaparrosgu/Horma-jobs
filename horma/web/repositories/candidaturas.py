@@ -48,6 +48,14 @@ def tablero(s: Session) -> list[dict]:
         "order by c.actualizado_en desc, c.id desc")).mappings()]
 
 
+def te_toca(s: Session) -> int:
+    """Cuántas esperan algo suyo (RF-21.15 y 21.41): por revisar, lista para enviar o con un envío parado."""
+    return s.execute(text(
+        "select count(*) from candidaturas c where (c.estado = 'borrador' and c.preparacion in "
+        "('lista', 'pendiente_de_ti')) or c.estado = 'aprobada' or exists (select 1 from envios e "
+        "where e.candidatura_id = c.id and e.estado = 'pendiente_de_ti')")).scalar_one()
+
+
 def detalle(s: Session, candidatura_id: int) -> dict | None:
     """La fila con la oferta y el CV base elegido."""
     f = s.execute(text(

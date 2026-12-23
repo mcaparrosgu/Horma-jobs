@@ -71,9 +71,9 @@ const dictando = (datos) => async (ctx) => {
     };
   });
 };
-// La entrevista es una vista de Perfil con su dirección (spec 020, RF-20.17): ya no hay que abrir nada.
+// La entrevista tiene su página (spec 021, RF-21.16): ya no hay que abrir nada.
 const abrirEntrevista = async (p) => { await p.waitForTimeout(800); };
-const ENTREVISTA = '/perfil/entrevista';
+const ENTREVISTA = '/entrevista';
 
 // Uso por usuaria (spec 017): los estados se fuerzan en `/api/uso`, con datos inventados; nada se guarda.
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
@@ -250,7 +250,14 @@ const pantallas = (candidatura) => [
   }) }],
   ['candidatura-aprobada', `/candidaturas/${candidatura}`, { preparar: candidaturaForzada((d) => { d.estado = 'aprobada'; }) }],
   ['cuenta', '/cuenta'],
-  ['cuenta-oscuro-puesto', '/cuenta', { accion: pulsar('#tema') }],
+  ['cuenta-oscuro-puesto', '/cuenta', { accion: pulsar('.menu-pie button.tema') }],
+  // Menú (spec 021, RF-21.10 a 21.15): a 320 px caben los cinco; al escribir en el móvil la barra se oculta.
+  ['menu-estrecho', '/ofertas', { estrecho: true, ventana: true }],
+  ['menu-escribiendo', '/candidaturas', { ventana: true, accion: async (p) => { await p.locator('#busqueda').focus(); await p.waitForTimeout(300); } }],
+  // Lo que la 021 (T01) dejó sin mirar con la línea nueva: el aviso de dato quitado y la fila de una descartada.
+  ['aviso-dato', '/perfil/tu-perfil', { ventana: true, accion: async (p) => { await p.evaluate(() => mostrarAvisoDato()); await p.waitForTimeout(300); } }],
+  ['ofertas-descartada', '/ofertas', { preparar: (ctx) => ctx.route('**/api/descartes/*', (r) => r.fulfill({ status: 204, body: '' })),
+    accion: async (p) => { await pulsar('button.chevron:visible')(p); await pulsar('button:has-text("Descartar"):visible')(p); } }],
   // Poca altura (RF-20.27): la cabecera no va fija; el desplazamiento deja ver que no se queda arriba.
   ['cabecera-poca-altura', '/ofertas', { alto: 450, ventana: true, accion: async (p) => { await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(300); } }],
   ['privacidad', '/privacidad', { anonima: true }],
@@ -296,8 +303,9 @@ const pantallas = (candidatura) => [
     navegador = await chromium.launch({ channel: 'chrome' });
     for (const ancho of [390, 1280]) {
       for (const tema of ['light', 'dark']) {
-        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada, alto } = {}] of pantallas(candidatura).filter(([n]) => elegida(n))) {
-          const ctx = await navegador.newContext({ viewport: { width: ancho, height: alto || 844 }, colorScheme: tema,
+        for (const [nombre, ruta, { anonima, accion, ventana, aviso, excluidos, permiso, vigia, preparar, editada, alto, estrecho } = {}] of pantallas(candidatura).filter(([n]) => elegida(n))) {
+          if (estrecho && ancho > 900) continue;
+          const ctx = await navegador.newContext({ viewport: { width: estrecho ? 320 : ancho, height: alto || 844 }, colorScheme: tema,
             isMobile: ancho < 900, hasTouch: ancho < 900, serviceWorkers: 'block' });
           // La única escritura que se deja pasar: la dirección de Horma de la cuenta de prueba (ventana de envío).
           await ctx.route('**/*', (r) => (r.request().method() === 'GET' || r.request().url().endsWith('/api/envio/direccion')
@@ -363,7 +371,7 @@ const pantallas = (candidatura) => [
             }
             const total = await p.evaluate(() => document.documentElement.scrollWidth);
             await p.screenshot({ path: path.join(salida, archivo), fullPage: !ventana });
-            console.log(total > ancho ? `DESBORDA (${total} px)` : 'ok', archivo);
+            console.log(total > (estrecho ? 320 : ancho) ? `DESBORDA (${total} px)` : 'ok', archivo);
           } catch (e) {
             console.log('FALLA', archivo, e.message.split('\n')[0]);
           }
