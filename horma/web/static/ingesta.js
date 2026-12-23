@@ -60,6 +60,14 @@ function textoEmbudo(e) {
   return pasos.length ? `Embudo: ${pasos.join(" · ")}` : "";
 }
 
+// RF-14.43: de sus ofertas vigentes, cuántas dicen cada dato y de dónde sale.
+function textoDatos(d) {
+  const pct = (n) => `${Math.round((100 * n) / d.total)} %`;
+  const partes = [["contrato", "Contrato"], ["jornada", "Jornada"], ["modalidad", "Modalidad"]].map(([clave, nombre]) =>
+    `${nombre} ${pct(d[clave].con)} (fuente ${pct(d[clave].de_fuente)}, texto ${pct(d[clave].con - d[clave].de_fuente)})`);
+  return `Datos en ${d.total} vigentes: ${partes.join(" · ")}`;
+}
+
 function tarjetaFuente(f) {
   const li = nodo("li", null, "tarjeta");
   li.append(nodo("span", ...estadoFuente(f)));
@@ -82,6 +90,7 @@ function tarjetaFuente(f) {
   if (f.sin_copiar) li.append(nodo("p", "Sin copiar: solo datos, análisis y enlace.", "suave"));
   if (f.solo_extracto) li.append(nodo("p", "Solo extracto y enlace al original.", "suave"));
   li.append(nodo("p", f.cada_horas ? `Intervalo: cada ${f.cada_horas} h` : "Intervalo: cada 24 h (por defecto)", "suave"));
+  if (f.datos_oferta) li.append(nodo("p", textoDatos(f.datos_oferta), "suave"));
   const completa = f.ultima_completa;
   li.append(nodo("p", completa ? `Última pasada completa: ${fechaHora(completa.terminada_en)}` : "Sin ninguna pasada completa.", "suave"));
   const ejecucion = f.ultima_ejecucion;

@@ -1,8 +1,9 @@
 """Conector genérico de API en JSON: la fuente dice, con su `mapeo`, dónde está cada cosa.
 
 Paginación (opcional, en el `mapeo`): `siguiente` = ruta de la URL siguiente, o `desplazamiento` = nombre del
-parámetro y `total` = ruta del total, o `cursor` = ruta del cursor siguiente, que va en `?cursor=`. Las
-peticiones van de una en una."""
+parámetro y `total` = ruta del total, o `cursor` = ruta del cursor siguiente, que va en `?cursor=`, o
+`pagina` = nombre del parámetro con el número de página, que sigue hasta una vacía. Las peticiones van de una
+en una."""
 import json
 import logging
 from urllib.parse import urljoin, urlsplit
@@ -40,7 +41,7 @@ class ApiJson(Conector):
         if "desplazamiento" in f.mapeo:
             total = normalizar.obtener(datos, f.mapeo["total"]) if "total" in f.mapeo else None
             return total is not None and (desde or 0) + cuantos < int(total)
-        if "siguiente" in f.mapeo or "cursor" in f.mapeo:
+        if "siguiente" in f.mapeo or "cursor" in f.mapeo or "pagina" in f.mapeo:
             return False
         if f.mapeo.get("tope_api") == "entero":  # D-304: su API no pagina y ese tope es todo lo que sirve
             return False
@@ -64,6 +65,8 @@ class ApiJson(Conector):
             return {"url": add_or_replace_parameters(
                 f.url, {**{k: _texto(v) for k, v in self.trabajo.parametros.items()}, "cursor": str(valor)}),
                 "desde": None}
+        if nombre := f.mapeo.get("pagina"):  # hasta una vacía: las páginas pueden venir cortas
+            return {"url": None, "desde": (desde or 1) + 1} if cuantos else None
         if nombre := f.mapeo.get("desplazamiento"):
             nuevo = (desde if desde is not None else int(self.trabajo.parametros.get(nombre, 0))) + cuantos
             total = normalizar.obtener(datos, f.mapeo["total"]) if "total" in f.mapeo else None
@@ -91,7 +94,7 @@ class ApiJson(Conector):
         while True:
             parametros = dict(t.parametros) if url == f.url else {}
             if desde is not None:
-                parametros[f.mapeo["desplazamiento"]] = desde
+                parametros[f.mapeo.get("pagina") or f.mapeo["desplazamiento"]] = desde
             cabeceras = dict(t.cabeceras)
             if primera:
                 if etag := t.estado.get("etag"):

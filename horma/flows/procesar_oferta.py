@@ -2,7 +2,8 @@
 llamada al modelo, `analizador-oferta` (RF-10.10, RF-10.20). Sin bucle y sin acceso a la base de datos:
 recibe el estado y lo devuelve.
 
-Estado de entrada: {"texto": str, "fuente"?: str, "url"?: str, "repetida"?: bool}.
+Estado de entrada: {"texto": str, "fuente"?: str, "url"?: str, "repetida"?: bool,
+"de_fuente"?: {contrato?, jornada?, modalidad?}}.
 Estado de salida: además, "oferta" (Oferta completa) y "origenes" ([[campo, línea], ...]).
 """
 from pydantic import BaseModel, Field
@@ -56,7 +57,7 @@ def crear(proveedor: Proveedor | None = None,
 
     def verificar_origen(e: dict) -> dict:
         limpia, origenes = origen_oferta.con_origen(
-            e["texto"], OfertaExtraida.model_validate(e["extraida_bruta"]))
+            e["texto"], OfertaExtraida.model_validate(e["extraida_bruta"]), e.get("de_fuente"))
         e["extraida"] = limpia.model_dump(mode="json")
         e["origenes"] = [list(o) for o in origenes]
         return e

@@ -38,16 +38,17 @@ class FicheroXml(Conector):
                 if o.get("pais") and not lugar.reconocer(o.get("ubicacion"), o["pais"]).espana:
                     self.parte.fuera += 1
                     continue
-                de_espana.append(o)
+                # Solo lo que mira el mapa de datos de la fuente (RF-14.37), no la oferta entera.
+                de_espana.append((o, {k: d.get(k) for k in ("jobtype", "remote")}))
         except ET.ParseError:
             raise self.parte.parar(f"{t.fuente.nombre}: el XML no es válido (esquema irreconocible)",
                                    no_apta=True) from None
         # El fichero empieza por las viejas: con un límite se leen antes las más recientes.
-        de_espana.sort(key=lambda o: str(o.get("fecha") or ""), reverse=True)
-        for consumidas, o in enumerate(de_espana):
+        de_espana.sort(key=lambda par: str(par[0].get("fecha") or ""), reverse=True)
+        for consumidas, (o, campos) in enumerate(de_espana):
             if consumidas >= t.limite or self.sin_tiempo():
                 return
-            self.emitir(o, MAPEO)
+            self.emitir(o, MAPEO, campos)
         self.parte.completa = True
 
 

@@ -1,7 +1,7 @@
 """Cuánto se parecen las condiciones de una oferta a las que busca la usuaria (RF-2.12).
 
-Código puro, sin IA y sin coste. Solo se miran las condiciones que ella ha marcado: contrato, país,
-remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale «cumple», «no cumple» o
+Código puro, sin IA y sin coste. Solo se miran las condiciones que el usuario ha marcado: contrato, jornada,
+país, remoto, sueldo mínimo, idiomas y «solo con salario publicado». Cada una sale «cumple», «no cumple» o
 «sin dato» (la oferta no lo dice, o no se puede comparar):
 
 - `bajo`: alguna condición marcada no se cumple.
@@ -13,7 +13,6 @@ RF-12.25, D-120), y si la oferta no casa con ningún puesto marcado (RF-12.39). 
 la nota."""
 from typing import Literal
 
-from horma.schemas.filtros import JORNADAS
 from horma.schemas.oferta import Oferta
 from horma.schemas.preferencias import Preferencias
 from horma.tools.normalizar_oferta import normalizar_oferta, por_hora
@@ -24,9 +23,9 @@ Nivel = Literal["bajo", "medio", "alto"]
 
 
 _CONTRATOS = {"indefinido": "Contrato indefinido", "temporal": "Contrato temporal",
-              "jornada_completa": "Jornada completa", "media_jornada": "Media jornada",
               "practicas": "Contrato en prácticas", "freelance": "Autónoma o freelance",
               "otro": "Otro tipo de contrato"}
+_JORNADAS = {"completa": "Es de jornada completa", "parcial": "Es de media jornada"}
 _EN_PAIS = {
     "ES": "España", "PT": "Portugal", "FR": "Francia", "DE": "Alemania", "IT": "Italia", "NL": "Países Bajos",
     "BE": "Bélgica", "LU": "Luxemburgo", "IE": "Irlanda", "GB": "Reino Unido", "AT": "Austria", "CH": "Suiza",
@@ -55,11 +54,16 @@ def _comprobar(oferta: Oferta, prefs: Preferencias, frase: str = "") -> list[tup
     n = normalizar_oferta(oferta, frase)
     r: list[tuple[bool | None, str]] = []
 
-    if prefs.contratos:
-        if n.tipo_contrato is None or n.tipo_contrato in JORNADAS:
-            r.append((None, "No dice el tipo de contrato"))
+    for dato, marcados, dicho, textos, sin_dato in (
+            (n.tipo_contrato, prefs.contratos, prefs.solo_contrato_dicho, _CONTRATOS,
+             "No dice el tipo de contrato"),
+            (n.jornada, prefs.jornadas, prefs.solo_jornada_dicha, _JORNADAS, "No dice la jornada")):
+        if not marcados and not dicho:
+            continue
+        if dato is None:
+            r.append((None, sin_dato))
         else:
-            r.append((n.tipo_contrato in prefs.contratos, _CONTRATOS[n.tipo_contrato]))
+            r.append((not marcados or dato in marcados, textos[dato]))
     if prefs.paises:
         if n.pais in (None, "REMOTO"):
             r.append((None, "No dice el país"))

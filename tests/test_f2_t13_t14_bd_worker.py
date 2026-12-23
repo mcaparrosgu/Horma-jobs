@@ -167,7 +167,7 @@ def test_una_oferta_ya_existente_se_normaliza_en_la_migracion(motor_migrador, bd
         migracion._rellenar_ofertas(c)
         f = c.execute(text("select pais, tipo_contrato, idiomas_norm, salario_anual_eur_min, "
                            "salario_anual_eur_max from ofertas where id=:i"), {"i": oid}).one()
-    assert f.pais == "PT" and f.tipo_contrato == "jornada_completa" and f.idiomas_norm == ["en"]
+    assert f.pais == "PT" and f.tipo_contrato is None and f.idiomas_norm == ["en"]
     assert float(f.salario_anual_eur_min) == 18000 and float(f.salario_anual_eur_max) == 21600
 
 

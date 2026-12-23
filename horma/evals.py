@@ -1042,7 +1042,8 @@ SETS: dict[str, SetEval] = {
     "ofertas": SetEval(
         esperado=Oferta,
         # `requisitos` es texto libre: no se compara literalmente. `empresa_validada` depende del DNS.
-        campos=["titulo", "empresa", "ubicacion", "remoto", "modalidad", "contrato", "salario.minimo",
+        campos=["titulo", "empresa", "ubicacion", "remoto", "modalidad", "contrato", "jornada",
+                "salario.minimo",
                 "salario.maximo", "salario.moneda", "idiomas", "fecha_publicacion", "url",
                 "instrucciones_embebidas", "auditoria.fantasma", "auditoria.motivos_fantasma",
                 "auditoria.fraude", "auditoria.dominio_empresa", "auditoria.salario_publicado",
