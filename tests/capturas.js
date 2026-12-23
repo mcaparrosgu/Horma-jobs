@@ -256,8 +256,8 @@ const pantallas = (candidatura) => [
   ['menu-escribiendo', '/candidaturas', { ventana: true, accion: async (p) => { await p.locator('#busqueda').focus(); await p.waitForTimeout(300); } }],
   // Lo que la 021 (T01) dejó sin mirar con la línea nueva: el aviso de dato quitado y la fila de una descartada.
   ['aviso-dato', '/perfil/tu-perfil', { ventana: true, accion: async (p) => { await p.evaluate(() => mostrarAvisoDato()); await p.waitForTimeout(300); } }],
-  ['ofertas-descartada', '/ofertas', { preparar: (ctx) => ctx.route('**/api/descartes/*', (r) => r.fulfill({ status: 204, body: '' })),
-    accion: async (p) => { await pulsar('button.chevron:visible')(p); await pulsar('button:has-text("Descartar"):visible')(p); } }],
+  ['ofertas-descartada', '/ofertas', { preparar: async (ctx) => { await ofertaSinCandidatura(DIA)(ctx); await ctx.route('**/api/descartes/*', (r) => r.fulfill({ status: 204, body: '' })); },
+    accion: async (p) => { await pulsar('button:has-text("Descartar"):visible')(p); } }],
   // Poca altura (RF-20.27): la cabecera no va fija; el desplazamiento deja ver que no se queda arriba.
   ['cabecera-poca-altura', '/ofertas', { alto: 450, ventana: true, accion: async (p) => { await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(300); } }],
   ['privacidad', '/privacidad', { anonima: true }],
