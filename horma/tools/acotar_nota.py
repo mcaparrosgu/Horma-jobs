@@ -44,7 +44,8 @@ def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, 
 
 
 def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[str],
-                nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool, con_tu_nombre: bool = False) -> int:
+                nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool,
+                con_tu_nombre: bool = False) -> int:
     exigidos = [m for m in marcas if m.tipo == "exigido"]
     cercano = relacion in ("mismo_puesto", "afin")
     todo = bool(exigidos) and all(m.cubierto == "si" for m in exigidos)
