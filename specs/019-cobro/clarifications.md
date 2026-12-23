@@ -18,7 +18,7 @@ Están en `docs/decisiones.md` y en los informes F8 y F25 (documentos de trabajo
 | Decisión | Qué dice |
 |---|---|
 | D-284 | El aviso de IA va solo en las condiciones de uso, en condicional: «Horma redacta con IA (Claude) a partir de tus datos. La ley europea hace que ese texto pueda llevar una marca invisible. Revísalo y hazlo tuyo: lo firmas tú.» |
-| D-286 | Pase de 30 días que no se renueva solo, 9,99 € con IVA, 20 candidaturas. Stripe directo, pago único, solo España |
+| D-286 | Pase de 30 días que no se renueva solo, 9,99 € con IVA, 20 candidaturas. Stripe directo, pago único, solo España → D-406 (pase, 12,99 €) |
 | D-287 | Gratis: mirar; para probar con su CV, el paquete. Códigos de pase en Admin. Al abogado antes de cobrar: la compatibilidad completa pasa a ser de pago (Ley 3/2023, art. 42.4) |
 | D-288 | Paquete de 5 candidaturas, 3,99 € con IVA; no caduca; cada compra con su botón y su precio, nunca automática (art. 60 bis) |
 | D-297 | Spec propia (019, paso 8b): Stripe con tarjeta y Bizum, solo España; condiciones con el aviso de D-284. Se construye con Stripe en modo de prueba y apagado; las condiciones se publican desde el paso 9; el cobro se enciende con el «sí» del abogado, los trámites previos y la cuenta de Stripe verificada |
@@ -35,8 +35,8 @@ Están en `docs/decisiones.md` y en los informes F8 y F25 (documentos de trabajo
 |---|---|---|
 | Una casilla sin marcar, «Quiero empezar ya» | Dos casillas sin marcar: «Quiero empezar a usarlo ahora, sin esperar 14 días.» y «Sé que, si desisto, pago las candidaturas que ya haya preparado, y que no hay devolución de un paquete gastado entero.» | Para cobrar lo usado hace falta su petición expresa **y** su reconocimiento de que pierde el derecho (arts. 98.8 y 103 a); sin las dos, desiste sin pagar nada (art. 108) |
 | «Desistir de esta compra» (Directiva (UE) 2023/2673, sin transponer, según F8) | «Desistir del contrato aquí» → «Confirmar desistimiento» → acuse con fecha y hora en soporte duradero | Ya transpuesta: Real Decreto-ley 44/2026, art. 106 bis, en vigor el 25-ene-2027. Convalidación, sin confirmar |
-| Botón «Pagar 9,99 €» en Horma | El botón que obliga a pagar es el último, el de Stripe Checkout, y debe decir «Pagar» (art. 98.2) | Se comprueba en modo de prueba (S4) |
-| — | Devolución proporcional a lo usado (9,99 € × usadas ÷ 20; 0,80 € por candidatura de paquete), con un ejemplo en las condiciones; «Si Horma cierra, te devolvemos las candidaturas de paquete sin usar.»; factura simplificada; correo de reclamaciones con plazo; punto de contacto en el aviso legal | Arts. 102 a 108; RD 1619/2012, art. 4; Reglamento de Servicios Digitales |
+| Botón «Pagar 9,99 €» en Horma | El botón que obliga a pagar es el último, el de Stripe Checkout, y debe decir «Pagar» (art. 98.2) | Se comprueba en modo de prueba (S4) → D-406 (pase, 12,99 €) |
+| — | Devolución proporcional a lo usado (9,99 € × usadas ÷ 20; 0,80 € por candidatura de paquete), con un ejemplo en las condiciones; «Si Horma cierra, te devolvemos las candidaturas de paquete sin usar.»; factura simplificada; correo de reclamaciones con plazo; punto de contacto en el aviso legal | Arts. 102 a 108; RD 1619/2012, art. 4; Reglamento de Servicios Digitales → D-406 (pase, 12,99 €) |
 | — | En las condiciones: «No uses Horma ni otras herramientas para quitar esa marca.» (F25, F20-6) | El código de buenas prácticas lo pide a quien firma; barato |
 
 ## Supuestos de Opus (D-262)
@@ -47,7 +47,7 @@ Cada uno, con la opción que descarta y por qué. ⚖️ = el texto o la regla v
 | S1 | Un ajuste del servidor, `HORMA_COBRO_MODO`: `apagado` (fábrica), `prueba` (claves de prueba de Stripe; botones solo para administradoras) y `real` (RF-19.1) | Encender es un cambio deliberado con secretos nuevos; un interruptor en Admin facilitaría encenderlo sin querer. `prueba` deja a Mar probarlo en el servidor sin que lo vean las cinco personas del paso 9 |
 | S2 | En `real`, la API no arranca con claves de prueba, sin el secreto del aviso o sin los datos de la responsable; en `prueba`, no arranca con claves reales (RF-19.1) | Como la entrada abierta (RF-15.1): mezclar claves es el error caro |
 | S3 | Stripe Checkout alojado (redirección), no el embebido | El embebido carga el JavaScript de Stripe en las páginas de Horma (rastreo antifraude y su política de cookies); alojado, Horma no carga nada de terceros |
-| S4 | La pantalla de Horma acaba en «Ir al pago»; el único «Pagar 9,99 €» es el de Stripe (`submit_type = pay`, en español) | Dos botones «Pagar» seguidos confunden, y el que obliga es el último (art. 98.2) ⚖️ |
+| S4 | La pantalla de Horma acaba en «Ir al pago»; el único «Pagar 9,99 €» es el de Stripe (`submit_type = pay`, en español) | Dos botones «Pagar» seguidos confunden, y el que obliga es el último (art. 98.2) ⚖️ → D-406 (pase, 12,99 €) |
 | S5 | El precio va en cada sesión (`price_data`), desde Admin; sin productos ni precios guardados en Stripe | El PRD pide precios cambiables en Admin; así no hay que tocar Stripe al cambiarlos |
 | S6 | Métodos de pago: los activados en el panel de Stripe; sin método en el código. Tarjeta, siempre; Bizum, cuando Stripe lo apruebe | Activar o quitar Bizum no pide desplegar. Comprobado por la coordinadora (11-dic): Bizum va en Checkout con pago único, pero se pide en el panel y Stripe lo aprueba; exige DNI o NIE de la autónoma y que la web muestre el número de registro mercantil (por confirmar cómo encaja con una autónoma: si no lo tiene, solo tarjeta); de 0,50 a 5.000 €, solo euros y compradores de España; 1,5 % + 0,25 € |
 | S7 | A Stripe solo va un identificador opaco de la compra: ni nombre ni correo de la usuaria. Stripe pide el correo en su página | Minimización (RGPD, art. 5.1 c); escribirlo le cuesta un campo |

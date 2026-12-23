@@ -73,6 +73,7 @@ from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
+from horma.web.services import avisame as servicio_avisame
 from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
@@ -758,6 +759,8 @@ def _plazos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     with sesion_sistema(engine) as s:
         n = s.execute(text("select * from borrar_vencidos(:a)"), {"a": reloj()}).one()
     log.info("Plazos: %s llamadas, %s tareas, %s importaciones borradas", *n)
+    if m := servicio_avisame.borrar_vencidos(engine, reloj()):  # a los 6 meses (spec 021, RF-21.55)
+        log.info("Plazos: %s correos de «Avísame» borrados", m)
 
 
 def _bajas(engine: Engine, reloj: Callable[[], datetime]) -> None:

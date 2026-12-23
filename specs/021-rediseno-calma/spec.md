@@ -155,12 +155,14 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   servidas por Horma, con texto alternativo y tamaño reservado. La portada NO DEBERÁ decir nada que Horma no haga hoy (P9), tampoco el envío automático.
 - **RF-21.46** La línea «Al entrar aceptas…» (RF-19.23) DEBERÁ verse entera junto a **cada** botón de entrar.
 - **RF-21.47** Los precios DEBERÁN decir, a la vista: «Todavía no se vende» y, por opción, lo que incluye:
-  - «Pase de 30 días · 9,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.»
+  - «Pase de 30 días · 12,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.»
   - «Paquete de 5 candidaturas · 3,99 € (IVA incluido) · No caduca.»
 
 ### A · «Avísame cuando se pueda comprar» (D-394 y D-399; NFR-04; RF-024)
 - **RF-21.48** *(Interruptor.)* «Avísame» DEBERÁ depender de `HORMA_AVISAME`, apagado de fábrica. Apagado, la portada enseña
-  los precios sin botón y las rutas responden 404.
+  los precios sin botón y las rutas responden 404,
+  salvo la de borrarse (y su página), que DEBERÁ funcionar siempre (RF-21.53); el borrado por plazo y por rebote o queja
+  sigue (RF-21.55; S25).
 - **RF-21.49** *(Clics.)* CUANDO alguien pulse «Avísame cuando se pueda comprar», Horma DEBERÁ sumar uno al contador de ese
   plan y día, una vez por carga de página, sin guardar IP, cookie ni identificador, y abrir el formulario.
 - **RF-21.50** *(Formulario.)* DEBERÁ tener el correo, la casilla sin marcar y el botón, con estos textos:
@@ -191,7 +193,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   esa fila NO se reintenta y se borra en su plazo.
   > **Asunto:** Ya se puede comprar en Horma
   > Hola:
-  > Nos pediste que te avisáramos: ya se puede comprar [el pase de 30 días, 9,99 € / el paquete de 5 candidaturas,
+  > Nos pediste que te avisáramos: ya se puede comprar [el pase de 30 días, 12,99 € / el paquete de 5 candidaturas,
   > 3,99 €], IVA incluido. Está en hormajobs.com.
   > Este es el único correo que te enviamos por esto: al enviártelo borramos tu dirección.
   > ¿Quieres asegurarte? Bórrala aquí: [enlace]
