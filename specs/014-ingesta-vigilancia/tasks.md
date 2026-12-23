@@ -403,10 +403,11 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   «solo las que lo dicen» (sin columna aún; se pueden sumar a la 0068 mientras no esté fusionada), el filtro por
   `jornadas` en `buscar_ofertas`, la línea en `evaluar_condiciones` y «Jornada» en el catálogo de
   `routers/preferencias.py`.)*
-- [ ] T60 — 🛑 `analizador-oferta` con la jornada aparte y el set `ofertas` con los casos nuevos (RF-14.40). Gasto: ~0,1-0,2
+- [x] T60 — 🛑 `analizador-oferta` con la jornada aparte y el set `ofertas` con los casos nuevos (RF-14.40). Gasto: ~0,1-0,2
   USD (sobre del bloque, 0,3 USD).
   - **Test:** el set, con el modelo real, en su umbral (campos ≥ 0,90) y los casos nuevos en verde; con el simulado, el
     esquema nuevo.
+  *(23-dic: set `ofertas`, 37 de 37, `jornada` 1,00 y el resto ≥ 0,95; 0,06 USD en dos pasadas.)*
 - [x] T61 — «Qué buscas»: «Jornada» y «Solo las que lo dicen», y la línea de condiciones (RF-14.41, RF-14.42).
   - **Test:** con la casilla apagada, una oferta sin jornada pasa; encendida, no; «Media jornada» no esconde una
     «indefinido, parcial»; la línea dice «No dice la jornada»; la regla del envío copia los filtros nuevos; capturas a
