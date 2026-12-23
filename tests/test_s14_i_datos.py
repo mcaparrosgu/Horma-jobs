@@ -182,7 +182,14 @@ def test_al_reanalizar_se_parte_de_lo_que_da_la_fuente_ahora(motor_app, motor_mi
     assert (f.tipo_contrato, f.jornada, f.modalidad, f.contrato, f.analisis) == (
         None, "completa", None, None, "pendiente")
     with motor_migrador.begin() as c:
+        assert repo.para_procesar(c, r["id"])["de_fuente"] == {"jornada": "completa"}  # la sigue dando
+        c.execute(text("update ofertas set analisis='hecho', estado='procesada' where id=:i"), {"i": r["id"]})
+    _recibir(motor_app, {"contrato": None, "jornada": None, "modalidad": None},
+             texto="Camarera\nContrato de obra en Sevilla")
+    with motor_migrador.begin() as c:  # la que deja de dar no sobrevive al reanálisis
         assert repo.para_procesar(c, r["id"])["de_fuente"] == {}
+        assert tuple(c.execute(text("select jornada, de_fuente from ofertas where id=:i"),
+                               {"i": r["id"]}).one()) == (None, [])
 
 
 # --- cada conector entrega los datos ------------------------------------------------------------
