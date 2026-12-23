@@ -81,3 +81,4 @@ Cada uno, con la opción que descarta y por qué. ⚖️ = el texto o la regla v
 | S35 | La parte del pago la quita el servidor de la página, no `legal.js` | Con el cobro apagado no hay precios ni en el código de la página, y se prueba sin navegador |
 | S36 | Los valores de cada plan salen de Admin; los precios y los dos ejemplos de la parte del pago van escritos hasta que T09 los lea de Admin | Los precios de Admin aún no existen |
 | S37 | Solo quien crea la cuenta queda con las condiciones vistas; las cuentas que ya existían las ven antes de seguir | No las aceptaron con la línea de la entrada |
+| S38 | (23-dic) Mar aprobó el texto de las condiciones con el cobro apagado, la línea de la entrada y el aviso de lo que cambia («apruebo el texto de las condiciones tal cual»). La parte del pago, con «Tus compras», está escrita y oculta: **sin leer ni aprobar**, la verá antes de encender el cobro | Lo aprobado no se cambia sin volver a preguntarle |
