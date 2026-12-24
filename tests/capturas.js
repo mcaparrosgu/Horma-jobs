@@ -202,6 +202,9 @@ const pantallas = (candidatura) => [
   // Las pestañas de Perfil (spec 021, RF-21.17 a 21.20); `perfil` es la primera, con «Por hacer» arriba.
   ['perfil-las-demas', '/perfil', { accion: pulsar('#ver-demas') }],
   ['perfil-sin-cv-abierto', '/perfil', { preparar: responde('**/api/perfil', SIN_CV), accion: pulsar('#sube-cv summary') }],
+  // Más de 5 archivos: no se sube ninguno y el aviso dice el límite (RF-10.18b).
+  ['perfil-sin-cv-limite', '/perfil', { preparar: responde('**/api/perfil', SIN_CV), accion: (p) => p.setInputFiles('#archivo',
+    [1, 2, 3, 4, 5, 6].map((n) => ({ name: `cv-${n}.md`, mimeType: 'text/markdown', buffer: Buffer.from('cv') }))) }],
   ['perfil-documentos', '/perfil/documentos'],
   ['perfil-documentos-mas', '/perfil/documentos', { accion: pulsar('#cvs-subidos summary:has-text("Más")') }],
   ['perfil-como-escribes', '/perfil/como-escribes'],
