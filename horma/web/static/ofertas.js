@@ -1323,7 +1323,7 @@ async function pintarEnvio() {
   const r = await api("/api/envio");
   if (!r.ok) return;
   const caja = $("envio-cambiado");
-  caja.hidden = !r.datos.filtros_cambiados;
+  $("envio").hidden = caja.hidden = !r.datos.filtros_cambiados;
   if (caja.hidden) return;
   const si = nodo("button", TEXTOS.envio.aplicar);
   const no = nodo("button", TEXTOS.envio.noAplicar, "secundario");
