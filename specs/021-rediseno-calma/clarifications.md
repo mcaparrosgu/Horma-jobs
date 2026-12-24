@@ -84,6 +84,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S33 | «Los filtros puestos que esconden ofertas», con «Quitar», son los de la lista: compatibilidad, «Añadidas por mí» y «Empleo público». Los de «Qué buscas» se cuentan en su sección | Se quitan al momento; quitar uno de «Qué buscas» volvería a buscar y puntuar |
 | S34 | La tarjeta solo enseña la fecha de publicación; sin ella, ni la de alta ni «No consta» | RF-21.27: lo que la oferta no dice no ocupa sitio |
 | S35 | La tarjeta no lleva la etiqueta de puesto ni de nivel | RF-21.27 cierra lo que lleva |
+| S36 | «Guardar», en «Más», es «Guardar oferta» (RF-17.21) y solo sale cuando el botón de color no guarda ya y se puede guardar: en el gratuito sin paquete | No hay marcador nuevo (S6); con margen no hay nada que guardar |
+| S37 | «Sin carta, solo el CV» se pregunta en una ventana al pulsar «Preparar», «Preparar mañana», «Guardar oferta» o «Envíala por mí» sin candidatura | RF-21.31; es la única vez que se puede elegir |
 
 ## Comprobado sobre el correo (23-dic)
 

@@ -161,22 +161,9 @@ Ofertas (`/ofertas`) es la antigua Recomendadas con otro nombre (RF-10.6, spec 0
      «Cómo leer las recomendaciones».
   4. La lista.
 - **RF-6.5b y RF-6.5c** — Sustituidos por la spec 021 (RF-21.25 y 21.27): la tabla pasa a tarjetas.
-- **RF-6.5d** Al desplegar una tarjeta DEBERÁ verse:
-  - **A la izquierda**, en un máximo de 64 caracteres de ancho:
-    - la etiqueta «Por qué te la recomendamos»;
-    - la explicación en 17 px;
-    - las citas del perfil y de la oferta;
-    - los avisos de nota desfasada o de explicación retirada;
-    - la corrección enviada, si la hay.
-  - **A la derecha:**
-    - «Corregir explicación» (secundario), que abre el formulario de corrección actual;
-    - «Preparar candidatura» (primario), con su caso «Preparar otra igualmente»; con una candidatura
-      abierta, «Ver candidatura» (RF-8.6);
-    - «Ver oferta original» (RF-8.3) y «Descartar» (RF-8.6b).
-  - SI la oferta no tiene nota, DEBERÁ verse el texto que lo explica y «Puntuar ahora» (RF-8.5e, RF-10.6d).
-  - Pueden quedar varias filas abiertas. La primera sale desplegada.
-- **RF-6.5e** — Sustituido por la spec 021 (RF-21.27): la misma tarjeta en escritorio y en móvil.
-- **RF-6.5f** — Sustituido por RF-8.4c y RF-8.5 (spec 008), igual que RF-2.15c.
+- **RF-6.5d** Al desplegar una tarjeta DEBERÁ verse el detalle de RF-21.29 a 21.31 (spec 021): a la izquierda, el porqué,
+  en un máximo de 64 caracteres de ancho, con la corrección enviada y los avisos de nota desfasada o explicación retirada;
+  a la derecha, la acción de color, «Ver oferta original» y «Más».
 
 ### Resto de pantallas (RF-6.6)
 Mismo contenido y mismas acciones, con los componentes de RF-6.4:

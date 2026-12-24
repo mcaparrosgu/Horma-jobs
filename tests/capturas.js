@@ -33,6 +33,7 @@ const pulsar = (selector) => async (p) => { await p.locator(selector).first().cl
 // «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
 const abrirConCandidatura = async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await pulsar('button.chevron')(p); };
 
+const abrirMas = pulsar('.mas-acciones > summary:visible');   // spec 021, T06
 // Spec 012, bloque R: el detalle de la oferta n.º `i` de las que tienen candidatura, de más a menos compatible.
 const detalleDe = async (p, i) => {
   await p.selectOption('#orden', 'compatibles');
@@ -234,7 +235,7 @@ const pantallas = (candidatura) => [
   ['ofertas-detalle-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 0); } }],
   ['ofertas-detalle-no-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 3); } }],
   ['ofertas-detalle-fuera-de-lo-que-buscas', '/ofertas', { accion: async (p) => { await p.locator('button.chevron').last().click(); await p.waitForTimeout(800); } }],
-  ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
+  ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
   ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await p.waitForTimeout(800); } }],
   ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.locator('#chips [data-estado="candidatura"]').click(); await p.waitForTimeout(800); } }],
   // Spec 021, T05: el panel «Filtros» cerrado por secciones y con todas abiertas, y un filtro puesto a la vista.
@@ -243,8 +244,11 @@ const pantallas = (candidatura) => [
     await p.evaluate(() => document.querySelectorAll('.seccion-filtros').forEach((x) => { x.open = true; })); await p.waitForTimeout(500); } }],
   ['ofertas-filtro-puesto', '/ofertas', { accion: async (p) => { await pulsar('#abrir-filtros')(p); await p.locator('#ver-propias').check(); await pulsar('#cerrar-filtros')(p); } }],
   ['ofertas-anadir', '/ofertas', { accion: pulsar('#abrir-anadir'), ventana: true }],
-  ['ofertas-envio-boton', '/ofertas', { accion: abrirConCandidatura }],
-  ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
+  ['ofertas-envio-boton', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); } }],
+  // Spec 021, T06: la pregunta de la carta al preparar (RF-21.31) y la pestaña «Por texto» de «Añadir oferta».
+  ['ofertas-preparar-carta', '/ofertas', { preparar: ofertaSinCandidatura(USO()), accion: pulsar('button:has-text("Preparar candidatura"):visible'), ventana: true }],
+  ['ofertas-anadir-texto', '/ofertas', { accion: async (p) => { await pulsar('#abrir-anadir')(p); await pulsar('#pestana-texto')(p); }, ventana: true }],
+  ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
   ['candidaturas', '/candidaturas'],
   ['candidaturas-registro', '/candidaturas', { accion: pulsar('#enviadas-lista summary') }],
   ['candidaturas-parar', '/candidaturas', { accion: pulsar('#para-lista summary:has-text("Parar")') }],
@@ -281,7 +285,7 @@ const pantallas = (candidatura) => [
   // Lo que la 021 (T01) dejó sin mirar con la línea nueva: el aviso de dato quitado y la fila de una descartada.
   ['aviso-dato', '/perfil', { ventana: true, accion: async (p) => { await p.evaluate(() => mostrarAvisoDato()); await p.waitForTimeout(300); } }],
   ['ofertas-descartada', '/ofertas', { preparar: async (ctx) => { await ofertaSinCandidatura(DIA)(ctx); await ctx.route('**/api/descartes/*', (r) => r.fulfill({ status: 204, body: '' })); },
-    accion: async (p) => { await pulsar('button:has-text("Descartar"):visible')(p); } }],
+    accion: async (p) => { await abrirMas(p); await pulsar('button:has-text("Descartar"):visible')(p); } }],
   // Poca altura (RF-20.27): la cabecera no va fija; el desplazamiento deja ver que no se queda arriba.
   ['cabecera-poca-altura', '/ofertas', { alto: 450, ventana: true, accion: async (p) => { await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(300); } }],
   ['privacidad', '/privacidad', { anonima: true }],

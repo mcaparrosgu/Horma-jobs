@@ -72,7 +72,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «publico») cae en «Nuevas» con su filtro puesto; la tarjeta sin sueldo ni fecha no deja hueco; lo de RF-21.28, siempre
     a la vista; la pregunta del envío (S8) sale solo con el envío activo; las mismas peticiones que hoy al abrir
     (`ofertas_peticiones.js`).
-- [ ] T06 — El detalle y «Añadir oferta» (RF-21.29 a 21.32).
+- [x] T06 — El detalle y «Añadir oferta» (RF-21.29 a 21.32).
   - **Test:** un solo botón de color por estado de uso (con margen, sin él, sin plan); «Te falta o no consta» junta los tres
     orígenes sin repetir y no sale vacía; un motivo negativo no queda bajo un título que diga lo contrario; las cuatro
     acciones de «Más» funcionan con teclado; el aviso del servicio externo, antes del botón.
