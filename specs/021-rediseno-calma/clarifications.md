@@ -32,7 +32,7 @@ Mar (documentos de trabajo, fuera del repositorio).
 | Fuera | La línea «Hoy» y la Candidatura reordenada: mejora posterior | F31, apartado 7 |
 | «Avísame» | Campo de correo en la portada, con consentimiento, confirmación por correo, baja fácil, borrado y línea en la política. Los clics se cuentan por plan, sin guardar quién pulsa | D-394, D-399 |
 | Demo pública y vídeo | Pantallas reales con respuestas grabadas, sin IA ni servidor; persona y ofertas inventadas; se puede pulsar, no subir ni escribir; aviso «Demo con datos inventados»; en el portfolio de Mar, sin enlazar hormajobs.com. Sale el 4-ene. El correo de ofertas nuevas (015, bloque N) pasa al 7 y 8-ene | D-400 |
-| Precios que se enseñan | Pase de 30 días, 9,99 €, 20 candidaturas. Paquete de 5 candidaturas, 3,99 €, no caduca. Con IVA | D-286, D-288 |
+| Precios que se enseñan | Pase de 30 días, 9,99 €, 20 candidaturas. Paquete de 5 candidaturas, 3,99 €, no caduca. Con IVA | D-286, D-288 → D-406 (pase, 12,99 €) |
 
 ## Lo que tiene que mirar Mar (toca datos personales o lo que se ve)
 
@@ -49,7 +49,7 @@ Mar (documentos de trabajo, fuera del repositorio).
 |---|---|---|
 | S1 | El acento es una sola variable (`--accent`) y su tono fuerte, otra (`--accent-strong`). El resto de tokens derivan de ellas | Cambiar de acento es tocar dos líneas en `tokens.css`, no buscar por el código |
 | S2 | La muestra son capturas de Ofertas con cada acento, sacadas con `tests/capturas.js`. No hay selector de acento en la web | Un selector para una decisión de un día sería código que luego se borra |
-| S3 | Sobre fondo claro, el pastel solo rellena (botón, pestaña activa). Líneas, foco, enlaces y barras usan el tono fuerte; en oscuro, el pastel | El pastel sobre el fondo da 1,10:1 (verde) y 1,04:1 (cian): no se vería. El tono fuerte da 4,97:1 y 5,54:1 |
+| S3 | Con el verde pastel, en claro cada relleno lleva borde fino del tono fuerte; foco y líneas de selección, en el tono fuerte; enlaces y textos, en el color del texto. En oscuro, solo el pastel. La etiqueta de puesto, casi gris, no cambia (D-404) | El pastel sobre el fondo claro no se ve solo; el tono fuerte da más de 3:1 |
 | S4 | Los bordes de los campos siguen con 3:1; el gris claro queda para paneles y separadores | RF-6.7 y WCAG 1.4.11: un campo tiene que distinguirse; un panel, no |
 | S5 | Los motivos de la compatibilidad siguen bajo «Por qué te la recomendamos» o «Por qué no» (RF-12.41), y se añade la lista «Te falta o no consta». No se rotulan «Encaja» | F31 proponía dos listas, «Encaja» y «Te falta». El motivo que escribe el `matcher` no dice si es a favor o en contra: bajo «Encaja» podría salir algo falso. Separarlos pediría cambiar el prompt y medirlo (gasto) |
 | S6 | «Guardadas» filtra las ofertas guardadas que ya existen (RF-17.21). No hay un marcador nuevo para cualquier oferta | Un marcador general pide tabla y reglas nuevas; se puede añadir si alguien lo echa en falta |
@@ -72,6 +72,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S22 | La demo es un bloque de esta spec, no una spec propia | Son las mismas pantallas y se prueba con ellas; una firma en lugar de dos |
 | S23 | La demo se sirve en la raíz de una dirección propia, en el mismo alojamiento que el portfolio, y se abre desde un botón de él | Las pantallas usan direcciones desde la raíz (`/ofertas`, `/static/…`). En una subcarpeta habría que reescribirlas todas. El alojamiento se comprueba en T15 |
 | S24 | Pulsar algo que guarda («Preparar candidatura», «Descartar») enseña «En la demo no se guarda nada» y, si lo hay, dónde ver el resultado ya hecho | Simular cada acción sería construir otra Horma |
+| S25 | Con «Avísame» apagado, la baja sigue funcionando; lo demás responde 404 | El enlace de borrado no caduca (RF-21.53): quien dejó su correo puede borrarlo siempre |
+| S26 | El tope de un correo al día por dirección vive en memoria: se reinicia al desplegar. El total de 100 al día, no | Guardar la dirección o su huella antes de confirmar iría contra «no guardar la dirección» (RF-21.51) |
 
 ## Comprobado sobre el correo (23-dic)
 

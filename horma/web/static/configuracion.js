@@ -162,7 +162,7 @@ async function pintarEnvio() {
     partes.push(fila);
   }
   const respuestas = nodo("a", TEXTOS.envio.respuestas);
-  respuestas.href = "/perfil/entrevista";
+  respuestas.href = "/entrevista";
   partes.push(nodo("p"));
   partes[partes.length - 1].append(respuestas);
 

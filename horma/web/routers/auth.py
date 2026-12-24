@@ -11,6 +11,7 @@ from horma.web.auth.entrada import puede_entrar
 from horma.web.auth.sesion import es_admin, exigir_csrf_con_baja, usuaria_actual
 from horma.web.db import sesion_sin_usuaria
 from horma.web.limites import limite_login
+from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import contacto
 from horma.web.services import cuenta as servicio_cuenta
 
@@ -62,7 +63,8 @@ def yo(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"], "admin": admin,
             # RF-15.22 y 19.22: lo nuevo se ve antes de seguir.
             "politica_pendiente": politica != legal.POLITICA["version"],
-            "condiciones_pendientes": condiciones != vigentes["version"]}
+            "condiciones_pendientes": condiciones != vigentes["version"],
+            "te_toca": servicio_candidaturas.te_toca(request.app.state.engine, usuaria_id)}   # RF-21.15
 
 
 @router.post("/auth/logout", status_code=204, dependencies=[Depends(exigir_csrf_con_baja)])

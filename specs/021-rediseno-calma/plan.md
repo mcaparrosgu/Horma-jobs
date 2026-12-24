@@ -25,7 +25,6 @@ personales, cuando ya hay SES); guardar los correos sin confirmar (S11).
 | Pieza | Archivos | Tarea |
 |---|---|---|
 | Tokens, radios, letra, botones y aviso de error | `tokens.css`, `estilo.css`, `sw.js` (versión), `theme-color` en cada HTML, `manifest.webmanifest`; guía en `006/spec.md` | T01 |
-| Muestra del acento | `tests/capturas.js` (variable `ACENTO`) | T01 |
 | Menú flotante | `comun.js`, `tema.js`, `estilo.css`, `routers/paginas.py`, `routers/tareas.py`, `entrevista.html` (nueva: hoy vive dentro de `perfil.html`) | T02 |
 | Perfil en pestañas | `perfil.html`, `perfil.js`, `routers/paginas.py` | T03 |
 | Cuenta y «Envío automático» | `configuracion.html`, `configuracion.js`, `envio-automatico.html` y su `.js` (nuevos), `envio.js`, `pendientes.js` (enlace) | T04 |

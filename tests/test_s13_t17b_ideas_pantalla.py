@@ -42,7 +42,7 @@ def test_las_del_puesto_llegan_despues_y_no_entran_en_ninguna_candidatura(app, m
 
 
 def test_el_aviso_sin_cifras_ofrece_el_boton_y_avisa_de_que_son_solo_preguntas():
-    js = (RAIZ / "web" / "static" / "perfil.js").read_text(encoding="utf-8")
+    js = "".join((RAIZ / "web" / "static" / n).read_text(encoding="utf-8") for n in ("perfil.js", "ideas.js"))
     textos = (RAIZ / "web" / "static" / "textos.js").read_text(encoding="utf-8")
     assert "mostrarIdeas" in js and 'a.regla === "sin_cifras"' in js and "/api/perfil/ideas-logros" in js
     assert "Añadir al CV" in textos and "no inventa nada" in textos   # D-301

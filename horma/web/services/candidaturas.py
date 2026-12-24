@@ -302,6 +302,11 @@ def preparar_guardadas(engine: Engine, usuaria_id: int) -> dict:
     return r
 
 
+def te_toca(engine: Engine, usuaria_id: int) -> int:
+    with sesion_de(engine, usuaria_id) as s:
+        return repo.te_toca(s)
+
+
 def tablero(engine: Engine, usuaria_id: int) -> dict:
     with sesion_de(engine, usuaria_id) as s:
         filas = repo.tablero(s)
