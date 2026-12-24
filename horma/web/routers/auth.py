@@ -52,6 +52,8 @@ async def callback(request: Request):
     if en_baja:   # RF-15.10: ve cuándo se borra y puede recuperarla
         request.session["cuenta_cerrada"] = True
         return RedirectResponse("/recuperar", status_code=302)
+    if correo:   # RF-21.21 (D-409): solo en su cookie, ni en la base ni en los registros
+        request.session["correo"] = correo
     return RedirectResponse("/", status_code=302)
 
 
@@ -61,6 +63,7 @@ def yo(request: Request, usuaria_id: int = Depends(usuaria_actual)):
     admin = es_admin(request)
     vigentes = legal.condiciones(ajustes().cobro_para(admin))
     return {"usuaria_id": usuaria_id, "csrf": request.session["csrf"], "admin": admin,
+            "correo": request.session.get("correo"),
             # RF-15.22 y 19.22: lo nuevo se ve antes de seguir.
             "politica_pendiente": politica != legal.POLITICA["version"],
             "condiciones_pendientes": condiciones != vigentes["version"],

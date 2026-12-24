@@ -1318,11 +1318,10 @@ async function retomarLectura() {
   await esperarLectura(id);
 }
 
-// El interruptor del envío, aparte de «Guardar y buscar» (RF-11.2b), y la pregunta de la copia de filtros (RF-11.3).
+// La pregunta de la copia de filtros del envío (RF-11.3). El interruptor está en «Envío automático» (RF-21.23).
 async function pintarEnvio() {
   const r = await api("/api/envio");
   if (!r.ok) return;
-  $("envio-activo").checked = r.datos.activo;
   const caja = $("envio-cambiado");
   caja.hidden = !r.datos.filtros_cambiados;
   if (caja.hidden) return;
@@ -1340,13 +1339,6 @@ async function pintarEnvio() {
 
 (async () => {
   if (!(await arrancar("/ofertas"))) return;
-  $("envio-texto").textContent = TEXTOS.envio.interruptor;
-  $("envio-ayuda").textContent = TEXTOS.envio.ayuda;
-  $("envio-activo").addEventListener("change", async (e) => {
-    e.target.disabled = true;
-    e.target.checked = await cambiarEnvio(e.target.checked);
-    e.target.disabled = false;
-  });
   pintarEnvio();
   cabeceras();
   vista = leerVista();

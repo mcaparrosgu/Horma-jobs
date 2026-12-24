@@ -297,7 +297,7 @@ const TEXTOS = {
         direccion: "tu dirección de Horma",
         documento: "tu documento",
         regla: "regla de Horma",
-        permiso: "lo que escribiste en Cuenta",
+        permiso: "lo que escribiste en Envío automático",
         datos: "dato cifrado",
         guardada: "respuesta guardada",
         perfil: "de tu perfil",
