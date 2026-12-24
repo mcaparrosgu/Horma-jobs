@@ -25,7 +25,7 @@ def app(motor_app, bd_limpia, archivos):  # noqa: F811
     return crear_app(engine=motor_app, identidad=IdentidadFalsa())
 
 
-def test_cuenta_tiene_dos_bloques_y_el_enlace_al_envio():
+def test_cuenta_tiene_dos_bloques_y_el_enlace():
     html = _leer("configuracion.html")
     assert re.findall(r"<h2[^>]*>([^<]+)</h2>", html) == ["Sesión", "Privacidad y datos"]
     sesion, datos = html.split(">Privacidad y datos</h2>")
@@ -38,7 +38,8 @@ def test_cuenta_tiene_dos_bloques_y_el_enlace_al_envio():
     assert "RF-19.14" in html and "RF-15.29" in html   # el sitio de «Tus compras» y del correo
     assert "ajustes-envio" not in html and "ajustes-entrevista" not in html
     js = _leer("configuracion.js")
-    assert "formularioCodigo(" in js and "/api/cuenta/baja" in js and "/retirar" in js and "/auth/logout" in js
+    for trozo in ("formularioCodigo(", "/api/cuenta/baja", "/retirar", "/auth/logout"):
+        assert trozo in js, trozo
 
 
 def test_el_codigo_usa_la_misma_pieza_en_el_uso_y_en_cuenta():
@@ -108,13 +109,13 @@ def test_la_pagina_de_envio_pide_sesion(app):
     assert r.status_code == 302 and r.headers["location"] == "/"
 
 
-# --- «Con qué cuenta se ha entrado» (RF-21.21, D-409): el correo verificado, solo en la cookie de sesión ----------
+# --- «Con qué cuenta se ha entrado» (RF-21.21, D-409): el correo verificado, solo en la cookie ----------
 CORREO = "persona.de.prueba@example.com"
 
 
 class IdentidadConCorreo(IdentidadFalsa):
     async def sub_desde_callback(self, request) -> str:
-        request.state.correo_google = CORREO   # sin ir en la URL: el cliente de pruebas la apunta en el registro
+        request.state.correo_google = CORREO   # fuera de la URL: el cliente de pruebas la registra
         return await super().sub_desde_callback(request)
 
 
