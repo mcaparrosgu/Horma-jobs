@@ -1,9 +1,5 @@
 """Spec 020, T10 (RF-20.11): «Por hacer», una fila por tarea y un solo botón cada una."""
-from pathlib import Path
-
 from tests.test_s16_t06_dictado import _js
-
-ESTATICO = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 
 
 def test_cada_aviso_agrupado_es_una_fila_con_un_solo_boton_que_lleva_al_dato():
@@ -31,9 +27,6 @@ def test_corregir_lleva_a_la_vista_y_al_dato_con_el_foco():
     assert "s.tabIndex = -1" in irA and "s.focus({ preventScroll: true })" in irA
 
 
-def test_sin_tareas_dice_que_el_perfil_esta_al_dia_y_el_contador_suma_las_filas():
-    html = (ESTATICO / "perfil.html").read_text(encoding="utf-8")
-    assert 'id="al-dia"' in html and "Tu perfil está al día." in html
+def test_corregir_lleva_a_la_vista_del_dato():
     js = _js("perfil.js")
-    assert '$("al-dia").hidden = total > 0' in js
-    assert 'contadores["por-hacer"] = total' in js
+    assert 'irAVista("tu-perfil", { foco: false })' in js and 'irAVista("documentos", { foco: false })' in js

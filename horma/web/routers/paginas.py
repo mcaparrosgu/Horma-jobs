@@ -68,12 +68,12 @@ for _ruta, _archivo in PAGINAS.items():
     router.add_api_route(_ruta, _pagina(_archivo), methods=["GET"], include_in_schema=False)
 
 
-VISTAS_PERFIL = ("por-hacer", "tu-perfil", "documentos", "como-escribes")
+VISTAS_PERFIL = ("documentos", "como-escribes")
 
 
 def _vista_de_perfil(vista: str, request: Request):
-    """RF-20.7 y 20.15: cada vista de Perfil es una dirección de la misma página. Una desconocida, o sin
-    perfil todavía (solo «Sube tu CV», sin menú), lleva a `/perfil`."""
+    """RF-21.17: cada pestaña de Perfil es una dirección de la misma página (la primera, `/perfil`). Una
+    desconocida, o sin perfil todavía (solo «Sube tu CV», sin pestañas), lleva a `/perfil`."""
     usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
         return RedirectResponse("/", status_code=302)
@@ -98,6 +98,8 @@ def _entrevista(request: Request):
 
 router.add_api_route("/entrevista", _entrevista, methods=["GET"], include_in_schema=False)
 router.add_api_route("/perfil/entrevista", lambda: RedirectResponse("/entrevista", status_code=308),
+                     methods=["GET"], include_in_schema=False)
+router.add_api_route("/perfil/por-hacer", lambda: RedirectResponse("/perfil", status_code=308),
                      methods=["GET"], include_in_schema=False)
 router.add_api_route("/perfil/{vista}", _vista_de_perfil, methods=["GET"], include_in_schema=False)
 

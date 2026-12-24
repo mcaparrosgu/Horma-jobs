@@ -48,7 +48,7 @@ Formato: carpeta — qué es. **Estado.**
 - `018-despliegue/` — Horma en un servidor propio, en Netcup: preparar (parte 1) y desplegar (parte 2). **Partes 1 y 2, cerradas (T19, 22-dic: Horma en producción en hormajobs.com con los datos de Mar); T20, en el paso 9.**
 - `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada el 11-dic (D-342); condiciones de uso (T02, T03 y T05), publicadas el 23-dic (#40); faltan T04 (D-311) y el cobro (4 a 6-ene).**
 - `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Firmada el 11-dic; bloques R, M, E y C (`cuenta`, T17 a T20), construidos y fusionados (#25 y #30); el lote de Mar (T21) se hace en la puerta de la 021 (T14, D-405).**
-- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **Firmada el 23-dic; en construcción:** T01 (base y colores de D-404) y T02 (menú flotante) hechas; T10 («Avísame», servidor) hecha y apagada.
+- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **Firmada el 23-dic; en construcción:** T01 (base y colores de D-404) y T02 (menú flotante) y T03 (Perfil en tres pestañas) hechas; T10 («Avísame», servidor) hecha y apagada.
 
 **Antes de usuarias reales:** lo que pide el [PRD](./prd.md), paso 9 (qué incluye y de qué depende), y además
 `evals-reales` con el set `ofertas` estable, el repaso a 390 px de todas las pantallas (006 T17 y 010 T36, con

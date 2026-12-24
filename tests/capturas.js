@@ -184,7 +184,7 @@ const pantallas = (candidatura) => [
   ['entrevista-a-medias', ENTREVISTA, { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await pulsar('summary:has-text("Tus respuestas")')(p); } }],
   ['entrevista-dictando', ENTREVISTA, { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
   ['entrevista-contar', ENTREVISTA, { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
-  ['perfil-ideas-logros', '/perfil/tu-perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
+  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
   // La cuenta de prueba ya la vio y saltaría a Ofertas: se le dice que la tiene pendiente.
   ['politica-nueva', '/politica-nueva', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
     const resp = await r.fetch();
@@ -199,9 +199,12 @@ const pantallas = (candidatura) => [
   }) }],
   ['portada', '/', { anonima: true }],
   ['perfil', '/perfil'],
-  // Las cinco vistas de Perfil (spec 020, RF-20.28)
-  ['perfil-por-hacer', '/perfil/por-hacer'],
-  ['perfil-tu-perfil', '/perfil/tu-perfil'],
+  // Las pestañas de Perfil (spec 021, RF-21.17 a 21.20); `perfil` es la primera, con «Por hacer» arriba.
+  ['perfil-las-demas', '/perfil', { accion: pulsar('#ver-demas') }],
+  ['perfil-sin-cv-abierto', '/perfil', { preparar: responde('**/api/perfil', SIN_CV), accion: pulsar('#sube-cv summary') }],
+  // Más de 5 archivos: no se sube ninguno y el aviso dice el límite (RF-10.18b).
+  ['perfil-sin-cv-limite', '/perfil', { preparar: responde('**/api/perfil', SIN_CV), accion: (p) => p.setInputFiles('#archivo',
+    [1, 2, 3, 4, 5, 6].map((n) => ({ name: `cv-${n}.md`, mimeType: 'text/markdown', buffer: Buffer.from('cv') }))) }],
   ['perfil-documentos', '/perfil/documentos'],
   ['perfil-documentos-mas', '/perfil/documentos', { accion: pulsar('#cvs-subidos summary:has-text("Más")') }],
   ['perfil-como-escribes', '/perfil/como-escribes'],
@@ -210,8 +213,8 @@ const pantallas = (candidatura) => [
   ['perfil-pregunta-alerta', '/perfil/documentos', pregunta(1, LINEAS)],
   ['perfil-pregunta-varios', '/perfil/documentos', pregunta(2, LINEAS)],
   ['perfil-aviso-entidad', '/perfil/documentos', pregunta(1, LINEAS, CAMBIADAS)],
-  ['perfil-entidad', '/perfil/tu-perfil', { accion: desplegar }],
-  ['perfil-entidad-ventana', '/perfil/tu-perfil', { accion: ventanaNombre, ventana: true }],
+  ['perfil-entidad', '/perfil', { accion: desplegar }],
+  ['perfil-entidad-ventana', '/perfil', { accion: ventanaNombre, ventana: true }],
   ['perfil-borrar-original', '/perfil/documentos', { accion: async (p) => { await pulsar('#cvs-subidos summary:has-text("Más")')(p); await pulsar('#cvs-subidos button:has-text("Borrar el original")')(p); } }],
   ['perfil-ver-sin-original', '/perfil/documentos', { preparar: async (ctx) => {
     await ctx.route('**/api/cv', (r) => r.fulfill({ json: [{ id: 1, nombre: 'Currículum sin archivo', nombre_original: 'cv.pdf', tipo: 'pdf', clase: 'fuente',
@@ -255,7 +258,7 @@ const pantallas = (candidatura) => [
   ['menu-estrecho', '/ofertas', { estrecho: true, ventana: true }],
   ['menu-escribiendo', '/candidaturas', { ventana: true, accion: async (p) => { await p.locator('#busqueda').focus(); await p.waitForTimeout(300); } }],
   // Lo que la 021 (T01) dejó sin mirar con la línea nueva: el aviso de dato quitado y la fila de una descartada.
-  ['aviso-dato', '/perfil/tu-perfil', { ventana: true, accion: async (p) => { await p.evaluate(() => mostrarAvisoDato()); await p.waitForTimeout(300); } }],
+  ['aviso-dato', '/perfil', { ventana: true, accion: async (p) => { await p.evaluate(() => mostrarAvisoDato()); await p.waitForTimeout(300); } }],
   ['ofertas-descartada', '/ofertas', { preparar: async (ctx) => { await ofertaSinCandidatura(DIA)(ctx); await ctx.route('**/api/descartes/*', (r) => r.fulfill({ status: 204, body: '' })); },
     accion: async (p) => { await pulsar('button:has-text("Descartar"):visible')(p); } }],
   // Poca altura (RF-20.27): la cabecera no va fija; el desplazamiento deja ver que no se queda arriba.

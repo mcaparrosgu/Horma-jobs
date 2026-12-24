@@ -240,12 +240,13 @@ def _leer(nombre):
     return (ESTATICOS / nombre).read_text(encoding="utf-8")
 
 
-def test_los_dos_selectores_son_multiples_y_dicen_hasta_5():
+def test_los_dos_selectores_son_multiples_y_el_limite_se_dice():
     html = _leer("perfil.html")
     for ident in ("archivo", "archivo-doc"):
         entrada = re.search(rf'<input id="{ident}"[^>]*>', html).group(0)
         assert " multiple" in entrada
-    assert html.lower().count("hasta 5 archivos") >= 2
+    assert "hasta 5 archivos" in html.lower()          # en «Sube tu CV», en el error (RF-21.20)
+    assert "hasta 5 archivos" in _leer("textos.js").split("maxLote:")[1].splitlines()[0]
 
 
 def test_perfil_js_envia_todo_en_una_llamada_con_una_barra_y_un_mensaje():
