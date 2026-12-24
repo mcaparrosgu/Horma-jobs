@@ -37,6 +37,7 @@ def en_baja(request: Request, usuaria_id: int) -> bool:
         cerrada = bool(s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one())
     if cerrada:
         request.session["cuenta_cerrada"] = True
+        request.session.pop("correo", None)   # D-409: con la baja pedida, fuera de la cookie
     else:
         request.session.pop("cuenta_cerrada", None)
     return cerrada

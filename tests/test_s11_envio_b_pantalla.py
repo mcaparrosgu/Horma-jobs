@@ -4,15 +4,9 @@ from test_f6_rediseno import PROHIBIDAS, leer
 
 
 def test_las_dos_pantallas_cargan_la_ventana_comun_antes_que_su_guion():
-    for pantalla in ("ofertas", "configuracion"):
+    for pantalla in ("ofertas", "envio-automatico"):
         html = leer(f"{pantalla}.html")
         assert html.index("textos.js") < html.index("envio.js") < html.index(f"{pantalla}.js")
-
-
-def test_el_interruptor_va_fuera_del_formulario_de_guardar_y_buscar():
-    html = leer("ofertas.html")
-    assert html.index('id="guardar-busca"') < html.index("</form>", html.index('id="formulario-busca"')) \
-        < html.index('id="envio-activo"') < html.index("</details>")
 
 
 def test_la_ventana_no_deja_activar_sin_correo():

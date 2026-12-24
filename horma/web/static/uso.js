@@ -7,15 +7,10 @@ async function leerUso() {
   return usoActual;
 }
 
-// «Ver un ejemplo» y «Tengo un código» (RF-17.16b y 17.24c). `alCanjear` repinta la pantalla.
-function accionesGratuito(alCanjear) {
-  const caja = nodo("div", null, "acciones-ahora");
-  const botones = nodo("div", null, "acciones-datos");
-  const ejemplo = nodo("a", USO.verEjemplo, "boton secundario");
-  ejemplo.href = "/candidaturas/ejemplo?ejemplo";
+// «Tengo un código» (RF-17.24c): el botón, su formulario y lo que responde. `alCanjear` repinta la pantalla.
+function formularioCodigo(alCanjear) {
   const tengo = nodo("button", USO.tengoCodigo, "secundario");
   tengo.type = "button";
-  botones.append(ejemplo, tengo);
   const forma = nodo("form", null, "fila fila-url");
   forma.hidden = true;
   const campoCodigo = nodo("input");
@@ -46,6 +41,17 @@ function accionesGratuito(alCanjear) {
       await alCanjear(r.datos.mensaje);
     }
   });
+  return { tengo, forma, estado };
+}
+
+// «Ver un ejemplo» y «Tengo un código» (RF-17.16b y 17.24c).
+function accionesGratuito(alCanjear) {
+  const caja = nodo("div", null, "acciones-ahora");
+  const botones = nodo("div", null, "acciones-datos");
+  const ejemplo = nodo("a", USO.verEjemplo, "boton secundario");
+  ejemplo.href = "/candidaturas/ejemplo?ejemplo";
+  const { tengo, forma, estado } = formularioCodigo(alCanjear);
+  botones.append(ejemplo, tengo);
   caja.addEventListener("click", (e) => e.stopPropagation());   // dentro de una fila que se despliega
   caja.append(botones, forma, estado);
   return caja;

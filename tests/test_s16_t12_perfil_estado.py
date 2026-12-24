@@ -127,10 +127,10 @@ def test_los_textos_de_la_entrevista_y_la_fila_de_rf_10_2():
         assert palabra not in bloque
 
 
-def test_perfil_carga_el_bloque_y_configuracion_el_ajuste():
+def test_perfil_carga_el_bloque_y_entrevista_el_ajuste():
     pagina = _leer("entrevista.html")   # spec 021, RF-21.16
     assert 'id="entrevista"' in pagina and "entrevista.js" in pagina and "dictado.js" in pagina
-    assert "/api/entrevista/ajustes" in _leer("configuracion.js")
-    assert 'id="dificiles"' in _leer("configuracion.html")
+    assert "/api/entrevista/ajustes" in _leer("entrevista.js")
+    assert 'id="dificiles"' in _leer("entrevista.html")
     js = _leer("entrevista.js")
     assert "innerHTML" not in js   # solo textContent
