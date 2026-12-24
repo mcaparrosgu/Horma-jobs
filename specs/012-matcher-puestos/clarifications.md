@@ -113,6 +113,10 @@ ciegas (D-116); las condiciones fuera de la nota (D-026); el modelo mayor (D-117
   quien no haya apuntado su carné vería «No te la recomendamos» en toda oferta que lo exija, sin que Horma sepa si lo
   tiene. La regla del permiso actúa solo si el perfil menciona algún carné (`dice_sus_carnes`).
 
+- **S24 · Las cinco reglas de D-413 (24-dic).** «Encargado» cuenta como «responsable» (regla 12). La 12 ignora las
+  palabras de enlace: sin eso, «Jefe de Partida Cocina» saldría con 29 a quien busca «Jefe de partida de cocina».
+  La regla 4 (suelo 70) no cambia. Con el permiso sin dato, la nota puede subir hasta 69.
+
 **Qué se queda fuera** (sigue en `docs/mejoras-futuras.md`): sugerir los puestos sin marcar (toca RF-12.6 y su eval; sin
 decidir), proponer una preferencia a partir del motivo de una corrección (pide spec) y el caso 14, que falla siempre y solo
 se arreglaría con una regla para él.
