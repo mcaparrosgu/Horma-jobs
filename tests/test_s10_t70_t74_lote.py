@@ -245,7 +245,7 @@ def test_los_dos_selectores_son_multiples_y_el_limite_se_dice():
     for ident in ("archivo", "archivo-doc"):
         entrada = re.search(rf'<input id="{ident}"[^>]*>', html).group(0)
         assert " multiple" in entrada
-    assert "hasta 5 archivos" in html.lower()          # en «Documentos»; en «Sube tu CV» lo dice el error (RF-21.20)
+    assert "hasta 5 archivos" in html.lower()          # en «Sube tu CV», en el error (RF-21.20)
     assert "hasta 5 archivos" in _leer("textos.js").split("maxLote:")[1].splitlines()[0]
 
 
