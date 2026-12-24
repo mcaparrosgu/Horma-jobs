@@ -66,7 +66,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     apagar «Guardar para otros envíos» sigue borrando; `/cuenta#ajustes-envio` lleva a la página nueva.
 
 ### O · `rediseno-ofertas` · 28 y 29-dic
-- [ ] T05 — La fila de arriba, los chips, el panel «Filtros» y la tarjeta (RF-21.25 a 21.28).
+- [x] T05 — La fila de arriba, los chips, el panel «Filtros» y la tarjeta (RF-21.25 a 21.28).
   - **Test:** los seis apartados del panel tienen todos los grupos de hoy, con «Jornada» y «Solo las que lo dicen», y
     guardar manda lo mismo que antes; la vista guardada en el navegador con un estado que ya no existe («propias»,
     «publico») cae en «Nuevas» con su filtro puesto; la tarjeta sin sueldo ni fecha no deja hueco; lo de RF-21.28, siempre
