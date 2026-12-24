@@ -1,4 +1,5 @@
-"""Spec 012 · RF-12.35, reglas 7 y 8 (D-386): la nota baja cuando falta la experiencia central."""
+"""Spec 012 · RF-12.35, 1, 8, 9 y 10 (D-386, D-402 y D-407): la nota baja cuando falta
+la experiencia central o el permiso de conducir."""
 from horma.schemas.match import Marca
 from horma.schemas.oferta import Auditoria, Oferta
 from horma.schemas.perfil_ciego import ExperienciaCiega, PerfilCiego
@@ -62,3 +63,31 @@ def test_sin_requisitos_un_puesto_afin_que_tiene_marcado_es_compatible():
     assert _nota(35, [], "afin", "Jefe de partida de cocina") == 35  # sin marcarlo
     assert _nota(35, [], "otro_oficio", "Peón de obra", marcados=marcados) == 35
     assert _nota(30, [], "afin", "Camarera/o de Pisos", marcados=marcados) == 29  # manda la regla del nombre
+
+
+def test_un_permiso_de_conducir_exigido_que_no_tiene_entero_no_se_recomienda():
+    for permiso in ("Permisos de conduir: a, a1, b", "Carnet de conducir C",
+                    "Imprescindible permiso de conducir B"):
+        assert _nota(65, ["ea"], requisitos=[permiso]) == 29
+        assert _nota(65, ["en"], requisitos=[permiso]) == 29
+    assert _nota(65, ["es"], requisitos=["Carnet de conducir B"]) == 90  # entero: no topa
+    assert _nota(65, ["es", "va"], requisitos=["Experiencia", "Carnet de conducir"]) == 90  # solo suma
+    assert _nota(65, ["ea"], requisitos=["Carné de carretillero"]) == 65  # no es de conducir
+
+
+def test_en_un_puesto_afin_tener_solo_los_estudios_que_piden_no_sube_a_90():
+    for estudios in ("Certificado de Escolaridad o equivalente", "Graduado en ESO", "Título de FP",
+                     "Primera etapa de educación secundaria con título de graduado escolar"):
+        assert _nota(50, ["es"], "afin", requisitos=[estudios]) == 50  # decide el modelo
+        assert _nota(40, ["es"], "afin", requisitos=[estudios]) == 40
+    marcado = {"titulo": "Recepcionista de hotel", "marcados": ["Recepcionista de hotel"],
+               "requisitos": ["Graduado en ESO"]}
+    assert _nota(40, ["es"], "afin", **marcado) == 50  # marcado en «Qué buscas»: «Compatible»
+    assert _nota(72, ["es"], "afin", **marcado) == 72
+
+
+def test_con_experiencia_exigida_y_cubierta_o_en_el_mismo_puesto_el_suelo_sigue():
+    assert _nota(50, ["es"], "afin", requisitos=["Experiencia en sala"]) == 90
+    assert _nota(50, ["es", "es"], "afin", requisitos=["Graduado en ESO", "Experiencia en sala"]) == 90
+    assert _nota(50, ["es"], "afin", requisitos=["Formación y experiencia como camarero/a"]) == 90
+    assert _nota(50, ["es"], "mismo_puesto", requisitos=["Graduado en ESO"]) == 90

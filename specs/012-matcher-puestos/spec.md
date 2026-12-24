@@ -244,7 +244,9 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   la taxonomía, sin llamar al modelo. Un requisito «no aplica» NO DEBERÁ cambiar la nota y dos perfiles gemelos
   (RF-12.30d) con las mismas marcas DEBERÁN recibir la misma. El veredicto y la franja usan la nota acotada.
   Reglas de partida, con sus valores en un solo sitio:
-  1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100).
+  1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100). Salvo (D-407) puesto afín con solo estudios
+     o certificados exigidos (empiezan por estudios, certificado, título, graduado, formación… y no nombran
+     experiencia): sin suelo, decide la nota del modelo, con mínimo 50 si el puesto está marcado en «Qué buscas».
   2. Ningún exigido que aplique y mismo puesto o afín: mínimo 80. SI la oferta no trae ningún requisito, solo
      el mismo puesto (D-093). Matiz (D-402): sin ningún requisito, puesto afín marcado en «Qué buscas»:
      mínimo 50; los topes de las reglas 8 a 10 mandan.
@@ -262,7 +264,8 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
      experiencia central.
   9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
      perfil y algo más («camarero de pisos» para un camarero): máximo 29.
-  10. (D-402) Un título exigido «no»: máximo 29. Es título lo mismo que en la regla 4.
+  10. (D-402) Un título exigido «no»: máximo 29. Es título lo mismo que en la regla 4. (D-407) Lo mismo un permiso
+      de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir).
 
   Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402).
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como

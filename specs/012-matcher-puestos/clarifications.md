@@ -104,6 +104,11 @@ ciegas (D-116); las condiciones fuera de la nota (D-026); el modelo mayor (D-117
   Se confirma en T35 o T36 con `llm_llamadas`. Si se cumple, el tope de D-274 (0,10 USD al día) da para 25-40 ofertas,
   no ~70: se lleva a Mar con la cifra real, fuera de este bloque.
 
+- **S22 · Permiso y puesto afín (D-407, 24-dic).** El examen nuevo quedó en 14 de 20. Mar corrige después su franja en
+  tres ofertas de recepción (la 8, la 14 y la 17: «Poco compatible», porque busca ese puesto); ya no es a ciegas y solo
+  sirve de criterio. Con las dos reglas de D-407, sobre lo grabado: 17 de 20 y ninguna a dos franjas. Salen de esas
+  mismas ofertas, así que no valen como aprobado: lo decide otro examen con ofertas no usadas.
+
 **Qué se queda fuera** (sigue en `docs/mejoras-futuras.md`): sugerir los puestos sin marcar (toca RF-12.6 y su eval; sin
 decidir), proponer una preferencia a partir del motivo de una corrección (pide spec) y el caso 14, que falla siempre y solo
 se arreglaría con una regla para él.

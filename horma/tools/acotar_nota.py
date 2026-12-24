@@ -23,16 +23,30 @@ TOPE_SUPERIOR_Y_DISTINTO = 15  # regla 5, nivel superior y no es el mismo puesto
 OTRO_OFICIO = (30, 55)     # regla 6
 TOPE_CENTRAL_A_MEDIAS = 69      # regla 7 (D-386): el primer exigido «a medias»
 TOPE_OTRO_CON_TU_NOMBRE = 29    # regla 8 (D-386): «camarero de pisos» para un camarero, sin nada exigido
-TOPE_SIN_EL_TITULO = 29         # regla 10 (D-386): la oferta exige un título que no tiene
+TOPE_SIN_EL_TITULO = 29         # regla 10 (D-386, D-407): sin el título o sin el permiso de conducir
 SUELO_AFIN_MARCADO = 50         # regla 2: sin requisitos, puesto afín que tiene marcado en «Qué buscas»
 
 _TITULACION = re.compile(r"(grado|master|licenciatura|ingenieria|diplomatura|doctorado|ciclo|bachillerato|"
                          r"fp|titulo)\b")
+_ESTUDIOS = re.compile(r"(estudios|certificad|certificacion|titulo|titulacion|graduado|educacion|"
+                       r"escolaridad|e\.?s\.?o\b|egb|primera etapa|formacion|grado|master|licenciatura|ingenieria|diplomatura|"
+                       r"doctorado|ciclo|bachiller|fp\b)")
+_PERMISO_DE_CONDUCIR = re.compile(r"(imprescindible )?(permisos?|carnet|carne) (de )?condu")
+
+
+def _plano(texto: str) -> str:
+    plano = unicodedata.normalize("NFKD", texto.casefold())
+    return "".join(c for c in plano if not unicodedata.combining(c)).strip()
 
 
 def _es_titulacion(requisito: str) -> bool:
-    plano = unicodedata.normalize("NFKD", requisito.casefold())
-    return bool(_TITULACION.match("".join(c for c in plano if not unicodedata.combining(c)).strip()))
+    return bool(_TITULACION.match(_plano(requisito)))
+
+
+def _son_estudios(requisito: str) -> bool:
+    """Pide estudios o un certificado, sin experiencia."""
+    plano = _plano(requisito)
+    return bool(_ESTUDIOS.match(plano)) and "experiencia" not in plano
 
 
 def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, familia_perfil: str | None,
@@ -59,7 +73,11 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
         nota = max(nota, SUELO_SIN_EXIGIDOS)
     if marcado and not requisitos and relacion == "afin":  # antes que los topes: ellos mandan
         nota = max(nota, SUELO_AFIN_MARCADO)
-    if cercano and todo:
+    # D-407: en un puesto afín, tener solo los estudios que piden no dice que sepa el trabajo.
+    if relacion == "afin" and todo and all(_son_estudios(requisitos[m.requisito - 1]) for m in exigidos):
+        if marcado:
+            nota = max(nota, SUELO_AFIN_MARCADO)
+    elif cercano and todo:
         falta = any(m.tipo == "valorable" and m.cubierto == "no" for m in marcas)
         nota = max(nota, SUELO_FALTA_VALORABLE if falta else SUELO_TODO_CUBIERTO)
     if relacion == "mismo_puesto" and not mayoria and any(
@@ -85,6 +103,9 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
     if con_tu_nombre and not exigidos and relacion == "afin":
         nota = min(nota, TOPE_OTRO_CON_TU_NOMBRE)
     if any(m.cubierto == "no" and _es_titulacion(requisitos[m.requisito - 1]) for m in exigidos):
+        nota = min(nota, TOPE_SIN_EL_TITULO)
+    if any(m.cubierto != "si" and _PERMISO_DE_CONDUCIR.match(_plano(requisitos[m.requisito - 1]))
+           for m in exigidos):
         nota = min(nota, TOPE_SIN_EL_TITULO)
     return nota
 

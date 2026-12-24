@@ -316,3 +316,9 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   - **Hojas:** la 1 (puesto, empresa, requisitos y franja en blanco), sección nueva de `docs/plan-pruebas-manuales.md`
     de la carpeta principal; la 2 (nota, franja y explicación), en `Extra Horma jobs`, y no se abre hasta acabar la 1.
     No se dice cuántas hay de cada franja y ese día no se abre Ofertas. Ninguna va a git.
+- [x] Permiso de conducir exigido que no se tiene entero, máximo 29; en un puesto afín, los estudios exigidos ya no
+  suben a 90 (D-407; RF-12.35, 1 y 10). Test: `tests/test_s12_experiencia_central.py`. Medido a 0 USD: examen del 24-dic
+  con el criterio corregido, de 16 a 17 de 20 y ninguna a dos franjas; el del 20-dic, 18 de 20, igual; 60 casos, 0,963, igual.
+- [ ] Otro examen de 20 con 5 de reserva (D-407), con las reglas congeladas: ofertas que no hayan salido en ninguno,
+  variadas (recepción, jefe de sala y cocina, si las hay, y puestos no marcados), sorteadas por código y con «Qué buscas»
+  al principio del perfil. Tope 0,3 USD; aprueba con D-116.
