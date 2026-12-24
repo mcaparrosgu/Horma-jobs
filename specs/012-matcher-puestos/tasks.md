@@ -330,3 +330,11 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - [x] El tope de «tu puesto y algo más» no se aplica si otra parte del título es un puesto que busca (D-410; RF-12.35, 9).
   Test: `tests/test_s12_experiencia_central.py`. Sobre lo grabado del 24-dic (0 USD), de las 24 solo cambia la 14068
   (29 → 50); la 16085 sigue en 29. No vale como medida: la regla nace de ese caso.
+
+- [x] Cinco reglas más en código tras la revisión de 23 casos (D-413; RF-12.35, 9 a 12). Test:
+  `tests/test_s12_experiencia_central.py`. A 0 USD: revisión, 19 de 20 (falla el 12, sin regla) y ninguna a dos
+  franjas; 60 casos, igual que antes.
+- [ ] Examen a ciegas de 30 ofertas nuevas y 5 de reserva (D-411; sustituye al de 20), reglas congeladas en `0ce1854f`;
+  aprueba con 26 de 30, ninguna a dos franjas y 0 datos inventados. Gasto con la revisión: 0,45 USD de 1.
+  - **Preparado (24-dic):** `Extra Horma jobs\examen-matcher\examen-30-hoja-1.md` y `-2.md`. Falta que Mar conteste. Si
+    aprueba, #42 al día con `main`, fuera de borrador y CI en verde.
