@@ -145,6 +145,12 @@ const candidaturaForzada = (cambiar) => async (ctx) => {
   });
 };
 
+// El estado del envío (011), forzado en la respuesta: nada se guarda.
+const envioForzado = (cambios) => async (ctx) => ctx.route('**/api/envio', async (r) => {
+  const resp = await r.fetch();
+  await r.fulfill({ response: resp, json: { ...(await resp.json()), ...cambios } });
+});
+
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
@@ -254,6 +260,17 @@ const pantallas = (candidatura) => [
   ['candidatura-aprobada', `/candidaturas/${candidatura}`, { preparar: candidaturaForzada((d) => { d.estado = 'aprobada'; }) }],
   ['cuenta', '/cuenta'],
   ['cuenta-oscuro-puesto', '/cuenta', { accion: pulsar('.menu-pie button.tema') }],
+  // Spec 021, T04: el correo de la sesión, la página «Envío automático» y los ajustes de Entrevista.
+  ['cuenta-correo', '/cuenta', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
+    const resp = await r.fetch();
+    await r.fulfill({ response: resp, json: { ...(await resp.json()), correo: 'persona.de.prueba@ejemplo.test' } });
+  }) }],
+  ['envio-automatico', '/envio-automatico'],
+  ['envio-automatico-apagado', '/envio-automatico', { preparar: envioForzado({ activo: false, consentido: false }) }],
+  ['envio-automatico-ventana', '/envio-automatico', { preparar: envioForzado({ activo: false, consentido: false }),
+    accion: pulsar('#envio-estado input[type=checkbox]'), ventana: true }],
+  ['entrevista-ajustes', ENTREVISTA, { accion: pulsar('#ajustes-entrevista summary') }],
+  ['ofertas-envio-cambiado', '/ofertas', { preparar: envioForzado({ activo: true, filtros_cambiados: true }), accion: pulsar('#que-buscas > summary') }],
   // Menú (spec 021, RF-21.10 a 21.15): a 320 px caben los cinco; al escribir en el móvil la barra se oculta.
   ['menu-estrecho', '/ofertas', { estrecho: true, ventana: true }],
   ['menu-escribiendo', '/candidaturas', { ventana: true, accion: async (p) => { await p.locator('#busqueda').focus(); await p.waitForTimeout(300); } }],
