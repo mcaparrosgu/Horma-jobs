@@ -20,6 +20,8 @@ async function cargarEntrevista() {
   const e = r.datos;
   entrevistaVista = e;
   caja.hidden = false;
+  $("ajustes-entrevista").hidden = false;
+  $("dificiles").checked = e.dificiles;
   const cuerpo = $("entrevista-cuerpo");
   cuerpo.replaceChildren();
   if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
@@ -343,8 +345,20 @@ function pintarContarAlgoMas() {
   cont.append(abrir);
 }
 
+// «Incluir preguntas difíciles» (spec 016, RF-16.7b; spec 021, RF-21.24): apagado de fábrica.
+function activarAjustes() {
+  $("dificiles-texto").textContent = TE.ajusteDificiles;
+  $("dificiles-ayuda").textContent = TE.ajusteAyuda;
+  const caja = $("dificiles");
+  caja.addEventListener("change", async () => {
+    const p = await api("/api/entrevista/ajustes", { metodo: "PUT", cuerpo: { dificiles: caja.checked } });
+    if (!p.ok) { caja.checked = !caja.checked; avisar(p.motivo, true); }
+  });
+}
+
 (async () => {
   if (!(await arrancar("/entrevista"))) return;
+  activarAjustes();
   await leerUso();
   $("aviso-uso").textContent = usoActual ? textoDeMargen(usoActual) : "";   // RF-17.18
   const p = await api("/api/perfil");

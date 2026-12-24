@@ -64,6 +64,7 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S15 | «Avísame» tiene su interruptor (`HORMA_AVISAME`), apagado de fábrica. Apagado, la portada enseña los precios y «Todavía no se vende», sin botón | La portada se publica sin esperar a SES ni a la política |
 | S16 | Los precios de la portada van como texto fijo hasta que exista la tabla de la 019; entonces salen de ella | Una sola fuente en cuanto la haya; antes no hay de dónde leerlos |
 | S17 | La portada enseña precios aunque las condiciones de uso digan «Hoy Horma no cobra» (RF-19.21) | No se contradicen: la portada dice «Todavía no se vende» junto a cada precio |
+| S18 | Cuenta y «Envío automático»: el enlace va encima de «Sesión»; Candidaturas enlaza solo si el envío se activó alguna vez; los ajustes de Entrevista, plegados al final; el correo de la sesión exige que Google lo dé por verificado | T04; son la opción más simple |
 | S18 | «Avísame» no entra en el registro de tablas con dueño (RT-22) | No cuelga de una cuenta. A cambio tiene su propia baja, su plazo y su test |
 | S19 | El menú enseña el número de «Te toca a ti» solo en Candidaturas | Sustituye parte de lo que daría la línea «Hoy», sin construirla |
 | S20 | El repaso de «tú» y masculino genérico toca lo que se ve, no nombres de tablas, rutas ni código | D-396 |

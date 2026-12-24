@@ -60,7 +60,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     redirige.
 
 ### C · `rediseno-cuenta` · 27 y 28-dic
-- [ ] T04 — Cuenta en dos bloques y página «Envío automático» (RF-21.21 a 21.24).
+- [x] T04 — Cuenta en dos bloques y página «Envío automático» (RF-21.21 a 21.24).
   - **Test:** todo lo que hoy se puede cambiar en Cuenta se puede cambiar en uno de los dos sitios (lista cerrada en el
     test); un solo interruptor del envío en toda la web; la ventana de activación, con los textos del servidor sin cambios;
     apagar «Guardar para otros envíos» sigue borrando; `/cuenta#ajustes-envio` lleva a la página nueva.
