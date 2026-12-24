@@ -1,6 +1,8 @@
 """Spec 013 · T08: eliminatorios con código, sin modelo (RF-13.21 a RF-13.23)."""
 from types import SimpleNamespace
 
+import pytest
+
 from horma.tools.eliminatorios import eliminatorios, sin_eliminatorios
 
 CV = "# Ana\n## Experiencia\nCamarera · Bar Sol · 2020-2022\n"
@@ -41,3 +43,44 @@ def test_no_consta_no_repite_los_eliminatorios():
     elim = eliminatorios(_oferta("Inglés C1"), {}, CV)
     huecos = [{"requisito": "Inglés C1", "propuesta": "x"}, {"requisito": "Barista", "propuesta": "y"}]
     assert [h["requisito"] for h in sin_eliminatorios(huecos, elim)] == ["Barista"]
+
+
+DISCAPACIDAD = "La oferta pide certificado de discapacidad. Horma no lo sabe: confírmalo tú."
+
+
+@pytest.mark.parametrize("requisito", [
+    "Certificado de discapacidad",
+    "IMPRESCINDIBLE DISCAPACIDAD",
+    "Discapacidad igual o superior al 33 %",
+    "Imprescindible tener certificado de discapacidad",
+    "Grado de discapacidad mínimo del 33%",
+    "Imprescindible experiencia en caja y certificado de discapacidad",
+])
+def test_la_discapacidad_exigida_se_confirma_y_no_se_mira_en_el_perfil(requisito):
+    perfil = {"otros": [{"valor": "Certificado de discapacidad del 33 %"}]}
+    e = eliminatorios(_oferta(requisito), perfil, CV)
+    assert [(x["tipo"], x["mensaje"]) for x in e] == [("confirmar", DISCAPACIDAD)]
+
+
+@pytest.mark.parametrize("requisito", [
+    "Experiencia con personas con discapacidad",
+    "Empresa comprometida con la discapacidad",
+    "Se valorará certificado de discapacidad",
+    "Valorable grado de discapacidad igual o superior al 33 %",
+    "Certificado de discapacidad (deseable)",
+    "Experiencia tramitando certificados de discapacidad",
+    "Experiencia en la tramitación del certificado de discapacidad",
+    "Experiencia en valoración de certificados de discapacidad",
+])
+def test_nombrar_la_discapacidad_o_valorarla_no_es_exigirla(requisito):
+    assert eliminatorios(_oferta(requisito), {}, CV) == []
+
+
+def test_imprescindible_la_experiencia_con_discapacidad_sigue_la_regla_de_siempre():
+    e = eliminatorios(_oferta("Imprescindible experiencia con personas con discapacidad"), {}, CV)
+    assert [x["tipo"] for x in e] == ["falta"]
+
+
+def test_el_permiso_no_se_pierde_si_va_con_la_discapacidad():
+    e = eliminatorios(_oferta("Permiso de trabajo y certificado de discapacidad"), {}, CV)
+    assert [x["tipo"] for x in e] == ["confirmar", "confirmar"]
