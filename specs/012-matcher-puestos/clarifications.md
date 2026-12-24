@@ -109,6 +109,10 @@ ciegas (D-116); las condiciones fuera de la nota (D-026); el modelo mayor (D-117
   sirve de criterio. Con las dos reglas de D-407, sobre lo grabado: 17 de 20 y ninguna a dos franjas. Salen de esas
   mismas ofertas, así que no valen como aprobado: lo decide otro examen con ofertas no usadas.
 
+- **S23 · Carné sin rellenar (D-407, 24-dic).** El `matcher` marca «no» o «a medias» lo que el perfil no dice, así que
+  quien no haya apuntado su carné vería «No te la recomendamos» en toda oferta que lo exija, sin que Horma sepa si lo
+  tiene. La regla del permiso actúa solo si el perfil menciona algún carné (`dice_sus_carnes`).
+
 **Qué se queda fuera** (sigue en `docs/mejoras-futuras.md`): sugerir los puestos sin marcar (toca RF-12.6 y su eval; sin
 decidir), proponer una preferencia a partir del motivo de una corrección (pide spec) y el caso 14, que falla siempre y solo
 se arreglaría con una regla para él.
