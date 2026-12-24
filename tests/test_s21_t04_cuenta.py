@@ -172,3 +172,14 @@ def test_cuenta_dice_con_que_correo_se_ha_entrado():
     js = _leer("configuracion.js")
     assert "yo.correo ? `Has entrado con ${yo.correo}.`" in js
     assert "Has entrado con tu cuenta de Google." in _leer("configuracion.html")
+
+
+def test_ofertas_no_deja_la_linea_del_envio_sin_pregunta():
+    assert '<div id="envio" class="bloque-envio" hidden>' in _leer("ofertas.html")
+    assert '$("envio").hidden = caja.hidden = !r.datos.filtros_cambiados;' in _leer("ofertas.js")
+
+
+def test_la_politica_dice_que_el_correo_va_en_la_cookie():
+    texto = " ".join(_leer("privacidad.html").split())
+    assert ("puedes cambiarlos. Tu correo de Google también va en la cookie de tu sesión, para enseñártelo en Cuenta; "
+            "dura 7 días como mucho.</p>") in texto
