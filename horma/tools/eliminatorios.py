@@ -1,7 +1,8 @@
 """Requisitos eliminatorios de una oferta (RF-13.21 a RF-13.23; S11). Código puro, sin modelo.
 Un requisito es eliminatorio si no consta en el perfil y es un idioma con nivel, una titulación o un permiso
 de trabajo o de residencia, o si la oferta lo llama «imprescindible», «obligatorio» o «indispensable».
-El permiso nunca se deduce: sale siempre como «Horma no lo sabe». Los eliminatorios avisan y no frenan."""
+El permiso nunca se deduce: sale siempre como «Horma no lo sabe»; la discapacidad exigida, igual, y sin mirar
+el perfil (D-408). Los eliminatorios avisan y no frenan."""
 
 import re
 import unicodedata
@@ -12,6 +13,18 @@ NIVELES = ("a1", "a2", "b1", "b2", "c1", "c2")
 _MARCA = re.compile(r"\b(imprescindible|obligatori[oa]|indispensable)s?\b")
 _PERMISO = re.compile(r"\b(permiso|autorizacion) de (trabajo|residencia)\b|\bresidencia legal\b"
                       r"|\bautorizacion para trabajar\b")
+# La discapacidad se exige con el certificado, el grado con porcentaje o la propia palabra marcada o sola;
+# nombrarla («experiencia con personas con discapacidad») no es exigirla (D-408).
+_DISCAPACIDAD = re.compile(
+    r"\b(certificado|grado|reconocimiento)( oficial)? de (la )?(discapacidad|minusvalia)\b"
+    r"|\b(discapacidad|minusvalia)\b[^.;%]{0,40}?\b\d{2} ?%"
+    r"|\b(imprescindible|obligatori[oa]|indispensable|requisito):? (tener |contar con |poseer |acreditar )?"
+    r"(una )?(discapacidad|minusvalia)\b"
+    r"|^(discapacidad|minusvalia)( reconocida)?( (imprescindible|obligatoria|indispensable))?\W*$")
+# Trabajar tramitando certificados de otros tampoco es exigirlo.
+_TRAMITE = re.compile(r"\b(tramit\w+|gestion\w*|valoracion)( (de|del|el|la|los|las))* "
+                      r"(certificados?|grados?|reconocimientos?)\b")
+_VALORABLE = re.compile(r"\b(valorar\w*|valorable|valorad[oa]|deseable|preferible|preferentemente|plus)\b")
 _TITULACION = re.compile(r"\b(grado|licenciatura|licenciado|licenciada|diplomatura|master|doctorado|"
                          r"titulacion|titulo|ciclo formativo|formacion profesional|bachillerato|"
                          r"ingenieria|ingeniero|ingeniera)\b")
@@ -104,7 +117,7 @@ def _eliminatorio(tipo: str, requisito: str, mensaje: str) -> dict:
 
 
 def eliminatorios(oferta, perfil: dict | None, cv_maestro: str = "") -> list[dict]:
-    """Lista de `{tipo, requisito, mensaje}`; `tipo` es «falta» (no consta) o «confirmar» (el permiso)."""
+    """Lista de `{tipo, requisito, mensaje}`; `tipo` es «falta» (no consta) o «confirmar»."""
     requisitos = [*getattr(oferta, "requisitos", []), *getattr(oferta, "idiomas", [])]
     texto = texto_del_perfil(perfil, cv_maestro)
     vistos: set[str] = set()
@@ -116,6 +129,14 @@ def eliminatorios(oferta, perfil: dict | None, cv_maestro: str = "") -> list[dic
             continue
         vistos.add(clave)
         p = plano(r)
+        discapacidad = [c for c in re.split(r"[.;]\s", p) if _DISCAPACIDAD.search(_TRAMITE.sub("", c))]
+        if discapacidad:
+            if any(_MARCA.search(c) or not _VALORABLE.search(c) for c in discapacidad):
+                salida.append(_eliminatorio(
+                    "confirmar", r,
+                    "La oferta pide certificado de discapacidad. Horma no lo sabe: confírmalo tú."))
+            if not _PERMISO.search(p):
+                continue
         if _PERMISO.search(p):
             salida.append(_eliminatorio(
                 "confirmar", r, f"La oferta pide {r[0].lower() + r[1:]}. Horma no lo sabe: confírmalo tú."))

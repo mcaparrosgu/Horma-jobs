@@ -22,9 +22,9 @@ def test_el_boton_de_tema_dice_a_cual_cambia():
     assert 'esOscuro() ? "Cambiar a tema claro" : "Cambiar a tema oscuro"' in _js("tema.js")
 
 
-def test_parar_todo_es_secundario_en_candidaturas_y_en_configuracion():
+def test_parar_todo_es_secundario_en_candidaturas_y_en_envio_automatico():
     assert 'botonDePendiente(t.pararTodo, "secundario"' in _js("pendientes.js")
-    assert 'avisar(TEXTOS.envio.parado);\n      }, "secundario")' in _js("configuracion.js")
+    assert 'avisar(TEXTOS.envio.parado);\n      }, "secundario")' in _js("envio-automatico.js")
 
 
 def test_el_foco_no_queda_bajo_la_cabecera():
@@ -52,7 +52,7 @@ def test_la_pregunta_en_curso_es_un_encabezado_con_su_clase():
     assert 'nodo("h3", p.texto, "pregunta-entrevista")' in _js("entrevista.js")
     regla = _css().split(".pregunta-entrevista{")[1].split("}")[0]
     assert "font-size: 21px" in regla and "font-weight: 600" in regla and "text-transform" not in regla
-    html = (ESTATICO / "configuracion.html").read_text(encoding="utf-8")
+    html = (ESTATICO / "entrevista.html").read_text(encoding="utf-8")
     assert '<label class="casilla"><input id="dificiles"' in html
 
 

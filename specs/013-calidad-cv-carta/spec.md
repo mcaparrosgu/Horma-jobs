@@ -147,14 +147,16 @@ Decisiones y supuestos: [clarifications.md](./clarifications.md); las D-NNN, en 
 ### D · Requisitos eliminatorios (PRD RF-009; F2-D9)
 - **RF-13.21** Horma DEBERÁ marcar con código como eliminatorio un requisito de la oferta que no consta en el perfil
   y es un permiso de trabajo o de residencia, una titulación o un idioma con nivel, o que la oferta llama
-  «imprescindible», «obligatorio» o «indispensable» (S11). Sale de los huecos, sin modelo.
+  «imprescindible», «obligatorio» o «indispensable» (S11). Sale de los huecos, sin modelo. También un requisito
+  que exija discapacidad o su certificado (no el que solo la nombra o la valora), sin mirar el perfil. *(D-408)*
 - **RF-13.22** La candidatura DEBERÁ enseñar los eliminatorios arriba, antes de «Cómo lo leerán» y de «Revisa esto»:
   «Suele ser eliminatorio: la oferta pide inglés C1 y no consta en tu perfil». No se repiten en «No consta en tu CV».
   El permiso de trabajo nunca se deduce: «La oferta pide permiso de trabajo en España. Horma no lo sabe:
-  confírmalo tú». *(D-058)* Los eliminatorios avisan y NO DEBERÁN frenar: ella puede aprobar, descargar y, cuando
+  confírmalo tú». Con la discapacidad exigida, igual: «La oferta pide certificado de discapacidad. Horma no lo sabe:
+  confírmalo tú»; Horma no la pregunta, deduce ni guarda. *(D-058, D-408)* Los eliminatorios avisan y NO DEBERÁN frenar: ella puede aprobar, descargar y, cuando
   Horma envíe (paso 7), enviar la candidatura igual.
 - **RF-13.23** El detalle de una oferta en Ofertas DEBERÁ enseñar la misma línea junto a las condiciones
-  (RF-12.25), calculada al pedirla, sin modelo. No impide pedir la candidatura.
+  (RF-12.25), calculada al pedirla, sin modelo, también la de la discapacidad (D-408). No impide pedir la candidatura.
 
 ### E · Contacto, diseño y carta en PDF (D-039; F2-D6)
 - **RF-13.24** *(ampliado por la spec 015, RF-15.2: el nombre se pide al subir el primer CV)* Perfil DEBERÁ tener «Tu nombre y contacto (salen arriba en tus CV y cartas; la IA no los ve)»: nombre

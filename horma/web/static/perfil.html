@@ -26,12 +26,18 @@
 
     <section id="sube-cv" class="panel" aria-labelledby="t-cv" hidden>
       <h2 id="t-cv" class="etiqueta-mono">Sube tu CV</h2>
-      <p class="entradilla">Elige tu CV (PDF, DOCX o Markdown), o hasta 5 archivos a la vez, y Horma construye tu perfil al momento.</p>
       <form id="subir" class="fila panel">
         <label>Tu nombre completo (sale en tus CV y cartas; la IA no lo ve)
           <input id="tu-nombre" type="text" maxlength="120" autocomplete="name" required>
         </label>
-        <label class="archivo">Archivo
+        <div class="aviso-ia">
+          <p class="suave">Horma lee tu CV con un modelo de IA (Claude, de Anthropic, en EE. UU.) para crear tu perfil.</p>
+          <details>
+            <summary>Qué enviamos y qué no</summary>
+            <p class="suave">Antes de enviarlo quitamos tu nombre completo, tu contacto y tu dirección, y las líneas con datos delicados que detectamos (salud, creencias, estado civil, edad, nacionalidad…): te enseñamos cuáles. Puede escaparse alguna: mejor no los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo. Puedes borrar tu CV cuando quieras.</p>
+          </details>
+        </div>
+        <label class="archivo">Archivo (PDF, DOCX o Markdown)
           <span class="selector-archivo">
             <span class="boton" aria-hidden="true">Elegir archivos</span>
             <span id="archivo-nombre" class="suave">Ningún archivo seleccionado</span>
@@ -39,25 +45,20 @@
           <input id="archivo" class="solo-lector" type="file" multiple accept=".pdf,.docx,.md,.markdown">
         </label>
       </form>
-      <p class="suave">Horma lee tu CV con un modelo de IA (Claude, de Anthropic, en EE. UU.) para crear tu perfil. Antes de enviarlo quitamos tu nombre completo, tu contacto y tu dirección, y las líneas con datos delicados que detectamos (salud, creencias, estado civil, edad, nacionalidad…): te enseñamos cuáles. Puede escaparse alguna: mejor no los incluyas. Después de leerlo, borramos el archivo, salvo que nos pidas guardarlo. Puedes borrar tu CV cuando quieras.</p>
     </section>
 
-    <div id="pantalla" class="pantalla-perfil" hidden>
-      <nav id="menu-perfil" class="menu-apartados" aria-label="Apartados de Perfil"></nav>
+    <div id="pantalla" hidden>
+      <nav id="menu-perfil" class="apartados-perfil" aria-label="Apartados de Perfil"></nav>
       <div class="vistas-perfil">
-        <a id="volver-perfil" class="boton boton-texto volver-perfil" href="/perfil">← Perfil</a>
-        <h2 id="titulo-vista" class="titulo-vista" tabindex="-1"></h2>
-
-        <section id="vista-por-hacer" data-vista="por-hacer" hidden>
-          <p id="al-dia" class="suave" hidden>Tu perfil está al día.</p>
-          <section id="pendientes" aria-label="Tareas pendientes" hidden>
-            <p class="suave">Horma no adivina: lo que falta o es ambiguo te lo pregunta a ti. Ninguna es obligatoria.</p>
-            <ul id="lista-tareas" class="lista-editorial" hidden></ul>
-            <ul id="lista-pendientes" class="lista-editorial"></ul>
-          </section>
-        </section>
+        <h2 id="titulo-vista" class="solo-lector"></h2>
 
         <section id="vista-tu-perfil" data-vista="tu-perfil" hidden>
+          <section id="pendientes" class="panel" aria-labelledby="t-por-hacer" hidden>
+            <h3 id="t-por-hacer" class="etiqueta-mono">Por hacer</h3>
+            <ul id="lista-tareas" class="lista-editorial"></ul>
+            <button id="ver-demas" type="button" class="boton-texto" hidden></button>
+          </section>
+
           <section id="mi-perfil" class="panel" aria-labelledby="t-perfil">
             <h3 id="t-perfil" class="etiqueta-mono">Tus datos</h3>
             <div id="datos" hidden>

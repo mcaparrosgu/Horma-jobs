@@ -59,9 +59,9 @@ def test_ofertas_sin_palabras_prohibidas():
 def test_perfil_muestra_sus_bloques_cada_uno_en_su_vista():
     # El orden de RF-9.5 lo sustituye el de las vistas (spec 020, RF-20.6; ver test_s20_t09)
     html = leer("perfil.html")
-    vistas = ["por-hacer", "tu-perfil", "documentos", "como-escribes"]
+    vistas = ["tu-perfil", "documentos", "como-escribes"]
     marcas = [html.index(f'data-vista="{v}"') for v in vistas] + [len(html)]
-    for vista, bloque in (("por-hacer", "pendientes"), ("tu-perfil", "mi-perfil"), ("documentos", "maestro"),
+    for vista, bloque in (("tu-perfil", "pendientes"), ("tu-perfil", "mi-perfil"), ("documentos", "maestro"),
                           ("documentos", "cvs-subidos"), ("como-escribes", "estilo")):
         k = vistas.index(vista)
         assert marcas[k] < html.index(f'id="{bloque}"', marcas[k]) < marcas[k + 1], (vista, bloque)
@@ -74,7 +74,7 @@ def test_perfil_avisos_con_sus_acciones_y_otras_actividades():
                   "Que Horma lo sintetice", "Otras actividades", "/api/perfil/avisos",
                   "/api/perfil/avisos/visto", "/api/perfil/longitud"):
         assert texto in js, texto
-    assert "preguntas.length + items.length" in js  # el número suma preguntas y avisos
+    assert "[...preguntas.map(pregunta), ...items.map(avisoTarea)]" in js  # «Por hacer»: preguntas y avisos
 
 
 # --- T17 · Tu CV maestro --------------------------------------------------------------------------------

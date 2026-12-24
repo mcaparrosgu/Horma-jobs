@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
-USUARIA = ("candidatura", "candidaturas", "configuracion", "entrevista", "ofertas", "perfil")
+USUARIA = ("candidatura", "candidaturas", "configuracion", "entrevista", "envio-automatico", "ofertas",
+           "perfil")
 ADMIN = ("ingesta", "costes", "catalogo", "envios")
 
 
@@ -28,7 +29,7 @@ def test_la_cabecera_de_la_usuaria_no_lleva_persona_ni_salir():
 
 def test_cuenta_empieza_por_esta_sesion_con_salir_secundario():
     html = _leer("configuracion.html")
-    assert html.index("Esta sesión") < html.index("Tus consentimientos")
+    assert html.index(">Sesión<") < html.index("Tus consentimientos")
     sesion = html.split('aria-labelledby="t-sesion"')[1].split("</section>")[0]
     assert re.search(r'<button id="salir" class="secundario" type="button">', sesion)
     js = _leer("configuracion.js")

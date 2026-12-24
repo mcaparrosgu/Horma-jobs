@@ -20,31 +20,25 @@
     <h1 class="titulo-pantalla">Cuenta</h1>
     <p id="aviso" role="status"></p>
 
+    <p class="enlace-pagina"><a class="boton secundario" href="/envio-automatico">Envío automático</a></p>
+
     <section class="panel" aria-labelledby="t-sesion">
-      <h2 id="t-sesion" class="etiqueta-mono">Esta sesión</h2>
+      <h2 id="t-sesion" class="etiqueta-mono">Sesión</h2>
+      <p id="cuenta-entrada">Has entrado con tu cuenta de Google.</p>
+      <div id="codigo"></div>
       <div class="fila">
         <button id="salir" class="secundario" type="button">Salir</button>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="t-consent">
-      <h2 id="t-consent" class="etiqueta-mono">Tus consentimientos</h2>
+    <!-- Aquí, entre los dos bloques, van «Tus compras» (RF-19.14) y «Correo con tus ofertas nuevas» (RF-15.29) cuando existan. -->
+
+    <section class="panel" aria-labelledby="t-privacidad">
+      <h2 id="t-privacidad" class="etiqueta-mono">Privacidad y datos</h2>
+      <h3>Tus consentimientos</h3>
       <div id="consentimientos"></div>
-    </section>
 
-    <section class="panel" aria-labelledby="t-entrevista" id="ajustes-entrevista" hidden>
-      <h2 id="t-entrevista" class="etiqueta-mono">Tu entrevista</h2>
-      <label class="casilla"><input id="dificiles" type="checkbox"> <span id="dificiles-texto"></span></label>
-      <p id="dificiles-ayuda" class="suave"></p>
-    </section>
-
-    <section class="panel" aria-labelledby="t-envio" id="ajustes-envio" hidden>
-      <h2 id="t-envio" class="etiqueta-mono">Horma envía por ti</h2>
-      <div id="envio-cuerpo"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="t-datos">
-      <h2 id="t-datos" class="etiqueta-mono">Tus datos</h2>
+      <h3>Tus datos</h3>
       <p class="suave">Descarga todo lo que Horma guarda de ti, o borra tu cuenta.</p>
       <div class="acciones-datos">
         <a class="boton secundario" href="/api/cuenta/descarga" download>Descargar mis datos</a>
@@ -59,10 +53,8 @@
           <button type="button" id="cancelar" class="secundario">Cancelar</button>
         </div>
       </div>
-    </section>
 
-    <section class="panel" aria-labelledby="t-enlaces">
-      <h2 id="t-enlaces" class="etiqueta-mono">Información legal</h2>
+      <h3>Información legal</h3>
       <ul class="lista-enlaces">
         <li><a href="/privacidad">Política de privacidad</a></li>
         <li><a href="/proveedores">Proveedores que tratan tus datos</a></li>
@@ -73,7 +65,7 @@
   </main>
   <script src="/static/textos.js"></script>
   <script src="/static/comun.js"></script>
-  <script src="/static/envio.js"></script>
+  <script src="/static/uso.js"></script>
   <script src="/static/configuracion.js"></script>
   <script src="/static/pwa.js"></script>
 </body>
