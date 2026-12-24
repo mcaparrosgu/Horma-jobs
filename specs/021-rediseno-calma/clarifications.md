@@ -81,6 +81,9 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S30 | `/perfil/tu-perfil` redirige a `/perfil` | La primera pestaña es `/perfil`: una sola dirección por vista |
 | S31 | `test_s20_t09_menu_de_vistas.py` se borra | Probaba el menú que las pestañas sustituyen |
 | S32 | En «Sube tu CV» no se anuncia el límite de 5 archivos; quien elige más lo lee en el aviso de error y no se sube ninguno | RF-21.20 deja título, nombre, archivo y botón; en «Documentos» sigue escrito |
+| S33 | «Los filtros puestos que esconden ofertas», con «Quitar», son los de la lista: compatibilidad, «Añadidas por mí» y «Empleo público». Los de «Qué buscas» se cuentan en su sección | Se quitan al momento; quitar uno de «Qué buscas» volvería a buscar y puntuar |
+| S34 | La tarjeta solo enseña la fecha de publicación; sin ella, ni la de alta ni «No consta» | RF-21.27: lo que la oferta no dice no ocupa sitio |
+| S35 | La tarjeta no lleva la etiqueta de puesto ni de nivel | RF-21.27 cierra lo que lleva |
 
 ## Comprobado sobre el correo (23-dic)
 

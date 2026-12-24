@@ -1,18 +1,10 @@
 // Pantalla de Ofertas (RF-2.8, 6.5, 8.4 a 8.7, 10.6). «Qué buscas» se guarda y vuelve a buscar y puntuar;
 // la vista (compatibilidad, orden y estado) se aplica aquí, en el navegador, sin pedir nada al servidor ni al modelo.
-const AYUDA = [
-  ["Oferta", "El título de la oferta y la empresa que la publica. «Ver oferta original» abre el texto completo."],
-  ["Puesto", "El tipo de trabajo según la clasificación de Horma, sea cual sea el sector."],
-  ["Compatibilidad", TEXTOS.compatibilidad],
-  ["Salario", "Tal como lo dice la oferta, sin convertirlo. Si no lo publica, lo verás indicado."],
-  ["Lugar", "El país donde está el puesto, o «Remoto»."],
-  ["Publicado", "El día en que se publicó la oferta. Si no lo dice, «No consta fecha de publicación»."],
-];
 const CLAVE_VISTA = "horma.vista.recomendadas";   // la clave no cambia: conserva la vista de quien ya la guardó
-const VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas" };
-// «Añadidas por mí» no es un estado: las suyas (por URL o por texto), menos las descartadas (RF-11.31, D-033).
-const ESTADOS_VISTA = [["todas", "Todas"], ["nuevas", "Nuevas"], ["candidatura", "Con candidatura"], ["descartadas", "Descartadas"],
-                       ["propias", "Añadidas por mí"], ["publico", "Empleo público"]];
+const VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas", propias: false, publico: false };
+// Los cuatro chips (RF-21.25). «Añadidas por mí» y «Empleo público» son filtros del panel (S7).
+const ESTADOS_VISTA = [["nuevas", "Nuevas"], ["guardadas", "Guardadas"], ["candidatura", "Con candidatura"],
+                       ["descartadas", "Descartadas"]];
 let guardadas = null;
 let opciones = null;
 let todas = [];            // lo que devuelve la API; la vista lo filtra y ordena sin volver a pedirlo
@@ -25,33 +17,6 @@ let descarteReciente = null;   // id de la última oferta descartada: su aviso q
 const corregidas = new Set();  // recién corregidas: siguen a la vista aunque salgan del rango (RF-12.26b)
 let preguntarPerfil = null;    // id de la oferta con «¿Guardarla también en tu perfil?» pendiente
 let abiertas = null;       // ids de las filas desplegadas; null hasta el primer pintado (entonces, solo la primera)
-
-// Mapeo fijo familia → tono (.tono-0…5, RF-6.4): la misma familia sale siempre del mismo color.
-function tonoDe(texto) {
-  let h = 0;
-  for (const c of String(texto || "")) h = (h * 31 + c.charCodeAt(0)) % 6;
-  return `tono-${h}`;
-}
-
-function cabeceras() {
-  const fila = $("cabeceras");
-  AYUDA.forEach(([nombre, texto], i) => {
-    const th = nodo("th");
-    th.scope = "col";
-    th.append(nodo("span", nombre), ...ayuda(nombre, texto, i));
-    fila.append(th);
-  });
-  const ultima = nodo("th");
-  ultima.append(nodo("span", "Detalle", "solo-lector"));
-  fila.append(ultima);
-}
-
-function celda(rotulo, clase, ...hijos) {
-  const td = nodo("td", null, clase);
-  td.dataset.etiqueta = rotulo;
-  td.append(...hijos);
-  return td;
-}
 
 function formularioCorreccion(o, alTerminar) {
   const f = nodo("form", null, "editor");
@@ -288,13 +253,17 @@ async function trasCanjear() {
 
 // --- Vista en el navegador (RF-8.4c) -----------------------------------------------------------
 function leerVista() {
+  let v = { ...VISTA_POR_DEFECTO };
   try {
-    const v = JSON.parse(localStorage.getItem(CLAVE_VISTA) || "null");
-    if (v && typeof v === "object") return { ...VISTA_POR_DEFECTO, ...v };
+    const leida = JSON.parse(localStorage.getItem(CLAVE_VISTA) || "null");
+    if (leida && typeof leida === "object") v = { ...v, ...leida };
   } catch (e) {
     /* sin almacenamiento o valor roto: valores por defecto */
   }
-  return { ...VISTA_POR_DEFECTO };
+  if (v.estado === "propias") v.propias = true;
+  if (v.estado === "publico") v.publico = true;
+  if (!ESTADOS_VISTA.some(([valor]) => valor === v.estado)) v.estado = "nuevas";
+  return v;
 }
 
 function guardarVista() {
@@ -307,15 +276,19 @@ function guardarVista() {
 
 function estadoDe(o) {
   if (o.descartada) return "descartadas";
-  return o.candidatura ? "candidatura" : "nuevas";
+  if (!o.candidatura) return "nuevas";
+  const c = o.candidatura;   // «Guardadas»: las ofertas guardadas sin margen (RF-17.21, S6)
+  return c.preparacion === "en_espera" && c.espera === "guardada" ? "guardadas" : "candidatura";
 }
 
-// Si la oferta entra en lo que pide «Mostrar» (por defecto, lo elegido en la vista).
+// Si la oferta entra en el chip pedido (por defecto, el elegido).
 function enVista(o, cual = vista.estado) {
-  if (cual === "todas") return !o.descartada;
-  if (cual === "propias") return !!o.propia && !o.descartada;
-  if (cual === "publico") return !!o.empleo_publico && !o.descartada;
   return estadoDe(o) === cual;
+}
+
+// Los dos filtros del panel que miran la lista ya cargada (S7).
+function enFiltros(o) {
+  return (!vista.propias || !!o.propia) && (!vista.publico || !!o.empleo_publico);
 }
 
 // Las propias solo llegan si ella las incluye, y entonces se ven siempre (RF-10.6g).
@@ -360,13 +333,48 @@ function pintarVista() {
   $("nota-max").value = vista.max;
   pintarRango();
   $("orden").value = vista.orden;
-  const visibles = todas.filter(aLaVista);
-  $("estado").replaceChildren(...ESTADOS_VISTA.map(([valor, texto]) => {
-    const op = nodo("option", `${texto} (${visibles.filter((o) => enVista(o, valor)).length})`);
-    op.value = valor;
-    return op;
+  $("ver-propias").checked = vista.propias;
+  $("ver-publico").checked = vista.publico;
+  const visibles = todas.filter((o) => aLaVista(o) && enFiltros(o));
+  $("chips").replaceChildren(...ESTADOS_VISTA.map(([valor, texto]) => {
+    const b = nodo("button", `${texto} (${visibles.filter((o) => enVista(o, valor)).length})`, "secundario chip");
+    b.type = "button";
+    b.dataset.estado = valor;
+    b.setAttribute("aria-pressed", String(valor === vista.estado));
+    b.addEventListener("click", () => mostrarVista(valor));
+    return b;
   }));
-  $("estado").value = vista.estado;
+  pintarFiltrosPuestos();
+}
+
+// Los filtros puestos que esconden ofertas, a la vista (RF-21.25). Los de «Qué buscas» se cuentan en su sección.
+function filtrosQueEsconden(lista) {
+  const puestos = [];
+  if (lista.some((o) => !enRango(o))) {
+    puestos.push({ texto: `Compatibilidad de ${vista.min} a ${vista.max}`, quitar: { min: 0, max: 100 } });
+  }
+  if (vista.propias) puestos.push({ texto: "Añadidas por mí", quitar: { propias: false } });
+  if (vista.publico) puestos.push({ texto: "Empleo público", quitar: { publico: false } });
+  return puestos;
+}
+
+function pintarFiltrosPuestos() {
+  const ul = $("filtros-puestos");
+  const filtros = $("sin-perfil").hidden ? filtrosQueEsconden(todas) : [];
+  ul.hidden = !filtros.length;
+  ul.replaceChildren(...filtros.map((f) => {
+    const li = nodo("li", null, "chip");
+    const b = nodo("button", "Quitar", "boton-texto");
+    b.type = "button";
+    b.setAttribute("aria-label", `Quitar el filtro «${f.texto}»`);
+    b.addEventListener("click", () => {
+      Object.assign(vista, f.quitar);
+      guardarVista();
+      pintarLista();
+    });
+    li.append(nodo("span", f.texto), b);
+    return li;
+  }));
 }
 
 function mostrarVista(estado) {
@@ -384,7 +392,8 @@ function leerCamposVista() {
   };
   descarteReciente = null;
   corregidas.clear();
-  vista = { min: num("nota-min", 0), max: num("nota-max", 100), orden: $("orden").value, estado: $("estado").value };
+  vista = { min: num("nota-min", 0), max: num("nota-max", 100), orden: $("orden").value, estado: vista.estado,
+            propias: $("ver-propias").checked, publico: $("ver-publico").checked };
   if (vista.min > vista.max) [vista.min, vista.max] = [vista.max, vista.min];
   guardarVista();
   pintarLista();
@@ -580,38 +589,32 @@ function filaDescartada(o) {
   const fila = nodo("div", null, "fila");
   fila.append(nodo("strong", `Oferta descartada. ${o.titulo || "Sin título"}`), deshacer, cerrar);
   fila.setAttribute("role", "status");
-  const td = nodo("td");
-  td.colSpan = 7;
-  td.append(fila);
-  const tr = nodo("tr", null, "fila-descarte");
-  tr.append(td);
-  return [tr];
+  const li = nodo("li", null, "fila-descarte");
+  li.append(fila);
+  return li;
 }
 
-function filaOferta(o) {
-  const id = `detalle-${o.id}`;
-  const tr = nodo("tr", null, "fila-oferta");
-  const titulo = nodo("span", o.titulo || "Sin título", "titulo-oferta");   // el enlace de origen va en «Ver oferta original»
-  const celdaOferta = celda("Oferta", "c-oferta", titulo, nodo("span", o.empresa || "Empresa sin indicar", "suave bloque"));
-  if (o.atribucion) celdaOferta.append(nodo("span", o.atribucion, "suave bloque"));  // cita de la fuente (RF-5.5d)
-  if (o.empleo_publico) celdaOferta.append(nodo("span", TEXTOS.empleoPublico, "estado bloque"));
-  if (o.sin_texto_completo) celdaOferta.append(nodo("span", TEXTOS.sinTextoCompleto, "estado apagado bloque"));
-  if (o.propia) {  // las que añade la usuaria salen siempre, con su marca y lo que Horma vio en ellas (RF-5.3e)
-    celdaOferta.append(nodo("span", `${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}`, "estado bien bloque"));
-    if (o.fuente_desconocida) celdaOferta.append(nodo("span", textoFuenteDesconocida(o), "estado apagado bloque"));
-    if (o.aviso_auditor) celdaOferta.append(nodo("span", o.aviso_auditor, "estado error bloque"));
-  }
-  if (o.candidatura) {  // el estado, siempre con texto (RF-6.7e)
-    celdaOferta.append(nodo("span", `Candidatura: ${estadoVisible(o.candidatura.estado, o.candidatura.preparacion, o.candidatura.espera)}`,
-      "estado bloque"));
-  }
-  tr.append(celdaOferta);
-  tr.append(celda("Puesto", "c-puesto", nodo("span", etiqueta(o.familia), `etiqueta-puesto ${tonoDe(o.familia)}`),
-                  nodo("span", etiqueta(o.nivel), "suave")));
+// La tarjeta (RF-21.27): título, empresa y lugar; la nota con su palabra; el primer motivo; y, si constan, sueldo y
+// fecha. Lo que la oferta no dice no ocupa sitio; lo de RF-21.28 no se pliega nunca.
+function tarjeta(o) {
+  const li = nodo("li", null, "tarjeta-oferta");
+  const cabecera = nodo("div", null, "tarjeta-cabecera");
+  const quien = nodo("div");
+  quien.append(nodo("h2", o.titulo || "Sin título", "titulo-oferta"));   // el enlace de origen va en «Ver oferta original»
+  // «Presencial · Rota»: la modalidad y, a su lado, el municipio que dice la oferta (o, si no, el país).
+  const sitio = o.ubicacion || (String(o.pais || "").toLowerCase() === "remoto" ? null : nombrePais(o.pais));
+  const donde = [o.empresa, nombreModalidad(o.modalidad), sitio].filter(Boolean).join(" · ");
+  if (donde) quien.append(nodo("p", donde, "suave"));
+  if (o.atribucion) quien.append(nodo("p", o.atribucion, "suave"));   // cita de la fuente (RF-5.5d)
+  const chevron = nodo("button", null, "chevron");
+  chevron.type = "button";
+  chevron.setAttribute("aria-label", `Ver por qué: ${o.titulo || "oferta sin título"}`);
+  cabecera.append(quien, chevron);
+  li.append(cabecera);
 
-  const comp = celda("Compatibilidad", "c-compat");
+  const linea = (texto, clase = "") => li.append(nodo("p", texto, `linea-compat ${clase}`.trim()));
   if (o.sin_puntuar) {
-    comp.append(nodo("em", TEXTOS.sinCompatibilidad, "suave"));
+    li.append(nodo("em", TEXTOS.sinCompatibilidad, "suave"));
   } else {
     const barraCompat = nodo("div", null, "barra-compat");
     barraCompat.setAttribute("role", "meter");
@@ -622,42 +625,42 @@ function filaOferta(o) {
     const relleno = nodo("span");
     relleno.style.width = `${Math.max(0, Math.min(100, notaVista(o)))}%`;   // por CSSOM: la CSP no permite style= en el HTML
     barraCompat.append(relleno);
-    const fila = nodo("div", null, "nota");
-    fila.append(barraCompat, nodo("span", String(notaVista(o)), "numero"));
-    comp.append(fila);
-    // Orden (RF-6.5c): veredicto, condiciones, y lo suyo junto al final.
-    if (o.veredicto) comp.append(nodo("p", o.veredicto, "linea-compat veredicto"));
-    if (o.faltas?.length) comp.append(nodo("p", o.faltas.join(" · "), "linea-compat"));
-    for (const e of o.eliminatorios || []) comp.append(nodo("p", e.mensaje, "linea-compat"));   // RF-13.23
-    if (o.pide_menos) comp.append(nodo("p", TEXTOS.pideMenos, "linea-compat"));
+    const nota = nodo("div", null, "nota");
+    nota.append(barraCompat, nodo("span", String(notaVista(o)), "numero"));
+    li.append(nota);
+    // Orden (RF-6.5c): veredicto, el primer motivo, condiciones, y lo suyo junto al final.
+    if (o.veredicto) linea(o.veredicto, "veredicto");
+    const motivo = (o.explicacion || "").split("\n")[0];
+    if (motivo) li.append(nodo("p", motivo, "motivo"));
+    if (o.faltas?.length) linea(o.faltas.join(" · "));
+    for (const e of o.eliminatorios || []) linea(e.mensaje);   // RF-13.23
+    if (o.pide_menos) linea(TEXTOS.pideMenos);
     if (o.nota_usuaria !== null && o.nota_usuaria !== undefined) {   // las dos notas y su motivo, sin abrir nada
-      comp.append(nodo("p", TEXTOS.tuNota(o.nota_usuaria, o.nota), "linea-compat"));
-      if (o.correccion?.comentario) comp.append(nodo("p", o.correccion.comentario, "linea-compat"));
+      linea(TEXTOS.tuNota(o.nota_usuaria, o.nota));
+      if (o.correccion?.comentario) linea(o.correccion.comentario);
     }
   }
-  if (o.cuenta_propia) comp.append(nodo("p", TEXTOS.cuentaPropia, "linea-compat"));   // D-323
-  tr.append(comp);
+  if (o.cuenta_propia) linea(TEXTOS.cuentaPropia);   // D-323
+  if (o.aviso_auditor) li.append(nodo("p", o.aviso_auditor, "estado error bloque"));
 
-  tr.append(celda("Salario", "c-salario", nodo("span", o.salario || "No publicado", o.salario ? "" : "suave")));
-  // «Presencial · Rota»: la modalidad y, a su lado, el municipio que dice la oferta (o, si no, el país).
-  const sitio = o.ubicacion || (String(o.pais || "").toLowerCase() === "remoto" ? null : nombrePais(o.pais));
-  const lugar = [nombreModalidad(o.modalidad) || null, sitio].filter(Boolean).join(" · ") || "—";
-  tr.append(celda("Lugar", "c-lugar", nodo("span", lugar)));
-  tr.append(celda("Publicado", "c-publicado", nodo("span", o.propia && !o.fecha_publicacion ? "No consta fecha de publicación" : fecha(o.fecha_publicacion || o.creada_en))));
+  const datos = [o.salario, o.fecha_publicacion ? `Publicada: ${fecha(o.fecha_publicacion)}` : null].filter(Boolean);
+  if (datos.length) li.append(nodo("p", datos.join(" · "), "datos-oferta"));
+  const estado = (texto, clase = "") => li.append(nodo("span", texto, `estado ${clase} bloque`));
+  if (o.empleo_publico) estado(TEXTOS.empleoPublico);
+  if (o.sin_texto_completo) estado(TEXTOS.sinTextoCompleto, "apagado");
+  if (o.propia) {   // las que añade la usuaria llevan su marca y lo que Horma vio en ellas (RF-5.3e)
+    estado(`${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}`, "bien");
+    if (o.fuente_desconocida) estado(textoFuenteDesconocida(o), "apagado");
+  }
+  if (o.candidatura) {   // el estado, siempre con texto (RF-6.7e)
+    estado(`Candidatura: ${estadoVisible(o.candidatura.estado, o.candidatura.preparacion, o.candidatura.espera)}`);
+  }
 
-  const chevron = nodo("button", null, "chevron");
-  chevron.type = "button";
-  chevron.setAttribute("aria-controls", id);
-  chevron.setAttribute("aria-label", `Ver por qué: ${o.titulo || "oferta sin título"}`);
-  tr.append(celda("", "c-chevron", chevron));
-
-  const td = nodo("td");
-  td.colSpan = 7;
-  td.append(detalle(o));
-  const det = nodo("tr", null, "fila-detalle");
-  det.id = id;
-  det.append(td);
-
+  const det = nodo("div", null, "tarjeta-detalle");
+  det.id = `detalle-${o.id}`;
+  det.append(detalle(o));
+  chevron.setAttribute("aria-controls", det.id);
+  li.append(det);
   const alternar = (abrir) => {
     det.hidden = !abrir;
     chevron.setAttribute("aria-expanded", String(abrir));
@@ -668,38 +671,38 @@ function filaOferta(o) {
     e.stopPropagation();
     alternar(det.hidden);
   });
-  // Clic en la fila; los de dentro (enlaces, botones, campos) no la pliegan.
-  tr.addEventListener("click", (e) => {
-    if (e.target.closest("a, button, input, select, textarea, label")) return;
+  // Clic en la tarjeta; los de dentro (enlaces, botones, campos) y el detalle no la pliegan.
+  li.addEventListener("click", (e) => {
+    if (e.target.closest("a, button, input, select, textarea, label, .tarjeta-detalle")) return;
     alternar(det.hidden);
   });
   alternar(abiertas.has(o.id));
-  return [tr, det];
+  return li;
 }
 
 // --- Lista --------------------------------------------------------------------------------------
 function pintarLista() {
   pintarVista();
-  const lista = ordenar(todas.filter((o) => aLaVista(o) && enVista(o) && enBusqueda(o)));
+  const lista = ordenar(todas.filter((o) => aLaVista(o) && enFiltros(o) && enVista(o) && enBusqueda(o)));
   if (abiertas === null) abiertas = new Set(lista.slice(0, 1).map((o) => o.id));   // la primera, abierta
   // La oferta recién descartada sigue en su sitio como aviso; no cuenta como oferta.
   const conAviso = descarteReciente === null ? lista
-    : ordenar(todas.filter((o) => (aLaVista(o) && enVista(o)) || (o.id === descarteReciente && o.descartada)));
-  $("filas").replaceChildren(...conAviso.flatMap((o) => (o.id === descarteReciente && o.descartada ? filaDescartada(o) : filaOferta(o))));
+    : ordenar(todas.filter((o) => (aLaVista(o) && enFiltros(o) && enVista(o)) || (o.id === descarteReciente && o.descartada)));
+  $("filas").replaceChildren(...conAviso.map((o) => (o.id === descarteReciente && o.descartada ? filaDescartada(o) : tarjeta(o))));
   $("calificar-todas").hidden = !todas.some((o) => o.sin_puntuar && !o.descartada) || barra !== null || !$("sin-perfil").hidden
     || (!!usoActual && !usoActual.puntuar_ahora);
   $("vacio").hidden = lista.length > 0 || conAviso.length > 0;
   // RF-10.14q: si los puestos marcados dejan la lista sin nada, se dice por qué y qué hacer.
   $("vacio").textContent = !todas.length && puestos.some((p) => p.marcado) ? TEXTOS.listaVaciaPorPuestos : "Ninguna oferta cumple estos filtros.";
-  // RF-20.5, 7: si están en otra vista de «Mostrar», decir dónde y llevar a ellas.
-  const conCandidatura = vista.estado === "nuevas" ? todas.filter((o) => aLaVista(o) && enVista(o, "candidatura") && enBusqueda(o)).length : 0;
+  // RF-20.5, 7: si están en otro chip, decir dónde y llevar a ellas.
+  const conCandidatura = vista.estado === "nuevas" ? todas.filter((o) => aLaVista(o) && enFiltros(o) && enVista(o, "candidatura") && enBusqueda(o)).length : 0;
   if (!lista.length && conCandidatura) {
     const verlas = nodo("button", "Verlas", "secundario");
     verlas.type = "button";
     verlas.addEventListener("click", () => mostrarVista("candidatura"));
     $("vacio").replaceChildren(nodo("span", `No hay ofertas nuevas. Tienes ${conCandidatura} con candidatura. `), verlas);
   }
-  $("tabla").hidden = conAviso.length === 0;
+  $("filas").hidden = conAviso.length === 0;
   const pendientes = todas.filter((o) => o.sin_puntuar && !o.descartada).length;
   const n = lista.length === 1 ? "1 oferta" : `${lista.length} ofertas`;
   $("contador").textContent = pendientes ? `${n} · ${pendientes} sin compatibilidad en total` : n;
@@ -797,6 +800,39 @@ function casillaPuesto(p) {
   return l;
 }
 
+// Cuántos filtros tiene puestos cada sección del panel (RF-21.26).
+function contarFiltros() {
+  for (const s of document.querySelectorAll(".seccion-filtros")) {
+    let n = s.querySelectorAll("input[type=checkbox]:checked:not(#incluir-propias)").length
+      + s.querySelectorAll(".terminos > li:not(.suave)").length;
+    if (s.querySelector("#sueldo-minimo")?.value) n += 1;
+    const marca = s.querySelector("[data-cuenta]");
+    marca.textContent = String(n);
+    marca.hidden = !n;
+  }
+}
+$("formulario-busca").addEventListener("change", contarFiltros);
+$("formulario-busca").addEventListener("click", contarFiltros);
+
+// El panel tapa la página: lo que pasa mientras está abierto se dice también dentro.
+function avisarBusca(texto, esError) {
+  avisar(texto, esError);
+  const a = $("aviso-busca");
+  a.className = esError ? "error" : "suave";
+  a.textContent = texto || "";
+}
+
+function abrirFiltros() {
+  $("aviso-busca").textContent = "";
+  if (!$("que-buscas").open) $("que-buscas").showModal();
+}
+$("abrir-filtros").addEventListener("click", abrirFiltros);
+$("cerrar-filtros").addEventListener("click", () => $("que-buscas").close());
+window.addEventListener("hashchange", () => { if (location.hash === "#que-buscas") abrirFiltros(); });
+$("que-buscas").addEventListener("close", () => {
+  if (location.hash === "#que-buscas") history.replaceState(null, "", location.pathname + location.search);
+});
+
 function pintarPuestos() {
   const caja = $("casillas-puestos");
   caja.replaceChildren();
@@ -827,6 +863,7 @@ function pintarExcluidos() {
     li.append(nodo("span", t), quitar);
     ul.append(li);
   });
+  contarFiltros();
 }
 
 function pintarLugares() {
@@ -842,6 +879,7 @@ function pintarLugares() {
     li.append(nodo("span", l.texto), quitar);
     ul.append(li);
   });
+  contarFiltros();
 }
 
 function elegirLugar(l) {
@@ -858,9 +896,9 @@ function guardarLugares() {
   const elegidos = lugares.map(({ texto, tipo, codigo }) => ({ texto, tipo, codigo }));
   colaLugares = colaLugares.then(async () => {
     const r = await api("/api/preferencias", { metodo: "PUT", cuerpo: { ...guardadas, lugares: elegidos } });
-    if (!r.ok) return avisar(r.motivo, true);
+    if (!r.ok) return avisarBusca(r.motivo, true);
     guardadas = r.datos;
-    avisar("Guardado.");
+    avisarBusca("Guardado.");
     await cargarLista();
     const d = await lanzarPuntuacion("buscar");
     if (d && d.motivo === "en_marcha") repetirPuntuacion = true;
@@ -874,7 +912,7 @@ async function reconocerLugares() {
   const q = entrada.value.trim();
   if (!q) return;
   const r = await api(`/api/preferencias/lugares?q=${encodeURIComponent(q)}`);
-  if (!r.ok) return avisar(r.motivo, true);
+  if (!r.ok) return avisarBusca(r.motivo, true);
   const dudas = $("dudas-lugares");
   dudas.replaceChildren();
   const antes = lugares.length;
@@ -947,9 +985,15 @@ function pintarQueBuscas() {
   pintarPuestos();
   pintarExcluidos();
   pintarLugares();
-  $("grupos").replaceChildren(...GRUPOS.map(([clave, titulo]) =>
-    grupoCasillas(clave, titulo, opciones.grupos[clave] || [], guardadas[clave] || [],
-                  { origen: (guardadas.origen || {})[clave] })));
+  // Cada sección del panel dice en `data-grupos` cuáles de los grupos lleva (RF-21.26).
+  for (const caja of document.querySelectorAll("[data-grupos]")) {
+    for (const viejo of caja.querySelectorAll(":scope > [data-grupo]:not(.grupo-puestos)")) viejo.remove();
+    for (const clave of caja.dataset.grupos.split(" ")) {
+      const [, titulo] = GRUPOS.find(([c]) => c === clave);
+      caja.append(grupoCasillas(clave, titulo, opciones.grupos[clave] || [], guardadas[clave] || [],
+                                { origen: (guardadas.origen || {})[clave] }));
+    }
+  }
   // RF-14.41: «solo las que lo dicen», fuera de las casillas del grupo para que «Seleccionar todo» no la toque.
   for (const [clave, campo] of DICHAS) {
     const l = nodo("label", null, "casilla solo-dicho");
@@ -965,7 +1009,9 @@ function pintarQueBuscas() {
   $("incluir-propias").checked = guardadas.incluir_propias !== false;
   $("sueldo-minimo").value = guardadas.sueldo_minimo === null ? "" : guardadas.sueldo_minimo;
   const vacio = GRUPOS.every(([clave]) => !(guardadas[clave] || []).length) && !puestos.length && !lugares.length;
-  $("que-buscas").open = vacio || location.hash === "#que-buscas";   // abierto si aún no hay nada guardado
+  contarFiltros();
+  // Abierto desde «#que-buscas» o si aún no hay nada guardado.
+  if (location.hash === "#que-buscas" || (vacio && $("sin-perfil").hidden)) abrirFiltros();
 }
 
 $("formulario-busca").addEventListener("submit", async (e) => {
@@ -987,9 +1033,10 @@ $("formulario-busca").addEventListener("submit", async (e) => {
   $("guardar-busca").disabled = true;
   const r = await api("/api/preferencias", { metodo: "PUT", cuerpo: nuevas });
   $("guardar-busca").disabled = false;
-  if (!r.ok) return avisar(r.estado === 422 ? "Revisa el sueldo mínimo (un número positivo) y que puestos y términos no pasen de 80 letras." : r.motivo, true);
+  if (!r.ok) return avisarBusca(r.estado === 422 ? "Revisa el sueldo mínimo (un número positivo) y que puestos y términos no pasen de 80 letras." : r.motivo, true);
   guardadas = r.datos;
-  avisar("Guardado.");
+  avisarBusca("Guardado.");
+  $("que-buscas").close();   // la barra y la lista, a la vista
   pintarEnvio();   // RF-11.3: la copia de la regla no cambia sin su sí
   const espera = barraAvance($("avance"), "Buscando ofertas y calculando su compatibilidad", true);   // para que no parezca bloqueada
   try {
@@ -1001,7 +1048,7 @@ $("formulario-busca").addEventListener("submit", async (e) => {
 });
 
 // La vista cambia en el navegador: ninguna petición (RF-8.4c).
-for (const id of ["nota-min", "nota-max", "orden", "estado"]) $(id).addEventListener("change", leerCamposVista);
+for (const id of ["nota-min", "nota-max", "orden", "ver-propias", "ver-publico"]) $(id).addEventListener("change", leerCamposVista);
 $("vista").addEventListener("submit", (e) => e.preventDefault());
 $("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; pintarLista(); });
 
@@ -1017,7 +1064,9 @@ function mostrarSinPerfil() {
   $("sin-perfil-texto").textContent = TEXTOS.sinPerfil;
   $("sin-perfil-boton").textContent = TEXTOS.sinPerfilBoton;
   $("sin-perfil").hidden = false;
-  for (const id of ["entradilla", "que-buscas", "vista", "tabla", "vacio", "contador", "calificar-todas"]) {
+  if ($("que-buscas").open) $("que-buscas").close();
+  for (const id of ["entradilla", "busqueda", "abrir-filtros", "orden", "chips", "filtros-puestos", "filas", "vacio",
+                    "contador", "calificar-todas"]) {
     const el = $(id);
     if (el) el.hidden = true;
   }
@@ -1323,7 +1372,7 @@ async function pintarEnvio() {
   const r = await api("/api/envio");
   if (!r.ok) return;
   const caja = $("envio-cambiado");
-  $("envio").hidden = caja.hidden = !r.datos.filtros_cambiados;
+  $("envio").hidden = caja.hidden = !(r.datos.activo && r.datos.filtros_cambiados);
   if (caja.hidden) return;
   const si = nodo("button", TEXTOS.envio.aplicar);
   const no = nodo("button", TEXTOS.envio.noAplicar, "secundario");
@@ -1340,7 +1389,6 @@ async function pintarEnvio() {
 (async () => {
   if (!(await arrancar("/ofertas"))) return;
   pintarEnvio();
-  cabeceras();
   vista = leerVista();
   if (location.hash === "#anadir") abrirAnadir();
   // Todo lo que no depende entre sí, a la vez, y cada dato una sola vez (RF-10.22).

@@ -88,6 +88,22 @@ async function abrir(navegador, { perfil = 200, avance = [0, 0, 50, 50, 100] } =
     assert.equal(n['/api/perfil'], 1);
     // tandas nuevas: 50 y 100 (el 0 repetido y el 50 repetido no vuelven a pedirla) + el cierre
     assert.ok(n['/api/recomendaciones'] <= 4, `la lista no se repite sin tanda: ${n['/api/recomendaciones']}`);
+    // Spec 021, T05: chips, orden, buscador y el panel «Filtros» no piden nada al servidor (RF-8.4c).
+    const antes = JSON.stringify(n);
+    // Sin nada guardado, el panel sale abierto al entrar.
+    assert.ok(await p.locator('#que-buscas').isVisible());
+    await p.click('#cerrar-filtros');
+    await p.click('#chips [data-estado="descartadas"]');
+    await p.click('#chips [data-estado="nuevas"]');
+    await p.selectOption('#orden', 'compatibles');
+    await p.fill('#busqueda', 'cama');
+    await p.click('#abrir-filtros');
+    await p.check('#ver-publico');
+    await p.click('#cerrar-filtros');
+    assert.equal(await p.locator('.tarjeta-oferta').count(), 0, '«Empleo público» la esconde');
+    await p.click('#filtros-puestos button');
+    assert.equal(await p.locator('.tarjeta-oferta').count(), 1, '«Quitar» la devuelve');
+    assert.equal(JSON.stringify(n), antes, 'ninguna petición');
     await ctx.close();
 
     // Una petición que falla se ve como hoy: la pantalla carga, sin titular.

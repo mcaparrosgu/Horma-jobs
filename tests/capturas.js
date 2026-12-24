@@ -31,12 +31,12 @@ const docker = (args, input) => execFileSync('docker', args, { input, encoding: 
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
 
 // «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
-const abrirConCandidatura = async (p) => { await p.selectOption('#estado', 'candidatura'); await pulsar('button.chevron')(p); };
+const abrirConCandidatura = async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await pulsar('button.chevron')(p); };
 
 // Spec 012, bloque R: el detalle de la oferta n.º `i` de las que tienen candidatura, de más a menos compatible.
 const detalleDe = async (p, i) => {
   await p.selectOption('#orden', 'compatibles');
-  await p.selectOption('#estado', 'candidatura');
+  await p.locator('#chips [data-estado="candidatura"]').click();
   await p.waitForTimeout(500);
   await p.locator('button.chevron').nth(i).click();
   await p.waitForTimeout(800);
@@ -235,9 +235,13 @@ const pantallas = (candidatura) => [
   ['ofertas-detalle-no-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 3); } }],
   ['ofertas-detalle-fuera-de-lo-que-buscas', '/ofertas', { accion: async (p) => { await p.locator('button.chevron').last().click(); await p.waitForTimeout(800); } }],
   ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
-  ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
-  ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
-  ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#que-buscas > summary') }],
+  ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await p.waitForTimeout(800); } }],
+  ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.locator('#chips [data-estado="candidatura"]').click(); await p.waitForTimeout(800); } }],
+  // Spec 021, T05: el panel «Filtros» cerrado por secciones y con todas abiertas, y un filtro puesto a la vista.
+  ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#abrir-filtros'), ventana: true }],
+  ['ofertas-filtros-abiertos', '/ofertas', { ventana: true, accion: async (p) => { await pulsar('#abrir-filtros')(p);
+    await p.evaluate(() => document.querySelectorAll('.seccion-filtros').forEach((x) => { x.open = true; })); await p.waitForTimeout(500); } }],
+  ['ofertas-filtro-puesto', '/ofertas', { accion: async (p) => { await pulsar('#abrir-filtros')(p); await p.locator('#ver-propias').check(); await pulsar('#cerrar-filtros')(p); } }],
   ['ofertas-anadir', '/ofertas', { accion: pulsar('#abrir-anadir'), ventana: true }],
   ['ofertas-envio-boton', '/ofertas', { accion: abrirConCandidatura }],
   ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
@@ -270,7 +274,7 @@ const pantallas = (candidatura) => [
   ['envio-automatico-ventana', '/envio-automatico', { preparar: envioForzado({ activo: false, consentido: false }),
     accion: pulsar('#envio-estado input[type=checkbox]'), ventana: true }],
   ['entrevista-ajustes', ENTREVISTA, { accion: pulsar('#ajustes-entrevista summary') }],
-  ['ofertas-envio-cambiado', '/ofertas', { preparar: envioForzado({ activo: true, filtros_cambiados: true }), accion: pulsar('#que-buscas > summary') }],
+  ['ofertas-envio-cambiado', '/ofertas', { preparar: envioForzado({ activo: true, filtros_cambiados: true }) }],
   // Menú (spec 021, RF-21.10 a 21.15): a 320 px caben los cinco; al escribir en el móvil la barra se oculta.
   ['menu-estrecho', '/ofertas', { estrecho: true, ventana: true }],
   ['menu-escribiendo', '/candidaturas', { ventana: true, accion: async (p) => { await p.locator('#busqueda').focus(); await p.waitForTimeout(300); } }],
