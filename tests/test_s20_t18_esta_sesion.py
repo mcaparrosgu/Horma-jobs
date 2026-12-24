@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
-USUARIA = ("candidatura", "candidaturas", "configuracion", "entrevista", "envio-automatico", "ofertas", "perfil")
+USUARIA = ("candidatura", "candidaturas", "configuracion", "entrevista", "envio-automatico", "ofertas",
+           "perfil")
 ADMIN = ("ingesta", "costes", "catalogo", "envios")
 
 
