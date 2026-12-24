@@ -263,7 +263,8 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   8. (D-386) El primer requisito exigido «a medias»: máximo 69. Lo primero que se exige se toma como la
      experiencia central.
   9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
-     perfil y algo más («camarero de pisos» para un camarero): máximo 29.
+     perfil y algo más («camarero de pisos» para un camarero): máximo 29. Salvo (D-410) que otra parte del título,
+     tras «y» o «/», sea un puesto marcado en «Qué buscas» («recepción» cuenta como recepcionista).
   10. (D-402) Un título exigido «no»: máximo 29. Es título lo mismo que en la regla 4. (D-407) Lo mismo un permiso
       de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), solo si el perfil dice qué carnés tiene; sin ese dato,
       la nota queda como sin esta regla (el modelo marca «no» lo que no consta).

@@ -102,3 +102,16 @@ def test_con_experiencia_exigida_y_cubierta_o_en_el_mismo_puesto_el_suelo_sigue(
     assert _nota(50, ["es", "es"], "afin", requisitos=["Graduado en ESO", "Experiencia en sala"]) == 90
     assert _nota(50, ["es"], "afin", requisitos=["Formación y experiencia como camarero/a"]) == 90
     assert _nota(50, ["es"], "mismo_puesto", requisitos=["Graduado en ESO"]) == 90
+
+
+def test_si_otra_parte_del_titulo_es_un_puesto_que_busca_el_nombre_no_capa():
+    buscados = ("Camarera/o", "Recepcionista de hotel", "Jefe de sala")
+    for titulo in ("Camarero/a de pisos y recepción", "Camarero de pisos / Recepcionista de hotel",
+                   "Camarero/a de pisos y jefe/a de sala"):
+        assert _nota(35, [], "afin", titulo, marcados=buscados) == 50
+
+
+def test_otra_parte_que_no_busca_no_quita_el_tope():
+    assert _nota(35, [], "afin", "Camarero/a de pisos", marcados=("Camarera/o",)) == 29
+    assert _nota(35, [], "afin", "Camarero/a de pisos y lavandería", marcados=("Camarera/o",)) == 29
+    assert _nota(35, [], "afin", "Camarero/a de pisos y recepción", marcados=("Camarera/o",)) == 29

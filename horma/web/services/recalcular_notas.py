@@ -22,7 +22,8 @@ def recalcular(s: Session) -> None:
         requisitos = m["requisitos"] or []
         nota = acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
                            requisitos, m["nivel"], nivel, bool(perfil.experiencias),
-                           nombra_tu_puesto(m["titulo"], [e.puesto for e in perfil.experiencias]),
+                           nombra_tu_puesto(m["titulo"], [e.puesto for e in perfil.experiencias],
+                                            prefs.puestos, prefs.sinonimos),
                            casa_con_puestos(m["titulo"], prefs.puestos, familia_perfil=familia,
                                             familia_oferta=m["familia"], sinonimos=prefs.sinonimos),
                            dice_sus_carnes(perfil))
