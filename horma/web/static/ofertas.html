@@ -58,7 +58,7 @@
         <li><strong>Sin compatibilidad</strong>: ofertas que aún no la tienen. Horma la calcula sola al abrir esta pantalla o al guardar «Qué buscas»; también puedes pulsar «Puntuar ahora» en una concreta.</li>
         <li><strong>Cambiar la compatibilidad, el orden o lo que se muestra</strong> no gasta nada: solo reordena y filtra lo que ya tiene compatibilidad.</li>
         <li><strong>Descartar</strong> aparta una oferta de «Nuevas» sin borrarla: la encuentras en «Descartadas» y puedes recuperarla.</li>
-        <li><strong>Explicación</strong>: abre la oferta para ver por qué. Si no estás de acuerdo, pulsa «Corregir explicación».</li>
+        <li><strong>Explicación</strong>: abre la oferta para ver por qué. Si no estás de acuerdo, pulsa «Más» y «Corregir explicación».</li>
       </ul>
     </details>
 
@@ -190,14 +190,14 @@
       </div>
       <form id="formulario-url" role="tabpanel" aria-labelledby="pestana-url">
         <label for="url">Dirección de la oferta</label>
-        <div class="fila fila-url">
-          <input id="url" type="url" maxlength="2000" placeholder="https://…" autocomplete="off">
+        <input id="url" type="url" maxlength="2000" placeholder="https://…" autocomplete="off">
+        <p id="anadir-url-ayuda" class="suave"></p>
+        <div class="fila">
           <button id="enviar-url" type="submit">Añadir oferta</button>
         </div>
         <div id="lectura-url"></div>
         <span id="aviso-url" role="status"></span>
         <div id="repetida-url"></div>
-        <p id="anadir-url-ayuda" class="suave"></p>
       </form>
       <form id="formulario-texto" role="tabpanel" aria-labelledby="pestana-texto" hidden>
         <label for="texto">Texto de la oferta</label>

@@ -290,6 +290,11 @@ details.grupo > .casillas{
 .detalle .porque-cuerpo p{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; }
 .detalle .porque-cuerpo .motivos{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; padding-left: 1.2rem; }
 .detalle .acciones{ display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 14rem; }
+.detalle .porque-cuerpo .faltan{ margin: 0; padding-left: 1.2rem; line-height: 1.55; }
+.acciones-mas{ display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.tarjeta-oferta[data-abierta="si"] > :is(.motivo, .linea-falta){ display: none; }
+#formulario-url > input{ width: 100%; }
+dialog.ventana.ventana-carta{ width: min(32rem, 94vw); }
 details.porque > summary{ color: var(--ink); font-size: 0.9rem; }
 .porque-cuerpo{ margin-top: 0.4rem; display: grid; gap: 0.4rem; }
 
@@ -490,8 +495,7 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .detalle .porque-cuerpo{ flex: 0 0 auto; }
   input[type="file"]::file-selector-button{ padding: 0 12px; margin-right: 8px; font-size: 14px; }
   .detalle .acciones button, .detalle .acciones .boton{ min-height: 48px; width: 100%; }
-  .detalle .acciones :is(.primario-mov, .casilla-carta, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* la casilla, justo antes del botón; su aviso, justo después */
-  .detalle .acciones .corregir{ order: 1; }
+  .detalle .acciones :is(.primario-mov, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* lo principal, arriba; su aviso, justo después */
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
 }
 /* Con poca altura (horizontal o con zoom) una cabecera fija come la pantalla: no se fija (RF-20.27, WCAG 1.4.10). */

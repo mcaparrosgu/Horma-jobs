@@ -175,7 +175,7 @@ def test_el_manifiesto_y_los_theme_color_son_los_de_2c(cliente):
 
 def test_el_service_worker_precarga_tokens_tema_y_fuentes_con_cache_nueva():
     js = leer("sw.js")
-    assert 'const VERSION = "horma-v7"' in js
+    assert 'const VERSION = "horma-v8"' in js
     for archivo in ("/static/tokens.css", "/static/estilo.css", "/static/tema.js", "/static/offline.html",
                     *(f"/static/fuentes/{f}" for f in FUENTES)):
         assert archivo in js, archivo

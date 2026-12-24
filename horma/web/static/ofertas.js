@@ -151,9 +151,33 @@ async function prepararSobre(o, repetir, conExtracto, sinCarta = false, esperar 
   return r;
 }
 
+// «Sin carta, solo el CV» se elige al preparar, no antes (RF-21.31). Devuelve null si cierra sin elegir.
+function elegirCarta(titulo) {
+  return new Promise((resolver) => {
+    const v = nodo("dialog", null, "ventana ventana-carta");
+    v.setAttribute("aria-labelledby", "carta-titulo");
+    const h = nodo("h3", titulo, "titulo-oferta");
+    h.id = "carta-titulo";
+    let eleccion = null;
+    const boton = (texto, clase, valor) => {
+      const b = nodo("button", texto, clase);
+      b.type = "button";
+      b.addEventListener("click", () => { eleccion = valor; v.close(); });
+      return b;
+    };
+    const fila = nodo("div", null, "fila");
+    fila.append(boton(TEXTOS.conCarta, "", false), boton(TEXTOS.sinCarta, "secundario", true),
+                boton("Cancelar", "boton-texto", null));
+    v.append(h, fila);
+    v.addEventListener("close", () => { v.remove(); resolver(eleccion); });
+    document.body.append(v);
+    v.showModal();
+  });
+}
+
 // «Envíala por mí» (RF-11.2): la primera vez pide el consentimiento; después prepara la candidatura, si no existe,
 // y la deja para enviar. Todavía no se envía nada.
-function botonEnviala(o, sinCarta) {
+function botonEnviala(o) {
   const b = nodo("button", TEXTOS.envio.enviala, "secundario");
   b.type = "button";
   b.addEventListener("click", async (e) => {
@@ -167,10 +191,15 @@ function botonEnviala(o, sinCarta) {
     }
     let id = o.candidatura && o.candidatura.estado !== "cerrada" ? o.candidatura.id : null;
     if (id === null) {
-      const r = await prepararSobre(o, false, false, sinCarta());
+      const sinCarta = await elegirCarta(TEXTOS.envio.enviala);
+      if (sinCarta === null) {
+        b.disabled = false;
+        return;
+      }
+      const r = await prepararSobre(o, false, false, sinCarta);
       if (r.ok && r.pedir) {
         b.disabled = false;
-        return pedirTexto(o, r.pedir, sinCarta());
+        return pedirTexto(o, r.pedir, sinCarta);
       }
       if (!r.ok) {
         b.disabled = false;
@@ -194,22 +223,19 @@ function accionesCandidatura(o, contenedor) {
   const b = nodo("button", usoActual ? botonDePreparar(usoActual) : "Preparar candidatura", "primario-mov");
   b.type = "button";
   let repetir = false;
-  const sinCarta = nodo("input");   // T23: solo el CV, sin llamada ni PDF de la carta
-  sinCarta.type = "checkbox";
-  const etiqueta = nodo("label", null, "casilla casilla-carta");   // el componente de casilla de la guía
-  etiqueta.append(sinCarta, nodo("span", TEXTOS.sinCarta));
-  contenedor.append(etiqueta);
   const junto = usoActual ? textoJuntoAPreparar(usoActual) : "";
   b.junto = junto ? nodo("p", junto, "suave junto-preparar") : null;   // va justo debajo del botón
   const preparar = async (boton, guardar) => {
+    const sinCarta = await elegirCarta(boton === b ? boton.textContent : USO.guardarOferta);
+    if (sinCarta === null) return;
     boton.disabled = true;
     const texto = boton.textContent;
     if (o.sin_texto_completo) boton.textContent = TEXTOS.leyendoOriginal;
-    const r = await prepararSobre(o, repetir, false, sinCarta.checked, guardar);
+    const r = await prepararSobre(o, repetir, false, sinCarta, guardar);
     boton.textContent = texto;
     if (r.ok && r.pedir) {
       boton.disabled = false;
-      pedirTexto(o, r.pedir, sinCarta.checked);
+      pedirTexto(o, r.pedir, sinCarta);
       return;
     }
     if (r.ok) {
@@ -223,7 +249,7 @@ function accionesCandidatura(o, contenedor) {
       boton.textContent = "Preparar otra igualmente";
       const a = nodo("a", "Ver cerradas", "bloque");
       a.href = "/candidaturas";
-      contenedor.append(a);
+      b.after(a);
     } else if (r.estado === 409) {   // el margen cambió mientras miraba: se repinta con lo de ahora
       await leerUso();
       pintarAvisosDeUso();
@@ -241,6 +267,11 @@ function accionesCandidatura(o, contenedor) {
     caja.append(nodo("p", USO.gratuitoOferta, "suave"), guardar, accionesGratuito(trasCanjear));
     b.after(caja);
   });
+  if (sinPlan) {   // «Guardar» (RF-17.21): con margen o sin cupo no hace falta, ya lo es el botón principal (S6)
+    b.guardar = nodo("button", "Guardar", "secundario");
+    b.guardar.type = "button";
+    b.guardar.addEventListener("click", (e) => { e.stopPropagation(); preparar(b.guardar, true); });
+  }
   return b;
 }
 
@@ -410,7 +441,16 @@ function pintarMotivos(caja, explicacion) {
 }
 
 // --- Detalle de cada oferta ----------------------------------------------------------------------
-// Contenido de la fila desplegada (RF-6.5d): a la izquierda el porqué; a la derecha, las acciones.
+// «Te falta o no consta» (RF-21.30): los eliminatorios, lo exigido que no consta (RF-12.40) y las condiciones
+// (RF-12.25), sin repetir. Con los datos de la lista, sin llamar al modelo.
+function faltasDe(o) {
+  const eliminatorios = (o.eliminatorios || []).map((e) => e.mensaje);
+  const noConsta = (o.no_consta || []).filter((x) => !eliminatorios.some((m) => m.includes(x.requisito)))
+    .map((x) => TEXTOS.tambienPide(x.requisito, x.a_medias));
+  return [...new Set([...eliminatorios, ...noConsta, ...(o.faltas || [])])];
+}
+
+// A la izquierda el porqué (RF-21.30); a la derecha, una acción de color, «Ver oferta original» y «Más» (RF-21.29).
 function detalle(o) {
   const cont = nodo("div", null, "detalle");
   const izq = nodo("div", null, "porque-cuerpo");
@@ -423,13 +463,20 @@ function detalle(o) {
       izq.append(nodo("p", usoActual && usoActual.aviso === "sin_plan" ? USO.sinPuntuarGratuito : TEXTOS.sinNota));
       return;
     }
-    if (o.retirada) {
-      izq.append(nodo("p", o.explicacion || TEXTOS.explicacionRetirada, "suave"));
-    } else {
-      pintarMotivos(izq, o.explicacion);
-      for (const x of o.no_consta || []) izq.append(nodo("p", TEXTOS.tambienPide(x.requisito, x.a_medias), "suave"));   // RF-12.40
-      if (o.cita_perfil) izq.append(nodo("p", `De tu perfil: «${o.cita_perfil}»`, "suave"));
-      if (o.cita_oferta) izq.append(nodo("p", `De la oferta: «${o.cita_oferta}»`, "suave"));
+    if (o.retirada) izq.append(nodo("p", o.explicacion || TEXTOS.explicacionRetirada, "suave"));
+    else pintarMotivos(izq, o.explicacion);
+    const faltan = faltasDe(o);
+    if (faltan.length) {
+      const lista = nodo("ul", null, "faltan");
+      lista.append(...faltan.map((f) => nodo("li", f)));
+      izq.append(nodo("span", TEXTOS.teFalta, "etiqueta-mono"), lista);
+    }
+    if (!o.retirada && (o.cita_perfil || o.cita_oferta)) {
+      const citas = nodo("details", null, "citas-porque");
+      citas.append(nodo("summary", TEXTOS.deDondeSale));
+      if (o.cita_perfil) citas.append(nodo("p", `De tu perfil: «${o.cita_perfil}»`, "suave"));
+      if (o.cita_oferta) citas.append(nodo("p", `De la oferta: «${o.cita_oferta}»`, "suave"));
+      izq.append(citas);
     }
     if (o.desfasado) izq.append(nodo("p", TEXTOS.desfasada, "suave"));
     if (o.correccion) {
@@ -444,30 +491,40 @@ function detalle(o) {
   const original = nodo("button", "Ver oferta original", "secundario");
   original.type = "button";
   original.addEventListener("click", (e) => { e.stopPropagation(); verOriginal(o.id); });
+  const mas = nodo("details", null, "mas-acciones");   // «Más» usa el Plegable de la guía (RF-20.16)
+  const resumen = nodo("summary", "Más");
+  const menu = nodo("div", null, "acciones-mas");
+  mas.append(resumen, menu);
+  const descarte = botonDescartar(o);
+  const enMas = [];   // lo que va a «Más», en este orden
 
   if (o.sin_puntuar) {
     dch.append(botonPuntuarAhora(o), original);
+    if (descarte && !o.descartada) enMas.push(descarte);
   } else {
-    const corregir = nodo("button", "Corregir explicación", "secundario corregir");
+    const corregir = nodo("button", "Corregir explicación", "secundario");
     corregir.type = "button";
     corregir.addEventListener("click", (e) => {
       e.stopPropagation();
       corregir.hidden = true;
+      mas.open = false;
       const f = formularioCorreccion(o, () => {
         f.remove();
         corregir.hidden = false;
+        resumen.focus();
       });
       izq.append(f);
+      f.querySelector("input").focus();
     });
-    dch.append(corregir);
-    if (o.nota_usuaria !== null && o.nota_usuaria !== undefined) dch.append(botonQuitarNota(o));
     if (preguntarPerfil === o.id) izq.append(preguntaGuardarEnPerfil(o));
-    if (!o.descartada) dch.append(accionCandidatura(o, dch));
+    const enviala = o.descartada ? [] : accionCandidatura(o, dch);
     dch.append(original);
+    enMas.push(...enviala.slice(0, -1), ...(descarte && !o.descartada ? [descarte] : []), corregir, ...enviala.slice(-1));
+    if (o.nota_usuaria !== null && o.nota_usuaria !== undefined) enMas.push(botonQuitarNota(o));
   }
-  const descarte = botonDescartar(o);
-  if (descarte) dch.append(descarte);
-  if (!o.sin_puntuar && !o.descartada) dch.append(nodo("p", TEXTOS.eligeCv, "suave"));
+  if (descarte && o.descartada) dch.append(descarte);   // «Recuperar», a la vista
+  menu.append(...enMas);
+  if (enMas.length) dch.append(mas);
   return cont;
 }
 
@@ -528,31 +585,31 @@ function botonPuntuarAhora(o) {
 }
 
 // Estado de la candidatura (RF-8.6): con una abierta, «Ver candidatura» sustituye a «Preparar candidatura».
+// Pone el botón de color en `contenedor` y devuelve lo que va a «Más»: «Guardar», si cabe, y «Envíala por mí».
 function accionCandidatura(o, contenedor) {
   const c = o.candidatura;
   if (c && c.estado !== "cerrada") {
     const a = nodo("a", "Ver candidatura", "boton");
     a.href = `/candidaturas/${c.id}`;
     contenedor.append(a);
-    return botonEnviala(o, () => false);
+    return [botonEnviala(o)];
   }
   const preparar = accionesCandidatura(o, contenedor);
-  const sinCarta = contenedor.querySelector(".casilla-carta input");
   contenedor.append(preparar);
   if (preparar.junto) preparar.after(preparar.junto);
-  return botonEnviala(o, () => sinCarta.checked);
+  return [...(preparar.guardar ? [preparar.guardar] : []), botonEnviala(o)];
 }
 
 // «Descartar» (RF-8.6b) y «Recuperar» (RF-8.6d). Una oferta con candidatura abierta no se descarta.
 function botonDescartar(o) {
   if (o.descartada) {
-    const b = nodo("button", "Recuperar", "boton-texto");
+    const b = nodo("button", "Recuperar", "secundario");
     b.type = "button";
     b.addEventListener("click", (e) => { e.stopPropagation(); recuperar(o); });
     return b;
   }
   if (o.candidatura && o.candidatura.estado !== "cerrada") return null;
-  const b = nodo("button", "Descartar", "boton-texto");
+  const b = nodo("button", "Descartar", "secundario");
   b.type = "button";
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
@@ -597,7 +654,7 @@ function filaDescartada(o) {
 // La tarjeta (RF-21.27): título, empresa y lugar; la nota con su palabra; el primer motivo; y, si constan, sueldo y
 // fecha. Lo que la oferta no dice no ocupa sitio; lo de RF-21.28 no se pliega nunca.
 function tarjeta(o) {
-  const li = nodo("li", null, "tarjeta-oferta");
+  const li = nodo("li", null, "tarjeta-oferta");   // abierta, el detalle ya dice el motivo y lo que falta
   const cabecera = nodo("div", null, "tarjeta-cabecera");
   const quien = nodo("div");
   quien.append(nodo("h2", o.titulo || "Sin título", "titulo-oferta"));   // el enlace de origen va en «Ver oferta original»
@@ -632,8 +689,8 @@ function tarjeta(o) {
     if (o.veredicto) linea(o.veredicto, "veredicto");
     const motivo = (o.explicacion || "").split("\n")[0];
     if (motivo) li.append(nodo("p", motivo, "motivo"));
-    if (o.faltas?.length) linea(o.faltas.join(" · "));
-    for (const e of o.eliminatorios || []) linea(e.mensaje);   // RF-13.23
+    if (o.faltas?.length) linea(o.faltas.join(" · "), "linea-falta");
+    for (const e of o.eliminatorios || []) linea(e.mensaje, "linea-falta");   // RF-13.23
     if (o.pide_menos) linea(TEXTOS.pideMenos);
     if (o.nota_usuaria !== null && o.nota_usuaria !== undefined) {   // las dos notas y su motivo, sin abrir nada
       linea(TEXTOS.tuNota(o.nota_usuaria, o.nota));
@@ -663,6 +720,7 @@ function tarjeta(o) {
   li.append(det);
   const alternar = (abrir) => {
     det.hidden = !abrir;
+    li.dataset.abierta = abrir ? "si" : "no";
     chevron.setAttribute("aria-expanded", String(abrir));
     if (abrir) abiertas.add(o.id);
     else abiertas.delete(o.id);
