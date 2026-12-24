@@ -28,9 +28,10 @@ SUELO_AFIN_MARCADO = 50         # regla 2: sin requisitos, puesto afín que tien
 
 _TITULACION = re.compile(r"(grado|master|licenciatura|ingenieria|diplomatura|doctorado|ciclo|bachillerato|"
                          r"fp|titulo)\b")
-_ESTUDIOS = re.compile(r"(estudios|certificad|certificacion|titulo|titulacion|graduado|educacion|"
-                       r"escolaridad|e\.?s\.?o\b|egb|primera etapa|formacion|grado|master|licenciatura|ingenieria|diplomatura|"
-                       r"doctorado|ciclo|bachiller|fp\b)")
+_ESTUDIOS = re.compile(
+    r"(estudios|certificad|certificacion|titulo|titulacion|graduado|educacion|escolaridad|e\.?s\.?o\b|egb|"
+    r"primera etapa|formacion|grado|master|licenciatura|ingenieria|"
+    r"diplomatura|doctorado|ciclo|bachiller|fp\b)")
 _PERMISO_DE_CONDUCIR = re.compile(r"(imprescindible )?(permisos?|carnet|carne) (de )?condu")
 
 

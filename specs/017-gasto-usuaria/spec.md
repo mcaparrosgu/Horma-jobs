@@ -61,7 +61,7 @@ ven.
   | Tope del día con saldo de paquete | 2 USD | 0,50 USD |
   | Lo que Horma hace sola, al día | 0,10 USD | 0 USD (sus 10 más parecidas, una vez; RF-17.11b) |
 
-  Pase: 30 días. Paquete: 5 candidaturas y 1,2 USD. Los precios (9,99 € el pase y 3,99 € el paquete, con IVA) llegan
+  Pase: 30 días. Paquete: 5 candidaturas y 1,2 USD. Los precios (12,99 € el pase y 3,99 € el paquete, con IVA) llegan
   con el cobro.
 - **RF-17.4** El periodo DEBERÁ ser, con pase, el del pase y, en el gratuito, el mes natural en hora de Madrid. El día
   DEBERÁ ser el natural (RF-10.9). Las candidaturas del pase que no use NO DEBERÁN pasar al periodo siguiente
@@ -119,7 +119,7 @@ ven.
   cobre; entonces DEBERÁ salir el primero, antes de «Guardar oferta» (D-277, D-288).
 - **RF-17.16b** *(Gratuito; F8, apartado 8.)* Sin pase ni saldo de paquete, «Preparar candidatura» DEBERÁ decir:
   «Preparamos tu CV y tu carta para esta oferta, con la cita de cada línea. Mira un ejemplo.», con, por este orden,
-  «5 candidaturas · 3,99 €» y «Pase de 30 días · 9,99 €» (que NO DEBERÁN verse MIENTRAS Horma no cobre), «Ver un
+  «5 candidaturas · 3,99 €» y «Pase de 30 días · 12,99 €» (que NO DEBERÁN verse MIENTRAS Horma no cobre), «Ver un
   ejemplo», «Guardar oferta» y el enlace «Tengo un código».
 - **RF-17.16c** *(Candidatura de ejemplo; D-287.)* «Ver un ejemplo» DEBERÁ abrir una candidatura fija, la misma para
   todas, con una persona y una oferta inventadas: su CV y su carta con la cita de cada línea, en solo lectura y
@@ -332,7 +332,7 @@ lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
   fusionada y examinada: si no, se mediría un `matcher` que va a cambiar. El registro y el tramo 1 no lo tocan.
 
 ## Fuera de alcance
-- El cobro: Stripe con pago único, el botón «Pagar 9,99 €», los precios y su cambio en Admin, la confirmación, el
+- El cobro: Stripe con pago único, el botón «Pagar 12,99 €», los precios y su cambio en Admin, la confirmación, el
   desistimiento, la factura y el correo de tres días antes de acabar el pase (F8, apartados 7 y 8): spec 019, paso 8b
   del PRD (D-297), especificado en `specs/019-cobro/` (RF-19.1 a 19.19). Hasta que se encienda, el pase solo llega
   por código y los botones de compra no se ven.

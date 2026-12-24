@@ -29,7 +29,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T00 — 🛑 Aclaraciones, spec, plan y tareas, firmadas por Mar el 23-dic, por su resumen de una página (D-401).
 
 ### B · `rediseno-base` · 24-dic
-- [ ] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
+- [x] T01 — Base visual (RF-21.1 a 21.9) y muestra del acento.
   1. Tokens: `--accent` y `--accent-strong`, y los que hoy repiten el color (`--bar-fill`, `--tab-active-bg`…) derivados de
      ellos con `var()`; los cuatro radios, la sombra, el borde de panel y la escala de letra. Claro y oscuro.
   2. Componentes de hoy con los tokens nuevos, `theme-color` y `manifest.webmanifest`. La pista de las barras, más clara:
@@ -43,9 +43,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     calculado de las dos parejas, de los bordes de campo y de las barras (≥ 4,5 en texto, ≥ 3 en lo demás); radios solo de
     token; una sola sombra y solo en lo que flota. Se adaptan `test_f6_rediseno.py`, `test_s7_t36_ajustes.py`,
     `test_f7_ajustes.py` y `test_f8_c_pantallas.py`.
+  - Auditoría (23-dic): la primera pasada no dejó tipos de fallo que no estuvieran en `main`; `auditoria.js`, corregido.
+  - Colores (23-dic, D-404; RF-21.1 y 21.2): un solo verde, fondos y zonas nuevos e iconos de la app. La muestra del paso 4, quitada.
 
 ### N · `rediseno-menu` · 25-dic
-- [ ] T02 — Menú flotante y las dos direcciones nuevas de RF-21.16 que ya tienen página (RF-21.10 a 21.16).
+- [x] T02 — Menú flotante y las dos direcciones nuevas de RF-21.16 que ya tienen página (RF-21.10 a 21.16).
   - «Entrevista» sale de `perfil.html` a su página, con la vista de hoy. «Envío automático» llega en T04.
   - **Test:** cinco destinos, en orden, con `aria-current`; `/perfil/entrevista` redirige; a 320 y 390 px caben los cinco
     sin desplazamiento; con foco en el último botón de cada pantalla, la barra no lo tapa; el tema se dice y se guarda; el
@@ -95,7 +97,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     los precios, con IVA y «Todavía no se vende»; ni «Envíala por mí» ni nada que Horma no haga; sin recursos de fuera.
 
 ### A · «Avísame»
-- [ ] T10 — `avisame-servidor` · 30-dic a 2-ene · carril B (recomendado). Migración 0072, rutas, confirmación, alta, baja,
+- [x] T10 — `avisame-servidor` · 30-dic a 2-ene · carril B (recomendado). Migración 0072, rutas, confirmación, alta, baja,
   borrado por plazo, topes, contador y la excepción de RT-20 (RF-21.48 y 21.49, 21.51 a 21.53, 21.55 a 21.57). Matiza RT-20
   en `system.md`.
   - **Test:** apagado, 404; pedir no deja la dirección en ninguna tabla ni en el registro; enlace caducado, manipulado o de
@@ -104,6 +106,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     ningún otro; subir y bajar la migración.
 - [ ] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
   21.52, 21.53, 21.58 y 21.59).
+  - **Rutas (hechas en T10):** `GET /api/avisame` → `{texto, version}` del consentimiento (404: sin botón);
+    `POST /api/avisame/clic` `{plan}`; `POST /api/avisame` `{correo, plan, consentimiento: true}`;
+    `POST /api/avisame/confirmar` `{token}`; `POST /api/avisame/baja` `{token}`. `plan` es `pase` o `paquete`; las que
+    responden texto, en `mensaje` (errores, en `detail`).
+  - **Enlaces:** `/aviso#confirmar=<token>` y `/aviso#borrar=<token>`. La página de borrarse abre también con
+    `HORMA_AVISAME` apagado (RF-21.48).
   - 🛑 Antes de encender: Mar aprueba los textos (aclaraciones, M2), la política nueva está publicada y SES ha pasado su
     prueba real, con las direcciones de prueba de AWS y con el correo de Mar.
   - **Test:** sin casilla no se envía; abrir el enlace no confirma ni borra; el plan elegido llega hasta la fila; el clic se
@@ -137,3 +145,4 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T14 — 🛑 Puerta del paso 13: un solo lote de Mar en el servidor, unos 30 minutos, en el ordenador y en su móvil: el
   recorrido entero (entrar, filtrar, abrir una oferta, preparar, revisar, responder una pregunta dictando, mirar el
   envío, Cuenta) y «Avísame» con su correo (pedir, confirmar, borrarse).
+  - Cubre también lo que quedaba de 016 T16 y 020 T21 (D-405): móvil y dictado; 390 y 1280 px, en claro y en oscuro.

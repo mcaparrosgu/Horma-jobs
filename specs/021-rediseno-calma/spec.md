@@ -30,16 +30,20 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 ## Requisitos (EARS)
 
 ### B · Base visual (R23; cambia RF-6.1 a 6.2c)
-- **RF-21.1** Los colores de acento DEBERÁN salir de dos tokens: `--accent` (relleno) y `--accent-strong` (líneas, foco,
-  enlaces y barras). Ningún otro token ni archivo DEBERÁ repetir su valor. *(Cambia RF-6.1b y 6.1c.)*
+- **RF-21.1** Todo lo que lleve color (barras de compatibilidad y de avance, deslizador, etiquetas, botones, pestaña
+  activa y casillas marcadas) DEBERÁ usar un solo verde, el token `--accent` (`#C2F8CB`). Su tono fuerte,
+  `--accent-strong` (`#1F7A3A` en claro; el mismo verde en oscuro), DEBERÁ quedar para bordes finos, líneas de selección
+  y foco. Ningún otro token ni archivo DEBERÁ repetir esos valores. Los textos y enlaces DEBERÁN ir en el color del
+  texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
+- **RF-21.2** En claro, el verde NUNCA DEBERÁ ser la única señal: todo relleno DEBERÁ llevar borde fino de
+  `--accent-strong` (3:1). En oscuro, sin borde. *(Sustituye RF-6.7d.)*
 
-  | Acento | Relleno | Tono fuerte en claro | En oscuro |
-  |---|---|---|---|
-  | Verde (de fábrica) | `#C2F8CB` | `#1F7A3A` (4,97:1 sobre el fondo) | el relleno (16,58:1) |
-  | Cian | `#B2FFFF` | `#0B6E75` (5,54:1 sobre el fondo) | el relleno (17,57:1) |
+  | Tema | Fondo | Zonas (paneles y lo que agrupa) | Borde de zona | Texto |
+  |---|---|---|---|---|
+  | Claro | `#FBFBFB` | `#FFFFFF`, sin sombra | `#DEE0E2` | `#1A1C1E` |
+  | Oscuro | `#0F1113` | `#1A1D20`, sin sombra | gris neutro | claro, neutro |
 
-- **RF-21.2** El relleno NUNCA DEBERÁ ser la única señal sobre fondo claro: ni barra, ni foco, ni enlace, ni borde.
-  *(Sustituye RF-6.7d.)*
+  Los demás grises DEBERÁN ser neutros.
 - **RF-21.3** Los radios DEBERÁN salir de cuatro tokens: 8 px (campos), 12 px (botones y paneles), 20 px (ventanas y
   menú) y píldora (chips). *(Sustituye el radio 0 de la 006.)*
 - **RF-21.4** Los paneles y separadores DEBERÁN llevar borde gris claro; los campos, un borde de al menos 3:1 con su
@@ -151,12 +155,14 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   servidas por Horma, con texto alternativo y tamaño reservado. La portada NO DEBERÁ decir nada que Horma no haga hoy (P9), tampoco el envío automático.
 - **RF-21.46** La línea «Al entrar aceptas…» (RF-19.23) DEBERÁ verse entera junto a **cada** botón de entrar.
 - **RF-21.47** Los precios DEBERÁN decir, a la vista: «Todavía no se vende» y, por opción, lo que incluye:
-  - «Pase de 30 días · 9,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.»
+  - «Pase de 30 días · 12,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.»
   - «Paquete de 5 candidaturas · 3,99 € (IVA incluido) · No caduca.»
 
 ### A · «Avísame cuando se pueda comprar» (D-394 y D-399; NFR-04; RF-024)
 - **RF-21.48** *(Interruptor.)* «Avísame» DEBERÁ depender de `HORMA_AVISAME`, apagado de fábrica. Apagado, la portada enseña
-  los precios sin botón y las rutas responden 404.
+  los precios sin botón y las rutas responden 404,
+  salvo la de borrarse (y su página), que DEBERÁ funcionar siempre (RF-21.53); el borrado por plazo y por rebote o queja
+  sigue (RF-21.55; S25).
 - **RF-21.49** *(Clics.)* CUANDO alguien pulse «Avísame cuando se pueda comprar», Horma DEBERÁ sumar uno al contador de ese
   plan y día, una vez por carga de página, sin guardar IP, cookie ni identificador, y abrir el formulario.
 - **RF-21.50** *(Formulario.)* DEBERÁ tener el correo, la casilla sin marcar y el botón, con estos textos:
@@ -187,7 +193,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   esa fila NO se reintenta y se borra en su plazo.
   > **Asunto:** Ya se puede comprar en Horma
   > Hola:
-  > Nos pediste que te avisáramos: ya se puede comprar [el pase de 30 días, 9,99 € / el paquete de 5 candidaturas,
+  > Nos pediste que te avisáramos: ya se puede comprar [el pase de 30 días, 12,99 € / el paquete de 5 candidaturas,
   > 3,99 €], IVA incluido. Está en hormajobs.com.
   > Este es el único correo que te enviamos por esto: al enviártelo borramos tu dirección.
   > ¿Quieres asegurarte? Bórrala aquí: [enlace]

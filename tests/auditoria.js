@@ -6,7 +6,11 @@ const auditar = async (p) => {
     const out = [];
     const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[hidden]'); };
-    const rgba = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0];
+    // `oklch()` y `color()` llegan tal cual del estilo calculado: se pintan en un lienzo para leer su color real.
+    const lienzo = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const pintado = (c) => { lienzo.clearRect(0, 0, 1, 1); lienzo.fillStyle = c; lienzo.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = lienzo.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+    const rgba = (c) => { const m = c.match(/^rgba?\(([^)]+)\)/); if (!m) return pintado(c);
       const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] === undefined ? 1 : v[3]]; };
     const mezcla = (f, b) => [0, 1, 2].map((i) => f[i] * f[3] + b[i] * (1 - f[3])).concat([1]);
     const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
@@ -54,21 +58,37 @@ const auditar = async (p) => {
   await p.keyboard.press('Shift');   // modo teclado: el foco puesto desde el código enseña `:focus-visible`
   const foco = await p.evaluate(async () => {
     const out = []; const sel = 'a[href], button, input:not([type=hidden]), select, textarea, summary';
-    const lista = [...document.querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+    // Con una ventana modal abierta, lo de fuera no puede recibir el foco (y la ventana va por encima de la cabecera).
+    const modal = document.querySelector('dialog:modal');
+    const lista = [...(modal || document).querySelectorAll(sel)].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !el.disabled && !el.closest('[hidden]') && !el.closest('details:not([open]) > :not(summary)'); });
+    // Solo la cabecera de arriba tapa por arriba: el menú lateral ocupa casi todo el alto y va al lado (RF-21.11).
     const cab = document.querySelector('.cabecera'); const fija = cab && getComputedStyle(cab).position !== 'static';
-    const alto = fija ? cab.getBoundingClientRect().height : 0;
+    const alto = fija && cab.getBoundingClientRect().height < 200 ? cab.getBoundingClientRect().height : 0;
+    const barra = document.querySelector('.con-menu nav');   // en el móvil, el menú flota abajo (RF-21.13)
     for (const el of lista.slice(0, 80)) {
       el.focus({ preventScroll: false });
       await new Promise((r) => setTimeout(r, 0));
       if (document.activeElement !== el) { out.push(`no recibe el foco: ${el.tagName.toLowerCase()}#${el.id} «${(el.textContent || '').trim().slice(0, 25)}»`); continue; }
       const s = getComputedStyle(el);
-      const visible = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
+      // En los rangos el contorno va en el tirador (`::-webkit-slider-thumb`): se comprueba aparte, comparando la imagen.
+      const visible = el.type === 'range' || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
       if (!visible) out.push(`foco invisible: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} «${(el.textContent || '').trim().slice(0, 25)}»`);
-      if (alto && !el.closest('.cabecera') && el.getBoundingClientRect().top < alto - 1) out.push(`foco bajo la cabecera: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
+      if (alto && !modal && !el.closest('.cabecera') && el.getBoundingClientRect().top < alto - 1) out.push(`foco bajo la cabecera: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
+      const abajo = barra && getComputedStyle(barra).position === 'fixed' && getComputedStyle(barra).display !== 'none' && barra.getBoundingClientRect();
+      if (abajo && abajo.width > abajo.height && !modal && !el.closest('.cabecera') && el.getBoundingClientRect().bottom > abajo.top + 1) out.push(`foco bajo el menú: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`);
     }
     return out;
   });
+  // Foco de los rangos: la imagen del control con foco tiene que ser distinta de la de sin foco.
+  const modal = await p.locator('dialog:modal').count();
+  for (const rango of await p.locator(`${modal ? 'dialog:modal ' : ''}input[type=range]:visible`).all()) {
+    await rango.evaluate((el) => el.blur());
+    const sin = await rango.screenshot();
+    await rango.focus();
+    if (sin.equals(await rango.screenshot())) foco.push(`foco invisible: input#${await rango.getAttribute('id')}`);
+    await rango.evaluate((el) => el.blur());
+  }
   return [...fallos, ...foco];
 };
 module.exports = { auditar };
