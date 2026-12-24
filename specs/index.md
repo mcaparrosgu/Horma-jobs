@@ -28,27 +28,27 @@ están archivados (D-168): el archivo lo dice y la versión completa está en el
 
 Formato: carpeta — qué es. **Estado.**
 - `000-cimientos/` — base, contrato y `extractor-oferta`. **Construida.**
-- `001-ofertas/` — fuentes, ingesta y auditoría de ofertas. **Construida y verificada (evals reales, 14-nov).**
-- `002-perfil-recomendacion/` — perfil desde el CV y recomendación. **Cerrada el 15-nov.**
-- `003-candidatura/` — CV y carta adaptados y seguimiento. **Cerrada el 16-nov, con el bloque H (T01-T32).**
-- `004-langgraph-salida/` — LangGraph, calidad, PWA y salida. **Cerrada el 17-nov.**
-- `005-correcciones-profesor/` — CV maestro, ofertas propias, estilo y fuentes nuevas. **Cerrada el 19-nov.**
-- `006-rediseno-2c/` — rediseño visual «Editorial» y guía de diseño. **Cerrada el 20-nov.**
-- `007-ajustes-pantalla/` — ajustes de pantalla. **Cerrada el 20-nov.**
-- `008-portada-ofertas/` — landing, catálogo, puntuación sin botón y avance con %. **Cerrada el 21-nov.**
-- `009-cv-maestro-entrevista/` — huecos, avisos y puestos sugeridos (9a); la entrevista (9b) es la 016. **9a, cerrada el 21-nov; 9b, retirada.**
-- `010-simplificacion/` — 4 pantallas y 4 clics, candidatura sin CV base, un agente por oferta, gasto, orden interno y correcciones (S1 a S10); lo que sobra (S11, F26). **Cerrada: S1 a S10, el 23-nov; S11 (D-358), probada por Mar el 20-dic (T92), con sus mejoras (#26).**
-- `011-aplicacion-autonoma/` — medición de destinos (parte 1), envío y correo en modo prueba (parte 2) y envío real (parte 3). **Parte 1, cerrada; parte 2, construida en local salvo lo que D-355 deja para después de las cinco personas, y faltan los dos lotes de Mar (T30 y T47), en el servidor; parte 3, sin especificar.**
-- `012-matcher-puestos/` — `matcher` y puestos afines. **Cerrada como «medido, B11 sin aprobar» (D-127); bloque R, la vuelta antes de usuarias reales, firmado (D-363 y D-364), construido; T21 medido el 20-dic, sin aprobar (14 de 20 con D-116 pidiendo 17; bloque R, T21); T15 medida (pasada 3 sin llegar en `citas`, D-363).**
-- `013-calidad-cv-carta/` — calidad de CV y carta, con PDF comprobado. **Cerrada: puerta del paso 3 firmada el 10-dic (D-318).**
-- `014-ingesta-vigilancia/` — ingesta programada, conectores, vigilancia y búsqueda por lugar (pasos 5 y 5b). **Puerta del paso 5 (T50), firmada el 16-dic (D-279, D-370 y D-374); paso 5b, en construcción, con el bloque I (datos de la oferta) firmado el 11-dic, construido y medido en el servidor el 24-dic (T63).**
-- `015-privacidad-cuenta/` — privacidad y cuenta (RGPD y Configuración), con el CV original (bloque O) y el correo de ofertas nuevas (bloque N). **Construida y fusionada, con el bloque O, T37 a T41, T51 y T52; faltan el lote de Mar (T22) y, antes del paso 9, la tabla de proveedores «Por leer»; bloque N, firmado y sin construir; bloque P (filtro de datos delicados ampliado, nombre de pila y voluntariados; F27, D-387 y D-388), firmado el 20-dic, fusionado y desplegado el 23-dic, con el recuento de lo guardado hecho (T47).**
-- `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida y fusionada; móvil y dictado se prueban en la puerta de la 021 (T14, D-405).**
-- `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes, y la segunda vuelta por frase (bloque V). **Fusionadas `gasto-topes` (#1), `gasto-pantallas` (#2) y el bloque V (#150); falta la puerta (T12, lote de Mar en el servidor). Bloque X (lotes y medida del ahorro, F29 y F30), firmado el 20-dic (D-391); sin construir.**
-- `018-despliegue/` — Horma en un servidor propio, en Netcup: preparar (parte 1) y desplegar (parte 2). **Partes 1 y 2, cerradas (T19, 22-dic: Horma en producción en hormajobs.com con los datos de Mar); T20, en el paso 9.**
-- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada el 11-dic (D-342); condiciones de uso (T02, T03 y T05), publicadas el 23-dic (#40); faltan T04 (D-311) y el cobro (4 a 6-ene).**
-- `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Firmada el 11-dic; bloques R, M, E y C (`cuenta`, T17 a T20), construidos y fusionados (#25 y #30); el lote de Mar (T21) se hace en la puerta de la 021 (T14, D-405).**
-- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **Firmada el 23-dic; en construcción:** T01 (base y colores de D-404) y T02 (menú flotante) y T03 (Perfil en tres pestañas) hechas; T10 («Avísame», servidor) hecha y apagada.
+- `001-ofertas/` — fuentes, ingesta y auditoría de ofertas. **Construida y verificada.**
+- `002-perfil-recomendacion/` — perfil desde el CV y recomendación. **Cerrada.**
+- `003-candidatura/` — CV y carta adaptados y seguimiento. **Cerrada.**
+- `004-langgraph-salida/` — LangGraph, calidad, PWA y salida. **Cerrada.**
+- `005-correcciones-profesor/` — CV maestro, ofertas propias, estilo y fuentes nuevas. **Cerrada.**
+- `006-rediseno-2c/` — rediseño visual «Editorial» y guía de diseño. **Cerrada.**
+- `007-ajustes-pantalla/` — ajustes de pantalla. **Cerrada.**
+- `008-portada-ofertas/` — landing, catálogo, puntuación sin botón y avance con %. **Cerrada.**
+- `009-cv-maestro-entrevista/` — huecos, avisos y puestos sugeridos (9a); la entrevista (9b) es la 016. **9a, cerrada; 9b, retirada.**
+- `010-simplificacion/` — 4 pantallas y 4 clics, candidatura sin CV base, un agente por oferta, gasto y orden interno. **Cerrada.**
+- `011-aplicacion-autonoma/` — medición de destinos (parte 1), envío y correo en modo prueba (parte 2) y envío real (parte 3). **Parte 1, cerrada; parte 2, construida salvo lo que D-355 deja para después de las cinco personas, y faltan los dos lotes de Mar (T30 y T47); parte 3, sin especificar.**
+- `012-matcher-puestos/` — `matcher` y puestos afines. **Cerrada como «medido, B11 sin aprobar» (D-127); bloque R (D-363), construido y sin aprobar: T21 y T15 no llegan.**
+- `013-calidad-cv-carta/` — calidad de CV y carta, con PDF comprobado. **Cerrada.**
+- `014-ingesta-vigilancia/` — ingesta programada, conectores, vigilancia y búsqueda por lugar (pasos 5 y 5b). **Paso 5, cerrado; paso 5b, en construcción (bloque I, construido y medido).**
+- `015-privacidad-cuenta/` — privacidad y cuenta, con el CV original y el correo de ofertas nuevas (bloque N). **Construida, con los bloques O y P; faltan el lote de Mar (T22), la tabla de proveedores «Por leer» (antes del paso 9) y el bloque N (firmado, sin construir).**
+- `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida; móvil y dictado se prueban en la 021 (T14).**
+- `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes. **Construida hasta el bloque V; faltan la puerta (T12, lote de Mar) y el bloque X (firmado, sin construir).**
+- `018-despliegue/` — Horma en un servidor propio (Netcup). **Partes 1 y 2, cerradas (Horma en producción en hormajobs.com); falta T20, en el paso 9.**
+- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada; condiciones de uso, publicadas; faltan T04 y el cobro.**
+- `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Construida; el lote de Mar (T21) se hace en la 021 (T14).**
+- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **Firmada, en construcción: hechas T01 a T04 y T10 («Avísame», apagada); faltan T05 a T09 y T11 en adelante.**
 
 **Antes de usuarias reales:** lo que pide el [PRD](./prd.md), paso 9 (qué incluye y de qué depende), y además
 `evals-reales` con el set `ofertas` estable, el repaso a 390 px de todas las pantallas (006 T17 y 010 T36, con
