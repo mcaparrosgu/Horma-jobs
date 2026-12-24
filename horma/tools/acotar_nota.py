@@ -11,7 +11,12 @@ from horma.schemas.oferta import Oferta
 from horma.schemas.perfil_ciego import PerfilCiego
 from horma.schemas.preferencias import Preferencias
 from horma.tools.nivel_pedido import por_encima
-from horma.tools.normalizar_titulo import casa_con_puestos, normalizar_titulo, variantes_genero
+from horma.tools.normalizar_titulo import (
+    _MARCA_GENERO,
+    casa_con_puestos,
+    normalizar_titulo,
+    variantes_genero,
+)
 
 SUELO_TODO_CUBIERTO = 90   # regla 1 (D-100 quita el 95 de D-092)
 SUELO_SIN_EXIGIDOS = 80    # regla 2
@@ -120,9 +125,20 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
     return nota
 
 
-def nombra_tu_puesto(titulo: str | None, puestos: list[str]) -> bool:
+def _otra_parte_buscada(titulo: str, buscados: list[str], sinonimos: dict | None) -> bool:
+    """¿Lo que va tras «y» o «/» es un puesto marcado en «Qué buscas»? «Recepción» es recepcionista."""
+    otras = re.split(r"\s+y\s+|/", _MARCA_GENERO.sub("", titulo))[1:]
+    return any(casa_con_puestos(re.sub(r"(?i)\brecepci[oó]n\b", "recepcionista de hotel", parte), buscados,
+                                sinonimos=sinonimos) for parte in otras)
+
+
+def nombra_tu_puesto(titulo: str | None, puestos: list[str], buscados: list[str] = (),
+                     sinonimos: dict[str, list[str]] | None = None) -> bool:
     """¿El título lleva el nombre de un puesto que ya ha tenido y algo más? Con otra relación, es otro trabajo
-    que solo se parece en el nombre (regla 8). Si el título es justo su puesto, es su puesto."""
+    que solo se parece en el nombre (regla 8). Si el título es justo su puesto, es su puesto; si además ofrece
+    otro que busca, tampoco (D-410)."""
+    if titulo and _otra_parte_buscada(titulo, list(buscados), sinonimos):
+        return False
     propios = {v for p in puestos for v in variantes_genero(normalizar_titulo(p))}
     return normalizar_titulo(titulo) not in propios and casa_con_puestos(titulo, puestos)
 
@@ -138,5 +154,6 @@ def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferenci
     propios = [e.puesto for e in perfil.experiencias]
     return acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
                        oferta.requisitos, oferta.taxonomia.nivel, tax.nivel if tax else None,
-                       bool(perfil.experiencias), nombra_tu_puesto(oferta.titulo, propios), marcado,
+                       bool(perfil.experiencias),
+                       nombra_tu_puesto(oferta.titulo, propios, prefs.puestos, prefs.sinonimos), marcado,
                        dice_sus_carnes(perfil))

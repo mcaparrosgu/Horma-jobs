@@ -326,3 +326,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     recepción 3, jefe de sala 3, cocina 3, no marcados 4; ninguna de reserva de recepción). Para llegar a esa variedad:
     9 de las 20 sin requisitos (S18 ponía tres) y 11 ya puntuadas con 40 o más, que pudieron verse (casilla «ya la había
     visto»). Falta el examen de Mar.
+
+- [x] El tope de «tu puesto y algo más» no se aplica si otra parte del título es un puesto que busca (D-410; RF-12.35, 9).
+  Test: `tests/test_s12_experiencia_central.py`. Sobre lo grabado del 24-dic (0 USD), de las 24 solo cambia la 14068
+  (29 → 50); la 16085 sigue en 29. No vale como medida: la regla nace de ese caso.
