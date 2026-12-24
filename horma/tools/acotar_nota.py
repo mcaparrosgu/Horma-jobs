@@ -28,7 +28,10 @@ TOPE_SUPERIOR_Y_DISTINTO = 15  # regla 5, nivel superior y no es el mismo puesto
 OTRO_OFICIO = (30, 55)     # regla 6
 TOPE_CENTRAL_A_MEDIAS = 69      # regla 7 (D-386): el primer exigido «a medias»
 TOPE_OTRO_CON_TU_NOMBRE = 29    # regla 8 (D-386): «camarero de pisos» para un camarero, sin nada exigido
-TOPE_SIN_EL_TITULO = 29         # regla 10 (D-386, D-407): sin el título o sin el permiso de conducir
+TOPE_SIN_EL_TITULO = 29         # regla 10 (D-386, D-407, D-413): sin el título o sin el permiso de conducir
+TOPE_SIN_SABER_EL_CARNE = 69    # regla 10 (D-413): el perfil no dice qué carnés tiene
+SUELO_TITULO_MIXTO = 30         # regla 11 (D-413): una parte del título es un puesto que busca
+TOPE_CARGO_AJENO = 29           # regla 12 (D-413): un cargo de mando que ni ha tenido ni busca
 SUELO_AFIN_MARCADO = 50         # regla 2: sin requisitos, puesto afín que tiene marcado en «Qué buscas»
 
 _TITULACION = re.compile(r"(grado|master|licenciatura|ingenieria|diplomatura|doctorado|ciclo|bachillerato|"
@@ -38,6 +41,8 @@ _ESTUDIOS = re.compile(
     r"primera etapa|formacion|grado|master|licenciatura|ingenieria|"
     r"diplomatura|doctorado|ciclo|bachiller|fp\b)")
 _PERMISO_DE_CONDUCIR = re.compile(r"(imprescindible )?(permisos?|carnet|carne) (de )?condu")
+_CARGO = re.compile(r"(jef[ea]|coordinadora?|gestora?|responsable|encargad[oa])\b")
+_ENLACES = {"de", "del", "la", "el", "en"}
 # El perfil dice qué carnés tiene: «carnet de conducir», «carnet B»…
 _DICE_CARNE = re.compile(
     r"\b(permiso|carnet|carne|licencia) (de )?(condu|(clase |tipo )?(am|a1|a2|a|b|c1|c|d1|d|e)\b)")
@@ -50,6 +55,10 @@ def _plano(texto: str) -> str:
 
 def _es_titulacion(requisito: str) -> bool:
     return bool(_TITULACION.match(_plano(requisito)))
+
+
+def _es_titulo_exigido(requisito: str) -> bool:
+    return _es_titulacion(requisito) or _plano(requisito).startswith("titulacion")
 
 
 def _son_estudios(requisito: str) -> bool:
@@ -76,7 +85,16 @@ def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, 
 
 def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[str],
                 nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool,
-                con_tu_nombre: bool = False, marcado: bool = False, con_carne: bool = False) -> int:
+                con_tu_nombre: bool = False, marcado: bool = False, con_carne: bool = False,
+                mixto: bool = False, cargo_ajeno: bool = False) -> int:
+    permisos = [m for m in marcas
+                if m.tipo == "exigido" and _PERMISO_DE_CONDUCIR.match(_plano(requisitos[m.requisito - 1]))]
+    if not con_carne and any(m.cubierto != "si" for m in permisos):
+        # D-413: «no» solo dice que no consta; se acota como si lo tuviera, sin pasar de «Compatible».
+        con_el = [m.model_copy(update={"cubierto": "si"}) if m in permisos else m for m in marcas]
+        acotada = acotar_nota(nota, con_el, relacion, requisitos, nivel_oferta, nivel_perfil, con_experiencia,
+                              con_tu_nombre, marcado, con_carne, mixto, cargo_ajeno)
+        return min(acotada, TOPE_SIN_SABER_EL_CARNE)
     exigidos = [m for m in marcas if m.tipo == "exigido"]
     cercano = relacion in ("mismo_puesto", "afin")
     todo = bool(exigidos) and all(m.cubierto == "si" for m in exigidos)
@@ -88,6 +106,8 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
         nota = max(nota, SUELO_SIN_EXIGIDOS)
     if marcado and not requisitos and relacion == "afin":  # antes que los topes: ellos mandan
         nota = max(nota, SUELO_AFIN_MARCADO)
+    if mixto and not exigidos:
+        nota = max(nota, SUELO_TITULO_MIXTO)
     # D-407: en un puesto afín, tener solo los estudios que piden no dice que sepa el trabajo.
     if relacion == "afin" and todo and all(_son_estudios(requisitos[m.requisito - 1]) for m in exigidos):
         if marcado:
@@ -115,21 +135,44 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
     # D-386: falta la experiencia central. Lo primero que se exige se toma como lo central.
     if exigidos and min(exigidos, key=lambda m: m.requisito).cubierto == "a_medias":
         nota = min(nota, TOPE_CENTRAL_A_MEDIAS)
-    if con_tu_nombre and not exigidos and relacion == "afin":
+    if con_tu_nombre and ninguno and relacion == "afin":
         nota = min(nota, TOPE_OTRO_CON_TU_NOMBRE)
-    if any(m.cubierto == "no" and _es_titulacion(requisitos[m.requisito - 1]) for m in exigidos):
+    if any(m.cubierto != "si" and _es_titulo_exigido(requisitos[m.requisito - 1]) for m in exigidos):
         nota = min(nota, TOPE_SIN_EL_TITULO)
-    permisos = [m for m in exigidos if _PERMISO_DE_CONDUCIR.match(_plano(requisitos[m.requisito - 1]))]
-    if con_carne and any(m.cubierto != "si" for m in permisos):
+    if any(m.cubierto != "si" for m in permisos):  # aquí el perfil sí dice sus carnés
         nota = min(nota, TOPE_SIN_EL_TITULO)
+    if cargo_ajeno:
+        nota = min(nota, TOPE_CARGO_AJENO)
     return nota
+
+
+def _como_recepcionista(parte: str) -> str:
+    return re.sub(r"(?i)\brecepci[oó]n\b", "recepcionista de hotel", parte)
 
 
 def _otra_parte_buscada(titulo: str, buscados: list[str], sinonimos: dict | None) -> bool:
     """¿Lo que va tras «y» o «/» es un puesto marcado en «Qué buscas»? «Recepción» es recepcionista."""
     otras = re.split(r"\s+y\s+|/", _MARCA_GENERO.sub("", titulo))[1:]
-    return any(casa_con_puestos(re.sub(r"(?i)\brecepci[oó]n\b", "recepcionista de hotel", parte), buscados,
-                                sinonimos=sinonimos) for parte in otras)
+    return any(casa_con_puestos(_como_recepcionista(parte), buscados, sinonimos=sinonimos) for parte in otras)
+
+
+def es_titulo_mixto(titulo: str | None, buscados: list[str], sinonimos: dict | None = None) -> bool:
+    """¿El título ofrece varios puestos y alguno es uno que busca? (D-413)"""
+    partes = re.split(r"\s+y\s+|/|\|", _MARCA_GENERO.sub("", titulo or ""))
+    return len(partes) > 1 and any(
+        casa_con_puestos(_como_recepcionista(parte), buscados, sinonimos=sinonimos) for parte in partes)
+
+
+def es_cargo_ajeno(titulo: str | None, puestos: list[str], sinonimos: dict | None = None) -> bool:
+    """¿Es un cargo de mando que no casa con ningún puesto que busca ni haya tenido? (D-413). Las palabras de
+    enlace no cuentan: «Jefe de Partida Cocina» es «Jefe de partida de cocina»."""
+    def sin_enlaces(texto: str) -> str:
+        return " ".join(p for p in normalizar_titulo(texto).split() if p not in _ENLACES)
+
+    if not _CARGO.match(normalizar_titulo(titulo)):
+        return False
+    return not (casa_con_puestos(titulo, puestos, sinonimos=sinonimos)
+                or casa_con_puestos(sin_enlaces(titulo), [sin_enlaces(p) for p in puestos]))
 
 
 def nombra_tu_puesto(titulo: str | None, puestos: list[str], buscados: list[str] = (),
@@ -156,4 +199,6 @@ def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferenci
                        oferta.requisitos, oferta.taxonomia.nivel, tax.nivel if tax else None,
                        bool(perfil.experiencias),
                        nombra_tu_puesto(oferta.titulo, propios, prefs.puestos, prefs.sinonimos), marcado,
-                       dice_sus_carnes(perfil))
+                       dice_sus_carnes(perfil),
+                       es_titulo_mixto(oferta.titulo, prefs.puestos, prefs.sinonimos),
+                       es_cargo_ajeno(oferta.titulo, prefs.puestos + propios, prefs.sinonimos))

@@ -262,14 +262,20 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   7. Un nivel de la oferta inferior al del perfil no cambia la nota.
   8. (D-386) El primer requisito exigido «a medias»: máximo 69. Lo primero que se exige se toma como la
      experiencia central.
-  9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
+  9. (D-386, D-413) Ningún exigido «sí» (o ninguno que aplique), puesto afín y el título lleva el nombre de un puesto del
      perfil y algo más («camarero de pisos» para un camarero): máximo 29. Salvo (D-410) que otra parte del título,
      tras «y» o «/», sea un puesto marcado en «Qué buscas» («recepción» cuenta como recepcionista).
-  10. (D-402) Un título exigido «no»: máximo 29. Es título lo mismo que en la regla 4. (D-407) Lo mismo un permiso
-      de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), solo si el perfil dice qué carnés tiene; sin ese dato,
-      la nota queda como sin esta regla (el modelo marca «no» lo que no consta).
+  10. (D-402, D-413) Un título exigido «no» o «a medias»: máximo 29. Es título lo mismo que en la regla 4 y lo que
+      empieza por «titulación». (D-407) Lo mismo un permiso
+      de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), si el perfil
+      dice qué carnés tiene. (D-413) Sin ese dato, se acota como si ese permiso saliera «sí», con máximo 69.
+  11. (D-413) Ningún exigido que aplique y el título, partido por «y», «/» o «|», tiene una parte que es un puesto
+      marcado en «Qué buscas»: mínimo 30. Los topes mandan.
+  12. (D-413) El título empieza por jefe, coordinador, gestor, responsable o encargado y no casa con ningún puesto
+      marcado ni de su experiencia (sin contar «de», «del», «la», «el» ni «en»): máximo 29.
 
-  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402).
+  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402); las 11 y 12
+  las añade Mar después (D-413), y no entra otra sin su OK.
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
   otro oficio. CUANDO cambie «Qué buscas», la nota DEBERÁ recalcularse en código desde la nota del modelo, las
   marcas y la relación guardadas, sin llamar al modelo ni cambiar la huella (RF-12.30h).
