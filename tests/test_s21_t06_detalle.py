@@ -13,9 +13,11 @@ const nodo = (tag, texto, clase) => ({ tag, texto: texto || "", clase: clase || 
   replaceChildren(...h) { this.hijos = h; }, setAttribute() {}, addEventListener() {} });
 const todos = (n) => [n, ...n.hijos.flatMap(todos)];
 const texto = (n) => todos(n).map((x) => x.texto).filter(Boolean);
-const botones = (n) => todos(n).filter((x) => x.tag === "button" || (x.tag === "a" && x.clase.includes("boton")));
+const botones = (n) => todos(n).filter((x) =>
+  x.tag === "button" || (x.tag === "a" && x.clase.includes("boton")));
 const deColor = (n) => botones(n).filter((b) => !/secundario|boton-texto/.test(b.clase)).map((b) => b.texto);
-const TEXTOS = { sinCarta: "Sin carta, solo el CV", teFalta: "Te falta o no consta", deDondeSale: "De dónde sale",
+const TEXTOS = { sinCarta: "Sin carta, solo el CV", teFalta: "Te falta o no consta",
+  deDondeSale: "De dónde sale",
   porqueTitulo: (n) => (n >= 50 ? "Por qué te la recomendamos" : "Por qué no te la recomendamos"),
   tambienPide: (r) => `También pide «${r}»`, envio: { enviala: "Envíala por mí" } };
 const USO = { guardarOferta: "Guardar oferta" };
@@ -36,7 +38,8 @@ const d = detalle({json.dumps(oferta)});
 const [porque, acciones] = d.hijos;
 const mas = todos(acciones).find((x) => x.tag === "details");
 const fuera = {{ ...acciones, hijos: acciones.hijos.filter((h) => h !== mas) }};
-console.log(JSON.stringify({{ porque: texto(porque), color: deColor(acciones), fuera: botones(fuera).map((b) => b.texto),
+console.log(JSON.stringify({{ porque: texto(porque), color: deColor(acciones),
+  fuera: botones(fuera).map((b) => b.texto),
   mas: botones(mas).map((b) => b.texto), resumen: mas.hijos[0].texto,
   casillas: todos(d).filter((x) => x.tag === "input").length,
   motivos: texto(todos(porque).find((x) => x.clase === "motivos") || nodo("ul")) }}));"""
@@ -108,6 +111,7 @@ def test_anadir_pide_una_cosa_y_el_aviso_va_entero_encima_del_boton():
     assert len(re.findall(r"<(input|textarea|select)\b", url)) == 1
     assert url.index('id="url"') < url.index('id="anadir-url-ayuda"') < url.index('id="enviar-url"')
     # El texto del aviso no cambia (RF-21.60).
-    assert ('anadirUrl: "Para leerla, la dirección se envía a un servicio externo de lectura de páginas. LinkedIn, '
+    assert ('anadirUrl: "Para leerla, la dirección se envía a un servicio externo de lectura de '
+            'páginas. LinkedIn, '
             'Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto."') in _leer("textos.js")
     assert "<details" not in html[html.index('id="ventana-anadir"'):]
