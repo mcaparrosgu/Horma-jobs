@@ -74,6 +74,12 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S24 | Pulsar algo que guarda («Preparar candidatura», «Descartar») enseña «En la demo no se guarda nada» y, si lo hay, dónde ver el resultado ya hecho | Simular cada acción sería construir otra Horma |
 | S25 | Con «Avísame» apagado, la baja sigue funcionando; lo demás responde 404 | El enlace de borrado no caduca (RF-21.53): quien dejó su correo puede borrarlo siempre |
 | S26 | El tope de un correo al día por dirección vive en memoria: se reinicia al desplegar. El total de 100 al día, no | Guardar la dirección o su huella antes de confirmar iría contra «no guardar la dirección» (RF-21.51) |
+| S27 | La segunda pestaña de Perfil se llama «Documentos», en lugar de «Tu CV y documentos» | Es el nombre de RF-21.17 y las tres caben a 320 px |
+| S28 | Además de las etiquetas de RF-21.19, salen «Falta», «Una duda», «CV largo», «Sin contacto» y «Entrevista» | Son etiquetas internas como las otras: la frase ya dice qué hay que hacer |
+| S29 | Las frases de las tareas se escriben en `perfil.js` | El servidor no cambia; solo cambia cómo se dicen |
+| S30 | `/perfil/tu-perfil` redirige a `/perfil` | La primera pestaña es `/perfil`: una sola dirección por vista |
+| S31 | `test_s20_t09_menu_de_vistas.py` se borra | Probaba el menú que las pestañas sustituyen |
+| S32 | En «Sube tu CV» no se anuncia el límite de 5 archivos; quien elige más lo lee en el aviso de error y no se sube ninguno | RF-21.20 deja título, nombre, archivo y botón; en «Documentos» sigue escrito |
 
 ## Comprobado sobre el correo (23-dic)
 
