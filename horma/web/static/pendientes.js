@@ -203,7 +203,7 @@ function pintarBloque(b) {
   }
   if (b.modo === "prueba") lineas.push(nodo("p", TEXTOS.envio.registro.prueba, "suave"));
   const ver = nodo("a", t.ver, "boton secundario");
-  ver.href = "/cuenta#ajustes-envio";
+  ver.href = "/envio-automatico";
   const botones = [ver];
   if (b.activo) {
     botones.push(botonDePendiente(b.pausado ? t.reanudar : t.pausar, "secundario", () => ponerPausa(!b.pausado)));

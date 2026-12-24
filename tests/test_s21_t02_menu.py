@@ -12,7 +12,7 @@ ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 DESTINOS = [("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Entrevista", "/entrevista"),
             ("Perfil", "/perfil"), ("Cuenta", "/cuenta")]
 CON_MENU = ("ofertas.html", "candidaturas.html", "candidatura.html", "perfil.html", "configuracion.html",
-            "entrevista.html")
+            "entrevista.html", "envio-automatico.html")
 
 
 def _leer(nombre: str) -> str:
@@ -32,7 +32,7 @@ def test_cinco_destinos_en_orden_con_icono_y_nombre():
     assert 'a.append(icono(dibujo), nodo("span", etiqueta, "nombre"))' in js
 
 
-def test_el_menu_esta_en_las_seis_pantallas_de_usuario():
+def test_el_menu_esta_en_las_pantallas_de_usuario():
     for nombre in CON_MENU:
         html = _leer(nombre)
         assert 'class="cabecera con-menu"' in html and 'id="pestanas"' in html, nombre
@@ -95,7 +95,7 @@ def test_la_entrevista_tiene_su_pagina_con_la_vista_de_hoy():
     perfil = _leer("perfil.html")
     assert 'data-vista="entrevista"' not in perfil and "entrevista.js" not in perfil
     assert "/static/ideas.js" in perfil
-    assert '"/entrevista"' in _leer("configuracion.js")
+    assert '"/entrevista"' in _leer("envio-automatico.js")
 
 
 @pytest.fixture

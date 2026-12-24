@@ -12,7 +12,7 @@ def leer(nombre: str) -> str:
 
 
 def test_sin_perfil_solo_sube_tu_cv_y_con_perfil_salen_los_cinco_bloques_en_su_vista():
-    # El orden de una sola página lo sustituye el de las cinco vistas (spec 020, RF-20.6 y RF-20.15)
+    # El orden de una sola página lo sustituye el de las pestañas (spec 021, RF-21.17)
     html, js = leer("perfil.html"), leer("perfil.js")
     assert 'id="sube-cv"' in html and ">Sube tu CV<" in html
     pantalla = html.split('id="pantalla"')[1]
@@ -21,16 +21,9 @@ def test_sin_perfil_solo_sube_tu_cv_y_con_perfil_salen_los_cinco_bloques_en_su_v
     assert orden == sorted(orden)
     for titulo in ("Tus datos", "Tu CV completo", "Tus documentos", "Tu guía de estilo"):
         assert titulo in html, titulo
-    assert '"Por hacer"' in js
+    assert ">Por hacer<" in html
     assert '$("pantalla").hidden = !perfil' in js and '$("sube-cv").hidden = !!perfil' in js
     assert not PROHIBIDAS.search(re.sub(r"<[^>]+>", " ", html))
-
-
-def test_menu_y_vista_a_1280_y_una_columna_a_390():
-    # Sustituye las dos columnas (RF-10.5b) por el menú de apartados y la vista (spec 020, RF-20.9 y RF-20.10)
-    css = leer("estilo.css")
-    assert ".pantalla-perfil{ display: grid; grid-template-columns: 14rem minmax(0, 1fr)" in css
-    assert ".pantalla-perfil{ display: flex; flex-direction: column; align-items: stretch; }" in css
 
 
 def test_documentos_lleva_cv_completo_documentos_y_al_pie_subir_archivos():

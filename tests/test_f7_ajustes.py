@@ -165,15 +165,15 @@ def test_perfil_en_el_orden_de_p3_con_el_texto_de_p4():
     assert orden == sorted(orden)
     assert 'id="estilo" class="panel" aria-labelledby="t-estilo" hidden>' in html
     assert 'data-explicacion="perfil"' in html   # el texto vive en la ayuda «?» (RF-10.14m)
-    assert 'id="menu-perfil"' in html   # el número de tareas, en el menú (RF-20.6)
+    assert 'id="menu-perfil"' in html   # las pestañas de Perfil (RF-21.17)
 
 
 def test_perfil_pendientes_abierto_solo_si_hay():
     js = leer("perfil.js")
     # RF-9.5 (spec 009): el número suma preguntas y avisos
-    # RF-20.11: «Por hacer» sin tareas dice «Tu perfil está al día» y el menú no enseña un contador a 0
-    assert 'contadores["por-hacer"] = total' in js and "preguntas.length + items.length" in js
-    assert '$("pendientes").hidden = total === 0' in js and '$("al-dia").hidden = total > 0' in js
+    # RF-21.18 (spec 021): «Por hacer» suma preguntas y avisos y, sin tareas, no se ve
+    assert "[...preguntas.map(pregunta), ...items.map(avisoTarea)]" in js
+    assert '$("pendientes").hidden = !filas.length' in js
 
 
 def test_estilo_es_un_parrafo_corto_sin_ver_detalle():

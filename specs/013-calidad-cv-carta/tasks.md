@@ -58,6 +58,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T08 — Eliminatorios en el estado de la candidatura y en el detalle de la oferta (API).
   - **Test:** inglés C1 sin inglés en el perfil es eliminatorio y no se repite en «No consta»; «Imprescindible carné
     B» también; el permiso de trabajo sale siempre con «Horma no lo sabe».
+  - **Nota (24-dic, D-408):** la discapacidad o su certificado exigidos salen también como «confírmalo tú»
+    (RF-13.21 a 13.23); sin modelo ni migración.
 - [x] T09 — Prompts de `redactor-cv`, `redactor-carta` (con las guías de D-056) y `juez-candidatura` (con la forma
   flexible de D-054), y casos nuevos del eval `cv` (0 USD), en simulado.
   - **Test:** el juez simulado con una pregunta en «no» la manda a la vuelta; los casos nuevos se cargan y validan.

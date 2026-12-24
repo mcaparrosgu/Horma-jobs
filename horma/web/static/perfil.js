@@ -1,4 +1,4 @@
-// Pantalla de perfil (RF-10.5): Por resolver, Tu perfil, Tu CV completo, Documentos subidos y Cómo escribes.
+// Pantalla de perfil (RF-21.17): tres pestañas (Tu perfil, con «Por hacer» arriba; Documentos; Cómo escribes).
 const CAMPOS = {
   experiencias: [["puesto", "Puesto"], ["empresa", "Empresa"], ["inicio", "Inicio (MM-AAAA)"], ["fin", "Fin (MM-AAAA o «actual»)"],
                  ["descripcion", "Descripción"]],
@@ -25,7 +25,6 @@ const AYUDA = {
   certificaciones: "Acreditaciones, certificados y cursos cortos. Por ejemplo: «Manipulador de alimentos», «Carné de carretillero», «Cambridge B2 First».",
   otros: "Lo útil que no cabe en otra sección. Por ejemplo: «Voluntariado en el banco de alimentos», «Carné de conducir B», «Disponibilidad para viajar».",
 };
-const MOTIVOS = { falta: "Falta", ambiguo: "Una duda", contradiccion: "Contradicción entre CV" };
 let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
@@ -254,7 +253,6 @@ function propuesta(p, i) {
 function pregunta(p, i) {
   if (p.campo === "propuesta") return propuesta(p, i);
   const li = nodo("li", null, "tarjeta");
-  li.append(nodo("span", MOTIVOS[p.motivo] || p.motivo, "estado apagado"));
   li.append(nodo("h3", p.pregunta));
   const acciones = nodo("div", null, "fila acciones-aviso");
   const responder = (dato) => cambiarPerfil("/api/perfil/respuestas", "POST", { indice: i, dato });
@@ -507,9 +505,6 @@ const MENSAJE_LONGITUD = {
 };
 const elegirLongitud = (longitud) => pedirAvisos("/api/perfil/longitud", { longitud }, MENSAJE_LONGITUD[longitud]);
 
-const ETIQUETA_AVISO = { hueco: "Hueco", largo: "CV largo", sin_resumen: "Sin resumen",
-                         sin_descripcion: "Sin descripción", sin_cifras: "Sin cifras", sin_contacto: "Sin contacto" };
-
 // «Añadir» en un hueco pregunta qué fue y abre Experiencia u «Otras actividades» (RF-10.14i).
 function preguntarTipoDeHueco(li, acciones) {
   if (li.querySelector(".tipo-hueco")) return;
@@ -529,7 +524,6 @@ function preguntarTipoDeHueco(li, acciones) {
 // Mismo diseño que las preguntas: etiqueta, titular y acciones (la primera, destacada).
 function avisoFila(a) {
   const li = nodo("li", null, "tarjeta aviso-accion");
-  li.append(nodo("span", ETIQUETA_AVISO[a.regla] || "Aviso", "estado apagado"));
   li.append(nodo("h3", a.texto));
   if (a.regla === "sin_cifras") li.append(nodo("p", TEXTOS.ejemplosCifras, "suave"));   // RF-10.14k
   const ideas = nodo("div", null, "ideas-medir");   // sus preguntas, que se abren y se cierran
@@ -582,15 +576,36 @@ function avisoFila(a) {
   return li;
 }
 
-// «Por hacer» (RF-20.11): una fila por tarea y un solo botón cada una. Las preguntas se responden ahí; un aviso
-// agrupado lleva con «Corregir» o «Añadir» a la vista y al dato donde se resuelve; la entrevista, a su página.
-let tareasDelPerfil = 0;
+// «Por hacer» (RF-21.18 y 21.19): las tres primeras tareas, cada una dicha con una frase y con un solo botón; solo el
+// de la primera va de color. Las preguntas se responden ahí; un aviso lleva al dato; la entrevista, a su página.
+const TAREAS_A_LA_VISTA = 3;
+let filasDelPerfil = [];
+let verTodas = false;
 let tareaEntrevista = null;   // { texto, boton } cuando la entrevista está sin empezar o a medias
+
+function fraseDeTarea(a) {
+  const cuantos = a.elementos.length;
+  const nombre = (/«(.*)»/.exec(a.texto) || [])[1];
+  const mes = (aaaamm) => {
+    const [anio, m] = aaaamm.split("-").map(Number);
+    return new Date(anio, m - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+  };
+  if (a.regla === "hueco") {
+    if (cuantos > 1) return `Cuenta qué hiciste en ${cuantos} periodos en los que no consta nada`;
+    const [, inicio, fin] = a.elementos[0].clave.split(":");
+    return `Cuenta qué hiciste entre ${mes(inicio)} y ${mes(fin)}`;
+  }
+  if (a.regla === "sin_cifras") return cuantos > 1 ? `Añade cifras a ${cuantos} experiencias` : `Añade una cifra a «${nombre}»`;
+  if (a.regla === "sin_descripcion") return cuantos > 1 ? `Cuenta qué hacías en ${cuantos} experiencias` : `Cuenta qué hacías en «${nombre}»`;
+  if (a.regla === "sin_contacto") return `Añade tu correo o tu teléfono a ${cuantos > 1 ? cuantos : "uno"} de tus CV`;
+  if (a.regla === "sin_resumen") return "Escribe tres líneas sobre quién eres y qué buscas";
+  if (a.regla === "largo") return "Decide si tu CV se acorta: pasa de 1.000 palabras";
+  return a.texto;
+}
 
 function avisoTarea(a) {
   const li = nodo("li", null, "tarjeta aviso-accion");
-  li.append(nodo("span", ETIQUETA_AVISO[a.regla] || "Aviso", "estado apagado"));
-  li.append(nodo("h3", a.texto));
+  li.append(nodo("h3", fraseDeTarea(a)));
   const acciones = nodo("div", null, "fila acciones-aviso");
   const hueco = a.seccion === "hueco";
   const textoBoton = hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir";
@@ -604,7 +619,6 @@ function avisoTarea(a) {
 
 function filaDeEntrevista() {
   const li = nodo("li", null, "tarjeta aviso-accion");
-  li.append(nodo("span", "Entrevista", "estado apagado"));
   li.append(nodo("h3", tareaEntrevista.texto));
   const acciones = nodo("div", null, "fila acciones-aviso");
   const b = nodo("button", tareaEntrevista.boton);
@@ -621,29 +635,31 @@ async function cargarFilaEntrevista() {
   const e = r.ok && perfilActual ? r.datos : null;
   const TE = TEXTOS.entrevista;
   tareaEntrevista = !e ? null : e.estado === "sin_empezar" ? { texto: TE.tareaSinEmpezar, boton: TE.tareaEmpezar }
-    : e.sin_responder && e.estado !== "preparando" ? { texto: TE.sinResponder(e.sin_responder), boton: TE.tareaContinuar }
+    : e.sin_responder && e.estado !== "preparando" ? { texto: TE.tareaSinResponder(e.sin_responder), boton: TE.tareaContinuar }
     : null;
   actualizarPorHacer();
 }
 
 function actualizarPorHacer() {
-  const filas = $("lista-tareas");
-  filas.replaceChildren(...(tareaEntrevista ? [filaDeEntrevista()] : []));
-  const total = tareasDelPerfil + (tareaEntrevista ? 1 : 0);
-  contadores["por-hacer"] = total;
-  $("pendientes").hidden = total === 0;
-  $("lista-tareas").hidden = !tareaEntrevista;
-  $("lista-pendientes").hidden = !tareasDelPerfil;
-  $("al-dia").hidden = total > 0;
+  const filas = [...(tareaEntrevista ? [filaDeEntrevista()] : []), ...filasDelPerfil];
+  filas.forEach((fila, i) => {
+    fila.hidden = !verTodas && i >= TAREAS_A_LA_VISTA;
+    const b = fila.querySelector(".acciones-aviso button");
+    if (b && !b.classList.contains("boton-texto")) b.classList.toggle("secundario", i > 0);
+  });
+  $("lista-tareas").replaceChildren(...filas);
+  $("pendientes").hidden = !filas.length;
+  const demas = filas.length - TAREAS_A_LA_VISTA;
+  $("ver-demas").hidden = verTodas || demas <= 0;
+  $("ver-demas").textContent = `Ver las demás (${demas})`;
   pintarMenu();
 }
 
 async function cargarAvisos(preguntas) {
   const r = await api("/api/perfil/avisos");
   const items = r.ok ? r.datos.grupos : [];
-  $("lista-pendientes").replaceChildren(...preguntas.map(pregunta), ...items.map(avisoTarea));
+  filasDelPerfil = [...preguntas.map(pregunta), ...items.map(avisoTarea)];
   avisosActuales = items;
-  tareasDelPerfil = preguntas.length + items.length;
   actualizarPorHacer();
   colocarAvisos();
 }
@@ -1334,31 +1350,27 @@ $("estilo-reanalizar").addEventListener("click", async () => {
 });
 
 
-// --- Las vistas de Perfil (spec 020, RF-20.6 a RF-20.10): una sola página, una dirección por vista ---------
-const VISTAS = [["por-hacer", "Por hacer", "pendientes"], ["tu-perfil", "Tu perfil", ""],
-                ["documentos", "Tu CV y documentos", "documentos"], ["como-escribes", "Cómo escribes", ""]];
-const contadores = { "por-hacer": 0, documentos: 0 };
-const esMovil = window.matchMedia("(max-width: 900px)");
+// --- Las pestañas de Perfil (RF-21.17): una sola página, una dirección por pestaña ----------------------------
+const VISTAS = [["tu-perfil", "Tu perfil", ""], ["documentos", "Documentos", "documentos"],
+                ["como-escribes", "Cómo escribes", ""]];
+const contadores = { documentos: 0 };
 let vistaActual = null;
 
+const rutaDe = (clave) => (clave === "tu-perfil" ? "/perfil" : `/perfil/${clave}`);
 const vistaDeLaDireccion = () => {
   const clave = (location.pathname.match(/^\/perfil\/([^/]+)\/?$/) || [])[1];
-  return VISTAS.some(([c]) => c === clave) ? clave : null;
+  return VISTAS.some(([c]) => c === clave) ? clave : "tu-perfil";
 };
-
-// RF-20.8 y 20.10: en `/perfil`, «Por hacer» si hay tareas (en el móvil, siempre, con la lista de apartados debajo)
-// y, si no, «Tu perfil».
-const vistaPorDefecto = () => (esMovil.matches || contadores["por-hacer"] ? "por-hacer" : "tu-perfil");
 
 function pintarMenu() {
   const menu = $("menu-perfil");
   menu.replaceChildren();
   for (const [clave, nombre, palabra] of VISTAS) {
     const a = nodo("a", nombre);
-    a.href = `/perfil/${clave}`;
+    a.href = rutaDe(clave);
     a.dataset.enlace = clave;
     const n = contadores[clave] || 0;
-    if (n) {   // un contador a 0 no se ve; el lector de pantalla lo oye con su palabra («4 pendientes»)
+    if (n) {   // un contador a 0 no se ve; el lector de pantalla lo oye con su palabra («2 documentos»)
       const c = nodo("span", String(n), "estado");
       c.append(nodo("span", ` ${palabra}`, "solo-lector"));
       a.append(c);
@@ -1369,19 +1381,17 @@ function pintarMenu() {
 }
 
 function mostrarVista(foco = false) {
-  const enRaiz = !vistaDeLaDireccion();
-  vistaActual = vistaDeLaDireccion() || vistaPorDefecto();
+  vistaActual = vistaDeLaDireccion();
   for (const s of document.querySelectorAll("[data-vista]")) s.hidden = s.dataset.vista !== vistaActual;
   $("titulo-vista").textContent = VISTAS.find(([c]) => c === vistaActual)[1];
-  document.body.classList.toggle("perfil-raiz", enRaiz);
   pintarMenu();
-  if (foco) $("titulo-vista").focus();
+  if (foco) $("menu-perfil").querySelector('[aria-current="page"]').focus({ preventScroll: true });
 }
 
-// Cambia de vista como un enlace normal: con su dirección y el botón de atrás del navegador (RF-20.7).
+// Cambia de pestaña como un enlace normal: con su dirección y el botón de atrás del navegador.
 function irAVista(clave, { foco = true } = {}) {
   if (vistaActual === clave && vistaDeLaDireccion() === clave) return;
-  history.pushState({}, "", `/perfil/${clave}`);
+  history.pushState({}, "", rutaDe(clave));
   mostrarVista(foco);
   window.scrollTo(0, 0);
 }
@@ -1392,17 +1402,12 @@ $("menu-perfil").addEventListener("click", (e) => {
   e.preventDefault();
   irAVista(a.dataset.enlace);
 });
-function volverAPerfil() {
-  history.pushState({}, "", "/perfil");
-  mostrarVista(true);
-  window.scrollTo(0, 0);
-}
-$("volver-perfil").addEventListener("click", (e) => {
-  e.preventDefault();
-  volverAPerfil();
+$("ver-demas").addEventListener("click", () => {
+  verTodas = true;
+  actualizarPorHacer();
+  $("lista-tareas").children[TAREAS_A_LA_VISTA]?.querySelector("button")?.focus();   // el foco, en la primera de «las demás»
 });
 window.addEventListener("popstate", () => mostrarVista(false));
-esMovil.addEventListener("change", () => mostrarVista(false));
 
 (async () => {
   if (!(await arrancar("/perfil"))) return;

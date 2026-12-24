@@ -54,13 +54,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     número de Candidaturas se lee. Se adaptan los tests de `PESTANAS` y de la cabecera (`test_s20_t08` a `t19`).
 
 ### P · `rediseno-perfil` · 26-dic
-- [ ] T03 — Perfil en tres pestañas, «Por hacer» corto y «Sube tu CV» (RF-21.17 a 21.20).
+- [x] T03 — Perfil en tres pestañas, «Por hacer» corto y «Sube tu CV» (RF-21.17 a 21.20).
   - **Test:** tres pestañas con su dirección y el botón de atrás; con cinco tareas se ven tres, un botón de color y «Ver las
     demás (2)»; ninguna etiqueta interna a la vista; el aviso de RF-15.20, completo y antes del botón; `/perfil/por-hacer`
     redirige.
 
 ### C · `rediseno-cuenta` · 27 y 28-dic
-- [ ] T04 — Cuenta en dos bloques y página «Envío automático» (RF-21.21 a 21.24).
+- [x] T04 — Cuenta en dos bloques y página «Envío automático» (RF-21.21 a 21.24).
   - **Test:** todo lo que hoy se puede cambiar en Cuenta se puede cambiar en uno de los dos sitios (lista cerrada en el
     test); un solo interruptor del envío en toda la web; la ventana de activación, con los textos del servidor sin cambios;
     apagar «Guardar para otros envíos» sigue borrando; `/cuenta#ajustes-envio` lleva a la página nueva.
