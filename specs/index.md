@@ -30,7 +30,7 @@ Formato: carpeta — qué es. **Estado.**
 - `000-cimientos/` — base, contrato y `extractor-oferta`. **Construida.**
 - `001-ofertas/` — fuentes, ingesta y auditoría de ofertas. **Construida y verificada.**
 - `002-perfil-recomendacion/` — perfil desde el CV y recomendación. **Cerrada.**
-- `003-candidatura/` — CV y carta adaptados y seguimiento. **Cerrada.**
+- `003-candidatura/` — CV y carta adaptados y seguimiento. **Cerrada, con el bloque H (T01-T32).**
 - `004-langgraph-salida/` — LangGraph, calidad, PWA y salida. **Cerrada.**
 - `005-correcciones-profesor/` — CV maestro, ofertas propias, estilo y fuentes nuevas. **Cerrada.**
 - `006-rediseno-2c/` — rediseño visual «Editorial» y guía de diseño. **Cerrada.**
