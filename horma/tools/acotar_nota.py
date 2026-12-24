@@ -33,6 +33,9 @@ _ESTUDIOS = re.compile(
     r"primera etapa|formacion|grado|master|licenciatura|ingenieria|"
     r"diplomatura|doctorado|ciclo|bachiller|fp\b)")
 _PERMISO_DE_CONDUCIR = re.compile(r"(imprescindible )?(permisos?|carnet|carne) (de )?condu")
+# El perfil dice qué carnés tiene: «carnet de conducir», «carnet B»…
+_DICE_CARNE = re.compile(
+    r"\b(permiso|carnet|carne|licencia) (de )?(condu|(clase |tipo )?(am|a1|a2|a|b|c1|c|d1|d|e)\b)")
 
 
 def _plano(texto: str) -> str:
@@ -50,6 +53,12 @@ def _son_estudios(requisito: str) -> bool:
     return bool(_ESTUDIOS.match(plano)) and "experiencia" not in plano
 
 
+def dice_sus_carnes(perfil: PerfilCiego) -> bool:
+    """Sin este dato, un permiso marcado «no» solo significa que no consta (D-407)."""
+    textos = perfil.model_dump(exclude={"taxonomia"}).values()
+    return bool(_DICE_CARNE.search(_plano(str(list(textos)))))
+
+
 def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, familia_perfil: str | None,
                         familia_oferta: str | None) -> str:
     """RF-12.37 (D-085): una oferta que casa con un puesto marcado en «Qué buscas» no es de otro oficio."""
@@ -62,7 +71,7 @@ def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, 
 
 def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[str],
                 nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool,
-                con_tu_nombre: bool = False, marcado: bool = False) -> int:
+                con_tu_nombre: bool = False, marcado: bool = False, con_carne: bool = False) -> int:
     exigidos = [m for m in marcas if m.tipo == "exigido"]
     cercano = relacion in ("mismo_puesto", "afin")
     todo = bool(exigidos) and all(m.cubierto == "si" for m in exigidos)
@@ -105,8 +114,8 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
         nota = min(nota, TOPE_OTRO_CON_TU_NOMBRE)
     if any(m.cubierto == "no" and _es_titulacion(requisitos[m.requisito - 1]) for m in exigidos):
         nota = min(nota, TOPE_SIN_EL_TITULO)
-    if any(m.cubierto != "si" and _PERMISO_DE_CONDUCIR.match(_plano(requisitos[m.requisito - 1]))
-           for m in exigidos):
+    permisos = [m for m in exigidos if _PERMISO_DE_CONDUCIR.match(_plano(requisitos[m.requisito - 1]))]
+    if con_carne and any(m.cubierto != "si" for m in permisos):
         nota = min(nota, TOPE_SIN_EL_TITULO)
     return nota
 
@@ -129,4 +138,5 @@ def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferenci
     propios = [e.puesto for e in perfil.experiencias]
     return acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
                        oferta.requisitos, oferta.taxonomia.nivel, tax.nivel if tax else None,
-                       bool(perfil.experiencias), nombra_tu_puesto(oferta.titulo, propios), marcado)
+                       bool(perfil.experiencias), nombra_tu_puesto(oferta.titulo, propios), marcado,
+                       dice_sus_carnes(perfil))

@@ -3,7 +3,7 @@ tocar la huella del perfil."""
 from sqlalchemy.orm import Session
 
 from horma.schemas.match import Marca, sin_frase_de_franja
-from horma.tools.acotar_nota import acotar_nota, nombra_tu_puesto, relacion_que_cuenta
+from horma.tools.acotar_nota import acotar_nota, dice_sus_carnes, nombra_tu_puesto, relacion_que_cuenta
 from horma.tools.normalizar_titulo import casa_con_puestos
 from horma.web.repositories import matches, perfiles
 
@@ -24,7 +24,8 @@ def recalcular(s: Session) -> None:
                            requisitos, m["nivel"], nivel, bool(perfil.experiencias),
                            nombra_tu_puesto(m["titulo"], [e.puesto for e in perfil.experiencias]),
                            casa_con_puestos(m["titulo"], prefs.puestos, familia_perfil=familia,
-                                            familia_oferta=m["familia"], sinonimos=prefs.sinonimos))
+                                            familia_oferta=m["familia"], sinonimos=prefs.sinonimos),
+                           dice_sus_carnes(perfil))
         if nota == m["nota"]:
             continue
         matches.cambiar_nota(s, m["oferta_id"], m["perfil_version"], nota,

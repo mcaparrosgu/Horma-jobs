@@ -2,14 +2,14 @@
 la experiencia central o el permiso de conducir."""
 from horma.schemas.match import Marca
 from horma.schemas.oferta import Auditoria, Oferta
-from horma.schemas.perfil_ciego import ExperienciaCiega, PerfilCiego
+from horma.schemas.perfil_ciego import ExperienciaCiega, OtroCiego, PerfilCiego
 from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools.acotar_nota import nota_acotada
 
 
 def _nota(nota, marcas, relacion="mismo_puesto", titulo="Camarero/a", puesto="Camarero/a",
-          requisitos=None, marcados=()):
+          requisitos=None, marcados=(), carnes=("Carnet de conducir B",)):
     """`marcas`: «es» = exigido sí; «ea» a medias; «en» no; «vs» valorable sí; «xn» no aplica."""
     tipos = {"e": "exigido", "v": "valorable", "x": "no_aplica"}
     cubre = {"s": "si", "a": "a_medias", "n": "no"}
@@ -17,7 +17,8 @@ def _nota(nota, marcas, relacion="mismo_puesto", titulo="Camarero/a", puesto="Ca
     oferta = Oferta(titulo=titulo, requisitos=requisitos or ["Requisito"] * len(lista), taxonomia=Taxonomia(
         sector="hosteleria_turismo", familia="hosteleria_restauracion", nivel="intermedio"),
                     auditoria=Auditoria(fantasma=False, fraude=False, salario_publicado=False))
-    perfil = PerfilCiego(experiencias=[ExperienciaCiega(puesto=puesto)])
+    perfil = PerfilCiego(experiencias=[ExperienciaCiega(puesto=puesto)],
+                         otros=[OtroCiego(valor=v) for v in carnes])
     resultado = {"nota_modelo": nota, "marcas": [m.model_dump() for m in lista], "relacion": relacion}
     return nota_acotada(resultado, oferta, perfil, Preferencias(puestos=list(marcados)))
 
@@ -73,6 +74,16 @@ def test_un_permiso_de_conducir_exigido_que_no_tiene_entero_no_se_recomienda():
     assert _nota(65, ["es"], requisitos=["Carnet de conducir B"]) == 90  # entero: no topa
     assert _nota(65, ["es", "va"], requisitos=["Experiencia", "Carnet de conducir"]) == 90  # solo suma
     assert _nota(65, ["ea"], requisitos=["Carné de carretillero"]) == 65  # no es de conducir
+
+
+def test_sin_saber_sus_carnes_el_permiso_no_baja_la_nota():
+    # El modelo marca «no» lo que no consta: sin el dato, Horma no sabe si lo tiene.
+    for carnes in ((), ("Vehículo propio",), ("Carnet de manipulador de alimentos",)):
+        assert _nota(65, ["ea"], requisitos=["Carnet de conducir B"], carnes=carnes) == 65
+        # «no» sin dato: como antes de la regla (topa la 5)
+        assert _nota(65, ["en"], requisitos=["Carnet de conducir B"], carnes=carnes) == 30
+    for dice in ("Carné de conducir B", "Permiso de conducción C", "Carnet B y vehículo propio"):
+        assert _nota(65, ["ea"], requisitos=["Carnet de conducir C"], carnes=(dice,)) == 29
 
 
 def test_en_un_puesto_afin_tener_solo_los_estudios_que_piden_no_sube_a_90():

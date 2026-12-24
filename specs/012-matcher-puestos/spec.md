@@ -265,7 +265,8 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   9. (D-386) Ningún exigido que aplique, puesto afín y el título lleva el nombre de un puesto del
      perfil y algo más («camarero de pisos» para un camarero): máximo 29.
   10. (D-402) Un título exigido «no»: máximo 29. Es título lo mismo que en la regla 4. (D-407) Lo mismo un permiso
-      de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir).
+      de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), solo si el perfil dice qué carnés tiene; sin ese dato,
+      la nota queda como sin esta regla (el modelo marca «no» lo que no consta).
 
   Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402).
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
