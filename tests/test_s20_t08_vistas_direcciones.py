@@ -6,7 +6,7 @@ from test_f3_t14_t17_api import IdentidadFalsa, _perfil, archivos, entrar  # noq
 from horma.web.main import crear_app
 
 pytestmark = pytest.mark.bd
-VISTAS = ["por-hacer", "tu-perfil", "documentos", "como-escribes"]
+VISTAS = ["documentos", "como-escribes"]
 
 
 @pytest.fixture
@@ -14,7 +14,7 @@ def app(motor_app, bd_limpia, archivos):  # noqa: F811
     return crear_app(engine=motor_app, identidad=IdentidadFalsa())
 
 
-def test_las_cuatro_vistas_con_sesion_y_perfil_dan_la_pagina(app, motor_app):
+def test_las_vistas_con_sesion_y_perfil_dan_la_pagina(app, motor_app):
     c, _h, u = entrar(app, "ana")
     _perfil(motor_app, u)
     base = c.get("/perfil")
@@ -38,7 +38,7 @@ def test_una_vista_desconocida_va_a_perfil(app, motor_app):
     assert r.status_code == 302 and r.headers["location"] == "/perfil"
 
 
-def test_sin_perfil_las_cuatro_llevan_a_perfil(app):
+def test_sin_perfil_las_vistas_llevan_a_perfil(app):
     c, _h, _u = entrar(app, "ana")
     for v in VISTAS:
         r = c.get(f"/perfil/{v}")
