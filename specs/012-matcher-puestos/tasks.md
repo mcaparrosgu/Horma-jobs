@@ -290,7 +290,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     ninguna a dos franjas (siguen la 3 y la 10, a una; 19 notas grabadas, la 5 no se conserva y por código no cambia).
     Los 60 casos, tres pasadas del 17-dic: nota 0,96 y orden 1,0, como antes. **Las reglas salen de esas mismas 20:**
     lo que vale es el examen nuevo. RF-12.35 pasa de siete reglas como mucho a diez. El PR sigue en borrador.
-- [ ] Examen nuevo de 20, a ciegas (D-386; como T36 y T21; aprueba con D-116). Gasto, 0,3 USD como máximo, con el
+- [x] Examen nuevo de 20, a ciegas (D-386; como T36 y T21; aprueba con D-116). Gasto, 0,3 USD como máximo, con el
   «adelante» de la coordinadora; Mar, ~1,5 h.
   - **Base:** la de `main` del PC (contenedor `horma-jobs-postgres-1`, solo él; `docker start` y `docker stop`), solo en
     transacciones `BEGIN READ ONLY`. Sin api ni worker. Es la copia de antes de la mudanza: ofertas hasta esa fecha.
@@ -305,7 +305,10 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     Fuera las de T21 y T36, las de los evals y las ya tratadas; entran primero las que no tienen nota y las que la
     app no enseñaba. Límite: no son ofertas nuevas del todo (casilla «ya la había visto, o su nota»; si tras las
     reservas quedan menos de 20 válidas, ni aprueba ni suspende: se completa).
-  - **Preparado (23-dic):** 28 puntuadas (0,197 USD de 0,3); 20 y 5 de reserva. Falta el examen de Mar.
+  - **Preparado (23-dic):** 28 puntuadas (0,197 USD de 0,3); 20 y 5 de reserva.
+  - **Resultado (24-dic): 14 de 20 en su franja (pide 17) y tres a dos franjas (la 8, la 10 y la 20); no aprueba.** Sin las
+    cuatro reglas de D-386 y D-402 habrían sido 13, con las mismas tres. Los seis fallos (3, 8, 10, 14, 17 y 20) puntúan
+    por encima de Mar. Ninguna vista antes; la 16 y la 9, con duda, salen como aciertos (12 de 18 sin ellas).
   - **Puntuar sin escribir en ninguna base:** con el código de la rama, `horma.flows.recomendar.crear().run(...)` con el
     perfil vigente, las preferencias y las candidatas leídas de la base; la salida, a un fichero fuera del repositorio.
     La base guarda `contratos` de antes de separar la jornada: quitarlos antes de validar `Preferencias`. Unas 33
