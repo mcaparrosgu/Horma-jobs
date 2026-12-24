@@ -181,5 +181,5 @@ def test_ofertas_no_deja_la_linea_del_envio_sin_pregunta():
 
 def test_la_politica_dice_que_el_correo_va_en_la_cookie():
     texto = " ".join(_leer("privacidad.html").split())
-    assert ("puedes cambiarlos. Tu correo de Google también va en la cookie de tu sesión, para enseñártelo en Cuenta; "
-            "dura 7 días como mucho.</p>") in texto
+    assert ("puedes cambiarlos. Tu correo de Google también va en la cookie de tu sesión, "
+            "para enseñártelo en Cuenta; dura 7 días como mucho.</p>") in texto
