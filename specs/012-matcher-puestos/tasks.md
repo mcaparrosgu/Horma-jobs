@@ -322,3 +322,7 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - [ ] Otro examen de 20 con 5 de reserva (D-407), con las reglas congeladas: ofertas que no hayan salido en ninguno,
   variadas (recepción, jefe de sala y cocina, si las hay, y puestos no marcados), sorteadas por código y con «Qué buscas»
   al principio del perfil. Tope 0,3 USD; aprueba con D-116.
+  - **Preparado (24-dic):** reglas congeladas en `0e8efd03`; 24 puntuadas (0,088 USD de 0,3): 20 y 4 de reserva (camarero 7,
+    recepción 3, jefe de sala 3, cocina 3, no marcados 4; ninguna de reserva de recepción). Para llegar a esa variedad:
+    9 de las 20 sin requisitos (S18 ponía tres) y 11 ya puntuadas con 40 o más, que pudieron verse (casilla «ya la había
+    visto»). Falta el examen de Mar.
