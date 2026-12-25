@@ -178,7 +178,7 @@ details > summary:has(> .estado:not(:empty))::after{ margin-left: 10px; }
   .linea-lector h4{ grid-column: 1; margin: 0; }
   .linea-lector > :not(h4){ grid-column: 2; }
 }
-.panel-desplegado, .leer, .columna-cerrada{ background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--radius-panel); padding: 16px 20px; margin: 0 0 1rem; }
+.panel-desplegado, .leer{ background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--radius-panel); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }
 .datos-delicados{ border: var(--bw) solid var(--error); border-radius: var(--radius-panel); padding: 8px 12px; overflow-wrap: anywhere; }
@@ -384,10 +384,7 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 .linea-quitada{ border-left: 3px solid var(--line); color: var(--muted); text-decoration: line-through; }
 
 /* ── Tablero de candidaturas ── */
-.columna-cerrada{ background: transparent; border: 0; padding: 0; margin: 0; }
 /* Objetivo de 44 px (RF-6.7b): la zona de clic crece hacia arriba y el texto y la línea no se mueven. */
-.columna-cerrada > summary{ min-height: var(--tap); box-sizing: border-box; line-height: 1.15; padding-top: calc(var(--tap) - 1.15em - 6px - var(--bw)); padding-bottom: 6px; margin-top: calc(var(--tap) * -1 + 1.15em + 6px + var(--bw)); margin-bottom: 0.5rem; align-items: flex-end; border-bottom: var(--bw) solid var(--line); }
-.columna-cerrada > summary{ font-size: var(--fs-label); color: var(--muted); }
 .panel .lista > li:last-child, .panel .lista-editorial > li:last-child{ border-bottom: 0; }
 .enlace-pagina{ margin: 0 0 1rem; }
 .panel > .subtitulo:first-child, .panel > h2:first-child{ margin-top: 0; }
@@ -396,10 +393,6 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 /* «Dato dudoso» (S11): las frases van dentro de la tarjeta, sin su propia línea ni su alto de fila. */
 .tarjeta .lista{ margin-top: 0.25rem; }
 .tarjeta .lista > li, .panel .tarjeta .lista > li:first-child{ border: 0; padding: 0.25rem 0; }
-.tablero{ display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; align-items: start; }   /* las 6 columnas, incluida Cerrada, en una fila */
-.columna{ min-width: 0; }
-.columna > h2{ font-size: var(--fs-label); font-weight: 600; letter-spacing: normal; color: var(--muted); margin: 0 0 0.5rem; padding-bottom: 6px; border-bottom: var(--bw) solid var(--line); }
-.columna-cerrada .lista{ margin-top: 0.6rem; }
 
 /* ── Barra de rango (RF-11.27): dos tiradores sobre una pista, con sus dos números. Zona táctil de 44 px ── */
 .rango > .etiqueta-mono{ display: block; margin-bottom: 0.4rem; }
@@ -562,7 +555,6 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 }
 
 @media (max-width: 760px){
-  .tablero{ grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -697,7 +689,10 @@ main.ancho.lectura{ max-width: 40rem; }
 .bloque-envio{ border-top: var(--bw) solid var(--line); margin-top: 16px; padding-top: 8px; margin-bottom: 16px; }
 .bloque-envio > .ayuda{ margin: 0; }
 .pie-ventana{ justify-content: flex-end; margin: 0; }
-.pendientes{ margin: 0 0 24px; }
+.linea-envio{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.linea-envio > *{ margin: 0; }
+.tarjeta > :is(.boton, button, div){ margin-top: 8px; }
+@media (max-width: 760px){ .linea-envio > .acciones-datos{ width: 100%; } }
 .pendiente{ display: grid; gap: 8px; justify-items: start; border-top: var(--bw) solid var(--line); padding: 12px 0; max-width: 40rem; }
 .pendiente > label:not(.casilla){ justify-self: stretch; }
 :is(#cuando-cuerpo, #respuestas-cuerpo) > :is(.rejilla, fieldset, p){ margin-bottom: 0.75rem; }

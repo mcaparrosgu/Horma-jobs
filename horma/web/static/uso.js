@@ -44,14 +44,17 @@ function formularioCodigo(alCanjear) {
   return { tengo, forma, estado };
 }
 
-// «Ver un ejemplo» y «Tengo un código» (RF-17.16b y 17.24c).
-function accionesGratuito(alCanjear) {
+// «Ver un ejemplo» y «Tengo un código» (RF-17.16b y 17.24c). En Candidaturas, el ejemplo solo sin ninguna (RF-21.43).
+function accionesGratuito(alCanjear, { ejemplo = true } = {}) {
   const caja = nodo("div", null, "acciones-ahora");
   const botones = nodo("div", null, "acciones-datos");
-  const ejemplo = nodo("a", USO.verEjemplo, "boton secundario");
-  ejemplo.href = "/candidaturas/ejemplo?ejemplo";
   const { tengo, forma, estado } = formularioCodigo(alCanjear);
-  botones.append(ejemplo, tengo);
+  if (ejemplo) {
+    const ver = nodo("a", USO.verEjemplo, "boton secundario");
+    ver.href = "/candidaturas/ejemplo?ejemplo";
+    botones.append(ver);
+  }
+  botones.append(tengo);
   caja.addEventListener("click", (e) => e.stopPropagation());   // dentro de una fila que se despliega
   caja.append(botones, forma, estado);
   return caja;

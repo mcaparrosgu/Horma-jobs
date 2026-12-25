@@ -16,6 +16,30 @@ function estadoVisible(estado, preparacion, espera) {
   return { enviada: "Enviada", entrevista: "Entrevista", cerrada: "Cerrada" }[estado] || estado;
 }
 
+// Los chips de Candidaturas, en el orden de la lista (RF-21.40). Cada candidatura cae en uno solo.
+const CHIPS_CANDIDATURAS = {
+  toca: ["Te toca", "Te toca a ti"], marcha: ["En marcha", "En marcha"],
+  enviadas: ["Enviadas", "Enviadas"], cerradas: ["Cerradas", "Cerradas"],
+};
+
+// «Te toca a ti» (RF-21.41): un envío parado (RF-11.10), por revisar, lista para enviar o sin preparar.
+function chipDe(c, envioParado) {
+  if (envioParado) return "toca";
+  const visible = estadoVisible(c.estado, c.preparacion, c.espera);
+  if (["Por revisar", "Lista para enviar", "No se pudo preparar"].includes(visible)) return "toca";
+  if (["Enviada", "Entrevista"].includes(visible)) return "enviadas";
+  return visible === "Cerrada" ? "cerradas" : "marcha";
+}
+
+// En cada tarjeta de «Te toca a ti», una frase y un botón (RF-21.41).
+const TE_TOCA = {
+  "Por revisar": ["Revisa el CV y la carta, y apruébalos.", "Revisar"],
+  "Lista para enviar": ["Descarga tus documentos, envíala y márcala como enviada.", "Abrir"],
+  "No se pudo preparar": ["No se pudo preparar. Inténtalo otra vez.", "Reintentar"],
+  enCola: ["Está en la cola de envío. Si no quieres que salga, párala.", "Abrir"],
+  parado: "Falta algo tuyo para que pueda salir.",
+};
+
 const MOTIVOS_CIERRE = { rechazo: "Rechazo", descartada: "Descartada", retirada: "Retirada", contratada: "Contratada" };
 const MOTIVOS_PREGUNTA = [["descartada", "La descarto yo"], ["retirada", "La retiro"]];
 
@@ -241,19 +265,15 @@ const TEXTOS = {
       inactivo: "El envío automático está apagado: solo sale lo que tú pidas.",
       apagado: "Horma tiene el envío parado para todo el mundo. No sale nada hasta que lo vuelva a encender.",
       hoy: (n, tope) => `Hoy: ${n} de ${tope}`,
-      proxima: (cuando, hora) => `Siguiente envío: ${cuando} a las ${hora}.`,
       pararTodo: "Parar todo",
       pararTodoHecho: "Parado. No saldrá nada de lo que estaba pendiente.",
-      ver: "Ver cuándo envía Horma",
-      pausar: "Pausar",
+      ajustes: "Ajustes",
       reanudar: "Reanudar",
       proponer: "Has parado más de una de cada cinco. ¿Quieres pausar el envío automático?",
       siPausar: "Sí, pausar",
       no: "No",
     },
     paraEl: { hoy: "Para hoy", manana: "Para mañana", despues: (d) => `Para el ${d}` },
-    enviadas: "Enviadas",
-    tuyas: "Envíalas tú",
     pararUno: {
       boton: "Parar",
       porque: "¿Por qué la paras?",
@@ -314,7 +334,6 @@ const TEXTOS = {
       enlace: "Abrir la oferta",
     },
     pendientes: {
-      titulo: "Pendientes de ti",
       tuRespuesta: "Tu respuesta",
       elige: "Elige una",
       responder: "Responder",

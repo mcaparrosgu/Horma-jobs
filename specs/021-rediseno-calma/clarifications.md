@@ -89,6 +89,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S38 | «Cerca de 5.000» son los últimos 500 caracteres: el contador sale a partir de 4.500 | RF-21.36 no da cifra |
 | S39 | La conversación sigue el orden en que se guardaron las respuestas e incluye «Contar algo más» y las ideas de logros; el texto entero se lee con «Editar» | Es lo que antes listaba «Tus respuestas» |
 | S40 | «¿Te cuesta empezar?» y el nombre de la parte («Tu trayectoria»…) se quitan | Los chips se explican solos y RF-21.34 deja solo «Pregunta 3 de 11» |
+| S41 | «No se pudo preparar» cae en «Te toca», con «Reintentar», y cuenta en el número del menú. En espera y guardadas, en «En marcha»; la entrevista, en «Enviadas» | RF-21.41 no los nombra; solo tú puedes reintentar |
+| S42 | Sin chip pulsado se ve todo, por grupos; pulsado otra vez, se quita. «Pausar» sale de la línea del envío; «Reanudar» solo aparece si está en pausa | «Una sola lista» (RF-21.40) y una línea (RF-21.42) |
 
 ## Comprobado sobre el correo (23-dic)
 

@@ -113,7 +113,7 @@ def test_estilo_trae_los_componentes_de_la_guia():
     for clase in (".titulo-pantalla", ".entradilla", ".etiqueta-mono", ".secundario", ".boton-texto", ".panel",  # noqa: E501
                   ".panel-desplegado", ".lista-editorial", ".fila-desplegable", ".chevron",   # noqa: E501
                   ".barra-compat", ".ayuda-globo", ".aviso", ".tabla-datos", ".cv-hoja",
-                  ".cabecera", ".marca", ".linea-anadida", ".linea-quitada", ".tablero", ".tabla-costes"):
+                  ".cabecera", ".marca", ".linea-anadida", ".linea-quitada", ".linea-envio", ".tabla-costes"):
         assert clase in css, clase
 
 
@@ -267,13 +267,10 @@ def test_resto_de_pantallas_usan_los_componentes_2c():  # T11-T15
     js = leer("candidatura.js")
     assert '"Revisa esto"' in js and '"panel"' in js
     assert js.count('"boton secundario"') >= 1  # las descargas no compiten
-    assert ".columna-cerrada > summary" in leer("estilo.css")
 
 
 def test_objetivos_tactiles_de_44_px():  # T17 · RF-6.7b
     css = sin_comentarios(leer("estilo.css"))
-    cerradas = re.search(r"\.columna-cerrada > summary\{[^}]*min-height: var\(--tap\)", css)
-    assert cerradas, "«Cerradas» debe medir al menos var(--tap) de alto"
     assert re.search(r"a\.bloque\{[^}]*min-height: var\(--tap\)", css)
 
 
