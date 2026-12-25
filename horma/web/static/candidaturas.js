@@ -1,53 +1,73 @@
-// Tablero de candidaturas (RF-3.10): una columna por estado; «Cerradas» va plegada.
-// Un solo estado visible por candidatura (RF-10.7): las columnas del servidor se reagrupan aquí.
-const EN_ESPERA = ["En espera", "Guardada"];   // solo salen si hay alguna (RF-17.20 y 17.21)
-const COLUMNAS = [...EN_ESPERA, ...ESTADOS_VISIBLES, "No se pudo preparar"];
+// Candidaturas (spec 021, RF-21.40 a 21.43): una sola lista, con «Te toca a ti» primero.
+// Un solo estado visible por candidatura (RF-10.7); el reparto en chips, chipDe (textos.js).
 let temporizador = null;
 let busqueda = "";   // solo filtra lo ya cargado
+let chip = null;     // sin chip pulsado, se ve todo
 let cargadas = null;
+
+function botonDeTarjeta(texto, c) {
+  if (texto !== "Reintentar") {
+    const a = nodo("a", texto, "boton");
+    a.href = `/candidaturas/${c.id}`;
+    return a;
+  }
+  return botonDePendiente(texto, "", async (b) => {
+    b.disabled = true;
+    const r = await api(`/api/candidaturas/${c.id}/reintentar`, { metodo: "POST" });
+    if (!r.ok) avisar(r.motivo, true);
+    await cargar();
+  });
+}
 
 function tarjetaCandidatura(c) {
   const li = nodo("li", null, "tarjeta");
   const enlace = nodo("a", c.titulo || "Oferta sin título", "titulo-oferta");
   enlace.href = `/candidaturas/${c.id}`;
-  li.append(nodo("h3"));
-  li.firstChild.append(enlace);
-  li.append(nodo("p", c.empresa || "Empresa sin indicar"));
+  const h = nodo("h3");
+  h.append(enlace);
+  li.append(h, nodo("p", c.empresa || "Empresa sin indicar"));
   const visible = estadoVisible(c.estado, c.preparacion, c.espera);
-  const apagado = visible === "Preparando" || EN_ESPERA.includes(visible);
+  const apagado = ["Preparando", "En espera", "Guardada"].includes(visible);
   li.append(nodo("span", visible, visible === "No se pudo preparar" ? "estado error" : apagado ? "estado apagado" : "estado bien"));
   if (c.estado === "cerrada" && c.motivo_cierre) li.append(nodo("span", MOTIVOS_CIERRE[c.motivo_cierre] || c.motivo_cierre, "estado apagado"));
   li.append(nodo("p", `Último cambio: ${fecha(c.actualizado_en)}`, "suave"));
   if (c.estado === "borrador" && c.preparacion === "en_espera") li.append(bloqueEnEspera(c, cargar));
+  const parados = cargadas.pendientes.filter((e) => e.candidatura_id === c.id);
+  const envios = cargadas.registro.filter((e) => e.candidatura_id === c.id);
+  if (parados.length) {
+    li.append(nodo("p", TE_TOCA.parado), ...parados.map(bloquePendientes));
+  } else if (chipDe(c, false) === "toca") {
+    const [frase, boton] = envios.some((e) => e.estado === "en_tanda") ? TE_TOCA.enCola : TE_TOCA[visible];
+    li.append(nodo("p", frase), botonDeTarjeta(boton, c));
+  }
+  li.append(...envios.map((e) => bloqueEnvio(e, cargadas.bloque)));
   return li;
 }
 
-function columna(col) {
-  const n = col.candidaturas.length;
-  const titulo = `${col.estado} (${n})`;
-  const lista = nodo("ul", null, "lista");
-  lista.append(...col.candidaturas.map(tarjetaCandidatura));
-  if (!n) lista.append(nodo("li", "Ninguna.", "suave"));
-  if (col.estado === "Cerrada") {
-    const d = nodo("details", null, "columna columna-cerrada");
-    d.append(nodo("summary", titulo), lista);
-    return d;
-  }
-  const s = nodo("section", null, "columna");
-  s.append(nodo("h2", titulo), lista);
-  return s;
-}
-
-async function cargar() {
+// `soloSiCambia`: el repaso automático no repinta (ni cierra lo desplegado) si no hay nada nuevo.
+async function cargar({ soloSiCambia = false } = {}) {
   clearTimeout(temporizador);
-  const [r] = await Promise.all([api("/api/candidaturas"), leerUso()]);
-  pintarUso();
-  if (!r.ok) return avisar(r.motivo, true);
-  const { total, columnas } = r.datos;
-  cargadas = { total, columnas };
-  pintar();
-  if (columnas.some((c) => c.candidaturas.some((x) => x.preparacion === "en_curso"))) {
-    temporizador = setTimeout(cargar, 3000);
+  const [r, p, g, b] = await Promise.all([api("/api/candidaturas"), api("/api/envio/pendientes"),
+    api("/api/envio/registro"), api("/api/envio/bloque"), leerUso()]);
+  const fallo = [r, p, g, b].find((x) => !x.ok);
+  if (fallo) return avisar(fallo.motivo, true);
+  const nuevas = {
+    total: r.datos.total,
+    todas: r.datos.columnas.flatMap((c) => c.candidaturas)
+      .sort((x, y) => new Date(y.actualizado_en) - new Date(x.actualizado_en) || y.id - x.id),
+    pendientes: p.datos,
+    registro: g.datos.filter((e) => e.estado in TEXTOS.envio.registro.estados),
+    bloque: b.datos,
+  };
+  const igual = soloSiCambia && JSON.stringify(nuevas) === JSON.stringify(cargadas);
+  cargadas = nuevas;
+  if (!igual) {
+    pintarUso();
+    pintarBloque(cargadas.bloque, cargadas.registro.some((e) => ["en_tanda", "enviando"].includes(e.estado)));
+    pintar();
+  }
+  if (cargadas.todas.some((x) => x.preparacion === "en_curso")) {
+    temporizador = setTimeout(() => cargar({ soloSiCambia: true }), 3000);
   }
 }
 
@@ -60,7 +80,7 @@ function pintarUso() {
   if (!u) return;
   const lineas = [...lineasDeUso(u), textoDeMargen(u)].filter(Boolean);
   panel.replaceChildren(...lineas.map((t) => nodo("p", t)));
-  if (u.aviso === "sin_plan") panel.append(accionesGratuito(cargar));
+  if (u.aviso === "sin_plan") panel.append(accionesGratuito(cargar, { ejemplo: !cargadas.total }));
   else panel.append(nodo("p", USO.soloCuentan, "suave"));
   if (!u.guardadas) return;
   const pregunta = preguntaDeGuardadas(u.guardadas);
@@ -76,16 +96,33 @@ function pintarUso() {
 }
 
 function pintar() {
-  const { total, columnas } = cargadas;
-  const todas = columnas.flatMap((c) => c.candidaturas)
-    .filter((c) => coincideBusqueda(busqueda, [c.titulo, c.empresa]));
-  const sinResultados = total > 0 && todas.length === 0;
-  $("vacio").textContent = sinResultados ? "Ninguna candidatura coincide con la búsqueda." : TEXTOS.sinCandidaturas;
-  $("vacio").hidden = total > 0 && !sinResultados;
-  const grupos = COLUMNAS.map((estado) => ({
-    estado, candidaturas: todas.filter((c) => estadoVisible(c.estado, c.preparacion, c.espera) === estado),
-  })).filter((g) => g.candidaturas.length || !(g.estado === "No se pudo preparar" || EN_ESPERA.includes(g.estado)));
-  $("tablero").replaceChildren(...grupos.map(columna));
+  const todas = cargadas.todas.filter((c) => coincideBusqueda(busqueda, [c.titulo, c.empresa]));
+  const parados = new Set(cargadas.pendientes.map((e) => e.candidatura_id));
+  const grupos = Object.entries(CHIPS_CANDIDATURAS).map(([valor, [texto, titulo]]) =>
+    ({ valor, texto, titulo, candidaturas: todas.filter((c) => chipDe(c, parados.has(c.id)) === valor) }));
+  $("chips").hidden = !cargadas.total;
+  $("chips").replaceChildren(...grupos.map((g) => {
+    const b = nodo("button", `${g.texto} (${g.candidaturas.length})`, "secundario chip");
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(g.valor === chip));
+    b.addEventListener("click", () => {
+      chip = chip === g.valor ? null : g.valor;   // pulsado otra vez, vuelve a verse todo
+      pintar();
+    });
+    return b;
+  }));
+  const vistos = grupos.filter((g) => g.candidaturas.length && (!chip || g.valor === chip));
+  $("lista").replaceChildren(...vistos.map((g) => {
+    const s = nodo("section");
+    const ul = nodo("ul", null, "lista");
+    ul.append(...g.candidaturas.map(tarjetaCandidatura));
+    s.append(nodo("h2", g.titulo, "subtitulo"), ul);
+    return s;
+  }));
+  const sinNada = !cargadas.total ? TEXTOS.sinCandidaturas
+    : !todas.length ? "Ninguna candidatura coincide con la búsqueda." : !vistos.length ? "Ninguna." : "";
+  $("vacio").textContent = sinNada;
+  $("vacio").hidden = !sinNada;
 }
 
 $("vista").addEventListener("submit", (e) => e.preventDefault());
@@ -93,5 +130,5 @@ $("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; 
 
 (async () => {
   if (!(await arrancar("/candidaturas"))) return;
-  await Promise.all([cargar(), pintarPendientes(), pintarEnvios()]);
+  await cargar();
 })();
