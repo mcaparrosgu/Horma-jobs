@@ -1,5 +1,5 @@
-// «Tu entrevista», en su página (spec 021, RF-21.16; spec 016, RF-16.29 a 16.31): sin empezar, preparando, en curso y hecha, más «Contar algo
-// más» y el seguimiento. Todo se pinta con textContent (helper nodo, comun.js). Usa el componente «Respuesta con
+// «Tu entrevista», una conversación en su página (spec 021, RF-21.16 y RF-21.33 a 21.39; spec 016, RF-16.29 a 16.31):
+// sin empezar, preparando, en curso y hecha, más «Contar algo más» y el seguimiento. Todo se pinta con textContent (helper nodo, comun.js). Usa el componente «Respuesta con
 // dictado» (dictado.js) y las «Ideas para medirlo» de Perfil (perfil.js). Nada de esto llama al modelo salvo
 // «Empezar» y el seguimiento, que encolan la preparación.
 const TE = TEXTOS.entrevista;
@@ -9,6 +9,8 @@ let esperaEntrevista = null;
 const saltadas = new Set();   // «Saltar por ahora»: la pregunta sigue pendiente, solo pasa a la siguiente
 // Respuesta sugerida (RF-16.38): solo en la memoria de la página, para no volver a pedirla (clave → promesa).
 const sugerencias = new Map();
+// Lo escrito y sin enviar (clave de la pregunta, o «contado»): sobrevive a que la pantalla se repinte (RF-21.39).
+const borradores = new Map();
 let avisoEntrevista = null;   // lo que hay que decirle tras guardar (líneas quitadas, estilo)
 let ofertaEstilo = false;     // la guía está editada: se ofrece «Actualizar con mi entrevista»
 
@@ -16,28 +18,63 @@ async function cargarEntrevista() {
   clearTimeout(esperaEntrevista);
   const r = await api("/api/entrevista");
   const caja = $("entrevista");
-  if (!r.ok) { caja.hidden = true; return avisar(r.motivo, true); }
+  caja.hidden = false;
+  // Si no carga, lo que ya había en pantalla se queda (RF-21.39).
+  if (!r.ok) return $("entrevista-fallo").replaceChildren(conReintento(r.motivo, cargarEntrevista));
+  $("entrevista-fallo").replaceChildren();
   const e = r.datos;
   entrevistaVista = e;
-  caja.hidden = false;
   $("ajustes-entrevista").hidden = false;
   $("dificiles").checked = e.dificiles;
   const cuerpo = $("entrevista-cuerpo");
   cuerpo.replaceChildren();
-  if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
+  const enCurso = e.estado === "en_curso" && preguntaActual(e);
+  if (enCurso) cuerpo.append(barraDePreguntas(e));
+  cuerpo.append(mensajeDeHorma(TE.delicados));   // el primero, entero y antes de cualquier caja (RF-21.35)
   if (e.estado === "sin_empezar") cuerpo.append(...vistaSinEmpezar());
   else if (e.estado === "preparando") cuerpo.append(vistaPreparando());
   else if (e.estado === "en_curso" && preguntaActual(e)) {
+    cuerpo.append(...conversacionPrevia(e));
+    if (avisoEntrevista) cuerpo.append(avisoDeEntrevista());
     cuerpo.append(vistaEnCurso(e));
-    if (e.respuestas.length) cuerpo.append(respuestasHastaAhora(e));
   }
   else cuerpo.append(...vistaHecha(e));   // tras la última pregunta, igual que hecha (RF-20.20)
-  const enCurso = e.estado === "en_curso" && preguntaActual(e);
   if (enCurso) $("entrevista-contar").replaceChildren();   // «Contar algo más» va tras la última pregunta y en hecha
   else pintarContarAlgoMas();
   enfocarPregunta(enCurso);
   cuerpo.querySelector(".alerta[role=status]")?.scrollIntoView({ block: "nearest" });   // que vea lo que se ha quitado
   if (e.estado === "preparando") esperaEntrevista = setTimeout(cargarEntrevista, 3000);
+}
+
+function conReintento(motivo, reintentar) {
+  const a = nodo("div", null, "alerta");
+  a.setAttribute("role", "alert");
+  const b = nodo("button", TE.reintentar, "secundario");
+  b.type = "button";
+  b.addEventListener("click", reintentar);
+  a.append(nodo("p", motivo), b);
+  return a;
+}
+
+function mensajeDeHorma(...hijos) {
+  const m = nodo("div", null, "mensaje de-horma");
+  m.append(...hijos.map((h) => (typeof h === "string" ? nodo("p", h) : h)));
+  return m;
+}
+
+function barraDePreguntas(e) {   // «Pregunta 3 de 11» con una barra fina (RF-21.34)
+  const p = preguntaActual(e);
+  const n = e.preguntas.findIndex((x) => x.clave === p.clave) + 1;
+  const barra = nodo("div", null, "barra-avance");
+  const pista = nodo("div", null, "pista");
+  pista.setAttribute("aria-hidden", "true");
+  const relleno = nodo("div", null, "relleno");
+  relleno.style.width = `${(100 * n) / e.preguntas.length}%`;
+  pista.append(relleno);
+  const avance = TE.avance(n, e.preguntas.length);
+  barra.append(nodo("span", avance, "texto"), pista);
+  avanceVivo().textContent = ultimaPregunta && ultimaPregunta !== p.clave ? avance : "";
+  return barra;
 }
 
 // Lo que el filtro ha quitado o cambiado de lo que acaba de escribir, o `null` si nada.
@@ -71,7 +108,7 @@ function vistaSinEmpezar() {
   const b = nodo("button", TE.empezar, "primario");
   b.type = "button";
   b.addEventListener("click", empezarEntrevista);
-  return [nodo("p", TE.intro), nodo("p", TE.delicados, "suave"), b];
+  return [mensajeDeHorma(TE.intro), b];
 }
 
 function vistaPreparando() {
@@ -92,13 +129,15 @@ function preguntaActual(e) {
   return (libres.length ? libres : pendientes)[0];
 }
 
+// `null` si se guarda; si no, lo que ha fallado.
 async function guardarRespuesta(p, texto, prefiereNo) {
-  if (!prefiereNo && !texto.trim()) { avisar(TE.vacia, true); return false; }
   const cuerpo = { origen: "entrevista", clave: p.clave, catalogo: p.n, pregunta: p.texto,
     respuesta: prefiereNo ? "" : texto, prefiere_no: prefiereNo };
   if (p.hueco) cuerpo.hueco = p.hueco;
   const r = await api("/api/entrevista/respuestas", { metodo: "POST", cuerpo });
-  if (!r.ok) { avisar(r.motivo, true); return false; }
+  if (!r.ok) return r.motivo;
+  borradores.delete(p.clave);
+  avisar("");
   const d = r.datos;
   const partes = [];
   if (d.estilo === "reanalizando") partes.push(TE.estilo);
@@ -107,7 +146,7 @@ async function guardarRespuesta(p, texto, prefiereNo) {
   if ((d.lineas_quitadas || []).length || partes.length) {
     avisoEntrevista = { lineas: d.lineas_quitadas || [], texto: partes.join(" ") };
   }
-  return true;
+  return null;
 }
 
 let ultimaPregunta = null;
@@ -130,47 +169,59 @@ function botonDeTexto(texto, alPulsar) {
   return b;
 }
 
-// De arriba abajo (RF-20.18): avance, pregunta y «Lo ideal», respuesta con dictado, «Guardar y seguir» y «Saltar»,
-// ayuda, salida y, aparte, «Tus respuestas».
+// La pregunta de Horma y, debajo, la caja (RF-21.36 y 21.37): chips encima; «Saltar» y la salida, debajo.
 function vistaEnCurso(e) {
   const p = preguntaActual(e);
   const c = nodo("div", null, "entrevista-pregunta");
-  if (!p) { c.append(nodo("p", TE.hecha)); return c; }
-  const n = e.preguntas.findIndex((x) => x.clave === p.clave) + 1;
-  const avance = `${TE.partes[p.parte] || ""} · ${TE.avance(n, e.preguntas.length)}`;
-  c.append(nodo("p", avance, "etiqueta-mono"));
-  avanceVivo().textContent = ultimaPregunta && ultimaPregunta !== p.clave ? avance : "";
-  const ideas = nodo("div", null, "ideas-medir");
-  const guardar = nodo("button", TE.guardarSeguir, "primario");
-  const campo = respuestaConDictado({ etiqueta: p.texto, oculta: true, alEnviar: () => guardar.click() });
-  const fila = nodo("div", null, "fila");
-  guardar.type = "button";
-  guardar.addEventListener("click", async () => {
+  if (!p) { c.append(mensajeDeHorma(TE.hecha)); return c; }
+  const fallo = nodo("div");
+  let guardar = null;
+  const intentar = async (accion) => {
+    fallo.replaceChildren();
     guardar.disabled = true;
-    if (await guardarRespuesta(p, campo.campo.value, false)) await cargarEntrevista(); else guardar.disabled = false;
+    const motivo = await accion();
+    guardar.disabled = false;
+    if (motivo) fallo.replaceChildren(conReintento(motivo, () => intentar(accion)));
+  };
+  const campo = respuestaConDictado({
+    etiqueta: p.texto, oculta: true, valor: borradores.get(p.clave) || "",
+    alCambiar: (t) => borradores.set(p.clave, t), botonEnviar: TE.guardarSeguir,
+    alEnviar: () => intentar(async () => {
+      if (!campo.campo.value.trim()) { avisar(TE.vacia, true); return null; }
+      const motivo = await guardarRespuesta(p, campo.campo.value, false);
+      if (!motivo) await cargarEntrevista();
+      return motivo;
+    }),
   });
-  const saltar = nodo("button", TE.saltar, "secundario");
-  saltar.type = "button";
-  saltar.addEventListener("click", () => { saltadas.add(p.clave); cargarEntrevista(); });
-  fila.append(guardar, saltar);
+  guardar = campo.enviar;
+  const chips = nodo("div", null, "fila chips-estado");
   const sugerencia = nodo("div", null, "sugerencia");
-  const ayuda = nodo("div", null, "fila linea-ayuda");
-  if (p.origen !== "hueco") ayuda.append(nodo("span", TE.ayudaEmpezar, "suave"), botonSugerencia(p, sugerencia));
+  const ideas = nodo("div", null, "ideas-medir");
+  if (p.origen !== "hueco") chips.append(botonSugerencia(p, sugerencia));
   if (p.experiencia_indice !== null && p.experiencia_indice !== undefined) {   // RF-16.11: solo si no tiene cifras
-    ayuda.append(botonDeTexto(TEXTOS.ideasBoton, () => mostrarIdeas(ideas, p.experiencia_indice)));
+    const b = nodo("button", TEXTOS.ideasBoton, "secundario");
+    b.type = "button";
+    b.addEventListener("click", () => mostrarIdeas(ideas, p.experiencia_indice));
+    chips.append(b);
   }
   const salida = nodo("div", null, "fila linea-salida");
+  salida.append(botonDeTexto(TE.saltar, () => { saltadas.add(p.clave); cargarEntrevista(); }));
   if (p.origen === "hueco" || (p.tipos || []).includes("incómoda")) {   // RF-16.18
-    salida.append(botonDeTexto(TE.noContar, async () => { if (await guardarRespuesta(p, "", true)) await cargarEntrevista(); }));
+    salida.append(botonDeTexto(TE.noContar, () => intentar(async () => {
+      const motivo = await guardarRespuesta(p, "", true);
+      if (!motivo) await cargarEntrevista();
+      return motivo;
+    })));
   }
-  if (e.estado === "en_curso") salida.append(botonDeTexto(TE.terminar, () => terminarPorHoy(p, campo.campo)));
-  c.append(nodo("h3", p.texto, "pregunta-entrevista"), campo.caja, fila, ayuda, sugerencia, ideas, salida);
+  if (e.estado === "en_curso") salida.append(botonDeTexto(TE.terminar, () => intentar(() => terminarPorHoy(p, campo.campo))));
+  c.append(mensajeDeHorma(nodo("h3", p.texto, "pregunta-entrevista")), chips, sugerencia, ideas, campo.caja,
+    nodo("p", TE.soloProfesional, "suave solo-profesional"), fallo, salida);
   return c;
 }
 
 // --- Respuesta sugerida (RF-16.38): una orientación al momento; no se guarda y no hay botón de copiar -------
 function botonSugerencia(p, caja) {
-  const b = nodo("button", TE.sugerenciaBoton, "boton-texto");
+  const b = nodo("button", TE.sugerenciaBoton, "secundario");
   b.type = "button";
   b.addEventListener("click", async () => {
     if (!sugerencias.has(p.clave)) {
@@ -204,9 +255,12 @@ function panelSugerencia(texto) {
 // «Terminar por hoy» (RF-20.19, D-332): guarda lo que haya en el cuadro como «Guardar y seguir», va a Perfil y
 // deja la entrevista en curso; con respuestas nuevas, «Cómo escribes» se rehace u ofrece «Actualizar con mi entrevista».
 async function terminarPorHoy(p, campo) {
-  if (campo.value.trim() && !(await guardarRespuesta(p, campo.value, false))) return;
+  if (campo.value.trim()) {
+    const motivo = await guardarRespuesta(p, campo.value, false);
+    if (motivo) return motivo;
+  }
   const r = await api("/api/entrevista/pausar", { metodo: "POST", cuerpo: {} });
-  if (!r.ok) return avisar(r.motivo, true);
+  if (!r.ok) return r.motivo;
   saltadas.clear();   // al volver, abre la primera sin responder
   const partes = [TE.pausada];
   if (r.datos.estilo === "reanalizando") partes.push(TE.estilo);
@@ -218,9 +272,10 @@ async function terminarPorHoy(p, campo) {
   location.assign("/perfil");
 }
 
-// --- Hecha: sus respuestas, con Editar y Borrar; y el seguimiento -----------------------------------------
+// --- Hecha y lo ya contestado: la conversación, con Editar y Borrar; y el seguimiento -----------------------
 function vistaHecha(e) {
-  const salida = [nodo("p", e.sin_responder ? TE.hechaConPendientes(e.sin_responder) : TE.hecha, "suave")];
+  const salida = [mensajeDeHorma(e.sin_responder ? TE.hechaConPendientes(e.sin_responder) : TE.hecha)];
+  if (avisoEntrevista) salida.push(avisoDeEntrevista());
   if (ofertaEstilo) salida.push(bloqueActualizarEstilo());
   if (e.seguimiento) {
     const b = nodo("button", TE.masPreguntas(e.seguimiento), "primario");
@@ -228,23 +283,14 @@ function vistaHecha(e) {
     b.addEventListener("click", empezarEntrevista);
     salida.push(b);
   }
-  if (e.sin_responder) salida.push(vistaEnCurso(e), nodo("h3", TE.tusRespuestas, "subtitulo"));
-  salida.push(listaDeRespuestas(e));
+  salida.push(...conversacionPrevia(e));
+  if (e.sin_responder) salida.push(vistaEnCurso(e));
   return salida;
 }
 
-function listaDeRespuestas(e) {
-  if (!e.respuestas.length) return nodo("p", TE.sinRespuestas, "suave");
-  const ul = nodo("ul", null, "lista-editorial");
-  for (const r of e.respuestas) ul.append(filaRespuesta(r));
-  return ul;
-}
-
-// Con la entrevista a medias, lo ya contestado también se puede ver y corregir
-function respuestasHastaAhora(e) {
-  const d = nodo("details");
-  d.append(nodo("summary", `${TE.tusRespuestas} (${e.respuestas.length})`), listaDeRespuestas(e));
-  return d;
+function conversacionPrevia(e) {
+  if (!e.respuestas.length) return e.estado === "en_curso" ? [] : [nodo("p", TE.sinRespuestas, "suave")];
+  return e.respuestas.map(turnoRespondido);
 }
 
 function bloqueActualizarEstilo() {
@@ -263,24 +309,25 @@ function bloqueActualizarEstilo() {
   return c;
 }
 
-function filaRespuesta(r) {
-  const li = nodo("li", null, "tarjeta");
-  li.append(nodo("strong", r.pregunta));
-  const texto = nodo("p", r.prefiere_no ? TE.declinada : r.respuesta, r.prefiere_no ? "suave" : "");
-  li.append(texto);
-  const acciones = nodo("div", null, "fila");
-  if (!r.prefiere_no) {
-    const editar = nodo("button", TE.editar, "secundario");
-    editar.type = "button";
-    editar.addEventListener("click", () => editarRespuesta(li, r));
-    acciones.append(editar);
-  }
-  const borrar = nodo("button", TE.borrar, "secundario");
-  borrar.type = "button";
-  borrar.addEventListener("click", () => confirmarBorrado(borrar, r));
+// Lo ya respondido: la pregunta y su respuesta plegada a dos líneas (RF-21.33).
+function turnoRespondido(r) {
+  const turno = nodo("div", null, "turno");
+  const suya = nodo("div", null, "mensaje de-usuario");
+  suya.append(nodo("p", r.prefiere_no ? TE.declinada : r.respuesta, `respuesta-plegada${r.prefiere_no ? " suave" : ""}`));
+  const acciones = nodo("div", null, "fila acciones-turno");
+  if (!r.prefiere_no) acciones.append(botonDeTexto(TE.editar, () => editarRespuesta(suya, r)));
+  const borrar = botonDeTexto(TE.borrar, () => {});
+  borrar.onclick = () => confirmarBorrado(borrar, r);
   acciones.append(borrar);
-  li.append(acciones);
-  return li;
+  suya.append(acciones);
+  turno.append(mensajeDeHorma(r.pregunta), suya);
+  return turno;
+}
+
+// Guardar de «Editar» y «Contar algo más»: si falla, mensaje y «Reintentar», y el formulario sigue como está.
+function falloDeFormulario(f, motivo) {
+  f.querySelector(".alerta")?.remove();
+  f.append(conReintento(motivo, () => f.requestSubmit()));
 }
 
 function editarRespuesta(li, r) {
@@ -296,7 +343,7 @@ function editarRespuesta(li, r) {
     ev.preventDefault();
     if (!campo.campo.value.trim()) return avisar(TE.vacia, true);
     const res = await api(`/api/entrevista/respuestas/${r.id}`, { metodo: "PUT", cuerpo: { respuesta: campo.campo.value } });
-    if (!res.ok) return avisar(res.motivo, true);
+    if (!res.ok) return falloDeFormulario(f, res.motivo);
     avisoEntrevista = avisoDelFiltro(res.datos) || avisoEntrevista;
     avisar(TE.guardada);
     await cargarEntrevista();
@@ -323,11 +370,12 @@ function pintarContarAlgoMas() {
   abrir.addEventListener("click", () => {
     abrir.hidden = true;
     const f = nodo("form", null, "editor");
-    const campo = respuestaConDictado({ etiqueta: TE.contarAyuda, alEnviar: () => f.requestSubmit() });
+    const campo = respuestaConDictado({ etiqueta: TE.contarAyuda, valor: borradores.get("contado") || "",
+      alCambiar: (t) => borradores.set("contado", t), alEnviar: () => f.requestSubmit() });
     const fila = nodo("div", null, "fila");
     const cancelar = nodo("button", TE.cancelar, "secundario");
     cancelar.type = "button";
-    cancelar.addEventListener("click", pintarContarAlgoMas);
+    cancelar.addEventListener("click", () => { borradores.delete("contado"); pintarContarAlgoMas(); });
     fila.append(nodo("button", TE.guardar), cancelar);
     f.append(campo.caja, fila);
     f.addEventListener("submit", async (ev) => {
@@ -335,7 +383,8 @@ function pintarContarAlgoMas() {
       if (!campo.campo.value.trim()) return avisar(TE.vacia, true);
       const r = await api("/api/entrevista/respuestas", { metodo: "POST", cuerpo: {
         origen: "contado", pregunta: TE.contar, respuesta: campo.campo.value } });
-      if (!r.ok) return avisar(r.motivo, true);
+      if (!r.ok) return falloDeFormulario(f, r.motivo);
+      borradores.delete("contado");
       avisoEntrevista = avisoDelFiltro(r.datos) || avisoEntrevista;
       avisar(TE.guardada);
       await cargarEntrevista();
@@ -343,6 +392,7 @@ function pintarContarAlgoMas() {
     cont.append(f);
   });
   cont.append(abrir);
+  if (borradores.get("contado")) abrir.click();
 }
 
 // «Incluir preguntas difíciles» (spec 016, RF-16.7b; spec 021, RF-21.24): apagado de fábrica.
