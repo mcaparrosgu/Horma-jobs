@@ -66,13 +66,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     apagar «Guardar para otros envíos» sigue borrando; `/cuenta#ajustes-envio` lleva a la página nueva.
 
 ### O · `rediseno-ofertas` · 28 y 29-dic
-- [ ] T05 — La fila de arriba, los chips, el panel «Filtros» y la tarjeta (RF-21.25 a 21.28).
+- [x] T05 — La fila de arriba, los chips, el panel «Filtros» y la tarjeta (RF-21.25 a 21.28).
   - **Test:** los seis apartados del panel tienen todos los grupos de hoy, con «Jornada» y «Solo las que lo dicen», y
     guardar manda lo mismo que antes; la vista guardada en el navegador con un estado que ya no existe («propias»,
     «publico») cae en «Nuevas» con su filtro puesto; la tarjeta sin sueldo ni fecha no deja hueco; lo de RF-21.28, siempre
     a la vista; la pregunta del envío (S8) sale solo con el envío activo; las mismas peticiones que hoy al abrir
     (`ofertas_peticiones.js`).
-- [ ] T06 — El detalle y «Añadir oferta» (RF-21.29 a 21.32).
+- [x] T06 — El detalle y «Añadir oferta» (RF-21.29 a 21.32).
   - **Test:** un solo botón de color por estado de uso (con margen, sin él, sin plan); «Te falta o no consta» junta los tres
     orígenes sin repetir y no sale vacía; un motivo negativo no queda bajo un título que diga lo contrario; las cuatro
     acciones de «Más» funcionan con teclado; el aviso del servicio externo, antes del botón.
