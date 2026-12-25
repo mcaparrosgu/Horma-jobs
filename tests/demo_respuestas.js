@@ -44,7 +44,10 @@
       background:var(--surface,#fff);border:2px solid var(--accent,#000);border-radius:999px;padding:3px 12px;${estilo}`;
     return el;
   };
-  const marca = () => nodo('demo-marca', 'Demo con datos inventados', 'top:2px;pointer-events:none');
+  // Una franja fija arriba, con su hueco reservado en la página: siempre a la vista y sin tapar botones.
+  const marca = () => nodo('demo-marca', 'Demo con datos inventados', `pointer-events:none;top:0;left:0;right:0;
+    transform:none;width:auto;max-width:none;height:24px;border-width:0 0 2px;border-radius:0;padding:1px 8px;
+    box-sizing:border-box`);
   let quitar = 0;
 
   // Una ventana abierta tapa la página: el aviso va dentro de ella.
@@ -60,6 +63,7 @@
   };
 
   function repasar() {
+    document.body.style.paddingTop = '24px';
     for (const c of document.querySelectorAll('input, textarea')) {
       if (!SIN_BLOQUEAR.includes(c.type) && !c.disabled) c.disabled = true;
     }
