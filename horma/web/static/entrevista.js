@@ -6,7 +6,7 @@ const TE = TEXTOS.entrevista;
 let perfilActual = null;   // para las «Ideas para medirlo» (ideas.js)
 let entrevistaVista = null;
 let esperaEntrevista = null;
-const saltadas = new Set();   // «Saltar por ahora»: la pregunta sigue pendiente, solo pasa a la siguiente
+const saltadas = new Set();   // «Saltar»: la pregunta sigue pendiente, solo pasa a la siguiente
 // Respuesta sugerida (RF-16.38): solo en la memoria de la página, para no volver a pedirla (clave → promesa).
 const sugerencias = new Map();
 // Lo escrito y sin enviar (clave de la pregunta, o «contado»): sobrevive a que la pantalla se repinte (RF-21.39).
