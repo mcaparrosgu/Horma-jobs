@@ -254,9 +254,10 @@ const pantallas = (candidatura) => [
   ['ofertas-anadir-texto', '/ofertas', { accion: async (p) => { await pulsar('#abrir-anadir')(p); await pulsar('#pestana-texto')(p); }, ventana: true }],
   ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
   ['candidaturas', '/candidaturas'],
-  ['candidaturas-registro', '/candidaturas', { accion: pulsar('#enviadas-lista summary') }],
-  ['candidaturas-parar', '/candidaturas', { accion: pulsar('#para-lista summary:has-text("Parar")') }],
-  ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#enviadas-lista summary:has-text("Retirar")') }],
+  ['candidaturas-registro', '/candidaturas', { accion: pulsar('#lista summary:has-text("Ver el registro")') }],
+  ['candidaturas-parar', '/candidaturas', { accion: pulsar('#lista summary:has-text("Parar")') }],
+  ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#lista summary:has-text("Retirar")') }],
+  ['candidaturas-chip', '/candidaturas', { accion: pulsar('#chips button:has-text("Enviadas")') }],
   ['candidatura', `/candidaturas/${candidatura}`],
   // La primera de las cuatro candidaturas: la enviada de prueba, con un correo de la empresa en su historial.
   ['candidatura-historial', `/candidaturas/${candidatura - 3}`, { accion: pulsar('summary:has-text("Historial")') }],

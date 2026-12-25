@@ -49,10 +49,11 @@ def tablero(s: Session) -> list[dict]:
 
 
 def te_toca(s: Session) -> int:
-    """Cuántas esperan algo suyo (RF-21.15 y 21.41): por revisar, lista para enviar o con un envío parado."""
+    """Cuántas esperan algo suyo (RF-21.15 y 21.41): por revisar, lista para enviar, sin preparar o con un
+    envío parado."""
     return s.execute(text(
         "select count(*) from candidaturas c where (c.estado = 'borrador' and c.preparacion in "
-        "('lista', 'pendiente_de_ti')) or c.estado = 'aprobada' or exists (select 1 from envios e "
+        "('lista', 'pendiente_de_ti', 'error')) or c.estado = 'aprobada' or exists (select 1 from envios e "
         "where e.candidatura_id = c.id and e.estado = 'pendiente_de_ti')")).scalar_one()
 
 

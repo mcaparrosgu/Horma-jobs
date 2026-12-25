@@ -85,7 +85,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     cerca de 5.000. Con `tests/dictado_navegador.js`.
 
 ### D · `rediseno-candidaturas` · 31-dic y 1-ene
-- [ ] T08 — Una sola lista, con «Te toca a ti» primero (RF-21.40 a 21.43).
+- [x] T08 — Una sola lista, con «Te toca a ti» primero (RF-21.40 a 21.43).
   - **Test:** cada estado de RF-10.7 cae en un solo chip y ninguno se pierde; los pendientes de RF-11.10 salen en «Te toca»;
     «Parar todo» a la vista con el envío activo y durante una tanda; «Prueba: no sale…» en la línea y en cada envío; el
     ejemplo, solo sin candidaturas. Sustituye los tests del tablero (`test_f3_t18_t20_pantallas.py`).
