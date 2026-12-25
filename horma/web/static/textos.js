@@ -162,7 +162,9 @@ const TEXTOS = {
   sinNota: "Esta oferta todavía no tiene compatibilidad. Horma la calculará sola; si la quieres ya, pulsa «Puntuar ahora».",
   explicacionRetirada: "No mostramos la explicación de esta oferta: mencionaba un dato personal (como tu edad, sexo, salud o religión) y Horma nunca los usa para recomendar. La compatibilidad solo tiene en cuenta tu experiencia, formación e idiomas, y sigue siendo válida.",
   desfasada: "Esta compatibilidad se calculó con una versión anterior de tu perfil.",
-  eligeCv: "Horma prepara tu CV a partir de tu perfil.",
+  conCarta: "CV y carta",
+  teFalta: "Te falta o no consta",   // RF-21.30
+  deDondeSale: "De dónde sale",
   presupuesto: "Hoy ya hemos trabajado todo lo posible para ti. Mañana seguimos.",
   errorPuntuar: "No se ha podido puntuar esta oferta. Inténtalo otra vez.",
   errorPuntuacion: "El cálculo de compatibilidad se ha detenido por un error. Lo ya calculado se conserva.",
@@ -170,7 +172,7 @@ const TEXTOS = {
   senalesFraude: "Señales de fraude: Horma ha visto en esta oferta indicios de que podría no ser real.",
   fuenteDesconocida: "Fuente no reconocida por Horma",
   sinFuente: "Sin fuente indicada",
-  anadirIntro: "Pega el texto de una oferta o la dirección de su página. Es solo tuya: nadie más la ve. Horma la analiza y calcula su compatibilidad con tu perfil, y aparece siempre en Ofertas, pase o no tus filtros. Si su puesto no está en «Qué buscas», se añade allí; puedes quitarlo cuando quieras.",
+  anadirIntro: "Es solo tuya: nadie más la ve.",
   contratada: "Nos alegramos mucho por ti, esperamos que no vuelvas por aquí.",   // RF-10.17
   anadirOculta: "Oferta añadida. No la ves porque en «Qué buscas» tienes desmarcado «Incluir las ofertas que añado».",
   anadirPuesto: (t) => `Hemos añadido «${t}» a tus puestos de «Qué buscas». Puedes quitarlo cuando quieras.`,
