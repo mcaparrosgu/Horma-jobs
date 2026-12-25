@@ -691,6 +691,8 @@ main.ancho.lectura{ max-width: 40rem; }
 .pie-ventana{ justify-content: flex-end; margin: 0; }
 .linea-envio{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .linea-envio > *{ margin: 0; }
+.tarjeta > :is(.boton, button, div){ margin-top: 8px; }
+@media (max-width: 760px){ .linea-envio > .acciones-datos{ width: 100%; } }
 .pendiente{ display: grid; gap: 8px; justify-items: start; border-top: var(--bw) solid var(--line); padding: 12px 0; max-width: 40rem; }
 .pendiente > label:not(.casilla){ justify-self: stretch; }
 :is(#cuando-cuerpo, #respuestas-cuerpo) > :is(.rejilla, fieldset, p){ margin-bottom: 0.75rem; }
