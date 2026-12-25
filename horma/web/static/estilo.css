@@ -653,7 +653,7 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
 .dictado > label{ margin: 0; }
 .dictado .fila > button{ min-height: var(--tap); }
 .dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
-.dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
+.dictado .fila > .contador{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
 .dictado .panel{ margin-top: 0.75rem; }
 .boton-icono{ width: var(--tap); height: var(--tap); padding: 0; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
 .boton-icono[hidden], .grabando[hidden]{ display: none; }
@@ -674,9 +674,21 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
 /* Respuesta sugerida (spec 016, RF-16.38): el hueco se distingue por los corchetes, el subrayado y el peso. */
 /* Con textos que parten en dos líneas, los botones de una fila comparten alto (RF-6.4b). */
 .entrevista-pregunta .fila{ align-items: stretch; }
+/* La entrevista, una conversación en columna de lectura (spec 021, RF-21.33): Horma a la izquierda; ella, a la derecha. */
+main.ancho.lectura{ max-width: 40rem; }
+.mensaje{ width: fit-content; max-width: 90%; margin: 0 0 12px; padding: 12px 16px; border: var(--bw) solid var(--line); border-radius: var(--radius-panel); overflow-wrap: anywhere; }
+.mensaje > :first-child{ margin-top: 0; }
+.mensaje > :last-child{ margin-bottom: 0; }
+.de-horma{ background: var(--surface); margin-right: auto; }
+.de-usuario{ background: var(--surface-2); margin-left: auto; }
+.respuesta-plegada{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.de-usuario form{ width: min(30rem, 70vw); }
+.conversacion .de-usuario .fila.acciones-turno{ display: flex; justify-content: flex-end; }   /* también en el móvil, en una fila */
+#entrevista-cuerpo > button{ margin-bottom: 12px; }
 #n-entrevista:empty{ display: none; }   /* sin pendientes, sin recuadro vacío */
 #entrevista-contar > button{ margin-top: 12px; }   /* separado de la fila de arriba */
 @media (max-width: 600px){ #entrevista-contar > button, #entrevista-cuerpo > button{ width: 100%; } }
+.dictado .fila > .boton-icono.primario{ margin-left: auto; }
 .sugerencia .panel{ margin-top: 0.75rem; }
 .sugerencia .hueco{ font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */

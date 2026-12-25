@@ -86,6 +86,9 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S35 | La tarjeta no lleva la etiqueta de puesto ni de nivel | RF-21.27 cierra lo que lleva |
 | S36 | «Guardar», en «Más», es «Guardar oferta» (RF-17.21) y solo sale cuando el botón de color no guarda ya y se puede guardar: en el gratuito sin paquete | No hay marcador nuevo (S6); con margen no hay nada que guardar |
 | S37 | «Sin carta, solo el CV» se pregunta en una ventana al pulsar «Preparar», «Preparar mañana», «Guardar oferta» o «Envíala por mí» sin candidatura | RF-21.31; es la única vez que se puede elegir |
+| S38 | «Cerca de 5.000» son los últimos 500 caracteres: el contador sale a partir de 4.500 | RF-21.36 no da cifra |
+| S39 | La conversación sigue el orden en que se guardaron las respuestas e incluye «Contar algo más» y las ideas de logros; el texto entero se lee con «Editar» | Es lo que antes listaba «Tus respuestas» |
+| S40 | «¿Te cuesta empezar?» y el nombre de la parte («Tu trayectoria»…) se quitan | Los chips se explican solos y RF-21.34 deja solo «Pregunta 3 de 11» |
 
 ## Comprobado sobre el correo (23-dic)
 

@@ -1,4 +1,5 @@
-"""Spec 020, T14 y T15 (RF-20.17 a RF-20.22, D-332): la entrevista, hoy en su página (spec 021, RF-21.16)."""
+"""La entrevista como conversación (spec 021, T07; RF-21.33 a 21.39), sobre lo que sigue de la 020 (D-332).
+El comportamiento en un navegador: `tests/entrevista_navegador.js`."""
 import re
 
 from tests.test_s16_t06_dictado import _js
@@ -8,27 +9,27 @@ def _en_curso() -> str:
     return _js("entrevista.js").split("function vistaEnCurso(e)")[1].split("// --- Respuesta sugerida")[0]
 
 
-def test_en_curso_el_orden_de_arriba_a_abajo_con_un_primario_y_un_secundario():
+def test_en_curso_chips_encima_de_la_caja_y_la_salida_debajo():
     codigo = _en_curso()
-    orden = ["TE.partes[p.parte]", 'nodo("h3", p.texto, "pregunta-entrevista")', "campo.caja", "fila, ayuda",
-             "sugerencia, ideas, salida"]
+    orden = ['nodo("h3", p.texto, "pregunta-entrevista")', "chips, sugerencia, ideas", "campo.caja",
+             "TE.soloProfesional", "fallo, salida"]
     posiciones = [codigo.index(c) for c in orden]
     assert posiciones == sorted(posiciones)
-    assert codigo.count('"primario"') == 1 and codigo.count("TE.saltar, \"secundario\"") == 1
-    assert "TE.ayudaEmpezar" in codigo and "TEXTOS.ideasBoton" in codigo
-    assert "TE.noContar" in codigo and "TE.terminar" in codigo
-    assert codigo.count('"secundario"') == 1   # la ayuda y la salida van con botones de texto
+    assert "botonEnviar: TE.guardarSeguir" in codigo and "TEXTOS.ideasBoton" in codigo
+    assert "TE.saltar" in codigo and "TE.noContar" in codigo and "TE.terminar" in codigo
 
 
-def test_tus_respuestas_va_plegado_y_el_texto_de_los_botones_es_el_de_la_spec():
-    js = _js("entrevista.js")
-    assert 'nodo("summary", `${TE.tusRespuestas} (${e.respuestas.length})`)' in js
+def test_los_textos_son_los_de_la_spec():
     t = _js("textos.js")
-    assert 'terminar: "Terminar por hoy"' in t and 'sugerenciaBoton: "Ver una orientación"' in t
-    assert "avance: (i, n) => `pregunta ${i} de ${n}`" in t and "He terminado" not in t
+    textos = ('terminar: "Terminar por hoy"', 'sugerenciaBoton: "Dame una orientación"', 'saltar: "Saltar"',
+              "avance: (i, n) => `Pregunta ${i} de ${n}`", 'soloProfesional: "Cuenta solo lo profesional"',
+              'reintentar: "Reintentar"')
+    for texto in textos:
+        assert texto in t, texto
+    assert "He terminado" not in t and "Tus respuestas" not in t and "¿Te cuesta empezar?" not in t
 
 
-def test_contar_algo_mas_y_la_lista_solo_tras_la_ultima_pregunta_y_en_hecha():
+def test_contar_algo_mas_solo_tras_la_ultima_pregunta_y_en_hecha():
     js = _js("entrevista.js")
     cargar = js.split("async function cargarEntrevista()")[1].split("function avisoDeEntrevista")[0]
     assert 'if (enCurso) $("entrevista-contar").replaceChildren();' in cargar
@@ -53,6 +54,6 @@ def test_al_cambiar_de_pregunta_el_foco_va_a_la_nueva_y_el_avance_se_anuncia():
 def test_terminar_por_hoy_guarda_va_a_perfil_y_deja_la_entrevista_en_curso():
     js = _js("entrevista.js")
     por_hoy = js.split("async function terminarPorHoy(")[1].split("// --- Hecha")[0]
-    assert "if (campo.value.trim() && !(await guardarRespuesta(p, campo.value, false))) return;" in por_hoy
+    assert "await guardarRespuesta(p, campo.value, false)" in por_hoy
     assert '"/api/entrevista/pausar"' in por_hoy and 'location.assign("/perfil")' in por_hoy
     assert "saltadas.clear();" in por_hoy and "/terminar" not in js

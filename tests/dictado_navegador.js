@@ -67,14 +67,15 @@ async function escenario(navegador, { reco, consentimiento }) {
     assert.match(await p.locator('.dictado').innerText(), /micrófono de tu teclado/);
     await ctx.close();
 
-    // En el dispositivo: lo dice y no pide nada (ni consentimiento).
+    // En el dispositivo: no pide nada (ni consentimiento) y lo dice al dictar, encima de la caja (RF-21.38).
     ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'available' }));
-    assert.match(await p.locator('.dictado').innerText(), /no sale de él/);
+    assert.doesNotMatch(await p.locator('.dictado').innerText(), /no sale de él/);
     assert.equal(await p.locator('button[aria-label="Dictar"]').isVisible(), true);
     assert.ok(!peticiones.some((x) => x.startsWith('POST')), peticiones.join());
     // Dictar: se ve el texto y se puede corregir; el estado se dice con texto.
     await p.locator('button[aria-label="Dictar"]').click();
     assert.match(await p.locator('.dictado').innerText(), /Escuchando…/);
+    assert.match(await p.locator('.dictado > :first-child').innerText(), /no sale de él/);
     await p.evaluate(() => window.__reco.onresult({ results: [[{ transcript: 'Atendía mesas' }]] }));
     assert.equal(await p.locator('textarea').inputValue(), 'Atendía mesas');
     await p.locator('textarea').fill('Atendía mesas y cajas');
@@ -136,6 +137,7 @@ async function escenario(navegador, { reco, consentimiento }) {
 
     // Hay que bajar el idioma: se ofrece una vez; «Ahora no» pasa a la nube y no vuelve a ofrecerlo.
     ({ ctx, p, peticiones } = await escenario(navegador, { reco: 'downloadable', consentimiento: false }));
+    await p.locator('button[aria-label="Dictar"]').click();
     assert.match(await p.locator('.dictado').innerText(), /descargar el idioma/);
     await p.locator('button:has-text("Ahora no")').click();
     await p.waitForTimeout(300);
