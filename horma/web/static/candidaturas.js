@@ -78,7 +78,9 @@ function pintarUso() {
   panel.hidden = !u;
   $("guardadas").hidden = !(u && u.guardadas);
   if (!u) return;
-  const lineas = [...lineasDeUso(u), textoDeMargen(u)].filter(Boolean);
+  // Con candidaturas no hay botón de ejemplo (RF-21.43): tampoco la frase que lo nombra.
+  const lineas = [...lineasDeUso(u), textoDeMargen(u)].filter(Boolean)
+    .map((t) => (cargadas.total ? t.replace(" Mira un ejemplo.", "") : t));
   panel.replaceChildren(...lineas.map((t) => nodo("p", t)));
   if (u.aviso === "sin_plan") panel.append(accionesGratuito(cargar, { ejemplo: !cargadas.total }));
   else panel.append(nodo("p", USO.soloCuentan, "suave"));
