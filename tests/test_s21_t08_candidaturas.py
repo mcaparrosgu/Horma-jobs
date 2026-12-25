@@ -1,6 +1,7 @@
 """Spec 021, T08 (RF-21.40 a 21.43): una sola lista de candidaturas, con «Te toca a ti» primero.
 
-El reparto en chips se ejecuta con node sobre `textos.js`; el resto de la pantalla, sobre el texto de los archivos."""
+El reparto en chips se ejecuta con node sobre `textos.js`; el resto de la pantalla,
+sobre el texto de los archivos."""
 import json
 import shutil
 import subprocess
@@ -34,7 +35,8 @@ def test_cada_estado_cae_en_un_solo_chip():
     js = _leer("textos.js") + (
         "\nconst casos = " + json.dumps([c for c, _ in CASOS]) + ";"
         "\nconsole.log(JSON.stringify([Object.keys(CHIPS_CANDIDATURAS),"
-        " casos.map(([estado, preparacion, espera, parado]) => chipDe({ estado, preparacion, espera }, parado))]));")
+        " casos.map(([estado, preparacion, espera, parado]) =>"
+        " chipDe({ estado, preparacion, espera }, parado))]));")
     r = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8", check=True)
     claves, chips = json.loads(r.stdout)
     assert claves == CHIPS
@@ -60,7 +62,8 @@ def test_te_toca_dice_que_hacer_con_un_boton():
 def test_el_envio_ocupa_una_linea_y_parar_todo_no_se_pliega():
     js = _leer("pendientes.js")
     bloque = js[js.index("function pintarBloque"):]
-    assert "t.hoy(b.enviadas_hoy, b.tope)" in bloque and 'botonDePendiente(t.pararTodo, "secundario"' in bloque
+    assert "t.hoy(b.enviadas_hoy, b.tope)" in bloque
+    assert 'botonDePendiente(t.pararTodo, "secundario"' in bloque
     assert "b.activo || enTanda" in bloque   # a la vista con el envío activo y durante una tanda
     assert 'nodo("details"' not in bloque and "TEXTOS.envio.registro.prueba" in bloque
     assert 'ajustes: "Ajustes"' in _leer("textos.js")
