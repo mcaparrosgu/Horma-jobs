@@ -129,4 +129,4 @@ def test_yo_cuenta_lo_que_te_toca(app, motor_app):
                           ("C", {"estado": "aprobada"}), ("D", {"estado": "enviada"}),
                           ("E", {"preparacion": "en_curso"}), ("F", {"preparacion": "error"})):
         _candidatura(motor_app, u, _oferta(motor_app, titulo), **extra)
-    assert c.get("/api/yo").json()["te_toca"] == 3   # por revisar (2) y lista para enviar (1)
+    assert c.get("/api/yo").json()["te_toca"] == 4   # por revisar (2), lista para enviar (1) y sin preparar (1, S41)
