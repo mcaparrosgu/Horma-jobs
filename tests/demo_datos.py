@@ -31,7 +31,7 @@ Español (nativo), inglés (B1)"""
 
 CARTA = """Hola, equipo de {empresa}:
 
-En Bar Sol llevo desde 2021 la sala y la barra, con arqueo de caja al cierre. Es el trabajo que
+En Bar Sol llevo desde 2021 la sala y la barra, con arqueo de caja al cierre. Es el trabajo que \
 describe vuestra oferta.
 
 He formado a dos compañeros nuevos. No tengo experiencia en eventos de más de 100 personas.
@@ -54,6 +54,13 @@ OFERTAS = [
     ("Jefe de rango", "Restaurante La Dársena", "Sevilla", "completa", 52,
      "Responsable de rango con 4 años de experiencia y buen nivel de inglés.",
      "Has formado a compañeros, pero no has llevado un rango.\nPiden más inglés del que acreditas."),
+    # Sin candidatura: en ellas se ve «Preparar candidatura».
+    ("Camarero de terraza", "Bar Luna", "Sevilla", "completa", 82,
+     "Terraza de 20 mesas en temporada de verano. Manejo de TPV.",
+     "Has llevado una sala de 14 mesas y la barra, con TPV."),
+    ("Barista", "Café del Puente", "Sevilla", "parcial", 58,
+     "Cafetería de especialidad. Se valora experiencia preparando café.",
+     "Tienes experiencia en barra.\nNo aparece formación de barista en tu perfil."),
 ]
 
 PREGUNTAS = [

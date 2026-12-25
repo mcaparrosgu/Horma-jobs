@@ -241,6 +241,7 @@ async function revisar(navegador, rutas) {
       for (const ruta of Object.keys(rutas)) {
         const url = base + ruta + (ruta.endsWith('/ejemplo') ? '?ejemplo' : '');
         await recorrer(p, url);
+        await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });   // como en la primera visita
         await p.goto(url, { waitUntil: 'load' });
         await p.waitForTimeout(800);
         const mal = await p.evaluate(() => ({
@@ -301,5 +302,5 @@ async function main() {
   } else console.log(`Demo lista en ${SALIDA}`);
 }
 
-module.exports = { comprobar };
+module.exports = { comprobar, servir };
 if (require.main === module) main();
