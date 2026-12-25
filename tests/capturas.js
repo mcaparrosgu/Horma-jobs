@@ -6,6 +6,8 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const playwright = require('./playwright_local');
+const RESPONSABLE = require('./demo_responsable');
 
 // Puerto de la copia temporal: un ajuste por entorno (D-260), para que dos carriles no choquen.
 const PUERTO = require('./capturas_puerto')();
@@ -15,17 +17,6 @@ let salida = process.argv[2] || path.join(os.tmpdir(), 'horma-capturas');
 let solo = (process.argv[3] || '').split(',').filter(Boolean);   // p. ej. «ofertas,configuracion»
 
 const elegida = (n) => !solo.length || solo.some((x) => n.startsWith(x));
-
-function playwright() {
-  try { return require('playwright'); } catch {}
-  const cache = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.npm'),
-    process.env.LOCALAPPDATA ? 'npm-cache' : '', '_npx');
-  for (const d of fs.existsSync(cache) ? fs.readdirSync(cache) : []) {
-    const p = path.join(cache, d, 'node_modules', 'playwright');
-    if (fs.existsSync(p)) return require(p);
-  }
-  throw new Error('Falta Playwright: ejecuta una vez «npx playwright --version»');
-}
 
 const docker = (args, input) => execFileSync('docker', args, { input, encoding: 'utf8' }).trim();
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
@@ -323,8 +314,7 @@ const pantallas = (candidatura) => [
       // El cobro en «prueba» enseña a la cuenta (admin) la parte del pago de las condiciones (RF-19.21);
       // `CAPTURAS_COBRO=apagado` la quita. La responsable es siempre inventada: las capturas se comparten.
       '-e', 'HORMA_ADMINS=prueba-capturas', '-e', `HORMA_COBRO_MODO=${process.env.CAPTURAS_COBRO || 'prueba'}`,
-      ...['NOMBRE=Responsable Inventada', 'NIF=00000000T', 'DOMICILIO=Calle Falsa 1, Sevilla',
-        'CORREO=responsable@ejemplo.test'].flatMap((d) => ['-e', `HORMA_RESPONSABLE_${d}`]), 'api']);
+      ...Object.entries(RESPONSABLE).flatMap(([k, v]) => ['-e', `HORMA_RESPONSABLE_${k.toUpperCase()}=${v}`]), 'api']);
     const [uid, cookie, candidatura, pdf] = docker(['exec', '-i', COPIA, 'python', '-'],
       fs.readFileSync(path.join(__dirname, 'capturas_datos.py'), 'utf8')).split(' ');
     id = uid;
