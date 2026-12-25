@@ -78,7 +78,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     acciones de «Más» funcionan con teclado; el aviso del servicio externo, antes del botón.
 
 ### E · `rediseno-entrevista` · 30 y 31-dic
-- [ ] T07 — La conversación (RF-21.33 a 21.39).
+- [x] T07 — La conversación (RF-21.33 a 21.39).
   - **Test:** en los cuatro estados (sin empezar, preparando, en curso y hecha); el aviso de datos, entero y antes de la
     primera caja; al enviar, la respuesta se pliega y el foco va a la pregunta nueva, anunciada; si falla la carga o el
     guardado, mensaje, «Reintentar» y lo escrito sigue ahí; el aviso de la nube sale antes del primer uso; el contador, solo

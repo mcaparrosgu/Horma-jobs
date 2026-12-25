@@ -62,7 +62,8 @@ const TRAZO_ENVIAR = "M4 12 20 5l-5 15-3.5-6.5Z";
 
 // `etiqueta`: la pregunta. `valor`: texto de partida. `alCambiar(texto)`: cada vez que cambia. Devuelve
 // `{ caja, campo }`; `campo.value` es la respuesta.
-function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DICTADO_MAXIMO, alCambiar = () => {}, alEnviar = null }) {
+function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DICTADO_MAXIMO, alCambiar = () => {}, alEnviar = null,
+  botonEnviar = null }) {
   const caja = nodo("div", null, "dictado");
   const campo = nodo("textarea");
   campo.maxLength = maximo;
@@ -71,7 +72,10 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
   const lista = nodo("label");
   lista.append(nodo("span", etiqueta, oculta ? "solo-lector" : null), campo);
   const ideal = nodo("p", "Lo ideal: lo que dirías en 1 o 2 minutos, como en una entrevista real.", "suave ayuda");
-  const contador = nodo("span", "", "suave");
+  const contador = nodo("span", "", "suave contador");
+  // RF-21.38: el aviso del modo del dictado, justo encima de la caja mientras dicta.
+  const modo = nodo("p", "Tu voz se convierte en texto en tu dispositivo y no sale de él.", "suave ayuda");
+  modo.hidden = true;
   const estado = nodo("span", "", "suave");
   estado.setAttribute("role", "status");
   const fila = nodo("div", null, "fila");
@@ -104,7 +108,18 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
   const ayudaTeclado = nodo("p", "En el móvil también puedes dictar con el micrófono de tu teclado.", "suave ayuda");
   ayudaTeclado.hidden = true;
   fila.append(mic, estado, contador);
-  caja.append(lista, ideal, grabando, fila, aviso, ayudaTeclado);
+  // El botón de enviar de la caja (RF-21.36); mientras dicta manda el de la barra.
+  let envio = null;
+  if (botonEnviar) {
+    envio = nodo("button", null, "primario boton-icono");
+    envio.type = "button";
+    envio.setAttribute("aria-label", botonEnviar);
+    envio.title = botonEnviar;
+    envio.append(iconoDictado(TRAZO_ENVIAR));
+    envio.addEventListener("click", () => alEnviar());
+    fila.append(envio);
+  }
+  caja.append(modo, lista, ideal, grabando, fila, aviso, ayudaTeclado);
 
   const Reco = reconocimientoDelNavegador();
   let reco = null;
@@ -114,6 +129,7 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
 
   const pintarContador = () => {
     contador.textContent = `${campo.value.length} de ${maximo}`;
+    contador.hidden = campo.value.length < maximo - 500;   // solo cerca del máximo (RF-21.36)
     if (campo.value.length >= maximo) {
       estado.textContent = "Has llegado al máximo. En una entrevista real, intenta no pasar de 2 minutos.";
     }
@@ -140,7 +156,9 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
     if (reco) reco.stop();
     dictando = false;
     grabando.hidden = true;
+    modo.hidden = true;
     mic.hidden = false;
+    if (envio) envio.hidden = false;
   }
 
   descartar.addEventListener("click", () => {
@@ -208,11 +226,13 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
     dictando = true;
     mic.hidden = true;
     grabando.hidden = false;
+    if (envio) envio.hidden = true;
+    modo.hidden = !modoLocal;
     oyendo(false);
     const desde = Date.now();
     reloj.textContent = tiempoDictado(0);
     cronometro = setInterval(() => { reloj.textContent = tiempoDictado(Math.floor((Date.now() - desde) / 1000)); }, 500);
-    estado.textContent = modoLocal ? "Tu voz se convierte en texto en tu dispositivo y no sale de él." : "";
+    estado.textContent = "";
   }
 
   // RF-20.21: el aviso del modo del dictado («Dictado en tu dispositivo») sale al pulsar «Dictar», no antes.
@@ -263,7 +283,7 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
           descargaPendiente = false;
           aviso.hidden = true;
           mic.hidden = false;
-          estado.textContent = "Tu voz se convierte en texto en tu dispositivo y no sale de él.";
+          estado.textContent = "";
         } catch (e) {
           estado.textContent = "No se pudo descargar el idioma.";
         }
@@ -281,7 +301,7 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
     const consentimiento = Reco ? await consentimientoDeLaNube() : false;
     const modo = decidirDictado({ api: !!Reco, local, consentimiento, descargaOfrecida: ofrecida });
     if (modo === "sin_api") return sinDictado();
-    if (modo === "local") { modoLocal = true; mic.hidden = false; estado.textContent = "Tu voz se convierte en texto en tu dispositivo y no sale de él."; return; }
+    if (modo === "local") { modoLocal = true; mic.hidden = false; return; }
     descargaPendiente = modo === "descargar";
     if (descargaPendiente) { mic.hidden = false; return; }
     if (modo === "nube") return usarNube();
@@ -289,5 +309,5 @@ function respuestaConDictado({ etiqueta, oculta = false, valor = "", maximo = DI
     mic.hidden = true;
   }
   elegir();
-  return { caja, campo };
+  return { caja, campo, enviar: envio };
 }
