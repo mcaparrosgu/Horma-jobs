@@ -45,8 +45,27 @@
       <a class="boton" href="/auth/google/login">Continuar con Google</a>
       <p class="suave">Al entrar aceptas las <a href="/condiciones">condiciones de uso</a> y la <a href="/privacidad">política de privacidad</a>, y confirmas que tienes 16 años o más. De Google solo tomamos un identificador, y tu nombre y tu correo para rellenar tu contacto: puedes cambiarlos.</p>
     </section>
+
+    <section aria-labelledby="t-precios">
+      <h2 id="t-precios">Precios</h2>
+      <p>Todavía no se vende.</p>
+      <ul class="lista-editorial">
+        <li><h3>Pase de 30 días</h3><p>12,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.</p>
+          <button id="avisame-pase" class="secundario" type="button" hidden>Avísame cuando se pueda comprar</button></li>
+        <li><h3>Paquete de 5 candidaturas</h3><p>3,99 € (IVA incluido) · No caduca.</p>
+          <button id="avisame-paquete" class="secundario" type="button" hidden>Avísame cuando se pueda comprar</button></li>
+      </ul>
+      <form id="avisame-form" class="panel" novalidate hidden>
+        <label>Tu correo<input id="avisame-correo" type="email" autocomplete="email" maxlength="254" required></label>
+        <label class="casilla"><input type="checkbox" id="avisame-casilla"><span id="avisame-texto"></span></label>
+        <button type="submit">Avísame</button>
+        <p class="suave">No es una reserva ni te compromete a nada. Puedes borrarte cuando quieras.</p>
+        <p id="avisame-mensaje" class="aviso" role="status" tabindex="-1"></p>
+      </form>
+    </section>
     <p class="suave pie-legal"><a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a> · <a href="/proveedores">Proveedores</a> · <a href="/aviso-legal">Aviso legal</a></p>
   </main>
+  <script src="/static/avisame.js"></script>
   <script src="/static/pwa.js"></script>
 </body>
 </html>

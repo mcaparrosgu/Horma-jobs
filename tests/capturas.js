@@ -67,6 +67,10 @@ const dictando = (datos) => async (ctx) => {
 const abrirEntrevista = async (p) => { await p.waitForTimeout(800); };
 const ENTREVISTA = '/entrevista';
 
+// «Avísame» encendido (spec 021): el texto de la casilla, como el de `legal.AVISAME`.
+const avisame = (ctx) => ctx.route('**/api/avisame', (r) => r.fulfill({ json: { version: '2026-12-23',
+  texto: 'Quiero que Horma me escriba una vez, cuando se pueda comprar. He leído la política de privacidad.' } }));
+
 // Uso por usuaria (spec 017): los estados se fuerzan en `/api/uso`, con datos inventados; nada se guarda.
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
   puntuar_sola_agotado: false, puntuar_ahora: true, guardadas: null, compra: null, ...mas,
@@ -200,6 +204,12 @@ const pantallas = (candidatura) => [
     await r.fulfill({ response: resp, json: { ...(await resp.json()), condiciones_pendientes: true } });
   }) }],
   ['portada', '/', { anonima: true }],
+  // Spec 021, T11: «Avísame» se fuerza en la respuesta (la copia lo tiene apagado) y las páginas de los enlaces del correo.
+  ['portada-avisame', '/', { anonima: true, preparar: avisame, accion: pulsar('#avisame-pase') }],
+  ['portada-avisame-error', '/', { anonima: true, preparar: avisame, accion: async (p) => { await pulsar('#avisame-paquete')(p);
+    await p.fill('#avisame-correo', 'persona@ejemplo.test'); await pulsar('#avisame-form button[type=submit]')(p); } }],
+  ['aviso-confirmar', '/aviso#confirmar=ficha-de-prueba', { anonima: true }],
+  ['aviso-borrar', '/aviso#borrar=ficha-de-prueba', { anonima: true }],
   ['perfil', '/perfil'],
   // Las pestañas de Perfil (spec 021, RF-21.17 a 21.20); `perfil` es la primera, con «Por hacer» arriba.
   ['perfil-las-demas', '/perfil', { accion: pulsar('#ver-demas') }],
