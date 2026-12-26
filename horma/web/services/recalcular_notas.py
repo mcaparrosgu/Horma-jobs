@@ -3,7 +3,16 @@ tocar la huella del perfil."""
 from sqlalchemy.orm import Session
 
 from horma.schemas.match import Marca, sin_frase_de_franja
-from horma.tools.acotar_nota import acotar_nota, relacion_que_cuenta
+from horma.tools.acotar_nota import (
+    acotar_nota,
+    dice_sus_carnes,
+    es_cargo_ajeno,
+    es_titulo_mixto,
+    le_falta_la_profesion,
+    nombra_tu_puesto,
+    relacion_que_cuenta,
+)
+from horma.tools.normalizar_titulo import casa_con_puestos
 from horma.web.repositories import matches, perfiles
 
 
@@ -19,8 +28,16 @@ def recalcular(s: Session) -> None:
     for m in matches.recalculables(s):
         relacion = relacion_que_cuenta(m["relacion"], m["titulo"], prefs, familia, m["familia"])
         requisitos = m["requisitos"] or []
+        propios = [e.puesto for e in perfil.experiencias]
         nota = acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
-                           requisitos, m["nivel"], nivel, bool(perfil.experiencias))
+                           requisitos, m["nivel"], nivel, bool(perfil.experiencias),
+                           nombra_tu_puesto(m["titulo"], propios, prefs.puestos, prefs.sinonimos),
+                           casa_con_puestos(m["titulo"], prefs.puestos, familia_perfil=familia,
+                                            familia_oferta=m["familia"], sinonimos=prefs.sinonimos),
+                           dice_sus_carnes(perfil),
+                           es_titulo_mixto(m["titulo"], prefs.puestos, prefs.sinonimos),
+                           es_cargo_ajeno(m["titulo"], prefs.puestos + propios, prefs.sinonimos),
+                           le_falta_la_profesion(m["titulo"], perfil, prefs.puestos, prefs.sinonimos))
         if nota == m["nota"]:
             continue
         matches.cambiar_nota(s, m["oferta_id"], m["perfil_version"], nota,
