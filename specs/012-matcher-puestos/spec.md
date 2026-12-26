@@ -266,7 +266,7 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
      perfil y algo más («camarero de pisos» para un camarero): máximo 29. Salvo (D-410) que otra parte del título,
      tras «y» o «/», sea un puesto marcado en «Qué buscas» («recepción» cuenta como recepcionista).
   10. (D-402, D-413) Un título exigido «no» o «a medias»: máximo 29. Es título lo mismo que en la regla 4 y lo que
-      empieza por «titulación» o por «técnico» (D-415), sin la palabra «experiencia». (D-407) Lo mismo un permiso
+      empieza por «titulación». (D-407) Lo mismo un permiso
       de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), si el perfil
       dice qué carnés tiene. (D-413) Sin ese dato, se acota como si ese permiso saliera «sí», con máximo 69.
   11. (D-413) Ningún exigido que aplique y el título, partido por «y», «/» o «|», tiene una parte que es un puesto

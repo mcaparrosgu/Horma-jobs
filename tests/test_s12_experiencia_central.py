@@ -174,12 +174,3 @@ def test_tu_puesto_y_algo_mas_cumpliendo_solo_estudios_no_se_recomienda():
     assert _nota(42, ["es", "en"], "afin", "Camarero/a de pisos",
                  requisitos=["Graduado en ESO", "Experiencia en pisos"]) == 29
     assert _nota(42, ["es"], "afin", "Camarero/a de pisos", requisitos=["Experiencia en sala"]) == 90
-
-
-def test_tecnico_en_exigido_cuenta_como_titulo():
-    for titulo in ("Técnico en atención a personas en situación de dependencia.",
-                   "Técnico cuidados auxiliares de enfermería.", "Técnico/a Superior en Educación Infantil"):
-        assert _nota(55, ["es", "en"], requisitos=["Experiencia", titulo]) == 29, titulo
-    alternativa = ["Técnico en atención sociosanitaria o certificado de profesionalidad"]
-    assert _nota(55, ["es"], requisitos=alternativa) == 90  # la alternativa que admite la oferta vale
-    assert _nota(55, ["es", "en"], requisitos=["Experiencia", "Técnicas de venta"]) == 55

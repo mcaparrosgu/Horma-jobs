@@ -44,7 +44,6 @@ _ESTUDIOS = re.compile(
 _PERMISO_DE_CONDUCIR = re.compile(r"(imprescindible )?(permisos?|carnet|carne) (de )?condu")
 _CARGO = re.compile(r"(jef[ea]|coordinadora?|gestora?|responsable|encargad[oa])\b")
 _ENLACES = {"de", "del", "la", "el", "en"}
-_TECNICO = re.compile(r"tecnic[oa]\b")
 # Profesiones que no se ejercen sin título: cómo empieza el puesto y qué título o certificado las acredita.
 _PROFESIONES = {
     "enfermeria": (r"enfermer[oa]\b", r"enfermer"),
@@ -74,9 +73,7 @@ def _es_titulacion(requisito: str) -> bool:
 
 
 def _es_titulo_exigido(requisito: str) -> bool:
-    plano = _plano(requisito)
-    return (_es_titulacion(requisito) or plano.startswith("titulacion")
-            or bool(_TECNICO.match(plano)) and "experiencia" not in plano)
+    return _es_titulacion(requisito) or _plano(requisito).startswith("titulacion")
 
 
 def _son_estudios(requisito: str) -> bool:
