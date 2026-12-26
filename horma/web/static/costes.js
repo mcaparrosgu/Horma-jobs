@@ -214,6 +214,13 @@ function pintarUsoAgregado(u) {
   filasDeTabla("uso", ["Dato", "Valor"], filas, "");
 }
 
+// --- «Avísame» (RF-21.58): los números se quedan al borrar los correos ----------------------------------------------
+function pintarAvisame(r) {
+  const PLAN = { pase: "Pase de 30 días", paquete: "Paquete de 5 candidaturas" };
+  filasDeTabla("avisame", ["Plan", "Clics", "Correos enviados", "Confirmados"],
+    r.avisame.map((f) => [PLAN[f.plan], entero(f.clics), entero(f.correos), entero(f.confirmados)]), "");
+}
+
 async function refrescar() {
   const r = await api("/api/costes");
   if (!r.ok) return avisar(r.motivo, true);
@@ -232,6 +239,7 @@ async function cargar() {
   pintar(datos);
   pintarTopes(datos.topes);
   pintarUsoAgregado(datos.uso);
+  pintarAvisame(datos);
   await pintarCodigos();
 }
 

@@ -39,7 +39,7 @@ def test_un_contador_vacio_no_mueve_el_chevron():
 def test_en_el_movil_un_boton_largo_ocupa_su_fila_y_el_primario_va_primero():
     assert ".largo{ grid-column: 1 / -1; }" in _css()
     assert "length > 14" in _js("comun.js")
-    assert ".detalle .acciones .corregir{ order: 1; }" in _css()
+    assert ".detalle .acciones :is(.primario-mov," in _css()
 
 
 def test_la_lista_vacia_dice_donde_estan_las_ofertas():
