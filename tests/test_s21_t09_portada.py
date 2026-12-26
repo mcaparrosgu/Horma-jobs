@@ -11,7 +11,8 @@ PORTADA = " ".join((ESTATICOS / "index.html").read_text(encoding="utf-8").split(
 def test_el_orden_de_los_apartados():
     hitos = ["<h1", 'href="/auth/google/login"', 'src="/static/portada/oferta.png"', "Sabes por qué encaja",
              "Tu CV y tu carta para cada oferta", "Una entrevista que te pregunta lo que tu CV no cuenta",
-             'id="t-garantias"', 'id="t-empezar"', 'id="t-precios"', "Puedes descargar tus datos", "pie-legal"]
+             'id="t-garantias"', 'id="t-empezar"', 'id="t-precios"', 
+             "Puedes descargar tus datos", "pie-legal"]
     sitios = [PORTADA.index(h) for h in hitos]
     assert sitios == sorted(sitios)
     garantias = PORTADA.split('id="t-garantias"')[1].split("</section>")[0]
