@@ -328,6 +328,9 @@ umbrales (D-113).
 - **Puestos:** set `puestos` en umbral (ajenos marcados 0; marcados 0,99; no marcados 1,0; cobertura 0,93; equidad 1,0) y estabilidad 0,52. Títulos de 9a: 0,58 solo con texto; con tabla y modelo, RF-9.3e cumplido (202 pares) y, en 80 pares nuevos, cobertura 0,68 y precisión 1,0. `sinonimos-puestos`: 0,014 de formas ajenas y cobertura 0,60.
 - **Nota:** tres pasadas en umbral (nota 0,907 · 0,926 · 0,926; orden 6 de 6; revisor 0,988 · 0,988 · 1,0), pero con un rechazo grave (D-115): la puerta no pasó y `recomendacion` no está en `evals-reales` (RF-12.15). Con la explicación en motivos (D-133 a D-135), la última pasada: nota 0,96, orden 1,0 y revisor 0,976, con dos rechazos graves. Modelo pequeño: nota 0,72-0,78, no pasa (D-117).
 - **Revisión a ciegas de Mar (D-127):** 15 de 20 en su franja (pide 17), 3 a dos franjas o más y 0 datos inventados: sin aprobar.
+- **Examen de 30 (D-411), 26-dic:** 19 en su franja (pide 26), 7 a dos o más y 0 datos inventados: **medido, sin
+  aprobar**. Con las mismas notas grabadas, sin las reglas de RF-12.35 nuevas salían 17 y 9. Se publica como mejora
+  (D-414); quedan las profesiones que exigen título sin pedirlo la oferta y el mínimo por cumplir solo estudios.
 - **Regla de parada (D-113):** sobre estos 60 casos no se tocan más reglas, prompt ni etiquetas. Al retomar el `matcher`, antes de usuarias reales, hará falta otro examen.
 
 ## Riesgos

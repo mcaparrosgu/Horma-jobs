@@ -337,4 +337,6 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - [ ] Examen a ciegas de 30 ofertas nuevas y 5 de reserva (D-411; sustituye al de 20), reglas congeladas en `0ce1854f`;
   aprueba con 26 de 30, ninguna a dos franjas y 0 datos inventados. Gasto con la revisión: 0,45 USD de 1.
   - **Preparado (24-dic):** `Extra Horma jobs\examen-matcher\examen-30-hoja-1.md` y `-2.md`. **Medido el 26-dic, sin aprobar:** 19 de 30 en
-    su franja, 7 a dos o más y 0 datos inventados. Con las mismas notas, `main` da 17 y 9. El #42 sigue en borrador.
+    su franja, 7 a dos o más y 0 datos inventados. Con las mismas notas, `main` da 17 y 9. Se publica como mejora (D-414).
+  - Arreglado antes de publicar: el recálculo sin modelo no aplicaba las reglas 11 y 12 de RF-12.35. Test:
+    `tests/test_s12_recalcular_reglas.py`.
