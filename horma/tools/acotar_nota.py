@@ -1,4 +1,5 @@
-"""Suelos y topes de la nota del `matcher` (spec 012, RF-12.35; D-080, D-081, D-085 y D-415). Código puro, sin IA.
+"""Suelos y topes de la nota del `matcher` (spec 012, RF-12.35; D-080, D-081, D-085 y D-415).
+Código puro, sin IA.
 
 El modelo marca cada requisito y la relación con el puesto, y da su nota; aquí se acota. Solo cuentan las
 marcas que aplican. «Pide menos de lo que tienes» no resta (D-081): ninguna regla baja la nota porque la
@@ -54,7 +55,8 @@ _PROFESIONES = {
     "derecho": (r"abogad[oa]\b", r"derecho\b|abogac"),
     "veterinaria": (r"veterinari[oa]\b", r"veterinari"),
     # «Maestro» solo suelto o de enseñanza: un maestro pizzero o industrial no es maestro de escuela.
-    "magisterio": (r"maestr[oa]( (de |en )?(educacion|infantil|primaria|ingles|audicion|pedagogia|musica)\b|$)",
+    "magisterio": (r"maestr[oa]( (de |en )?"
+                   r"(educacion|infantil|primaria|ingles|audicion|pedagogia|musica)\b|$)",
                    r"magisterio|maestr[oa]\b|educacion (infantil|primaria)|pedagogia"),
 }
 _NO_ACREDITA = re.compile(r"\b(tecnic[oa]|auxiliar|ayudante|ciclo|fp|curso|certificado)\b")
