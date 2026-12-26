@@ -50,11 +50,11 @@ def test_la_barra_de_avance_es_un_progressbar_con_valor_y_texto():
 # --- T08 · landing (spec 010, RF-10.1: «Continuar con Google» directo, sin pantalla /entrar) -------------
 def test_la_landing_dice_lo_que_hace_horma_y_lleva_directo_a_google():
     html = leer("index.html")
-    assert html.count('href="/auth/google/login"') == 2   # arriba a la derecha y al final de la página
+    assert html.count('href="/auth/google/login"') == 2   # junto a la imagen y en «Cómo empezar»
     assert html.count(">Continuar con Google<") == 2 and 'href="/entrar"' not in html
-    for frase in ("Ofertas que encajan contigo, y tu CV listo para cada una.", "Ofertas revisadas",
-                  "Compatibilidad explicada", "También las que encuentras tú", "CV y carta a medida",
-                  "Tú decides", "Entra con Google", "Sube tu CV", "Mira tus ofertas y prepara tu candidatura"):  # noqa: E501
+    for frase in ("Ofertas que encajan contigo, y tu CV listo para cada una.", "Sabes por qué encaja",
+                  "Tu CV y tu carta para cada oferta", "Tú decides", "Entra con Google", "Sube tu CV",
+                  "Mira tus ofertas y prepara tu candidatura"):  # noqa: E501
         assert frase in html
     assert "<script>" not in html and "style=" not in html
     assert not PROHIBIDAS.search(re.sub(r"<[^>]+>", " ", html))

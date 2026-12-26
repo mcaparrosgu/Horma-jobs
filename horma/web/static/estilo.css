@@ -548,24 +548,33 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .cabecera.con-menu{ position: absolute; bottom: auto; }
 }
 
-/* Portada en móvil: sin menú, los dos botones de la cabecera ocupan todo el ancho a partes iguales (RF-6.4b). */
-@media (max-width: 520px){
-  .cabecera:not(:has(nav)) .derecha{ display: grid; grid-template-columns: auto minmax(max-content, 1fr); width: 100%; padding-bottom: 8px; }
-  .cabecera:not(:has(nav)) .derecha > *{ justify-content: center; text-align: center; white-space: nowrap; padding-inline: 8px; }
-}
-
-@media (max-width: 760px){
-}
-
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
 /* ── Landing y entrada (RF-8.1) ── */
 main.landing{ max-width: 860px; }
-main.landing > .boton{ margin-top: 8px; }
+main.landing section{ margin-top: 48px; }
+.portada-arriba, .funcion{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 358px); gap: 32px; align-items: center; }
+.funcion{ padding-block: var(--row-py); border-bottom: var(--bw) solid var(--line); }
+.captura img{ display: block; width: 100%; height: auto; margin: 0 auto; border: var(--bw) solid var(--panel-border); border-radius: var(--radius-panel); }
+.captura .img-oscura{ display: none; }
+:root[data-theme="dark"] .captura .img-clara{ display: none; }
+:root[data-theme="dark"] .captura .img-oscura{ display: block; }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .captura .img-clara{ display: none; }
+  :root:not([data-theme="light"]) .captura .img-oscura{ display: block; }
+}
+.garantias{ list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.garantias > li{ border: var(--bw) solid var(--panel-border); border-radius: var(--radius-panel); background: var(--surface); padding: 16px; }
+.garantias h3{ margin-top: 0; }
+@media (max-width: 760px){
+  .portada-arriba, .funcion, .garantias{ grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
 main.landing .lista-editorial + .panel{ margin-top: 16px; }   /* «Avísame» (021): separado de la lista de precios */
-main.landing form > button{ margin-top: 8px; }
+#avisame-form:not([hidden]){ display: grid; gap: 12px; }
+#avisame-form > *{ margin: 0; }
+#avisame-form > button{ justify-self: start; }
 ol.pasos{ list-style: none; counter-reset: paso; padding: 0; margin: 0 0 24px; }
 ol.pasos > li{ counter-increment: paso; display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: var(--bw) solid var(--line); font-size: 17px; }
 ol.pasos > li::before{ content: counter(paso); display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border: var(--bw) solid var(--line); border-radius: var(--radius-pill); font-family: var(--f-mono); font-weight: 600; }
