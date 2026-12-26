@@ -91,9 +91,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     ejemplo, solo sin candidaturas. Sustituye los tests del tablero (`test_f3_t18_t20_pantallas.py`).
 
 ### W · `rediseno-portada` · 1 y 2-ene
-- [ ] T09 — La portada (RF-21.44 a 21.47), con «Avísame» apagado.
+- [x] T09 — La portada (RF-21.44 a 21.47), con «Avísame» apagado.
   - El apartado «Precios» (RF-21.47) ya viene de T11: aquí solo se recoloca.
   - Las imágenes salen de los datos de la demo (T15), no de `capturas_datos.py`, que usa ofertas del catálogo real.
+    Se regeneran con `node tests/demo.js && node tests/portada_imagenes.js`. Se fusiona cuando Mar vea la portada.
   - **Test:** la línea «Al entrar aceptas…» acompaña a cada botón de entrar; cada imagen, con texto alternativo y medidas;
     los precios, con IVA y «Todavía no se vende»; ni «Envíala por mí» ni nada que Horma no haga; sin recursos de fuera.
 
