@@ -340,3 +340,29 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
     su franja, 7 a dos o más y 0 datos inventados. Con las mismas notas, `main` da 17 y 9. Se publica como mejora (D-414).
   - Arreglado antes de publicar: el recálculo sin modelo no aplicaba las reglas 11 y 12 de RF-12.35. Test:
     `tests/test_s12_recalcular_reglas.py`.
+
+## Bloque S · Títulos y tareas del anuncio (D-415)
+
+Parte del examen de 30 (19 de 30). Detalle y costes, fuera del repo: `Extra Horma jobs\examen-matcher\`,
+`examen-30-resultado.md` y `plan-matcher.md`.
+
+**Parte 1 · solo código, 0 USD, rama `matcher-titulos` desde `main` con el #42 ya dentro.** Primero la spec (RF-12.35) y
+el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y también `recalcular_notas.py`.
+- [ ] Profesión que exige título (enfermero, fisioterapeuta, médico, farmacéutico, psicólogo, abogado, veterinario,
+  maestro…) sin ese título en el perfil: máximo 29, lo pida o no la oferta. No cuentan «auxiliar de», «técnico en» ni
+  «ayudante de». Caso 26 (oferta 19868).
+- [ ] «Tu puesto y algo más» en puesto afín cumpliendo solo estudios: máximo 29, sin el mínimo 50 (D-407). Caso 6 (21402).
+- [ ] «Técnico en…» exigido cuenta como título. Un certificado alternativo que la oferta admite sigue valiendo. Caso 29
+  (34207).
+- [ ] Comprobar los 60 casos y las 30 (0 USD): los casos 25 y 30 (ofertas 1716 y 30430) no bajan. Cualquier caso que
+  empeore, con sus franjas, a Mar antes de publicar.
+
+**Parte 2 · el 28 y 29-dic, rama `matcher-tareas`, migración 0073, tope 5 USD.**
+- [ ] Spec, plan y tareas: campo `tareas` (frases literales del anuncio) y definición de «requisito» en
+  `analizador-oferta` (equipamiento y reconocimiento médico no lo son). Las antiguas se releen solo al puntuarlas.
+- [ ] Prompt del `matcher`: las tareas cuentan cuando no hay requisitos; otro oficio si no se parecen a su experiencia;
+  sin el título obligatorio no es «afín»; los carnés y cursos citados en las tareas pesan.
+- [ ] Medir: 2 pasadas de 60 para ajustar y la puerta de 3 (D-077, D-100), ~4 USD. Las 30 del 26-dic solo para ajustar y
+  comprobar que nada empeora.
+- [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
+  La hoja enseña requisitos y tareas.
