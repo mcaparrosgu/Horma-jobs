@@ -348,20 +348,20 @@ Parte del examen de 30 (19 de 30). Detalle y costes, fuera del repo: `Extra Horm
 
 **Parte 1 · solo código, 0 USD, rama `matcher-titulos` desde `main` con el #42 ya dentro.** Primero la spec (RF-12.35) y
 el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y también `recalcular_notas.py`.
-- [ ] Profesión que exige título (enfermero, fisioterapeuta, médico, farmacéutico, psicólogo, abogado, veterinario,
+- [x] Profesión que exige título (enfermero, fisioterapeuta, médico, farmacéutico, psicólogo, abogado, veterinario,
   maestro…) sin ese título en el perfil: máximo 29, lo pida o no la oferta. No cuentan «auxiliar de», «técnico en» ni
   «ayudante de». Caso 26 (oferta 19868).
-- [ ] «Tu puesto y algo más» en puesto afín cumpliendo solo estudios: máximo 29, sin el mínimo 50 (D-407). Caso 6 (21402).
-- [ ] «Técnico en…» exigido cuenta como título. Un certificado alternativo que la oferta admite sigue valiendo. Caso 29
-  (34207).
-- [ ] Comprobar los 60 casos y las 30 (0 USD): los casos 25 y 30 (ofertas 1716 y 30430) no bajan. Cualquier caso que
-  empeore, con sus franjas, a Mar antes de publicar.
+- [x] «Tu puesto y algo más» en puesto afín cumpliendo solo estudios: máximo 29, sin el mínimo 50 (D-407). Caso 6 (21402).
+- [x] Comprobar los 60 casos y las 30 (0 USD): los 60, iguales (nota 0,963); las 30, de 19 a 21 en su franja y de 7 a 5 a
+  dos o más; los casos 25 y 30 no bajan.
 
 **Parte 2 · el 28 y 29-dic, rama `matcher-tareas`, migración 0073, tope 5 USD.**
 - [ ] Spec, plan y tareas: campo `tareas` (frases literales del anuncio) y definición de «requisito» en
   `analizador-oferta` (equipamiento y reconocimiento médico no lo son). Las antiguas se releen solo al puntuarlas.
 - [ ] Prompt del `matcher`: las tareas cuentan cuando no hay requisitos; otro oficio si no se parecen a su experiencia;
   sin el título obligatorio no es «afín»; los carnés y cursos citados en las tareas pesan.
+- [ ] «Técnico en…» exigido cuenta como título (caso 29, oferta 34207), sin que empeore el caso 09 de los 60: una
+  enfermera con grado que mira «Auxiliar de enfermería» bajaba a «No te la recomendamos». Fuera de la parte 1 (D-415).
 - [ ] Medir: 2 pasadas de 60 para ajustar y la puerta de 3 (D-077, D-100), ~4 USD. Las 30 del 26-dic solo para ajustar y
   comprobar que nada empeora.
 - [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
