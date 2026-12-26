@@ -284,3 +284,85 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
 - [x] Simetría a 390 px: paneles de Perfil a todo el ancho, ventanas con «Cerrar» junto al título, filas de
   botones en columnas iguales y sin la caja vacía en Candidatura. Test: `tests/test_s12_simetria_movil.py`.
 - [x] Iconos de la app instalable (192, 512 y maskable) con el cuadrado de la marca sobre fondo oscuro.
+- [x] Nota más baja cuando falta la experiencia central (D-386): regla en código, sin migración ni gasto; medida sobre
+  las notas grabadas del examen de T21. Test: `tests/test_s12_experiencia_central.py`.
+  - Cuatro reglas (RF-12.35, 2 y 8 a 10; D-386 y D-402), medidas a 0 USD (23-dic): examen de T21, de 14 a 18 de 20 y
+    ninguna a dos franjas (siguen la 3 y la 10, a una; 19 notas grabadas, la 5 no se conserva y por código no cambia).
+    Los 60 casos, tres pasadas del 17-dic: nota 0,96 y orden 1,0, como antes. **Las reglas salen de esas mismas 20:**
+    lo que vale es el examen nuevo. RF-12.35 pasa de siete reglas como mucho a diez. El PR sigue en borrador.
+- [x] Examen nuevo de 20, a ciegas (D-386; como T36 y T21; aprueba con D-116). Gasto, 0,3 USD como máximo, con el
+  «adelante» de la coordinadora; Mar, ~1,5 h.
+  - **Base:** la de `main` del PC (contenedor `horma-jobs-postgres-1`, solo él; `docker start` y `docker stop`), solo en
+    transacciones `BEGIN READ ONLY`. Sin api ni worker. Es la copia de antes de la mudanza: ofertas hasta esa fecha.
+  - **Qué entra (S18):** ofertas del catálogo que pasan «Qué buscas», sin las añadidas a mano, sin nota en `matches`
+    para el usuario, un anuncio por empresa y puesto, tres sin requisitos como mucho. Fuera las 20 de T21 y cualquiera
+    con su mismo puesto y empresa (hoja 2 en `Extra Horma jobs\Horma-archivo\docs\plan-pruebas-manuales-20dic-examen-matcher.md`).
+  - **Origen (23-dic):** las ofertas salen del catálogo del servidor (solo lectura, `ofertas` y `fuentes`; vigentes,
+    analizadas, de España), porque en el PC solo quedaban 7 utilizables. «Qué buscas», perfil y notas, del PC.
+    Como alguna pudo verse en el servidor, la hoja 1 lleva la casilla «ya la había visto» y hay 5 de reserva,
+    puntuadas igual y dentro del gasto, que la sustituyen en orden sin mirar la nota.
+  - **Cambio de criterio (S18, 23-dic):** se admiten ofertas ya puntuadas, porque sin nota solo salían 10 utilizables.
+    Fuera las de T21 y T36, las de los evals y las ya tratadas; entran primero las que no tienen nota y las que la
+    app no enseñaba. Límite: no son ofertas nuevas del todo (casilla «ya la había visto, o su nota»; si tras las
+    reservas quedan menos de 20 válidas, ni aprueba ni suspende: se completa).
+  - **Preparado (23-dic):** 28 puntuadas (0,197 USD de 0,3); 20 y 5 de reserva.
+  - **Resultado (24-dic): 14 de 20 en su franja (pide 17) y tres a dos franjas (la 8, la 10 y la 20); no aprueba.** Sin las
+    cuatro reglas de D-386 y D-402 habrían sido 13, con las mismas tres. Los seis fallos (3, 8, 10, 14, 17 y 20) puntúan
+    por encima de Mar. Ninguna vista antes; la 16 y la 9, con duda, salen como aciertos (12 de 18 sin ellas).
+  - **Puntuar sin escribir en ninguna base:** con el código de la rama, `horma.flows.recomendar.crear().run(...)` con el
+    perfil vigente, las preferencias y las candidatas leídas de la base; la salida, a un fichero fuera del repositorio.
+    La base guarda `contratos` de antes de separar la jornada: quitarlos antes de validar `Preferencias`. Unas 33
+    ofertas costaron 0,18 USD (T36); de ahí salen las 20 por código, al azar y repartidas entre franjas.
+  - **Hojas:** la 1 (puesto, empresa, requisitos y franja en blanco), sección nueva de `docs/plan-pruebas-manuales.md`
+    de la carpeta principal; la 2 (nota, franja y explicación), en `Extra Horma jobs`, y no se abre hasta acabar la 1.
+    No se dice cuántas hay de cada franja y ese día no se abre Ofertas. Ninguna va a git.
+- [x] Permiso de conducir exigido que no se tiene entero, máximo 29; en un puesto afín, los estudios exigidos ya no
+  suben a 90 (D-407; RF-12.35, 1 y 10). Test: `tests/test_s12_experiencia_central.py`. Medido a 0 USD: examen del 24-dic
+  con el criterio corregido, de 16 a 17 de 20 y ninguna a dos franjas; el del 20-dic, 18 de 20, igual; 60 casos, 0,963, igual.
+- [ ] Otro examen de 20 con 5 de reserva (D-407), con las reglas congeladas: ofertas que no hayan salido en ninguno,
+  variadas (recepción, jefe de sala y cocina, si las hay, y puestos no marcados), sorteadas por código y con «Qué buscas»
+  al principio del perfil. Tope 0,3 USD; aprueba con D-116.
+  - **Preparado (24-dic):** reglas congeladas en `0e8efd03`; 24 puntuadas (0,088 USD de 0,3): 20 y 4 de reserva (camarero 7,
+    recepción 3, jefe de sala 3, cocina 3, no marcados 4; ninguna de reserva de recepción). Para llegar a esa variedad:
+    9 de las 20 sin requisitos (S18 ponía tres) y 11 ya puntuadas con 40 o más, que pudieron verse (casilla «ya la había
+    visto»). Falta el examen de Mar.
+
+- [x] El tope de «tu puesto y algo más» no se aplica si otra parte del título es un puesto que busca (D-410; RF-12.35, 9).
+  Test: `tests/test_s12_experiencia_central.py`. Sobre lo grabado del 24-dic (0 USD), de las 24 solo cambia la 14068
+  (29 → 50); la 16085 sigue en 29. No vale como medida: la regla nace de ese caso.
+
+- [x] Cinco reglas más en código tras la revisión de 23 casos (D-413; RF-12.35, 9 a 12). Test:
+  `tests/test_s12_experiencia_central.py`. A 0 USD: revisión, 19 de 20 (falla el 12, sin regla) y ninguna a dos
+  franjas; 60 casos, igual que antes.
+- [ ] Examen a ciegas de 30 ofertas nuevas y 5 de reserva (D-411; sustituye al de 20), reglas congeladas en `0ce1854f`;
+  aprueba con 26 de 30, ninguna a dos franjas y 0 datos inventados. Gasto con la revisión: 0,45 USD de 1.
+  - **Preparado (24-dic):** `Extra Horma jobs\examen-matcher\examen-30-hoja-1.md` y `-2.md`. **Medido el 26-dic, sin aprobar:** 19 de 30 en
+    su franja, 7 a dos o más y 0 datos inventados. Con las mismas notas, `main` da 17 y 9. Se publica como mejora (D-414).
+  - Arreglado antes de publicar: el recálculo sin modelo no aplicaba las reglas 11 y 12 de RF-12.35. Test:
+    `tests/test_s12_recalcular_reglas.py`.
+
+## Bloque S · Títulos y tareas del anuncio (D-415)
+
+Parte del examen de 30 (19 de 30). Detalle y costes, fuera del repo: `Extra Horma jobs\examen-matcher\`,
+`examen-30-resultado.md` y `plan-matcher.md`.
+
+**Parte 1 · solo código, 0 USD, rama `matcher-titulos` desde `main` con el #42 ya dentro.** Primero la spec (RF-12.35) y
+el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y también `recalcular_notas.py`.
+- [ ] Profesión que exige título (enfermero, fisioterapeuta, médico, farmacéutico, psicólogo, abogado, veterinario,
+  maestro…) sin ese título en el perfil: máximo 29, lo pida o no la oferta. No cuentan «auxiliar de», «técnico en» ni
+  «ayudante de». Caso 26 (oferta 19868).
+- [ ] «Tu puesto y algo más» en puesto afín cumpliendo solo estudios: máximo 29, sin el mínimo 50 (D-407). Caso 6 (21402).
+- [ ] «Técnico en…» exigido cuenta como título. Un certificado alternativo que la oferta admite sigue valiendo. Caso 29
+  (34207).
+- [ ] Comprobar los 60 casos y las 30 (0 USD): los casos 25 y 30 (ofertas 1716 y 30430) no bajan. Cualquier caso que
+  empeore, con sus franjas, a Mar antes de publicar.
+
+**Parte 2 · el 28 y 29-dic, rama `matcher-tareas`, migración 0073, tope 5 USD.**
+- [ ] Spec, plan y tareas: campo `tareas` (frases literales del anuncio) y definición de «requisito» en
+  `analizador-oferta` (equipamiento y reconocimiento médico no lo son). Las antiguas se releen solo al puntuarlas.
+- [ ] Prompt del `matcher`: las tareas cuentan cuando no hay requisitos; otro oficio si no se parecen a su experiencia;
+  sin el título obligatorio no es «afín»; los carnés y cursos citados en las tareas pesan.
+- [ ] Medir: 2 pasadas de 60 para ajustar y la puerta de 3 (D-077, D-100), ~4 USD. Las 30 del 26-dic solo para ajustar y
+  comprobar que nada empeora.
+- [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
+  La hoja enseña requisitos y tareas.
