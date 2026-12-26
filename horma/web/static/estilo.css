@@ -564,6 +564,8 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 /* ── Landing y entrada (RF-8.1) ── */
 main.landing{ max-width: 860px; }
 main.landing > .boton{ margin-top: 8px; }
+main.landing .lista-editorial + .panel{ margin-top: 16px; }   /* «Avísame» (021): separado de la lista de precios */
+main.landing form > button{ margin-top: 8px; }
 ol.pasos{ list-style: none; counter-reset: paso; padding: 0; margin: 0 0 24px; }
 ol.pasos > li{ counter-increment: paso; display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: var(--bw) solid var(--line); font-size: 17px; }
 ol.pasos > li::before{ content: counter(paso); display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border: var(--bw) solid var(--line); border-radius: var(--radius-pill); font-family: var(--f-mono); font-weight: 600; }

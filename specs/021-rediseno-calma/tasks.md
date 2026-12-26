@@ -92,6 +92,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ### W · `rediseno-portada` · 1 y 2-ene
 - [ ] T09 — La portada (RF-21.44 a 21.47), con «Avísame» apagado.
+  - El apartado «Precios» (RF-21.47) ya viene de T11: aquí solo se recoloca.
   - Las imágenes salen de los datos de la demo (T15), no de `capturas_datos.py`, que usa ofertas del catálogo real.
   - **Test:** la línea «Al entrar aceptas…» acompaña a cada botón de entrar; cada imagen, con texto alternativo y medidas;
     los precios, con IVA y «Todavía no se vende»; ni «Envíala por mí» ni nada que Horma no haga; sin recursos de fuera.
@@ -104,7 +105,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     otro uso, rechazado; confirmar dos veces, una fila; la baja borra y responde igual si no estaba; rebote o queja borran;
     a los 6 meses y un día no queda; los tres topes; otro origen, rechazado; en modo prueba salen estos dos correos y
     ningún otro; subir y bajar la migración.
-- [ ] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
+- [x] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
   21.52, 21.53, 21.58 y 21.59).
   - **Rutas (hechas en T10):** `GET /api/avisame` → `{texto, version}` del consentimiento (404: sin botón);
     `POST /api/avisame/clic` `{plan}`; `POST /api/avisame` `{correo, plan, consentimiento: true}`;
