@@ -95,6 +95,8 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S40 | «¿Te cuesta empezar?» y el nombre de la parte («Tu trayectoria»…) se quitan | Los chips se explican solos y RF-21.34 deja solo «Pregunta 3 de 11» |
 | S41 | «No se pudo preparar» cae en «Te toca», con «Reintentar», y cuenta en el número del menú. En espera y guardadas, en «En marcha»; la entrevista, en «Enviadas» | RF-21.41 no los nombra; solo tú puedes reintentar |
 | S42 | Sin chip pulsado se ve todo, por grupos; pulsado otra vez, se quita. «Pausar» sale de la línea del envío; «Reanudar» solo aparece si está en pausa | «Una sola lista» (RF-21.40) y una línea (RF-21.42) |
+| S48 | La cabecera de la portada no lleva botón de entrar: quedan el de arriba, con la frase y la imagen, y el de «Cómo empezar» | Cada botón lleva su línea «Al entrar aceptas…» (RF-21.46) |
+| S49 | Las tres garantías son «No inventa», «Tú decides» y «Ofertas revisadas»; la privacidad, «Puedes descargar tus datos o borrar tu cuenta cuando quieras» | Solo dicen lo que Horma ya hace |
 
 ## Comprobado sobre el correo (23-dic)
 

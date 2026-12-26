@@ -16,22 +16,62 @@
     <a class="marca" href="/">Horma</a>
     <div class="derecha">
       <button id="tema" class="secundario" type="button">Tema oscuro</button>
-      <a class="boton" href="/auth/google/login">Continuar con Google</a>
     </div>
   </header>
   <main class="landing">
-    <h1 class="titulo-pantalla">Ofertas que encajan contigo, y tu CV listo para cada una.</h1>
-    <p class="entradilla">Horma busca ofertas de empleo, te dice cuáles encajan con tu experiencia y por qué, y prepara tu CV y tu carta para cada una con lo que tú has hecho.</p>
+    <div class="portada-arriba">
+      <div>
+        <h1 class="titulo-pantalla">Ofertas que encajan contigo, y tu CV listo para cada una.</h1>
+        <p class="entradilla">Horma busca ofertas de empleo, te dice cuáles encajan con tu experiencia y por qué, y prepara tu CV y tu carta para cada una con lo que tú has hecho.</p>
+        <a class="boton" href="/auth/google/login">Continuar con Google</a>
+        <p class="suave">Al entrar aceptas las <a href="/condiciones">condiciones de uso</a> y la <a href="/privacidad">política de privacidad</a>, y confirmas que tienes 16 años o más. De Google solo tomamos un identificador, y tu nombre y tu correo para rellenar tu contacto: puedes cambiarlos.</p>
+      </div>
+      <div class="captura">
+        <img class="img-clara" src="/static/portada/oferta.png" width="358" height="240" alt="Oferta de camarero de terraza en Sevilla con una compatibilidad de 82 sobre 100 y el motivo debajo (datos inventados)." loading="lazy">
+        <img class="img-oscura" src="/static/portada/oferta-oscuro.png" width="358" height="240" alt="Oferta de camarero de terraza en Sevilla con una compatibilidad de 82 sobre 100 y el motivo debajo (datos inventados)." loading="lazy">
+      </div>
+    </div>
 
     <section aria-labelledby="t-hace">
       <h2 id="t-hace">Qué hace Horma</h2>
-      <ul class="lista-editorial">
-        <li><h3>Ofertas revisadas</h3><p>Reúne ofertas de empleo y aparta las que parecen fraude o ya no están abiertas.</p></li>
-        <li><h3>Compatibilidad explicada</h3><p>Puntúa cada oferta según tu experiencia y tu formación, y te dice por qué con frases de tu CV y de la oferta.</p></li>
-        <li><h3>También las que encuentras tú</h3><p>¿Has visto una oferta en otro sitio? Pega el texto o el enlace y Horma la analiza igual. Solo la ves tú.</p></li>
-        <li><h3>CV y carta a medida</h3><p>Adapta tu CV y escribe tu carta para cada oferta, con tu forma de escribir, y comprueba que el PDF se lea bien. No inventa: cada frase sale de lo que tú has contado.</p></li>
-        <li><h3>Tu entrevista</h3><p>Responde por escrito o dictando preguntas de recruiter. Horma usa lo que cuentas en tus CV y cartas, y quita los datos delicados que detecta.</p></li>
-        <li><h3>Tú decides</h3><p>Sigues cada candidatura de borrador a entrevista. Nada sale sin tu aprobación.</p></li>
+      <div class="funcion">
+        <div>
+          <h3>Sabes por qué encaja</h3>
+          <p>Puntúa cada oferta según tu experiencia y tu formación, y te dice por qué con frases de tu CV y de la oferta. ¿Has visto una en otro sitio? Pega el texto o el enlace y Horma la analiza igual; solo la ves tú.</p>
+        </div>
+        <div class="captura">
+          <img class="img-clara" src="/static/portada/porque.png" width="324" height="248" alt="Por qué se recomienda la oferta y qué requisito no consta en el perfil (datos inventados)." loading="lazy">
+          <img class="img-oscura" src="/static/portada/porque-oscuro.png" width="324" height="248" alt="Por qué se recomienda la oferta y qué requisito no consta en el perfil (datos inventados)." loading="lazy">
+        </div>
+      </div>
+      <div class="funcion">
+        <div>
+          <h3>Tu CV y tu carta para cada oferta</h3>
+          <p>Adapta tu CV y escribe tu carta con tu forma de escribir, y comprueba que el PDF se lea bien. Después sigues cada candidatura, de borrador a entrevista.</p>
+        </div>
+        <div class="captura">
+          <img class="img-clara" src="/static/portada/carta.png" width="358" height="366" alt="Carta de presentación preparada para un hotel a partir de la experiencia de quien la envía (datos inventados)." loading="lazy">
+          <img class="img-oscura" src="/static/portada/carta-oscuro.png" width="358" height="366" alt="Carta de presentación preparada para un hotel a partir de la experiencia de quien la envía (datos inventados)." loading="lazy">
+        </div>
+      </div>
+      <div class="funcion">
+        <div>
+          <h3>Una entrevista que te pregunta lo que tu CV no cuenta</h3>
+          <p>Responde por escrito o dictando preguntas de recruiter. Horma usa lo que cuentas en tus CV y cartas, y quita los datos delicados que detecta.</p>
+        </div>
+        <div class="captura">
+          <img class="img-clara" src="/static/portada/entrevista.png" width="358" height="574" alt="Conversación de entrevista: Horma pregunta por un turno difícil y por cómo se enseñó el trabajo a un compañero (datos inventados)." loading="lazy">
+          <img class="img-oscura" src="/static/portada/entrevista-oscuro.png" width="358" height="574" alt="Conversación de entrevista: Horma pregunta por un turno difícil y por cómo se enseñó el trabajo a un compañero (datos inventados)." loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-garantias">
+      <h2 id="t-garantias">Con qué puedes contar</h2>
+      <ul class="garantias">
+        <li><h3>No inventa</h3><p>Cada frase de tu CV y de tu carta sale de lo que tú has contado.</p></li>
+        <li><h3>Tú decides</h3><p>Nada sale sin tu aprobación.</p></li>
+        <li><h3>Ofertas revisadas</h3><p>Aparta las que parecen fraude o ya no están abiertas.</p></li>
       </ul>
     </section>
 
@@ -63,6 +103,7 @@
         <p id="avisame-mensaje" class="aviso" role="status" tabindex="-1"></p>
       </form>
     </section>
+    <p>Puedes descargar tus datos o borrar tu cuenta cuando quieras.</p>
     <p class="suave pie-legal"><a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a> · <a href="/proveedores">Proveedores</a> · <a href="/aviso-legal">Aviso legal</a></p>
   </main>
   <script src="/static/avisame.js"></script>
