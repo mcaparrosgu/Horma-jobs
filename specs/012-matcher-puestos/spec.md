@@ -244,9 +244,12 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   la taxonomía, sin llamar al modelo. Un requisito «no aplica» NO DEBERÁ cambiar la nota y dos perfiles gemelos
   (RF-12.30d) con las mismas marcas DEBERÁN recibir la misma. El veredicto y la franja usan la nota acotada.
   Reglas de partida, con sus valores en un solo sitio:
-  1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100).
+  1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100). Salvo (D-407) puesto afín con solo estudios
+     o certificados exigidos (empiezan por estudios, certificado, título, graduado, formación… y no nombran
+     experiencia): sin suelo, decide la nota del modelo, con mínimo 50 si el puesto está marcado en «Qué buscas».
   2. Ningún exigido que aplique y mismo puesto o afín: mínimo 80. SI la oferta no trae ningún requisito, solo
-     el mismo puesto (D-093).
+     el mismo puesto (D-093). Matiz (D-402): sin ningún requisito, puesto afín marcado en «Qué buscas»:
+     mínimo 50; los topes de las reglas 8 a 10 mandan.
   3. Todos los exigidos «sí» y algún valorable «no»: mínimo 85. Manda sobre la 1 (D-089).
   4. Mismo puesto, la titulación exigida «sí» y sin mayoría de exigidos «no»: mínimo 70 (D-091). Es titulación el requisito que
      empieza por grado, máster, licenciatura, ingeniería, diplomatura, doctorado, ciclo, bachillerato, FP o
@@ -257,8 +260,22 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   6. Otro oficio con todos los exigidos «sí»: entre 30 y 55, salvo RF-12.37 o un perfil sin ninguna experiencia
      (D-091).
   7. Un nivel de la oferta inferior al del perfil no cambia la nota.
+  8. (D-386) El primer requisito exigido «a medias»: máximo 69. Lo primero que se exige se toma como la
+     experiencia central.
+  9. (D-386, D-413) Ningún exigido «sí» (o ninguno que aplique), puesto afín y el título lleva el nombre de un puesto del
+     perfil y algo más («camarero de pisos» para un camarero): máximo 29. Salvo (D-410) que otra parte del título,
+     tras «y» o «/», sea un puesto marcado en «Qué buscas» («recepción» cuenta como recepcionista).
+  10. (D-402, D-413) Un título exigido «no» o «a medias»: máximo 29. Es título lo mismo que en la regla 4 y lo que
+      empieza por «titulación». (D-407) Lo mismo un permiso
+      de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), si el perfil
+      dice qué carnés tiene. (D-413) Sin ese dato, se acota como si ese permiso saliera «sí», con máximo 69.
+  11. (D-413) Ningún exigido que aplique y el título, partido por «y», «/» o «|», tiene una parte que es un puesto
+      marcado en «Qué buscas»: mínimo 30. Los topes mandan.
+  12. (D-413) El título empieza por jefe, coordinador, gestor, responsable o encargado y no casa con ningún puesto
+      marcado ni de su experiencia (sin contar «de», «del», «la», «el» ni «en»): máximo 29.
 
-  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de siete reglas.
+  Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402); las 11 y 12
+  las añade Mar después (D-413), y no entra otra sin su OK.
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
   otro oficio. CUANDO cambie «Qué buscas», la nota DEBERÁ recalcularse en código desde la nota del modelo, las
   marcas y la relación guardadas, sin llamar al modelo ni cambiar la huella (RF-12.30h).
@@ -311,6 +328,9 @@ umbrales (D-113).
 - **Puestos:** set `puestos` en umbral (ajenos marcados 0; marcados 0,99; no marcados 1,0; cobertura 0,93; equidad 1,0) y estabilidad 0,52. Títulos de 9a: 0,58 solo con texto; con tabla y modelo, RF-9.3e cumplido (202 pares) y, en 80 pares nuevos, cobertura 0,68 y precisión 1,0. `sinonimos-puestos`: 0,014 de formas ajenas y cobertura 0,60.
 - **Nota:** tres pasadas en umbral (nota 0,907 · 0,926 · 0,926; orden 6 de 6; revisor 0,988 · 0,988 · 1,0), pero con un rechazo grave (D-115): la puerta no pasó y `recomendacion` no está en `evals-reales` (RF-12.15). Con la explicación en motivos (D-133 a D-135), la última pasada: nota 0,96, orden 1,0 y revisor 0,976, con dos rechazos graves. Modelo pequeño: nota 0,72-0,78, no pasa (D-117).
 - **Revisión a ciegas de Mar (D-127):** 15 de 20 en su franja (pide 17), 3 a dos franjas o más y 0 datos inventados: sin aprobar.
+- **Examen de 30 (D-411), 26-dic:** 19 en su franja (pide 26), 7 a dos o más y 0 datos inventados: **medido, sin
+  aprobar**. Con las mismas notas grabadas, sin las reglas de RF-12.35 nuevas salían 17 y 9. Se publica como mejora
+  (D-414); quedan las profesiones que exigen título sin pedirlo la oferta y el mínimo por cumplir solo estudios.
 - **Regla de parada (D-113):** sobre estos 60 casos no se tocan más reglas, prompt ni etiquetas. Al retomar el `matcher`, antes de usuarias reales, hará falta otro examen.
 
 ## Riesgos
