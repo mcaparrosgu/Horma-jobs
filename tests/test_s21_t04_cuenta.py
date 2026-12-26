@@ -176,7 +176,8 @@ def test_cuenta_dice_con_que_correo_se_ha_entrado():
 
 def test_ofertas_no_deja_la_linea_del_envio_sin_pregunta():
     assert '<div id="envio" class="bloque-envio" hidden>' in _leer("ofertas.html")
-    assert '$("envio").hidden = caja.hidden = !r.datos.filtros_cambiados;' in _leer("ofertas.js")
+    linea = '$("envio").hidden = caja.hidden = !(r.datos.activo && r.datos.filtros_cambiados);'
+    assert linea in _leer("ofertas.js")
 
 
 def test_la_politica_dice_que_el_correo_va_en_la_cookie():

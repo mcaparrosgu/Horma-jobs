@@ -29,7 +29,7 @@ def test_tras_terminar_se_pueden_contestar_las_pendientes():
 
 def test_a_medias_se_ven_las_respuestas_y_el_aviso_queda_a_la_vista():
     js = _js("entrevista.js")
-    assert "respuestasHastaAhora(e)" in js and "scrollIntoView" in js
+    assert "conversacionPrevia(e)" in js and "scrollIntoView" in js
 
 
 def test_el_microfono_graba_descarta_y_envia():

@@ -104,7 +104,9 @@ mientras uno de estos sirva (RF-6.9).
 | **Plegable** | `<details>`/`<summary>` o botón con `aria-expanded`, con el mismo chevrón |
 | **Menú de apartados** (añadido por la spec 020) | `<nav>` con enlaces de 44 px de alto, uno por vista y cada uno con su dirección; el activo lleva `aria-current="page"`, una línea izquierda de 3 px y peso 700. A la izquierda desde 900 px; por debajo, una fila por apartado, con su contador y un chevrón, bajo la vista de entrada. Un contador a 0 no se ve y cada contador se lee con su palabra |
 | **De dónde sale cada línea** (añadido por la spec 017) | panel propio, fuera de los documentos, con un plegable «Ver las citas» cerrado de entrada; dentro, por documento (etiqueta en mono), una lista con la línea en tinta y debajo cada cita de la fuente en `blockquote` |
-| **Etiqueta de puesto** | 28 px de alto, borde de 1 px, fondo transparente, texto de 13 px y peso 600. El color sale del tono de la familia, con un contraste de al menos 4,5:1 en los dos temas. El texto siempre visible |
+| **Chips** (spec 021, RF-21.25) | botones en píldora de 44 px; el elegido lleva `aria-pressed`, relleno de acento y peso 700. Un filtro puesto es una píldora con su «Quitar» |
+| **Panel lateral** (spec 021, RF-21.26) | `<dialog>` pegado a la derecha, de 32 rem como mucho (a pantalla completa en el móvil), con la cabecera y «Cerrar» fijos y las secciones plegables con su contador |
+| **Tarjeta de oferta** (spec 021, RF-21.27) | fondo de superficie, borde de 1 px y radio de panel, con el chevrón arriba a la derecha y el detalle plegado debajo, tras una línea |
 | **Barra de compatibilidad** | 6 px de alto, en píldora y sin línea de borde (el relleno contrasta 3:1 con la pista), pista y relleno según el tema; `role="meter"` con valor, mínimo y máximo. A su lado, la nota en DM Mono |
 | **Línea de compatibilidad** (añadida por la spec 012) | una frase corta bajo la barra, en texto de 14 px y color apagado, alineada con la barra; dice qué pasa sin depender del color («Pide menos de lo que tienes»). No cambia la nota. La primera es el veredicto («Muy compatible»), en tinta y peso 600; debajo van las condiciones que faltan, unidas con « · ». Con nota de la usuaria, la barra y el número son los suyos y se añade, al final, «Mi valoración: 40 · Horma: 75» y su motivo. Orden: veredicto, condiciones que faltan, «Pide menos de lo que tienes», la valoración y el motivo |
 | **Ayuda «?»** | botón de 44 × 44 px con un círculo de 20 px; abre una ayuda propia con foco o clic (no basta con `title`) y lleva `aria-label` «Qué significa …», `aria-expanded` y `aria-describedby`. Se cierra con Esc (el foco vuelve al «?»), con un clic fuera o al perder el foco |
@@ -152,53 +154,16 @@ Al pintar cualquier componente:
 ### Ofertas (RF-6.5), antes «Recomendadas»
 Ofertas (`/ofertas`) es la antigua Recomendadas con otro nombre (RF-10.6, spec 010).
 - **RF-6.5** Orden de la pantalla:
-  1. h1 «Ofertas», con «+ Añadir oferta» (RF-10.6b), y entradilla: «Ofertas ya revisadas, sin fraudes ni
+  1. h1 «Ofertas» y entradilla: «Ofertas ya revisadas, sin fraudes ni
      ofertas fantasma, para tu perfil». Si hay titular, va detrás de dos puntos.
-  2. «Qué buscas» y la vista (compatibilidad, «Ordenar por» y «Mostrar»): RF-8.4 y RF-8.4c (spec 008).
+  2. La fila de buscar, «Filtros», orden y «Añadir oferta», y los chips: RF-21.25 y 21.26 (spec 021).
   3. Contador «N ofertas» (con «· M sin compatibilidad en total» si las hay) con `aria-live` y el plegable
      «Cómo leer las recomendaciones».
   4. La lista.
-- **RF-6.5b** *(Spec 021: la tabla pasa a tarjetas, RF-21.27, al construirse su bloque O.)* En escritorio (≥ 900 px), la lista DEBERÁ ser una tabla con estas columnas:
-  - Oferta · Puesto · Compatibilidad · Salario · Lugar · Publicado, más el chevrón.
-  - Cada cabecera lleva su ayuda «?» con los textos actuales.
-  - NO DEBERÁ aparecer «Condiciones» (RF-5.2). *(Ampliado por la spec 012, RF-12.25: una línea junto a la nota.)*
-- **RF-6.5c** Celdas:
-  - **Oferta:** título de 21 px, que enlaza a la oferta, y la empresa en apagado. Debajo, la
-    atribución de la fuente, o «Añadida por ti» y el aviso del auditor si los hay. Sin logotipo.
-  - **Puesto:** la etiqueta de la familia y el nivel.
-  - **Compatibilidad:** la barra y la nota. Sin nota, «Sin compatibilidad» (RF-10.2b) en cursiva y apagado. Debajo, en este orden:
-    veredicto, condiciones que faltan, «Pide menos de lo que tienes», «Mi valoración» y su motivo (D-130).
-  - **Salario:** el literal de la oferta, o «No publicado» en apagado (P17 de la fase 2).
-  - **Lugar** y **Publicado.**
-  - Salario, lugar y fecha DEBERÁN llevar la misma letra y color (salvo «No publicado», en apagado), y la primera
-    línea de cada columna DEBERÁ quedar a la misma altura (RF-6.4b, D-130).
-- **RF-6.5d** Al desplegar una fila DEBERÁ verse:
-  - **A la izquierda**, en un máximo de 64 caracteres de ancho:
-    - la etiqueta «Por qué te la recomendamos»;
-    - la explicación en 17 px;
-    - las citas del perfil y de la oferta;
-    - los avisos de nota desfasada o de explicación retirada;
-    - la corrección enviada, si la hay.
-  - **A la derecha:**
-    - «Corregir explicación» (secundario), que abre el formulario de corrección actual;
-    - «Preparar candidatura» (primario), con su caso «Preparar otra igualmente»; con una candidatura
-      abierta, «Ver candidatura» (RF-8.6);
-    - «Ver oferta original» (RF-8.3) y «Descartar» (RF-8.6b).
-  - SI la oferta no tiene nota, DEBERÁ verse el texto que lo explica y «Puntuar ahora» (RF-8.5e, RF-10.6d).
-  - Pueden quedar varias filas abiertas. La primera sale desplegada.
-- **RF-6.5e** *(Spec 021: lo sustituye RF-21.27 al construirse su bloque O.)* En móvil (< 900 px), cada oferta DEBERÁ verse como una tarjeta (`<article>`) sin caja,
-  con una línea inferior. Contenido, en este orden:
-  1. Título y empresa, con el chevrón a la derecha.
-  2. La etiqueta de puesto y el nivel.
-  3. «Compatibilidad», con la barra, la nota y sus líneas (RF-6.5c).
-  4. «Salario» y «Lugar», en dos columnas iguales.
-  5. «Publicado».
-     Los cuatro datos DEBERÁN llevar el mismo rótulo que las cabeceras de la tabla y la misma letra (D-130).
-  6. Al desplegar: la explicación y, a todo el ancho, «Preparar candidatura» y luego «Corregir
-     explicación», ambos de 48 px.
-
-  En Ofertas, «Ordenar por» y «Mostrar» DEBERÁN ocupar cada uno todo el ancho, para leerse enteros (D-130).
-- **RF-6.5f** — Sustituido por RF-8.4c y RF-8.5 (spec 008), igual que RF-2.15c.
+- **RF-6.5b y RF-6.5c** — Sustituidos por la spec 021 (RF-21.25 y 21.27): la tabla pasa a tarjetas.
+- **RF-6.5d** Al desplegar una tarjeta DEBERÁ verse el detalle de RF-21.29 a 21.31 (spec 021): a la izquierda, el porqué,
+  en un máximo de 64 caracteres de ancho, con la corrección enviada y los avisos de nota desfasada o explicación retirada;
+  a la derecha, la acción de color, «Ver oferta original» y «Más».
 
 ### Resto de pantallas (RF-6.6)
 Mismo contenido y mismas acciones, con los componentes de RF-6.4:

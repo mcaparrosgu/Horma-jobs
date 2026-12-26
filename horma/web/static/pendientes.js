@@ -1,4 +1,7 @@
-// «Pendientes de ti» (spec 011, RF-11.10): lo que para un envío, en Candidaturas.
+// Los envíos, dentro de cada candidatura (spec 011 y 021, RF-21.41 a 21.43): lo que para un envío (RF-11.10), su
+// registro y la línea del envío automático. `cargar()` (candidaturas.js) lo repinta todo.
+// Lo escrito y sin mandar en lo pendiente sobrevive a que la lista se repinte.
+const borradores = new Map();
 function controlDePendiente(p) {
   if (p.opciones.length) {
     const s = nodo("select");
@@ -17,7 +20,7 @@ async function mandarPendiente(boton, ruta, cuerpo) {
   boton.disabled = false;
   if (!r.ok) return avisar(r.motivo, true);
   avisar("");
-  await Promise.all([pintarPendientes(), pintarEnvios()]);
+  await cargar();
 }
 
 function botonDePendiente(texto, clase, alPulsar) {
@@ -46,6 +49,9 @@ function unPendiente(envio, p) {
       (b) => mandarPendiente(b, ruta, { campo: p.campo, valor: "marcada" })));
   } else if (["pregunta", "dato", "consentimiento", "declaracion"].includes(p.motivo)) {
     const control = controlDePendiente(p);
+    const clave = `${envio.id}:${p.campo}`;
+    control.value = borradores.get(clave) || "";
+    control.addEventListener("input", () => borradores.set(clave, control.value));
     caja.append(campo(t.tuRespuesta, control));
     let guardar = null;
     if (p.motivo === "pregunta") {
@@ -63,15 +69,12 @@ function unPendiente(envio, p) {
   return caja;
 }
 
-function tarjetaPendiente(envio) {
+// Lo que falta en un envío parado, con las tres salidas.
+function bloquePendientes(envio) {
   const t = TEXTOS.envio.pendientes;
-  const li = nodo("li", null, "tarjeta");
-  const enlace = nodo("a", envio.titulo || "Oferta sin título", "titulo-oferta");
-  enlace.href = `/candidaturas/${envio.candidatura_id}`;
-  const h = nodo("h3");
-  h.append(enlace);
-  li.append(h, nodo("p", envio.empresa || "Empresa sin indicar"));
-  li.append(...envio.pendientes.map((p) => unPendiente(envio, p)));
+  const bloque = nodo("div");
+  if (envio.modo === "prueba") bloque.append(nodo("p", TEXTOS.envio.registro.prueba, "suave"));
+  bloque.append(...envio.pendientes.map((p) => unPendiente(envio, p)));
   const decidir = (accion) => (b) => mandarPendiente(b, `/api/envio/pendientes/${envio.id}/decidir`, { accion });
   const acciones = nodo("div", null, "acciones-datos");
   if (envio.pendientes.some((p) => p.motivo === "eliminatorio")) {
@@ -81,16 +84,8 @@ function tarjetaPendiente(envio) {
     acciones.append(botonDePendiente(t.yo, "secundario", decidir("yo")));
   }
   acciones.append(botonDePendiente(t.descartar, "boton-texto", decidir("descartar")));
-  li.append(acciones);
-  return li;
-}
-
-async function pintarPendientes() {
-  const r = await api("/api/envio/pendientes");
-  if (!r.ok) return avisar(r.motivo, true);
-  $("pendientes").hidden = !r.datos.length;
-  $("pendientes-titulo").textContent = `${TEXTOS.envio.pendientes.titulo} (${r.datos.length})`;
-  $("pendientes-lista").replaceChildren(...r.datos.map(tarjetaPendiente));
+  bloque.append(acciones);
+  return bloque;
 }
 
 // El registro de cada envío (RF-11.13): lo que salió, de dónde sale cada respuesta y sus documentos.
@@ -102,17 +97,20 @@ function enlaceNuevo(texto, href) {
   return a;
 }
 
-function tarjetaEnvio(envio, bloque) {
+// Cuándo sale el que está en la cola.
+function cuandoSale(b) {
+  const t = TEXTOS.envio.paraEl;
+  if (b.es_hoy) return t.hoy;
+  return b.es_manana || !b.proxima ? t.manana : t.despues(fecha(b.proxima));
+}
+
+function bloqueEnvio(envio, bloque) {
   const t = TEXTOS.envio.registro;
-  const li = nodo("li", null, "tarjeta");
-  const titulo = nodo("a", envio.titulo || "Oferta sin título", "titulo-oferta");
-  titulo.href = `/candidaturas/${envio.candidatura_id}`;
-  const h = nodo("h3");
-  h.append(titulo);
-  li.append(h, nodo("p", envio.empresa || "Empresa sin indicar"),
-    nodo("p", t.estados[envio.estado] + (envio.motivo ? `: ${envio.motivo}` : "")));
-  if (envio.modo === "prueba" && !bloque?.mostrar) li.append(nodo("p", t.prueba, "suave"));
-  if (envio.estado === "enviala_tu" && envio.url) li.append(enlaceNuevo(t.enlace, envio.url));
+  const caja = nodo("div");
+  const cuando = envio.estado === "en_tanda" ? ` · ${cuandoSale(bloque)}` : "";
+  caja.append(nodo("p", t.estados[envio.estado] + cuando + (envio.motivo ? `: ${envio.motivo}` : "")));
+  if (envio.modo === "prueba") caja.append(nodo("p", t.prueba, "suave"));
+  if (envio.estado === "enviala_tu" && envio.url) caja.append(enlaceNuevo(t.enlace, envio.url));
 
   const d = nodo("details");
   d.append(nodo("summary", t.ver), nodo("p", t.canal, "suave"));
@@ -130,10 +128,10 @@ function tarjetaEnvio(envio, bloque) {
   }
   if (envio.enlace_politica) enlaces.append(enlaceNuevo(t.politica, envio.enlace_politica));
   d.append(lista, enlaces);
-  li.append(d);
-  if (envio.estado === "en_tanda") li.append(controlParar(envio));
-  if (["enviada", "sin_confirmar"].includes(envio.estado)) li.append(controlRetirar(envio, bloque));
-  return li;
+  caja.append(d);
+  if (envio.estado === "en_tanda") caja.append(controlParar(envio));
+  if (["enviada", "sin_confirmar"].includes(envio.estado)) caja.append(controlRetirar(envio, bloque));
+  return caja;
 }
 
 // «Parar» una (RF-11.22c): antes de la tanda se cancela; después, el texto para retirarla lo manda ella.
@@ -147,7 +145,7 @@ function controlParar(envio) {
     boton.disabled = true;
     const r = await api(`/api/envio/parar/${envio.id}`, { metodo: "POST", cuerpo: { porque: s.value } });
     if (!r.ok) { boton.disabled = false; return avisar(r.motivo, true); }
-    await Promise.all([pintarPendientes(), pintarEnvios()]);
+    await cargar();
     if (r.datos.proponer_pausa) proponerPausa();
   });
   d.append(campo(t.porque, s), b);
@@ -178,7 +176,7 @@ function filaDeBotones(...botones) {
 async function ponerPausa(pausado) {
   const r = await api("/api/envio/ajustes", { metodo: "PUT", cuerpo: { pausado } });
   if (!r.ok) return avisar(r.motivo, true);
-  await pintarEnvios();
+  await cargar();
 }
 
 function proponerPausa() {
@@ -190,56 +188,29 @@ function proponerPausa() {
   $("bloque-cuerpo").append(caja);
 }
 
-// «Horma envía por ti» (RF-11.22): «Parar todo» queda siempre a la vista (RF-11.22b).
-function pintarBloque(b) {
+// «Horma envía por ti», en una línea (RF-21.42): «Parar todo» queda siempre a la vista (RF-11.22b).
+function pintarBloque(b, enTanda) {
   const t = TEXTOS.envio.bloque;
   $("bloque-envio").hidden = !b.mostrar;
   if (!b.mostrar) return;
-  $("bloque-titulo").textContent = TEXTOS.envio.titulo;
-  const estado = b.apagado ? t.apagado : !b.activo ? t.inactivo : b.pausado ? t.pausado : t.activo;
-  const lineas = [nodo("p", estado), nodo("p", t.hoy(b.enviadas_hoy, b.tope), "suave")];
-  if (b.proxima && !b.apagado) {
-    lineas.push(nodo("p", t.proxima(cuandoSale(b), b.hora), "suave"));
+  const estado = b.apagado ? t.apagado : !b.activo ? t.inactivo : b.pausado ? t.pausado : null;
+  const linea = nodo("div", null, "linea-envio");
+  if (estado) linea.append(nodo("p", estado));
+  if (b.activo) linea.append(nodo("p", t.hoy(b.enviadas_hoy, b.tope)));
+  if (b.modo === "prueba") linea.append(nodo("p", TEXTOS.envio.registro.prueba, "suave"));
+  const botones = [];
+  if (b.activo && b.pausado) botones.push(botonDePendiente(t.reanudar, "secundario", () => ponerPausa(false)));
+  if (b.activo || enTanda) {
+    botones.push(botonDePendiente(t.pararTodo, "secundario", async (boton) => {
+      boton.disabled = true;
+      const r = await api("/api/envio/parar", { metodo: "POST" });
+      if (!r.ok) { boton.disabled = false; return avisar(r.motivo, true); }
+      await cargar();
+      avisar(t.pararTodoHecho);
+    }));
   }
-  if (b.modo === "prueba") lineas.push(nodo("p", TEXTOS.envio.registro.prueba, "suave"));
-  const ver = nodo("a", t.ver, "boton secundario");
+  const ver = nodo("a", t.ajustes, "boton secundario");
   ver.href = "/envio-automatico";
-  const botones = [ver];
-  if (b.activo) {
-    botones.push(botonDePendiente(b.pausado ? t.reanudar : t.pausar, "secundario", () => ponerPausa(!b.pausado)));
-  }
-  botones.push(botonDePendiente(t.pararTodo, "secundario", async (boton) => {
-    boton.disabled = true;
-    const r = await api("/api/envio/parar", { metodo: "POST" });
-    if (!r.ok) { boton.disabled = false; return avisar(r.motivo, true); }
-    await Promise.all([pintarPendientes(), pintarEnvios()]);
-    avisar(t.pararTodoHecho);
-  }));
-  $("bloque-cuerpo").replaceChildren(...lineas, filaDeBotones(...botones));
-}
-
-function cuandoSale(b) {
-  if (b.es_hoy) return "hoy";
-  if (b.es_manana) return "mañana";
-  return `el ${fecha(b.proxima)}`;
-}
-
-function pintarLista(id, titulo, envios, bloque) {
-  $(id).hidden = !envios.length;
-  $(`${id}-titulo`).textContent = `${titulo} (${envios.length})`;
-  $(`${id}-lista`).replaceChildren(...envios.map((e) => tarjetaEnvio(e, bloque)));
-}
-
-async function pintarEnvios() {
-  const [b, r] = await Promise.all([api("/api/envio/bloque"), api("/api/envio/registro")]);
-  if (!b.ok) return avisar(b.motivo, true);
-  if (!r.ok) return avisar(r.motivo, true);
-  pintarBloque(b.datos);
-  const de = (...estados) => r.datos.filter((e) => estados.includes(e.estado));
-  const t = TEXTOS.envio;
-  const para = b.datos.es_hoy ? t.paraEl.hoy : b.datos.es_manana || !b.datos.proxima ? t.paraEl.manana
-    : t.paraEl.despues(fecha(b.datos.proxima));
-  pintarLista("para", para, de("en_tanda", "enviando"), b.datos);
-  pintarLista("enviadas", t.enviadas, de("enviada", "sin_confirmar", "fallida"), b.datos);
-  pintarLista("tuyas", t.tuyas, de("enviala_tu"), b.datos);
+  linea.append(filaDeBotones(...botones, ver));
+  $("bloque-cuerpo").replaceChildren(linea);
 }

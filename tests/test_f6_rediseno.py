@@ -111,9 +111,9 @@ def test_el_foco_siempre_se_ve_y_se_respeta_reducir_movimiento():
 def test_estilo_trae_los_componentes_de_la_guia():
     css = leer("estilo.css")
     for clase in (".titulo-pantalla", ".entradilla", ".etiqueta-mono", ".secundario", ".boton-texto", ".panel",  # noqa: E501
-                  ".panel-desplegado", ".lista-editorial", ".fila-desplegable", ".chevron", ".etiqueta-puesto",  # noqa: E501
-                  ".tono-0", ".tono-5", ".barra-compat", ".ayuda-globo", ".aviso", ".tabla-datos", ".cv-hoja",
-                  ".cabecera", ".marca", ".linea-anadida", ".linea-quitada", ".tablero", ".tabla-costes"):
+                  ".panel-desplegado", ".lista-editorial", ".fila-desplegable", ".chevron",   # noqa: E501
+                  ".barra-compat", ".ayuda-globo", ".aviso", ".tabla-datos", ".cv-hoja",
+                  ".cabecera", ".marca", ".linea-anadida", ".linea-quitada", ".linea-envio", ".tabla-costes"):
         assert clase in css, clase
 
 
@@ -175,7 +175,7 @@ def test_el_manifiesto_y_los_theme_color_son_los_de_2c(cliente):
 
 def test_el_service_worker_precarga_tokens_tema_y_fuentes_con_cache_nueva():
     js = leer("sw.js")
-    assert 'const VERSION = "horma-v6"' in js
+    assert 'const VERSION = "horma-v8"' in js
     for archivo in ("/static/tokens.css", "/static/estilo.css", "/static/tema.js", "/static/offline.html",
                     *(f"/static/fuentes/{f}" for f in FUENTES)):
         assert archivo in js, archivo
@@ -232,7 +232,7 @@ def test_ofertas_estructura_h1_entradilla_filtros_contador_y_guia():  # T07
     html = leer("ofertas.html")
     assert 'class="titulo-pantalla">Ofertas' in html and "sin fraudes ni ofertas fantasma" in html
     assert re.search(r'<form id="vista"[^>]*aria-label', html)
-    for ident in ("grupos", "solo-remoto", "solo-salario", "sueldo-minimo", "nota-min", "nota-max", "orden",
+    for ident in ("solo-remoto", "solo-salario", "sueldo-minimo", "nota-min", "nota-max", "orden",
                   "guardar-busca", "que-buscas", "contador"):
         assert f'id="{ident}"' in html, ident
     assert re.search(r'id="contador"[^>]*aria-live="polite"|aria-live="polite"[^>]*id="contador"', html)
@@ -240,30 +240,18 @@ def test_ofertas_estructura_h1_entradilla_filtros_contador_y_guia():  # T07
     assert "Corregir explicación" in html and "Modificar" not in html
 
 
-def test_ofertas_tabla_con_columnas_barra_meter_y_sin_progress():  # T08
-    js = leer("ofertas.js")
-    for columna in ("Oferta", "Puesto", "Compatibilidad", "Salario", "Lugar", "Publicado"):
-        assert f'["{columna}",' in js, columna
-    assert '"Candidatura"' not in js.split("const MAX_PUNTUANDO")[0]  # ya no es columna
-    assert '"meter"' in js and "aria-valuenow" in js and "aria-valuemin" in js and "aria-valuemax" in js
-    assert "barra-compat" in js and "progress" not in js
-    assert "TEXTOS.sinCompatibilidad" in js and "No publicado" in js
-    assert "Condiciones" not in js and "cond-" not in js and "celdaCandidatura" not in js
-
-
-def test_ofertas_fila_desplegable_con_acciones():  # T09
+def test_ofertas_tarjeta_desplegable_con_acciones():  # T09
     js = leer("ofertas.js")
     for pieza in ("aria-expanded", "aria-controls", "TEXTOS.porqueTitulo", "Corregir explicación",
                   "/correccion", "Preparar candidatura", "Preparar otra igualmente",
-                  "fila-detalle", "stopPropagation", "accionesCandidatura"):
+                  "tarjeta-detalle", "stopPropagation", "accionesCandidatura"):
         assert pieza in js, pieza
     assert '"Modificar' not in js and "details.porque" not in js
     assert re.search(r"abiertas?\b", js)  # la primera sale abierta
 
 
-def test_ofertas_movil_mas_filtros_y_ayuda_como_globo():  # T10
-    css, js, html = leer("estilo.css"), leer("ofertas.js") + leer("comun.js"), leer("ofertas.html")
-    assert re.search(r"@media \(max-width: 900px\)\s*\{[^@]*\.tabla-ofertas[^@]*attr\(data-", css, re.S)
+def test_ofertas_ayuda_como_globo():  # T10
+    js, html = leer("ofertas.js") + leer("comun.js"), leer("ofertas.html")
     assert "Qué significa" in js and "aria-describedby" in js and "Escape" in js and "ayuda-globo" in js
     assert ".title" not in js and 'title="' not in html
 
@@ -279,13 +267,10 @@ def test_resto_de_pantallas_usan_los_componentes_2c():  # T11-T15
     js = leer("candidatura.js")
     assert '"Revisa esto"' in js and '"panel"' in js
     assert js.count('"boton secundario"') >= 1  # las descargas no compiten
-    assert ".columna-cerrada > summary" in leer("estilo.css")
 
 
 def test_objetivos_tactiles_de_44_px():  # T17 · RF-6.7b
     css = sin_comentarios(leer("estilo.css"))
-    cerradas = re.search(r"\.columna-cerrada > summary\{[^}]*min-height: var\(--tap\)", css)
-    assert cerradas, "«Cerradas» debe medir al menos var(--tap) de alto"
     assert re.search(r"a\.bloque\{[^}]*min-height: var\(--tap\)", css)
 
 

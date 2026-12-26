@@ -16,6 +16,30 @@ function estadoVisible(estado, preparacion, espera) {
   return { enviada: "Enviada", entrevista: "Entrevista", cerrada: "Cerrada" }[estado] || estado;
 }
 
+// Los chips de Candidaturas, en el orden de la lista (RF-21.40). Cada candidatura cae en uno solo.
+const CHIPS_CANDIDATURAS = {
+  toca: ["Te toca", "Te toca a ti"], marcha: ["En marcha", "En marcha"],
+  enviadas: ["Enviadas", "Enviadas"], cerradas: ["Cerradas", "Cerradas"],
+};
+
+// «Te toca a ti» (RF-21.41): un envío parado (RF-11.10), por revisar, lista para enviar o sin preparar.
+function chipDe(c, envioParado) {
+  if (envioParado) return "toca";
+  const visible = estadoVisible(c.estado, c.preparacion, c.espera);
+  if (["Por revisar", "Lista para enviar", "No se pudo preparar"].includes(visible)) return "toca";
+  if (["Enviada", "Entrevista"].includes(visible)) return "enviadas";
+  return visible === "Cerrada" ? "cerradas" : "marcha";
+}
+
+// En cada tarjeta de «Te toca a ti», una frase y un botón (RF-21.41).
+const TE_TOCA = {
+  "Por revisar": ["Revisa el CV y la carta, y apruébalos.", "Revisar"],
+  "Lista para enviar": ["Descarga tus documentos, envíala y márcala como enviada.", "Abrir"],
+  "No se pudo preparar": ["No se pudo preparar. Inténtalo otra vez.", "Reintentar"],
+  enCola: ["Está en la cola de envío. Si no quieres que salga, párala.", "Abrir"],
+  parado: "Falta algo tuyo para que pueda salir.",
+};
+
 const MOTIVOS_CIERRE = { rechazo: "Rechazo", descartada: "Descartada", retirada: "Retirada", contratada: "Contratada" };
 const MOTIVOS_PREGUNTA = [["descartada", "La descarto yo"], ["retirada", "La retiro"]];
 
@@ -162,7 +186,9 @@ const TEXTOS = {
   sinNota: "Esta oferta todavía no tiene compatibilidad. Horma la calculará sola; si la quieres ya, pulsa «Puntuar ahora».",
   explicacionRetirada: "No mostramos la explicación de esta oferta: mencionaba un dato personal (como tu edad, sexo, salud o religión) y Horma nunca los usa para recomendar. La compatibilidad solo tiene en cuenta tu experiencia, formación e idiomas, y sigue siendo válida.",
   desfasada: "Esta compatibilidad se calculó con una versión anterior de tu perfil.",
-  eligeCv: "Horma prepara tu CV a partir de tu perfil.",
+  conCarta: "CV y carta",
+  teFalta: "Te falta o no consta",   // RF-21.30
+  deDondeSale: "De dónde sale",
   presupuesto: "Hoy ya hemos trabajado todo lo posible para ti. Mañana seguimos.",
   errorPuntuar: "No se ha podido puntuar esta oferta. Inténtalo otra vez.",
   errorPuntuacion: "El cálculo de compatibilidad se ha detenido por un error. Lo ya calculado se conserva.",
@@ -170,7 +196,7 @@ const TEXTOS = {
   senalesFraude: "Señales de fraude: Horma ha visto en esta oferta indicios de que podría no ser real.",
   fuenteDesconocida: "Fuente no reconocida por Horma",
   sinFuente: "Sin fuente indicada",
-  anadirIntro: "Pega el texto de una oferta o la dirección de su página. Es solo tuya: nadie más la ve. Horma la analiza y calcula su compatibilidad con tu perfil, y aparece siempre en Ofertas, pase o no tus filtros. Si su puesto no está en «Qué buscas», se añade allí; puedes quitarlo cuando quieras.",
+  anadirIntro: "Es solo tuya: nadie más la ve.",
   contratada: "Nos alegramos mucho por ti, esperamos que no vuelvas por aquí.",   // RF-10.17
   anadirOculta: "Oferta añadida. No la ves porque en «Qué buscas» tienes desmarcado «Incluir las ofertas que añado».",
   anadirPuesto: (t) => `Hemos añadido «${t}» a tus puestos de «Qué buscas». Puedes quitarlo cuando quieras.`,
@@ -191,21 +217,20 @@ const TEXTOS = {
     delicados: "Cuenta solo lo profesional. No hace falta que hables de salud, familia, creencias ni de nada personal: Horma quita los datos delicados que detecta, pero puede escaparse alguno.",
     empezar: "Empezar mi entrevista",
     preparando: "Preparando tus preguntas…",
-    partes: { 1: "Tu trayectoria", 2: "Logros y cómo trabajas", 3: "Qué buscas y por qué" },
-    avance: (i, n) => `pregunta ${i} de ${n}`,
+    avance: (i, n) => `Pregunta ${i} de ${n}`,
+    soloProfesional: "Cuenta solo lo profesional",
+    reintentar: "Reintentar",
     tareaSinEmpezar: "Cuéntanos tu trayectoria en una entrevista de unos 25 minutos; puedes parar cuando quieras.",
     tareaEmpezar: "Empezar",
     tareaContinuar: "Continuar",
     tareaSinResponder: (n) => (n === 1 ? "Responde la pregunta que te queda de la entrevista" : `Responde las ${n} preguntas que te quedan de la entrevista`),
     guardarSeguir: "Guardar y seguir",
-    saltar: "Saltar por ahora",
+    saltar: "Saltar",
     noContar: "Prefiero no contarlo",
     terminar: "Terminar por hoy",
     pausada: "Guardado. La entrevista sigue donde la dejaste.",
-    ayudaEmpezar: "¿Te cuesta empezar?",
     hecha: "Has terminado tu entrevista. Estas son tus respuestas.",
     sinRespuestas: "No hay respuestas todavía.",
-    tusRespuestas: "Tus respuestas",
     hechaConPendientes: (n) => (n === 1 ? "Has terminado tu entrevista. Te queda 1 pregunta sin responder: puedes contestarla cuando quieras."
       : `Has terminado tu entrevista. Te quedan ${n} preguntas sin responder: puedes contestarlas cuando quieras.`),
     masPreguntas: (n) => (n === 1 ? "Responder 1 pregunta más" : `Responder ${n} preguntas más`),
@@ -224,7 +249,7 @@ const TEXTOS = {
     estiloEditado: "Tu guía de estilo está editada: Horma no la cambia sola.",
     actualizarEstilo: "Actualizar con mi entrevista",
     actualizarAviso: "Esto sustituye tu guía de estilo editada por una nueva hecha con tus documentos y tu entrevista.",
-    sugerenciaBoton: "Ver una orientación",
+    sugerenciaBoton: "Dame una orientación",
     sugerenciaEspera: "Preparando una orientación…",
     sugerenciaTitulo: "Una orientación, no tu respuesta",
     sugerenciaLinea: "Escríbela con tus palabras. Horma no guarda esta sugerencia ni la usa en tus CV y cartas.",
@@ -240,19 +265,15 @@ const TEXTOS = {
       inactivo: "El envío automático está apagado: solo sale lo que tú pidas.",
       apagado: "Horma tiene el envío parado para todo el mundo. No sale nada hasta que lo vuelva a encender.",
       hoy: (n, tope) => `Hoy: ${n} de ${tope}`,
-      proxima: (cuando, hora) => `Siguiente envío: ${cuando} a las ${hora}.`,
       pararTodo: "Parar todo",
       pararTodoHecho: "Parado. No saldrá nada de lo que estaba pendiente.",
-      ver: "Ver cuándo envía Horma",
-      pausar: "Pausar",
+      ajustes: "Ajustes",
       reanudar: "Reanudar",
       proponer: "Has parado más de una de cada cinco. ¿Quieres pausar el envío automático?",
       siPausar: "Sí, pausar",
       no: "No",
     },
     paraEl: { hoy: "Para hoy", manana: "Para mañana", despues: (d) => `Para el ${d}` },
-    enviadas: "Enviadas",
-    tuyas: "Envíalas tú",
     pararUno: {
       boton: "Parar",
       porque: "¿Por qué la paras?",
@@ -313,7 +334,6 @@ const TEXTOS = {
       enlace: "Abrir la oferta",
     },
     pendientes: {
-      titulo: "Pendientes de ti",
       tuRespuesta: "Tu respuesta",
       elige: "Elige una",
       responder: "Responder",

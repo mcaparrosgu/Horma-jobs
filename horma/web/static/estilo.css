@@ -178,7 +178,7 @@ details > summary:has(> .estado:not(:empty))::after{ margin-left: 10px; }
   .linea-lector h4{ grid-column: 1; margin: 0; }
   .linea-lector > :not(h4){ grid-column: 2; }
 }
-.panel-desplegado, .leer, .columna-cerrada{ background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--radius-panel); padding: 16px 20px; margin: 0 0 1rem; }
+.panel-desplegado, .leer{ background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--radius-panel); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }
 .datos-delicados{ border: var(--bw) solid var(--error); border-radius: var(--radius-panel); padding: 8px 12px; overflow-wrap: anywhere; }
@@ -204,15 +204,6 @@ form.panel.fila{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))
 form.panel.fila > label, form.panel.fila > button{ margin: 0; min-width: 0; }
 form.panel.fila > button[type="submit"]{ justify-self: start; }
 
-/* Condiciones de Preferencias: 4 celdas iguales, controles de 44 px alineados por abajo (RF-6.4b). */
-fieldset.grupo.panel{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
-fieldset.grupo.panel > label, fieldset.grupo.panel > .casilla-con-ayuda{ margin: 0; min-width: 0; }
-.casilla-con-ayuda > p.ayuda{ margin: 0; font-size: 0.85rem; }
-fieldset.grupo.panel > label input.corto{ width: 100%; }
-/* etiquetas de una o dos líneas: los controles (44 px) quedan a la misma altura, abajo de su celda */
-fieldset.grupo.panel > label:not(.casilla){ align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
-fieldset.grupo.panel > label:not(.casilla) > :is(input, select){ margin-top: auto; }
-
 .pestanas-ventana{ flex: none; border-bottom: var(--bw) solid var(--line); }
 .pestanas-ventana .pestana{ border: 0; border-radius: 0; background: transparent; cursor: pointer; font: inherit; }
 .pestanas-ventana .pestana{ border-bottom: 3px solid transparent; margin-bottom: -1px; }
@@ -237,16 +228,7 @@ details[open] > summary::after, [aria-expanded="true"] > .chevron::after, .chevr
 .chevron:hover{ background: var(--surface-2); filter: none; color: var(--ink); }
 .fila-desplegable{ cursor: pointer; }
 
-/* ── Etiqueta de puesto y barra de compatibilidad ── */
-.etiqueta-puesto{
-  display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; font-size: 13px; font-weight: 600;
-  background: transparent; color: var(--ink); border: var(--bw) solid var(--ink); border-radius: var(--radius-pill);
-}
-@supports (color: oklch(0.5 0.1 100)){
-  .etiqueta-puesto{ color: oklch(var(--tag-l) var(--tag-c) var(--tono, 0)); border-color: oklch(var(--tag-l) var(--tag-c) var(--tono, 0) / 0.9); }
-}
-.tono-0{ --tono: 45; } .tono-1{ --tono: 160; } .tono-2{ --tono: 255; }
-.tono-3{ --tono: 320; } .tono-4{ --tono: 100; } .tono-5{ --tono: 10; }
+/* ── Barra de compatibilidad ── */
 .nota{ display: flex; align-items: center; gap: 12px; }
 .nota .numero{ font-family: var(--f-mono); font-size: var(--fs-num); font-weight: var(--fw-num); line-height: 1; }
 .barra-compat{ position: relative; flex: 1 1 auto; min-width: 60px; height: var(--bar-h); background: var(--bar-track); border-radius: var(--radius-pill); }
@@ -272,19 +254,15 @@ button.ayuda:hover{ background: var(--surface-2); filter: none; color: var(--ink
 }
 
 /* ── «Qué buscas», vista y contador de Recomendadas ── */
-#que-buscas{ margin-bottom: 1rem; }
-#que-buscas > summary{ font-weight: 600; min-height: var(--tap); display: flex; align-items: center; }
 /* Simetría (RF-6.4b): cada celda es etiqueta + control de 44 px, con la misma separación; el alineado es por abajo. */
 .vista-rejilla{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: end; margin: 0 0 1rem; }
-.vista-rejilla > label, .vista-rejilla > .rango{ margin: 0; min-width: 0; }
-.vista-rejilla > .rango{ grid-column: span 2; }
+.vista-rejilla > label{ margin: 0; min-width: 0; }
 .vista-rejilla label input, .vista-rejilla label select{ margin-top: 6px; width: 100%; }
 .acciones-ahora{ display: grid; gap: 6px; }
 .acciones-ahora p{ margin: 0; }
 .detalle .acciones .acciones-datos{ flex-direction: column; flex-wrap: nowrap; margin: 0; }   /* a lo ancho, como el resto de la columna (017) */
 .rejilla-topes{ align-items: end; }   /* una etiqueta de dos líneas no descuadra los campos de su fila (017) */
 .detalle .acciones .aviso-gratuito, .detalle .acciones .aviso-gratuito .acciones-datos{ gap: 12px; }   /* la misma separación que el resto de botones (017) */
-.grupos{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }  /* 6 grupos = 2 filas de 3 */
 fieldset.grupo{ background: var(--surface); border: var(--bw) solid var(--panel-border); border-radius: var(--radius-panel); padding: 0.6rem 1rem 0.9rem; min-width: 0; margin: 0; }
 fieldset.grupo legend{ font-size: var(--fs-label); font-weight: 600; color: var(--muted); padding: 0 0.4rem; display: flex; gap: 0.5rem; align-items: center; }
 .casillas{ display: grid; gap: 0; margin-top: 0.4rem; }
@@ -302,36 +280,63 @@ details.grupo > .casillas{
 .barra-contador .derecha{ margin-left: auto; }
 .contador{ margin: 0; font-size: 20px; font-weight: 600; }
 /* Aviso «Oferta descartada. Deshacer»: ocupa el sitio de la oferta y destaca con la barra de acento. */
-.tabla-ofertas tr.fila-descarte > td{ padding: 16px 16px 16px 26px; background: linear-gradient(90deg, var(--accent) 0 5px, var(--accent-strong) 5px 6px, transparent 6px) var(--surface-2); }
+.tarjetas > .fila-descarte{ padding: 16px 16px 16px 26px; border-radius: var(--radius-panel); background: linear-gradient(90deg, var(--accent) 0 5px, var(--accent-strong) 5px 6px, transparent 6px) var(--surface-2); }
 .fila-descarte .fila{ align-items: center; gap: 12px; flex-wrap: wrap; }
 .fila-descarte strong{ flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 
-/* ── Tabla de Recomendadas (escritorio) ── */
-.tabla-ofertas{ width: 100%; border-collapse: collapse; table-layout: fixed; }
-.tabla-ofertas th{ text-align: left; padding: 4px 8px 4px 0; border-bottom: var(--bw) solid var(--line); white-space: nowrap; position: relative; }
-.tabla-ofertas th > span{ vertical-align: middle; }
-.tabla-ofertas td{ padding: var(--row-py) var(--col-gap) var(--row-py) 0; vertical-align: top; }
-.tabla-ofertas tr.fila-oferta{ cursor: pointer; }
-.tabla-ofertas tr.fila-oferta:not(:has([aria-expanded="true"])) td{ border-bottom: var(--bw) solid var(--line); }
-.tabla-ofertas tr.fila-detalle td{ padding: 16px 0 22px; border-top: var(--bw) solid var(--line); border-bottom: var(--bw) solid var(--line); }
-.tabla-ofertas th:nth-child(1){ width: 27%; } .tabla-ofertas th:nth-child(2){ width: 14%; }
-.tabla-ofertas th:nth-child(3){ width: 22%; } .tabla-ofertas th:nth-child(4){ width: 13%; }
-.tabla-ofertas th:nth-child(5){ width: 12%; } .tabla-ofertas th:nth-child(6){ width: 12%; }
-.tabla-ofertas th:last-child{ width: var(--tap); }
-.tabla-ofertas td.c-chevron{ padding: calc(var(--row-py) - 6px) 0 0; }
-/* Simetría (RF-6.5c): la primera línea de cada columna, centrada en la misma altura de 32 px. */
-@media (min-width: 901px){
-  .tabla-ofertas td > .titulo-oferta, .tabla-ofertas td.c-compat > .nota{ display: flex; align-items: center; min-height: 32px; }
-  .tabla-ofertas td.c-puesto > .etiqueta-puesto{ display: flex; width: fit-content; min-height: 32px; margin-bottom: 4px; }
-  .tabla-ofertas td.c-salario > span, .tabla-ofertas td.c-lugar > span, .tabla-ofertas td.c-publicado > span{ display: block; padding-top: calc((32px - 1lh) / 2); }
-}
+/* ── Detalle de cada oferta ── */
 .detalle{ display: flex; gap: 40px; flex-wrap: wrap; justify-content: space-between; }
 .detalle .porque-cuerpo{ flex: 1 1 24rem; max-width: 64ch; display: grid; gap: 0.5rem; align-content: start; }
 .detalle .porque-cuerpo p{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; }
 .detalle .porque-cuerpo .motivos{ font-size: 17px; line-height: 1.55; color: var(--ink); margin: 0; padding-left: 1.2rem; }
 .detalle .acciones{ display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 14rem; }
+.detalle .porque-cuerpo .faltan{ margin: 0; padding-left: 1.2rem; line-height: 1.55; }
+.acciones-mas{ display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.tarjeta-oferta[data-abierta="si"] > :is(.motivo, .linea-falta){ display: none; }
+#formulario-url > input{ width: 100%; }
+dialog.ventana.ventana-carta{ width: min(32rem, 94vw); }
 details.porque > summary{ color: var(--ink); font-size: 0.9rem; }
 .porque-cuerpo{ margin-top: 0.4rem; display: grid; gap: 0.4rem; }
+
+/* ── Ofertas: la fila de arriba, los chips, las tarjetas y el panel «Filtros» (spec 021, RF-21.25 a 21.28) ── */
+.barra-ofertas{ display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 12px; align-items: center; margin: 0 0 12px; }
+.barra-ofertas > :is(input, select, button){ margin: 0; width: 100%; height: var(--tap); }
+.chips-estado{ margin: 0 0 12px; }
+.chips-estado > button{ min-height: var(--tap); border-radius: var(--radius-pill); }
+.chips-estado > button[aria-pressed="true"]{ background: var(--tab-active-bg); color: var(--tab-active-fg); border-color: var(--accent-strong); font-weight: 700; }
+.filtros-puestos{ margin: 0 0 12px; }
+.filtros-puestos > li{ display: inline-flex; align-items: center; gap: 8px; padding-block: 0; }
+.filtros-puestos > li > button{ min-height: var(--tap); }
+.tarjetas{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.tarjeta-oferta{ background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--radius-panel); padding: 16px 20px; cursor: pointer; overflow-wrap: anywhere; }
+.tarjeta-oferta p{ margin: 4px 0 0; }
+.tarjeta-cabecera{ display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tarjeta-cabecera > div{ min-width: 0; }
+.tarjeta-cabecera h2{ margin: 0; }
+.tarjeta-cabecera .chevron{ flex: none; }
+.tarjeta-oferta > .nota{ max-width: 24rem; margin-top: 12px; }
+.tarjeta-oferta .motivo{ max-width: 70ch; margin-top: 8px; }
+.tarjeta-oferta .datos-oferta{ margin-top: 8px; font-weight: 600; }
+.tarjeta-oferta > .estado{ margin: 8px 6px 0 0; }
+.tarjeta-detalle{ margin-top: 16px; padding-top: 16px; border-top: var(--bw) solid var(--line); cursor: auto; }
+.tarjeta-detalle p{ margin: 0; }
+dialog.panel-lateral{ margin: 0 0 0 auto; width: min(32rem, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 0 1rem 1rem; overflow-y: auto; background: var(--surface); color: var(--ink); border: 0; border-left: var(--bw) solid var(--line); }
+dialog.panel-lateral::backdrop{ background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.panel-lateral > header{ position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 0; background: var(--surface); border-bottom: var(--bw) solid var(--line); }
+.panel-lateral > header h2{ margin: 0; }
+.panel-cuerpo{ display: grid; gap: 24px; padding: 12px 4px 0; }
+.secciones{ margin-bottom: 12px; }
+.seccion-filtros{ border-bottom: var(--bw) solid var(--line); }
+.seccion-cuerpo{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 0 16px; }
+fieldset.grupo.panel > label, fieldset.grupo.panel > .casilla-con-ayuda{ display: block; margin: 0 0 8px; min-width: 0; }
+fieldset.grupo.panel input.corto{ width: 100%; }
+.filtros-vista{ display: grid; gap: 8px; }
+@media (max-width: 600px){
+  .barra-ofertas{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .barra-ofertas > input{ grid-column: 1 / -1; }
+  .barra-ofertas > #abrir-anadir{ grid-column: 1 / -1; }
+  .tarjeta-oferta{ padding: 12px 16px; }
+}
 
 /* ── Ventana (diálogo, RF-6.4): el visor de CV y «Ver oferta original» ── */
 dialog.ventana::backdrop{ background: color-mix(in srgb, var(--ink) 55%, transparent); }
@@ -379,10 +384,7 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 .linea-quitada{ border-left: 3px solid var(--line); color: var(--muted); text-decoration: line-through; }
 
 /* ── Tablero de candidaturas ── */
-.columna-cerrada{ background: transparent; border: 0; padding: 0; margin: 0; }
 /* Objetivo de 44 px (RF-6.7b): la zona de clic crece hacia arriba y el texto y la línea no se mueven. */
-.columna-cerrada > summary{ min-height: var(--tap); box-sizing: border-box; line-height: 1.15; padding-top: calc(var(--tap) - 1.15em - 6px - var(--bw)); padding-bottom: 6px; margin-top: calc(var(--tap) * -1 + 1.15em + 6px + var(--bw)); margin-bottom: 0.5rem; align-items: flex-end; border-bottom: var(--bw) solid var(--line); }
-.columna-cerrada > summary{ font-size: var(--fs-label); color: var(--muted); }
 .panel .lista > li:last-child, .panel .lista-editorial > li:last-child{ border-bottom: 0; }
 .enlace-pagina{ margin: 0 0 1rem; }
 .panel > .subtitulo:first-child, .panel > h2:first-child{ margin-top: 0; }
@@ -391,10 +393,6 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 /* «Dato dudoso» (S11): las frases van dentro de la tarjeta, sin su propia línea ni su alto de fila. */
 .tarjeta .lista{ margin-top: 0.25rem; }
 .tarjeta .lista > li, .panel .tarjeta .lista > li:first-child{ border: 0; padding: 0.25rem 0; }
-.tablero{ display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; align-items: start; }   /* las 6 columnas, incluida Cerrada, en una fila */
-.columna{ min-width: 0; }
-.columna > h2{ font-size: var(--fs-label); font-weight: 600; letter-spacing: normal; color: var(--muted); margin: 0 0 0.5rem; padding-bottom: 6px; border-bottom: var(--bw) solid var(--line); }
-.columna-cerrada .lista{ margin-top: 0.6rem; }
 
 /* ── Barra de rango (RF-11.27): dos tiradores sobre una pista, con sus dos números. Zona táctil de 44 px ── */
 .rango > .etiqueta-mono{ display: block; margin-bottom: 0.4rem; }
@@ -478,42 +476,19 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .fila-titulo{ margin-top: 24px; }
   .fila-titulo .titulo-pantalla{ margin: 0; }
   .panel{ padding: 16px; }
-  form.panel.fila, fieldset.grupo.panel{ grid-template-columns: 1fr; }
+  form.panel.fila{ grid-template-columns: 1fr; }
   input:not([type="checkbox"]), select, textarea{ font-size: 16px; }
 
-  .grupos{ grid-template-columns: 1fr; }
   .vista-rejilla{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #vista > label{ grid-column: 1 / -1; }
   details.grupo > .casillas{ position: static; max-height: 14rem; }
 
-  .tabla-ofertas, .tabla-ofertas tbody, .tabla-ofertas tr, .tabla-ofertas td{ display: block; width: 100%; }
-  .tabla-ofertas thead{ display: none; }
-  .tabla-ofertas tr.fila-oferta{
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "oferta oferta chevron" "puesto puesto puesto" "compat compat compat" "salario lugar lugar" "publicado publicado publicado";
-    border-bottom: var(--bw) solid var(--line); padding: 16px 0; gap: 12px;
-  }
-  .tabla-ofertas tr.fila-oferta:has([aria-expanded="true"]){ border-bottom: 0; padding-bottom: 8px; }
-  .tabla-ofertas td{ padding: 0; border: 0 !important; }
-  .tabla-ofertas tr.fila-oferta > td{ width: auto; min-width: 0; }
-  .tabla-ofertas td.c-oferta{ grid-area: oferta; } .tabla-ofertas td.c-chevron{ grid-area: chevron; padding: 0; }
-  .tabla-ofertas td.c-puesto{ grid-area: puesto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .tabla-ofertas td.c-publicado{ grid-area: publicado; }
-  .tabla-ofertas td.c-compat{ grid-area: compat; }
-  .tabla-ofertas td.c-salario{ grid-area: salario; } .tabla-ofertas td.c-lugar{ grid-area: lugar; }
-  .tabla-ofertas td.c-compat::before, .tabla-ofertas td.c-salario::before,
-  .tabla-ofertas td.c-lugar::before, .tabla-ofertas td.c-publicado::before{
-    content: attr(data-etiqueta); display: block; margin-bottom: 4px; color: var(--muted);
-    font-size: var(--fs-label); font-weight: 600;
-  }
-  .tabla-ofertas td.c-compat{ display: block; }
-  .tabla-ofertas tr.fila-detalle td{ padding: 8px 0 22px; border-top: 0; border-bottom: var(--bw) solid var(--line); }
   .detalle{ flex-direction: column; gap: 16px; }
   .detalle .acciones{ min-width: 0; }
   .detalle .porque-cuerpo{ flex: 0 0 auto; }
   input[type="file"]::file-selector-button{ padding: 0 12px; margin-right: 8px; font-size: 14px; }
   .detalle .acciones button, .detalle .acciones .boton{ min-height: 48px; width: 100%; }
-  .detalle .acciones :is(.primario-mov, .casilla-carta, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* la casilla, justo antes del botón; su aviso, justo después */
-  .detalle .acciones .corregir{ order: 1; }
+  .detalle .acciones :is(.primario-mov, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* lo principal, arriba; su aviso, justo después */
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
 }
 /* Con poca altura (horizontal o con zoom) una cabecera fija come la pantalla: no se fija (RF-20.27, WCAG 1.4.10). */
@@ -580,7 +555,6 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 }
 
 @media (max-width: 760px){
-  .tablero{ grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -590,6 +564,8 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 /* ── Landing y entrada (RF-8.1) ── */
 main.landing{ max-width: 860px; }
 main.landing > .boton{ margin-top: 8px; }
+main.landing .lista-editorial + .panel{ margin-top: 16px; }   /* «Avísame» (021): separado de la lista de precios */
+main.landing form > button{ margin-top: 8px; }
 ol.pasos{ list-style: none; counter-reset: paso; padding: 0; margin: 0 0 24px; }
 ol.pasos > li{ counter-increment: paso; display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: var(--bw) solid var(--line); font-size: 17px; }
 ol.pasos > li::before{ content: counter(paso); display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border: var(--bw) solid var(--line); border-radius: var(--radius-pill); font-family: var(--f-mono); font-weight: 600; }
@@ -625,30 +601,12 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 }
 
 
-/* S7 · simetría de «Qué buscas»: mismo espacio entre todos los grupos (RF-6.4b) */
-#que-buscas > .suave{ margin-bottom: 16px; }
-/* Rejilla de 12: fila 1 = Puestos · Sector · Condiciones (4+4+4); fila 2 = Contrato · Jornada · Nivel · País (3 cada
-   uno); fila 3 = Idiomas · Lugares · Términos excluidos (4+4+4); después, el botón. Un solo `gap`, sin márgenes sueltos. */
-#formulario-busca{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-#formulario-busca > fieldset.grupo, #grupos > fieldset.grupo{ margin: 0; }
-#grupos{ display: contents; }
-#grupo-puestos{ grid-column: span 4; order: 1; }
-#grupos > [data-grupo="sectores"]{ grid-column: span 4; order: 2; }
-#formulario-busca > fieldset.grupo.panel{ grid-column: span 4; order: 3; grid-template-columns: 1fr; align-content: start; }
-#grupos > fieldset.grupo:not([data-grupo="sectores"]){ grid-column: span 3; order: 4; }
-/* Fila 3: Idiomas, Lugares y Términos excluidos, tres columnas del mismo alto (RF-14.34). */
-#grupos > fieldset.grupo[data-grupo="idiomas"], #grupo-lugares, #grupo-excluidos{ grid-column: span 4; order: 5; }
+/* «Qué buscas», en el panel. */
 fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casillas de su caja */
 #grupo-lugares > p.ayuda, #grupo-excluidos > p.ayuda{ margin: 0; }
-#grupo-lugares > .anadir-termino, #grupo-excluidos > .anadir-termino{ margin-top: auto; padding-top: 12px; }
 #dudas-lugares > div{ margin-top: 12px; }
 #dudas-lugares p{ margin: 0 0 6px; }
 #dudas-lugares .masivo{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); grid-auto-rows: 1fr; gap: 8px; }
-#formulario-busca > .fila{ grid-column: 1 / -1; order: 6; margin: 0; }
-@media (max-width: 900px){
-  #formulario-busca #grupo-puestos, #formulario-busca #grupos > fieldset.grupo, #formulario-busca > fieldset.grupo.panel,
-  #formulario-busca #grupo-lugares, #formulario-busca #grupo-excluidos{ grid-column: 1 / -1; }
-}
 .rejilla-clases{ display: grid; gap: 12px; margin: 12px 0; }
 .rejilla-clases label{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 12rem); align-items: center; gap: 12px; }
 .rejilla-clases .nombre-doc{ min-width: 0; overflow-wrap: anywhere; text-transform: none; letter-spacing: normal; font: inherit; color: var(--ink); }
@@ -689,7 +647,7 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
 .dictado > label{ margin: 0; }
 .dictado .fila > button{ min-height: var(--tap); }
 .dictado .fila > span{ flex: 1 1 auto; min-width: 0; }
-.dictado .fila > span:last-child{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
+.dictado .fila > .contador{ flex: 0 0 auto; margin-left: auto; font-family: var(--f-mono); font-size: var(--fs-label); }
 .dictado .panel{ margin-top: 0.75rem; }
 .boton-icono{ width: var(--tap); height: var(--tap); padding: 0; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; }
 .boton-icono[hidden], .grabando[hidden]{ display: none; }
@@ -710,18 +668,33 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
 /* Respuesta sugerida (spec 016, RF-16.38): el hueco se distingue por los corchetes, el subrayado y el peso. */
 /* Con textos que parten en dos líneas, los botones de una fila comparten alto (RF-6.4b). */
 .entrevista-pregunta .fila{ align-items: stretch; }
+/* La entrevista, una conversación en columna de lectura (spec 021, RF-21.33): Horma a la izquierda; ella, a la derecha. */
+main.ancho.lectura{ max-width: 40rem; }
+.mensaje{ width: fit-content; max-width: 90%; margin: 0 0 12px; padding: 12px 16px; border: var(--bw) solid var(--line); border-radius: var(--radius-panel); overflow-wrap: anywhere; }
+.mensaje > :first-child{ margin-top: 0; }
+.mensaje > :last-child{ margin-bottom: 0; }
+.de-horma{ background: var(--surface); margin-right: auto; }
+.de-usuario{ background: var(--surface-2); margin-left: auto; }
+.respuesta-plegada{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.de-usuario form{ width: min(30rem, 70vw); }
+.conversacion .de-usuario .fila.acciones-turno{ display: flex; justify-content: flex-end; }   /* también en el móvil, en una fila */
+#entrevista-cuerpo > button{ margin-bottom: 12px; }
 #n-entrevista:empty{ display: none; }   /* sin pendientes, sin recuadro vacío */
 #entrevista-contar > button{ margin-top: 12px; }   /* separado de la fila de arriba */
 @media (max-width: 600px){ #entrevista-contar > button, #entrevista-cuerpo > button{ width: 100%; } }
+.dictado .fila > .boton-icono.primario{ margin-left: auto; }
 .sugerencia .panel{ margin-top: 0.75rem; }
 .sugerencia .hueco{ font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */
 
 /* «Horma envía por ti» (spec 011): el interruptor, aparte de «Guardar y buscar», y los botones de la ventana. */
-.bloque-envio{ border-top: var(--bw) solid var(--line); margin-top: 16px; padding-top: 8px; }
+.bloque-envio{ border-top: var(--bw) solid var(--line); margin-top: 16px; padding-top: 8px; margin-bottom: 16px; }
 .bloque-envio > .ayuda{ margin: 0; }
 .pie-ventana{ justify-content: flex-end; margin: 0; }
-.pendientes{ margin: 0 0 24px; }
+.linea-envio{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.linea-envio > *{ margin: 0; }
+.tarjeta > :is(.boton, button, div){ margin-top: 8px; }
+@media (max-width: 760px){ .linea-envio > .acciones-datos{ width: 100%; } }
 .pendiente{ display: grid; gap: 8px; justify-items: start; border-top: var(--bw) solid var(--line); padding: 12px 0; max-width: 40rem; }
 .pendiente > label:not(.casilla){ justify-self: stretch; }
 :is(#cuando-cuerpo, #respuestas-cuerpo) > :is(.rejilla, fieldset, p){ margin-bottom: 0.75rem; }

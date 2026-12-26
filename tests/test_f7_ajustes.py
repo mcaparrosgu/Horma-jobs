@@ -118,8 +118,7 @@ def test_para_procesar_pasa_propia():
 
 def test_la_pantalla_no_enseña_la_fecha_de_alta_de_una_propia_como_publicada():
     js = leer("ofertas.js")
-    assert "No consta fecha de publicación" in js
-    assert "o.propia && !o.fecha_publicacion" in js
+    assert "o.creada_en)" not in js and "fecha(o.fecha_publicacion)" in js
 
 
 # --- T07 · nombres enteros -------------------------------------------------------------------------
@@ -230,7 +229,7 @@ def test_ingesta_y_costes_llevan_subpestañas_y_no_se_ven_sin_admin():
 
 def test_lugar_une_modalidad_y_municipio():
     js = leer("ofertas.js")
-    assert "o.ubicacion ||" in js and "nombreModalidad(o.modalidad) || null, sitio" in js
+    assert "o.ubicacion ||" in js and "nombreModalidad(o.modalidad), sitio" in js
 
 
 # --- T20 · Condiciones simétricas y totales de Costes ----------------------------------------------

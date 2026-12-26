@@ -37,23 +37,10 @@ console.log(JSON.stringify(ordenar(todas).map((x) => x.id)));"""
 
 
 def test_las_lineas_van_condiciones_primero_y_lo_suyo_junto_al_final():
-    fila = _fn(leer("ofertas.js"), "filaOferta")
+    fila = _fn(leer("ofertas.js"), "tarjeta")
     orden = [fila.index(p) for p in ("o.veredicto", "o.faltas.join", "TEXTOS.pideMenos", "TEXTOS.tuNota",
                                      "o.correccion.comentario")]
     assert orden == sorted(orden)
-
-
-def test_los_datos_llevan_la_misma_letra_y_rotulo():
-    js, css = leer("ofertas.js"), leer("estilo.css")
-    assert "c-publicado suave" not in js
-    assert 'content: "Publicado "' not in css
-    rotulos = re.search(r"([^{}]*)\{\s*content: attr\(data-etiqueta\);([^}]*)\}", css)
-    for celda in ("c-compat", "c-salario", "c-lugar", "c-publicado"):
-        assert f"td.{celda}::before" in rotulos.group(1)
-    assert "var(--fs-label)" in rotulos.group(2) and "var(--f-mono)" not in rotulos.group(2)   # RF-21.5
-    for celda in ("c-lugar", "c-publicado"):   # sin letra ni color propios
-        assert not re.search(rf"td\.{celda}\{{[^}}]*(font-size|color)", css)
-    assert '"salario lugar lugar"' in css
 
 
 def test_los_textos_de_la_valoracion():
