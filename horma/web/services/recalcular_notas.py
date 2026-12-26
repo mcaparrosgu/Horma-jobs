@@ -8,6 +8,7 @@ from horma.tools.acotar_nota import (
     dice_sus_carnes,
     es_cargo_ajeno,
     es_titulo_mixto,
+    le_falta_la_profesion,
     nombra_tu_puesto,
     relacion_que_cuenta,
 )
@@ -35,7 +36,8 @@ def recalcular(s: Session) -> None:
                                             familia_oferta=m["familia"], sinonimos=prefs.sinonimos),
                            dice_sus_carnes(perfil),
                            es_titulo_mixto(m["titulo"], prefs.puestos, prefs.sinonimos),
-                           es_cargo_ajeno(m["titulo"], prefs.puestos + propios, prefs.sinonimos))
+                           es_cargo_ajeno(m["titulo"], prefs.puestos + propios, prefs.sinonimos),
+                           le_falta_la_profesion(m["titulo"], perfil, prefs.puestos, prefs.sinonimos))
         if nota == m["nota"]:
             continue
         matches.cambiar_nota(s, m["oferta_id"], m["perfil_version"], nota,
