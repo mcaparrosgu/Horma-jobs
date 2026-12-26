@@ -117,6 +117,9 @@ ciegas (D-116); las condiciones fuera de la nota (D-026); el modelo mayor (D-117
   palabras de enlace: sin eso, «Jefe de Partida Cocina» saldría con 29 a quien busca «Jefe de partida de cocina».
   La regla 4 (suelo 70) no cambia. Con el permiso sin dato, la nota puede subir hasta 69.
 
+- **S25 · Profesiones con título (D-415, 26-dic).** Haber ejercido la profesión cuenta como tener el título: sin él no
+  se ejerce, y muchos CV no lo repiten. «Maestro» solo cuenta suelto o de enseñanza («maestro pizzero» no).
+
 **Qué se queda fuera** (sigue en `docs/mejoras-futuras.md`): sugerir los puestos sin marcar (toca RF-12.6 y su eval; sin
 decidir), proponer una preferencia a partir del motivo de una corrección (pide spec) y el caso 14, que falla siempre y solo
 se arreglaría con una regla para él.

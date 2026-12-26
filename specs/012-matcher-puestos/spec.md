@@ -246,7 +246,7 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   Reglas de partida, con sus valores en un solo sitio:
   1. Todos los exigidos «sí» y mismo puesto o afín: mínimo 90 (D-100). Salvo (D-407) puesto afín con solo estudios
      o certificados exigidos (empiezan por estudios, certificado, título, graduado, formación… y no nombran
-     experiencia): sin suelo, decide la nota del modelo, con mínimo 50 si el puesto está marcado en «Qué buscas».
+     experiencia): sin suelo, decide la nota del modelo, con mínimo 50 si el puesto está marcado en «Qué buscas» (los topes de las reglas 8 a 13 mandan).
   2. Ningún exigido que aplique y mismo puesto o afín: mínimo 80. SI la oferta no trae ningún requisito, solo
      el mismo puesto (D-093). Matiz (D-402): sin ningún requisito, puesto afín marcado en «Qué buscas»:
      mínimo 50; los topes de las reglas 8 a 10 mandan.
@@ -262,20 +262,24 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
   7. Un nivel de la oferta inferior al del perfil no cambia la nota.
   8. (D-386) El primer requisito exigido «a medias»: máximo 69. Lo primero que se exige se toma como la
      experiencia central.
-  9. (D-386, D-413) Ningún exigido «sí» (o ninguno que aplique), puesto afín y el título lleva el nombre de un puesto del
+  9. (D-386, D-413, D-415) Ningún exigido «sí» (o ninguno que aplique), o los «sí» son solo estudios o títulos; puesto afín y el título lleva el nombre de un puesto del
      perfil y algo más («camarero de pisos» para un camarero): máximo 29. Salvo (D-410) que otra parte del título,
      tras «y» o «/», sea un puesto marcado en «Qué buscas» («recepción» cuenta como recepcionista).
   10. (D-402, D-413) Un título exigido «no» o «a medias»: máximo 29. Es título lo mismo que en la regla 4 y lo que
-      empieza por «titulación». (D-407) Lo mismo un permiso
+      empieza por «titulación» o por «técnico» (D-415), sin la palabra «experiencia». (D-407) Lo mismo un permiso
       de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), si el perfil
       dice qué carnés tiene. (D-413) Sin ese dato, se acota como si ese permiso saliera «sí», con máximo 69.
   11. (D-413) Ningún exigido que aplique y el título, partido por «y», «/» o «|», tiene una parte que es un puesto
       marcado en «Qué buscas»: mínimo 30. Los topes mandan.
   12. (D-413) El título empieza por jefe, coordinador, gestor, responsable o encargado y no casa con ningún puesto
       marcado ni de su experiencia (sin contar «de», «del», «la», «el» ni «en»): máximo 29.
+  13. (D-415) El puesto de la oferta es una profesión que no se ejerce sin título (enfermero, fisioterapeuta, médico,
+      farmacéutico, psicólogo, abogado, veterinario o maestro) y el perfil no tiene ese título ni la ha ejercido: máximo
+      29, lo pida o no la oferta. No cuenta «auxiliar de», «técnico en» ni «ayudante de», ni el título que, tras «y» o
+      «/», ofrece además un puesto marcado en «Qué buscas».
 
   Los valores solo DEBERÁN ajustarse sobre respuestas grabadas, de 5 en 5 y sin pasar de diez reglas (D-402); las 11 y 12
-  las añade Mar después (D-413), y no entra otra sin su OK.
+  las añade Mar después (D-413) y la 13 (D-415), y no entra otra sin su OK.
 - **RF-12.37** (D-085) SI la oferta casa con un puesto marcado en «Qué buscas», ENTONCES NO DEBERÁ contar como
   otro oficio. CUANDO cambie «Qué buscas», la nota DEBERÁ recalcularse en código desde la nota del modelo, las
   marcas y la relación guardadas, sin llamar al modelo ni cambiar la huella (RF-12.30h).
