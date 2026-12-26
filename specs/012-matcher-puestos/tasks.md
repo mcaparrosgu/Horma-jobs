@@ -336,5 +336,5 @@ prompt, `acotar_nota`, etiquetas ni umbrales (D-113). Porqués y supuestos, en [
   franjas; 60 casos, igual que antes.
 - [ ] Examen a ciegas de 30 ofertas nuevas y 5 de reserva (D-411; sustituye al de 20), reglas congeladas en `0ce1854f`;
   aprueba con 26 de 30, ninguna a dos franjas y 0 datos inventados. Gasto con la revisión: 0,45 USD de 1.
-  - **Preparado (24-dic):** `Extra Horma jobs\examen-matcher\examen-30-hoja-1.md` y `-2.md`. Falta que Mar conteste. Si
-    aprueba, #42 al día con `main`, fuera de borrador y CI en verde.
+  - **Preparado (24-dic):** `Extra Horma jobs\examen-matcher\examen-30-hoja-1.md` y `-2.md`. **Medido el 26-dic, sin aprobar:** 19 de 30 en
+    su franja, 7 a dos o más y 0 datos inventados. Con las mismas notas, `main` da 17 y 9. El #42 sigue en borrador.
