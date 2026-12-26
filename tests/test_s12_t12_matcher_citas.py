@@ -34,7 +34,7 @@ def _oferta(i):
 
 def _match(i, nota=80, cita_perfil="Camarero/a", cita_oferta="Experiencia en sala"):
     return {"oferta_id": i, "nota": nota, "condiciones": "medio", "relacion": "otro_oficio",
-            "marcas": [{"requisito": 1, "tipo": "exigido", "cubierto": "a_medias"}],
+            "marcas": [{"requisito": 1, "tipo": "valorable", "cubierto": "a_medias"}],
             "explicacion": "Tienes experiencia en sala. La oferta pide experiencia en sala.",
             "cita_perfil": cita_perfil, "cita_oferta": cita_oferta}
 

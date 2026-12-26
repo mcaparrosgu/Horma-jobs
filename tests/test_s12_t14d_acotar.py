@@ -54,7 +54,7 @@ def test_regla_4_mismo_puesto_con_la_titulacion_sin_mayoria_de_no():
     requisitos = ["Grado en Enfermería", "Experiencia en cuidados críticos"]
     assert _nota(55, ["es", "ea"], requisitos=requisitos) == 70
     assert _nota(55, ["es", "ea"], "afin", requisitos=requisitos) == 55
-    assert _nota(55, ["ea", "es"], requisitos=requisitos) == 55  # la titulación, sin cubrir del todo
+    assert _nota(55, ["ea", "es"], requisitos=requisitos) == 29  # la titulación a medias (D-413)
     assert _nota(55, ["es", "ea"], requisitos=["Inglés", "Experiencia"]) == 55  # sin titulación
     assert _nota(55, ["es", "en"], requisitos=requisitos) == 70  # la mitad en «no» no es mayoría (D-091)
     assert _nota(55, ["es", "en", "en"], requisitos=[*requisitos, "Idioma"]) == 30
