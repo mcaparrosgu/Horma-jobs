@@ -1,15 +1,15 @@
-"""Spec 012 · RF-12.35, 1 y 8 a 12 (D-386, D-402, D-407 y D-413): la nota baja cuando falta
+"""Spec 012 · RF-12.35, 1 y 8 a 12 (D-386, D-402, D-407, D-413 y D-415): la nota baja cuando falta
 la experiencia central o el permiso de conducir."""
 from horma.schemas.match import Marca
 from horma.schemas.oferta import Auditoria, Oferta
-from horma.schemas.perfil_ciego import ExperienciaCiega, OtroCiego, PerfilCiego
+from horma.schemas.perfil_ciego import ExperienciaCiega, FormacionCiega, OtroCiego, PerfilCiego
 from horma.schemas.preferencias import Preferencias
 from horma.schemas.taxonomia import Taxonomia
 from horma.tools.acotar_nota import nota_acotada
 
 
 def _nota(nota, marcas, relacion="mismo_puesto", titulo="Camarero/a", puesto="Camarero/a",
-          requisitos=None, marcados=(), carnes=("Carnet de conducir B",)):
+          requisitos=None, marcados=(), carnes=("Carnet de conducir B",), titulos=()):
     """`marcas`: «es» = exigido sí; «ea» a medias; «en» no; «vs» valorable sí; «xn» no aplica."""
     tipos = {"e": "exigido", "v": "valorable", "x": "no_aplica"}
     cubre = {"s": "si", "a": "a_medias", "n": "no"}
@@ -18,6 +18,7 @@ def _nota(nota, marcas, relacion="mismo_puesto", titulo="Camarero/a", puesto="Ca
         sector="hosteleria_turismo", familia="hosteleria_restauracion", nivel="intermedio"),
                     auditoria=Auditoria(fantasma=False, fraude=False, salario_publicado=False))
     perfil = PerfilCiego(experiencias=[ExperienciaCiega(puesto=puesto)],
+                         formacion=[FormacionCiega(titulo=t) for t in titulos],
                          otros=[OtroCiego(valor=v) for v in carnes])
     resultado = {"nota_modelo": nota, "marcas": [m.model_dump() for m in lista], "relacion": relacion}
     return nota_acotada(resultado, oferta, perfil, Preferencias(puestos=list(marcados)))
@@ -142,3 +143,43 @@ def test_un_cargo_de_mando_que_ni_ha_tenido_ni_busca_no_se_recomienda():
     assert _nota(80, ["es"], "mismo_puesto", "Jefe/a de sala", puesto="Jefe de sala") == 90
     assert _nota(70, [], "afin", "Jefe de Partida Cocina", marcados=("Jefe de partida de cocina",)) == 70
     assert _nota(80, [], "afin", "Gestoría: auxiliar", marcados=("Gerocultor",)) == 80  # no es un cargo
+
+
+def test_una_profesion_que_exige_titulo_no_se_recomienda_sin_el():
+    for titulo in ("Enfermero/a", "DUE / Enfermero/a", "Enfermera de UCI", "Fisioterapeuta", "Médico/a",
+                   "Farmacéutico adjunto", "Psicólogo/a", "Abogado/a Mercantil", "Veterinario",
+                   "Maestro/a de Educación Infantil"):
+        assert _nota(30, ["es"], "afin", titulo, titulos=("Técnico en Farmacia",),
+                     requisitos=["Turno de mañana"]) == 29, titulo
+        assert _nota(80, [], "mismo_puesto", titulo) == 29, titulo
+
+
+def test_con_el_titulo_o_habiendo_ejercido_la_profesion_no_se_capa():
+    assert _nota(30, [], "afin", "Enfermero/a", titulos=("Grado en Enfermería",)) == 30
+    assert _nota(30, [], "afin", "Abogado/a", titulos=("Licenciatura en Derecho",)) == 30
+    assert _nota(70, [], "mismo_puesto", "Enfermero/a", puesto="Enfermera") == 80
+
+
+def test_lo_que_solo_se_parece_a_una_profesion_con_titulo_no_se_capa():
+    for titulo in ("Auxiliar de enfermería", "Técnico en farmacia", "Ayudante de veterinario",
+                   "Recepcionista de clínica veterinaria", "Visitador médico", "Maestro pizzero",
+                   "Maestro industrial", "Gerocultor/ enfermera"):
+        assert _nota(60, [], "afin", titulo) == 60, titulo
+
+
+def test_tu_puesto_y_algo_mas_cumpliendo_solo_estudios_no_se_recomienda():
+    estudios = ["Formación equivalente o certificado de escolaridad"]
+    assert _nota(42, ["es"], "afin", "Camarero/a de pisos", requisitos=estudios,
+                 marcados=("Camarero/a de pisos",)) == 29
+    assert _nota(42, ["es", "en"], "afin", "Camarero/a de pisos",
+                 requisitos=["Graduado en ESO", "Experiencia en pisos"]) == 29
+    assert _nota(42, ["es"], "afin", "Camarero/a de pisos", requisitos=["Experiencia en sala"]) == 90
+
+
+def test_tecnico_en_exigido_cuenta_como_titulo():
+    for titulo in ("Técnico en atención a personas en situación de dependencia.",
+                   "Técnico cuidados auxiliares de enfermería.", "Técnico/a Superior en Educación Infantil"):
+        assert _nota(55, ["es", "en"], requisitos=["Experiencia", titulo]) == 29, titulo
+    alternativa = ["Técnico en atención sociosanitaria o certificado de profesionalidad"]
+    assert _nota(55, ["es"], requisitos=alternativa) == 90  # la alternativa que admite la oferta vale
+    assert _nota(55, ["es", "en"], requisitos=["Experiencia", "Técnicas de venta"]) == 55
