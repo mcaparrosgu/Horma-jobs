@@ -72,6 +72,10 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S21 | La política sube de versión al encender «Avísame», con todo el envío (D-311). Stripe y el correo de ofertas añaden lo suyo después, antes de las cinco personas | Hoy solo Mar tiene cuenta: nadie más tendrá que leer varias versiones |
 | S22 | La demo es un bloque de esta spec, no una spec propia | Son las mismas pantallas y se prueba con ellas; una firma en lugar de dos |
 | S23 | La demo se sirve en la raíz de una dirección propia, en el mismo alojamiento que el portfolio, y se abre desde un botón de él | Las pantallas usan direcciones desde la raíz (`/ofertas`, `/static/…`). En una subcarpeta habría que reescribirlas todas. El alojamiento se comprueba en T15 |
+| S43 | Alojamiento de la demo (comprobado el 25-dic): el portfolio está en Vercel; un segundo proyecto en la misma cuenta, con su dirección `.vercel.app`, no cuesta nada ([límites](https://vercel.com/docs/limits), [dominios](https://vercel.com/docs/domains/working-with-domains)) | Riesgo: el plan gratuito es para uso «personal or non-commercial» ([condiciones](https://vercel.com/legal/terms), apartado 4). Se decide al publicar (T16) |
+| S44 | La demo no descarga PDF ni abre enlaces de fuera o páginas legales: lo dice en pantalla | Un PDF generado no se puede revisar como texto (RF-21.68b) y el CV ya se ve en la candidatura |
+| S45 | T11 va antes que T09, así que el apartado «Precios» de la portada (RF-21.47) sale ya con T11; T09 lo recoloca | Los botones de «Avísame» van junto a cada precio |
+| S46 | El clic se cuenta una vez por plan y carga de página | RF-21.49 cuenta «por plan» |
 | S24 | Pulsar algo que guarda («Preparar candidatura», «Descartar») enseña «En la demo no se guarda nada» y, si lo hay, dónde ver el resultado ya hecho | Simular cada acción sería construir otra Horma |
 | S25 | Con «Avísame» apagado, la baja sigue funcionando; lo demás responde 404 | El enlace de borrado no caduca (RF-21.53): quien dejó su correo puede borrarlo siempre |
 | S26 | El tope de un correo al día por dirección vive en memoria: se reinicia al desplegar. El total de 100 al día, no | Guardar la dirección o su huella antes de confirmar iría contra «no guardar la dirección» (RF-21.51) |
@@ -81,6 +85,16 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S30 | `/perfil/tu-perfil` redirige a `/perfil` | La primera pestaña es `/perfil`: una sola dirección por vista |
 | S31 | `test_s20_t09_menu_de_vistas.py` se borra | Probaba el menú que las pestañas sustituyen |
 | S32 | En «Sube tu CV» no se anuncia el límite de 5 archivos; quien elige más lo lee en el aviso de error y no se sube ninguno | RF-21.20 deja título, nombre, archivo y botón; en «Documentos» sigue escrito |
+| S33 | «Los filtros puestos que esconden ofertas», con «Quitar», son los de la lista: compatibilidad, «Añadidas por mí» y «Empleo público». Los de «Qué buscas» se cuentan en su sección | Se quitan al momento; quitar uno de «Qué buscas» volvería a buscar y puntuar |
+| S34 | La tarjeta solo enseña la fecha de publicación; sin ella, ni la de alta ni «No consta» | RF-21.27: lo que la oferta no dice no ocupa sitio |
+| S35 | La tarjeta no lleva la etiqueta de puesto ni de nivel | RF-21.27 cierra lo que lleva |
+| S36 | «Guardar», en «Más», es «Guardar oferta» (RF-17.21) y solo sale cuando el botón de color no guarda ya y se puede guardar: en el gratuito sin paquete | No hay marcador nuevo (S6); con margen no hay nada que guardar |
+| S37 | «Sin carta, solo el CV» se pregunta en una ventana al pulsar «Preparar», «Preparar mañana», «Guardar oferta» o «Envíala por mí» sin candidatura | RF-21.31; es la única vez que se puede elegir |
+| S38 | «Cerca de 5.000» son los últimos 500 caracteres: el contador sale a partir de 4.500 | RF-21.36 no da cifra |
+| S39 | La conversación sigue el orden en que se guardaron las respuestas e incluye «Contar algo más» y las ideas de logros; el texto entero se lee con «Editar» | Es lo que antes listaba «Tus respuestas» |
+| S40 | «¿Te cuesta empezar?» y el nombre de la parte («Tu trayectoria»…) se quitan | Los chips se explican solos y RF-21.34 deja solo «Pregunta 3 de 11» |
+| S41 | «No se pudo preparar» cae en «Te toca», con «Reintentar», y cuenta en el número del menú. En espera y guardadas, en «En marcha»; la entrevista, en «Enviadas» | RF-21.41 no los nombra; solo tú puedes reintentar |
+| S42 | Sin chip pulsado se ve todo, por grupos; pulsado otra vez, se quita. «Pausar» sale de la línea del envío; «Reanudar» solo aparece si está en pausa | «Una sola lista» (RF-21.40) y una línea (RF-21.42) |
 
 ## Comprobado sobre el correo (23-dic)
 

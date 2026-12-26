@@ -49,7 +49,7 @@ def test_el_titulo_cuenta_las_pendientes_y_saltar_la_deja_pendiente(app, motor_a
     c, h, _ = _empezada(app, motor_app)
     primera = _estado(c)["preguntas"][0]
     total = _estado(c)["sin_responder"]
-    # «Saltar por ahora» no guarda nada: sigue pendiente.
+    # «Saltar» no guarda nada: sigue pendiente.
     assert _estado(c)["sin_responder"] == total
     datos = {"origen": "entrevista", "clave": primera["clave"], "catalogo": primera["n"],
              "pregunta": primera["texto"], "respuesta": "Con cuidado."}
@@ -121,7 +121,7 @@ def test_los_textos_de_la_entrevista_y_la_fila_de_rf_10_2():
     assert ("Preguntas de recruiter que respondes por escrito o dictando. "
             "Horma usa lo que cuentas en tus CV y cartas.") in t
     assert "Horma quita los datos delicados que detecta" in t
-    assert "Incluir preguntas difíciles" in t and "Prefiero no contarlo" in t and "Saltar por ahora" in t
+    assert "Incluir preguntas difíciles" in t and "Prefiero no contarlo" in t and 'saltar: "Saltar",' in t
     bloque = t[t.index("entrevista: {\n    titulo"):t.index("leidoAntes")]
     for palabra in ("match", "ATS", "trazabilidad"):
         assert palabra not in bloque

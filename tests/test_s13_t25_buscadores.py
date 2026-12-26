@@ -30,7 +30,8 @@ def _coincide_en_node(consulta, campos):
 def test_cada_pantalla_lleva_su_buscador_con_etiqueta(pagina):
     html = leer(f"{pagina}.html")
     assert 'id="busqueda"' in html and 'type="search"' in html
-    assert re.search(r"<label[^>]*>\s*Buscar", html)
+    # En Ofertas va en una sola fila (spec 021, RF-21.25): el nombre lo da `aria-label`.
+    assert re.search(r'<label[^>]*>\s*Buscar|<input id="busqueda"[^>]*aria-label="Buscar"', html)
     assert "busqueda" in leer(f"{pagina}.js")
 
 

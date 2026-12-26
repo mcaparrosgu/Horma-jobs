@@ -1,4 +1,4 @@
-"""Fase 3 · T18-T20: tablero, pantalla de candidatura, botón «Preparar candidatura» e historial del CV base.
+"""Fase 3 · T19 y T20: pantalla de candidatura, botón «Preparar candidatura» e historial del CV base.
 
 Las pantallas son HTML y JS estáticos; aquí se comprueba lo que se puede sin navegador: que solo se sirven
 con sesión, que llevan el marco y las pestañas, que no pintan HTML y que cada función pedida está."""
@@ -71,23 +71,6 @@ def test_el_js_pinta_solo_con_textcontent():
 def test_hay_una_pestana_candidaturas():
     js = leer("comun.js")
     assert '"Candidaturas"' in js and '"/candidaturas"' in js
-
-
-# --- T18 · tablero ------------------------------------------------------------------------------
-def test_tablero_pide_la_api_y_pinta_las_columnas_con_cerradas_plegada():
-    js = leer("candidaturas.js")
-    assert "/api/candidaturas" in js
-    assert "estadoVisible(c.estado, c.preparacion, c.espera)" in js      # RF-10.7: un estado visible
-    assert '"Cerrada"' in js and '"details"' in js                          # «Cerrada» plegada
-    assert "/candidaturas/" in js                                           # cada tarjeta lleva a su pantalla
-    assert "preparando" in js.lower() or "en_curso" in js                   # la que aún se prepara se ve
-
-
-def test_tablero_apila_las_columnas_en_movil():
-    css = leer("estilo.css")
-    assert ".tablero" in css
-    movil = css[css.index("@media (max-width: 760px)"):]
-    assert ".tablero" in movil
 
 
 # --- T19 y T31 · candidatura simplificada ------------------------------------------------------

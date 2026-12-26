@@ -45,7 +45,8 @@ def _publica(archivo: str):
 
 
 for _ruta, _archivo in {"/privacidad": "privacidad.html", "/proveedores": "proveedores.html",
-                        "/aviso-legal": "aviso-legal.html"}.items():   # RF-15.21: sin sesión
+                        "/aviso-legal": "aviso-legal.html",
+                        "/aviso": "aviso.html"}.items():   # RF-15.21 y RF-21.52: sin sesión
     router.add_api_route(_ruta, _publica(_archivo), methods=["GET"], include_in_schema=False)
 
 router.add_api_route("/recuperar", _recuperar, methods=["GET"], include_in_schema=False)

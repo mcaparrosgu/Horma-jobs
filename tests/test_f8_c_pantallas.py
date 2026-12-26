@@ -174,8 +174,8 @@ def test_las_pantallas_de_admin_llevan_las_cuatro_subpestanas():
 # --- T11 · «Qué buscas» ---------------------------------------------------------------------------------
 def test_que_buscas_es_un_panel_de_ofertas_con_guardar_y_buscar():
     html, js = leer("ofertas.html"), leer("ofertas.js")
-    assert '<details id="que-buscas"' in html and "Guardar y buscar" in html
-    for clave in ('id="solo-remoto"', 'id="solo-salario"', 'id="sueldo-minimo"', 'id="grupos"'):
+    assert '<dialog id="que-buscas"' in html and "Guardar y buscar" in html
+    for clave in ('id="solo-remoto"', 'id="solo-salario"', 'id="sueldo-minimo"', 'data-grupos='):
         assert clave in html
     # abierto con las listas vacías o con #que-buscas; guardar hace el PUT y luego pide puntuar «buscar»
     assert 'location.hash === "#que-buscas"' in js and "GRUPOS.every" in js
@@ -195,8 +195,9 @@ def test_cambiar_la_vista_no_hace_ninguna_peticion_y_el_almacenamiento_va_con_tr
         i = js.index(nombre)
         cuerpo = js[i:js.index("\n}\n", i)]
         assert "try {" in cuerpo and "catch" in cuerpo and "localStorage" in cuerpo, nombre
-    assert 'VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas" }' in js
-    assert 'for (const id of ["nota-min", "nota-max", "orden", "estado"])' in js
+    assert ('VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas", '
+            "propias: false, publico: false }") in js
+    assert 'for (const id of ["nota-min", "nota-max", "orden", "ver-propias", "ver-publico"])' in js
     html = leer("ofertas.html")
     for texto in ("Compatibilidad mínima", "Compatibilidad máxima", "Ordenar por", "Mostrar"):
         assert texto in html

@@ -57,7 +57,7 @@ async function abrir(navegador, { perfil = 200, avance = [0, 0, 50, 50, 100] } =
       return r.fulfill({ json: TAREA(avance[i], i === avance.length - 1 ? 'hecha' : 'en_curso') });
     }
     if (ruta === '/api/ofertas/propias') return r.fulfill({ json: [] });
-    if (ruta === '/api/envio') return r.fulfill({ json: { activo: false } });
+    if (ruta === '/api/envio') return r.fulfill({ json: { activo: false, consentido: true } });
     return r.fulfill({ json: {} });
   });
   const p = await ctx.newPage();
@@ -88,6 +88,50 @@ async function abrir(navegador, { perfil = 200, avance = [0, 0, 50, 50, 100] } =
     assert.equal(n['/api/perfil'], 1);
     // tandas nuevas: 50 y 100 (el 0 repetido y el 50 repetido no vuelven a pedirla) + el cierre
     assert.ok(n['/api/recomendaciones'] <= 4, `la lista no se repite sin tanda: ${n['/api/recomendaciones']}`);
+    // Spec 021, T05: chips, orden, buscador y el panel «Filtros» no piden nada al servidor (RF-8.4c).
+    const antes = JSON.stringify(n);
+    // Sin nada guardado, el panel sale abierto al entrar.
+    assert.ok(await p.locator('#que-buscas').isVisible());
+    await p.click('#cerrar-filtros');
+    await p.click('#chips [data-estado="descartadas"]');
+    await p.click('#chips [data-estado="nuevas"]');
+    await p.selectOption('#orden', 'compatibles');
+    await p.fill('#busqueda', 'cama');
+    await p.click('#abrir-filtros');
+    await p.check('#ver-publico');
+    await p.click('#cerrar-filtros');
+    assert.equal(await p.locator('.tarjeta-oferta').count(), 0, '«Empleo público» la esconde');
+    await p.click('#filtros-puestos button');
+    assert.equal(await p.locator('.tarjeta-oferta').count(), 1, '«Quitar» la devuelve');
+    assert.equal(JSON.stringify(n), antes, 'ninguna petición');
+
+    // Spec 021, T06: «Más» y «Preparar candidatura», solo con el teclado.
+    const enfocado = () => p.evaluate(() => document.activeElement.textContent);
+    await p.focus('.mas-acciones > summary');
+    await p.keyboard.press('Enter');
+    for (const esperado of ['Descartar', 'Corregir explicación', 'Envíala por mí']) {
+      await p.keyboard.press('Tab');
+      assert.equal(await enfocado(), esperado);
+    }
+    await p.keyboard.press('Shift+Tab');
+    await p.keyboard.press('Enter');   // «Corregir explicación»: el formulario, con el foco dentro
+    assert.equal(await p.evaluate(() => document.activeElement.type), 'number');
+    await p.click('.porque-cuerpo .editor button[type="button"]');
+    assert.equal(await enfocado(), 'Más');
+    await p.focus('.detalle .acciones .primario-mov');
+    await p.keyboard.press('Enter');   // «Sin carta» se pregunta aquí (RF-21.31); Escape no prepara nada
+    assert.ok(await p.locator('.ventana-carta').isVisible());
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.ventana-carta', { state: 'detached' });
+    assert.equal(n['/api/candidaturas'], undefined, 'sin elegir no se prepara');
+    for (const nombre of ['Envíala por mí', 'Descartar']) {
+      if (!(await p.locator('.mas-acciones').getAttribute('open') !== null)) await p.click('.mas-acciones > summary');
+      await p.focus(`.acciones-mas button:has-text("${nombre}")`);
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(500);
+      if (nombre === 'Envíala por mí') await p.keyboard.press('Escape');   // la pregunta de la carta
+    }
+    assert.ok(n['/api/envio'] >= 2 && n['/api/descartes/1'] === 1, 'las dos responden al teclado');
     await ctx.close();
 
     // Una petición que falla se ve como hoy: la pantalla carga, sin titular.
