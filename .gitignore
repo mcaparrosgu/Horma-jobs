@@ -60,3 +60,6 @@ ingesta-diaria.log
 # Construir tras un antivirus que intercepta el TLS (D-216): certificado local y override propio
 .ca-local/
 docker-compose.override.yml
+
+# Demo pública (spec 021, T15): se genera con `node tests/demo.js`
+demo-publica/

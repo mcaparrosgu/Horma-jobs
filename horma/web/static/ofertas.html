@@ -19,7 +19,6 @@
   <main class="muy-ancho">
     <div class="fila fila-titulo">
       <h1 class="titulo-pantalla">Ofertas</h1>
-      <button id="abrir-anadir" type="button">+ Añadir oferta</button>
     </div>
     <p id="entradilla" class="entradilla">Ofertas ya revisadas, sin fraudes ni ofertas fantasma, para tu perfil</p>
 
@@ -28,9 +27,58 @@
       <a id="sin-perfil-boton" class="boton" href="/perfil"></a>
     </section>
 
-    <details id="que-buscas" class="panel-desplegado">
-      <summary>Qué buscas</summary>
-      <form id="formulario-busca">
+    <form id="vista" class="barra-ofertas" aria-label="Buscar y ordenar las ofertas">
+      <input id="busqueda" type="search" placeholder="Puesto, empresa o lugar" autocomplete="off" aria-label="Buscar">
+      <button id="abrir-filtros" class="secundario" type="button" aria-haspopup="dialog">Filtros</button>
+      <select id="orden" aria-label="Ordenar por">
+        <option value="recientes">Más recientes</option>
+        <option value="compatibles">Más compatibles</option>
+        <option value="propias">Añadidas por mí primero</option>
+      </select>
+      <button id="abrir-anadir" type="button">+ Añadir oferta</button>
+    </form>
+    <div id="envio" class="bloque-envio" hidden>
+      <div id="envio-cambiado" class="fila" role="group" hidden></div>
+    </div>
+    <div id="chips" class="chips chips-estado" role="group" aria-label="Mostrar"></div>
+    <ul id="filtros-puestos" class="chips filtros-puestos" aria-label="Filtros que esconden ofertas" hidden></ul>
+
+    <div id="avance"></div>
+    <p id="aviso-tope" class="suave" role="status"></p>
+    <div class="fila barra-contador">
+      <p id="contador" class="contador" aria-live="polite"></p>
+      <span id="aviso" role="status"></span>
+      <button id="calificar-todas" class="secundario derecha" type="button" hidden>Calificar todas</button>
+    </div>
+
+    <details class="leer" data-explicacion="ofertas" data-explicacion-en=".fila-titulo h1">
+      <summary>Cómo leer las recomendaciones</summary>
+      <ul>
+        <li><strong>Compatibilidad</strong>: un número de 0 a 100 de lo bien que encaja la oferta con tu perfil. Orienta, no decide.</li>
+        <li><strong>Sin compatibilidad</strong>: ofertas que aún no la tienen. Horma la calcula sola al abrir esta pantalla o al guardar «Qué buscas»; también puedes pulsar «Puntuar ahora» en una concreta.</li>
+        <li><strong>Cambiar la compatibilidad, el orden o lo que se muestra</strong> no gasta nada: solo reordena y filtra lo que ya tiene compatibilidad.</li>
+        <li><strong>Descartar</strong> aparta una oferta de «Nuevas» sin borrarla: la encuentras en «Descartadas» y puedes recuperarla.</li>
+        <li><strong>Explicación</strong>: abre la oferta para ver por qué. Si no estás de acuerdo, pulsa «Más» y «Corregir explicación».</li>
+      </ul>
+    </details>
+
+    <ul id="filas" class="tarjetas"></ul>
+    <p id="sola-tope" class="suave" role="status"></p>
+    <p id="vacio" class="suave" hidden>Ninguna oferta cumple estos filtros.</p>
+  </main>
+
+  <dialog id="que-buscas" class="panel-lateral" aria-labelledby="filtros-titulo">
+    <header>
+      <h2 id="filtros-titulo" class="subtitulo">Filtros</h2>
+      <button id="cerrar-filtros" class="secundario" type="button">Cerrar</button>
+    </header>
+    <div class="panel-cuerpo">
+      <form id="formulario-busca" aria-label="Qué buscas">
+        <h3 class="etiqueta-mono">Qué buscas</h3>
+        <div class="secciones">
+          <details class="seccion-filtros">
+            <summary>Puestos y sector <span class="estado" data-cuenta hidden></span></summary>
+            <div class="seccion-cuerpo" data-grupos="sectores">
         <fieldset id="grupo-puestos" class="grupo grupo-puestos" data-grupo="puestos">
           <legend class="etiqueta-mono">Puestos sugeridos</legend>
           <div id="casillas-puestos" class="casillas"></div>
@@ -40,7 +88,36 @@
             <datalist id="titulos-puestos"></datalist>
           </div>
         </fieldset>
-        <div id="grupos" class="grupos"></div>
+            </div>
+          </details>
+          <details class="seccion-filtros">
+            <summary>Lugar <span class="estado" data-cuenta hidden></span></summary>
+            <div class="seccion-cuerpo" data-grupos="paises">
+        <fieldset id="grupo-lugares" class="grupo grupo-puestos">
+          <legend class="etiqueta-mono">Lugares</legend>
+          <p class="suave ayuda">Uno o varios, separados por comas: municipio, comarca (por ahora, las de Cataluña), provincia, comunidad, país o «remoto». Salen las ofertas de cualquiera. Si un nombre se repite (ciudad, provincia o comunidad), eliges cuál. Los lugares se guardan al momento.</p>
+          <ul id="lista-lugares" class="terminos"></ul>
+          <div id="dudas-lugares" aria-live="polite"></div>
+          <div class="fila anadir-termino">
+            <input id="nuevo-lugar" type="text" maxlength="400" autocomplete="off" aria-label="Añadir lugares" placeholder="P. ej. Madrid, Toledo, remoto">
+            <button id="anadir-lugar" class="secundario" type="button">Añadir</button>
+          </div>
+        </fieldset>
+            </div>
+          </details>
+          <details class="seccion-filtros">
+            <summary>Contrato y jornada <span class="estado" data-cuenta hidden></span></summary>
+            <div class="seccion-cuerpo" data-grupos="contratos jornadas">
+            </div>
+          </details>
+          <details class="seccion-filtros">
+            <summary>Nivel e idiomas <span class="estado" data-cuenta hidden></span></summary>
+            <div class="seccion-cuerpo" data-grupos="niveles idiomas">
+            </div>
+          </details>
+          <details class="seccion-filtros">
+            <summary>Condiciones <span class="estado" data-cuenta hidden></span></summary>
+            <div class="seccion-cuerpo">
         <fieldset class="grupo panel">
           <legend class="etiqueta-mono">Condiciones</legend>
           <div class="casilla-con-ayuda">
@@ -59,16 +136,11 @@
             <input id="sueldo-minimo" class="corto" type="number" min="0" step="500" inputmode="numeric">
           </label>
         </fieldset>
-        <fieldset id="grupo-lugares" class="grupo grupo-puestos">
-          <legend class="etiqueta-mono">Lugares</legend>
-          <p class="suave ayuda">Uno o varios, separados por comas: municipio, comarca (por ahora, las de Cataluña), provincia, comunidad, país o «remoto». Salen las ofertas de cualquiera. Si un nombre se repite (ciudad, provincia o comunidad), eliges cuál. Los lugares se guardan al momento.</p>
-          <ul id="lista-lugares" class="terminos"></ul>
-          <div id="dudas-lugares" aria-live="polite"></div>
-          <div class="fila anadir-termino">
-            <input id="nuevo-lugar" type="text" maxlength="400" autocomplete="off" aria-label="Añadir lugares" placeholder="P. ej. Madrid, Toledo, remoto">
-            <button id="anadir-lugar" class="secundario" type="button">Añadir</button>
-          </div>
-        </fieldset>
+            </div>
+          </details>
+          <details class="seccion-filtros">
+            <summary>Excluir <span class="estado" data-cuenta hidden></span></summary>
+            <div class="seccion-cuerpo">
         <fieldset id="grupo-excluidos" class="grupo grupo-puestos" data-grupo="excluidos">
           <legend class="etiqueta-mono">Términos excluidos</legend>
           <p class="suave ayuda">Si el título de la oferta contiene alguno, no sale. Por ejemplo: «prácticas», «comercial».</p>
@@ -78,16 +150,15 @@
             <button id="anadir-excluido" class="secundario" type="button">Añadir</button>
           </div>
         </fieldset>
+            </div>
+          </details>
+        </div>
+        <span id="aviso-busca" role="status"></span>
         <div class="fila">
           <button id="guardar-busca" type="submit">Guardar y buscar</button>
         </div>
       </form>
-      <div id="envio" class="bloque-envio" hidden>
-        <div id="envio-cambiado" class="fila" role="group" hidden></div>
-      </div>
-    </details>
-
-    <form id="vista" class="vista-rejilla" aria-label="Cómo ver la lista">
+      <div class="filtros-vista">
       <div id="rango-compat" class="rango" role="group" aria-labelledby="rango-etiqueta">
         <span id="rango-etiqueta" class="etiqueta-mono">Compatibilidad</span>
         <div class="rango-cuerpo">
@@ -100,47 +171,11 @@
           <output class="rango-numero" data-rango="max" aria-hidden="true">100</output>
         </div>
       </div>
-      <label>Buscar
-        <input id="busqueda" type="search" placeholder="Puesto, empresa o lugar" autocomplete="off">
-      </label>
-      <label>Ordenar por
-        <select id="orden">
-          <option value="recientes">Más recientes</option>
-          <option value="compatibles">Más compatibles</option>
-          <option value="propias">Añadidas por mí primero</option>
-        </select>
-      </label>
-      <label>Mostrar
-        <select id="estado"></select>
-      </label>
-    </form>
-
-    <div id="avance"></div>
-    <p id="aviso-tope" class="suave" role="status"></p>
-    <div class="fila barra-contador">
-      <p id="contador" class="contador" aria-live="polite"></p>
-      <span id="aviso" role="status"></span>
-      <button id="calificar-todas" class="secundario derecha" type="button" hidden>Calificar todas</button>
+        <label class="casilla"><input id="ver-propias" type="checkbox"> Añadidas por mí</label>
+        <label class="casilla"><input id="ver-publico" type="checkbox"> Empleo público</label>
+      </div>
     </div>
-
-    <details class="leer" data-explicacion="ofertas" data-explicacion-en=".fila-titulo h1">
-      <summary>Cómo leer las recomendaciones</summary>
-      <ul>
-        <li><strong>Compatibilidad</strong>: un número de 0 a 100 de lo bien que encaja la oferta con tu perfil. Orienta, no decide.</li>
-        <li><strong>Sin compatibilidad</strong>: ofertas que aún no la tienen. Horma la calcula sola al abrir esta pantalla o al guardar «Qué buscas»; también puedes pulsar «Puntuar ahora» en una concreta.</li>
-        <li><strong>Cambiar la compatibilidad, el orden o lo que se muestra</strong> no gasta nada: solo reordena y filtra lo que ya tiene compatibilidad.</li>
-        <li><strong>Descartar</strong> aparta una oferta de «Nuevas» sin borrarla: la encuentras en «Descartadas» y puedes recuperarla.</li>
-        <li><strong>Explicación</strong>: despliega la fila para ver por qué. Si no estás de acuerdo, pulsa «Corregir explicación».</li>
-      </ul>
-    </details>
-
-    <table id="tabla" class="tabla-ofertas">
-      <thead><tr id="cabeceras"></tr></thead>
-      <tbody id="filas"></tbody>
-    </table>
-    <p id="sola-tope" class="suave" role="status"></p>
-    <p id="vacio" class="suave" hidden>Ninguna oferta cumple estos filtros.</p>
-  </main>
+  </dialog>
 
   <dialog id="ventana-anadir" class="ventana" aria-labelledby="anadir-titulo">
     <header>
@@ -155,14 +190,14 @@
       </div>
       <form id="formulario-url" role="tabpanel" aria-labelledby="pestana-url">
         <label for="url">Dirección de la oferta</label>
-        <div class="fila fila-url">
-          <input id="url" type="url" maxlength="2000" placeholder="https://…" autocomplete="off">
+        <input id="url" type="url" maxlength="2000" placeholder="https://…" autocomplete="off">
+        <p id="anadir-url-ayuda" class="suave"></p>
+        <div class="fila">
           <button id="enviar-url" type="submit">Añadir oferta</button>
         </div>
         <div id="lectura-url"></div>
         <span id="aviso-url" role="status"></span>
         <div id="repetida-url"></div>
-        <p id="anadir-url-ayuda" class="suave"></p>
       </form>
       <form id="formulario-texto" role="tabpanel" aria-labelledby="pestana-texto" hidden>
         <label for="texto">Texto de la oferta</label>

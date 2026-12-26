@@ -47,3 +47,12 @@ def borrar(s, huella: str) -> None:
 def borrar_vencidos(s, ahora: datetime) -> int:
     return s.execute(text("delete from avisos_venta where confirmado_en < :a - interval '6 months'"),
                      {"a": ahora}).rowcount
+
+
+def totales(s) -> list[dict]:
+    """Los dos planes, siempre, con lo contado desde el principio (RF-21.58)."""
+    filas = s.execute(text(
+        "select p.plan, coalesce(sum(d.clics), 0) as clics, coalesce(sum(d.correos), 0) as correos, "
+        "coalesce(sum(d.confirmados), 0) as confirmados from (values ('pase'), ('paquete')) as p(plan) "
+        "left join avisos_venta_dias d on d.plan = p.plan group by p.plan order by p.plan = 'paquete'"))
+    return [dict(f) for f in filas.mappings()]

@@ -66,32 +66,33 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     apagar «Guardar para otros envíos» sigue borrando; `/cuenta#ajustes-envio` lleva a la página nueva.
 
 ### O · `rediseno-ofertas` · 28 y 29-dic
-- [ ] T05 — La fila de arriba, los chips, el panel «Filtros» y la tarjeta (RF-21.25 a 21.28).
+- [x] T05 — La fila de arriba, los chips, el panel «Filtros» y la tarjeta (RF-21.25 a 21.28).
   - **Test:** los seis apartados del panel tienen todos los grupos de hoy, con «Jornada» y «Solo las que lo dicen», y
     guardar manda lo mismo que antes; la vista guardada en el navegador con un estado que ya no existe («propias»,
     «publico») cae en «Nuevas» con su filtro puesto; la tarjeta sin sueldo ni fecha no deja hueco; lo de RF-21.28, siempre
     a la vista; la pregunta del envío (S8) sale solo con el envío activo; las mismas peticiones que hoy al abrir
     (`ofertas_peticiones.js`).
-- [ ] T06 — El detalle y «Añadir oferta» (RF-21.29 a 21.32).
+- [x] T06 — El detalle y «Añadir oferta» (RF-21.29 a 21.32).
   - **Test:** un solo botón de color por estado de uso (con margen, sin él, sin plan); «Te falta o no consta» junta los tres
     orígenes sin repetir y no sale vacía; un motivo negativo no queda bajo un título que diga lo contrario; las cuatro
     acciones de «Más» funcionan con teclado; el aviso del servicio externo, antes del botón.
 
 ### E · `rediseno-entrevista` · 30 y 31-dic
-- [ ] T07 — La conversación (RF-21.33 a 21.39).
+- [x] T07 — La conversación (RF-21.33 a 21.39).
   - **Test:** en los cuatro estados (sin empezar, preparando, en curso y hecha); el aviso de datos, entero y antes de la
     primera caja; al enviar, la respuesta se pliega y el foco va a la pregunta nueva, anunciada; si falla la carga o el
     guardado, mensaje, «Reintentar» y lo escrito sigue ahí; el aviso de la nube sale antes del primer uso; el contador, solo
     cerca de 5.000. Con `tests/dictado_navegador.js`.
 
 ### D · `rediseno-candidaturas` · 31-dic y 1-ene
-- [ ] T08 — Una sola lista, con «Te toca a ti» primero (RF-21.40 a 21.43).
+- [x] T08 — Una sola lista, con «Te toca a ti» primero (RF-21.40 a 21.43).
   - **Test:** cada estado de RF-10.7 cae en un solo chip y ninguno se pierde; los pendientes de RF-11.10 salen en «Te toca»;
     «Parar todo» a la vista con el envío activo y durante una tanda; «Prueba: no sale…» en la línea y en cada envío; el
     ejemplo, solo sin candidaturas. Sustituye los tests del tablero (`test_f3_t18_t20_pantallas.py`).
 
 ### W · `rediseno-portada` · 1 y 2-ene
 - [ ] T09 — La portada (RF-21.44 a 21.47), con «Avísame» apagado.
+  - El apartado «Precios» (RF-21.47) ya viene de T11: aquí solo se recoloca.
   - Las imágenes salen de los datos de la demo (T15), no de `capturas_datos.py`, que usa ofertas del catálogo real.
   - **Test:** la línea «Al entrar aceptas…» acompaña a cada botón de entrar; cada imagen, con texto alternativo y medidas;
     los precios, con IVA y «Todavía no se vende»; ni «Envíala por mí» ni nada que Horma no haga; sin recursos de fuera.
@@ -104,7 +105,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     otro uso, rechazado; confirmar dos veces, una fila; la baja borra y responde igual si no estaba; rebote o queja borran;
     a los 6 meses y un día no queda; los tres topes; otro origen, rechazado; en modo prueba salen estos dos correos y
     ningún otro; subir y bajar la migración.
-- [ ] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
+- [x] T11 — `avisame` · 2 y 3-ene. Formulario, página del enlace, números en Costes, política y proveedores (RF-21.49, 21.50,
   21.52, 21.53, 21.58 y 21.59).
   - **Rutas (hechas en T10):** `GET /api/avisame` → `{texto, version}` del consentimiento (404: sin botón);
     `POST /api/avisame/clic` `{plan}`; `POST /api/avisame` `{correo, plan, consentimiento: true}`;
@@ -122,12 +123,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     al salir, la fila se borra y los números quedan.
 
 ### X · Demo pública · carril B
-- [ ] T15 — `demo` · 28 y 29-dic. El comando, los datos inventados y su comprobación (RF-21.64 a 21.69, con 21.68b; las capturas de `capturas.js`, también con la
+- [x] T15 — `demo` · 28 y 29-dic. El comando, los datos inventados y su comprobación (RF-21.64 a 21.69, con 21.68b; las capturas de `capturas.js`, también con la
   responsable inventada). Comprobar dónde está
   alojado el portfolio y si admite otra dirección sin pagar (S23).
   - **Test:** la comprobación falla con un correo que no acabe en `.test`, una clave, `hormajobs.com`, otro valor en el bloque legal, otro NIF o NIE
     con formato válido o una petición sin grabar, puestos a propósito; todas las pantallas de RF-21.69 cargan sin servidor; los campos, desactivados; el aviso, en todas; volver a
     lanzarlo da lo mismo.
+  - La CI prueba la comprobación y el fichero de respuestas; el recorrido con navegador lo hace el propio comando, que
+    necesita Docker y Chrome.
 - [ ] T16 — `demo-final` · 3-ene, tras T13. Regenerarla con el diseño final y prepararla para el 4-ene.
   - 🛑 Mar la recorre y da permiso para publicarla en el portfolio.
 - [ ] T17 — 🛑 Vídeo de 2 minutos en YouTube (Mar), grabado solo sobre la demo (RF-21.68b), con un guion corto que se le da hecho.

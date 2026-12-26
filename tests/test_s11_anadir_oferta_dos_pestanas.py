@@ -11,7 +11,8 @@ def _leer(nombre: str) -> str:
 
 def test_la_ventana_tiene_dos_pestanas_y_ningun_boton_leer_oferta():
     html = _leer("ofertas.html")
-    ventana = html[html.index('<dialog id="ventana-anadir"'):html.index("</dialog>")]
+    ventana = html[html.index('<dialog id="ventana-anadir"'):]
+    ventana = ventana[:ventana.index("</dialog>")]
     assert "Leer oferta" not in ventana
     assert 'role="tablist"' in ventana and ventana.count('role="tab"') == 2
     assert "Por URL" in ventana and "Por texto" in ventana

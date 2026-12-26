@@ -100,10 +100,6 @@ def test_ofertas_sigue_la_maqueta():
     # bloque plegable (S8: dentro de un «?»)
     assert "Cómo leer las recomendaciones" in html and "<details" in html
     assert 'id="contador"' in html and 'id="que-buscas"' in html and 'id="vista"' in html  # contador y filtros  # noqa: E501
-    for columna in ("Oferta", "Puesto", "Compatibilidad", "Salario", "Lugar", "Publicado"):
-        assert f'"{columna}"' in js
-    # «?» que explica cada columna
-    assert leer("comun.js").count('"?"') >= 1 and "AYUDA" in js
     assert "/api/recomendaciones" in js and "/api/recomendar" in js
     assert "Corregir explicación" in js and "/correccion" in js and "explicacion" in js
     assert "sin_puntuar" in js and "o.salario" in js                          # salario: texto de la oferta
@@ -111,9 +107,3 @@ def test_ofertas_sigue_la_maqueta():
     assert "nota-min" in js and "nota-max" in js                              # rango de la vista (RF-8.4c)
     assert '"Condiciones"' not in js and "cond-" not in js                    # fase 5, RF-5.2: sin columna
     assert "analizada el" in js and "TEXTOS.anadidaPorTi" in js and "aviso_auditor" in js    # fase 5, RF-5.3e
-
-
-def test_en_movil_las_filas_pasan_a_tarjetas():
-    css = leer("estilo.css")
-    assert re.search(r"@media \(max-width: \d+px\)\s*\{[^@]*\.tabla-ofertas", css, re.S)
-    assert "data-etiqueta" in css or "attr(data-" in css                     # cada celda lleva su rótulo

@@ -6,6 +6,8 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const playwright = require('./playwright_local');
+const RESPONSABLE = require('./demo_responsable');
 
 // Puerto de la copia temporal: un ajuste por entorno (D-260), para que dos carriles no choquen.
 const PUERTO = require('./capturas_puerto')();
@@ -16,27 +18,17 @@ let solo = (process.argv[3] || '').split(',').filter(Boolean);   // p. ej. «ofe
 
 const elegida = (n) => !solo.length || solo.some((x) => n.startsWith(x));
 
-function playwright() {
-  try { return require('playwright'); } catch {}
-  const cache = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.npm'),
-    process.env.LOCALAPPDATA ? 'npm-cache' : '', '_npx');
-  for (const d of fs.existsSync(cache) ? fs.readdirSync(cache) : []) {
-    const p = path.join(cache, d, 'node_modules', 'playwright');
-    if (fs.existsSync(p)) return require(p);
-  }
-  throw new Error('Falta Playwright: ejecuta una vez «npx playwright --version»');
-}
-
 const docker = (args, input) => execFileSync('docker', args, { input, encoding: 'utf8' }).trim();
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
 
 // «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
-const abrirConCandidatura = async (p) => { await p.selectOption('#estado', 'candidatura'); await pulsar('button.chevron')(p); };
+const abrirConCandidatura = async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await pulsar('button.chevron')(p); };
 
+const abrirMas = pulsar('.mas-acciones > summary:visible');   // spec 021, T06
 // Spec 012, bloque R: el detalle de la oferta n.º `i` de las que tienen candidatura, de más a menos compatible.
 const detalleDe = async (p, i) => {
   await p.selectOption('#orden', 'compatibles');
-  await p.selectOption('#estado', 'candidatura');
+  await p.locator('#chips [data-estado="candidatura"]').click();
   await p.waitForTimeout(500);
   await p.locator('button.chevron').nth(i).click();
   await p.waitForTimeout(800);
@@ -74,6 +66,10 @@ const dictando = (datos) => async (ctx) => {
 // La entrevista tiene su página (spec 021, RF-21.16): ya no hay que abrir nada.
 const abrirEntrevista = async (p) => { await p.waitForTimeout(800); };
 const ENTREVISTA = '/entrevista';
+
+// «Avísame» encendido (spec 021): el texto de la casilla, como el de `legal.AVISAME`.
+const avisame = (ctx) => ctx.route('**/api/avisame', (r) => r.fulfill({ json: { version: '2026-12-23',
+  texto: 'Quiero que Horma me escriba una vez, cuando se pueda comprar. He leído la política de privacidad.' } }));
 
 // Uso por usuaria (spec 017): los estados se fuerzan en `/api/uso`, con datos inventados; nada se guarda.
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
@@ -184,10 +180,14 @@ const pantallas = (candidatura) => [
   } }],
   ['entrevista-sin-empezar', ENTREVISTA, { accion: abrirEntrevista }],
   ['entrevista-en-curso', ENTREVISTA, { preparar: entrevista(EN_CURSO), accion: abrirEntrevista }],
-  ['entrevista-sugerencia', ENTREVISTA, { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Ver una orientación")')(p); } }],
+  ['entrevista-sugerencia', ENTREVISTA, { preparar: entrevista(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Dame una orientación")')(p); } }],
   ['entrevista-hecha', ENTREVISTA, { preparar: entrevista(HECHA), accion: abrirEntrevista }],
   ['entrevista-pendientes', ENTREVISTA, { preparar: entrevista(PENDIENTES), accion: abrirEntrevista }],
-  ['entrevista-a-medias', ENTREVISTA, { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await pulsar('summary:has-text("Tus respuestas")')(p); } }],
+  ['entrevista-a-medias', ENTREVISTA, { preparar: entrevista(A_MEDIAS), accion: abrirEntrevista }],
+  ['entrevista-preparando', ENTREVISTA, { preparar: entrevista({ ...HECHA, estado: 'preparando', respuestas: [], seguimiento: null }), accion: abrirEntrevista }],
+  ['entrevista-no-carga', ENTREVISTA, { preparar: (ctx) => ctx.route('**/api/entrevista', (r) => r.fulfill({ status: 500, json: { detail: 'No se pudo cargar tu entrevista.' } })), accion: abrirEntrevista }],
+  // El guardado falla porque las capturas no dejan escribir: mensaje, «Reintentar» y lo escrito sigue ahí.
+  ['entrevista-fallo-guardar', ENTREVISTA, { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await p.locator('.entrevista-pregunta textarea').fill('x'.repeat(4600)); await pulsar('button[aria-label="Guardar y seguir"]')(p); } }],
   ['entrevista-dictando', ENTREVISTA, { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
   ['entrevista-contar', ENTREVISTA, { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
   ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
@@ -204,6 +204,12 @@ const pantallas = (candidatura) => [
     await r.fulfill({ response: resp, json: { ...(await resp.json()), condiciones_pendientes: true } });
   }) }],
   ['portada', '/', { anonima: true }],
+  // Spec 021, T11: «Avísame» se fuerza en la respuesta (la copia lo tiene apagado) y las páginas de los enlaces del correo.
+  ['portada-avisame', '/', { anonima: true, preparar: avisame, accion: pulsar('#avisame-pase') }],
+  ['portada-avisame-error', '/', { anonima: true, preparar: avisame, accion: async (p) => { await pulsar('#avisame-paquete')(p);
+    await p.fill('#avisame-correo', 'persona@ejemplo.test'); await pulsar('#avisame-form button[type=submit]')(p); } }],
+  ['aviso-confirmar', '/aviso#confirmar=ficha-de-prueba', { anonima: true }],
+  ['aviso-borrar', '/aviso#borrar=ficha-de-prueba', { anonima: true }],
   ['perfil', '/perfil'],
   // Las pestañas de Perfil (spec 021, RF-21.17 a 21.20); `perfil` es la primera, con «Por hacer» arriba.
   ['perfil-las-demas', '/perfil', { accion: pulsar('#ver-demas') }],
@@ -234,17 +240,25 @@ const pantallas = (candidatura) => [
   ['ofertas-detalle-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 0); } }],
   ['ofertas-detalle-no-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 3); } }],
   ['ofertas-detalle-fuera-de-lo-que-buscas', '/ofertas', { accion: async (p) => { await p.locator('button.chevron').last().click(); await p.waitForTimeout(800); } }],
-  ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
-  ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
-  ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.selectOption('#estado', 'candidatura'); await p.waitForTimeout(800); } }],
-  ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#que-buscas > summary') }],
+  ['ofertas-corregir', '/ofertas', { aviso: true, accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); await pulsar('button:has-text("Corregir explicación"):visible')(p); } }],
+  ['ofertas-con-candidatura', '/ofertas', { aviso: true, accion: async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await p.waitForTimeout(800); } }],
+  ['ofertas-mias-primero', '/ofertas', { aviso: true, accion: async (p) => { await p.selectOption('#orden', 'propias'); await p.locator('#chips [data-estado="candidatura"]').click(); await p.waitForTimeout(800); } }],
+  // Spec 021, T05: el panel «Filtros» cerrado por secciones y con todas abiertas, y un filtro puesto a la vista.
+  ['ofertas-que-buscas', '/ofertas', { accion: pulsar('#abrir-filtros'), ventana: true }],
+  ['ofertas-filtros-abiertos', '/ofertas', { ventana: true, accion: async (p) => { await pulsar('#abrir-filtros')(p);
+    await p.evaluate(() => document.querySelectorAll('.seccion-filtros').forEach((x) => { x.open = true; })); await p.waitForTimeout(500); } }],
+  ['ofertas-filtro-puesto', '/ofertas', { accion: async (p) => { await pulsar('#abrir-filtros')(p); await p.locator('#ver-propias').check(); await pulsar('#cerrar-filtros')(p); } }],
   ['ofertas-anadir', '/ofertas', { accion: pulsar('#abrir-anadir'), ventana: true }],
-  ['ofertas-envio-boton', '/ofertas', { accion: abrirConCandidatura }],
-  ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
+  ['ofertas-envio-boton', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); } }],
+  // Spec 021, T06: la pregunta de la carta al preparar (RF-21.31) y la pestaña «Por texto» de «Añadir oferta».
+  ['ofertas-preparar-carta', '/ofertas', { preparar: ofertaSinCandidatura(USO()), accion: pulsar('button:has-text("Preparar candidatura"):visible'), ventana: true }],
+  ['ofertas-anadir-texto', '/ofertas', { accion: async (p) => { await pulsar('#abrir-anadir')(p); await pulsar('#pestana-texto')(p); }, ventana: true }],
+  ['ofertas-envio-ventana', '/ofertas', { accion: async (p) => { await abrirConCandidatura(p); await abrirMas(p); await pulsar('button:has-text("Envíala por mí"):visible')(p); }, ventana: true }],
   ['candidaturas', '/candidaturas'],
-  ['candidaturas-registro', '/candidaturas', { accion: pulsar('#enviadas-lista summary') }],
-  ['candidaturas-parar', '/candidaturas', { accion: pulsar('#para-lista summary:has-text("Parar")') }],
-  ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#enviadas-lista summary:has-text("Retirar")') }],
+  ['candidaturas-registro', '/candidaturas', { accion: pulsar('#lista summary:has-text("Ver el registro")') }],
+  ['candidaturas-parar', '/candidaturas', { accion: pulsar('#lista summary:has-text("Parar")') }],
+  ['candidaturas-retirar', '/candidaturas', { accion: pulsar('#lista summary:has-text("Retirar")') }],
+  ['candidaturas-chip', '/candidaturas', { accion: pulsar('#chips button:has-text("Enviadas")') }],
   ['candidatura', `/candidaturas/${candidatura}`],
   // La primera de las cuatro candidaturas: la enviada de prueba, con un correo de la empresa en su historial.
   ['candidatura-historial', `/candidaturas/${candidatura - 3}`, { accion: pulsar('summary:has-text("Historial")') }],
@@ -270,14 +284,14 @@ const pantallas = (candidatura) => [
   ['envio-automatico-ventana', '/envio-automatico', { preparar: envioForzado({ activo: false, consentido: false }),
     accion: pulsar('#envio-estado input[type=checkbox]'), ventana: true }],
   ['entrevista-ajustes', ENTREVISTA, { accion: pulsar('#ajustes-entrevista summary') }],
-  ['ofertas-envio-cambiado', '/ofertas', { preparar: envioForzado({ activo: true, filtros_cambiados: true }), accion: pulsar('#que-buscas > summary') }],
+  ['ofertas-envio-cambiado', '/ofertas', { preparar: envioForzado({ activo: true, filtros_cambiados: true }) }],
   // Menú (spec 021, RF-21.10 a 21.15): a 320 px caben los cinco; al escribir en el móvil la barra se oculta.
   ['menu-estrecho', '/ofertas', { estrecho: true, ventana: true }],
   ['menu-escribiendo', '/candidaturas', { ventana: true, accion: async (p) => { await p.locator('#busqueda').focus(); await p.waitForTimeout(300); } }],
   // Lo que la 021 (T01) dejó sin mirar con la línea nueva: el aviso de dato quitado y la fila de una descartada.
   ['aviso-dato', '/perfil', { ventana: true, accion: async (p) => { await p.evaluate(() => mostrarAvisoDato()); await p.waitForTimeout(300); } }],
   ['ofertas-descartada', '/ofertas', { preparar: async (ctx) => { await ofertaSinCandidatura(DIA)(ctx); await ctx.route('**/api/descartes/*', (r) => r.fulfill({ status: 204, body: '' })); },
-    accion: async (p) => { await pulsar('button:has-text("Descartar"):visible')(p); } }],
+    accion: async (p) => { await abrirMas(p); await pulsar('button:has-text("Descartar"):visible')(p); } }],
   // Poca altura (RF-20.27): la cabecera no va fija; el desplazamiento deja ver que no se queda arriba.
   ['cabecera-poca-altura', '/ofertas', { alto: 450, ventana: true, accion: async (p) => { await p.evaluate(() => window.scrollTo(0, 300)); await p.waitForTimeout(300); } }],
   ['privacidad', '/privacidad', { anonima: true }],
@@ -310,8 +324,7 @@ const pantallas = (candidatura) => [
       // El cobro en «prueba» enseña a la cuenta (admin) la parte del pago de las condiciones (RF-19.21);
       // `CAPTURAS_COBRO=apagado` la quita. La responsable es siempre inventada: las capturas se comparten.
       '-e', 'HORMA_ADMINS=prueba-capturas', '-e', `HORMA_COBRO_MODO=${process.env.CAPTURAS_COBRO || 'prueba'}`,
-      ...['NOMBRE=Responsable Inventada', 'NIF=00000000T', 'DOMICILIO=Calle Falsa 1, Sevilla',
-        'CORREO=responsable@ejemplo.test'].flatMap((d) => ['-e', `HORMA_RESPONSABLE_${d}`]), 'api']);
+      ...Object.entries(RESPONSABLE).flatMap(([k, v]) => ['-e', `HORMA_RESPONSABLE_${k.toUpperCase()}=${v}`]), 'api']);
     const [uid, cookie, candidatura, pdf] = docker(['exec', '-i', COPIA, 'python', '-'],
       fs.readFileSync(path.join(__dirname, 'capturas_datos.py'), 'utf8')).split(' ');
     id = uid;
