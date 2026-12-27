@@ -183,13 +183,16 @@ def test_el_aviso_de_error_ocupa_su_fila_y_no_flota_sobre_lo_de_debajo():
     assert "sticky" not in regla and "fixed" not in regla and "absolute" not in regla
 
 
-def test_los_iconos_de_la_app_son_la_h_oscura_sobre_el_acento():
+def test_los_iconos_son_la_h_en_el_acento_sobre_fondo_claro():
+    """RF-21.1b: el mismo icono en la pestaña, la app instalada y el iPhone."""
     from PIL import Image
 
-    for nombre in ("favicon.ico", "icono-192.png", "icono-512.png", "icono-maskable-512.png"):
+    for nombre in ("favicon.ico", "icono-192.png", "icono-512.png", "icono-maskable-512.png",
+                   "apple-touch-icon.png"):
         imagen = Image.open(ESTATICOS / "iconos" / nombre).convert("RGBA")
         colores = {c[:3] for _, c in imagen.getcolors(100000)}
-        assert {(43, 223, 225), (26, 28, 30)} <= colores, nombre
+        assert {(43, 223, 225), (251, 251, 251)} <= colores, nombre
+        assert (26, 28, 30) not in colores and imagen.getpixel((0, 0)) == (251, 251, 251, 255), nombre
         assert not colores & {(200, 240, 49), (194, 248, 203)}, nombre
 
 
