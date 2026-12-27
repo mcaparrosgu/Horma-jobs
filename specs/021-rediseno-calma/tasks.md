@@ -138,6 +138,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 
 ### R · `rediseno-repaso` · 3-ene
 - [ ] T13 — Repaso final (RF-21.8, 21.61 a 21.63).
+  - Nota (27-dic): acento sin bordes y logo, en `rediseno-acento` (#58). En `rediseno-repaso`, los puntos 1 a 3 y el aire entre un botón y el panel que le sigue (Candidatura).
   1. Textos, frase a frase y no solo por palabras: `textos.js`, `comun.js`, los HTML, los avisos del servidor y los correos.
      Ya vistos: «Autónoma o freelance» (`comun.js` y `tools/evaluar_condiciones.py`) y «de alta como autónoma»
      (`textos.js`, `cuentaPropia`). Los puestos sugeridos no se tocan.
