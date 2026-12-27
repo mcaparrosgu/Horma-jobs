@@ -4,6 +4,7 @@ const BASICOS = [
   "/static/offline.html", "/static/tokens.css", "/static/estilo.css", "/static/tema.js",
   "/static/fuentes/familjen-grotesk-latin-wght.woff2", "/static/fuentes/dm-mono-latin-400.woff2",
   "/static/fuentes/dm-mono-latin-500.woff2", "/static/iconos/icono-192.png",
+  "/static/iconos/marca.svg",
 ];
 
 self.addEventListener("install", (evento) => {
