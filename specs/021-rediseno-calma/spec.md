@@ -31,23 +31,27 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 
 ### B · Base visual (R23; cambia RF-6.1 a 6.2c)
 - **RF-21.1** Todo lo que lleve color (barras de compatibilidad y de avance, deslizador, etiquetas, botones, pestaña
-  activa y casillas marcadas) DEBERÁ usar un solo verde, el token `--accent` (`#C2F8CB`). Su tono fuerte,
-  `--accent-strong` (`#1F7A3A` en claro; el mismo verde en oscuro), DEBERÁ quedar para bordes finos, líneas de selección
-  y foco. Ningún otro token ni archivo DEBERÁ repetir esos valores. Los textos y enlaces DEBERÁN ir en el color del
-  texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
-- **RF-21.2** En claro, el verde NUNCA DEBERÁ ser la única señal: todo relleno DEBERÁ llevar borde fino de
-  `--accent-strong` (3:1). En oscuro, sin borde. *(Sustituye RF-6.7d.)*
+  activa y casillas marcadas) DEBERÁ usar un solo acento, el token `--accent` (`#2BDFE1`, D-416), con texto oscuro
+  encima. Ningún otro token ni archivo de la web DEBERÁ repetir ese valor (salvo el logo y los iconos). Los textos y
+  enlaces DEBERÁN ir en el color del texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
+- **RF-21.1b** *(Logo, D-417.)* La marca DEBERÁ ser la H sin borde en el acento, sobre claro y sobre oscuro, junto a
+  «Horma» en la cabecera de todas las pantallas. Los iconos (favicon, 192, 512 y «maskable») DEBERÁN ser la H oscura
+  sobre el acento.
+- **RF-21.2** Ninguna pantalla, Admin incluido, DEBERÁ llevar bordes ni líneas separadoras (D-416). El color NUNCA
+  DEBERÁ ser la única señal: lo elegido va además en peso 700, y lo añadido y lo quitado, con «+» y «−». Los únicos
+  trazos son el contorno de foco del teclado (RF-6.7c) y los iconos (chevrones). *(Sustituye RF-6.7d.)*
 
-  | Tema | Fondo | Zonas (paneles y lo que agrupa) | Borde de zona | Texto |
-  |---|---|---|---|---|
-  | Claro | `#FBFBFB` | `#FFFFFF`, sin sombra | `#DEE0E2` | `#1A1C1E` |
-  | Oscuro | `#0F1113` | `#1A1D20`, sin sombra | gris neutro | claro, neutro |
+  | Tema | Fondo | Zonas (paneles y lo que agrupa) | Texto |
+  |---|---|---|---|
+  | Claro | `#FBFBFB` | `#FFFFFF`, con sombra leve | `#1A1C1E` |
+  | Oscuro | `#0F1113` | `#1A1D20`, sin sombra | claro, neutro |
 
   Los demás grises DEBERÁN ser neutros.
 - **RF-21.3** Los radios DEBERÁN salir de cuatro tokens: 8 px (campos), 12 px (botones y paneles), 20 px (ventanas y
   menú) y píldora (chips). *(Sustituye el radio 0 de la 006.)*
-- **RF-21.4** Los paneles y separadores DEBERÁN llevar borde gris claro; los campos, un borde de al menos 3:1 con su
-  fondo (RF-6.7). Solo lo que flota (menú, ventanas y globos) DEBERÁ llevar sombra, desde un token.
+- **RF-21.4** Los campos y los botones secundarios DEBERÁN distinguirse por su relleno gris (`--surface-2`); los
+  paneles y tarjetas, por su fondo y, en claro, una sombra leve. Lo que flota (menú, ventanas y globos) DEBERÁ llevar
+  la sombra mayor. Las dos, desde un token.
 - **RF-21.5** *(Cambia RF-6.2 y 6.2c.)* El título de pantalla DEBERÁ medir 36 px (28 en móvil) y las etiquetas, 13 px, sin
   mayúsculas ni letra monoespaciada. La monoespaciada DEBERÁ quedar para cifras y Admin.
 - **RF-21.6** Cada vista DEBERÁ tener como mucho un botón de color a la vez. Los demás, secundarios o de texto.
