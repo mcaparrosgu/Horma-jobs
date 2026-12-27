@@ -66,9 +66,11 @@ def test_el_oscuro_define_los_mismos_tokens_de_color_que_el_claro():
     colores = {t for t in claro if t in {
         "--bg", "--surface", "--surface-2", "--ink", "--muted", "--accent",
         "--on-accent", "--bar-track", "--bar-fill",
-        "--tab-active-bg", "--tab-active-fg", "--error", "--shadow", "--shadow-card", "--tag-l"}}
+        "--tab-active-bg", "--tab-active-fg", "--error",
+        "--shadow", "--shadow-card", "--tag-l"}}
     assert len(colores) == 15
-    derivados = {"--accent", "--on-accent", "--bar-fill", "--tab-active-bg", "--tab-active-fg"}   # salen de otro token: no cambian con el tema (RF-21.1)
+    derivados = {"--accent", "--on-accent", "--bar-fill", "--tab-active-bg", "--tab-active-fg"}
+    # los derivados salen de otro token: no cambian con el tema (RF-21.1)
     assert colores - derivados <= oscuro and oscuro == por_media
 
 
@@ -89,7 +91,7 @@ def test_estilo_no_escribe_colores_ni_familias_fuera_de_tokens():
     assert "rgb(" not in css and "rgba(" not in css and "hsl(" not in css
     assert not re.search(r"font-family\s*:\s*(?!\s|var\()", css)
     assert "text-shadow" not in css
-    assert set(re.findall(r"box-shadow\s*:\s*([^;}]+)", css)) <= {"var(--shadow)", "var(--shadow-card)"}   # RF-21.4
+    assert set(re.findall(r"box-shadow\s*:\s*([^;}]+)", css)) <= {"var(--shadow)", "var(--shadow-card)"}
 
 
 def test_estilo_solo_usa_los_radios_de_los_tokens():
