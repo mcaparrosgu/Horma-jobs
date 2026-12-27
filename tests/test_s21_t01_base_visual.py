@@ -154,7 +154,8 @@ def test_los_radios_salen_de_cuatro_tokens():
 
 def test_dos_sombras_la_de_lo_que_flota_y_la_leve_de_las_tarjetas_en_claro():
     assert tema("claro")["--shadow-card"] != "none" and tema("oscuro")["--shadow-card"] == "none"
-    flotan = {"dialog.ventana", "dialog.panel-lateral", ".ayuda-globo, .ayuda-texto", "details.grupo > .casillas",
+    flotan = {"dialog.ventana", "dialog.panel-lateral", ".ayuda-globo, .ayuda-texto",
+              "details.grupo > .casillas",
               ".aviso-dato", ".cabecera.con-menu", ".con-menu nav"}
     css = reglas(leer("estilo.css"))
     for s, c in css:
