@@ -182,13 +182,21 @@ def test_el_aviso_de_error_ocupa_su_fila_y_no_flota_sobre_lo_de_debajo():
     assert "sticky" not in regla and "fixed" not in regla and "absolute" not in regla
 
 
-def test_los_iconos_de_la_app_llevan_el_verde_y_no_la_lima():
+def test_los_iconos_de_la_app_son_la_h_oscura_sobre_el_acento():
     from PIL import Image
 
     for nombre in ("favicon.ico", "icono-192.png", "icono-512.png", "icono-maskable-512.png"):
         imagen = Image.open(ESTATICOS / "iconos" / nombre).convert("RGBA")
         colores = {c[:3] for _, c in imagen.getcolors(100000)}
-        assert (194, 248, 203) in colores and (200, 240, 49) not in colores, nombre
+        assert {(43, 223, 225), (26, 28, 30)} <= colores, nombre
+        assert not colores & {(200, 240, 49), (194, 248, 203)}, nombre
+
+
+# --- RF-21.1b · el logo (D-417) ------------------------------------------------------------------
+def test_la_marca_es_la_h_en_el_acento_y_se_precarga():
+    marca = dict(reglas(leer("estilo.css")))[".cabecera .marca::before"]
+    assert "background: var(--accent)" in marca and "/static/iconos/marca.svg" in marca
+    assert "<path" in leer("iconos/marca.svg") and "/static/iconos/marca.svg" in leer("sw.js")
 
 
 def test_el_tono_fuerte_solo_dibuja_bordes_finos_y_foco():
