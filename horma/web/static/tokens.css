@@ -1,6 +1,6 @@
 /* Tokens del aspecto «Calma» (spec 021, sobre la 006). ÚNICA fuente de valores de diseño:
    fuera de este archivo no hay colores, familias, radios ni sombras escritos a mano (RF-6.1, RF-6.9).
-   El verde sale de `--accent` (rellenos) y `--accent-strong` (bordes finos, líneas de selección y foco); cambiarlo es tocar esas dos.
+   El color sale de `--accent` (D-416); cambiarlo es tocar esa línea. Nada lleva borde (RF-21.4).
    El tema oscuro se escribe dos veces (por preferencia del sistema y por [data-theme]); no hay preprocesado. */
 
 @font-face {
@@ -41,7 +41,6 @@
   --radius-window: 20px;
   --radius-pill: 999px;
   --radius-round: 50%;   /* solo el avatar y el círculo del «?» */
-  --bw: 1px;
 
   /* Espaciado */
   --pad-page: 40px;
@@ -57,22 +56,18 @@
   --surface-2: #eff0f1;
   --ink: #1a1c1e;
   --muted: #55585c;
-  --line: #dee0e2;           /* paneles y separadores */
-  --field-border: #85888c;   /* campos: 3:1 sobre el fondo */
-  --accent: #c2f8cb;
-  --accent-strong: #1f7a3a;
+  --accent: #2bdfe1;
   --on-accent: #1a1c1e;
-  --btn-border: var(--accent-strong);
-  --bar-track: #e4e5e7;      /* clara: el borde del relleno se separa de ella 3:1 */
+  --bar-track: #e4e5e7;
   --bar-fill: var(--accent);
   --tab-active-bg: var(--accent);
   --tab-active-fg: var(--on-accent);
-  --panel-border: var(--line);
   --error: #a3201a;
-  --shadow: 0 8px 24px rgb(0 0 0 / 0.14);   /* solo lo que flota (RF-21.4) */
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.14);   /* lo que flota (RF-21.4) */
+  --shadow-card: 0 1px 6px rgb(0 0 0 / 0.09);   /* tarjetas, solo en claro */
   --tag-l: 0.25;
   --tag-c: 0.02;
-  --focus: 3px solid var(--accent-strong);
+  --focus: 3px solid var(--ink);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,12 +78,10 @@
     --surface-2: #23272b;
     --ink: #f4f5f6;
     --muted: #a6aaaf;
-    --line: #2c3034;
-    --field-border: #6d7278;   /* 3:1 sobre la superficie oscura */
-    --accent-strong: var(--accent);
     --bar-track: #353a3f;
     --error: #ff8f87;
     --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+    --shadow-card: none;
     --tag-l: 0.9;
   }
 }
@@ -100,11 +93,9 @@
   --surface-2: #23272b;
   --ink: #f4f5f6;
   --muted: #a6aaaf;
-  --line: #2c3034;
-  --field-border: #6d7278;   /* 3:1 sobre la superficie oscura */
-  --accent-strong: var(--accent);
   --bar-track: #353a3f;
   --error: #ff8f87;
   --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  --shadow-card: none;
   --tag-l: 0.9;
 }

@@ -35,7 +35,7 @@ def test_los_avisos_existen_con_tokens_y_sin_colores_sueltos():
                   ".con-editar"):
         assert clase in bloque, clase
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", bloque)
-    assert "var(--tap)" in bloque and "var(--line)" in bloque
+    assert "var(--tap)" in bloque
 
 
 # --- T15 · «Qué buscas» ---------------------------------------------------------------------------------
