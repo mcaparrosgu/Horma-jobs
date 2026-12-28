@@ -378,7 +378,7 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 ### J · Canal de Teamtailor sobre una copia (rama `canal-teamtailor`; RF-11.37 a 11.42; D-422, D-424 y D-429) — carril A, ~2 días; 0 USD
 Una rama y un PR. Sin migración. Proveedor simulado en todos los tests. **Ninguna tarea envía nada ni escribe en la página
 real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromium, en la CI.
-- [ ] T57 — 🛑 Aclaraciones, spec, plan y tareas del bloque J, firmadas por Mar con su resumen de una página.
+- [x] T57 — 🛑 Aclaraciones, spec, plan y tareas del bloque J, firmadas por Mar el 28-dic con su resumen de una página (D-430).
 - [ ] T58 — Cierre al portal real (RF-11.42). Va la primera.
   - **Test:** con `HORMA_ENVIO_MODO=real` y Teamtailor admitido en la base, `exigir_destino` y el contenedor rechazan
     `career.teamtailor.com` y un dominio de empresa; `PORTALES_REALES` está vacía; en modo prueba, como hoy.
