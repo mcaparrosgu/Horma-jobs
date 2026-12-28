@@ -1,11 +1,17 @@
-"""Descarga de páginas públicas (condiciones de uso, robots.txt) para calificar fuentes."""
+"""Descarga de páginas públicas: condiciones de uso y `robots.txt` al calificar fuentes, y la dirección que
+pega un usuario (RF-14.46)."""
+import ipaddress
 import re
+import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from horma.tools import validar_url as validacion
+from horma.tools.robots import USER_AGENT
 from horma.tools.validar_url import Resolvedor, validar_url
 
 Descargador = Callable[[str], str]
@@ -124,3 +130,75 @@ def enlace_condiciones(html: str, base: str) -> str | None:
 def url_robots(url: str) -> str:
     partes = urlsplit(url)
     return f"{partes.scheme}://{partes.netloc}/robots.txt"
+
+
+MAX_BYTES_ENLACE = 3_000_000
+_ESPERA_POR_PETICION = 8.0
+
+
+class DemasiadoGrande(Exception):
+    """La respuesta pasa del tope, o viene comprimida más de una vez."""
+
+
+class FueraDePlazo(Exception):
+    """Se acabó el tiempo de la lectura."""
+
+
+@dataclass(frozen=True)
+class Pagina:
+    url: str  # la dirección final, tras las redirecciones
+    estado: int
+    texto: str
+
+
+def pedir_seguro(url: str, *, plazo: float, permitida: Callable[[str], bool] | None = None,
+                 max_bytes: int = MAX_BYTES_ENLACE, transporte: httpx.BaseTransport | None = None,
+                 resolver: Resolvedor | None = None) -> Pagina:
+    """`GET` de una dirección que no es de fiar. Cada salto se valida antes de pedirlo y la conexión va a la
+    IP validada (un DNS que cambie después no se usa). Sin cookies ni proxies; `plazo` es un instante de
+    `time.monotonic()`. Devuelve cualquier estado: quien llama decide qué hacer con él."""
+    actual = url
+    for _ in range(_MAX_SALTOS):
+        resueltas: list[str] = []
+
+        def anotar(host: str, vistas: list[str] = resueltas) -> list[str]:
+            vistas.extend((resolver or validacion._resolver)(host))
+            return vistas
+
+        if validar_url(actual, anotar) is not None or (permitida and not permitida(actual)):
+            raise Prohibida(actual)
+        quedan = plazo - time.monotonic()
+        if quedan <= 0:
+            raise FueraDePlazo(url)
+        destino = httpx.URL(actual)
+        nombre = destino.raw_host.decode("ascii")
+        ip = min(resueltas, key=lambda i: ipaddress.ip_address(i.split("%")[0]).version)
+        # Un cliente por salto: una conexión reutilizada llevaría el certificado comprobado para otro nombre.
+        with httpx.Client(follow_redirects=False, timeout=min(quedan, _ESPERA_POR_PETICION), trust_env=False,
+                          transport=transporte, limits=httpx.Limits(max_keepalive_connections=0)) as c:
+            with c.stream("GET", destino.copy_with(host=ip),
+                          headers={"User-Agent": USER_AGENT, "Host": destino.netloc.decode("ascii"),
+                                   "Accept-Encoding": "gzip, deflate", "Accept-Language": "es-ES,es;q=0.9"},
+                          extensions={"sni_hostname": nombre}) as r:
+                if r.status_code in _REDIRECCIONES and (salto := r.headers.get("location")):
+                    actual = urljoin(actual, salto)
+                    continue
+                return Pagina(actual, r.status_code, _cuerpo(r, max_bytes, plazo))
+    raise Prohibida(url)
+
+
+def _cuerpo(r: httpx.Response, max_bytes: int, plazo: float) -> str:
+    if "," in r.headers.get("content-encoding", ""):
+        raise DemasiadoGrande("comprimida más de una vez")
+    partes, total = [], 0
+    for trozo in r.iter_bytes():
+        total += len(trozo)
+        if total > max_bytes:
+            raise DemasiadoGrande(f"más de {max_bytes} bytes")
+        if time.monotonic() > plazo:
+            raise FueraDePlazo("la respuesta no acaba")
+        partes.append(trozo)
+    try:
+        return b"".join(partes).decode(r.charset_encoding or "utf-8", errors="replace")
+    except LookupError:  # la web dice una codificación que no existe
+        return b"".join(partes).decode("utf-8", errors="replace")
