@@ -115,6 +115,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   fichero global y Greenhouse con su lista. Una tarea y un test por conector.
   - **Hecho salvo Personio:** los cuatro conectores con sus tests; Teamtailor con 1.078 tablones. Personio solo con 16
     (los de la prueba): no hay una lista completa con licencia clara. En ambos, un «no» salta solo ese tablón (D-175).
+  - 28-dic: el directorio de LastRound (CC BY 4.0) tampoco trae Personio. Corregido, con su test: las ofertas
+    escritas en otro idioma se perdían, porque solo se pedía `?language=es` y llegaban sin descripción.
 - [ ] T27 — Tanda 1, datos abiertos: Feina Activa y Lanbide (con más texto: la ficha de detalle, si la fuente la da;
   D-103) y ECyL (D-104, limpiando contactos). 🛑 Si el permiso automático frena la lectura de ECyL, Mar lo autoriza; no
   se fuerza.
