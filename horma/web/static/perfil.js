@@ -658,7 +658,10 @@ function actualizarPorHacer() {
   filas.forEach((fila, i) => {
     fila.hidden = !verTodas && i >= TAREAS_A_LA_VISTA;
     const b = fila.querySelector(".acciones-aviso button");
-    if (b && !b.classList.contains("boton-texto")) b.classList.toggle("secundario", i > 0);
+    if (b && !b.classList.contains("boton-texto")) {
+      b.classList.toggle("primario", i === 0);   // cede el color a un editor abierto (RF-21.6)
+      b.classList.toggle("secundario", i > 0);
+    }
   });
   $("lista-tareas").replaceChildren(...filas);
   $("pendientes").hidden = !filas.length;

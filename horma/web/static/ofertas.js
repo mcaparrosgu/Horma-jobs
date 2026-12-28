@@ -1432,7 +1432,7 @@ async function pintarEnvio() {
   const caja = $("envio-cambiado");
   $("envio").hidden = caja.hidden = !(r.datos.activo && r.datos.filtros_cambiados);
   if (caja.hidden) return;
-  const si = nodo("button", TEXTOS.envio.aplicar);
+  const si = nodo("button", TEXTOS.envio.aplicar, "secundario");
   const no = nodo("button", TEXTOS.envio.noAplicar, "secundario");
   si.type = no.type = "button";
   si.addEventListener("click", async () => {
