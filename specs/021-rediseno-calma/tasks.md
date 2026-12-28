@@ -144,6 +144,20 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     capturas y auditoría de todas las pantallas sin fallos. Faltan: solo teclado y ampliación al 200 %; mirar a 390 px y
     Admin las capturas que no se han revisado a ojo; las notas de Mar del 29 y sus capturas.
   - 28-dic: RF-21.6 en todas las pantallas de usuario (S50); la auditoría cuenta los botones de color.
+  - D-432 (28-dic), pendiente. Primero cambian RF-21.18 y RF-21.21, con «Aún vacío»; sin color nuevo ni funciones menos.
+    - Portada: logo y nombre alineados con el borde izquierdo del texto, también a 390 px.
+    - «Por hacer»: una línea por tarea, con «Dar por visto» y su botón a la derecha; «Ver las demás (N)» arriba a la
+      derecha; a 390 px, los botones debajo, sin aire de más. Siguen tres tareas y un botón de color.
+    - «Tus datos»: una línea por cosa, sin tarjetas dentro de la tarjeta; lo que tiene contenido se despliega como hoy;
+      lo vacío, junto en «Aún vacío», y cada nombre abre su «Añadir». Se conserva «Salen arriba en tus CV y cartas. La
+      IA no los ve».
+    - Cuenta: nombre y correo (de lo ya guardado; sin nombre, solo el correo) con «entras con Google» y «Salir»; envío
+      automático con su estado y «Tengo un código»; permisos, descargar y borrar; enlaces legales en una fila al final.
+      Sitio para «Tus compras» y el correo de ofertas (RF-21.21).
+    - Candidatura: «Ver oferta original» y el «Editar» de la carta no tocan el panel de debajo.
+    - Capturas en claro: portada, Perfil y Cuenta (1280 y 390) y Ofertas y Candidatura (1280), en
+      `Extra Horma jobs\repaso-t13-28dic\finales`.
+  - Después de D-432: solo teclado, ampliación al 200 %, y Admin y 390 px a ojo.
   1. Textos, frase a frase y no solo por palabras: `textos.js`, `comun.js`, los HTML, los avisos del servidor y los correos.
      Ya vistos: «Autónoma o freelance» (`comun.js` y `tools/evaluar_condiciones.py`) y «de alta como autónoma»
      (`textos.js`, `cuentaPropia`). Los puestos sugeridos no se tocan.
