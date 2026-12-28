@@ -370,7 +370,8 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
     ninguno de los 60 del `matcher` trae tareas (su petición es la misma que en `main`).
   - **Estado (28-dic):** `ofertas` aprobado (39 de 39). Una pasada de 60 (nota 0,93) con el apartado de tareas dentro
     del prompt; después pasó a `prompt_tareas.md`, solo si hay tareas: el 37 volvió a 80 en 3 de 3. Las 30 del 26-dic
-    con tareas (28 aún con texto): en su franja de 21 a 20 y a dos o más, 4 y 4. Gasto medido: 1,83 de 5 USD. Falta
+    con tareas (28 aún con texto): en su franja de 21 a 20 y a dos o más, 4 y 4. Tareas revisadas a mano en 65 ofertas
+    (258 tareas): 0 inventadas y 0 requisitos colados. Hojas del examen preparadas. Gasto medido: 2,22 de 5 USD. Falta
     decidir si se hacen las tres pasadas de la puerta.
 - [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
   La hoja enseña requisitos y tareas.
