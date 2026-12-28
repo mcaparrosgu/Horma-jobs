@@ -23,10 +23,16 @@ main.muy-ancho{ max-width: 1280px; }
 }
 .cabecera .marca{
   display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap);
-  font-family: var(--f-head); font-size: 26px; font-weight: var(--fw-head); letter-spacing: var(--ls-head);
-  text-decoration: none; color: var(--ink);
+  font-family: var(--f-head); font-size: var(--fs-marca); line-height: 1; font-weight: var(--fw-head);
+  letter-spacing: var(--ls-head); text-decoration: none; color: var(--ink);
 }
-.cabecera .marca::before{ content: ""; width: 24px; height: 24px; background: var(--accent); -webkit-mask: url("/static/iconos/marca.svg") center / contain no-repeat; mask: url("/static/iconos/marca.svg") center / contain no-repeat; }
+.cabecera .marca::before{ content: ""; width: var(--marca-h); height: var(--marca-h); background: var(--accent); -webkit-mask: url("/static/iconos/marca.svg") center / contain no-repeat; mask: url("/static/iconos/marca.svg") center / contain no-repeat; }
+.cabecera-portada .marca{ font-size: var(--fs-marca-portada); }
+.cabecera-portada .marca::before{ width: var(--marca-h-portada); height: var(--marca-h-portada); }
+@media (max-width: 900px){
+  .cabecera-portada .marca{ font-size: var(--fs-marca-portada-m); }
+  .cabecera-portada .marca::before{ width: var(--marca-h-portada-m); height: var(--marca-h-portada-m); }
+}
 .cabecera nav, nav.pestanas{ display: flex; gap: 2px; flex: 1 1 auto; flex-wrap: wrap; }
 .pestana{
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px;
@@ -262,6 +268,9 @@ button.ayuda:hover{ background: var(--surface-2); filter: none; color: var(--ink
 .detalle .acciones .aviso-gratuito, .detalle .acciones .aviso-gratuito .acciones-datos{ gap: 12px; }   /* la misma separación que el resto de botones (017) */
 fieldset.grupo{ background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-panel); padding: 0.6rem 1rem 0.9rem; min-width: 0; margin: 0; }
 fieldset.grupo legend{ font-size: var(--fs-label); font-weight: 600; color: var(--muted); padding: 0 0.4rem; display: flex; gap: 0.5rem; align-items: center; }
+/* El título, dentro de su zona: un legend flotado deja de dibujarse a caballo del canto. */
+fieldset.grupo > legend{ float: left; width: 100%; margin-bottom: 4px; }
+fieldset.grupo > legend + *{ clear: both; }
 .casillas{ display: grid; gap: 0; margin-top: 0.4rem; }
 fieldset.grupo > .casillas{ max-height: 18rem; overflow-y: auto; padding: 0 6px 0 4px; }  /* cajas del mismo alto aunque haya 30 países */
 .casillas label.casilla span{ overflow-wrap: anywhere; }
@@ -579,6 +588,11 @@ ol.pasos > li::before{ content: counter(paso); display: inline-grid; place-items
 /* Mismo diseño que las preguntas: etiqueta, titular y acciones debajo (tarjeta). */
 .aviso-accion > .acciones-aviso{ display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .aviso-accion > .acciones-aviso > button{ min-height: var(--tap); }
+.aviso-accion > .acciones-aviso > button.boton-texto{ flex: 0 0 auto; }
+/* El motivo, junto al dato solo al llegar desde «Por hacer» (RF-20.12). */
+.motivo-aviso{ background: var(--surface-2); border-radius: var(--radius-field); padding: 10px 12px; margin-bottom: 10px; }
+.motivo-aviso > p{ margin: 0 0 4px; }
+.motivo-aviso textarea{ background: var(--surface); }
 /* Aviso con elección de longitud: las dos opciones a partes iguales. */
 .aviso-accion.aviso-longitud > .acciones-aviso > button{ flex: 1 1 14rem; max-width: 20rem; }
 

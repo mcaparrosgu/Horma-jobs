@@ -1,0 +1,37 @@
+"""Spec 021, T13 · repaso del rediseño: logo y nombre (RF-21.1b, D-423) y títulos de grupo."""
+from test_s21_t01_base_visual import leer, reglas, tema
+
+
+def reglas_de(selector: str) -> str:
+    return " ".join(c for s, c in reglas(leer("estilo.css")) if s == selector)
+
+
+# --- RF-21.1b · tamaños de la marca ---------------------------------------------------------------
+def test_la_marca_mide_32_y_30_y_en_la_portada_60_y_54():
+    t = tema("claro")
+    assert (t["--fs-marca"], t["--marca-h"]) == ("32px", "30px")
+    assert (t["--fs-marca-portada"], t["--marca-h-portada"]) == ("60px", "54px")
+    assert (t["--fs-marca-portada-m"], t["--marca-h-portada-m"]) == ("44px", "40px")
+
+
+def test_la_cabecera_toma_los_tamanos_de_sus_tokens():
+    assert "font-size: var(--fs-marca)" in reglas_de(".cabecera .marca")
+    h = reglas_de(".cabecera .marca::before")
+    assert "width: var(--marca-h)" in h and "height: var(--marca-h)" in h
+    portada = reglas_de(".cabecera-portada .marca")
+    assert "var(--fs-marca-portada)" in portada and "var(--fs-marca-portada-m)" in portada
+    h = reglas_de(".cabecera-portada .marca::before")
+    assert "var(--marca-h-portada)" in h and "var(--marca-h-portada-m)" in h
+
+
+def test_solo_la_portada_lleva_la_marca_grande():
+    assert 'class="cabecera cabecera-portada"' in leer("index.html")
+    for nombre in ("ofertas.html", "perfil.html", "cerrada.html", "costes.html", "privacidad.html"):
+        assert "cabecera-portada" not in leer(nombre), nombre
+
+
+# --- títulos de grupo dentro de su zona («Filtros») -----------------------------------------------
+def test_el_titulo_de_un_grupo_va_dentro_de_su_zona():
+    titulo = reglas_de("fieldset.grupo > legend")
+    assert "float: left" in titulo and "width: 100%" in titulo
+    assert "clear: both" in reglas_de("fieldset.grupo > legend + *")
