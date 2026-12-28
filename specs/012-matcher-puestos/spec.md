@@ -329,7 +329,8 @@ Muchos anuncios no piden requisitos: cuentan lo que se hará. Quita: nada.
   los requisitos por su posición. SI no hay texto o la relectura falla, ENTONCES se puntúa sin tareas. La relectura
   DEBERÍA sumar 10 s como mucho a la primera tanda.
   - **RF-12.45a** De una fuente «sin copiar» las tareas NO DEBERÁN guardarse: son un extracto (RF-14.16b).
-- **RF-12.46** El `matcher` DEBERÁ usar las tareas: sin requisitos, son lo que se pide; SI no se parecen a la experiencia
+- **RF-12.46** SI una oferta trae tareas, el `matcher` DEBERÁ usarlas (sin ellas, la petición al modelo es la misma
+  que antes de tenerlas): sin requisitos, son lo que se pide; SI no se parecen a la experiencia
   de la persona, `relacion` es «otro_oficio»; una profesión con título obligatorio no es «afín» sin él; los carnés y
   cursos que citen las tareas pesan. Un requisito de equipamiento o de reconocimiento médico (ofertas analizadas antes)
   es «no aplica».

@@ -845,7 +845,7 @@ _CONTACTOS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\d])\+?\d(?:[ .-]?\d
 @functools.cache
 def _prompts() -> list[str]:
     agentes = Path(__file__).parent / "agents"
-    return [p.read_text(encoding="utf-8") for p in sorted(agentes.glob("*/prompt.md"))]
+    return [p.read_text(encoding="utf-8") for p in sorted(agentes.glob("*/prompt*.md"))]
 
 
 def _entrada_red(caso: Path) -> dict:
