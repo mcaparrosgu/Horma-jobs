@@ -1,4 +1,4 @@
-"""Spec 020, T11 (RF-20.11 y 20.12, D-425): los avisos, solo en «Por hacer»; junto al dato, el motivo al llegar."""
+"""Spec 020, T11 (RF-20.11 y 20.12, D-425): avisos solo en «Por hacer»; el motivo, al llegar al dato."""
 from tests.test_s16_t06_dictado import _js
 
 
@@ -19,7 +19,7 @@ def test_junto_a_los_datos_no_hay_avisos_fijos():
     assert "aviso-colocado" not in js
     cargar = _funcion("async function cargarAvisos(preguntas)")
     assert "actualizarPorHacer();" in cargar and "quitarMotivos();" in cargar
-    assert '$("aviso-largo")' in cargar and "eleccionLongitud(largo)" in cargar   # RF-10.5d: su elección, en Documentos
+    assert '$("aviso-largo")' in cargar and "eleccionLongitud(largo)" in cargar   # RF-10.5d
 
 
 def test_al_llegar_desde_corregir_el_motivo_sale_junto_al_dato_con_el_foco():

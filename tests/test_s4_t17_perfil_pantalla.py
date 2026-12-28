@@ -51,7 +51,7 @@ def test_por_resolver_junta_preguntas_huecos_y_avisos_con_dos_acciones():
 def test_la_eleccion_de_longitud_esta_solo_en_el_aviso_de_cv_largo():
     js = leer("perfil.js")
     assert "maestro-longitud" not in js and "longitudElegida" not in js
-    assert js.count('"Mantener la longitud"') == 1 and js.count("elegirLongitud(") == 1   # una sola llamada, desde eleccionLongitud
+    assert js.count('"Mantener la longitud"') == 1 and js.count("elegirLongitud(") == 1
 
 
 def test_tu_cv_completo_tiene_ver_y_descargar_pdf_con_editar_por_seccion():
