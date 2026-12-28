@@ -1,7 +1,7 @@
 ---
 type: spec
 title: aplicacion-autonoma — Spec funcional
-description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic; D-307 a D-309, 9-dic: sin analizador al llegar, cruce con el catálogo, sin copia de las alertas y reenvío guiado), tanda y vigilancia, preparada para producción. Las alertas y seguir las respuestas, después de la prueba con las cinco personas (D-355, 12-dic). La parte 3 (envío real) se especifica por adelantado (F17).
+description: Requisitos en notación EARS de la spec 011. Parte 1 (paso 1 del PRD, cerrada) — medición de destinos y mejoras pequeñas. Parte 2 (paso 7, firmada el 1-dic; D-178) — envío y correo en modo prueba, con regla, formulario, puerta, registro, portal de mentira, dirección de Horma con SES, alertas de empleo (D-214 y D-215, firmadas el 4-dic; D-307 a D-309, 9-dic: sin analizador al llegar, cruce con el catálogo, sin copia de las alertas y reenvío guiado), tanda y vigilancia, preparada para producción. Las alertas y seguir las respuestas, después de la prueba con las cinco personas (D-355, 12-dic). Parte 3 (paso 10) — solo el bloque J, el canal de Teamtailor sobre una copia de su formulario (D-429); el envío real espera a lo legal.
 tags: [spec, envio, medicion, correo, formularios, frontend]
 status: active
 sources: [./clarifications.md, ../prd.md, ../constitution.md, ../system.md, ../006-rediseno-2c/spec.md, ../008-portada-ofertas/spec.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -22,7 +22,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
 | 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 11 (parte 1), 4 y 6 |
-| 3 | 10 | Envío real | Se especifica por adelantado; su canal se prueba contra una copia grabada del portal (F17) |
+| 3 | 10 | Envío real | Bloque J (canal de Teamtailor sobre una copia; D-429): escrito el 28-dic, pendiente de firma. El resto, sin especificar: espera a lo legal |
 
 **Cuándo (D-355, 12-dic).** Dos trozos de la parte 2 se construyen después de la prueba con las cinco personas, sin
 cambiar sus requisitos: seguir las respuestas (RF-11.19b, 11.20 y 11.20b), junto al envío real (paso 10), y las alertas
@@ -421,3 +421,75 @@ confirmar las primeras tandas si lo pide la asesoría, contraseñas, Greenhouse,
 | Reenviar correo no deseado daña la reputación del dominio | Límite de copias por dirección y hora; alerta a la administradora |
 | Pocas candidaturas saldrán solas (D-028) | La medición se repite tras el paso 5; lo no automático queda «Envíala tú» |
 | Lo construido no encaja en producción | Bloque V: tareas idempotentes que no se repiten con varios `worker`, nada en disco, correo por aviso web, navegador aparte |
+
+# Parte 3 · Envío real
+
+Solo está especificado el bloque J. Lo demás (modo real, ensayo con Mar, escribir a empresas) espera al paso 9, DEP-03 y
+DEP-04. **Con el bloque J construido, sigue sin salir nada a ninguna empresa.**
+
+### J · Canal de Teamtailor sobre una copia (PRD, paso 10 · RF-002, NFR-05; D-422, D-424 y D-429)
+
+```
+una sola vez:  formulario público ──(solo lectura)──▶ estructura ──▶ copia con textos inventados, en el repo
+cada envío:    oferta de Teamtailor ──▶ canal de Teamtailor ──▶ copia, dentro de Horma ──▶ «gracias» inventada
+               cualquier otra ───────▶ portal de mentira (como hoy)
+```
+
+**Grabar la copia**
+- **RF-11.37** La copia DEBERÁ salir de abrir una sola vez el formulario público de una vacante de la propia Teamtailor
+  (`career.teamtailor.com`), con un `User-Agent` que identifique a Horma, sin escribir en ningún campo, subir archivos,
+  aceptar cookies ni condiciones, ni enviar. El programa que la abre DEBERÁ cortar toda petición que no sea de lectura
+  (`GET`).
+- **RF-11.37b** SI su `robots.txt` veta la página, o aparece un captcha, un bloqueo, una cuenta o un formulario que no se
+  ve sin aceptar o rellenar algo, ENTONCES el programa DEBERÁ parar sin reintentar ni probar con otra página, y decirlo.
+  Abrir otra pide un OK nuevo de Mar.
+- **RF-11.37c** De la página solo DEBERÁ guardarse, de cada campo, su nombre interno, tipo, orden, si es obligatorio,
+  número de opciones y formatos de archivo, y cómo se agrupan y se suben los archivos. NO DEBERÁN guardarse, ni en disco
+  ni en los registros: la página original, sus textos, imágenes, enlaces, valores, claves de sesión ni nombres de personas
+  o empresas. Los identificadores numéricos se cambian por otros inventados.
+- **RF-11.37d** Los textos, la marca y la empresa de la copia DEBERÁN ser inventados, y cada una de sus páginas DEBERÁ
+  decir «Copia de prueba».
+
+**Usarla**
+- **RF-11.38** Horma DEBERÁ servir la copia dentro de sí misma, solo en modo prueba, con las mismas variantes del portal de
+  mentira (RF-11.16). Su página de «gracias» es inventada, porque la real solo se ve al enviar.
+- **RF-11.39** El adaptador de Teamtailor DEBERÁ devolver el `Formulario` común (RF-11.6). Los campos fijos DEBERÁN
+  reconocerse por su nombre interno, no por el texto visible. SI un campo obligatorio es de un tipo que no conoce, el
+  envío DEBERÁ quedar «Envíala tú»; uno voluntario, en blanco.
+- **RF-11.40** El canal DEBERÁ usar la interfaz `Canal` y el contenedor `navegador-envio` (RF-11.17 y 11.35d), con pasos
+  fijos y sin modelo. Ante un captcha, DEBERÁ parar sin tocarlo y pasar a «Envíala tú» (RF-11.14b). SI tras pulsar no
+  reconoce la confirmación, DEBERÁ quedar «sin confirmar» y NO DEBERÁ repetirse (RF-11.14).
+- **RF-11.41** El canal DEBERÁ elegirse por el portal de cada oferta: Teamtailor, contra su copia; las demás, contra el
+  portal de mentira. El registro del envío y Admin › Envíos DEBERÁN nombrarlo, y cada portal DEBERÁ vigilarse y
+  pausarse por separado (RF-11.23).
+- **RF-11.41b** Una oferta DEBERÁ reconocerse como de Teamtailor por su dirección o porque la ingesta la leyó de esa
+  fuente, aunque use el dominio de la empresa.
+
+**Cerrado al portal real**
+- **RF-11.42** Los portales reales a los que se puede escribir DEBERÁN estar en una lista del código, **vacía** en este
+  bloque. Fuera de ella, la API y el contenedor DEBERÁN rechazar cualquier dirección real, aunque `HORMA_ENVIO_MODO` valga
+  `real` y el portal figure como admitido en la base. Ninguna variable, pantalla ni dato DEBERÁ poder ampliarla: añadir un
+  portal pide un PR con el «sí» del abogado (DEP-04) y el OK de Mar.
+
+**Qué quita:** nada. Añade un canal detrás de la interfaz que ya existe: sin agente, tabla, migración, pantalla ni
+interruptor nuevos. El portal de mentira se queda, porque sirve a las ofertas de los demás portales y prueba lo común.
+
+### Criterios de aceptación (bloque J)
+- Una oferta de Teamtailor, también con dominio propio, recorre el envío entero contra la copia, con Chromium, sube los dos
+  PDF y guarda la captura.
+- Las ocho variantes acaban igual que en el portal de mentira; con captcha, «Envíala tú» sin tocar nada.
+- Con `HORMA_ENVIO_MODO=real` y Teamtailor admitido en la base, no sale ninguna petición.
+- La copia no contiene textos, direcciones, correos, teléfonos ni nombres de la página original.
+- Leer el formulario y rellenarlo tarda menos de 30 s, sin contar la espera a la tanda.
+
+### Fuera de alcance (bloque J)
+Enviar a Teamtailor; vigilar cada día su formulario real; reconocer una oferta pegada a mano con dominio propio; Personio y
+los demás portales; cuentas y contraseñas (F9-D5).
+
+### Riesgos (bloque J)
+| Riesgo | Qué lo acota |
+|---|---|
+| La copia no prueba que el envío real funcione: «gracias», subida y comprobaciones del servidor no se ven | El ensayo real con Mar (PRD, paso 10); lo dudoso queda «sin confirmar» |
+| El formulario cambia, o cada empresa lo adapta | Falla cerrado: no reconoce y no envía. Vigilar el real, al abrirlo |
+| Teamtailor o una empresa no admite el envío automático | Cerrado por código hasta DEP-04 (RF-11.42) |
+| El formulario trae captcha | El canal se queda en «Envíala tú»: se avisa a Mar antes de seguir construyendo |

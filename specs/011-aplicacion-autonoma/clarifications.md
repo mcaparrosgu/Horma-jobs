@@ -1,7 +1,7 @@
 ---
 type: clarifications
 title: aplicacion-autonoma — Aclaraciones
-description: Decisiones que sostienen la parte 2 de la spec 011 (paso 7 del PRD, envío y correo en modo prueba) — las ya tomadas en F3, F9, F4 y el PRD, las que Mar cierra al especificarla (desde D-178) y los supuestos. La parte 1 no tiene aclaraciones propias.
+description: Decisiones que sostienen la parte 2 y el bloque J de la parte 3 (canal de Teamtailor sobre una copia, D-429) de la spec 011 (paso 7 del PRD, envío y correo en modo prueba) — las ya tomadas en F3, F9, F4 y el PRD, las que Mar cierra al especificarla (desde D-178) y los supuestos. La parte 1 no tiene aclaraciones propias.
 tags: [clarify, envio, correo, formularios, rgpd, despliegue]
 status: active
 sources: [../prd.md, ../constitution.md, ../system.md, ../012-matcher-puestos/spec.md, ../013-calidad-cv-carta/spec.md, ../014-ingesta-vigilancia/spec.md]
@@ -169,7 +169,7 @@ pasan a después de la prueba con las cinco personas. Cambia el cuándo, no el q
 - **Los lectores de alertas** (T48 y T49) se quedan en `main`: no son de reserva, son del bloque que viene.
 
 ## Fuera de esta parte (parte 3 o más adelante)
-Modo real, primer portal y sus condiciones (DEP-07); escribir a empresas por correo (RES-05); confirmar las primeras
+Modo real (el primer portal y sus condiciones, en el bloque J); escribir a empresas por correo (RES-05); confirmar las primeras
 tandas, si lo pide la asesoría; canal con contraseñas (F9-D5); Greenhouse y API de
 Recruitee (F9-D4); «Conectar Outlook» y «Conectar Gmail» (aparcados para cuando haya usuarias, D-309); extensión de navegador; marca de «generado con IA» (F9-D7).
 
@@ -255,3 +255,52 @@ los 8 supuestos del 12-dic, o cambio alguno?» (el octavo, en la 015: frases par
   envío; Horma solo avisa a la administradora.
 - **Sin verificar, con un correo real** (T47): que SES ponga el destinatario en la cabecera `Received` del objeto de
   S3 (el aviso web ya lo trae) y que las copias lleguen a Gmail y Outlook.
+
+## Bloque J · canal de Teamtailor sobre una copia (parte 3; 28-dic)
+Ya decidido: se construye antes del 6-ene (D-422), en el carril A (D-424), sin tocar el portal real (F17). El resto de la
+parte 3 (envío real) no se especifica aquí: espera a DEP-03, DEP-04 y el paso 9.
+
+### Decisión de Mar (por la coordinadora)
+**D-429:** el primer portal es Teamtailor, probado solo contra una copia de su formulario. Para hacerla se abre **una vez**
+un formulario público, sin rellenarlo ni enviarlo, y se guarda solo su estructura (campos, tipos y orden), con textos,
+marca y empresa inventados.
+
+### Condiciones leídas el 28-dic (DEP-07; no es dictamen legal)
+| | Teamtailor | Personio |
+|---|---|---|
+| Condiciones | [Del 2-may-2026](https://www.teamtailor.com/en/terms-and-conditions/): obligan a la empresa cliente y a sus empleados («The Customer and its representatives, such as employees (“Users”)»), no a candidatos ni visitantes. No hablan de robots ni de envío automático. El final del anexo de datos, solo resumido | [Generales](https://www.personio.com/terms/): sin leer; responden 429 a la lectura automática y no se rodeó |
+| Prohíben | A esos «Users»: «copy, reproduce, alter, modify…» el servicio y «work around, bypass or circumvent any of the technical limitations of the Service» | Sin leer |
+| Señales | [`robots.txt`](https://career.teamtailor.com/robots.txt) abierto a las ofertas, `ai-input=yes`; [nota del 28-may-2026](https://www.teamtailor.com/en/productnews/agent-ready-career-sites/): los agentes pueden «guide candidates straight to your application form», no enviarlo | Su [política de API](https://developer.personio.de/page/api-security-policy-and-api-use-policy) es para socios |
+| Ofertas de España (prueba de ingesta, 28 y 29-nov) | 2.311, de 50 empresas | 66, de 19 empresas |
+
+**Que callen no es un permiso.** Lo resuelve el abogado (DEP-04; dosier de F25, pregunta 12), y cada empresa puede tener
+además sus propias condiciones. D-237 (leer sus ofertas «sin copiar») no cambia.
+
+### Comprobado en el código (28-dic, `0786850b`)
+| Qué | Dónde | Qué implica |
+|---|---|---|
+| El envío va siempre al portal de mentira, escrito a mano | `services/aplicar.py` (3 sitios), `services/portales.py`, `canales/navegador.py` | Hay que elegir canal por oferta |
+| Con `HORMA_ENVIO_MODO=real`, el guardia de la API deja pasar cualquier dirección; hoy lo frenan el contenedor y que el destino está escrito a mano | `canales/guardia.py`, `navegador_envio/__init__.py` | Hace falta un cierre que no dependa de la configuración (RF-11.42) |
+| El lector común no entiende botones de opción (`radio`) ni etiquetas que envuelven su campo | `tools/leer_formulario.py` | Se amplía si la copia los trae |
+| `envios.portal` y `portales_envio` ya existen, y el paso es un `jsonb` | Migraciones 0058 a 0062 | **Sin migración** (la 0078 queda libre) |
+| De las 2.311 ofertas, solo 729 tienen dirección de teamtailor.com; las demás, el dominio de la empresa | `resolver_destino`; prueba de noviembre | Se reconocen por su fuente (RF-11.41b) |
+| Las pruebas con Chromium se saltan en la CI: no instala Playwright | `ci.yml`; `test_s11_envio_f_pasos.py` | Un paso nuevo en la CI, sin Docker en el PC de Mar |
+
+### Supuestos de Opus del bloque J (D-262)
+Los que cambian lo que ve Mar, con ◆.
+
+- ◆ **En modo prueba, una oferta de Teamtailor va contra la copia** y las demás siguen contra el portal de mentira. El
+  registro lo dice: «Canal: Teamtailor (copia de prueba)».
+- ◆ **Dominios propios de empresa, dentro:** la oferta que la ingesta leyó de la fuente Teamtailor es de Teamtailor, sea
+  cual sea su dirección. Cuesta ~2 h. Con el envío automático encendido entran más ofertas en la regla, con el mismo
+  tope diario. Una oferta pegada a mano con dominio propio no se reconoce. Si el bloque se alarga, es lo primero que sale.
+- ◆ **Lo que se abre** es una vacante de la propia Teamtailor (`career.teamtailor.com`), no de una empresa cliente. Antes se
+  leen su `robots.txt` y su lista pública de vacantes, para elegirla; el formulario, una sola vez.
+- **La página de «gracias» no se puede copiar:** solo sale al enviar. La de la copia es inventada, y la real se verá en el
+  ensayo con Mar. Hasta entonces, lo que no se reconozca queda «sin confirmar» y no se repite (RF-11.14).
+- **Los campos fijos se reconocen por su nombre interno,** no por el texto que se ve: así valen en cualquier idioma.
+- **Sin agente nuevo:** las preguntas propias de la empresa siguen yendo a `rellenador-formulario`.
+
+### Sin comprobar (se sabe al hacer la copia)
+Si hay captcha, si el formulario tiene varios pasos o pide cuenta o código por correo, cómo sube los archivos y si su
+`robots.txt` deja abrir la página del formulario.
