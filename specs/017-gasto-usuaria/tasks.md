@@ -240,6 +240,28 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
   - **Cierre:** primera tanda medida, aquí, en D-378 y en T35 de la 012; `specs/system.md` (RT-06, RT-14 y RT-21: columnas,
     lotes de usuarias y borrado) y `specs/index.md` al día.
 
+### Y · `traza` (RF-17.53 a 17.59; D-298, D-426 y D-427) — carril B, ~1 día; 0 USD
+Una rama y un PR. 🔒 T21 en `main` (misma puerta, mismo `worker`). No espera a T22. Proveedor simulado en todos los tests.
+- [ ] T28 — 🛑 Aclaraciones, spec, plan y tareas del bloque Y, firmadas por Mar con su resumen de una página.
+- [ ] T29 — Guardar (RF-17.53 a 17.55, 17.58 y 17.59): migración 0077, `textos` en la puerta, `guardar_llamada`, registro de
+  tablas y borrados.
+  - **Test (qué guarda):** una candidatura de un administrador deja una traza por llamada, enlazada a su fila de
+    `llm_llamadas`; «Volver a leer» y el envío, también; una puntuación, ninguna; la misma candidatura de quien no es administrador,
+    ninguna; una llamada que falla deja su entrada y la salida nula; con un reintento, una fila con la última respuesta.
+  - **Test (privacidad):** con nombre, correo, teléfono y dirección sembrados, ninguno sale en `trazas`, y sí sus marcadores;
+    `_registro`, los registros y `llm_llamadas` siguen sin texto; otro usuario no lee la fila (RLS) y la app sigue sin leer
+    `llm_llamadas`.
+  - **Test (borrar):** a los 31 días no está y a los 29 sí; desaparece al borrar la candidatura, un CV o la cuenta; sale en
+    «Descargar mis datos»; `test_registro_duenas` en verde; `downgrade` y `upgrade` seguidos funcionan.
+  - **Test (no estorba):** si guardar la traza falla, la candidatura acaba `lista` y su gasto queda guardado una sola vez.
+- [ ] T30 — Ver (RF-17.56 y 17.57): las dos rutas y el apartado en Costes.
+  - **Test:** 403 sin ser administrador; 404 con la candidatura de otro, aunque quien mire sea administrador; filas en orden, con
+    su suma; un texto con `<script>` se ve como texto; sin trazas, su mensaje. Capturas a 1280 y 390 px, claro y oscuro, con una
+    traza inventada en `tests/capturas_datos.py`, cerrada y abierta.
+- [ ] T31 — Cierre: `specs/system.md` (tabla `trazas`; RT-06, dónde vive el texto), la nota de RF-15.24 y `specs/index.md` al día;
+  suite en verde y PR. Tras publicarla, con la siguiente candidatura que Mar prepare: se ve entera, se abre en menos de 2 s y se
+  anota aquí cuánto ocupa.
+
 > **Relevo (10-dic, 18:20; carril A).** Fusionados en `main`: #140, #141 (016, T18) y #142 (cierre de la 013). Sin fusionar
 > hasta el 16-dic: #138 y #139. T11, medido (falta anotarlo en el PRD, paso 8). Siguiente, por este orden:
 > 1. Puntuación al dictar (D-319; 016; rama desde `main`; eval ~0,05 USD).
