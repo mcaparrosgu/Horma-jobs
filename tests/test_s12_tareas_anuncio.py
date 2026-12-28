@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import text
 from test_f8_e_puntuar import app, entrar, perfil_hecho, usuaria  # noqa: F401
 
+from horma.agents.matcher.agent import Matcher
 from horma.evals import _respuestas_ofertas, correr_set
 from horma.flows import leer_tareas, procesar_oferta, recomendar
 from horma.llm.proveedor import Respuesta
@@ -226,3 +227,25 @@ def test_en_el_eval_los_requisitos_de_un_caso_sin_etiquetar_no_cuentan():
     respuesta["oferta"]["requisitos"] = ["experiencia en atención al cliente"]
     r = correr_set("ofertas", raiz=RAIZ / "evals", solo=caso.name, proveedor=ProveedorSimulado([respuesta]))
     assert r["adversarias"] == 1.0 and r["detalle"][0]["fallos"] == []
+
+
+# --- RF-12.46: sin tareas, el modelo recibe lo mismo que antes de tenerlas --------------------------
+def _peticion(tareas):
+    prov = ProveedorSimulado([{"matches": [_match(1)]}])
+    leer = (lambda ids: {1: tareas}) if tareas else None
+    recomendar.crear(proveedor=prov, leer_tareas=leer).run(
+        {"perfil": _perfil(), "preferencias": Preferencias().model_dump(mode="json"),
+         "candidatas": [_candidata(1)]})
+    return prov.llamadas[0]
+
+
+def test_sin_tareas_la_peticion_al_matcher_no_las_nombra():
+    p = _peticion(None)
+    assert p["sistema"] == Matcher.prompt()
+    assert "tareas`" not in p["sistema"] and '"tareas"' not in p["usuario"]
+
+
+def test_con_tareas_se_suma_su_apartado_al_prompt():
+    p = _peticion(["Preparar pedidos"])
+    assert p["sistema"].startswith(Matcher.prompt()) and "`tareas`" in p["sistema"]
+    assert '"tareas":["Preparar pedidos"]' in p["usuario"]

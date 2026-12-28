@@ -22,7 +22,12 @@ class Agente(Generic[E, S]):
             encoding="utf-8")
 
     @classmethod
+    def prompt_para(cls, entrada: E) -> str:
+        """El prompt de esta llamada. Un agente puede sumar un apartado según lo que reciba."""
+        return cls.prompt()
+
+    @classmethod
     def run(cls, entrada: E, proveedor: Proveedor | None = None) -> S:
         """Sin estado, sin E/S de datos, sin llamar a otros agentes (RT-01, RT-13)."""
-        return completar(agente=cls.nombre, prompt=cls.prompt(), entrada=entrada,
+        return completar(agente=cls.nombre, prompt=cls.prompt_para(entrada), entrada=entrada,
                          esquema_salida=cls.salida, modelo=cls.modelo, proveedor=proveedor)
