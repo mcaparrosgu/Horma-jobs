@@ -184,7 +184,7 @@ details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 
   .linea-lector h4{ grid-column: 1; margin: 0; }
   .linea-lector > :not(h4){ grid-column: 2; }
 }
-.panel-desplegado, .leer{ background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-panel); padding: 16px 20px; margin: 0 0 1rem; }
+.leer{ background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-panel); padding: 16px 20px; margin: 0 0 1rem; }
 .tarjeta > .leer{ background: transparent; box-shadow: var(--shadow-card); margin: 0 0 8px; padding: 0 16px; }
 .leer summary{ font-weight: 600; }
 .datos-delicados{ background: var(--surface-2); border-radius: var(--radius-panel); padding: 8px 12px; overflow-wrap: anywhere; }
@@ -231,7 +231,6 @@ details[open] > summary::after, [aria-expanded="true"] > .chevron::after, .chevr
 .chevron{ display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; background: transparent; color: var(--ink); border: 0; }
 .chevron::after{ margin-left: 0; }
 .chevron:hover{ background: var(--surface-2); filter: none; color: var(--ink); }
-.fila-desplegable{ cursor: pointer; }
 
 /* ── Barra de compatibilidad ── */
 .nota{ display: flex; align-items: center; gap: 12px; }
@@ -252,7 +251,7 @@ button.ayuda::before{
 button.ayuda{ font-size: 0; }
 button.ayuda:hover{ background: var(--surface-2); filter: none; color: var(--ink); }
 .explicacion{ position: relative; display: inline-block; vertical-align: middle; margin-left: 0.25rem; }
-.ayuda-globo, .ayuda-texto{
+.ayuda-globo{
   position: absolute; left: 0; top: 100%; z-index: 20; width: 16rem; max-width: 80vw; white-space: normal; font-weight: 400;
   font-family: var(--f-body); text-transform: none; letter-spacing: normal; font-size: 14px; line-height: 1.4;
   background: var(--surface); color: var(--ink); border-radius: var(--radius-panel); box-shadow: var(--shadow); padding: 10px 12px;
@@ -385,12 +384,6 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 .cv-texto{ white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; margin: 0.5rem 0 0; }
 .version{ margin: 0.5rem 0; }
 .version > summary{ font-size: 0.92rem; }
-.lineas-version{ margin: 0.5rem 0; font-size: 0.88rem; }
-.linea-version{ margin: 0; padding: 0.05rem 0.4rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
-.linea-anadida{ background: var(--surface-2); font-weight: 600; }
-.linea-anadida::before{ content: "+ "; }
-.linea-quitada{ color: var(--muted); text-decoration: line-through; }
-.linea-quitada::before{ content: "− "; }
 
 /* ── Tablero de candidaturas ── */
 /* Objetivo de 44 px (RF-6.7b): la zona de clic crece hacia arriba y el texto y la línea no se mueven. */
@@ -440,7 +433,6 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 
 .solo-lector{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.ocultar-movil{ display: initial; }
 
 /* Perfil en pestañas (spec 021, RF-21.17) y «Sube tu CV» (RF-21.20). */
 .vistas-perfil{ min-width: 0; }
@@ -454,8 +446,8 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 #subir{ grid-template-columns: minmax(0, 1fr); }
 .aviso-ia > p, .aviso-ia details > p{ margin: 0; }
 #subir-otro .fila{ align-items: end; }
-.fila.linea-ayuda, .fila.linea-salida{ display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1rem; }
-.linea-ayuda .boton-texto, .linea-salida .boton-texto{ padding-left: 0; padding-right: 0; width: auto; flex: none; }
+.fila.linea-salida{ display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1rem; }
+.linea-salida .boton-texto{ padding-left: 0; padding-right: 0; width: auto; flex: none; }
 .mas-acciones[open]{ flex-basis: 100%; }
 @media (max-width: 900px){
   .apartados-perfil a{ flex: 1 1 auto; padding: 0 6px; }
@@ -699,7 +691,6 @@ main.ancho.lectura{ max-width: 40rem; }
 .de-usuario form{ width: min(30rem, 70vw); }
 .conversacion .de-usuario .fila.acciones-turno{ display: flex; justify-content: flex-end; }   /* también en el móvil, en una fila */
 #entrevista-cuerpo > button{ margin-bottom: 12px; }
-#n-entrevista:empty{ display: none; }   /* sin pendientes, sin recuadro vacío */
 #entrevista-contar > button{ margin-top: 12px; }   /* separado de la fila de arriba */
 @media (max-width: 600px){ #entrevista-contar > button, #entrevista-cuerpo > button{ width: 100%; } }
 .dictado .fila > .boton-icono.primario{ margin-left: auto; }
