@@ -35,3 +35,13 @@ def test_el_titulo_de_un_grupo_va_dentro_de_su_zona():
     titulo = reglas_de("fieldset.grupo > legend")
     assert "float: left" in titulo and "width: 100%" in titulo
     assert "clear: both" in reglas_de("fieldset.grupo > legend + *")
+
+
+# --- alineación -----------------------------------------------------------------------------------
+def test_la_flecha_va_a_la_derecha_aunque_el_contador_este_oculto():
+    regla = reglas_de("details > summary:has(> .estado:not(:empty):not([hidden]))::after")
+    assert "margin-left: 10px" in regla
+
+
+def test_el_boton_de_subir_archivos_mide_como_los_demas():
+    assert "font-size: 1rem" in reglas_de(".selector-archivo")
