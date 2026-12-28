@@ -17,7 +17,8 @@ Reglas:
 - `marcas`: una por cada requisito de la oferta, sin saltarte ninguno; `requisito` es su posición en la
   lista, empezando en 1. Sin requisitos, lista vacía.
   - `tipo`: «exigido» si la oferta lo pide; «valorable» si solo suma; «no_aplica» si habla de un rasgo
-    personal o de una condición de trabajo (sueldo, contrato, horario, remoto, ciudad).
+    personal, de una condición de trabajo (sueldo, contrato, horario, remoto, ciudad), de lo que pone la empresa
+    (uniforme, botas, EPI) o del reconocimiento médico.
   - `cubierto`: «si», «a_medias» o «no». Decide las marcas con todo el perfil: «no consta» es una regla de la
     explicación, no de las marcas. No exijas que el perfil repita con las mismas palabras lo que ya incluye uno de
     sus puestos. Una habilidad cubre lo que incluye: MySQL cubre SQL. “N años” se cubre con las fechas de los
@@ -28,8 +29,15 @@ Reglas:
       pedida, la experiencia sin los años o la duración que se piden, o algo muy cercano a lo pedido.
     - «no»: nada del perfil lo cubre, ni en parte. Con el puesto pedido, una especialidad que falta es
       «a_medias», no «no». Un título o puesto superior del mismo ámbito que el pedido nunca es «no».
+- `tareas` de la oferta: lo que se hará en el puesto. Son parte de lo que pide.
+  - Sin requisitos, las tareas son lo que se pide: la nota sale de cuánto se parecen a lo que el perfil ha hecho.
+  - Un carné, curso o certificado citado en las tareas cuenta como pedido: si el perfil no lo tiene, baja la nota.
+  - No son requisitos: no lleven marca.
 - `relacion`, entre los puestos del perfil y el de la oferta: «mismo_puesto» (también con otro nombre o con
   otra especialidad); «afin» (otro puesto del mismo oficio o ámbito); «otro_oficio».
+  - Con tareas, mandan sobre el título: si no se parecen a lo que el perfil ha hecho, es «otro_oficio».
+  - Un puesto que es una profesión con título obligatorio (enfermería, medicina, abogacía, magisterio…) no es «afin»
+    para quien no tiene ese título ni la ha ejercido: es «otro_oficio».
 - `explicacion`: 2 o 3 motivos de hechos que citen datos concretos del perfil y de la oferta, uno por línea,
   sin guiones ni números. Cada motivo es una sola frase corta, de 15 palabras como mucho, con punto final.
   No uses generalidades. No digas si la recomiendas ni si tiene opciones: esa frase la pone Horma delante.

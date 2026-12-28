@@ -45,6 +45,14 @@ _ESTUDIOS = re.compile(
 _PERMISO_DE_CONDUCIR = re.compile(r"(imprescindible )?(permisos?|carnet|carne) (de )?condu")
 _CARGO = re.compile(r"(jef[ea]|coordinadora?|gestora?|responsable|encargad[oa])\b")
 _ENLACES = {"de", "del", "la", "el", "en"}
+_TECNICO_EN = re.compile(r"(titulo de )?tecnic[oa]( superior)? en ")
+_UNIVERSITARIO = re.compile(r"(grado(?! (medio|superior))|licenciatura|diplomatura|master|doctorado|"
+                            r"ingenieria)\b")
+# Palabras de un título que no dicen de qué es.
+_DE_TITULO = {"grado", "licenciatura", "diplomatura", "master", "doctorado", "ingenieria", "tecnico",
+              "tecnica", "superior", "universitario", "universitaria", "universidad", "especialidad",
+              "especializado", "titulo", "general", "atencion", "gestion", "sistemas", "servicios",
+              "personas"}
 # Profesiones que no se ejercen sin título: cómo empieza el puesto y qué título o certificado las acredita.
 _PROFESIONES = {
     "enfermeria": (r"enfermer[oa]\b", r"enfermer"),
@@ -84,6 +92,26 @@ def _son_estudios(requisito: str) -> bool:
     return bool(_ESTUDIOS.match(plano)) and "experiencia" not in plano
 
 
+def _ambito(texto: str) -> set[str]:
+    return {p[:6] for p in re.findall(r"[a-z]+", texto) if len(p) >= 5 and p not in _DE_TITULO}
+
+
+def le_falta_el_tecnico(marcas: list[Marca], requisitos: list[str], titulo: str | None,
+                        perfil: PerfilCiego) -> bool:
+    """¿Exige «Técnico en…», no lo tiene entero y tampoco un título universitario de lo mismo? (D-415)"""
+    for m in marcas:
+        if m.tipo != "exigido" or m.cubierto == "si":
+            continue
+        pedido = _plano(_MARCA_GENERO.sub("", requisitos[m.requisito - 1]))
+        if not _TECNICO_EN.match(pedido) or "experiencia" in pedido:
+            continue
+        lo_pedido = _ambito(f"{pedido} {_plano(titulo or '')}")
+        if not any(_UNIVERSITARIO.match(t := _plano(f.titulo)) and _ambito(t) & lo_pedido
+                   for f in perfil.formacion):
+            return True
+    return False
+
+
 def dice_sus_carnes(perfil: PerfilCiego) -> bool:
     """Sin este dato, un permiso marcado «no» solo significa que no consta (D-407)."""
     textos = perfil.model_dump(exclude={"taxonomia"}).values()
@@ -103,14 +131,16 @@ def relacion_que_cuenta(relacion: str, titulo: str | None, prefs: Preferencias, 
 def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[str],
                 nivel_oferta: str | None, nivel_perfil: str | None, con_experiencia: bool,
                 con_tu_nombre: bool = False, marcado: bool = False, con_carne: bool = False,
-                mixto: bool = False, cargo_ajeno: bool = False, sin_profesion: bool = False) -> int:
+                mixto: bool = False, cargo_ajeno: bool = False, sin_profesion: bool = False,
+                sin_tecnico: bool = False) -> int:
     permisos = [m for m in marcas
                 if m.tipo == "exigido" and _PERMISO_DE_CONDUCIR.match(_plano(requisitos[m.requisito - 1]))]
     if not con_carne and any(m.cubierto != "si" for m in permisos):
         # D-413: «no» solo dice que no consta; se acota como si lo tuviera, sin pasar de «Compatible».
         con_el = [m.model_copy(update={"cubierto": "si"}) if m in permisos else m for m in marcas]
         acotada = acotar_nota(nota, con_el, relacion, requisitos, nivel_oferta, nivel_perfil, con_experiencia,
-                              con_tu_nombre, marcado, con_carne, mixto, cargo_ajeno, sin_profesion)
+                              con_tu_nombre, marcado, con_carne, mixto, cargo_ajeno, sin_profesion,
+                              sin_tecnico)
         return min(acotada, TOPE_SIN_SABER_EL_CARNE)
     exigidos = [m for m in marcas if m.tipo == "exigido"]
     cercano = relacion in ("mismo_puesto", "afin")
@@ -157,7 +187,8 @@ def acotar_nota(nota: int, marcas: list[Marca], relacion: str, requisitos: list[
                         for r in (requisitos[m.requisito - 1] for m in exigidos if m.cubierto == "si"))
     if con_tu_nombre and solo_estudios and relacion == "afin":
         nota = min(nota, TOPE_OTRO_CON_TU_NOMBRE)
-    if any(m.cubierto != "si" and _es_titulo_exigido(requisitos[m.requisito - 1]) for m in exigidos):
+    if sin_tecnico or any(m.cubierto != "si" and _es_titulo_exigido(requisitos[m.requisito - 1])
+                          for m in exigidos):
         nota = min(nota, TOPE_SIN_EL_TITULO)
     if any(m.cubierto != "si" for m in permisos):  # aquí el perfil sí dice sus carnés
         nota = min(nota, TOPE_SIN_EL_TITULO)
@@ -239,11 +270,13 @@ def nota_acotada(m: dict, oferta: Oferta, perfil: PerfilCiego, prefs: Preferenci
     marcado = casa_con_puestos(oferta.titulo, prefs.puestos, familia_oferta=oferta.taxonomia.familia,
                                familia_perfil=tax.familia if tax else None, sinonimos=prefs.sinonimos)
     propios = [e.puesto for e in perfil.experiencias]
-    return acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
+    marcas = [Marca.model_validate(x) for x in m["marcas"]]
+    return acotar_nota(m["nota_modelo"], marcas, relacion,
                        oferta.requisitos, oferta.taxonomia.nivel, tax.nivel if tax else None,
                        bool(perfil.experiencias),
                        nombra_tu_puesto(oferta.titulo, propios, prefs.puestos, prefs.sinonimos), marcado,
                        dice_sus_carnes(perfil),
                        es_titulo_mixto(oferta.titulo, prefs.puestos, prefs.sinonimos),
                        es_cargo_ajeno(oferta.titulo, prefs.puestos + propios, prefs.sinonimos),
-                       le_falta_la_profesion(oferta.titulo, perfil, prefs.puestos, prefs.sinonimos))
+                       le_falta_la_profesion(oferta.titulo, perfil, prefs.puestos, prefs.sinonimos),
+                       le_falta_el_tecnico(marcas, oferta.requisitos, oferta.titulo, perfil))

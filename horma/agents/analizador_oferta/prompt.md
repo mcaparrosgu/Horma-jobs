@@ -20,6 +20,12 @@ auditoría: `generica`, `fraude`, `senales_fraude` y `dominio_empresa`.
   tal cual está escrito en el texto (no lo inventes ni lo completes). `trato`: `sra` o `sr` solo si el texto
   deja claro cuál («nuestra técnica de selección», «el responsable de personal»); si no está claro, nulo.
   Sin nombre en el texto, `persona_seleccion` es nulo. Un correo o un teléfono no son un nombre.
+- `requisitos`: lo que la persona tiene que tener o saber para el puesto (estudios, títulos, experiencia,
+  conocimientos, carnés, cursos, certificados, capacidades concretas). No son requisitos las tareas, lo que pone la
+  empresa (uniforme, botas, EPI, herramientas, formación a su cargo) ni el reconocimiento médico.
+- `tareas`: lo que la persona hará en el puesto. Cada una, un fragmento del texto copiado letra por letra, sin
+  resumir ni reescribir y sin salirse de su línea; 12 como mucho. Si el texto no dice qué se hará, lista vacía.
+  La descripción de la empresa, las condiciones y lo que se ofrece no son tareas.
 - `idiomas`: los idiomas que se piden, en español y en minúsculas.
 - `modalidad`: `remoto` si el texto dice que se trabaja en remoto y no exige ninguna presencialidad;
   `hibrido` si exige ir alguna vez a una oficina o sede, aunque sea ocasional (p. ej. «un día al mes

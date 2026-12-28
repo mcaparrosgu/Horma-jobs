@@ -91,6 +91,19 @@ de la usuaria se calculan al pedir la lista, sin guardar nada nuevo.
   primero en la guía.
 - **Landing:** se revisa lo que dice de la compatibilidad.
 
+## T · Tareas del anuncio (RF-12.43 a 12.47, D-415) — rama `matcher-tareas`
+- **Datos:** `OfertaExtraida.tareas`; columna `ofertas.tareas` (jsonb, migración 0073). `NULL` = analizada antes de la 0073, sin leer;
+  `[]` (por defecto) = sin tareas. `completas(…, con_tareas=True)` solo en las tres tareas del worker que puntúan.
+- **Lectura:** `origen_oferta.con_origen` deja las literales; `guardar`, `heredar_analisis` y `borrar_texto_sin_copiar`
+  la tratan como los demás campos del análisis.
+- **Relectura:** `flows/recomendar` recibe `leer_tareas(ids) -> {id: tareas}` (el flujo sigue sin base de datos); el
+  `worker` la pone: el `analizador-oferta` entero, en paralelo, y guarda solo `tareas` con la sesión del sistema.
+  El gasto entra en la tarea y en su tope (150 ofertas: ~0,09 USD de 1).
+- **Nota:** `prompt.md` del `matcher`; en código, «Técnico en…» (RF-12.35, 10) y las tareas en `comprobar_motivos`.
+- **Coste:** releer ~0,0006 USD por oferta; puntuar, +~0,0005 por oferta. Medir: 2 pasadas de 60 y la puerta de 3
+  (~4 USD), examen ~0,2; tope 5 USD (D-415).
+- **Supuestos:** el tope de 5 USD incluye los 0,45 ya gastados del examen de 30; no se cambia ninguna pantalla.
+
 ## Costes
 Estimación con la última medición real (21 casos, 0,26-0,33 USD: ~0,0125-0,016 por caso). Los evals reales
 suelen costar más de lo estimado: cada gasto se confirma con Mar antes.

@@ -266,7 +266,9 @@ decisiones y los supuestos están en [clarifications.md](./clarifications.md); l
      perfil y algo más («camarero de pisos» para un camarero): máximo 29. Salvo (D-410) que otra parte del título,
      tras «y» o «/», sea un puesto marcado en «Qué buscas» («recepción» cuenta como recepcionista).
   10. (D-402, D-413) Un título exigido «no» o «a medias»: máximo 29. Es título lo mismo que en la regla 4 y lo que
-      empieza por «titulación». (D-407) Lo mismo un permiso
+      empieza por «titulación». (D-415) También «Técnico en…» o «Técnico superior en…» sin pedir experiencia, salvo que
+      el perfil tenga un título universitario del mismo ámbito (comparte una palabra con el requisito o con el título de
+      la oferta: una enfermera con grado ante «Auxiliar de enfermería»). (D-407) Lo mismo un permiso
       de conducir exigido «no» o «a medias» (el requisito empieza por permiso o carnet de conducir), si el perfil
       dice qué carnés tiene. (D-413) Sin ese dato, se acota como si ese permiso saliera «sí», con máximo 69.
   11. (D-413) Ningún exigido que aplique y el título, partido por «y», «/» o «|», tiene una parte que es un puesto
@@ -297,7 +299,8 @@ umbrales (D-113).
 - **RF-12.38** ANTES DE guardar una explicación, el sistema DEBERÁ comprobar en código cada motivo y rechazar el que:
   a) dé a un puesto o título un periodo que no es el suyo, o un solo periodo a dos con fechas distintas (D-135);
   b) hable de las tareas de un puesto sin descripción, o junte las de un puesto con otro (D-112, D-134);
-  c) dé por pedido algo que no está en los requisitos ni en los idiomas de la oferta, aunque esté en su título (D-115).
+  c) dé por pedido algo que no está en los requisitos, los idiomas ni las tareas de la oferta, aunque esté en su título
+     (D-115, D-415). En b) no cuentan las tareas que el motivo atribuye a la oferta, no a un puesto.
   - **RF-12.38a** Un motivo rechazado DEBERÁ quitarse. SI quedan menos de dos, ENTONCES la oferta DEBERÁ pedirse otra
     vez, una sola, en la misma llamada que las citas de RF-12.19; SI vuelve a fallar, la explicación se retira con «Sin
     explicación comprobada». La nota NO DEBERÁ cambiar.
@@ -313,6 +316,25 @@ umbrales (D-113).
 - **RF-12.42** SI su CV dice «valenciano», ENTONCES sus motivos y citas DEBERÁN decir «valenciano», no «catalán», salvo
   que la oferta pida catalán. SI la oferta pide español y el CV no lo lista, ENTONCES ese requisito DEBERÁ salir «no
   aplica» (S17).
+
+### I · Tareas del anuncio (D-415)
+Muchos anuncios no piden requisitos: cuentan lo que se hará. Quita: nada.
+
+- **RF-12.43** `analizador-oferta` DEBERÁ devolver `tareas`: las frases del anuncio con lo que hará la persona, copiadas
+  tal cual, 12 como mucho; vacío si no lo dice. Solo se guardan las que están literalmente en el texto (RT-08).
+- **RF-12.44** `requisitos` DEBERÁ recoger lo que la persona tiene que tener o saber. NO son requisitos las tareas, lo que
+  pone la empresa (uniforme, botas, EPI, herramientas, formación) ni el reconocimiento médico.
+- **RF-12.45** CUANDO se vaya a puntuar una oferta analizada sin tareas, el sistema DEBERÁ releer su texto, tanda a tanda
+  y las de una tanda a la vez, antes de llamar al `matcher`, y guardar solo las tareas: las notas guardadas apuntan a
+  los requisitos por su posición. SI no hay texto o la relectura falla, ENTONCES se puntúa sin tareas. La relectura
+  DEBERÍA sumar 10 s como mucho a la primera tanda.
+  - **RF-12.45a** De una fuente «sin copiar» las tareas NO DEBERÁN guardarse: son un extracto (RF-14.16b).
+- **RF-12.46** El `matcher` DEBERÁ usar las tareas: sin requisitos, son lo que se pide; SI no se parecen a la experiencia
+  de la persona, `relacion` es «otro_oficio»; una profesión con título obligatorio no es «afín» sin él; los carnés y
+  cursos que citen las tareas pesan. Un requisito de equipamiento o de reconocimiento médico (ofertas analizadas antes)
+  es «no aplica».
+- **RF-12.47** Las tareas DEBERÁN llegar solo al `matcher` (y al revisor del eval): CV, carta, entrevista y formularios
+  no cambian.
 
 ## Criterios de aceptación (puerta de salida del paso 2)
 - Un CV que solo nombra «Excel» como habilidad no trae «Controller financiero» marcado. Cada puesto marcado cita
