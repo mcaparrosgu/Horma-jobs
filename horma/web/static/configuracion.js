@@ -20,13 +20,15 @@ async function pintarConsentimientos() {
   }
   const lista = nodo("ul", null, "lista-enlaces");
   for (const c of r.datos) {
-    const fila = nodo("li", null, "fila");
-    fila.append(nodo("span", `${TIPOS_CONSENTIMIENTO[c.tipo] || c.tipo} · dado el ${fechaCorta(c.dado_en)}`));
+    const fila = nodo("li", null, "linea");
+    const texto = nodo("p", TIPOS_CONSENTIMIENTO[c.tipo] || c.tipo, "dato");
+    texto.append(nodo("span", ` · permiso dado el ${fechaCorta(c.dado_en)}`, "suave"));
+    fila.append(texto);
     fila.append(boton("Retirar", async () => {
       const q = await api(`/api/cuenta/consentimientos/${c.id}/retirar`, { metodo: "POST" });
       if (q.ok) pintarConsentimientos();
       else avisar(q.motivo, true);
-    }, "secundario"));
+    }, "boton-texto"));
     lista.append(fila);
   }
   caja.replaceChildren(lista);
@@ -37,6 +39,21 @@ function boton(texto, alClic, clase) {
   b.type = "button";
   b.addEventListener("click", alClic);
   return b;
+}
+
+// Quién ha entrado (RF-21.21): el nombre que ya está guardado y el correo de la sesión; sin nombre, solo el correo.
+async function pintarQuien(correo) {
+  const r = await api("/api/perfil/contacto");
+  const nombre = r.ok ? r.datos.nombre : null;
+  if (!nombre && !correo) return;
+  $("cuenta-quien").textContent = nombre || correo;
+  $("cuenta-entrada").textContent = nombre && correo ? `${correo} · entras con Google` : "entras con Google";
+}
+
+async function pintarEnvio() {
+  const r = await api("/api/envio");
+  if (!r.ok) return;
+  $("envio-estado").textContent = `· ${!r.datos.activo ? "apagado" : r.datos.pausado ? "en pausa" : "encendido"}`;
 }
 
 function activarBorrado() {
@@ -54,15 +71,19 @@ function activarBorrado() {
   if (location.hash === "#ajustes-envio") return location.replace("/envio-automatico");
   const yo = await arrancar("/cuenta");
   if (!yo) return;
-  $("cuenta-entrada").textContent = yo.correo ? `Has entrado con ${yo.correo}.` : "Has entrado con tu cuenta de Google.";
+  pintarQuien(yo.correo);
+  pintarEnvio();
   activarBorrado();
   $("salir").addEventListener("click", async () => {
     await fetch("/auth/logout", { method: "POST", headers: { "X-CSRF-Token": csrf } });
     location.href = "/";
   });
   const { tengo, forma, estado } = formularioCodigo(async () => {});
-  const botones = nodo("div", null, "acciones-datos");
-  botones.append(tengo);
-  $("codigo").append(botones, forma, estado);
+  const linea = nodo("div", null, "linea");
+  linea.append(nodo("p", tengo.textContent, "dato"), tengo);
+  tengo.className = "boton-texto";
+  tengo.setAttribute("aria-label", `Usarlo: ${tengo.textContent.toLowerCase()}`);
+  tengo.textContent = "Usarlo";
+  $("codigo").append(linea, forma, estado);
   pintarConsentimientos();
 })();

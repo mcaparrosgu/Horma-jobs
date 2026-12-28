@@ -134,3 +134,40 @@ def test_en_candidaturas_solo_el_primer_boton_de_la_lista_lleva_color():
 def test_la_accion_de_cada_pantalla_va_marcada_para_ceder_el_color():
     assert 'boton("Aprobar y descargar", aprobarYDescargar, "primario")' in leer("candidatura.js")
     assert 'b.classList.toggle("primario", i === 0)' in leer("perfil.js")
+
+
+# --- D-432 · el orden de la portada, «Por hacer», «Tus datos» y «Cuenta» --------------------------
+def test_el_logo_de_la_portada_va_en_la_misma_columna_que_el_texto():
+    assert "max-width: 860px" in reglas_de("main.landing")
+    cabecera = reglas_de(".cabecera-portada")
+    assert "max-width: 860px" in cabecera and "margin: 0 auto" in cabecera
+
+
+def test_cada_tarea_va_en_una_linea_con_el_boton_al_final():
+    js = leer("perfil.js")
+    aviso = js.split("function avisoTarea(a)")[1].split("\n}\n")[0]
+    assert aviso.index('"Dar por visto"') < aviso.index('hueco ? "Añadir"')   # el botón, a la derecha
+    assert ".acciones-aviso button:not(.boton-texto)" in js
+    assert "acciones.prepend(descartar)" in js.split("function pregunta(p, i)")[1].split("\n}\n")[0]
+    html = leer("perfil.html")
+    assert html.index('id="t-por-hacer"') < html.index('id="ver-demas"') < html.index('id="lista-tareas"')
+    assert "display: flex" in reglas_de("#lista-tareas > li")
+
+
+def test_tus_datos_junta_lo_vacio_y_no_lleva_tarjetas_dentro():
+    js = leer("perfil.js")
+    assert '"Aún vacío: "' in js
+    assert "leer seccion-plegable" not in js
+    assert "Salen arriba en tus CV y cartas. La IA no los ve." in js
+    assert 'nodo("details", null, "leer")' not in js.split("function otrosResumenes")[1].split("function ")[0]
+
+
+def test_la_cuenta_dice_quien_eres_y_los_enlaces_legales_van_en_una_fila():
+    html, js = leer("configuracion.html"), leer("configuracion.js")
+    for trozo in ('api("/api/perfil/contacto")', 'api("/api/envio")', "entras con Google"):
+        assert trozo in js, trozo
+    assert html.index('id="cuenta-quien"') < html.index('id="salir"') < html.index('id="t-horma"')
+    pie = html.split('class="enlaces-legales"')[1].split("</ul>")[0]
+    for ruta in ("/privacidad", "/proveedores", "/condiciones", "/aviso-legal"):
+        assert f'href="{ruta}"' in pie
+    assert "display: flex" in reglas_de(".enlaces-legales")

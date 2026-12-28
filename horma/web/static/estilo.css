@@ -27,6 +27,7 @@ main.muy-ancho{ max-width: 1280px; }
   letter-spacing: var(--ls-head); text-decoration: none; color: var(--ink);
 }
 .cabecera .marca::before{ content: ""; width: var(--marca-h); height: var(--marca-h); background: var(--accent); -webkit-mask: url("/static/iconos/marca.svg") center / contain no-repeat; mask: url("/static/iconos/marca.svg") center / contain no-repeat; }
+.cabecera-portada{ max-width: 860px; margin: 0 auto; }   /* la misma columna que el texto (D-432) */
 .cabecera-portada .marca{ font-size: var(--fs-marca-portada); }
 .cabecera-portada .marca::before{ width: var(--marca-h-portada); height: var(--marca-h-portada); }
 @media (max-width: 900px){
@@ -392,7 +393,6 @@ dialog.ventana > header{ justify-content: space-between; align-items: center; di
 
 /* ── Tablero de candidaturas ── */
 /* Objetivo de 44 px (RF-6.7b): la zona de clic crece hacia arriba y el texto y la línea no se mueven. */
-.enlace-pagina{ margin: 0 0 1rem; }
 .panel > .subtitulo:first-child, .panel > h2:first-child{ margin-top: 0; }
 .panel .lista > li:first-child, .panel .lista-editorial > li:first-child{ padding-top: 0; }
 .lista-editorial > li.tarjeta{ margin: 0; }
@@ -644,13 +644,8 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
 }
 
 /* ── Cuenta (RF-15.17) ── */
-.acciones-datos{ display: flex; flex-wrap: wrap; gap: 12px; margin: 0.75rem 0; }
 .lista-enlaces{ list-style: none; margin: 0; padding: 0; }
 .lista-enlaces li{ margin: 0 0 0.5rem; }
-.lista-enlaces li.fila{ justify-content: space-between; }
-@media (max-width: 600px){
-  .acciones-datos > *{ flex: 1 1 100%; justify-content: center; text-align: center; }
-}
 
 /* ── Textos legales (RF-15.21) ── */
 .texto-legal h2{ margin-top: 1.5rem; }
@@ -734,5 +729,26 @@ main.ancho.lectura{ max-width: 40rem; }
 .ancho-propio{ justify-self: start; align-self: start; }
 /* «Añadir», con el ancho de un botón y separado de la sección siguiente (RF-20.5, 9). */
 #mi-perfil [data-anadir]{ justify-self: start; }
-#mi-perfil section + section, #mi-perfil section + details{ margin-top: 16px; }
-.fila.fila-junta{ row-gap: 0; margin-top: 0; }
+/* Una línea por cosa (RF-21.18, 21.18b y 21.21, D-432): el texto y, a la derecha, su enlace o su botón. */
+.linea{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); }
+.linea > p, .linea > div{ flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.linea > :is(h2, h3){ margin: 0; }
+.linea > :is(button, .boton){ flex: none; }
+.linea button.boton-texto, .linea .boton.boton-texto{ padding-inline: 0; }
+#lista-tareas > li{ display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; padding: 6px 0; }
+#lista-tareas > li > h3{ flex: 1 1 18rem; min-width: 0; margin: 0; font-size: var(--fs); }
+#lista-tareas > li > .acciones-aviso{ margin: 0 0 0 auto; align-items: center; justify-content: flex-end; }
+#lista-tareas > li > :not(h3, .acciones-aviso){ flex: 1 1 100%; }
+#lista-tareas > li > .ideas-medir:empty{ display: none; }
+@media (max-width: 600px){
+  #lista-tareas > li > h3{ flex-basis: 100%; }
+  #lista-tareas > li > .acciones-aviso{ flex: 1 1 100%; margin-top: 4px; }
+}
+#mi-perfil summary > .estado{ margin-left: 0; padding: 0; background: transparent; color: var(--muted); font-size: var(--fs); }
+#mi-perfil summary > .estado::before{ content: "·\00a0"; }
+#mi-perfil details > summary::after{ margin-left: auto; }
+.aun-vacio{ display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; margin: 0; }
+.cuenta-quien h2{ margin: 0; font-size: var(--fs-title); overflow-wrap: anywhere; }
+.cuenta-quien p{ margin: 0; }
+.enlaces-legales{ display: flex; flex-wrap: wrap; column-gap: 20px; list-style: none; padding: 0; margin: 16px 0 0; font-size: var(--fs-label); }
+.enlaces-legales a{ display: inline-flex; align-items: center; min-height: var(--tap); }
