@@ -744,7 +744,7 @@ main.ancho.lectura{ max-width: 40rem; }
   #lista-tareas > li > h3{ flex-basis: 100%; }
   #lista-tareas > li > .acciones-aviso{ flex: 1 1 100%; margin-top: 4px; }
 }
-#mi-perfil summary > .estado{ margin-left: 0; padding: 0; background: transparent; color: var(--muted); font-size: var(--fs); }
+#mi-perfil summary > .estado{ margin-left: -4px; padding: 0; background: transparent; color: var(--muted); font-size: var(--fs); }
 #mi-perfil summary > .estado::before{ content: "·\00a0"; }
 #mi-perfil details > summary::after{ margin-left: auto; }
 .aun-vacio{ display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; margin: 0; }
