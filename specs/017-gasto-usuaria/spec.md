@@ -19,6 +19,8 @@ F8 (D-286 a D-288), F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-27
 US-004, US-006 · RF-008, RF-015 · NFR-01, NFR-03, NFR-06. Cambia la vuelta única de RF-3.1 (spec 003) y RF-13.11,
 13.16 y 13.17 (spec 013). **Bloque X** (lotes y medida del ahorro; D-376 a D-378, D-389 y
 D-391, informes F29 y F30; firmado el 20-dic): US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09. Cambia RF-17.11 a 17.13.
+**Bloque Y** (traza por candidatura; D-298, D-426 y D-427): paso 9 · US-004 · RF-008, RF-012 · NFR-04, NFR-08, NFR-10. Añade una
+excepción a RF-15.24 (spec 015).
 
 ## Contexto
 Hoy Horma gasta como mucho 1 USD al día por usuaria en todo lo que hace para ella (RF-10.9), sin tope del periodo: el
@@ -331,6 +333,32 @@ lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
 - **RF-17.52** *(Orden con D-386.)* Los tramos 2 y 3 NO DEBERÁN empezar hasta que la regla de la nota (D-386) esté
   fusionada y examinada: si no, se mediría un `matcher` que va a cambiar. El registro y el tramo 1 no lo tocan.
 
+### Y · Traza por candidatura (D-298, D-426 y D-427; PRD, paso 9 · US-004 · RF-008, RF-012 · NFR-04, NFR-08, NFR-10)
+Horma ya guarda por cada llamada qué agente corrió, cuánto tardó, cuánto costó y cómo acabó (RT-06). Falta ver qué leyó y
+qué respondió cada agente en una candidatura concreta, para saber en cuál se torció. **Qué quita:** nada; añade lo mínimo a lo
+que ya hay (una tabla enlazada y un apartado en Costes), sin servicio, cuenta, agente ni pantalla nuevos.
+
+- **RF-17.53** *(Qué se guarda.)* CUANDO un agente termine una llamada al modelo al preparar, volver a leer o enviar una
+  candidatura **de un administrador**, Horma DEBERÁ guardar el texto que recibió el modelo y el que devolvió, enlazados a esa
+  candidatura y a su fila de `llm_llamadas`. NO DEBERÁ copiar lo que ya está en esa fila. SI la llamada falla, DEBERÁ
+  guardar lo que haya.
+- **RF-17.54** *(De quién no.)* De las candidaturas de quien no es administrador NO DEBERÁ guardarse ningún texto de las
+  llamadas. RT-06 sigue igual para todos: `llm_llamadas` y los registros, sin texto.
+- **RF-17.55** *(Tapado.)* Los dos textos DEBERÁN guardarse como viajan: con nombre completo y contacto en marcadores (RF-15.4)
+  y sin las líneas que quita el filtro (RF-15.5). NO DEBERÁN guardarse con los valores repuestos.
+- **RF-17.56** *(Lo que ve.)* Admin › Costes DEBERÁ tener el apartado «Tus candidaturas, paso a paso»: al elegir una de
+  las suyas de los últimos 30 días, una fila por llamada, en orden, con agente, modelo, duración, tokens (también los de
+  pensamiento, RF-17.48), coste y resultado; arriba, el tiempo y el coste sumados. Cada fila DEBERÁ poder abrirse para leer
+  la entrada y la salida. SI no hay ninguna: «Aún no hay nada. Se guarda al preparar una candidatura tuya y se borra a los 30
+  días.». DEBERÁ abrirse en menos de 2 s.
+- **RF-17.57** *(Quién la lee; excepción a RF-15.24.)* Solo un administrador y solo las de su cuenta: ni otro administrador ni
+  la conexión de la app DEBERÁN poder leer las de otra persona. Los textos DEBERÁN pintarse como texto, nunca como HTML.
+- **RF-17.58** *(Borrar.)* La traza DEBERÁ borrarse sola a los 30 días y, antes, al borrar su candidatura (RF-15.14),
+  cualquiera de sus CV (RF-15.13) o la cuenta (RF-15.11). DEBERÁ estar en el registro de tablas con dueña (RT-22) y salir en
+  «Descargar mis datos» (RF-15.8).
+- **RF-17.59** *(No estorba.)* SI guardar la traza falla, la candidatura DEBERÁ seguir y el gasto de la llamada DEBERÁ quedar
+  guardado (RF-18.7).
+
 ## Fuera de alcance
 - El cobro: Stripe con pago único, el botón «Pagar 12,99 €», los precios y su cambio en Admin, la confirmación, el
   desistimiento, la factura y el correo de tres días antes de acabar el pase (F8, apartados 7 y 8): spec 019, paso 8b
@@ -343,6 +371,8 @@ lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
 - Ahorros del modelo que no están en el bloque X: la caché en vivo, escribir cada frase una vez (F29, filas 2 y 5) y los
   lotes para sinónimos y evals (no estaban en D-377). Tampoco cambian el mecanismo, solo lo que cabe en cada tope.
 - El tope de la ingesta (D-231) y los de cada tipo de tarea (RT-14), que siguen como están.
+- Bloque Y: texto de las llamadas de otros usuarios (pediría su permiso, política nueva y evaluación de impacto), gráficos
+  y comparativas entre candidaturas, y trazas de lo que no es una candidatura (perfil, puntuar, entrevista).
 - Bloque V: citas por número de línea (F24b, opción B; en `mejoras-futuras.md`, se decide con el coste medido en la
   revisión de precio, D-286), cambiar el modelo de la carta (D-320) y una tercera vuelta.
 
@@ -358,4 +388,4 @@ lotes que ya hay, sin servicio, cuenta ni pantalla nuevos.
    se ven al cambiar de periodo o con el cobro: van en las capturas de T08.
 4. Landing revisada: solo promete lo que funciona.
 
-El bloque X no entra en esta puerta: se cierra con su propia tarea (T27).
+Los bloques X e Y no entran en esta puerta: se cierran con su propia tarea (T27 y T31).
