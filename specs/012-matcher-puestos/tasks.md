@@ -375,7 +375,9 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
     (258 tareas): 0 inventadas y 0 requisitos colados. Hojas del examen preparadas. Las tres pasadas no se hacen (D-431).
   - **Tandas mezcladas (28-dic):** 10 casos de los 60 cerca de un cambio de franja, con ofertas con tareas en la misma
     tanda, tres veces: ninguno baja de franja en dos de las tres (el 37 baja en una; el 14 sube en dos). Referencia, las
-    tres pasadas grabadas de `main`, con cada oferta sola. Gasto medido: 2,69 de 5 USD.
+    tres pasadas grabadas de `main`, que las puntuó de una en una. Gasto medido: 2,69 de 5 USD.
+  - **Sin nota:** el 14 quedó sin ella en una de las tres (el motivo no se guarda). En todo lo grabado desde el último
+    cambio de `prompt.md`: con tareas en la tanda, 1 de 147; con `main`, 0 de 413.
 - [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
   La hoja enseña requisitos y tareas. Por hojas (D-431): la primera se corrige con tareas y sin ellas (`main`); si ya no
   puede aprobar (5 fallos, o uno a dos franjas), no se hace la segunda; se publica la versión que gane.
