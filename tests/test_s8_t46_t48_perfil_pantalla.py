@@ -41,9 +41,16 @@ def test_las_fechas_se_ven_y_se_escriben_como_mm_aaaa():
     assert salida.strip() == '["03-2021","2021","2021-03","2021","actual"]'
 
 
-def test_sin_cifras_tiene_un_corregir_por_experiencia_y_ejemplos():
+def test_sin_cifras_corrige_la_primera_experiencia_y_senala_las_demas_con_ejemplos():
     js = leer("perfil.js")
-    assert "corregirExperiencia(x.indice)" in js and "dataset.modificar" in js
+    al_aviso = js.split("function irAlAviso(a)")[1].split("\n}")[0]
+    assert "a.elementos[0]?.indice" in al_aviso and "corregirExperiencia(indice)" in al_aviso
+    assert "mostrarMotivo(a," in al_aviso
+    corregir = js.split("function corregirExperiencia(indice)")[1].split("\n}")[0]
+    assert "[data-modificar]" in corregir and "dataset.modificar" in js
+    mostrar = js.split("function mostrarMotivo(a, clave)")[1].split("\n}")[0]
+    assert "a.elementos.filter" in mostrar and "filas[x.indice].prepend(caja)" in mostrar   # las demás, señaladas
+    assert "TEXTOS.ejemplosCifras" in js
     assert "mesas o cubiertos por servicio" in leer("textos.js")
 
 
