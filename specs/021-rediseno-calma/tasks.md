@@ -137,27 +137,19 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T17 — 🛑 Vídeo de 2 minutos en YouTube (Mar), grabado solo sobre la demo (RF-21.68b), con un guion corto que se le da hecho.
 
 ### R · `rediseno-repaso` · 3-ene
-- [ ] T13 — Repaso final (RF-21.8, 21.61 a 21.63).
+- [x] T13 — Repaso final (RF-21.8, 21.61 a 21.63).
   - Nota (27-dic): acento sin bordes y logo, en `rediseno-acento` (#58). En `rediseno-repaso`, los puntos 1 a 3 y el aire entre un botón y el panel que le sigue (Candidatura).
   - Iconos (27-dic, D-420; RF-21.1b): la H cian sobre fondo claro en todos, en SVG, con versión e icono de iPhone.
   - 28-dic: hechos los puntos 1 a 3, el aire entre botón y panel, el logo y nombre (D-423), los avisos del perfil (D-425),
     capturas y auditoría de todas las pantallas sin fallos. Faltan: solo teclado y ampliación al 200 %; mirar a 390 px y
     Admin las capturas que no se han revisado a ojo; las notas de Mar del 29 y sus capturas.
   - 28-dic: RF-21.6 en todas las pantallas de usuario (S50); la auditoría cuenta los botones de color.
-  - D-432 (28-dic), hecho (spec, tests y código), salvo comprobar Candidatura y las capturas finales:
-    - Portada: logo y nombre alineados con el borde izquierdo del texto, también a 390 px.
-    - «Por hacer»: una línea por tarea, con «Dar por visto» y su botón a la derecha; «Ver las demás (N)» arriba a la
-      derecha; a 390 px, los botones debajo, sin aire de más. Siguen tres tareas y un botón de color.
-    - «Tus datos»: una línea por cosa, sin tarjetas dentro de la tarjeta; lo que tiene contenido se despliega como hoy;
-      lo vacío, junto en «Aún vacío», y cada nombre abre su «Añadir». Se conserva «Salen arriba en tus CV y cartas. La
-      IA no los ve».
-    - Cuenta: nombre y correo (de lo ya guardado; sin nombre, solo el correo) con «entras con Google» y «Salir»; envío
-      automático con su estado y «Tengo un código»; permisos, descargar y borrar; enlaces legales en una fila al final.
-      Sitio para «Tus compras» y el correo de ofertas (RF-21.21).
-    - Candidatura: «Ver oferta original» y el «Editar» de la carta no tocan el panel de debajo.
-    - Capturas en claro: portada, Perfil y Cuenta (1280 y 390) y Ofertas y Candidatura (1280), en
-      `Extra Horma jobs\repaso-t13-28dic\finales`.
-  - Después de D-432: solo teclado, ampliación al 200 %, y Admin y 390 px a ojo.
+  - D-432 (28-dic): hecho, con RF-21.1b, 21.18, 21.18b, 21.21 y 21.63 al día. Capturas en
+    `Extra Horma jobs\repaso-t13-28dic\finales`, pendientes del OK de Mar antes de fusionar.
+  - 28-dic, noche: teclado (recorrido con Tab), 200 % (640 px, sin desbordes), 390 px y Admin a ojo. Corregidos: el
+    color de «Aprobar y descargar» y de la primera acción pendiente de Candidaturas, el aire de sus filas de botones y
+    el foco dentro de una sección abierta desde «Por hacer».
+  - Sin comprobar: con teclado, salir del visor de PDF del navegador (Documentos › «Ver» en el ordenador).
   1. Textos, frase a frase y no solo por palabras: `textos.js`, `comun.js`, los HTML, los avisos del servidor y los correos.
      Ya vistos: «Autónoma o freelance» (`comun.js` y `tools/evaluar_condiciones.py`) y «de alta como autónoma»
      (`textos.js`, `cuentaPropia`). Los puestos sugeridos no se tocan.

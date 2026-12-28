@@ -103,6 +103,7 @@ mientras uno de estos sirva (RF-6.9).
 | **Lista editorial** | filas sin caja ni línea, separadas por 26 px de relleno vertical |
 | **Fila desplegable** | toda la fila es clicable, con un chevrón de 44 px dibujado con bordes que lleva `aria-expanded` y `aria-controls`; el contenido desplegado va debajo, separado por espacio. Los clics en los enlaces y botones de dentro no la pliegan |
 | **Plegable** | `<details>`/`<summary>` o botón con `aria-expanded`, con el mismo chevrón |
+| **Línea** (spec 021, RF-21.18b y 21.21) | `.linea`: el texto a la izquierda (lo que es en 600; su valor, en gris) y, a la derecha, un enlace de texto o un botón secundario; 44 px de alto como mínimo, sin tarjetas dentro de la tarjeta. Lo vacío se junta en una fila («Aún vacío») y los enlaces legales van en otra, al pie |
 | **Pestañas de vista** (spec 021, RF-21.17) | `<nav>` con un enlace en píldora de 44 px por vista, cada uno con su dirección; el activo lleva `aria-current="page"`, relleno de acento y peso 700. Un contador a 0 no se ve y cada contador se lee con su palabra |
 | **De dónde sale cada línea** (añadido por la spec 017) | panel propio, fuera de los documentos, con un plegable «Ver las citas» cerrado de entrada; dentro, por documento (etiqueta en mono), una lista con la línea en tinta y debajo cada cita de la fuente en `blockquote` |
 | **Menú flotante** (spec 021, RF-21.10 a 21.15) | cinco destinos con icono y nombre: desde 900 px, a la izquierda, con la marca arriba y el tema abajo; por debajo, barra flotante abajo. El activo, en acento y peso 700 |
