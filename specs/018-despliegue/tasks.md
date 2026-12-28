@@ -215,5 +215,14 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T20 — 🔒 Puerta del paso 9 (D-261). 🛑 Mar elige el entorno de pruebas: otro proyecto de Compose en el mismo
   servidor, con su base y su subdominio (0 €), o un servidor pequeño aparte (precio, el de entonces). Solo datos inventados. Y,
   antes de la primera usuaria, otra restauración de prueba (RF-18.19).
+  - **Pregunta a Mar (28-dic):** ¿el entorno de pruebas va en este servidor o en otro aparte?
+    - **A · Mismo servidor** (otro proyecto de Compose, con su base y su subdominio): 0 €. Comparte memoria, disco y
+      máquina con la Horma real: una prueba que se desboque o un despliegue mal hecho la puede tirar.
+    - **B · Servidor aparte** (Netcup VPS 500 G12.5: 2 núcleos, 4 GB, 64 GB; a 1 mes): **unos 9,50 € al mes**, o 10,50 €
+      en Núremberg (netcup.com, leído el 28-dic, con IVA alemán; con el español puede variar algo). Que 4 GB basten es
+      una estimación: se mide al montarlo.
+    - **Recomiendo B.** Con usuarios y cobro, las migraciones, los despliegues, las pruebas de ataque y la restauración
+      se ensayan sin poder tocar sus datos ni tirar el servicio; y sigue valiendo al abrir. Se contrata a 1 mes y se
+      puede dar de baja.
 
 - [x] T21 — Construir las imágenes tras un antivirus que intercepta el TLS (8-dic, D-216; `docker/con-ca-local.sh`, `docker-compose.override.example.yml`): el certificado raíz del antivirus entra como secreto de BuildKit `ca_local`, solo en los `uv sync`, `apt` y `playwright install`, y no queda en la imagen. Sin el secreto (CI, OVH) todo se construye igual que antes.
