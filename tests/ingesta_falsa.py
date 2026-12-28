@@ -4,7 +4,7 @@ import asyncio
 import httpx
 from scrapy.core import downloader
 
-UA = "HormaBot/0.1 (hormabot@gmail.com)"
+UA = "HormaBot/0.1 (robot@hormajobs.com)"
 
 
 class RelojFalso(asyncio.SelectorEventLoop):

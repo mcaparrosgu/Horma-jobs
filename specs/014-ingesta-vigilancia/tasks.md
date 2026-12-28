@@ -320,8 +320,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
 - [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
-  IMAP): va detrás de su bloque G. Con esa dirección recibiendo, el `User-Agent` pasa a ella (`horma/ingesta/scrapy_base.py`
-  y `horma/tools/sigue_abierta.py`, con su test) y Mar pone el reenvío desde `hormabot@gmail.com`.
+  IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
+  `horma/ingesta/scrapy_base.py` y `horma/tools/sigue_abierta.py`).
   - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
 - [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
