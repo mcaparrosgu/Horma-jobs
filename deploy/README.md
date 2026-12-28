@@ -25,6 +25,10 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
    en el repositorio. `publicar.sh` hace `docker login ghcr.io` con él antes de bajar cada versión.
 4. Cada PR fusionado en `main`: `desplegar.yml` construye `horma` y `horma-navegador` con el SHA y lanza `publicar.sh`.
 
+**Si la base está caída**, la espera no deja publicar. En el servidor: `cd /srv/horma && . deploy/lib.sh && dc up -d --wait postgres`
+y repite `deploy/publicar.sh <sha>`. Si Postgres no arranca, no hay fuente que cortar:
+`git checkout --force --detach <sha> && HORMA_VERSION=<sha> dc up -d`.
+
 ## Variables
 `.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (check `copia-horma`; el de fallo es la misma URL con `/fail`), `HORMA_LATIDO_WEB_URL` (check `horma-web`: `latido-web.sh`, cada 5 min por `horma-latido.timer`, pide `/salud` y `/salud/cola`),
 `HORMA_ALMACEN` (remoto de `rclone`, p. ej. `almacen:horma-copias`) y las `RCLONE_CONFIG_ALMACEN_*` de su
