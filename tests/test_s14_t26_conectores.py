@@ -113,7 +113,7 @@ def test_personio_pide_sin_idioma_la_descripcion_que_no_llega_en_espanol(monkeyp
     api, fin, web = _pasada("personio", {"acme.jobs.personio.test/xml": xml})
 
     assert _titulos(api) == ["Mozo", "Picker"] and fin["completa"]
-    assert "Order picking." in str(api.publicadas[1].datos)
+    assert api.publicadas[1].texto.count("Order picking.") == 1
     assert len(web.pedidas()) == 2
 
 
