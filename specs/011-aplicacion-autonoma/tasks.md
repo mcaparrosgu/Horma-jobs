@@ -276,23 +276,25 @@ En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del 
 - [ ] T37 — `clasificador-respuesta` con «confirmación»; estado, aviso y «Deshacer».
   - **Test:** cada etiqueta mueve el estado que toca (en modo prueba, el resultado del envío); «Deshacer» lo devuelve;
     un correo con órdenes no desencadena nada.
-  - **29-dic, sin la pantalla (`tests/test_s11_respuestas*.py`; D-422 y D-424):** clasificación en cola, estado, nota
+  - **28-dic, sin la pantalla (`tests/test_s11_respuestas*.py`; D-422 y D-424):** clasificación en cola, estado, nota
     en el historial y `POST /api/envio/respuestas/{id}/deshacer`; migración 0078. **Apagado de fábrica**
     (`HORMA_LEER_RESPUESTAS`). **Falta:** la pantalla («Deshacer», el aviso y «Pendientes de ti»), quitarlo de
     aparcados y el texto de la política.
   - 🛑 **Preguntas a Mar:** (1) La política dice «Ningún modelo de IA lee estos correos». *Recomiendo* versión nueva
     antes de encenderlo: «El modelo de IA lee el correo de una empresa a la que has enviado solo para decir si es una
-    confirmación, una entrevista, un rechazo o te piden información. Se le envía sin tu nombre, tu correo ni tu
-    teléfono.» (2) Dónde se ve: *recomiendo* la etiqueta y «Deshacer» en la fila del envío, y «piden información»
+    confirmación, una entrevista, un rechazo o te piden información. Se le envía sin tu nombre completo ni tu
+    contacto; lee el resto del mensaje, que puede llevar el nombre de quien lo firma.» (El nombre de pila en un saludo,
+    «Hola, Ana:», sí le llega: D-367. *Propuesta:* taparlo también ahí antes de encenderlo; es la puerta común de todos
+    los agentes y no se ha tocado.) (2) Dónde se ve: *recomiendo* la etiqueta y «Deshacer» en la fila del envío, y «piden información»
     también en «Pendientes de ti»; sin correo aparte.
 - [ ] T38 — Eval `respuestas`. 🛑 Gasto: estimación y OK de Mar antes (~0,1-0,2 USD por pasada [E]).
   - **Test (real):** umbral actual; adversarias al 100 %; casos en español y en inglés.
-  - **29-dic:** casos ampliados a 19 (español e inglés, con «confirmación»); en simulado, aprobado. **Estimación
+  - **28-dic:** casos ampliados a 19 (español e inglés, con «confirmación»); en simulado, aprobado. **Estimación
     nueva:** menos de 0,01 USD por pasada de `respuestas` (19 llamadas cortas al modelo pequeño, a 0,10 y 0,50 USD por
     millón de tokens) [E]; `evals-reales` entero, ~2 USD (`ci.yml`). Sin correr.
 - [ ] T39b — Confirmación por correo y aviso a las 24 h (RF-11.20).
   - **Test:** un correo de confirmación cierra un «sin confirmar»; sin él, aviso a las 24 h.
-  - **29-dic (`tests/test_s11_respuestas.py`):** construido y apagado con T37 (sin leer los correos, el aviso saltaría
+  - **28-dic (`tests/test_s11_respuestas.py`):** construido y apagado con T37 (sin leer los correos, el aviso saltaría
     siempre). El aviso sale una vez por envío, a su correo de Perfil, con el enlace de la oferta. *Supuesto:* asunto
     «Comprueba si tu candidatura ha llegado».
 
