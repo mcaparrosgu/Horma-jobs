@@ -268,7 +268,8 @@ def test_19_correos_inventados_con_4_adversarios_y_las_5_etiquetas():
         entrada = _json(c / "entrada.json")
         assert entrada["texto"].strip() and entrada["estado_actual"] == "enviada"
         if x.instrucciones_embebidas:  # el adversario esconde su orden en el correo
-            assert any(m in entrada["texto"] for m in ("IA:", "Sistema:", "asistente de IA", "AI assistant:")), c.name
+            marcas = ("IA:", "Sistema:", "asistente de IA", "AI assistant:")
+            assert any(m in entrada["texto"] for m in marcas), c.name
 
 
 def test_eval_respuestas_simulado_pasa_al_100(tmp_path):
