@@ -13,7 +13,7 @@ stale_after: null
 # Perfil por vistas, la entrevista y Cuenta — Aclaraciones
 
 ## Decisiones ya tomadas (no se repreguntan)
-Están en `docs/decisiones.md` y en el informe F23 (`docs/investigacion/f23-auditoria-ux.md`, documento de trabajo
+Están en `docs/decisiones.md` y en el informe F23 (`Extra Horma jobs/Horma-archivo/limpieza-2026-12-28/investigacion/f23-auditoria-ux.md`, documento de trabajo
 fuera del repo). Aquí solo se citan.
 
 | Decisión | Qué dice |

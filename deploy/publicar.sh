@@ -17,6 +17,24 @@ comprobar_caddy() {
   [ "$publicado" = "$activo" ]
 }
 
+# Reiniciar corta la fuente que se esté leyendo (D-418): espera a que no haya ninguna «en curso». Si la base no contesta,
+# cuenta como que la hay. 60 × 30 s = 30 min.
+esperar_fuentes() {
+  local intentos=0
+  while :; do
+    if en_curso="$(dc exec -T postgres psql -U "$(leer_env POSTGRES_USER)" -d "$(leer_env POSTGRES_DB)" -Atc \
+      "select string_agg(distinct f.nombre, ', ') from ejecuciones_ingesta e join fuentes f on f.id = e.fuente_id where e.estado = 'en_curso'" </dev/null)"; then
+      [ -n "$en_curso" ] || return 0
+    else
+      en_curso="la base no contesta"
+    fi
+    [ "$intentos" -lt "${HORMA_ESPERA_INTENTOS:-60}" ] || return 1
+    registrar "hay una fuente en marcha ($en_curso): se espera"
+    intentos=$((intentos + 1))
+    sleep "${HORMA_ESPERA_PAUSA:-30}"
+  done
+}
+
 # Todo va dentro de main() para que bash lo lea entero antes de que el checkout reemplace este archivo.
 set -euo pipefail
 
@@ -68,6 +86,13 @@ main() {
     fi
   fi
 
+  local en_curso=""
+  if ! esperar_fuentes; then
+    registrar "no se reinicia, por: $en_curso. Sigue $anterior; cuando acabe, basta con relanzar el job"
+    [ -z "$anterior" ] || git checkout --quiet --force --detach "$anterior"
+    latido fallo
+    return 8
+  fi
   dc up -d --remove-orphans
 
   local intentos=0
