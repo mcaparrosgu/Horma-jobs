@@ -248,6 +248,7 @@ de AWS que solo lea ese cubo y envíe por SES; la lista de supresión de rebotes
 mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_CORREO` y `HORMA_SNS_TEMA`.)*
 *(28-dic: la recepción de SES está montada y probada desde el 27-dic (entrega, rebote, queja y correo a `robot@`), y el
 `User-Agent` del robot ya lleva `robot@hormajobs.com` (D-381; 014, RF-14.2).)*
+*(28-dic: activo el reenvío de `hormabot@gmail.com` a `robot@hormajobs.com`, con copia en Recibidos, probado con un correo de fuera.)*
 - [x] T34 — Migración `correos_entrantes` y `direcciones_horma` (dirección por usuaria, aparte del envío: RF-11.36i).
   - **Test:** dos usuarias con el mismo nombre reciben direcciones distintas; la dirección no cambia.
   - **Hecho (12-dic; `tests/test_s11_envio_g_direcciones.py`):** migración 0065 (apunta a la 0063; la 0064, al

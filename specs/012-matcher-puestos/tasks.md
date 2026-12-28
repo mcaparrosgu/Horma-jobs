@@ -366,5 +366,11 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
   enfermera con grado que mira «Auxiliar de enfermería» bajaba a «No te la recomendamos». Fuera de la parte 1 (D-415).
 - [ ] Medir: 2 pasadas de 60 para ajustar y la puerta de 3 (D-077, D-100), ~4 USD. Las 30 del 26-dic solo para ajustar y
   comprobar que nada empeora.
+  - **Límite:** solo 2 de los 39 casos de `ofertas` miden las tareas y `hay_tareas` mira si salen, no si son ciertas;
+    ninguno de los 60 del `matcher` trae tareas (su petición es la misma que en `main`).
+  - **Estado (28-dic):** `ofertas` aprobado (39 de 39). Una pasada de 60 (nota 0,93) con el apartado de tareas dentro
+    del prompt; después pasó a `prompt_tareas.md`, solo si hay tareas: el 37 volvió a 80 en 3 de 3. Las 30 del 26-dic
+    con tareas (28 aún con texto): en su franja de 21 a 20 y a dos o más, 4 y 4. Gasto medido: 1,83 de 5 USD. Falta
+    decidir si se hacen las tres pasadas de la puerta.
 - [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
   La hoja enseña requisitos y tareas.
