@@ -421,6 +421,21 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
   *(24-dic, 26.329 analizadas abiertas: sin contrato 67,8 %, sin jornada 89,3 % y sin modalidad 63,1 %; 0 USD.)*
 
+### J · Lector de enlaces propio (rama `lector-enlaces`; RF-14.44 a 14.48; D-295)
+- [x] T65 — Medida con enlaces reales, sin gasto ([aclaraciones](./clarifications.md), bloque J; 28-dic).
+- [ ] T66 — Descarga segura: saltos validados, conexión a la IP validada, tope de tamaño y plazo (RF-14.46;
+  `tests/test_s14_t66_descarga_segura.py`).
+- [ ] T67 — `robots.txt` en un solo sitio para la ingesta y el lector (RF-14.45; `tests/test_s14_t67_robots.py`).
+- [ ] T68 — Capas 1 a 3 y sus guardas (RF-14.44, 14.45 y 14.47; `tests/test_s14_t68_lector_enlaces.py`).
+- [ ] T69 — El trabajo `leer_url` usa el lector, con Apify de respaldo y la capa en el log (RF-14.44 y 14.48;
+  `tests/test_s14_t69_lector_worker.py`).
+- [ ] T70 — 🛑 Preguntas a Mar (no frenan lo demás):
+  1. **Cuando la web dice que no** (`robots.txt` veta a todos o a `HormaBot`, 403, captcha o sesión), ¿la sigue leyendo
+     Apify, como hoy? *Recomiendo que no: pedir que pegue el texto.* Es lo que dice la constitución («sin eludir
+     bloqueos») y aguanta con usuarios de pago. Si solo veta a robots de IA (Randstad), como hoy.
+  2. **El aviso de la ventana** dice que «la dirección se envía a un servicio externo»; ya solo pasa a veces.
+     *Recomiendo:* «Horma lee la página; si no puede, envía la dirección a un servicio externo.»
+
 ### Puerta
 - [x] T50 — 🛑 Puerta del paso 5 (Mar; firmada el 16-dic): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.

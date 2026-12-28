@@ -92,7 +92,7 @@ en [clarifications.md](./clarifications.md) (se citan como P1…P11).
   SI la usuaria pega otra vez un texto igual (misma huella) a una oferta suya que no falló, ENTONCES
   el sistema NO DEBERÁ crear otra ni volver a procesarla ni puntuarla: devuelve la que ya tiene (P18). Desde ahí DEBERÁ poder prepararse la candidatura como con cualquier otra.
   Solo queda fuera una URL que no se pudo leer, porque no hay oferta: se pide pegar el texto.
-- **RF-5.3f** CUANDO la usuaria dé una URL, el sistema DEBERÁ leer la página con el proveedor elegido
+- **RF-5.3f** *(cambiado por la spec 014, RF-14.44: lectura por capas, con Apify de respaldo)* CUANDO la usuaria dé una URL, el sistema DEBERÁ leer la página con el proveedor elegido
   (Apify, actor *RAG Web Browser*, P7) y procesar el texto obtenido. La URL DEBERÁ guardarse con la
   oferta.
 - **RF-5.3g** El sistema NO DEBERÁ leer URL de portales cuyas condiciones prohíben el scrapeo
