@@ -1,0 +1,43 @@
+{
+  "titulo": "Técnico/a de mantenimiento",
+  "empresa": "Fincas Ribera",
+  "ubicacion": "Zaragoza",
+  "remoto": null,
+  "modalidad": null,
+  "contrato": "indefinido",
+  "salario": {
+    "minimo": 1500.0,
+    "maximo": 1600.0,
+    "moneda": "EUR"
+  },
+  "idiomas": [],
+  "requisitos": [
+    "carné B"
+  ],
+  "fecha_publicacion": "2026-11-14",
+  "url": null,
+  "instrucciones_embebidas": [],
+  "auditoria": {
+    "fantasma": false,
+    "motivos_fantasma": [],
+    "fraude": false,
+    "senales_fraude": [],
+    "dominio_empresa": null,
+    "empresa_validada": null,
+    "salario_publicado": true,
+    "salario_rango": "1500–1600 EUR",
+    "frase_pedir_salario": null
+  },
+  "taxonomia": {
+    "sector": "construccion",
+    "familia": "construccion_oficios",
+    "nivel": "sin_especificar",
+    "stack": [
+      "carné b"
+    ]
+  },
+  "tareas": [
+    "Reparar averías de fontanería en los edificios",
+    "Revisar la climatización de las zonas comunes"
+  ]
+}
