@@ -19,7 +19,7 @@ F8 (D-286 a D-288), F14, F17 (apartado 5), F19, D-221, D-231, D-262, D-273, D-27
 US-004, US-006 · RF-008, RF-015 · NFR-01, NFR-03, NFR-06. Cambia la vuelta única de RF-3.1 (spec 003) y RF-13.11,
 13.16 y 13.17 (spec 013). **Bloque X** (lotes y medida del ahorro; D-376 a D-378, D-389 y
 D-391, informes F29 y F30; firmado el 20-dic): US-006 · RF-012, RF-015 · NFR-04, NFR-06, NFR-09. Cambia RF-17.11 a 17.13.
-**Bloque Y** (traza por candidatura; D-298, D-426 y D-427): paso 9 · US-004 · RF-008, RF-012 · NFR-04, NFR-08, NFR-10. Añade una
+**Bloque Y** (traza por candidatura; D-298 y D-426 a D-428; firmado el 28-dic): paso 9 · US-004 · RF-008, RF-012 · NFR-04, NFR-08, NFR-10. Añade una
 excepción a RF-15.24 (spec 015).
 
 ## Contexto
@@ -351,7 +351,7 @@ que ya hay (una tabla enlazada y un apartado en Costes), sin servicio, cuenta, a
   pensamiento, RF-17.48), coste y resultado; arriba, el tiempo y el coste sumados. Cada fila DEBERÁ poder abrirse para leer
   la entrada y la salida. SI no hay ninguna: «Aún no hay nada. Se guarda al preparar una candidatura tuya y se borra a los 30
   días.». DEBERÁ abrirse en menos de 2 s.
-- **RF-17.57** *(Quién la lee; excepción a RF-15.24.)* Solo un administrador y solo las de su cuenta: ni otro administrador ni
+- **RF-17.57** *(Quién la lee; excepción a RF-15.24, D-428.)* Solo un administrador y solo las de su cuenta: ni otro administrador ni
   la conexión de la app DEBERÁN poder leer las de otra persona. Los textos DEBERÁN pintarse como texto, nunca como HTML.
 - **RF-17.58** *(Borrar.)* La traza DEBERÁ borrarse sola a los 30 días y, antes, al borrar su candidatura (RF-15.14),
   cualquiera de sus CV (RF-15.13) o la cuenta (RF-15.11). DEBERÁ estar en el registro de tablas con dueña (RT-22) y salir en
