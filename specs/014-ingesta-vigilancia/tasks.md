@@ -597,9 +597,14 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   petición para el límite por minuto de la clave. **Al desplegar: primero la API y luego el ingestor** (el ingestor nuevo
   necesita la ruta).
   - **Test:** una pasada de 1.000 ofertas llega en varios lotes; si uno falla, se repite solo ese.
-- [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
+- [x] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
+  - **Prueba (28-dic, 0 USD, 12 fichas por web): pasa.** Santander y Sanofi (Workday), Amavir y CUN (Teamtailor), los
+    cinco campos al 100 %; Mapfre (SuccessFactors), sin JSON-LD. Sirve para webs con `JobPosting`, no para
+    SuccessFactors.
+  - **Construido** (`tests/test_s14_web_empleo.py`): índices de sitemaps y `.gz`, solo el dominio de la fuente, y
+    `patron` opcional. Sin ninguna fuente que lo use todavía: cada web entra con su calificación (RF-14.23).
 - [x] Lever y Ashby (D-200 y D-240; 5-dic; #70, fusionado; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
   marcar los que tienen España (por país o lugar, también remotos abiertos) y lectura diaria solo de esos; un tablón
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
