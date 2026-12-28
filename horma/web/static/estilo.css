@@ -104,7 +104,7 @@ input[type="file"]::file-selector-button{
 }
 /* Selector de archivo propio: el input nativo queda en el DOM (teclado y lectores) pero invisible. */
 label.archivo{ position: relative; }
-.selector-archivo{ display: flex; align-items: center; gap: 12px; min-height: var(--tap); margin-top: 6px; min-width: 0; cursor: pointer; }
+.selector-archivo{ display: flex; align-items: center; gap: 12px; min-height: var(--tap); margin-top: 6px; min-width: 0; cursor: pointer; font-size: 1rem; }
 .selector-archivo .boton{ flex: none; }
 .selector-archivo .suave{ min-width: 0; overflow-wrap: anywhere; font-weight: 400; text-transform: none; letter-spacing: normal; }
 label.archivo input.solo-lector{ position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; margin: 0; padding: 0; min-height: 0; opacity: 0; border: 0; }
@@ -146,7 +146,7 @@ summary > .estado, legend > .estado{
 }
 summary > .estado{ margin-left: auto; white-space: nowrap; flex: none; }
 summary > .estado:empty{ display: none; }
-details > summary:has(> .estado:not(:empty))::after{ margin-left: 10px; }
+details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 10px; }
 .estado.error{ color: var(--error); }
 .estado.apagado{ color: var(--muted); }
 .estado.bien{ background: var(--accent); color: var(--on-accent); }
