@@ -40,7 +40,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   el mismo: la H en el acento sobre fondo claro (`#FBFBFB`). DEBERÁN ser SVG en la pestaña y en la app, y PNG
   o ICO dibujados a cada tamaño donde no se admite SVG. Su dirección DEBERÁ llevar una versión, que cambia con el dibujo.
 - **RF-21.2** Ninguna pantalla, Admin incluido, DEBERÁ llevar bordes ni líneas separadoras (D-416). El color NUNCA
-  DEBERÁ ser la única señal: lo elegido va además en peso 700, y lo añadido y lo quitado, con «+» y «−». Los únicos
+  DEBERÁ ser la única señal: lo elegido va además en peso 700. Los únicos
   trazos son el contorno de foco del teclado (RF-6.7c), los iconos (chevrones) y el contorno gris de las casillas sin
   marcar. *(Sustituye RF-6.7d.)*
 

@@ -69,6 +69,8 @@ están en `specs/system.md`.
 - **Pantalla nueva (RF-6.9, spec 006):** enlaza `tokens.css` antes de `estilo.css` y `tema.js`; usa la
   cabecera común; se construye con los componentes de la guía; cumple contraste, 44 px y los textos
   de RF-6.8 (nada de «match», «ATS» ni «trazabilidad»). Un componente nuevo se añade antes a la guía.
+- Diseño «Calma» (RF-21.1 a 21.9, spec 021): un solo acento, ningún borde ni separador, un botón de color por vista y
+  los textos en «tú» y masculino genérico (RF-21.62).
 - Etiquetas, controles y botones de una misma fila comparten alto (`--tap`), separación y línea base.
   Los formularios van en rejilla, nunca con elementos de alturas distintas.
 - Incluye los controles nativos (`input[type=file]`, `select`, casillas): se estilan para que encajen.
