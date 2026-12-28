@@ -621,9 +621,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
       llegar y, si la oferta ya está en el catálogo común, se ve la del catálogo (D-307). Reenvío guiado en «Cuenta»,
       con pasos por portal, capturas y aviso de la primera alerta; sin entrar en su buzón (D-309) y sin copia de las
       alertas (D-308). La dirección se podrá crear sin activar el envío (D-215).
-    - Traza por candidatura (D-298): por candidatura, qué agente corrió, con qué entrada y salida y cuánto tardó, al
-      estilo de Langfuse o LangSmith. [pendiente: se decide entonces la herramienta, si se guarda en el servidor o con
-      un subencargado, y qué datos personales entran; si hay subencargado, entra en la spec 015].
+    - Traza por candidatura (D-298, D-426 y D-427; antes del 6-ene, D-422; spec 017, bloque Y): qué agente corrió, con qué
+      entrada y salida y cuánto tardó, en Admin › Costes. Propia, en el servidor, 30 días y solo de las candidaturas del administrador.
   - Mensaje de Horma en la landing (F7-D1): [pendiente: lo decide Mar mientras se construye el paso 8, D-066].
     Propuesta de partida: «CV y carta con cita, en español y para cualquier sector».
   - Revisión de líneas rojas otra vez, firmada por Mar (D-343 y D-388: excepciones del archivo original del CV y del nombre de una entidad de voluntariado, spec 015).

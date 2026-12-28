@@ -337,3 +337,40 @@ seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda
 ### Sin comprobar
 - Cuánto tarda de verdad un lote de 20-40 ofertas, a qué hora acaba la ingesta y si llega antes que ella: T27.
 - Cuántas ofertas nuevas casan cada día con una usuaria (F14) y cuántos días entra: de eso dependen los −1,5 USD por pase.
+
+## Traza por candidatura (bloque Y; D-298, D-426 y D-427)
+Ya decidido: la traza se construye (D-298), antes del 6-ene (D-422), en el carril B (D-424).
+
+### Decisiones de Mar del 28-dic (por la coordinadora, 16:47-16:55)
+| # | Pregunta | Elegida | Alternativas descartadas |
+|---|---|---|---|
+| Y-P1 (D-426) | Con qué herramienta | **Propia** («Propia, en Horma (Recomendado)»): una tabla y un apartado en Admin › Costes; 0 € | Langfuse en el servidor: su guía pide 4 núcleos, 16 GB y 100 GB, con siete servicios, y el servidor tiene 8 GB (D-365). Langfuse o LangSmith en su nube: textos del CV a otra empresa |
+| Y-P2 (D-426) | Dónde se guarda (en la misma respuesta) | **En el servidor,** 30 días; en las copias, hasta 14 más | Un subencargado: contrato, tabla de proveedores, política nueva y evaluación de impacto (015) |
+| Y-P3 (D-427) | De quién se guarda el texto | **Solo de la cuenta de Mar** («Solo de tu cuenta (Recomendado)»). De los demás, nada nuevo; la política no cambia. Ampliable más adelante, con su permiso | De todos los usuarios: Mar podría leer sus CV, y pide política nueva y evaluación de impacto. De nadie: no cumple «con qué entrada y salida» |
+| Y-P4 (D-428) | Firma del bloque, con los supuestos de abajo y la excepción a RF-15.24 | **Firmado** («Sí, la firmo (Recomendado)»). «Tu cuenta» es la que figura como administradora; las de otro administrador, si lo hay, se guardan y solo las ve él | Cambios |
+
+### Comprobado en el código (28-dic, `aa23bc2f`)
+| Qué | Dónde | Qué implica |
+|---|---|---|
+| Por llamada ya se guardan agente, modelo, tokens, coste, duración, resultado y hora, sin texto | `llm_llamadas`; `llm/metricas.py` (RT-06) | La traza enlaza a esa fila y no copia nada de ella |
+| La llamada apunta a su tarea, y la tarea, a la candidatura; las tareas se borran a los 90 días | `tareas.entidad_id`; `borrar_vencidos` | Basta con anotar la candidatura junto al texto |
+| Tres tipos de tarea llaman a agentes para una candidatura: `candidatura`, `releer` y `envio` (este, con el id del envío) | `web/queue/worker.py`; `envios.candidatura_id` | Se trazan los tres |
+| La app añade filas a `llm_llamadas` y no las lee; Costes, solo agregados | Migración 0054 (RF-15.24) | Hace falta una función de lectura y una excepción en RF-15.24 |
+| La puerta ya tapa nombre completo y contacto antes de llamar, y los repone después | `llm/gateway.py` (RF-15.4) | Se guarda el texto tapado: el que sale hacia el modelo y el que vuelve |
+| De cada candidatura solo queda el resultado final: ni borradores, ni lo que leyó cada agente | `repositories/candidaturas.py` (`guardar_preparacion`) | Es lo único nuevo que se guarda |
+| `--traza` guarda pasos en una carpeta, solo en la consola y para administradores con sus datos | `cli.py` (RT-05, RF-15.27) | Sigue igual; el bloque aplica la misma regla en la web |
+| T21 (RF-17.48) añade tokens de pensamiento y ofertas por llamada | Este `tasks.md` | No se pisa: la traza enseña los de pensamiento. T21 va antes |
+
+### Supuestos de Opus del bloque Y (técnicos, D-262)
+- **Vive en la 017,** no en una spec nueva: amplía `llm_llamadas` y Admin › Costes, y comparte carril, puerta y `worker` con T21.
+- **Sin pantalla nueva:** un apartado en Costes, que ya es solo de administradores.
+- **Una fila por llamada, no por paso de código:** los pasos sin modelo (comprobar, componer) no salen.
+- **Si la puerta repite una llamada** porque la respuesta no valía, sale una sola fila, con la última respuesta.
+- **No se guardan ni el prompt** (está en el repo, con su historial) **ni el pensamiento del modelo** (solo cuántos tokens).
+- **30 días,** como el registro de accesos (RF-15.26). Las copias de seguridad lo pierden 14 días después.
+- **Al borrar un CV se borran todas sus trazas:** llevan el CV entero dentro (RF-15.13).
+- **Sin interruptor:** solo guarda texto de quien está en `HORMA_ADMINS`.
+- **Lo anterior no se rellena:** las candidaturas ya hechas no tienen traza.
+
+### Sin comprobar
+- Cuánto ocupa una traza: ~0,5 MB [E], de 3 a 5 llamadas con el CV y la oferta enteros. Se mira en T31.
