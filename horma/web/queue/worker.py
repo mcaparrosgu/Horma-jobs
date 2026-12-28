@@ -562,7 +562,7 @@ class _Envio:
         servicio_aplicar.no_preparado(s, tarea["entidad_id"])
 
 
-class _ClasificarRespuesta:
+class _EtiquetarCorreo:
     """Etiqueta un correo que casa con un envío y mueve lo que toque (spec 011, RF-11.19b). Entidad = id del
     correo."""
 
@@ -584,7 +584,7 @@ def _envio_tras_candidatura(s, tarea: dict) -> None:
 
 
 MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
-               "clasificar_respuesta": _ClasificarRespuesta(),
+               "etiquetar_correo": _EtiquetarCorreo(),
                "procesar_oferta": _ProcesarOferta(),
                "calificar_fuente": _CalificarFuente(), "perfilar": _Perfilar(),
                "clasificar_perfil": _ClasificarPerfil(),

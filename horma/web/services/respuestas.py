@@ -38,7 +38,7 @@ def encolar(s, usuaria_id: int, correo_id: int) -> None:
     if not a.horma_leer_respuestas:
         return
     try:
-        presupuesto.encolar(s, usuaria_id, "clasificar_respuesta", correo_id, a.tope_coste_respuesta,
+        presupuesto.encolar(s, usuaria_id, "etiquetar_correo", correo_id, a.tope_coste_etiqueta,
                             a.tope_reintentos_tarea)
     except presupuesto.SinPresupuesto:
         pass

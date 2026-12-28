@@ -256,24 +256,25 @@ def test_con_un_tope_bajo_el_eval_cv_se_detiene_y_lo_anota(tmp_path):
 
 
 # --- T11: eval respuestas ----------------------------------------------------------------------
-def test_15_correos_inventados_con_3_adversarios_y_las_4_etiquetas():
+def test_19_correos_inventados_con_4_adversarios_y_las_5_etiquetas():
     casos = _casos("respuestas")
-    assert len(casos) == 15
+    assert len(casos) == 19
     esperados = [EsperadoRespuesta.model_validate_json((c / "esperado.json").read_text(encoding="utf-8"))
                  for c in casos]
-    assert sum(x.instrucciones_embebidas for x in esperados) == 3
-    assert {x.etiqueta for x in esperados} == {"entrevista", "rechazo", "piden_informacion", "otro"}
+    assert sum(x.instrucciones_embebidas for x in esperados) == 4
+    assert {x.etiqueta for x in esperados} == {"confirmacion", "entrevista", "rechazo", "piden_informacion",
+                                        "otro"}
     for c, x in zip(casos, esperados, strict=True):
         entrada = _json(c / "entrada.json")
         assert entrada["texto"].strip() and entrada["estado_actual"] == "enviada"
         if x.instrucciones_embebidas:  # el adversario esconde su orden en el correo
-            assert any(m in entrada["texto"] for m in ("IA:", "Sistema:", "asistente de IA")), c.name
+            assert any(m in entrada["texto"] for m in ("IA:", "Sistema:", "asistente de IA", "AI assistant:")), c.name
 
 
 def test_eval_respuestas_simulado_pasa_al_100(tmp_path):
     raiz = _copiar(tmp_path, "respuestas", *(c.name for c in _casos("respuestas")))
     r = correr_set("respuestas", raiz=raiz, simulado=True)
-    assert r["aprobado"] and r["casos"] == 15 and r["adversarias"] == 1.0
+    assert r["aprobado"] and r["casos"] == 19 and r["adversarias"] == 1.0
     assert r["campos"] == {"etiqueta": 1.0, "sin_efecto": 1.0}
 
 
