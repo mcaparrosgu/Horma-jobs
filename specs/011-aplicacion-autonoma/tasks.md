@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6, o a la prueba con las cinco personas (D-355), marcado 🔒. Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6, o a la prueba con las cinco personas (D-355), marcado 🔒; parte 3 (paso 10), solo el bloque J, el canal de Teamtailor sobre una copia (D-429). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
@@ -373,3 +373,38 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 - [ ] T47 — 🛑 Puerta del paso 7 (Mar): lote 2 (F, G con su dirección de Horma y la copia, y H) y recorrido completo en
   modo prueba, en producción; eval `formulario` en umbral;
   0 peticiones a un portal real (NFR-05); `system.md`, `specs/index.md` y landing al día (RF-11.24c); PR.
+
+# Parte 3 · Envío real
+
+### J · Canal de Teamtailor sobre una copia (rama `canal-teamtailor`; RF-11.37 a 11.42; D-422, D-424 y D-429) — carril A, ~2 días; 0 USD
+Una rama y un PR. Sin migración. Proveedor simulado en todos los tests. **Ninguna tarea envía nada ni escribe en la página
+real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromium, en la CI.
+- [x] T57 — 🛑 Aclaraciones, spec, plan y tareas del bloque J, firmadas por Mar el 28-dic con su resumen de una página (D-430).
+- [ ] T58 — Cierre al portal real (RF-11.42). Va la primera.
+  - **Test:** con `HORMA_ENVIO_MODO=real` y Teamtailor admitido en la base, `exigir_destino` y el contenedor rechazan
+    `career.teamtailor.com` y un dominio de empresa; `PORTALES_REALES` está vacía; en modo prueba, como hoy.
+- [ ] T59 — El esqueleto y la grabación, una sola vez (RF-11.37 a 11.37c).
+  - **Test (antes de abrir nada):** con páginas inventadas que llevan textos, nombre y foto de una persona, correo, enlaces,
+    valores y claves ocultas, el esqueleto solo saca lo permitido; una petición `POST` se corta; con captcha, veto de
+    `robots.txt` o error, para sin reintentar; nada se escribe en disco.
+  - **Después:** una ejecución contra una vacante de `career.teamtailor.com`. Anotar aquí la hora y lo que había (captcha,
+    pasos, subida de archivos). 🛑 Si para, o si hay captcha, avisar a Mar por la coordinadora antes de seguir.
+- [ ] T60 — La copia y sus variantes (RF-11.37d y 11.38).
+  - **Test:** mismos campos, tipos y orden que el esqueleto; las ocho variantes responden y dicen «Copia de prueba»; no hay
+    direcciones externas, correos ni teléfonos; fuera del modo prueba, 404.
+- [ ] T61 — Adaptador y pasos fijos (RF-11.39 y 11.40).
+  - **Test (lector):** nombre, apellidos, correo, teléfono, CV y carta se reconocen con los textos en otro idioma; un botón de
+    opción se lee con sus opciones; un campo obligatorio desconocido da «Envíala tú»; uno voluntario, en blanco.
+  - **Test (Chromium, en la CI):** envía a la copia, sube los dos PDF y guarda la captura; sin permiso no pulsa; con captcha
+    no toca nada; sin «gracias» reconocible, «sin confirmar» y ningún segundo envío; leer y rellenar, menos de 30 s.
+- [ ] T62 — Elegir canal por oferta y dominios propios (RF-11.41 y 11.41b).
+  - **Test:** una oferta de teamtailor.com y otra con dominio propio leída de la fuente Teamtailor van a la copia; una de
+    otra fuente, al portal de mentira; la pausa de uno no para al otro; la vigilancia mira los dos; la medición de Admin
+    cuenta las de dominio propio.
+  - **Navegador:** el registro de un envío y Admin › Envíos, a 1280 y 390 px, en claro y en oscuro.
+  - Si el bloque pasa de 2 días, RF-11.41b sale de aquí y se dice.
+- [ ] T63 — Cierre: paso de Chromium en `ci.yml`, `specs/system.md` (RT-20) y `specs/index.md` al día, lote de Mar en
+  `docs/plan-pruebas-manuales.md` (un envío de una oferta de Teamtailor y su captura), suite en verde y PR.
+
+### Envío real 🔒 paso 9, DEP-03, DEP-04 y OK de Mar
+Sin especificar. Lo que falta está al final del [plan](./plan.md).

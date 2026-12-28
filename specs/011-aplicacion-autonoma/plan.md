@@ -280,3 +280,43 @@ Tres envíos al día caben en 1 USD, pero compiten con puntuar ofertas (RES-06; 
 - Que la notificación de SES traiga el veredicto DMARC también en la ruta de S3 (local): si no, se lee la cabecera
   `Authentication-Results` que añade SES. Se comprueba en T35 con un correo real.
 - Que los lectores sigan valiendo cuando el portal cambie el diseño del correo: lo avisa RF-11.36h.
+
+# Parte 3 · Bloque J · Canal de Teamtailor sobre una copia (rama `canal-teamtailor`; RF-11.37 a 11.42)
+
+Carril A, ~2 días de Sonnet [E]. Sin migración, sin modelo real y sin dependencias nuevas.
+
+| Requisito | Dónde |
+|---|---|
+| RF-11.37 a 11.37c | `scripts/grabar_formulario.py` (Playwright) y su parte pura, `horma/tools/esqueleto_formulario.py` |
+| RF-11.37d y 11.38 | `web/portal_prueba/teamtailor.py`; `portal_prueba/rutas.py`: `/_portal-prueba/teamtailor/{variante}` |
+| RF-11.39 | `tools/leer_formulario.py`, ampliado si la copia lo pide (botones de opción, etiqueta que envuelve) y con un mapa «nombre interno → campo fijo» por portal |
+| RF-11.40 | `navegador_envio/pasos/comun.py` (lo que hoy tiene `mentira.py`: página, captcha, rellenar) y `pasos/teamtailor.py` |
+| RF-11.41 y 11.41b | `tools/resolver_destino.py` (parámetro `fuente`); `web/services/aplicar.py`, `envios.py` y `portales.py`; `repositories/`; `textos.js` |
+| RF-11.42 | `web/canales/guardia.py` (`PORTALES_REALES`, vacía); `navegador_envio/__init__.py` |
+
+- **Grabar, en dos tiempos.** Primero el esqueleto, con tests sobre páginas inventadas: recorre el HTML y devuelve solo lo
+  de una lista de lo permitido; lo que no está en ella no sale. Después, una única ejecución de
+  `scripts/grabar_formulario.py <url>`: lee `robots.txt`, abre la página con Chromium y `User-Agent` de Horma, corta lo que
+  no sea `GET`, pulsa como mucho el botón que muestra el formulario e imprime el esqueleto. La página vive solo en memoria.
+  La vacante se elige antes, en la lista pública de `career.teamtailor.com`.
+- **La copia** se escribe a mano a partir del esqueleto: mismos campos, tipos y orden; textos inventados.
+- **Elegir canal:** `portal_de(oferta)` devuelve `teamtailor` o `mentira` y sale de ahí a los cinco sitios que hoy lo llevan
+  escrito. La dirección sigue empezando por `PORTAL` (`http://portal.prueba/_portal-prueba/`, que no resuelve): el guardia
+  de RT-20 no se afloja. `HORMA_PORTAL_PRUEBA` elige la variante en los dos.
+- **El contenedor** elige sus pasos por la dirección del paso, y solo admite las de `PORTAL`.
+- **Dominios propios:** el nombre de la fuente se añade a las consultas que ya traen la dirección (`listado`,
+  `vigencia_para_redactar` y `urls_catalogo`).
+- **CI:** un paso en `calidad` pasa las pruebas del navegador con el Chrome del ejecutor (`HORMA_CHROMIUM_CANAL=chrome uv run
+  --with playwright pytest …`), ~1 min [E]. Hoy se saltan. Nada de Docker en el PC de Mar.
+- **Cruces:** `textos.js` y `aplicar.py` los tocan también el cobro y las alertas (A): va después, en el mismo carril.
+  `ci.yml`, avisar a la coordinadora.
+- **Descartado:** guardar la página entera (textos y marca ajenos; D-429 y D-237); un lector genérico con IA (frágil y
+  caro); una lista de dominios de empresa en `portales.json` (la fuente ya lo sabe); la API de Teamtailor (pide la clave de
+  cada empresa).
+
+**Costes:** construirlo, 0 USD (proveedor simulado) y 0 € al mes. Al usarlo, lo de cualquier envío de prueba: ~0,13-0,19 USD
+con su candidatura, dentro del tope diario.
+
+**Qué queda para el envío real** (PRD, paso 10): «sí» del abogado (DEP-04), evaluación de impacto (DEP-03), OK de Mar, añadir
+Teamtailor a `PORTALES_REALES`, sus pasos contra la dirección real, reconocer su «gracias», vigilar el formulario real y el
+ensayo con ella.
