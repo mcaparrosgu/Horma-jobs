@@ -265,6 +265,8 @@ parte 3 (envío real) no se especifica aquí: espera a DEP-03, DEP-04 y el paso 
 un formulario público, sin rellenarlo ni enviarlo, y se guarda solo su estructura (campos, tipos y orden), con textos,
 marca y empresa inventados.
 
+**D-430:** bloque J firmado, con los supuestos de abajo. Si pasa de 2 días, lo primero que sale son los dominios propios.
+
 ### Condiciones leídas el 28-dic (DEP-07; no es dictamen legal)
 | | Teamtailor | Personio |
 |---|---|---|

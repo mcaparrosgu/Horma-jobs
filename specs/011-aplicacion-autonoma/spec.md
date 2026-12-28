@@ -22,7 +22,7 @@ La spec 011 se construye en tres partes, cada una en su paso del [PRD](../prd.md
 |---|---|---|---|
 | 1 | 1 | Medición de destinos y mejoras pequeñas | Firmada el 25-nov y cerrada |
 | 2 | 7 | Envío y correo, en modo prueba | Escrita por adelantado (D-178) y firmada el 1-dic; ampliada el 4-dic (D-214, D-215), firmada; se construye tras los pasos 3, 11 (parte 1), 4 y 6 |
-| 3 | 10 | Envío real | Bloque J (canal de Teamtailor sobre una copia; D-429): escrito el 28-dic, pendiente de firma. El resto, sin especificar: espera a lo legal |
+| 3 | 10 | Envío real | Bloque J (canal de Teamtailor sobre una copia; D-429): firmado el 28-dic (D-430), sin construir. El resto, sin especificar: espera a lo legal |
 
 **Cuándo (D-355, 12-dic).** Dos trozos de la parte 2 se construyen después de la prueba con las cinco personas, sin
 cambiar sus requisitos: seguir las respuestas (RF-11.19b, 11.20 y 11.20b), junto al envío real (paso 10), y las alertas
