@@ -45,3 +45,16 @@ def test_la_flecha_va_a_la_derecha_aunque_el_contador_este_oculto():
 
 def test_el_boton_de_subir_archivos_mide_como_los_demas():
     assert "font-size: 1rem" in reglas_de(".selector-archivo")
+
+
+def test_hay_aire_entre_un_boton_y_el_panel_que_le_sigue():
+    assert "margin-top: 1rem" in reglas_de("#candidatura > section:not(.panel) + .panel")
+
+
+def test_los_requisitos_que_descartan_van_juntos():
+    assert 'nodo("ul", null, "lista lista-compacta")' in leer("candidatura.js")
+    assert "padding: 4px 0" in reglas_de(".lista-compacta > li")
+
+
+def test_la_muestra_de_color_lleva_el_radio_de_los_campos():
+    assert "border-radius: var(--radius-field)" in reglas_de(".muestra-color")

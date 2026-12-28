@@ -153,11 +153,12 @@ details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 
 
 /* ── Panel, lista editorial y filas ── */
 .panel{ box-shadow: var(--shadow-card); border-radius: var(--radius-panel); background: var(--surface); padding: 20px; margin: 0 0 1rem; }
+#candidatura > section:not(.panel) + .panel{ margin-top: 1rem; }   /* aire tras el botón que cierra una sección */
 /* Selector del diseño del PDF (RF-13.26) */
 .selector-diseno{ margin: 0.75rem 0; max-width: 34rem; }
 .selector-diseno-fila{ display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem; align-items: end; }
 .selector-diseno select{ width: 100%; }
-.muestra-color{ width: var(--tap); height: var(--tap); margin-bottom: 0.4rem; box-shadow: var(--shadow-card); }   /* RF-13.26c: los desplegables llevan 0,4rem de margen bajo la etiqueta; sin él, el cuadro queda más abajo */
+.muestra-color{ width: var(--tap); height: var(--tap); margin-bottom: 0.4rem; border-radius: var(--radius-field); box-shadow: var(--shadow-card); }   /* RF-13.26c: los desplegables llevan 0,4rem de margen bajo la etiqueta; sin él, el cuadro queda más abajo */
 @media (max-width: 30rem){ .selector-diseno-fila{ grid-template-columns: 1fr auto; } .selector-diseno-fila label:first-child{ grid-column: 1 / -1; } }
 /* Editor con formato (RF-13.28): la barra de formato y la hoja editable, con la misma cara que el documento */
 .editor-formato{ margin: 0 0 1rem; }
@@ -194,6 +195,7 @@ details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 
 .lista > li, .lista-editorial > li, .tarjeta{
   background: transparent; border: 0; padding: var(--row-py) 0;
 }
+.lista-compacta > li{ padding: 4px 0; }
 .tarjeta h3{ margin: 0 0 0.25rem; }
 .tarjeta p{ margin: 0.15rem 0; color: var(--muted); }
 .tarjeta.editor{ display: grid; }
