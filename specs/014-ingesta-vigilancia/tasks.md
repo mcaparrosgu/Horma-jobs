@@ -124,6 +124,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     feed; leer su ficha web queda por decidir.
   - 5-dic: Feina Activa, calificada apta (licencia abierta de la Generalitat) y activada; su fichero está al día.
     Lanbide, con su licencia marcada (D-104) y sin activar: su servidor de datos no respondía ese día.
+  - 28-dic: sigue sin responder (desconecta sin contestar); la ficha web no se ha podido mirar.
 - [x] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
   Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
 - [x] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
@@ -320,11 +321,18 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Apagado de fábrica** (`VIGIA_CANDIDATAS=false`): no pide nada con modelo hasta el OK de Mar. **Pantalla:** el informe sale en `/ingesta` («Informe del vigía»; `resumen` lleva `vigia`; escrita el 8-dic; comprobada el 8-dic a 1280 y 390 px, en claro y en oscuro, con datos inventados: `admin-ingesta-vigia` en `tests/capturas.js`). **Pendiente:** las semillas con lista propia: SIGETT (hace falta un lector de .xls,
     dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
     *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
+  - 28-dic: el Excel de SIGETT (239 ETT) trae autorización, NIF, razón social y comunidad, **sin webs**: no da
+    candidatas sin buscar la web de cada una (búsqueda web, D-196, con gasto). No se añade el lector de `.xls`.
+    *Recomiendo* usar esta lista en la prueba de búsqueda (~0,40 USD) y dejar el vigía apagado hasta entonces.
 - [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
   IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
   `horma/ingesta/scrapy_base.py` y `horma/tools/sigue_abierta.py`).
   - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
+  - 🛑 **Pregunta a Mar (28-dic):** Telegram prohíbe extraer y agregar datos de su plataforma y usarlos con IA
+    (`telegram.org/tos` y `/tos/content-licensing`, leídos el 28-dic; su `robots.txt` responde 404). Por D-228 sería no
+    apta, y choca con D-150. *Recomiendo* quitar Telegram y dejar T47 en los boletines, que van tras el bloque G de la
+    011. Sin construir.
 - [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
   a 1280 y 390 px, en claro y en oscuro.
