@@ -53,7 +53,7 @@ def test_el_boton_de_subir_archivos_mide_como_los_demas():
 
 
 def test_hay_aire_entre_un_boton_y_el_panel_que_le_sigue():
-    assert "margin-bottom: 1rem" in reglas_de("#candidatura > section:not(.panel)")   # lo siguiente sea lo que sea
+    assert "margin-bottom: 1rem" in reglas_de("#candidatura > section:not(.panel)")
 
 
 def test_los_requisitos_que_descartan_van_juntos():
@@ -126,7 +126,9 @@ def test_con_un_editor_o_un_aviso_abierto_la_accion_de_la_pantalla_pasa_a_gris()
 
 
 def test_en_candidaturas_solo_el_primer_boton_de_la_lista_lleva_color():
-    assert 'b.classList.add(i ? "secundario" : "primario")' in leer("candidaturas.js")
+    js = leer("candidaturas.js")
+    assert 'querySelectorAll(".pendiente > button, a.boton, button:not(.secundario, .boton-texto)")' in js
+    assert 'b.classList.toggle("primario", !i)' in js and 'b.classList.toggle("secundario", i > 0)' in js
     assert 'id="guardadas" class="panel" data-manda' in leer("candidaturas.html")
     assert "forma.dataset.manda" in leer("uso.js")
 
@@ -171,3 +173,15 @@ def test_la_cuenta_dice_quien_eres_y_los_enlaces_legales_van_en_una_fila():
     for ruta in ("/privacidad", "/proveedores", "/condiciones", "/aviso-legal"):
         assert f'href="{ruta}"' in pie
     assert "display: flex" in reglas_de(".enlaces-legales")
+
+
+def test_un_formulario_que_siempre_esta_a_la_vista_no_le_quita_el_color_a_la_accion():
+    selector = next(s for s, _ in reglas(leer("estilo.css")) if s.startswith("main:has(.editor"))
+    assert ".editor:not([hidden]):not(.tarjeta)" in selector   # «Cerrar candidatura» está siempre ahí
+    assert leer("candidatura.js").count('nodo("form", null, "editor tarjeta")') == 2
+
+
+def test_las_filas_de_botones_guardan_su_aire():
+    assert 'nodo("div", null, "acciones-datos")' in leer("pendientes.js")
+    regla = reglas_de(".acciones-datos")
+    assert "gap: 12px" in regla and "flex-wrap: wrap" in regla

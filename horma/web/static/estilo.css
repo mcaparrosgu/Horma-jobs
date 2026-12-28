@@ -79,7 +79,7 @@ button.secundario, .boton.secundario, .secundario{
 }
 button.secundario:hover, .boton.secundario:hover{ background: var(--surface-2); filter: brightness(0.95); color: var(--ink); }
 /* Un botón de color a la vez (RF-21.6): con un editor o un aviso con su botón abierto, la acción de la pantalla pasa a gris. */
-main:has(.editor:not([hidden]), .ideas-medir:not([hidden]) button, [data-manda]:not([hidden]))
+main:has(.editor:not([hidden]):not(.tarjeta), .ideas-medir:not([hidden]) button, [data-manda]:not([hidden]))
   :is(.primario, .primario-mov, a.boton:not(.secundario)):not(.editor *, .ideas-medir *, [data-manda] *){
   background: var(--surface-2); color: var(--ink); font-weight: 600;
 }
@@ -644,6 +644,10 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
 }
 
 /* ── Cuenta (RF-15.17) ── */
+.acciones-datos{ display: flex; flex-wrap: wrap; gap: 12px; margin: 0.75rem 0; }
+@media (max-width: 600px){
+  .acciones-datos > *{ flex: 1 1 100%; justify-content: center; text-align: center; }
+}
 .lista-enlaces{ list-style: none; margin: 0; padding: 0; }
 .lista-enlaces li{ margin: 0 0 0.5rem; }
 
