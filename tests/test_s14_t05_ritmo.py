@@ -46,4 +46,4 @@ def test_autothrottle_activado_y_una_a_la_vez_por_dominio():
     a = scrapy_base.ajustes_scrapy(pausa_s=1.0)
     assert a["AUTOTHROTTLE_ENABLED"] is True and a["CONCURRENT_REQUESTS_PER_DOMAIN"] == 1
     assert a["DOWNLOAD_DELAY"] == 1.0 and a["DOWNLOAD_DELAY_JITTER"] == 0
-    assert a["USER_AGENT"] == "HormaBot/0.1 (hormabot@gmail.com)" and a["CONCURRENT_REQUESTS"] > 1
+    assert a["USER_AGENT"] == "HormaBot/0.1 (robot@hormajobs.com)" and a["CONCURRENT_REQUESTS"] > 1
