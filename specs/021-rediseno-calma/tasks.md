@@ -144,7 +144,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     capturas y auditoría de todas las pantallas sin fallos. Faltan: solo teclado y ampliación al 200 %; mirar a 390 px y
     Admin las capturas que no se han revisado a ojo; las notas de Mar del 29 y sus capturas.
   - 28-dic: RF-21.6 en todas las pantallas de usuario (S50); la auditoría cuenta los botones de color.
-  - D-432 (28-dic), pendiente. Primero cambian RF-21.18 y RF-21.21, con «Aún vacío»; sin color nuevo ni funciones menos.
+  - D-432 (28-dic), hecho (spec, tests y código), salvo comprobar Candidatura y las capturas finales:
     - Portada: logo y nombre alineados con el borde izquierdo del texto, también a 390 px.
     - «Por hacer»: una línea por tarea, con «Dar por visto» y su botón a la derecha; «Ver las demás (N)» arriba a la
       derecha; a 390 px, los botones debajo, sin aire de más. Siguen tres tareas y un botón de color.

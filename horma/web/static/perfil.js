@@ -150,16 +150,22 @@ async function cambiarPerfil(ruta, metodo, cuerpo) {
 const CAMPOS_CONTACTO = [["nombre", "Tu nombre", "text", "name"], ["correo", "Correo", "email", "email"], ["telefono", "Teléfono", "tel", "tel"],
   ["ciudad", "Ciudad", "text", "address-level2"], ["linkedin", "LinkedIn (opcional)", "url", "url"]];
 
+// Una línea de «Tus datos» (RF-21.18b): qué es, su valor y, al final, su enlace.
+function linea(titulo, valor) {
+  const fila = nodo("div", null, "linea");
+  const texto = nodo("p", null, "dato");
+  texto.append(titulo);
+  if (valor) texto.append(nodo("span", ` · ${valor}`, "suave"));
+  fila.append(texto);
+  return fila;
+}
+
 function filaContacto(contacto) {
   const caja = nodo("div", null, "contacto");
-  const fila = nodo("div", null, "fila");
-  const texto = nodo("p", null, "dato");
-  texto.append(nodo("strong", "Tu nombre y contacto: "));
   const puesto = CAMPOS_CONTACTO.map(([k]) => contacto[k]).filter(Boolean);
-  texto.append(puesto.length ? puesto.join(" · ") : "aún sin escribir");
-  if (!puesto.length) texto.className = "suave";
-  fila.append(texto);
-  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir nombre y contacto", "secundario");
+  const resto = contacto.nombre ? puesto.filter((x) => x !== contacto.nombre) : puesto;
+  const fila = linea(contacto.nombre || "Tu nombre y contacto", puesto.length ? resto.join(" · ") : "aún sin escribir");
+  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir nombre y contacto", "boton-texto");
   abrir.type = "button";
   abrir.addEventListener("click", () => {
     abrir.hidden = true;
@@ -300,7 +306,7 @@ function pregunta(p, i) {
   descartar.type = "button";
   descartar.className = "boton-texto";   // un botón por fila (RF-20.11): «Dar por visto» pasa a botón de texto (D-262)
   descartar.addEventListener("click", () => responder(null));
-  acciones.append(descartar);
+  acciones.prepend(descartar);   // «Responder», a la derecha
   li.append(acciones);
   return li;
 }
@@ -427,25 +433,19 @@ function botonAnadir(clave, ul) {
   return fila;
 }
 
-// Estas se pliegan, cerradas, con su número en el título (RF-7.5d). Lo abierto sobrevive a guardar.
+// Todas las secciones se pliegan, cerradas; estas, con su número (RF-7.5d). Lo abierto sobrevive a guardar.
 const PLEGABLES = ["experiencias", "formacion", "idiomas", "habilidades", "proyectos", "certificaciones",
                    "actividades", "otros"];
 const abiertas = new Set();
 
 function seccion(titulo, hijos, clave) {
-  const plegable = PLEGABLES.includes(clave);
-  const s = nodo(plegable ? "details" : "section", null, plegable ? "leer seccion-plegable" : null);
-  if (plegable) {
-    const resumen = nodo("summary", titulo);
-    resumen.append(nodo("span", String(hijos.length), "estado"));
-    s.append(resumen);
-    s.dataset.seccion = clave;
-    s.open = abiertas.has(clave);
-    s.addEventListener("toggle", () => { if (s.open) abiertas.add(clave); else abiertas.delete(clave); });
-  } else {
-    s.append(nodo("h3", titulo, "subtitulo"));
-    s.dataset.seccion = clave;
-  }
+  const s = nodo("details", null, "seccion-plegable");
+  const resumen = nodo("summary", titulo);
+  if (PLEGABLES.includes(clave)) resumen.append(nodo("span", String(hijos.length), "estado"));   // las listas, con número
+  s.append(resumen);
+  s.dataset.seccion = clave;
+  s.open = abiertas.has(clave);
+  s.addEventListener("toggle", () => { if (s.open) abiertas.add(clave); else abiertas.delete(clave); });
   if (AYUDA[clave]) s.append(nodo("p", AYUDA[clave], "suave"));
   const ul = nodo("ul", null, "lista");
   ul.append(...hijos);
@@ -460,7 +460,9 @@ function irASeccion(clave, anadir = false) {
   irAVista("tu-perfil", { foco: false });
   const s = document.querySelector(`#perfil [data-seccion="${clave}"]`);
   if (!s) { $("mi-perfil").scrollIntoView({ behavior: "smooth" }); return; }
-  if (s.tagName === "DETAILS") { s.open = true; abiertas.add(clave); }
+  s.mostrar?.();
+  s.open = true;
+  abiertas.add(clave);
   s.scrollIntoView({ behavior: "smooth", block: "start" });
   s.tabIndex = -1;   // el foco llega al dato (RF-20.12)
   s.focus({ preventScroll: true });
@@ -583,7 +585,7 @@ function eleccionLongitud(a) {
 
 // «Por hacer» (RF-21.18 y 21.19): las tres primeras tareas, cada una dicha con una frase y con un solo botón; solo el
 // de la primera va de color. Las preguntas se responden ahí; un aviso lleva al dato; la entrevista, a su página.
-// Debajo del botón de un aviso, «Dar por visto» e «Ideas para medirlo» como enlaces (RF-20.11, D-425).
+// Junto al botón de un aviso, «Dar por visto» e «Ideas para medirlo» como enlaces (RF-20.11, D-425 y D-432).
 const TAREAS_A_LA_VISTA = 3;
 let filasDelPerfil = [];
 let verTodas = false;
@@ -621,11 +623,11 @@ function avisoTarea(a) {
     acciones.append(b);
   };
   const hueco = a.seccion === "hueco";
-  boton(hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir",
-        () => (hueco ? preguntarTipoDeHueco(li, acciones, a) : irAlAviso(a)));
-  if (a.clave !== "largo") boton("Dar por visto", () => verAviso(a), "boton-texto");
   const unica = a.regla === "sin_cifras" && a.elementos.length === 1 ? a.elementos[0].indice : null;
   if (unica != null) boton(TEXTOS.ideasBoton, () => mostrarIdeas(ideas, unica), "boton-texto");
+  if (a.clave !== "largo") boton("Dar por visto", () => verAviso(a), "boton-texto");
+  boton(hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir",
+        () => (hueco ? preguntarTipoDeHueco(li, acciones, a) : irAlAviso(a)));
   li.append(acciones, ideas);
   return li;
 }
@@ -657,8 +659,8 @@ function actualizarPorHacer() {
   const filas = [...(tareaEntrevista ? [filaDeEntrevista()] : []), ...filasDelPerfil];
   filas.forEach((fila, i) => {
     fila.hidden = !verTodas && i >= TAREAS_A_LA_VISTA;
-    const b = fila.querySelector(".acciones-aviso button");
-    if (b && !b.classList.contains("boton-texto")) {
+    const b = fila.querySelector(".acciones-aviso button:not(.boton-texto)");
+    if (b) {
       b.classList.toggle("primario", i === 0);   // cede el color a un editor abierto (RF-21.6)
       b.classList.toggle("secundario", i > 0);
     }
@@ -785,10 +787,9 @@ async function cargarPerfil() {
   const contacto = await api("/api/perfil/contacto");
   cont.append(filaContacto(contacto.ok ? contacto.datos : {}));
   if (perfil.genero_puestos) {
-    const fila = nodo("div", null, "fila");
-    fila.append(nodo("p", `Tus puestos se escriben en género ${perfil.genero_puestos}.`, "suave"));
+    const fila = linea("Tus puestos", `en género ${perfil.genero_puestos}`);
     const otro = perfil.genero_puestos === "femenino" ? "masculino" : "femenino";
-    const cambiar = nodo("button", `Cambiar a ${otro}`, "secundario");
+    const cambiar = nodo("button", `Cambiar a ${otro}`, "boton-texto");
     cambiar.type = "button";
     cambiar.addEventListener("click", () => cambiarPerfil("/api/perfil/datos", "PATCH",
                                                           { campo: "genero_puestos", dato: { valor: otro } }));
@@ -797,13 +798,14 @@ async function cargarPerfil() {
   }
   if (perfil.taxonomia) {
     const t = perfil.taxonomia;
-    const fila = nodo("div", null, "fila fila-junta");
+    const fila = linea("Buscas", `${etiqueta(t.familia)}, ${etiqueta(t.nivel).toLowerCase()}`);
     const cambiar = nodo("a", "Cambiar", "boton boton-texto");
     cambiar.href = "/ofertas#que-buscas";
-    fila.append(nodo("p", `Horma te busca ofertas de: ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"), cambiar);
+    fila.append(cambiar);
     cont.append(fila);
   }
   let formacion = null;
+  const vacias = nodo("p", "Aún vacío: ", "suave aun-vacio");
   for (const [clave, titulo] of SECCIONES) {
     const valor = perfil[clave];
     const elementos = Array.isArray(valor) ? valor : valor ? [valor] : [];
@@ -811,19 +813,35 @@ async function cargarPerfil() {
     const esLista = Array.isArray(valor);
     const bloque = seccion(titulo, elementos.map((d, i) => dato(clave, d, esLista ? i : null)), clave);
     if (clave === "formacion") formacion = bloque;
-    // «Formación» reúne los títulos y, debajo, «Cursos y certificados» (RF-10.14g)
-    if (clave === "certificaciones" && formacion) formacion.append(bloque);
+    // «Formación» reúne los títulos y, dentro, «Cursos y certificados» (RF-10.14g)
+    if (clave === "certificaciones" && formacion && elementos.length) formacion.append(bloque);
     else cont.append(bloque);
-    if (clave === "resumen" && (perfil.resumenes || []).length > 1) cont.append(otrosResumenes(perfil.resumenes));
+    if (clave === "resumen" && (perfil.resumenes || []).length > 1) bloque.append(otrosResumenes(perfil.resumenes));
+    if (!elementos.length) vacias.append(enlaceVacio(titulo, bloque, vacias));
   }
+  if (vacias.querySelector("button")) cont.append(vacias);
   if (perfil.instrucciones_embebidas && perfil.instrucciones_embebidas.length) {
     cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigida(s) a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
   }
 }
 
+// Lo vacío no ocupa su línea (RF-21.18b): su nombre la enseña, abierta y con «Añadir».
+function enlaceVacio(titulo, bloque, vacias) {
+  const b = nodo("button", titulo, "boton-texto");
+  b.type = "button";
+  bloque.hidden = true;
+  b.addEventListener("click", () => irASeccion(bloque.dataset.seccion, true));
+  bloque.mostrar = () => {
+    bloque.hidden = false;
+    b.remove();
+    if (!vacias.querySelector("button")) vacias.remove();
+  };
+  return b;
+}
+
 // Un resumen por CV (RF-10.14d): se guardan todos y, al redactar un CV, Horma elige el que mejor encaja.
 function otrosResumenes(resumenes) {
-  const d = nodo("details", null, "leer");
+  const d = nodo("details");   // sin tarjeta dentro de la tarjeta (RF-21.18b)
   d.append(nodo("summary", `Resumen de cada uno de tus CV (${resumenes.length})`));
   d.append(nodo("p", TEXTOS.resumenesPorCv, "suave"));
   const ul = nodo("ul", null, "lista");

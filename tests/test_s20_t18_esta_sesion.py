@@ -29,8 +29,8 @@ def test_la_cabecera_de_la_usuaria_no_lleva_persona_ni_salir():
 
 def test_cuenta_empieza_por_esta_sesion_con_salir_secundario():
     html = _leer("configuracion.html")
-    assert html.index(">Sesión<") < html.index("Tus consentimientos")
-    sesion = html.split('aria-labelledby="t-sesion"')[1].split("</section>")[0]
+    assert html.index('id="cuenta-quien"') < html.index('id="consentimientos"')
+    sesion = html.split('aria-labelledby="cuenta-quien"')[1].split("</section>")[0]
     assert re.search(r'<button id="salir" class="secundario" type="button">', sesion)
     js = _leer("configuracion.js")
     assert '$("salir").addEventListener("click"' in js and "/auth/logout" in js and "X-CSRF-Token" in js

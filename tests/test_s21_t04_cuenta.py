@@ -25,16 +25,17 @@ def app(motor_app, bd_limpia, archivos):  # noqa: F811
     return crear_app(engine=motor_app, identidad=IdentidadFalsa())
 
 
-def test_cuenta_tiene_dos_bloques_y_el_enlace():
+def test_cuenta_dice_quien_eres_tu_horma_y_privacidad():
     html = _leer("configuracion.html")
-    assert re.findall(r"<h2[^>]*>([^<]+)</h2>", html) == ["Sesión", "Privacidad y datos"]
-    sesion, datos = html.split(">Privacidad y datos</h2>")
-    assert 'id="salir"' in sesion and 'id="codigo"' in sesion
+    assert re.findall(r"<h2[^>]*>([^<]+)</h2>", html) == ["Tu cuenta", "Tu Horma", "Privacidad y datos"]
+    quien, resto = html.split(">Tu Horma</h2>")
+    horma, datos = resto.split(">Privacidad y datos</h2>")
+    assert 'id="salir"' in quien
+    assert 'href="/envio-automatico"' in horma and 'id="codigo"' in horma
     for trozo in ('id="consentimientos"', "/api/cuenta/descarga", 'id="borrar"', 'href="/privacidad"',
                   'href="/proveedores"', 'href="/condiciones"', 'href="/aviso-legal"'):
         assert trozo in datos, trozo
     assert "<details" not in datos   # sin plegar (RF-21.60)
-    assert 'href="/envio-automatico"' in html
     assert "RF-19.14" in html and "RF-15.29" in html   # el sitio de «Tus compras» y del correo
     assert "ajustes-envio" not in html and "ajustes-entrevista" not in html
     js = _leer("configuracion.js")
@@ -170,7 +171,7 @@ def test_sin_correo_verificado_no_se_guarda_nada():
 
 def test_cuenta_dice_con_que_correo_se_ha_entrado():
     js = _leer("configuracion.js")
-    assert "yo.correo ? `Has entrado con ${yo.correo}.`" in js
+    assert "yo.correo" in js and "entras con Google" in js
     assert "Has entrado con tu cuenta de Google." in _leer("configuracion.html")
 
 
