@@ -41,6 +41,18 @@ const auditar = async (p) => {
       const r = ratio(col, fondoEl); const min = grande ? 3 : 4.5;
       if (r < min && !vistos.has(etiqueta(el))) { vistos.add(etiqueta(el)); out.push(`contraste ${r.toFixed(2)} < ${min}: ${etiqueta(el)}`); }
     }
+    // Un botón de color a la vez (RF-21.6). Con una ventana abierta, solo cuentan los suyos; pestañas, chips y lo marcado
+    // usan el acento para decir qué está elegido, no son botones de acción.
+    const sonda = Object.assign(document.createElement('i'), { hidden: true });
+    sonda.style.background = 'var(--accent)';
+    document.body.append(sonda);
+    const acento = getComputedStyle(sonda).backgroundColor;
+    sonda.remove();
+    // Fuera: Admin (solo recibe los tokens, RF-21.8) y la portada, con «Continuar con Google» arriba y abajo.
+    const fuera = location.pathname.startsWith('/admin') || document.querySelector('.cabecera-portada');
+    const deColor = fuera ? [] : [...(document.querySelector('dialog:modal') || document).querySelectorAll('button, .boton')].filter((el) => visible(el)
+      && !el.matches('.pestana, .chip, [role=tab], [aria-pressed], [aria-current]') && getComputedStyle(el).backgroundColor === acento);
+    if (deColor.length > 1) out.push(`${deColor.length} botones de color a la vez: ${deColor.map(etiqueta).join(', ')}`);
     // 2. Nombre y tamaño de los controles
     const controles = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]')].filter(visible);
     for (const el of controles) {

@@ -77,6 +77,11 @@ button.secundario, .boton.secundario, .secundario{
   background: var(--surface-2); color: var(--ink); font-weight: 600;
 }
 button.secundario:hover, .boton.secundario:hover{ background: var(--surface-2); filter: brightness(0.95); color: var(--ink); }
+/* Un botón de color a la vez (RF-21.6): con un editor o un aviso con su botón abierto, la acción de la pantalla pasa a gris. */
+main:has(.editor:not([hidden]), .ideas-medir:not([hidden]) button, [data-manda]:not([hidden]))
+  :is(.primario, .primario-mov, a.boton:not(.secundario)):not(.editor *, .ideas-medir *, [data-manda] *){
+  background: var(--surface-2); color: var(--ink); font-weight: 600;
+}
 button.boton-texto, button.enlace, .boton-texto{
   background: transparent; color: var(--ink); border: 0; padding: 0 8px; font-weight: 600;
   text-decoration: underline; text-underline-offset: 4px;

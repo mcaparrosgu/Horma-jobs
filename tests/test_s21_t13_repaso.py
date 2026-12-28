@@ -106,3 +106,31 @@ def test_la_espera_de_la_entrevista_usa_la_barra_de_la_guia():
 
 def test_hay_aire_antes_de_los_ajustes_de_la_entrevista():
     assert "margin-top: 1rem" in reglas_de("#ajustes-entrevista")
+
+
+# --- RF-21.6 · como mucho un botón de color a la vez ----------------------------------------------
+def test_en_ofertas_anadir_y_aplicar_van_en_gris_y_el_color_es_de_preparar():
+    assert '<button id="abrir-anadir" class="secundario"' in leer("ofertas.html")
+    js = leer("ofertas.js")
+    assert 'nodo("button", TEXTOS.envio.aplicar, "secundario")' in js
+    assert '"Preparar candidatura", "primario-mov")' in js
+
+
+def test_con_un_editor_o_un_aviso_abierto_la_accion_de_la_pantalla_pasa_a_gris():
+    regla = [(s, c) for s, c in reglas(leer("estilo.css")) if s.startswith("main:has(.editor")]
+    assert len(regla) == 1
+    selector, cuerpo = regla[0]
+    for parte in (".ideas-medir", "[data-manda]", ".primario", ".primario-mov", "a.boton:not(.secundario)"):
+        assert parte in selector, parte
+    assert "background: var(--surface-2)" in cuerpo
+
+
+def test_en_candidaturas_solo_el_primer_boton_de_la_lista_lleva_color():
+    assert 'b.classList.add(i ? "secundario" : "primario")' in leer("candidaturas.js")
+    assert 'id="guardadas" class="panel" data-manda' in leer("candidaturas.html")
+    assert "forma.dataset.manda" in leer("uso.js")
+
+
+def test_la_accion_de_cada_pantalla_va_marcada_para_ceder_el_color():
+    assert 'boton("Aprobar y descargar", aprobarYDescargar, "primario")' in leer("candidatura.js")
+    assert 'b.classList.toggle("primario", i === 0)' in leer("perfil.js")

@@ -121,6 +121,9 @@ function pintar() {
     s.append(nodo("h2", g.titulo, "subtitulo"), ul);
     return s;
   }));
+  // RF-21.6: en la lista, solo el primer botón lleva color.
+  $("lista").querySelectorAll("a.boton, button:not(.secundario, .boton-texto)")
+    .forEach((b, i) => b.classList.add(i ? "secundario" : "primario"));
   const sinNada = !cargadas.total ? TEXTOS.sinCandidaturas
     : !todas.length ? "Ninguna candidatura coincide con la búsqueda." : !vistos.length ? "Ninguna." : "";
   $("vacio").textContent = sinNada;

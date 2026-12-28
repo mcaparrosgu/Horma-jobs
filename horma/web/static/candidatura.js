@@ -276,7 +276,7 @@ function aprobar() {
   s.append(selectorDiseno((clave) => { disenoElegido = clave; previas.apuntar(); }).caja);
   const fila = nodo("div", null, "fila");
   fila.append(...previas.enlaces);
-  fila.append(boton("Aprobar y descargar", aprobarYDescargar));
+  fila.append(boton("Aprobar y descargar", aprobarYDescargar, "primario"));
   s.append(fila);
   return s;
 }

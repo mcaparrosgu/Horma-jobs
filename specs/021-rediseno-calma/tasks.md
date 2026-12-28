@@ -143,6 +143,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - 28-dic: hechos los puntos 1 a 3, el aire entre botón y panel, el logo y nombre (D-423), los avisos del perfil (D-425),
     capturas y auditoría de todas las pantallas sin fallos. Faltan: solo teclado y ampliación al 200 %; mirar a 390 px y
     Admin las capturas que no se han revisado a ojo; las notas de Mar del 29 y sus capturas.
+  - 28-dic: RF-21.6 en todas las pantallas de usuario (S50); la auditoría cuenta los botones de color.
   1. Textos, frase a frase y no solo por palabras: `textos.js`, `comun.js`, los HTML, los avisos del servidor y los correos.
      Ya vistos: «Autónoma o freelance» (`comun.js` y `tools/evaluar_condiciones.py`) y «de alta como autónoma»
      (`textos.js`, `cuentaPropia`). Los puestos sugeridos no se tocan.
