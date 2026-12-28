@@ -242,7 +242,7 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
 
 ### Y · `traza` (RF-17.53 a 17.59; D-298, D-426 y D-427) — carril B, ~1 día; 0 USD
 Una rama y un PR. 🔒 T21 en `main` (misma puerta, mismo `worker`). No espera a T22. Proveedor simulado en todos los tests.
-- [ ] T28 — 🛑 Aclaraciones, spec, plan y tareas del bloque Y, firmadas por Mar con su resumen de una página.
+- [x] T28 — 🛑 Aclaraciones, spec, plan y tareas del bloque Y, firmadas por Mar el 28-dic con su resumen de una página (D-428).
 - [ ] T29 — Guardar (RF-17.53 a 17.55, 17.58 y 17.59): migración 0077, `textos` en la puerta, `guardar_llamada`, registro de
   tablas y borrados.
   - **Test (qué guarda):** una candidatura de un administrador deja una traza por llamada, enlazada a su fila de

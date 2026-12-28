@@ -347,6 +347,7 @@ Ya decidido: la traza se construye (D-298), antes del 6-ene (D-422), en el carri
 | Y-P1 (D-426) | Con qué herramienta | **Propia** («Propia, en Horma (Recomendado)»): una tabla y un apartado en Admin › Costes; 0 € | Langfuse en el servidor: su guía pide 4 núcleos, 16 GB y 100 GB, con siete servicios, y el servidor tiene 8 GB (D-365). Langfuse o LangSmith en su nube: textos del CV a otra empresa |
 | Y-P2 (D-426) | Dónde se guarda (en la misma respuesta) | **En el servidor,** 30 días; en las copias, hasta 14 más | Un subencargado: contrato, tabla de proveedores, política nueva y evaluación de impacto (015) |
 | Y-P3 (D-427) | De quién se guarda el texto | **Solo de la cuenta de Mar** («Solo de tu cuenta (Recomendado)»). De los demás, nada nuevo; la política no cambia. Ampliable más adelante, con su permiso | De todos los usuarios: Mar podría leer sus CV, y pide política nueva y evaluación de impacto. De nadie: no cumple «con qué entrada y salida» |
+| Y-P4 (D-428) | Firma del bloque, con los supuestos de abajo y la excepción a RF-15.24 | **Firmado** («Sí, la firmo (Recomendado)»). «Tu cuenta» es la que figura como administradora; las de otro administrador, si lo hay, se guardan y solo las ve él | Cambios |
 
 ### Comprobado en el código (28-dic, `aa23bc2f`)
 | Qué | Dónde | Qué implica |
