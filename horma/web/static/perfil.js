@@ -814,7 +814,7 @@ async function cargarPerfil() {
     if (clave === "resumen" && (perfil.resumenes || []).length > 1) cont.append(otrosResumenes(perfil.resumenes));
   }
   if (perfil.instrucciones_embebidas && perfil.instrucciones_embebidas.length) {
-    cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigidas a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
+    cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigida(s) a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
   }
 }
 

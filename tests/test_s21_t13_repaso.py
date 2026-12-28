@@ -1,5 +1,10 @@
 """Spec 021, T13 · repaso del rediseño: logo y nombre (RF-21.1b, D-423) y títulos de grupo."""
+import re
+from pathlib import Path
+
 from test_s21_t01_base_visual import leer, reglas, tema
+
+RAIZ = Path(__file__).resolve().parent.parent / "horma"
 
 
 def reglas_de(selector: str) -> str:
@@ -58,3 +63,25 @@ def test_los_requisitos_que_descartan_van_juntos():
 
 def test_la_muestra_de_color_lleva_el_radio_de_los_campos():
     assert "border-radius: var(--radius-field)" in reglas_de(".muestra-color")
+
+
+# --- RF-21.62 · «tú» y masculino genérico ---------------------------------------------------------
+def test_los_textos_ya_vistos_hablan_en_masculino_generico():
+    assert "Autónomo o freelance" in leer("comun.js")
+    assert "de alta como autónomo" in leer("textos.js")
+    condiciones = (RAIZ / "tools" / "evaluar_condiciones.py").read_text(encoding="utf-8")
+    assert "Autónomo o freelance" in condiciones
+
+
+def test_ningun_texto_de_la_web_ni_del_servidor_habla_de_usuarias():
+    estatico, web, visibles = RAIZ / "web" / "static", RAIZ / "web", []
+    ficheros = [*estatico.glob("*.js"), *estatico.glob("*.html"), *(web / "services").glob("*.py"),
+                web / "alertas.py", web / "queue" / "worker.py", web / "auth" / "sesion.py"]
+    for f in ficheros:
+        sin_docstrings = re.sub(r'"""[\s\S]*?"""', "", f.read_text(encoding="utf-8"))
+        for linea in sin_docstrings.splitlines():
+            for cadena in re.findall(r'"([^"\n]*)"|>([^<>{}\n]+)<', linea):
+                texto = "".join(cadena)
+                if re.search(r"\b(Usuarias?|administradoras?|de esta usuaria|la usuaria no)\b", texto):
+                    visibles.append(f"{f.name}: {texto}")
+    assert not visibles

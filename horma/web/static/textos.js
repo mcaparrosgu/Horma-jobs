@@ -68,7 +68,7 @@ const TEXTOS = {
   pideMenos: "Pide menos de lo que tienes",
   tambienPide: (requisito, aMedias) =>
     `También pide «${requisito}» y en tu perfil ${aMedias ? "no consta del todo" : "no consta"}. Puedes intentarlo.`,   // RF-12.40
-  cuentaPropia: "Es trabajo por cuenta propia: facturas tú y tienes que estar de alta como autónoma.",
+  cuentaPropia: "Es trabajo por cuenta propia: facturas tú y tienes que estar de alta como autónomo.",
   sinPerfil: "Sube tu CV para ver qué ofertas encajan contigo",
   sinPerfilBoton: "Subir mi CV",
   // Al quitar un dato personal (RF-11.25): sale junto a lo que ella ve, sin ventana emergente.
@@ -161,7 +161,7 @@ const TEXTOS = {
   anadidaPorTi: "Añadida por ti",
   corregirMotivo: "¿En qué nos hemos equivocado? Corrígenos (opcional)",
   corregirNota: "Compatibilidad que te parece justa (opcional)",
-  correccionRango: "La compatibilidad va de 0 a 100 y si no rellenas nada más, escribe al menos un motivo o información nueva.",
+  correccionRango: "La compatibilidad va de 0 a 100. Si no rellenas nada más, escribe al menos un motivo o información nueva.",
   correccionGuardada: "Corrección guardada. Gracias.",
   // «Corregir explicación» con información nueva (RF-10.15 a 10.15e)
   corregirAyuda: "Si pones una compatibilidad, tu lista usa la tuya para ordenar, filtrar y dar el veredicto. El equipo de Horma revisa la tuya y el motivo. La información nueva solo se usa en las candidaturas nuevas de esta oferta. Tu perfil no cambia hasta que tú lo confirmes.",
