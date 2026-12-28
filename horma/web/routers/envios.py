@@ -15,7 +15,7 @@ from horma.web.cifrado import SinClave
 from horma.web.routers.ingesta import admin_o_ingesta
 from horma.web.services import aplicar as pasos
 from horma.web.services import envios as servicio
-from horma.web.services import portales, tanda
+from horma.web.services import portales, respuestas, tanda
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -200,6 +200,17 @@ class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     accion: Literal["igual", "yo", "descartar"]
+
+
+@router.post("/api/envio/respuestas/{correo_id}/deshacer", status_code=204, dependencies=CSRF)
+def deshacer_respuesta(correo_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """RF-11.19b: lo que movió un correo de la empresa vuelve a como estaba."""
+    try:
+        respuestas.deshacer(request.app.state.engine, usuaria_id, correo_id)
+    except respuestas.NoExiste:
+        raise HTTPException(status_code=404, detail="No existe.") from None
+    except respuestas.NoSeDeshace:
+        raise HTTPException(status_code=409, detail="Ya no se puede deshacer.") from None
 
 
 @router.get("/api/envio/pendientes")

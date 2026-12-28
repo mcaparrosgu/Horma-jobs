@@ -306,3 +306,10 @@ Los que cambian lo que ve Mar, con ◆.
 ### Sin comprobar (se sabe al hacer la copia)
 Si hay captcha, si el formulario tiene varios pasos o pide cuenta o código por correo, cómo sube los archivos y si su
 `robots.txt` deja abrir la página del formulario.
+
+## Bloque G2 · supuestos al construir (29-dic; D-262)
+- **Apagado de fábrica** (`HORMA_LEER_RESPUESTAS`): encenderlo pide política nueva y el eval `respuestas`.
+- **Un correo con órdenes** queda como «otro»: ni estado, ni nota, ni «sin confirmar» cerrado.
+- **Sin margen de gasto**, el correo queda sin etiqueta; su copia ya le ha llegado. Tope por correo: 0,02 USD.
+- **Al modelo** van el asunto y el cuerpo, con un máximo de 20.000 caracteres; nunca enlaces abiertos ni adjuntos.
+- **«Deshacer»** no pisa lo que se cambió a mano después.
