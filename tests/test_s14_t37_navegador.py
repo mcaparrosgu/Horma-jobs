@@ -122,7 +122,7 @@ def test_renderizar_se_identifica_bloquea_imagenes_y_letras_y_no_pide_lo_excluid
     monkeypatch.setitem(sys.modules, "playwright.async_api", modulo)
     estado, pagina = asyncio.run(navegador.renderizar("https://empleo.test/", ["vetado.es"]))
     assert (estado, pagina) == (200, "<html></html>") and visto["cerrado"]
-    assert visto["contexto"]["user_agent"] == "HormaBot/0.1 (hormabot@gmail.com)"
+    assert visto["contexto"]["user_agent"] == "HormaBot/0.1 (robot@hormajobs.com)"
     assert [r.hecho for r in visto["rutas"]] == ["cortada", "cortada", "sigue", "cortada"]
 
 
