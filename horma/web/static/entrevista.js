@@ -113,11 +113,8 @@ function vistaSinEmpezar() {
 
 function vistaPreparando() {
   const c = nodo("div", null, "entrevista-preparando");
-  const barra = nodo("progress");   // sin valor: espera de duración no fija
-  barra.setAttribute("aria-label", TE.preparando);
-  const t = nodo("p", TE.preparando, "suave");
-  t.setAttribute("role", "status");
-  c.append(t, barra);
+  c.setAttribute("role", "status");
+  barraAvance(c, TE.preparando.replace(/…$/, ""), true);   // espera de duración no fija
   return c;
 }
 
