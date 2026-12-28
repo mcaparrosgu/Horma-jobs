@@ -49,7 +49,7 @@ const auditar = async (p) => {
     const acento = getComputedStyle(sonda).backgroundColor;
     sonda.remove();
     // Fuera: Admin (solo recibe los tokens, RF-21.8) y la portada, con «Continuar con Google» arriba y abajo.
-    const fuera = location.pathname.startsWith('/admin') || document.querySelector('.cabecera-portada');
+    const fuera = document.querySelector('.cabecera-admin, .cabecera-portada');
     const deColor = fuera ? [] : [...(document.querySelector('dialog:modal') || document).querySelectorAll('button, .boton')].filter((el) => visible(el)
       && !el.matches('.pestana, .chip, [role=tab], [aria-pressed], [aria-current]') && getComputedStyle(el).backgroundColor === acento);
     if (deColor.length > 1) out.push(`${deColor.length} botones de color a la vez: ${deColor.map(etiqueta).join(', ')}`);
