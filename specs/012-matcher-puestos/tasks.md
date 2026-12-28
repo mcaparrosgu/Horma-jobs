@@ -364,7 +364,7 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
   sin el título obligatorio no es «afín»; los carnés y cursos citados en las tareas pesan.
 - [x] «Técnico en…» exigido cuenta como título (caso 29, oferta 34207), sin que empeore el caso 09 de los 60: una
   enfermera con grado que mira «Auxiliar de enfermería» bajaba a «No te la recomendamos». Fuera de la parte 1 (D-415).
-- [ ] Medir: una pasada de 60 (hecha) y una prueba pequeña con ofertas con y sin tareas en la misma tanda; sin la puerta
+- [x] Medir: una pasada de 60 (hecha) y una prueba pequeña con ofertas con y sin tareas en la misma tanda; sin la puerta
   de 3 (D-431). Si cambia lo que se pide al modelo sin tareas, las tres pasadas vuelven a ser obligatorias (D-077,
   D-100). Las 30 del 26-dic solo para ajustar y comprobar que nada empeora.
   - **Límite:** solo 2 de los 39 casos de `ofertas` miden las tareas y `hay_tareas` mira si salen, no si son ciertas;
@@ -372,9 +372,10 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
   - **Estado (28-dic):** `ofertas` aprobado (39 de 39). Una pasada de 60 (nota 0,93) con el apartado de tareas dentro
     del prompt; después pasó a `prompt_tareas.md`, solo si hay tareas: el 37 volvió a 80 en 3 de 3. Las 30 del 26-dic
     con tareas (28 aún con texto): en su franja de 21 a 20 y a dos o más, 4 y 4. Tareas revisadas a mano en 65 ofertas
-    (258 tareas): 0 inventadas y 0 requisitos colados. Hojas del examen preparadas. Gasto medido: 2,22 de 5 USD. Las tres
-    pasadas no se hacen (D-431). Falta la prueba con las dos clases en la misma tanda: en ese caso las ofertas sin
-    tareas sí reciben el apartado de tareas en el prompt.
+    (258 tareas): 0 inventadas y 0 requisitos colados. Hojas del examen preparadas. Las tres pasadas no se hacen (D-431).
+  - **Tandas mezcladas (28-dic):** 10 casos de los 60 cerca de un cambio de franja, con ofertas con tareas en la misma
+    tanda, tres veces: ninguno baja de franja en dos de las tres (el 37 baja en una; el 14 sube en dos). Referencia, las
+    tres pasadas grabadas de `main`, con cada oferta sola. Gasto medido: 2,69 de 5 USD.
 - [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
   La hoja enseña requisitos y tareas. Por hojas (D-431): la primera se corrige con tareas y sin ellas (`main`); si ya no
   puede aprobar (5 fallos, o uno a dos franjas), no se hace la segunda; se publica la versión que gane.
