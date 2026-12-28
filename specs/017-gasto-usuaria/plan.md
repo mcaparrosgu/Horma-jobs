@@ -290,6 +290,45 @@ para quien entra cada día):
 El tope de 0,10 USD al día no cambia: con lotes caben unas 45-55 ofertas. Hoy se pasa en una tanda de 30, como admite RF-17.8
 (un día con 40 ofertas cuesta ~0,17 USD, calculado con lo medido en T35); un lote se estima antes y no lo pasa.
 
+## Bloque Y · Traza por candidatura (RF-17.53 a 17.59; D-298, D-426 y D-427)
+**Simple primero. Descartado:** Langfuse o LangSmith (aclaraciones, Y-P1), una pantalla propia (cabe en Costes), guardar el
+estado entero de cada paso (repite el CV y la oferta en los pasos de código), columnas de texto en `llm_llamadas` (rompe RT-06 y
+su plazo de 12 meses) y un interruptor (la regla es ser administrador). **Lo nuevo:** una tabla, una función de lectura, dos
+rutas y un apartado.
+
+```
+puerta única ─> Llamada + textos tapados (solo si se piden) ─> worker.guardar_llamada, una transacción:
+                    ├─ llm_llamadas (como hoy, sin texto)
+                    └─ trazas (texto; solo candidatura, releer y envio de un administrador)
+Admin › Costes ─> GET /api/costes/trazas ─> GET /api/costes/trazas/{candidatura} ─> traza_de_candidatura()
+```
+
+**Datos (migración 0077, `s17_traza`; apunta a la última de `main` al fusionar):**
+- `trazas`: `id`, `usuaria_id` (→ `usuarias`), `candidatura_id` (→ `candidaturas`, `ON DELETE CASCADE`), `llamada_id` (único, →
+  `llm_llamadas`, `ON DELETE CASCADE`), `entrada` text, `salida` text nula y `creada_en`. RLS `propia`; `SELECT`, `INSERT` y
+  `DELETE` para `horma_app`; índice por `candidatura_id`.
+- `traza_de_candidatura(p_candidatura)`, `SECURITY DEFINER`: une `trazas` con `llm_llamadas` y filtra por
+  `usuaria_id = app_usuaria()`. `horma_app` sigue sin `SELECT` en `llm_llamadas`.
+- `borrar_vencidos` borra además las `trazas` de más de 30 días y devuelve cuántas (cambia lo que devuelve: `DROP` y `CREATE`).
+- **Deshacer:** el `downgrade` borra la tabla y sus textos, y deja `borrar_vencidos` como en 0054. Nada más depende de ella.
+
+**Piezas:**
+- **`llm/metricas.py`:** `Llamada` gana `textos` (entrada y salida; nulo por defecto y fuera del `repr`). `capturar` gana
+  `con_textos`. `registrar` guarda en `_registro` una copia sin textos.
+- **`llm/gateway.py`:** si alguien los pide, `cerrar` adjunta `usuario` (ya tapado) y el último `r.texto` (antes de `reponer`).
+- **`web/queue/worker.py`:** antes de `capturar` se calcula la candidatura que se traza: nula si el tipo no es `candidatura`,
+  `releer` o `envio` (con `envios.candidatura_id`), o si el `google_sub` de su dueño no está en `ajustes().admins()`.
+  `guardar_llamada` escribe la traza en la misma transacción; si falla, la llamada pasa a `sin_guardar`, que al final guarda
+  solo el gasto (RF-17.59). `_plazos` anota las trazas borradas.
+- **`web/repositories/trazas.py`:** `guardar`, `candidaturas` (las que tienen traza, con puesto y empresa), `una` y
+  `borrar_todas`. El `llamada_id` sale de `currval('llm_llamadas_id_seq')`: `RETURNING` pediría `SELECT`.
+- **`web/routers/costes.py` y `services/costes.py`:** las dos rutas, con `exigir_admin` y `sesion_de` (la RLS del propio
+  administrador). Otra candidatura o una sin traza: 404.
+- **`static/costes.html` y `costes.js`:** un `select` y una tabla con el estilo de `tabla-costes`; la entrada y la salida, en
+  `<details>`, con el JSON sangrado y `textContent`.
+- **Borrado:** `trazas` en `privacidad/registro.py`, antes de `candidaturas`; `services/cv.py` llama a `borrar_todas` al eliminar
+  un CV.
+
 ## Costes
 | Qué | Cuánto |
 |---|---|
@@ -305,6 +344,7 @@ El tope de 0,10 USD al día no cambia: con lotes caben unas 45-55 ofertas. Hoy s
 | **Sobre del paso** | **~11,6 USD como máximo** (D-352; D-338 lo dejó en ~9,2 con T12, D-345 en ~10,6; era 1 y D-331 lo subió a 4,5); el agente para si va a pasarlo |
 | Bloque X: medida por tramos, **sobre aparte** (D-376) | ≤ 3 USD; lo probable, ~1,2 [E] (F29). Construirlo, 0 USD: proveedor simulado |
 | Bloque X: confirmar lo que valga (RF-17.51) | Hasta 6,9 USD; se pide aparte |
+| Bloque Y: construir y probar | 0 USD (proveedor simulado) y 0 € al mes. Se mira en el servidor con la siguiente candidatura de Mar, sin gasto añadido |
 
 ## Orden y cruces
 1. Carril A, tras el paso 7 (semanas 4 y 5, F17). Necesita en `main` la 015 (registro de tablas, `/costes` sin
@@ -319,3 +359,5 @@ El tope de 0,10 USD al día no cambia: con lotes caben unas 45-55 ofertas. Hoy s
    012) → lotes (T22 a T24) y medida (T25, T26) → encender y cerrar (T27). El registro va antes del examen para que el
    examen ya dé datos. Cruces: `web/queue/worker.py`, `web/queue/lotes.py`, `llm/gateway.py`, `static/ofertas.js` y
    `textos.js`, y `pedir_baja_cuenta` (015). La frase de la política va en la versión que toque (D-311, #27).
+6. Bloque Y: carril B, ~1 día, rama `traza`, tras T21 (toca la misma puerta y el mismo `worker`; migración 0076) y sin esperar a
+   T22. Cruces: `static/costes.*` (cobro, 019), `web/privacidad/registro.py` y `web/services/cv.py`.
