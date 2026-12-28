@@ -34,13 +34,15 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   activa y casillas marcadas) DEBERÁ usar un solo acento, el token `--accent` (`#2BDFE1`, D-416), con texto oscuro
   encima. Ningún otro token ni archivo de la web DEBERÁ repetir ese valor (salvo el logo y los iconos). Los textos y
   enlaces DEBERÁN ir en el color del texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
-- **RF-21.1b** *(Logo, D-417 y D-420.)* La marca DEBERÁ ser la H sin borde en el acento, sobre claro y sobre oscuro,
-  junto a «Horma» en la cabecera de todas las pantallas. Los iconos (pestaña, app instalada y iPhone) DEBERÁN ser todos
+- **RF-21.1b** *(Logo, D-417, D-420 y D-423.)* La marca DEBERÁ ser la H sin borde en el acento, sobre claro y sobre
+  oscuro, junto a «Horma» en la cabecera de todas las pantallas: el nombre a 32 px y la H a 30. En la portada, a 60 y
+  54 px (44 y 40 por debajo de 900 px). Los iconos (pestaña, app instalada y iPhone) DEBERÁN ser todos
   el mismo: la H en el acento sobre fondo claro (`#FBFBFB`). DEBERÁN ser SVG en la pestaña y en la app, y PNG
   o ICO dibujados a cada tamaño donde no se admite SVG. Su dirección DEBERÁ llevar una versión, que cambia con el dibujo.
 - **RF-21.2** Ninguna pantalla, Admin incluido, DEBERÁ llevar bordes ni líneas separadoras (D-416). El color NUNCA
   DEBERÁ ser la única señal: lo elegido va además en peso 700, y lo añadido y lo quitado, con «+» y «−». Los únicos
-  trazos son el contorno de foco del teclado (RF-6.7c) y los iconos (chevrones). *(Sustituye RF-6.7d.)*
+  trazos son el contorno de foco del teclado (RF-6.7c), los iconos (chevrones) y el contorno gris de las casillas sin
+  marcar. *(Sustituye RF-6.7d.)*
 
   | Tema | Fondo | Zonas (paneles y lo que agrupa) | Texto |
   |---|---|---|---|

@@ -63,7 +63,7 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
 ### Cabecera y navegación (RF-6.3)
 - **RF-6.3** *(Spec 021: para el usuario, lo sustituye el menú flotante, RF-21.10 a 21.13, al construirse su bloque N.)* Todas las pantallas con sesión DEBERÁN llevar la misma cabecera, generada en un solo
   sitio:
-  - **Marca:** el logo de Horma (la H, spec 021, RF-21.1b) y «Horma» en 26 px, que enlaza a Ofertas (RF-10.1d).
+  - **Marca:** el logo de Horma (la H) y «Horma», a los tamaños de RF-21.1b (spec 021), que enlaza a Ofertas (RF-10.1d).
   - **Navegación:** «Principal», con las pestañas de RF-10.1c (spec 010):
     - cada una mide al menos 44 px de alto;
     - la activa lleva `aria-current="page"`, fondo lima, texto tinta y peso 700;
@@ -96,7 +96,8 @@ mientras uno de estos sirva (RF-6.9).
 | **Botón de texto** | subrayado con desplazamiento de 4 px, peso 600, 44 px de alto |
 | **Campo** | 44 px de alto, fondo superficie-2, sin borde, radio de 8 px; en móvil, texto de 16 px (para que iOS no haga zoom). La etiqueta va encima, en estilo de etiqueta |
 | **Cuadro de texto** (añadido por la spec 011) | campo de varias líneas con el ancho de su columna: crece en alto con lo que se escribe (hasta el 70 % de la pantalla; después se desplaza por dentro), nunca en ancho, y solo se estira en vertical (`resize: vertical`, `contain: inline-size`). Mismo fondo que el campo |
-| **Casilla** | 22 px, la del navegador, con la fila entera clicable de 44 px; marcada, en el acento |
+| **Casilla** | 22 px, la del navegador, con la fila entera clicable de 44 px; marcada, en el acento; sin marcar, con su contorno gris (spec 021, RF-21.2) |
+| **Grupo de casillas** | zona como un panel, con su título **dentro** de la zona, nunca a caballo del canto |
 | **Panel** | superficie, sin borde, sombra leve en claro, radio de 12 px, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
 | **Panel desplegado** | superficie, sin borde y con la sombra leve. Para guías y detalles |
 | **Lista editorial** | filas sin caja ni línea, separadas por 26 px de relleno vertical |
