@@ -159,7 +159,7 @@ details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 
 
 /* ── Panel, lista editorial y filas ── */
 .panel{ box-shadow: var(--shadow-card); border-radius: var(--radius-panel); background: var(--surface); padding: 20px; margin: 0 0 1rem; }
-#candidatura > section:not(.panel) + .panel{ margin-top: 1rem; }   /* aire tras el botón que cierra una sección */
+#candidatura > section:not(.panel){ margin-bottom: 1rem; }   /* aire tras el botón que cierra una sección */
 /* Selector del diseño del PDF (RF-13.26) */
 .selector-diseno{ margin: 0.75rem 0; max-width: 34rem; }
 .selector-diseno-fila{ display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem; align-items: end; }
