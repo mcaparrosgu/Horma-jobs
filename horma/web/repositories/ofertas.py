@@ -142,8 +142,8 @@ def marcar_ingesta(s: Session, oferta_id: int, m: dict) -> None:
 
 
 _ANALISIS = ("titulo, empresa, ubicacion, remoto, modalidad, contrato, salario_minimo, salario_maximo, "
-             "salario_moneda, idiomas, requisitos, fecha_publicacion, instrucciones_embebidas, fantasma, "
-             "motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
+             "salario_moneda, idiomas, requisitos, tareas, fecha_publicacion, instrucciones_embebidas, "
+             "fantasma, motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
              "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack, pais, "
              "tipo_contrato, jornada, idiomas_norm, salario_anual_eur_min, salario_anual_eur_max, "
              "titulo_norm")
@@ -282,7 +282,8 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
         "update ofertas set estado='procesada', analisis='hecho', motivo_error=null, procesada_en=now(), "
         "titulo=:titulo, empresa=:empresa, ubicacion=:ubicacion, remoto=:remoto, modalidad=:modalidad, "
         "contrato=:contrato, salario_minimo=:smin, salario_maximo=:smax, salario_moneda=:smon, "
-        "idiomas=cast(:idiomas as jsonb), requisitos=cast(:req as jsonb), fecha_publicacion=:fecha, "
+        "idiomas=cast(:idiomas as jsonb), requisitos=cast(:req as jsonb), tareas=cast(:tareas as jsonb), "
+        "fecha_publicacion=:fecha, "
         "url=coalesce(:url, url), instrucciones_embebidas=cast(:instr as jsonb), "
         "fantasma=:fantasma, motivos_fantasma=cast(:motivos as jsonb), fraude=:fraude, "
         "senales_fraude=cast(:senales as jsonb), dominio_empresa=:dominio, "
@@ -297,7 +298,7 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
          "contrato": o.contrato, "smin": sal.minimo if sal else None,
          "smax": sal.maximo if sal else None, "smon": sal.moneda if sal else None,
          "persona": j(o.persona_seleccion.model_dump(mode="json")) if o.persona_seleccion else None,
-         "idiomas": j(o.idiomas), "req": j(o.requisitos), "fecha": o.fecha_publicacion,
+         "idiomas": j(o.idiomas), "req": j(o.requisitos), "tareas": j(o.tareas), "fecha": o.fecha_publicacion,
          "url": str(o.url) if o.url else None, "instr": j(o.instrucciones_embebidas),
          "fantasma": a.fantasma, "motivos": j(a.motivos_fantasma), "fraude": a.fraude,
          "senales": j(a.senales_fraude), "dominio": a.dominio_empresa,
@@ -326,7 +327,9 @@ def borrar_texto_sin_copiar(s: Session, oferta_id: int) -> None:
     if texto is None:
         return
     if texto:
-        s.execute(text("update ofertas set texto_crudo='', huella_analisis=:a where id=:i"),
+        # Las tareas son frases del anuncio: un extracto, que tampoco se queda (RF-12.45a).
+        s.execute(text("update ofertas set texto_crudo='', huella_analisis=:a, tareas=cast('[]' as jsonb) "
+                       "where id=:i"),
                   {"a": huella_analisis(texto), "i": oferta_id})
     s.execute(text("delete from origen where entidad='oferta' and entidad_id=:i and usuaria_id is null"),
               {"i": oferta_id})
@@ -415,13 +418,30 @@ def _url_valida(url: str | None) -> str | None:
         return None
 
 
-def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
-    """Las ofertas procesadas con ese id, como `Oferta` (para el matcher)."""
+def por_leer(s: Session, ids: list[int]) -> dict[int, dict]:
+    """De esas ofertas, las analizadas sin leer sus tareas y que aún guardan su texto (RF-12.45)."""
+    filas = s.execute(text(
+        "select o.id, o.texto_crudo as texto, o.url, f.nombre as fuente from ofertas o "
+        "left join fuentes f on f.id = o.fuente_id where o.id = any(cast(:ids as int[])) "
+        "and o.estado = 'procesada' and o.tareas is null and o.texto_crudo <> '' and not o.sin_copiar"),
+        {"ids": list(ids)}).mappings().all()
+    return {f["id"]: {"texto": f["texto"], "url": f["url"], "fuente": f["fuente"]} for f in filas}
+
+
+def guardar_tareas(s: Session, tareas: dict[int, list[str]]) -> None:
+    """Solo las tareas: las notas ya guardadas apuntan a los requisitos por su posición."""
+    for oferta_id, lista in tareas.items():
+        s.execute(text("update ofertas set tareas = cast(:t as jsonb) where id = :i"),
+                  {"t": json.dumps(lista, ensure_ascii=False), "i": oferta_id})
+
+
+def completas(s: Session, ids: list[int], *, con_tareas: bool = False) -> dict[int, Oferta]:
+    """Las ofertas procesadas con ese id, como `Oferta`. Las tareas, solo para el `matcher` (RF-12.47)."""
     if not ids:
         return {}
     filas = s.execute(text(
         "select id, titulo, empresa, ubicacion, remoto, modalidad, contrato, jornada, salario_minimo, "
-        "salario_maximo, salario_moneda, idiomas, requisitos, fecha_publicacion, url, "
+        "salario_maximo, salario_moneda, idiomas, requisitos, tareas, fecha_publicacion, url, "
         "instrucciones_embebidas, "
         "fantasma, motivos_fantasma, fraude, senales_fraude, dominio_empresa, empresa_validada, "
         "salario_publicado, salario_rango, frase_pedir_salario, sector, familia, nivel, stack, "
@@ -440,7 +460,8 @@ def completas(s: Session, ids: list[int]) -> dict[int, Oferta]:
             remoto=f["remoto"], modalidad=f["modalidad"], contrato=f["contrato"], jornada=f["jornada"],
             salario=salario,
             idiomas=f["idiomas"],
-            requisitos=f["requisitos"], persona_seleccion=f["persona_seleccion"],
+            requisitos=f["requisitos"], tareas=(f["tareas"] or []) if con_tareas else [],
+            persona_seleccion=f["persona_seleccion"],
             fecha_publicacion=f["fecha_publicacion"], url=_url_valida(f["url"]),
             instrucciones_embebidas=f["instrucciones_embebidas"],
             auditoria=Auditoria(

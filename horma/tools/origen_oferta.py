@@ -4,6 +4,7 @@ import re
 from horma.schemas.oferta import OfertaExtraida, Salario
 
 Origenes = list[tuple[str, str]]  # (campo, línea del texto donde aparece)
+MAX_TAREAS = 12
 
 
 def linea_con(texto: str, aguja: str) -> str | None:
@@ -97,6 +98,8 @@ def con_origen(texto: str, o: OfertaExtraida,
     for campo in ("idiomas", "requisitos", "instrucciones_embebidas"):
         datos[campo], o_campo = literales(texto, getattr(o, campo), campo)
         origenes += o_campo
+    tareas, o_tareas = literales(texto, o.tareas, "tareas")
+    datos["tareas"], origenes = tareas[:MAX_TAREAS], origenes + o_tareas[:MAX_TAREAS]
     for campo, valor in (de_fuente or {}).items():
         datos[campo] = valor
         sobran = (campo, "remoto") if campo == "modalidad" else (campo,)

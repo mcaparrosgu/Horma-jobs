@@ -35,6 +35,7 @@ from horma.flows import (
     calificar_fuente,
     clasificar_perfil,
     entrevista,
+    leer_tareas,
     perfilar,
     procesar_oferta,
     recomendar,
@@ -299,7 +300,7 @@ class _Recomendar:
         consulta = buscar_ofertas(prefs, perfil.taxonomia, excluir_ids=ya + repo_descartes.ids(s),  # RF-8.5d
                                   limite=limite)
         ids = repo_matches.ids_candidatas(s, consulta)
-        ofertas = repo_ofertas.completas(s, ids)
+        ofertas = repo_ofertas.completas(s, ids, con_tareas=True)
         return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
                 "candidatas": [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")}
                                for i in ids if i in ofertas],
@@ -312,7 +313,17 @@ class _Recomendar:
             with sesion_de(d.engine, d.usuaria_id) as s:
                 repo_matches.guardar(s, d.usuaria_id, estado["_version"], nuevas, estado["_huella"])
                 repo_tareas.avanzar(s, d.tarea_id, min(99, round(hechas / max(1, previstas) * 100)))
-        return recomendar.crear(proveedor=d.proveedor, al_tanda=al_tanda).run(estado)
+
+        def leer(ids: list[int]) -> dict[int, list[str]]:
+            """RF-12.45: las que se analizaron sin tareas se releen ahora y se guardan para la próxima vez."""
+            with sesion_sistema(d.engine) as s:   # las del catálogo solo las cambia el sistema (RLS)
+                textos = repo_ofertas.por_leer(s, ids)
+            leidas = leer_tareas.leer(textos, proveedor=d.proveedor)
+            if leidas:
+                with sesion_sistema(d.engine) as s:
+                    repo_ofertas.guardar_tareas(s, leidas)
+            return leidas
+        return recomendar.crear(proveedor=d.proveedor, al_tanda=al_tanda, leer_tareas=leer).run(estado)
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_matches.guardar(s, tarea["usuaria_id"], estado["_version"], estado["recomendaciones"],
@@ -340,7 +351,7 @@ class _PuntuarPropias(_Recomendar):
         huella = huella_compatibilidad(perfil)
         ids = repo_ofertas.propias_sin_nota(s, tarea["usuaria_id"], huella,
                                             recomendar.MAX_PUNTUADAS)
-        ofertas = repo_ofertas.completas(s, ids)
+        ofertas = repo_ofertas.completas(s, ids, con_tareas=True)
         return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
                 "candidatas": [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")}
                                for i in ids if i in ofertas],
@@ -365,7 +376,7 @@ class _PuntuarUna(_Recomendar):
         fila = repo_perfiles.vigente(s)
         if fila is None:
             raise ValueError("la usuaria no tiene un perfil construido")
-        oferta = repo_ofertas.completas(s, [tarea["entidad_id"]]).get(tarea["entidad_id"])
+        oferta = repo_ofertas.completas(s, [tarea["entidad_id"]], con_tareas=True).get(tarea["entidad_id"])
         if oferta is None:
             raise ValueError(f"la oferta {tarea['entidad_id']} no está procesada")
         _exigir_abierta(s, tarea["entidad_id"])

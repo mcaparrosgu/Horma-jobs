@@ -8,6 +8,7 @@ from horma.tools.acotar_nota import (
     dice_sus_carnes,
     es_cargo_ajeno,
     es_titulo_mixto,
+    le_falta_el_tecnico,
     le_falta_la_profesion,
     nombra_tu_puesto,
     relacion_que_cuenta,
@@ -29,7 +30,8 @@ def recalcular(s: Session) -> None:
         relacion = relacion_que_cuenta(m["relacion"], m["titulo"], prefs, familia, m["familia"])
         requisitos = m["requisitos"] or []
         propios = [e.puesto for e in perfil.experiencias]
-        nota = acotar_nota(m["nota_modelo"], [Marca.model_validate(x) for x in m["marcas"]], relacion,
+        marcas = [Marca.model_validate(x) for x in m["marcas"]]
+        nota = acotar_nota(m["nota_modelo"], marcas, relacion,
                            requisitos, m["nivel"], nivel, bool(perfil.experiencias),
                            nombra_tu_puesto(m["titulo"], propios, prefs.puestos, prefs.sinonimos),
                            casa_con_puestos(m["titulo"], prefs.puestos, familia_perfil=familia,
@@ -37,7 +39,8 @@ def recalcular(s: Session) -> None:
                            dice_sus_carnes(perfil),
                            es_titulo_mixto(m["titulo"], prefs.puestos, prefs.sinonimos),
                            es_cargo_ajeno(m["titulo"], prefs.puestos + propios, prefs.sinonimos),
-                           le_falta_la_profesion(m["titulo"], perfil, prefs.puestos, prefs.sinonimos))
+                           le_falta_la_profesion(m["titulo"], perfil, prefs.puestos, prefs.sinonimos),
+                           le_falta_el_tecnico(marcas, requisitos, m["titulo"], perfil))
         if nota == m["nota"]:
             continue
         matches.cambiar_nota(s, m["oferta_id"], m["perfil_version"], nota,

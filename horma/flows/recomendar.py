@@ -13,6 +13,9 @@ Estado de entrada: {"perfil": Perfil, "preferencias": Preferencias,
 "ya_puntuadas"?: [oferta_id, ...] (con nota para esta versión del perfil: no se vuelven a puntuar)}.
 Estado de salida: además, "recomendaciones" ([Match]), "tandas" y "quedan_sin_puntuar".
 
+`leer_tareas(ids)` (opcional) se llama antes de cada tanda y devuelve las tareas de las ofertas que aún no
+las tenían leídas (spec 012, RF-12.45): el flujo no sabe de dónde salen.
+
 `al_tanda(nuevas, hechas, previstas)` (opcional) se llama al terminar cada tanda, con sus notas ya revisadas
 (RT-09): el worker las guarda y avanza la barra (RF-8.7). Sigue sin tocar la base de datos.
 
@@ -62,7 +65,8 @@ def _tandas_para(n: int) -> int:
 
 
 def crear(proveedor: Proveedor | None = None,
-          al_tanda: Callable[[list[dict], int, int], None] | None = None) -> PlainFlow:
+          al_tanda: Callable[[list[dict], int, int], None] | None = None,
+          leer_tareas: Callable[[list[int]], dict[int, list[str]]] | None = None) -> PlainFlow:
 
     def candidatas(e: dict) -> dict:
         ya = set(e.get("ya_puntuadas") or [])
@@ -80,6 +84,10 @@ def crear(proveedor: Proveedor | None = None,
         tamano = min(PRIMERA if e["tandas"] == 0 else TANDA, MAX_PUNTUADAS - e["lanzadas"])
         lote, e["pendientes"] = e["pendientes"][:tamano], e["pendientes"][tamano:]
         e["lanzadas"] += len(lote)
+        if leer_tareas is not None:  # RF-12.45: solo las de esta tanda
+            leidas = leer_tareas([c["oferta_id"] for c in lote])
+            lote = [{**c, "oferta": {**c["oferta"], "tareas": leidas[c["oferta_id"]]}}
+                    if c["oferta_id"] in leidas else c for c in lote]
         prefs = Preferencias.model_validate(e["preferencias"])
         perfil = copia_ciega(Perfil.model_validate(e["perfil"]), con_taxonomia=True)
         lote_modelo = [OfertaCandidata.model_validate(c) for c in lote]

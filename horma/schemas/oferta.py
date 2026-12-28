@@ -41,6 +41,7 @@ class OfertaExtraida(BaseModel):
     salario: Salario | None = None
     idiomas: list[str] = Field(default_factory=list)
     requisitos: list[str] = Field(default_factory=list)
+    tareas: list[str] = Field(default_factory=list)  # frases del anuncio (RF-12.43)
     persona_seleccion: PersonaSeleccion | None = None
     fecha_publicacion: str | None = None
     url: HttpUrl | None = None

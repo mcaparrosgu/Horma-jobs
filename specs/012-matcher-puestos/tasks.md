@@ -356,11 +356,13 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
   dos o más; los casos 25 y 30 no bajan.
 
 **Parte 2 · el 28 y 29-dic, rama `matcher-tareas`, migración 0073, tope 5 USD.**
-- [ ] Spec, plan y tareas: campo `tareas` (frases literales del anuncio) y definición de «requisito» en
-  `analizador-oferta` (equipamiento y reconocimiento médico no lo son). Las antiguas se releen solo al puntuarlas.
-- [ ] Prompt del `matcher`: las tareas cuentan cuando no hay requisitos; otro oficio si no se parecen a su experiencia;
+- [x] Spec, plan y tareas: RF-12.43 a 12.47; [plan](./plan.md), T.
+- [x] Campo `tareas` (frases literales del anuncio), migración 0073 y definición de «requisito» en `analizador-oferta`
+  (equipamiento y reconocimiento médico no lo son).
+- [x] Las antiguas se releen solo al puntuarlas, tanda a tanda (RF-12.45).
+- [x] Prompt del `matcher`: las tareas cuentan cuando no hay requisitos; otro oficio si no se parecen a su experiencia;
   sin el título obligatorio no es «afín»; los carnés y cursos citados en las tareas pesan.
-- [ ] «Técnico en…» exigido cuenta como título (caso 29, oferta 34207), sin que empeore el caso 09 de los 60: una
+- [x] «Técnico en…» exigido cuenta como título (caso 29, oferta 34207), sin que empeore el caso 09 de los 60: una
   enfermera con grado que mira «Auxiliar de enfermería» bajaba a «No te la recomendamos». Fuera de la parte 1 (D-415).
 - [ ] Medir: 2 pasadas de 60 para ajustar y la puerta de 3 (D-077, D-100), ~4 USD. Las 30 del 26-dic solo para ajustar y
   comprobar que nada empeora.

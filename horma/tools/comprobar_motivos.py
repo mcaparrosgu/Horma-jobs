@@ -4,8 +4,8 @@ Código puro. Rechaza el motivo que:
 - da a un puesto o título un periodo que no es el suyo, o un solo periodo a dos con fechas distintas
   (`periodo`);
 - habla de las tareas de un puesto sin descripción, o junta las de un puesto con otro (`tareas`);
-- da por pedido algo que no está en los requisitos ni en los idiomas de la oferta, aunque esté en su
-  título (`pedido`).
+- da por pedido algo que no está en los requisitos, los idiomas ni las tareas de la oferta, aunque esté en
+  su título (`pedido`).
 
 Trabaja sobre la copia ciega del perfil y la oferta tal como las recibió el modelo. Con la duda, deja
 pasar: un motivo bueno rechazado cuesta una llamada; uno grave que pasa, la confianza de la usuaria."""
@@ -175,6 +175,18 @@ def _no_es_suyo(d: _Dato, inicio: int, fin: str | None) -> bool:
 _TAREAS = re.compile(r"\b(tareas|funciones|responsabilidades|te encargas|te dedicas|encargas de)\b")
 
 
+# «las tareas de la oferta», «la oferta describe tareas»: son del anuncio, no de un puesto suyo (D-415).
+_DEL_ANUNCIO = re.compile(r"^\s+(?:de (?:la |esta )?oferta|del (?:anuncio|puesto ofertado))\b")
+_ANUNCIO_ANTES = re.compile(r"\b(?:oferta|anuncio)\b[^,;.]{0,20}$")
+_SUYAS = re.compile(r"\b(?:tu|tus|su|sus)\s+$")
+
+
+def _son_del_anuncio(motivo: str, m: re.Match) -> bool:
+    antes = motivo[:m.start()]
+    return bool(_DEL_ANUNCIO.match(motivo[m.end():])
+                or (_ANUNCIO_ANTES.search(antes) and not _SUYAS.search(antes)))
+
+
 _NO_CONSTA = re.compile(
     r"\b(?:no|sin)\s+(?:consta|constan|figura|figuran|tiene|tienes|hay|aparece|aparecen|se)\b")
 
@@ -185,7 +197,7 @@ def _tareas_ajenas(motivo: str, datos: list[_Dato]) -> bool:
         return False
     nombrados = _menciones(motivo, datos)
     for m in _TAREAS.finditer(motivo):
-        if nombrados:
+        if nombrados and not _son_del_anuncio(motivo, m):
             cerca = min(nombrados, key=lambda t: (abs(t[0] - m.start()), t[0] > m.start()))[1]
             if not cerca.descripcion:
                 return True
@@ -237,11 +249,13 @@ def _lo_pedido(motivo: str) -> list[str]:
 
 
 def _pedido_ajeno(motivo: str, perfil: dict, oferta: dict) -> bool:
-    """RF-12.38 c): lo dado por pedido está en el título de la oferta, no en sus requisitos ni idiomas."""
+    """RF-12.38 c): lo dado por pedido está en el título de la oferta, no en sus requisitos, idiomas ni
+    tareas."""
     pedidos = _lo_pedido(motivo)
     if not pedidos:
         return False
-    sostenido = _raices(" ".join([*(oferta.get("requisitos") or []), *(oferta.get("idiomas") or [])]))
+    sostenido = _raices(" ".join([*(oferta.get("requisitos") or []), *(oferta.get("idiomas") or []),
+                                  *(oferta.get("tareas") or [])]))
     del_titulo = _raices(oferta.get("titulo") or "")
     del_perfil = _raices(" ".join(x["puesto"] for x in perfil.get("experiencias") or []))
     del_perfil |= _raices(" ".join(x["titulo"] for x in perfil.get("formacion") or []))
