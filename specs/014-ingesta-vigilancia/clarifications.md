@@ -142,7 +142,7 @@ enlaces reales sin gasto), D-422 (antes del 6-ene) y D-228 (quién prohíbe robo
 | Greenhouse (1), Ashby (2) | API pública | — |
 | Lever (2) | API pública | El `robots.txt` de la página veta a los agentes de IA; el de la API, no |
 | Workable (2) | API pública | La página no trae texto sin navegador |
-| Personio (2) | JSON-LD o su XML | Con `?language=es`, el XML llega sin descripción: se pide sin idioma |
+| Personio (2) | Su XML | Solo trae la descripción en el idioma del anuncio: se pide sin idioma y en español |
 | Workday (4), Factorial (1), Teamtailor con dominio propio (1), Greenhouse incrustado (N26) | JSON-LD | — |
 | SmartRecruiters (1) | trafilatura | El `robots.txt` de su API veta a todos |
 | Eurofirms (1) | trafilatura | Su JSON-LD viene cortado |

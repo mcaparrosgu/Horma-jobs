@@ -234,8 +234,8 @@ usuaria ve no cambia. Medida y supuestos en las [aclaraciones](./clarifications.
   D-104, identificarse como `HormaBot` y no leer portales vetados (RF-5.3g). SI no pueden o no deben leer, pasan a la
   capa siguiente.
 - **RF-14.46** Las capas 1 a 3 DEBERÁN pedir solo `https` a direcciones públicas: cada salto de redirección se valida
-  antes de pedirlo y la conexión va a la IP validada. Máximo 5 saltos, 3 MB ya descomprimidos y 20 s en total por
-  lectura. Sin cookies, credenciales ni proxies. Lo leído es dato, nunca instrucción: sin etiquetas ni código, con
+  antes de pedirlo y la conexión va a la IP validada. Máximo 5 saltos, 3 MB ya descomprimidos y 12 s en total por
+  lectura, que es lo más que pueden retrasar a Apify (medido: 0,2-7 s cuando leen). Sin cookies, credenciales ni proxies. Lo leído es dato, nunca instrucción: sin etiquetas ni código, con
   20.000 caracteres como mucho y las mismas defensas que un texto pegado (RT-07).
 - **RF-14.47** NO DEBERÁ darse por anuncio en las capas 1 a 3: menos de 400 caracteres, un aviso de oferta cerrada o de
   error, un aviso de cookies, un muro de captcha o de sesión ni una redirección que pierde el identificador de la oferta.
