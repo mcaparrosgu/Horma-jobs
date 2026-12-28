@@ -61,7 +61,7 @@ Entrevista terminada ─> `analizar_estilo` con el documento «entrevista» (si 
 - **Catálogo (`assets/catalogo_entrevista.json`):** `version` y `preguntas` (número, parte, texto, etiquetas de
   situación y de tipo, RF-16.1). Sonnet pasa a fichero la tabla del apartado 5 del informe F18 de Fable (100
   preguntas tras el recorte de D-282; D-267: comportamiento y situacionales, sin evaluación psicológica) con lo que Mar marque en ella
-  (`docs/investigacion/f18-preguntas-entrevista.md`). `tests/test_s16_catalogo.py`: 100-150 preguntas, números únicos,
+  (`Extra Horma jobs/Horma-archivo/limpieza-2026-12-28/investigacion/f18-preguntas-entrevista.md`). `tests/test_s16_catalogo.py`: 100-150 preguntas, números únicos,
   partes y etiquetas de RF-16.1, ninguna con palabras del art. 9 (la lista de `tools/datos_delicados.py` de la 015
   más «edad», «hijos», «embarazo», «casad», «religi»…) ni con «personal», «tu vida» o «cómo te sentiste» (F18,
   apartado 7); al menos una de hueco, con `{desde}` y `{hasta}` y sin «por qué» ni «motivo».
