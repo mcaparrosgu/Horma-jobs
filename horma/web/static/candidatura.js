@@ -82,7 +82,7 @@ function eliminatorios() {
   const lista = c.eliminatorios || [];
   if (!lista.length) { s.hidden = true; return s; }
   s.append(nodo("h3", "Requisitos que pueden descartarte", "subtitulo"));
-  const ul = nodo("ul", null, "lista");
+  const ul = nodo("ul", null, "lista lista-compacta");
   ul.append(...lista.map((e) => nodo("li", e.mensaje, "tarjeta alerta")));
   s.append(ul);
   return s;
