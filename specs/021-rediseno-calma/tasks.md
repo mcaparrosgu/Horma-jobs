@@ -140,6 +140,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T13 — Repaso final (RF-21.8, 21.61 a 21.63).
   - Nota (27-dic): acento sin bordes y logo, en `rediseno-acento` (#58). En `rediseno-repaso`, los puntos 1 a 3 y el aire entre un botón y el panel que le sigue (Candidatura).
   - Iconos (27-dic, D-420; RF-21.1b): la H cian sobre fondo claro en todos, en SVG, con versión e icono de iPhone.
+  - 28-dic: hechos logo y nombre (D-423), título de grupo dentro de su zona y avisos del perfil (D-425). Faltan los puntos
+    1 a 3, el aire entre botón y panel, y capturas y auditoría de todo (también de lo ya hecho: sin mirar en navegador).
   1. Textos, frase a frase y no solo por palabras: `textos.js`, `comun.js`, los HTML, los avisos del servidor y los correos.
      Ya vistos: «Autónoma o freelance» (`comun.js` y `tools/evaluar_condiciones.py`) y «de alta como autónoma»
      (`textos.js`, `cuentaPropia`). Los puestos sugeridos no se tocan.
