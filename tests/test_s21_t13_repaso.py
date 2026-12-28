@@ -85,3 +85,14 @@ def test_ningun_texto_de_la_web_ni_del_servidor_habla_de_usuarias():
                 if re.search(r"\b(Usuarias?|administradoras?|de esta usuaria|la usuaria no)\b", texto):
                     visibles.append(f"{f.name}: {texto}")
     assert not visibles
+
+
+# --- sin código sin uso ---------------------------------------------------------------------------
+def test_ninguna_clase_de_estilo_css_sin_uso():
+    estatico = RAIZ / "web" / "static"
+    css = re.sub(r"/\*[\s\S]*?\*/", "", leer("estilo.css"))
+    clases = {c for sel, _ in reglas(css) for c in re.findall(r"\.(-?[A-Za-z_][\w-]*)", sel)}
+    ficheros = [*estatico.rglob("*.js"), *estatico.rglob("*.html"), *RAIZ.rglob("*.py")]
+    fuentes = "\n".join(f.read_text(encoding="utf-8") for f in ficheros)
+    sin_uso = [c for c in sorted(clases) if not re.search(rf"(?<![\w-]){re.escape(c)}(?![\w-])", fuentes)]
+    assert not sin_uso

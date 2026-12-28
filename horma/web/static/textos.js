@@ -144,7 +144,6 @@ const TEXTOS = {
   dudososSinResponder: (nombres) => `No se han guardado, porque no dijiste qué eran: ${nombres.join(", ")}.`,   // RF-10.18e
   preguntaLoteElegir: "Elige en cada documento si es un CV o una carta.",
   preguntaLote: "No sabemos si estos documentos son un CV o una carta. Dinos qué es cada uno.",   // RF-10.18e
-  preguntaClase: "No sabemos si este documento es un CV o una carta. ¿Cuál es?",   // RF-10.14b
   confirmarEliminarCv: "¿Eliminar este CV? Rehacemos tu perfil sin él. No se puede deshacer.",   // RF-10.14
   confirmarEliminarUltimoCv: "¿Eliminar tu único CV? Borramos tu perfil y vuelves a «Sube tu CV». No se puede deshacer.",   // RF-10.14
   confirmarEliminarCvConNombre: "¿Eliminar este CV? Rehacemos tu perfil sin él. También se borran el nombre que pusiste y las copias enviadas que lo llevan. No se puede deshacer.",   // RF-15.13
@@ -193,7 +192,6 @@ const TEXTOS = {
   errorPuntuar: "No se ha podido puntuar esta oferta. Inténtalo otra vez.",
   errorPuntuacion: "El cálculo de compatibilidad se ha detenido por un error. Lo ya calculado se conserva.",
   errorPresupuesto: "Hoy ya hemos trabajado todo lo posible para ti. Lo ya calculado se conserva.",
-  senalesFraude: "Señales de fraude: Horma ha visto en esta oferta indicios de que podría no ser real.",
   fuenteDesconocida: "Fuente no reconocida por Horma",
   sinFuente: "Sin fuente indicada",
   anadirIntro: "Es solo tuya: nadie más la ve.",
