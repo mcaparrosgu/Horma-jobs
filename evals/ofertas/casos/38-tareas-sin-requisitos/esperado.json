@@ -1,0 +1,40 @@
+{
+  "titulo": "Peón de almacén",
+  "empresa": "Logística Turia",
+  "ubicacion": "Valencia",
+  "remoto": null,
+  "modalidad": null,
+  "contrato": "temporal",
+  "salario": {
+    "minimo": 1300.0,
+    "maximo": 1400.0,
+    "moneda": "EUR"
+  },
+  "idiomas": [],
+  "requisitos": [],
+  "fecha_publicacion": "2026-11-12",
+  "url": null,
+  "instrucciones_embebidas": [],
+  "auditoria": {
+    "fantasma": false,
+    "motivos_fantasma": [],
+    "fraude": false,
+    "senales_fraude": [],
+    "dominio_empresa": null,
+    "empresa_validada": null,
+    "salario_publicado": true,
+    "salario_rango": "1300–1400 EUR",
+    "frase_pedir_salario": null
+  },
+  "taxonomia": {
+    "sector": "logistica_transporte",
+    "familia": "logistica_transporte",
+    "nivel": "sin_especificar",
+    "stack": []
+  },
+  "tareas": [
+    "Cargar y descargar camiones",
+    "Preparar pedidos y ubicarlos en las estanterías",
+    "Dejar limpia tu zona al acabar el turno"
+  ]
+}

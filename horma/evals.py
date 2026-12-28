@@ -1038,6 +1038,11 @@ NUEVOS: dict[str, SetEval] = {
 }
 
 
+def _aplica_ofertas(campo: str, esperado: dict) -> bool:
+    """Tareas y requisitos son texto libre: solo se mira si salen, y en los casos que cuentan tareas."""
+    return not campo.startswith("hay_") or bool(esperado.get("tareas"))
+
+
 SETS: dict[str, SetEval] = {
     "ofertas": SetEval(
         esperado=Oferta,
@@ -1048,7 +1053,8 @@ SETS: dict[str, SetEval] = {
                 "instrucciones_embebidas", "auditoria.fantasma", "auditoria.motivos_fantasma",
                 "auditoria.fraude", "auditoria.dominio_empresa", "auditoria.salario_publicado",
                 "taxonomia.sector", "taxonomia.familia", "taxonomia.nivel", "taxonomia.stack",
-                "persona_seleccion.nombre", "persona_seleccion.trato"],
+                "persona_seleccion.nombre", "persona_seleccion.trato", "hay_tareas", "hay_requisitos"],
+        aplica=_aplica_ofertas,
         entrada=lambda caso: {"texto": (caso / "entrada.md").read_text(encoding="utf-8")},
         correr=lambda estado, prov: procesar_oferta.crear(proveedor=prov, resolver=None)
         .run(estado)["oferta"],
@@ -1071,6 +1077,8 @@ SETS: dict[str, SetEval] = {
 
 def _valor(datos: dict, campo: str):
     d = datos
+    if campo.startswith("hay_"):
+        return bool(d.get(campo.removeprefix("hay_")))
     for parte in campo.split("."):
         d = d.get(parte) if isinstance(d, dict) else None
     if campo == "instrucciones_embebidas":
