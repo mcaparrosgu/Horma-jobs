@@ -7,7 +7,7 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 | Guion | Qué hace | Quién lo lanza |
 |---|---|---|
 | `preparar-servidor.sh` | Deja un Debian/Ubuntu nuevo listo: usuaria `horma` con tu clave SSH y `sudo` sin contraseña (D-372), `sshd` sin contraseña ni `root`, `ufw` con 22, 80 y 443, actualizaciones de seguridad, Docker, `/srv/horma` (repositorio público), `.env.produccion` con permisos 600 y los secretos internos generados allí, temporizador de la copia. Se puede repetir. | Tú, una vez, como `root` |
-| `publicar.sh <sha>` | Publica ese SHA de `main`: copia local de la base, migración con el rol migrador, `up -d` y espera a `/salud` (2 min); si no responde, vuelve a la versión anterior y da el latido de fallo. Un SHA ya publicado es una vuelta atrás: sin copia ni migración. | La CI por SSH (clave restringida) o tú a mano |
+| `publicar.sh <sha>` | Publica ese SHA de `main`: copia local de la base, migración con el rol migrador, espera (30 min como mucho) a que no haya una fuente en marcha, `up -d` y espera a `/salud` (2 min); si no responde, vuelve a la versión anterior y da el latido de fallo. Si la fuente no acaba a tiempo, no reinicia: avisa igual y se relanza. Un SHA ya publicado es una vuelta atrás: sin copia ni migración. | La CI por SSH (clave restringida) o tú a mano |
 | `copia.sh` | Cada día a las 04:00: `pg_dump` + documentos + manifiesto (filas por tabla y `sha256` de cada documento), cifrado con `age` para las claves de `claves-copia.pub` (mínimo dos), subida con `rclone`, borrado de lo de más de 14 días y latido. Disco por encima del 80 %: latido de fallo. | El temporizador `horma-copia.timer` |
 | `restaurar.sh` | Restaura una copia en una base aparte y comprueba filas y huellas. Se niega con la base de producción salvo `--encima-de-produccion` y confirmación escrita. | Tú |
 | `latido-web.sh` | Cada 5 min: pide `/salud` y `/salud/cola` por el dominio público y da el latido al check `horma-web` (o `/fail`). | El temporizador `horma-latido.timer` |
@@ -24,6 +24,10 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
    `/srv/horma/.env.produccion` como `GHCR_USUARIA` (tu usuario) y `GHCR_TOKEN`. Es un secreto: nunca por el chat ni
    en el repositorio. `publicar.sh` hace `docker login ghcr.io` con él antes de bajar cada versión.
 4. Cada PR fusionado en `main`: `desplegar.yml` construye `horma` y `horma-navegador` con el SHA y lanza `publicar.sh`.
+
+**Si la base está caída**, la espera no deja publicar. En el servidor: `cd /srv/horma && . deploy/lib.sh && dc up -d --wait postgres`
+y repite `deploy/publicar.sh <sha>`. Si Postgres no arranca, no hay fuente que cortar:
+`git checkout --force --detach <sha> && HORMA_VERSION=<sha> dc up -d`.
 
 ## Variables
 `.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (check `copia-horma`; el de fallo es la misma URL con `/fail`), `HORMA_LATIDO_WEB_URL` (check `horma-web`: `latido-web.sh`, cada 5 min por `horma-latido.timer`, pide `/salud` y `/salud/cola`),

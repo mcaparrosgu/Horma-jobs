@@ -85,6 +85,8 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
   - **Test:** el flujo solo corre en `main` y tras `calidad`; las imágenes no llevan `.env` ni `data/`; en local,
     publicar A y después una B cuyo `/salud` no responde deja A en marcha y da el latido de fallo; una migración que
     falla no publica; publicar el SHA anterior vuelve atrás sin migrar.
+  - **28-dic (D-418):** `publicar.sh` espera a que no haya una fuente en marcha justo antes de reiniciar (RF-18.12); vale desde la
+    publicación siguiente a la suya, porque corre el guion que ya está en el servidor.
 - [x] T12 — Copias: `deploy/copia.sh`, `deploy/restaurar.sh` y su temporizador.
   - **Test:** en local, con MinIO y dos claves `age` de usar y tirar: la copia se abre con cualquiera de las dos y no
     sin ellas; se

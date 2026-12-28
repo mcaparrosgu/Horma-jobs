@@ -63,7 +63,8 @@ inventario comprobado están en [clarifications.md](./clarifications.md).
 - **RF-18.11** Un guion que se puede repetir DEBERÁ dejar un servidor nuevo listo y endurecido (casillas de RF-18.17).
 - **RF-18.12** CUANDO un commit entre en `main`, la CI DEBERÁ construir las imágenes con su identificador (el SHA del
   commit) y el servidor DEBERÁ publicar exactamente esa versión. Antes, una copia local de la base y la migración con
-  el rol migrador. SI la migración falla, ENTONCES no se publica. SI `/salud` no responde a los 2 minutos de
+  el rol migrador. SI la migración falla, ENTONCES no se publica. Antes de reiniciar DEBERÁ esperar, 30 minutos como
+  mucho, a que no haya una fuente en marcha; SI no acaba, ENTONCES no reinicia y avisa con su nombre (D-418). SI `/salud` no responde a los 2 minutos de
   arrancar, ENTONCES vuelve sola a la versión anterior y avisa a la administradora. Ninguna otra rama DEBERÁ
   publicarse.
 - **RF-18.13** Una migración solo añade: lo que se quita va en una versión posterior. La versión anterior DEBERÁ
