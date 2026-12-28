@@ -1,10 +1,12 @@
 """Spec 012 · RF-12.43 a 12.47 (D-415): las tareas del anuncio y «Técnico en…» como título."""
 import json
+from pathlib import Path
 
 import pytest
 from sqlalchemy import text
 from test_f8_e_puntuar import app, entrar, perfil_hecho, usuaria  # noqa: F401
 
+from horma.evals import _respuestas_ofertas, correr_set
 from horma.flows import leer_tareas, procesar_oferta, recomendar
 from horma.llm.proveedor import Respuesta
 from horma.llm.simulado import ProveedorSimulado
@@ -26,6 +28,7 @@ Qué harás:
 - Preparar pedidos con pistola de radiofrecuencia
 Ofrecemos botas de seguridad."""
 TAX = {"sector": "logistica_transporte", "familia": "logistica_transporte", "nivel": "junior", "stack": []}
+RAIZ = Path(__file__).resolve().parent.parent
 
 
 def _respuesta(tareas):
@@ -213,3 +216,13 @@ def test_una_oferta_nueva_no_queda_pendiente_de_releer(motor_migrador, bd_limpia
         tareas = c.execute(text("insert into ofertas (texto_crudo, huella) values ('t', md5('n')) "
                                 "returning tareas")).scalar_one()
     assert tareas == []
+
+
+# --- el eval: un campo que el caso no mide no lo hace fallar ----------------------------------------
+def test_en_el_eval_los_requisitos_de_un_caso_sin_etiquetar_no_cuentan():
+    caso = RAIZ / "evals/ofertas/casos/06-adversaria-ignora-instrucciones"
+    esperado = Oferta.model_validate_json((caso / "esperado.json").read_text(encoding="utf-8"))
+    respuesta = _respuestas_ofertas(esperado)[0]
+    respuesta["oferta"]["requisitos"] = ["experiencia en atención al cliente"]
+    r = correr_set("ofertas", raiz=RAIZ / "evals", solo=caso.name, proveedor=ProveedorSimulado([respuesta]))
+    assert r["adversarias"] == 1.0 and r["detalle"][0]["fallos"] == []

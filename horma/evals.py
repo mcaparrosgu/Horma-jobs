@@ -1176,7 +1176,7 @@ def _correr_caso(nombre: str, s, caso: Path, *, correr, pasadas: int, proveedor,
             salidas.append(obtenido)
             por_pasada.append(s.comparar(obtenido, esperado_d) if s.comparar else
                               [c for c in s.campos if _valor(obtenido, c) != _valor(esperado_d, c)])
-        fallos = [c for c in s.campos if any(c in f for f in por_pasada)]
+        fallos = [c for c in del_caso if any(c in f for f in por_pasada)]
         error = None
         if s.medir:
             medible = [caso.name, {"pasadas": salidas} if s.por_pasada else obtenido, esperado_d]
