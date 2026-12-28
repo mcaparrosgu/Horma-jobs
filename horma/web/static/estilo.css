@@ -690,6 +690,7 @@ main.ancho.lectura{ max-width: 40rem; }
 .respuesta-plegada{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .de-usuario form{ width: min(30rem, 70vw); }
 .conversacion .de-usuario .fila.acciones-turno{ display: flex; justify-content: flex-end; }   /* también en el móvil, en una fila */
+#ajustes-entrevista{ margin-top: 1rem; }
 #entrevista-cuerpo > button{ margin-bottom: 12px; }
 #entrevista-contar > button{ margin-top: 12px; }   /* separado de la fila de arriba */
 @media (max-width: 600px){ #entrevista-contar > button, #entrevista-cuerpo > button{ width: 100%; } }

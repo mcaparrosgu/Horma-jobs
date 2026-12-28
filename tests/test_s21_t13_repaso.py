@@ -96,3 +96,13 @@ def test_ninguna_clase_de_estilo_css_sin_uso():
     fuentes = "\n".join(f.read_text(encoding="utf-8") for f in ficheros)
     sin_uso = [c for c in sorted(clases) if not re.search(rf"(?<![\w-]){re.escape(c)}(?![\w-])", fuentes)]
     assert not sin_uso
+
+
+def test_la_espera_de_la_entrevista_usa_la_barra_de_la_guia():
+    js = leer("entrevista.js")
+    assert 'nodo("progress")' not in js
+    assert "barraAvance(c, " in js.split("function vistaPreparando()")[1].split("\n}")[0]
+
+
+def test_hay_aire_antes_de_los_ajustes_de_la_entrevista():
+    assert "margin-top: 1rem" in reglas_de("#ajustes-entrevista")
