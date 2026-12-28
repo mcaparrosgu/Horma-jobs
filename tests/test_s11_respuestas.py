@@ -40,7 +40,7 @@ def _clasificar(motor, etiqueta, instrucciones=()):
 
 def _tareas(motor, u):
     with sesion_de(motor, u) as s:
-        return s.execute(text("select count(*) from tareas where tipo = 'clasificar_respuesta'")).scalar_one()
+        return s.execute(text("select count(*) from tareas where tipo = 'etiquetar_correo'")).scalar_one()
 
 
 def test_apagado_de_fabrica_no_se_encola_nada(escenario):

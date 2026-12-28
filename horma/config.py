@@ -44,7 +44,7 @@ class Ajustes(BaseSettings):
     tope_coste_envio: float = 0.05  # USD: responder un formulario (modelo pequeño)
     # Spec 011, G2: apagado hasta que la política lo diga y pase el eval `respuestas` (T38).
     horma_leer_respuestas: bool = False
-    tope_coste_respuesta: float = 0.02  # USD: etiquetar un correo (modelo pequeño)
+    tope_coste_etiqueta: float = 0.02  # USD: etiquetar un correo (modelo pequeño)
     horma_dominio_correo: str = "hormajobs.com"  # el de la dirección de Horma de cada usuaria (D-180)
     horma_buzon: str = ""  # «local» (carpeta de `.eml`, pruebas) o «ses»; vacío, sin buzón
     horma_buzon_carpeta: str = ""
