@@ -53,7 +53,7 @@ def test_el_boton_de_subir_archivos_mide_como_los_demas():
 
 
 def test_hay_aire_entre_un_boton_y_el_panel_que_le_sigue():
-    assert "margin-top: 1rem" in reglas_de("#candidatura > section:not(.panel) + .panel")
+    assert "margin-bottom: 1rem" in reglas_de("#candidatura > section:not(.panel)")   # lo siguiente sea lo que sea
 
 
 def test_los_requisitos_que_descartan_van_juntos():
