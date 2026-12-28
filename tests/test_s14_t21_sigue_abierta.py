@@ -54,7 +54,7 @@ def test_pide_con_el_user_agent_de_horma_y_respeta_el_robots():
 
     assert motivo_cierre("https://a.es/1", transporte=httpx.MockTransport(responder),
                          resolver=PUBLICA) is None
-    assert pedidas == ["/robots.txt"] and agentes == ["HormaBot/0.1 (hormabot@gmail.com)"]
+    assert pedidas == ["/robots.txt"] and agentes == ["HormaBot/0.1 (robot@hormajobs.com)"]
 
 
 @pytest.mark.parametrize("url", ["https://www.linkedin.com/jobs/view/1", "https://es.indeed.com/viewjob?jk=1",
