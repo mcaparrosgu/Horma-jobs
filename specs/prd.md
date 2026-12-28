@@ -658,8 +658,8 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
   24 h. Antes no se puede probar de verdad: en modo prueba ninguna empresa contesta.
 - **Puerta de salida:** [pendiente: se fija al especificar la parte 3 de la 011]. Incluye el eval `respuestas` en su
   umbral, con las adversarias al 100 % (RF-11.20b).
-- **Depende de:** para especificar y construir, DEP-07 (portal elegido y sus condiciones, leídas); para enviar de
-  verdad, el paso 9, DEP-03 y DEP-04.
+- **Depende de:** para especificar y construir, DEP-07 (cumplida: Teamtailor, D-429); para enviar de verdad, el paso 9,
+  DEP-03 y DEP-04.
 
 ### Paso 11 · Despliegue en un servidor propio (spec 018)
 
@@ -833,7 +833,7 @@ Entrar en alcance desde 7.2 o 7.3 exige cambiar este PRD.
   intermediación (D-287; Ley 3/2023, art. 42.4), el desistimiento del pase y del paquete y los trámites para facturar.
 - DEP-05: prueba propia del PDF en cuatro formularios reales (Mar, 30 min): hecha; ya no frena el paso 3.
 - DEP-06: dominio y correo entrante (Mar, ~10-15 € al año; el correo, con Amazon SES en Irlanda, D-180); desbloquea el buzón del paso 7 y RF-005 y da la dirección de contacto del `User-Agent` del ingestor (RT-15).
-- DEP-07: condiciones de uso del primer portal real, leídas (Teamtailor o Personio); desbloquean el paso 10.
+- DEP-07: condiciones de uso del primer portal real. Teamtailor, elegido (D-429) y leídas el 28-dic: ni prohíben ni autorizan el envío automático (spec 011, aclaraciones, bloque J). Personio, sin leer. Desbloquean construir el canal, no el envío real.
 - DEP-08: el profesor revisa el RGPD y este PRD.
 - DEP-09: servidor de Netcup, almacén de copias en OVH, servicio de aviso y Sentry (Mar; D-365; precio, en el plan de la spec 018, «Costes»); desbloquean el paso 11, parte 2.
 - DEP-10: cuenta de Stripe: en modo de prueba para construir el paso 8b (0 €, ~10 min); verificada, con los
