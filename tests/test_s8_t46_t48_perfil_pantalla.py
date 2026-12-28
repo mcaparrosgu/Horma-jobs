@@ -49,7 +49,7 @@ def test_sin_cifras_corrige_la_primera_experiencia_y_senala_las_demas_con_ejempl
     corregir = js.split("function corregirExperiencia(indice)")[1].split("\n}")[0]
     assert "[data-modificar]" in corregir and "dataset.modificar" in js
     mostrar = js.split("function mostrarMotivo(a, clave)")[1].split("\n}")[0]
-    assert "a.elementos.filter" in mostrar and "filas[x.indice].prepend(caja)" in mostrar   # las demás, señaladas
+    assert "a.elementos.filter" in mostrar and "filas[x.indice].prepend(caja)" in mostrar   # señala las demás
     assert "TEXTOS.ejemplosCifras" in js
     assert "mesas o cubiertos por servicio" in leer("textos.js")
 
