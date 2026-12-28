@@ -13,7 +13,7 @@ stale_after: null
 # calidad-cv-carta — Aclaraciones
 
 ## Decisiones ya tomadas (no se repreguntan)
-Están en los informes F2 (`docs/investigacion/f2-cv-carta-ideales.md`, apartados 2 a 4), F7 (`comparativas.md`) y F9
+Están en los informes F2 (`Extra Horma jobs/Horma-archivo/limpieza-2026-12-28/investigacion/f2-cv-carta-ideales.md`, apartados 2 a 4), F7 (`comparativas.md`) y F9
 (`f9-rgpd.md`), documentos de trabajo fuera del repo. El PRD firmado (paso 3) recoge F2-D1 a D9. Aquí solo se citan.
 
 | Decisión | Qué dice |

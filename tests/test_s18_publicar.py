@@ -102,6 +102,8 @@ echo "${HORMA_VERSION:-} | $*" >> "$STUB_LOG"
 case "$*" in
   *login*) cat > "$STUB_LOGIN"; exit 0 ;;
   *pg_dump*) echo volcado ;;
+  *ejecuciones_ingesta*) [ -z "${STUB_BASE_MUDA:-}" ] || exit 1
+                         if [ "$(grep -c ejecuciones_ingesta "$STUB_LOG")" -le "${STUB_EN_MARCHA:-0}" ]; then echo "sae, lanbide"; else echo; fi ;;
   *alembic*) exit "${STUB_MIGRA_RC:-0}" ;;
   *sha256sum*) if [ -n "${STUB_CADDY_VIEJO:-}" ] && { [ -n "${STUB_CADDY_ATASCADO:-}" ] || ! grep -q force-recreate "$STUB_LOG"; }; then
                  echo "0000 /etc/caddy/Caddyfile"; else sha256sum "$HORMA_DIR/Caddyfile"; fi ;;
@@ -150,7 +152,7 @@ def servidor(tmp_path):
     log.write_text("")
     env = {**os.environ, "PATH": _p(bin_) + os.pathsep + os.environ["PATH"], "HORMA_DIR": _p(horma),
            "STUB_LOG": _p(log), "STUB_ESTADO": _p(tmp_path / "estado"), "HORMA_SALUD_ESPERA": "0",
-           "HORMA_SALUD_INTENTOS": "2", "STUB_LOGIN": _p(tmp_path / "login-stdin"), "HORMA_CURL": _p(bin_ / "curl")}
+           "HORMA_SALUD_INTENTOS": "2", "HORMA_ESPERA_PAUSA": "0", "HORMA_ESPERA_INTENTOS": "3", "STUB_LOGIN": _p(tmp_path / "login-stdin"), "HORMA_CURL": _p(bin_ / "curl")}
 
     class S:
         pass
@@ -252,3 +254,26 @@ def test_si_caddy_sigue_sin_el_caddyfile_tras_recrearlo_la_publicacion_falla_y_a
     r = servidor.publicar(servidor.shas["A"], STUB_CADDY_VIEJO="1", STUB_CADDY_ATASCADO="1")
     assert r.returncode == 7
     assert "/fail" in servidor.llamadas()
+
+
+# ---------- D-418 (P1): no reiniciar con una fuente en marcha ----------
+def test_espera_a_que_no_haya_una_fuente_en_marcha_justo_antes_de_reiniciar(servidor):
+    r = servidor.publicar(servidor.shas["A"], STUB_EN_MARCHA="2")
+    assert r.returncode == 0, r.stderr
+    ll = servidor.llamadas()
+    assert ll.count("e.estado = 'en_curso'") == 3 and "fuente en marcha" in r.stderr
+    assert ll.index("alembic") < ll.index("ejecuciones_ingesta")
+    assert ll.rindex("ejecuciones_ingesta") < ll.index("up -d --remove-orphans")
+
+
+@pytest.mark.parametrize("extra", [{"STUB_EN_MARCHA": "99"}, {"STUB_BASE_MUDA": "1"}], ids=["en-marcha", "sin-respuesta"])
+def test_si_se_agota_la_espera_no_reinicia_sigue_la_anterior_y_avisa(servidor, extra):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    reinicios = servidor.llamadas().count("up -d --remove-orphans")
+    r = servidor.publicar(servidor.shas["B"], **extra)
+    assert r.returncode == 8, r.stderr
+    assert servidor.llamadas().count("up -d --remove-orphans") == reinicios
+    assert servidor.version() == servidor.shas["A"] and (servidor.horma / "version-codigo").read_text() == "A"
+    assert "/fail" in servidor.llamadas() and "no se reinicia" in r.stderr
+    assert "basta con relanzar el job" in r.stderr
+    assert ("sae, lanbide" if "STUB_EN_MARCHA" in extra else "la base no contesta") in r.stderr.splitlines()[-1]
