@@ -464,8 +464,7 @@ function irASeccion(clave, anadir = false) {
   s.open = true;
   abiertas.add(clave);
   s.scrollIntoView({ behavior: "smooth", block: "start" });
-  s.tabIndex = -1;   // el foco llega al dato (RF-20.12)
-  s.focus({ preventScroll: true });
+  s.querySelector(":scope > summary").focus({ preventScroll: true });   // el foco llega al dato (RF-20.12)
   if (anadir) s.querySelector(`[data-anadir="${clave}"]`)?.click();
 }
 
