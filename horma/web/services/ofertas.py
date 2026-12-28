@@ -155,7 +155,7 @@ def releer(engine: Engine, texto: str, oferta_id: int, usuaria_id: int) -> dict:
     with sesion_sistema(engine) as s:
         guardada = repo.huella_y_estado_propia(s, oferta_id, usuaria_id)
         if guardada is None:
-            raise ValueError(f"la oferta {oferta_id} no es de esta usuaria")
+            raise ValueError(f"la oferta {oferta_id} no es tuya")
         if guardada[0] == huella(texto) and guardada[1] != "error":   # una en error se vuelve a analizar
             return {"id": oferta_id, "cambiada": False}
         repo.actualizar_texto(s, oferta_id, texto)

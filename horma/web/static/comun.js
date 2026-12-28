@@ -627,7 +627,7 @@ const ETIQUETAS = {
   direccion: "Dirección", sin_especificar: "Sin especificar",
   otros: "Otros",
   // contrato (D-323)
-  freelance: "Autónoma o freelance",
+  freelance: "Autónomo o freelance",
 };
 
 function etiqueta(valor) {

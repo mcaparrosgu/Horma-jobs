@@ -23,7 +23,7 @@ Nivel = Literal["bajo", "medio", "alto"]
 
 
 _CONTRATOS = {"indefinido": "Contrato indefinido", "temporal": "Contrato temporal",
-              "practicas": "Contrato en prácticas", "freelance": "Autónoma o freelance",
+              "practicas": "Contrato en prácticas", "freelance": "Autónomo o freelance",
               "otro": "Otro tipo de contrato"}
 _JORNADAS = {"completa": "Es de jornada completa", "parcial": "Es de media jornada"}
 _EN_PAIS = {
