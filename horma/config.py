@@ -83,7 +83,7 @@ class Ajustes(BaseSettings):
     # a la vez, la suma debe quedar por debajo de las 100 de Postgres.
     db_conexiones: int = 0
 
-    # Fase 5 · Lector de URL (Apify). Sin token no se lee ninguna URL; límite por usuaria y hora (RF-5.3j)
+    # Lector de URL (spec 014, bloque J): Apify, de respaldo; sin token, solo las capas propias (RF-5.3j)
     apify_token: str = ""
     vigia_candidatas: bool = False  # T46: calificaciones con modelo (hasta 0,30 USD al día), con el OK de Mar
     apify_timeout_s: float = 60.0

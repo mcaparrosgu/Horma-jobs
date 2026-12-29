@@ -110,8 +110,7 @@ def test_anadir_pide_una_cosa_y_el_aviso_va_entero_encima_del_boton():
     url = re.search(r'<form id="formulario-url".*?</form>', html, re.S).group(0)
     assert len(re.findall(r"<(input|textarea|select)\b", url)) == 1
     assert url.index('id="url"') < url.index('id="anadir-url-ayuda"') < url.index('id="enviar-url"')
-    # El texto del aviso no cambia (RF-21.60).
-    assert ('anadirUrl: "Para leerla, la dirección se envía a un servicio externo de lectura de '
-            'páginas. LinkedIn, '
-            'Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto."') in _leer("textos.js")
+    # La primera frase la fija D-434 (RF-14.49): el servicio externo ya solo entra a veces.
+    assert ('anadirUrl: "Horma lee la página; si no puede, envía la dirección a un servicio externo. '
+            'LinkedIn, Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto."') in _leer("textos.js")
     assert "<details" not in html[html.index('id="ventana-anadir"'):]
