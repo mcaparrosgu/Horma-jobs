@@ -3,11 +3,15 @@
 si no, por el SMTP de las alertas."""
 import logging
 from collections.abc import Callable
+from email.message import EmailMessage
+
+from sqlalchemy import Engine
 
 from horma.config import Ajustes, ajustes
 from horma.web import alertas
 from horma.web.buzon.ses import Ses
-from horma.web.canales.guardia import EnvioBloqueado, exigir_correo
+from horma.web.canales.guardia import EnvioBloqueado, exigir_correo, exigir_correo_de_ofertas
+from horma.web.db import sesion_de
 
 log = logging.getLogger("horma.envios")
 
@@ -31,6 +35,27 @@ def enviar_de_avisame(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> boo
     """La excepción de RT-20 (spec 021, RF-21.57): solo los dos correos de «Avísame», que compone
     `services/avisame.py`, y solo con «Avísame» encendido. Nada más puede usarla."""
     return a.horma_avisame and _entregar(destino, asunto, cuerpo, a, None)
+
+
+def enviar_de_ofertas(engine: Engine, usuaria_id: int, mensaje: EmailMessage, a: Ajustes) -> bool:
+    """La otra excepción de RT-20 (spec 015, RF-15.34): solo el correo con tus ofertas, que compone
+    `services/correo_ofertas.py`. Devuelve si salió."""
+    try:
+        with sesion_de(engine, usuaria_id) as s:
+            exigir_correo_de_ofertas(s, str(mensaje["To"]))
+    except EnvioBloqueado:
+        return False
+    try:
+        if a.horma_buzon == "ses":
+            Ses.de_ajustes(a).copiar(mensaje.as_bytes(), str(mensaje["To"]))
+        elif a.smtp_host:
+            alertas.mandar(mensaje, a)
+        else:
+            return False
+    except Exception as e:  # noqa: BLE001 - se reintenta en el siguiente turno
+        log.error("no se pudo enviar el correo de ofertas (%s)", type(e).__name__)
+        return False
+    return True
 
 
 def _entregar(destino: str, asunto: str, cuerpo: str, a: Ajustes, entregar: Callable | None) -> bool:

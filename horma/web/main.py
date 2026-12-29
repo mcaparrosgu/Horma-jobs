@@ -22,6 +22,7 @@ from horma.web.routers import (
     candidaturas,
     contacto,
     correo,
+    correo_ofertas,
     costes,
     cuenta,
     cv,
@@ -136,6 +137,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(navegador_envio.router)
     app.include_router(correo.router)
     app.include_router(avisame.router)
+    app.include_router(correo_ofertas.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
               candidaturas, paginas, pase, uso):

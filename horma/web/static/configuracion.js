@@ -75,7 +75,7 @@ async function pintarCorreoOfertas() {
   const caja = $("correo-ofertas");
   const r = await api("/api/cuenta/correo-ofertas");
   if (!r.ok) return avisar(r.motivo, true);
-  const { frecuencia, correo, textos } = r.datos;
+  const { frecuencia, correo, rebotado, textos } = r.datos;
   const encendido = frecuencia !== "nunca";
   const fila = nodo("div", null, "linea");
   const cada = FRECUENCIAS.find(([v]) => v === frecuencia)?.[1].toLowerCase();
@@ -83,6 +83,10 @@ async function pintarCorreoOfertas() {
   if (encendido) estado.append(nodo("span", correo ? ` · ${cada}, a ${correo}` : ` · ${cada}`, "suave"));
   fila.append(estado);
   const partes = [fila];
+  if (rebotado) {
+    partes.push(nodo("p", "Lo hemos apagado: un correo a tu dirección volvió o se marcó como no deseado. "
+      + "Revisa tu correo de contacto antes de activarlo.", "suave"));
+  }
   if (!correo) {
     const aviso = nodo("p", "Para recibirlo, añade tu correo de contacto en ", "suave");
     const enlace = nodo("a", "Tu perfil");
