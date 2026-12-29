@@ -102,6 +102,7 @@ class Ajustes(BaseSettings):
     limite_cv_por_minuto: int = 10
     limite_candidaturas_por_minuto: int = 10
     limite_codigos_por_minuto: int = 5   # canjes de código de pase (spec 017)
+    limite_compras_por_minuto: int = 5   # compras creadas (spec 019)
 
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True

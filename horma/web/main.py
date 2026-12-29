@@ -13,6 +13,7 @@ from horma.config import ajustes
 from horma.logs import configurar_logs
 from horma.web.arranque import problemas_de_arranque, problemas_del_cobro
 from horma.web.auth.identidad import Identidad, crear_identidad
+from horma.web.cobro_stripe import crear_stripe
 from horma.web.db import motor
 from horma.web.limites import Limitador
 from horma.web.portal_prueba import rutas as portal_de_mentira
@@ -20,6 +21,7 @@ from horma.web.routers import (
     auth,
     avisame,
     candidaturas,
+    cobro,
     contacto,
     correo,
     costes,
@@ -79,6 +81,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.state.engine = engine or motor()
     app.state.identidad = identidad or crear_identidad(a)
     app.state.limitador = Limitador()
+    app.state.stripe = crear_stripe(a)   # `None` sin clave: no se puede pagar
 
     @app.exception_handler(SinPresupuesto)
     async def sin_presupuesto(_request, exc):
@@ -142,7 +145,7 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     app.include_router(avisame.router)
     app.include_router(salud_cola.router)
     for r in (cv, cuenta, entrevista, estilo, contacto, perfil, preferencias, recomendaciones, tareas,
-              candidaturas, paginas, pase, uso):
+              candidaturas, paginas, pase, uso, cobro):
         app.include_router(r.router)
     app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
 
