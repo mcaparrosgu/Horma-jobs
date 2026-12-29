@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 
@@ -21,6 +21,7 @@ router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
 Producto = Literal["pase", "paquete"]
 FALTAN_CASILLAS = "Para empezar ya, marca las dos casillas."
+NO_VALE = "Este enlace ya no vale."
 
 
 def exigir_cobro(request: Request) -> None:
@@ -138,3 +139,13 @@ def desistir(ref: UUID, request: Request, usuaria_id: int = Depends(usuaria_actu
     if r is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return r
+
+
+# Sin sesión, CSRF ni `exigir_cobro`: la autoriza la firma, y la baja vale aunque el cobro se apague.
+@router.post("/api/avisos/fin-pase/baja")
+def baja_del_aviso(request: Request, t: str = Query(max_length=400)) -> dict:
+    try:
+        servicio.dar_de_baja(request.app.state.engine, t)
+    except servicio.FichaNoValida:
+        raise HTTPException(status_code=400, detail=NO_VALE) from None
+    return {"mensaje": servicio.BAJA_HECHA}

@@ -1,10 +1,15 @@
 // Los enlaces de los correos de «Avísame» (RF-21.52 y 21.53). Abrirlos no hace nada: hay que pulsar. La ficha va
 // tras «#», así que no llega al servidor al abrir ni queda en sus registros.
-// El de «Darme de baja» del correo de ofertas (RF-15.33) da de baja al abrirlo: es un solo toque.
+// El de «Darme de baja» del correo de ofertas (RF-15.33) y el de «No quiero estos avisos» del de fin de pase
+// (RF-19.12) dan de baja al abrirlo: es un solo toque.
 (async () => {
   const el = (id) => document.getElementById(id);
   const NO_VALE = "Este enlace ya no vale.";
-  const [, uso, token] = location.hash.match(/^#(confirmar|borrar|ofertas)=([\w=-]+)$/) || [];
+  const DE_UN_TOQUE = {
+    ofertas: ["Correo con tus ofertas", "/api/correo-ofertas/baja"],
+    "fin-pase": ["Aviso de fin de pase", "/api/avisos/fin-pase/baja"],
+  };
+  const [, uso, token] = location.hash.match(/^#(confirmar|borrar|ofertas|fin-pase)=([\w=-]+)$/) || [];
   const decir = (texto, error, enfocar = true) => {
     const m = el("mensaje");
     m.textContent = texto;
@@ -13,11 +18,12 @@
   };
   if (!uso) return decir(NO_VALE, true);
 
-  if (uso === "ofertas") {
-    el("titulo").textContent = "Correo con tus ofertas";
-    document.title = "Correo con tus ofertas · Horma";
+  if (DE_UN_TOQUE[uso]) {
+    const [titulo, ruta] = DE_UN_TOQUE[uso];
+    el("titulo").textContent = titulo;
+    document.title = `${titulo} · Horma`;
     try {
-      const r = await fetch(`/api/correo-ofertas/baja?t=${token}`, { method: "POST" });
+      const r = await fetch(`${ruta}?t=${token}`, { method: "POST" });
       const d = await r.json();
       return r.ok ? decir(d.mensaje, false, false)
         : decir(typeof d.detail === "string" ? d.detail : NO_VALE, true, false);

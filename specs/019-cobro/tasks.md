@@ -102,10 +102,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** una devolución que falla se reintenta y a las 24 h crea la alerta; `charge.refunded` hecho en el panel
     acaba el pase o quita el paquete sin otro correo; `charge.dispute.created` crea una alerta sin identificadores.
   - Nota: los textos de `cobro_devolucion` y `cobro_disputa` están en `alertas._formato`; supuestos en S40.
-- [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
+- [x] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
-  - Relevo (29-dic, nada hecho): `compras.aviso_fin_en` y `usuarias.avisos_fin_pase` ya existen (0070). Ficha firmada como en `services/avisame.py` (Fernet; la baja no caduca) o la del correo de ofertas (#73). Ruta `GET /api/avisos/fin-pase/baja`, sin sesión ni CSRF; periódica: `_cobro` en `worker.py`. Se manda con `correo_usuaria.enviar_del_cobro` (sin PDF), con el texto de RF-19.12 y sin datos de la responsable (D-450); el pase comprado es el que tiene `compras.pase_id` y `hasta` a 3 días o menos, sin otro pase que empiece justo detrás.
+  - Nota: la baja es la página `/aviso#fin-pase=…` (S42); sus capturas, en T18.
 
 - [x] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;

@@ -834,6 +834,7 @@ def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
     if n := servicio_cobro.caducar(engine):
         log.info("Cobro: %s compras caducadas", n)
     servicio_cobro.enviar_pendientes(engine)
+    servicio_cobro.avisar_fin_de_pase(engine, reloj())
     servicio_cobro.reintentar_devoluciones(engine, crear_stripe(ajustes()))
 
 
