@@ -8,12 +8,15 @@ from zoneinfo import ZoneInfo
 
 from horma.config import Ajustes
 from horma.web.services import presupuesto
+from horma.web.services.presupuesto import euros
 
 CONDICIONES = Path(__file__).parent / "static" / "condiciones.html"
 ZONA = ZoneInfo("Europe/Madrid")
 POR_COMPLETAR = "(por completar antes de abrir Horma)"
 ASUNTOS = {"pase": "Tu compra en Horma: pase de {dias} días",
            "paquete": "Tu compra en Horma: {n} candidaturas"}
+ASUNTO_ACUSE = {"pase": "Has desistido de tu compra en Horma: pase de {dias} días",
+                "paquete": "Has desistido de tu compra en Horma: {n} candidaturas"}
 # Anexo I, B, del texto refundido de la ley de consumidores (BOE-A-2007-20555), literal; solo se rellena a
 # quién va dirigido.
 FORMULARIO = (
@@ -52,6 +55,38 @@ def parte_del_pago(valores: dict, a: Ajustes) -> str:
     bloque = re.sub(r"</(p|h3|ul)>", "\n", bloque)
     lineas = (linea.strip() for linea in html.unescape(re.sub(r"<[^>]+>", "", bloque)).split("\n"))
     return "\n".join(linea for linea in lineas if linea)
+
+
+def acuse(compra, dias_pase: int, a: Ajustes) -> tuple[str, str]:
+    """RF-19.16 (art. 106 bis): el acuse del desistimiento, con la fecha y la hora, lo desistido y lo
+    devuelto.
+    `compra` es su fila; `quitadas`, lo que se quitó de un paquete."""
+    r, n = _responsable(a), compra.candidaturas
+    asunto = ASUNTO_ACUSE[compra.producto].format(dias=dias_pase, n=n)
+    desistido = f"Pase de {dias_pase} días: {n} candidaturas." if compra.producto == "pase" \
+        else f"{n} candidaturas."
+    cuando: datetime = compra.desistida_en.astimezone(ZONA)
+    comprada: datetime = compra.pagada_en.astimezone(ZONA)
+    consecuencia = "Todo lo que has hecho sigue aquí."
+    if compra.producto == "pase":
+        consecuencia = f"Tu pase acaba ahora; {consecuencia[0].lower()}{consecuencia[1:]}"
+    elif compra.quitadas:
+        consecuencia = (f"Se han quitado las {compra.quitadas} candidaturas que no habías usado; "
+                        f"{consecuencia[0].lower()}{consecuencia[1:]}")
+    lineas = [
+        "Hola:", "", "Hemos recibido tu desistimiento. Este correo es el acuse de recibo.", "",
+        "Qué has desistido", desistido,
+        f"Precio: {euros(compra.importe_cent)}, IVA incluido. Comprado el {presupuesto.fecha(comprada)} de "
+        f"{comprada.year}.",
+        f"Fecha y hora del desistimiento: {presupuesto.fecha(cuando)} de {cuando.year} a las {cuando:%H:%M} "
+        "(hora de Madrid).", "",
+        "Lo que se devuelve",
+        f"{euros(compra.devuelto_cent)}, al mismo medio de pago, en 14 días como máximo. Es el precio menos "
+        "las candidaturas que ya habías usado.",
+        consecuencia, "",
+        f"Si tienes dudas, escribe a {r['correo']}.",
+    ]
+    return asunto, "\n".join(lineas) + "\n"
 
 
 def confirmacion(compra, hasta: date | None, valores: dict, a: Ajustes) -> tuple[str, str]:

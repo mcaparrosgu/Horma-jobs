@@ -56,6 +56,36 @@ async function pintarEnvio() {
   $("envio-estado").textContent = `· ${!r.datos.activo ? "apagado" : r.datos.pausado ? "en pausa" : "encendido"}`;
 }
 
+// «Tus compras» (spec 019, RF-19.14): solo si ha comprado algo. El botón de desistir va a la vista, sin plegar.
+async function pintarCompras() {
+  const r = await api("/api/compras");
+  if (!r.ok || !r.datos.length) return;
+  const lista = $("lista-compras");
+  for (const c of r.datos) {
+    const fila = nodo("li", null, "compra");
+    const dato = nodo("p", c.titulo, "dato");
+    dato.append(nodo("span", ` · ${fechaCorta(c.fecha)} · ${c.precio} · ${c.estado}`, "suave"));
+    fila.append(dato);
+    const acciones = nodo("div", null, "fila");
+    if (c.factura_url) {
+      const ver = nodo("a", "Ver la factura", "boton boton-texto");
+      ver.href = c.factura_url;
+      ver.target = "_blank";
+      ver.rel = "noopener";
+      acciones.append(ver);
+    }
+    if (c.desistir_url) {
+      const desistir = nodo("a", "Desistir del contrato aquí", "boton secundario");
+      desistir.href = c.desistir_url;
+      acciones.append(desistir);
+    }
+    if (acciones.children.length) fila.append(acciones);
+    if (c.sin_devolucion) fila.append(nodo("p", c.sin_devolucion, "suave"));
+    lista.append(fila);
+  }
+  $("compras").hidden = false;
+}
+
 function activarBorrado() {
   $("borrar").addEventListener("click", async () => {
     $("confirmar").hidden = false;
@@ -81,6 +111,7 @@ function activarBorrado() {
   if (!yo) return;
   pintarQuien(yo.correo);
   pintarEnvio();
+  pintarCompras();
   activarBorrado();
   $("salir").addEventListener("click", async () => {
     await fetch("/auth/logout", { method: "POST", headers: { "X-CSRF-Token": csrf } });

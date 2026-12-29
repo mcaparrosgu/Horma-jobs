@@ -28,13 +28,13 @@ def exigir_cobro(request: Request) -> None:
         raise HTTPException(status_code=404, detail="Not Found")
 
 
-def _pantalla(request: Request):
+def _pantalla(request: Request, archivo: str = "comprar.html"):
     usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
         return RedirectResponse("/", status_code=302)
     if en_baja(request, usuaria_id):
         return RedirectResponse("/recuperar", status_code=302)
-    return FileResponse(ESTATICOS / "comprar.html")
+    return FileResponse(ESTATICOS / archivo)
 
 
 # Antes que `/comprar/{producto}`: es la misma página, a la vuelta de Stripe.
@@ -104,3 +104,37 @@ def comprar(datos: NuevaCompra, request: Request, usuaria_id: int = Depends(usua
     except servicio.PagoNoDisponible as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
     return {"url": url}
+
+
+# Lo ya pagado se puede ver y desistir con el cobro apagado: nada de esto pasa por `exigir_cobro`.
+@router.get("/api/compras")
+def tus_compras(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return servicio.tus_compras(request.app.state.engine, usuaria_id)
+
+
+@router.get("/cuenta/desistir/{ref}", include_in_schema=False)
+def pagina_desistir(ref: UUID, request: Request):
+    return _pantalla(request, "desistir.html")
+
+
+@router.get("/api/compras/{ref}/desistir")
+def lo_que_se_devuelve(ref: UUID, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    try:
+        r = servicio.lo_que_se_devuelve(request.app.state.engine, usuaria_id, str(ref))
+    except servicio.NoSeDesiste as e:
+        raise HTTPException(status_code=409, detail=str(e)) from None
+    if r is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return r
+
+
+@router.post("/api/compras/{ref}/desistir", dependencies=[Depends(exigir_csrf)])
+def desistir(ref: UUID, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    estado_app = request.app.state
+    try:
+        r = servicio.desistir(estado_app.engine, estado_app.stripe, usuaria_id, str(ref))
+    except servicio.NoSeDesiste as e:
+        raise HTTPException(status_code=409, detail=str(e)) from None
+    if r is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return r
