@@ -52,8 +52,10 @@ def retirar(s: Session, tipo: str) -> None:
 
 
 def apagar(s: Session, tipo: str) -> None:
-    """Lo que para al retirar un consentimiento (RF-11.2d y 11.5c)."""
-    if tipo == "envio":
+    """Lo que para al retirar un consentimiento (RF-11.2d, 11.5c y 15.33)."""
+    if tipo == "correo_ofertas":
+        s.execute(text("update ajustes_perfil set correo_ofertas = 'nunca'"))
+    elif tipo == "envio":
         s.execute(text("update envio_usuaria set activo = false"))
     elif tipo == "guardar_datos_envio":
         s.execute(text("update envio_usuaria set guardar_datos = false"))
