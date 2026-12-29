@@ -367,6 +367,12 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - **Telegram, fuera (D-437, 29-dic; Mar: «Quitar Telegram»):** prohíbe extraer y agregar datos de su plataforma y
     usarlos con IA (`telegram.org/tos` y `/tos/content-licensing`; su `robots.txt` responde 404). La tarea queda en
     los boletines, que van tras el bloque G de la 011. Sin construir.
+  - **29-dic, aplazada, sin construir:** de los cinco boletines públicos leídos (solo sus webs; sin suscribirse), ninguno
+    sirve. El del Punto de Acceso General pide solo el correo, pero trae un enlace a un PDF de convocatorias, sin
+    licencia de reutilización, y está suspendido por una incidencia técnica. Amigos de Galicia pide nombre y prohíbe
+    robots y copiar; EmpleoCerca prohíbe scripts y copiar; el de Castilla y León ya se lee como dato abierto (T27); y el
+    dominio de Aquitrabajos no resuelve. Ofertas nuevas esperadas, casi ninguna. Los boletines quedan solo como pista del
+    vigía y D-150 sigue en pie si aparece uno bueno.
 - [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
   a 1280 y 390 px, en claro y en oscuro.
