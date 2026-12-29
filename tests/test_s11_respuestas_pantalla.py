@@ -74,6 +74,11 @@ def test_si_ya_no_se_puede_deshacer_lo_dice():
     assert hechos[-1] == ["aviso", "No"]
 
 
+def test_los_estados_seguidos_de_una_tarjeta_no_salen_pegados():
+    css = (ESTATICOS / "estilo.css").read_text(encoding="utf-8")
+    assert ".tarjeta > .estado + .estado{ margin-left: var(--col-gap); }" in css
+
+
 @node
 def test_piden_informacion_cae_en_te_toca_hasta_que_la_candidatura_avanza():
     casos = [("enviada", "piden_informacion"), ("aprobada", "piden_informacion"),
