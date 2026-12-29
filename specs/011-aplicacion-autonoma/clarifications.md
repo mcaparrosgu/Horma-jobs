@@ -306,3 +306,17 @@ Los que cambian lo que ve Mar, con ◆.
 ### Sin comprobar (se sabe al hacer la copia)
 Si hay captcha, si el formulario tiene varios pasos o pide cuenta o código por correo, cómo sube los archivos y si su
 `robots.txt` deja abrir la página del formulario.
+
+## Bloque G2 · supuestos al construir (28-dic; D-262)
+- **Apagado de fábrica** (`HORMA_LEER_RESPUESTAS`): encenderlo pide la política nueva y probarlo con un envío real.
+- **Un correo con órdenes** queda como «otro»: ni estado, ni nota, ni «sin confirmar» cerrado.
+- **Sin margen de gasto**, el correo queda sin etiqueta; su copia ya le ha llegado. Tope por correo: 0,02 USD.
+- **Al modelo** van el asunto y el cuerpo, con un máximo de 20.000 caracteres; nunca enlaces abiertos ni adjuntos.
+- **«Deshacer»** no pisa lo que se cambió a mano después.
+- **El aviso es la etiqueta** de la fila del envío (D-441: sin correo aparte).
+- **29-dic (D-443):** «piden información» sale de «Te toca» con «Ya he contestado» (la etiqueta se queda), al pasar la
+  candidatura a entrevista o cerrada, al llegar otra respuesta o con «Deshacer».
+- **Texto para la política (D-440 y D-367; entra en la versión única de D-311, que sube otro PR):** «El modelo de IA
+  lee el correo de una empresa a la que has enviado solo para decir si es una confirmación, una entrevista, un rechazo
+  o te piden información. Se le envía sin tu nombre completo ni tu contacto; lee el resto del mensaje, que puede llevar
+  el nombre de quien lo firma.»
