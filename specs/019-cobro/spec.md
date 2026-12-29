@@ -187,9 +187,10 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
 ### A · Privacidad y pantallas (RT-22)
 - **RF-19.26** La tabla de compras DEBERÁ estar en el registro de tablas con dueña y tener RLS (RT-22): «Descargar mis
   datos» la incluye y «Borrar mi cuenta» la borra (S26). SI al borrar la cuenta tiene un pase en vigor comprado o
-  saldo de paquete, la confirmación DEBERÁ decir: «Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de
-  enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".»
-  (S27).
+  saldo de paquete, la confirmación DEBERÁ decir: «Si borras tu cuenta, pierdes tu pase, activo hasta el 7 de enero, y las 3
+  candidaturas que te quedan del paquete. Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".»
+  (S27; D-457). Solo pase: «…pierdes tu pase, activo hasta el 7 de enero.»; solo paquete: «…pierdes las 3 candidaturas
+  que te quedan del paquete.»; con una: «la candidatura que te queda».
 - **RF-19.27** Solo `horma/web/cobro_stripe.py` DEBERÁ importar el SDK de Stripe (S30), como RT-02 con el modelo.
 - **RF-19.28** Las pantallas nuevas (antes de pagar, vuelta de Stripe, desistir y condiciones) DEBERÁN cumplir RF-6.9
   y verse bien a 1280 y 390 px, en claro y en oscuro (NFR-09), sin componente nuevo: casillas, botones y avisos de la
