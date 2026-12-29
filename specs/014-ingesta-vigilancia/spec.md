@@ -234,7 +234,8 @@ la usuaria ve solo cambia el aviso (RF-14.49). Medida y supuestos en las [aclara
 - **RF-14.45** Las capas 1 a 3 DEBERÁN obedecer al `robots.txt` de cada host que pidan, con el criterio de RT-15 y
   D-104, identificarse como `HormaBot` y no leer portales vetados (RF-5.3g). SI no pueden o no deben leer, pasan a la
   capa siguiente, que acaba en Apify también cuando la web ha dicho que no (veto, 403, captcha o sesión): solo
-  para el enlace que pega el usuario, sin resolver captchas ni usar cuentas, y sin cambiar la ingesta (D-434).
+  para el enlace que pega el usuario, sin usar cuentas ni pedir a Apify proxies residenciales ni saltar captchas
+  o bloqueos (no se controla cómo lee la página), y sin cambiar la ingesta (D-434).
 - **RF-14.46** Las capas 1 a 3 DEBERÁN pedir solo `https` a direcciones públicas: cada salto de redirección se valida
   antes de pedirlo y la conexión va a la IP validada. Máximo 5 saltos, 3 MB ya descomprimidos y 12 s en total por
   lectura, que es lo más que pueden retrasar a Apify (medido: 0,2-7 s cuando leen). Sin cookies, credenciales ni proxies. Lo leído es dato, nunca instrucción: sin etiquetas ni código, con

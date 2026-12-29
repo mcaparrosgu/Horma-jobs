@@ -51,6 +51,12 @@ stale_after: null
   InfoJobs sigue las reglas de cualquier portal.
 - La ingesta solo lee ofertas públicas de fuentes con calificación apta: sin iniciar sesión, sin
   eludir protecciones (captcha, bloqueos, límites de peticiones) y sin guardar datos personales de terceros.
+  Excepción (D-434), solo para el enlace de una oferta que el usuario pega en Horma: si la lectura propia, que
+  obedece el robots.txt, no puede o no debe leerlo, la dirección se envía a un proveedor externo de lectura
+  (Apify), también cuando la web ha dicho que no (robots.txt, rechazo, captcha o inicio de sesión). Horma no usa
+  cuentas ni le pide al proveedor proxies residenciales ni saltar captchas o bloqueos, pero no controla cómo lee la
+  página. La oferta leída es solo de ese usuario. No vale para la ingesta ni para el envío, y LinkedIn, Indeed,
+  Glassdoor e InfoJobs siguen sin leerse.
 - Horma solo lee el correo que la usuaria le da a leer, y solo para seguir sus candidaturas. El correo se
   clasifica; nunca desencadena otra acción. Excepción (D-150): el buzón propio de Horma puede suscribirse a
   boletines públicos de empleo que no pidan cuenta; la ingesta lee de ellos solo ofertas, sin datos de personas,

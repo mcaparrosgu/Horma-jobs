@@ -442,12 +442,12 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   `tests/test_s14_t69_lector_worker.py`).
   *(28-dic: probado con los enlaces reales, sin Apify: lee solo las 23 de las 27 ofertas vivas previstas y rechaza
   las caducadas. En el servidor, sin comprobar. No detecta un listado sin número en su dirección, como tampoco hoy.)*
-- [ ] T70 — 🛑 Preguntas a Mar (no frenan lo demás):
-  1. **Cuando la web dice que no** (`robots.txt` veta a todos o a `HormaBot`, 403, captcha o sesión), ¿la sigue leyendo
-     Apify, como hoy? *Recomiendo que no: pedir que pegue el texto.* Es lo que dice la constitución («sin eludir
-     bloqueos») y aguanta con usuarios de pago. Si solo veta a robots de IA (Randstad), como hoy.
-  2. **El aviso de la ventana** dice que «la dirección se envía a un servicio externo»; ya solo pasa a veces.
-     *Recomiendo:* «Horma lee la página; si no puede, envía la dirección a un servicio externo.»
+- [x] T70 — 🛑 Preguntas a Mar, contestadas el 29-dic (D-434):
+  1. **Cuando la web dice que no,** la sigue leyendo Apify, como hoy, solo para el enlace que pega el usuario.
+     Excepción nueva en la constitución, con el texto que aprobó; riesgo legal asumido por Mar. Sin cambios de
+     código: ya era así.
+  2. **Aviso de «Añadir oferta»:** «Horma lee la página; si no puede, envía la dirección a un servicio externo.»
+     (RF-14.49). La segunda frase, la de los portales, se queda.
 
 ### Puerta
 - [x] T50 — 🛑 Puerta del paso 5 (Mar; firmada el 16-dic): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
