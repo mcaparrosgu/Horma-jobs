@@ -1,6 +1,7 @@
 """Lee una página pública con Apify (actor `rag-web-browser`) y devuelve su texto (RF-5.3f, RF-5.3h).
 
-Sin proxies residenciales ni servicios para saltar bloqueos (RF-5.3g). El token va solo en la cabecera
+No le pide al proveedor proxies residenciales ni saltar captchas o bloqueos (RF-5.3g), pero no controla cómo
+lee la página (D-434). El token va solo en la cabecera
 `Authorization`: nunca en la URL, en un mensaje de error ni en un log. El texto leído es no fiable (RT-07)."""
 import re
 
