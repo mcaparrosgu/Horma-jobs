@@ -86,7 +86,7 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
 - **«¿Sigue abierta?» (RF-011):** antes de puntuar, por código y sin red: la oferta se vio en la última pasada completa
   de su fuente, dentro de dos intervalos `cada_horas` (48 h en las diarias), y no pasó su fecha de cierre. Antes de redactar o enviar, además, una petición a su URL
   original. En LinkedIn, Indeed e InfoJobs nunca se pide su página (D-140): vale la última pasada de Apify.
-- **Telegram y boletines (D-150):** si la muestra no trae ofertas nuevas de fuentes aptas, quedan solo como semilla del
+- **Boletines (D-150; Telegram, fuera por D-437):** si la muestra no trae ofertas nuevas de fuentes aptas, quedan solo como semilla del
   vigía. El buzón del robot es `robot@hormajobs.com` y llega por la recepción de SES de la 011 (D-381): un solo canal de
   correo entrante, sin IMAP ni contraseña de aplicación.
 - **Portales con permiso:** cada uno entra con un «sí» por escrito, como cambio pequeño.

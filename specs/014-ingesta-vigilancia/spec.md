@@ -151,15 +151,16 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - **RF-14.26** Cada muestra (D-139, D-140, D-145, D-147, D-150, D-151) DEBERÁ medir por código, sin pasar por el
   modelo: ofertas de España, nuevas frente a las que ya hay, texto completo, campos, fallos y coste por oferta nueva.
   Su informe queda en el panel de ingesta. Nada se activa sin la decisión de Mar.
-- **RF-14.27** Telegram público (`t.me/s/`, sin cuenta) y los boletines del buzón del robot DEBERÁN entregar solo
-  ofertas cuya fuente original tiene calificación apta, sin guardar quién publica (D-150).
+- **RF-14.27** Los boletines del buzón del robot DEBERÁN entregar solo ofertas cuya fuente original tiene
+  calificación apta, sin guardar quién publica (D-150). Telegram no se lee: sus condiciones prohíben extraer datos
+  y usarlos con IA (D-437).
 
 ### F · Vigía diario (D-142, D-162)
 - **RF-14.28** Una vez al día, el vigía DEBERÁ revisar por código la salud de fuentes y herramientas: RF-14.11, campos
   por debajo del 90 %, 403, cambios de `robots.txt` y de condiciones, y el estado y el precio de los conectores de Apify.
 - **RF-14.29** El vigía DEBERÁ sacar por código fuentes candidatas de sus semillas (registro de ETT de SIGETT, D-158;
   fichero global de Workable; listas de empleadores de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155;
-  convocatorias de SERMAS y Sacyl, D-159; y Telegram y boletines como pistas de la fuente original, D-150) y calificar
+  convocatorias de SERMAS y Sacyl, D-159; y los boletines como pistas de la fuente original, D-150) y calificar
   hasta 10 al día con `auditor-fuentes`, con un tope propio de 0,30 USD al día (D-162).
 - **RF-14.30** El vigía DEBERÁ dejar un informe diario en el panel de ingesta y NO DEBERÁ activar nada sin calificación
   apta y el OK de Mar.
