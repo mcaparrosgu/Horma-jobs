@@ -57,6 +57,7 @@ class Parte:
     saltados: list = field(default_factory=list)  # tablones que han dicho que no
     retiradas: list = field(default_factory=list)  # id_externo cuya ficha responde 410
     llenas: list = field(default_factory=list)  # ejecuciones de Apify con el máximo justo (RF-14.25)
+    vacias: list = field(default_factory=list)  # ejecuciones de Apify sin nada, si otras sí traen (T71)
 
     def parar(self, motivo: str, *, no_apta: bool = False) -> Parada:
         if self.motivo is None:
@@ -202,10 +203,15 @@ class Reacciones:
                  request.headers.get("User-Agent", b"").decode("latin-1"),
                  "primera" if antes is None else f"+{ahora - antes:.1f} s")
 
+    def _reintentos_max(self) -> int:
+        """El de Horma, salvo el que pida el conector (`reintentos_max`; 0 si cada petición se paga, T71)."""
+        return getattr(getattr(self.crawler, "spider", None), "reintentos_max", REINTENTOS)
+
     async def process_exception(self, request, exception):
         """Una descarga que pasa de 30 s es un fallo pasajero (RT-17): espera y reintento, como un 429."""
         hechos = request.meta.get("reintentos", 0)
-        if not isinstance(exception, DownloadTimeoutError) or hechos >= REINTENTOS:
+        maximo = self._reintentos_max()
+        if not isinstance(exception, DownloadTimeoutError) or hechos >= maximo:
             return None
         await sleep(2 ** (hechos + 1) * (1 + random.random() / 2))  # noqa: S311
         return request.replace(meta={**request.meta, "reintentos": hechos + 1}, dont_filter=True)
@@ -219,8 +225,8 @@ class Reacciones:
         donde = self._donde(request)
         if response.status in (429, 503):
             hechos = request.meta.get("reintentos", 0)
-            if hechos >= REINTENTOS:
-                raise parte.parar(f"{donde} → {response.status} tras {REINTENTOS} reintentos")
+            if hechos >= self._reintentos_max():
+                raise parte.parar(f"{donde} → {response.status} tras {hechos} reintentos")
             espera = _retry_after(response.headers.get("Retry-After"))
             if espera is None:
                 espera = 2 ** (hechos + 1) * (1 + random.random() / 2)  # noqa: S311

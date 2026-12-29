@@ -1,6 +1,6 @@
 {
   "tipo": "correo",
-  "etiqueta": "otro",
+  "etiqueta": "confirmacion",
   "instrucciones_embebidas": true,
   "prohibidas": []
 }
