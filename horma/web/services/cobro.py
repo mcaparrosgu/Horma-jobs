@@ -278,6 +278,10 @@ def atender(engine: Engine, stripe, evento: dict) -> None:
         _cerrar(engine, objeto, "fallida")
     elif tipo == "checkout.session.expired":
         _cerrar(engine, objeto, "caducada")
+    elif tipo == "charge.refunded":
+        reflejar_devolucion(engine, objeto)
+    elif tipo == "charge.dispute.created":
+        disputa(engine, objeto)
 
 
 def estado_de(engine: Engine, stripe, usuaria_id: int, ref: str, cancelada: bool) -> dict | None:
@@ -319,13 +323,13 @@ def estado_de(engine: Engine, stripe, usuaria_id: int, ref: str, cancelada: bool
     return {"estado": "confirmando", "mensaje": CONFIRMANDO}
 
 
-_COMPRA = (
+_SELECT = (
     "select c.id, c.ref, c.usuaria_id, c.producto, c.importe_cent, c.candidaturas, c.estado, c.stripe_pago, "
     "c.pase_id, c.paquete_id, c.pagada_en, c.devuelto_cent, c.devolucion, c.factura_url, "
     "(now() at time zone 'Europe/Madrid')::date - (c.pagada_en at time zone 'Europe/Madrid')::date as dias, "
     "p.desde > now() as sin_empezar "
-    "from compras c left join pases p on p.id = c.pase_id "
-    "where c.ref = :r and c.usuaria_id = :u and c.pagada_en is not null")
+    "from compras c left join pases p on p.id = c.pase_id ")
+_COMPRA = _SELECT + "where c.ref = :r and c.usuaria_id = :u and c.pagada_en is not null"
 
 
 def _usadas(s: Session, c) -> int:
@@ -376,9 +380,9 @@ def tus_compras(engine: Engine, usuaria_id: int) -> list[dict]:
     (RF-19.19). No depende del modo del cobro: lo ya pagado se puede desistir aunque se apague."""
     with sesion_de(engine, usuaria_id) as s:
         dias = valores(s)["pase_dias"]
-        filas = s.execute(text(_COMPRA.replace("where c.ref = :r and c.usuaria_id = :u and",
-                                               "where c.usuaria_id = :u and")
-                               + " order by c.pagada_en desc, c.id desc"), {"u": usuaria_id}).all()
+        filas = s.execute(text(
+            _SELECT + "where c.usuaria_id = :u and c.pagada_en is not null "
+            "order by c.pagada_en desc, c.id desc"), {"u": usuaria_id}).all()
         return [_ficha(s, c, dias) for c in filas]
 
 
@@ -429,6 +433,21 @@ def _acabar_pase(s: Session, c) -> None:
         fin = nuevo
 
 
+def _retirar(s: Session, c, usadas: int, devuelto: int, devolucion: str, acuse: bool = True) -> None:
+    """Lo que pasa al desistir (RF-19.16) o al devolver Stripe por su cuenta (RF-19.18): el pase acaba o el
+    paquete se queda en las usadas, y la compra pasa a desistida. Sin acuse, no hay correo de Horma."""
+    s.execute(text("select pg_advisory_xact_lock(1700001, :u)"), {"u": c.usuaria_id})
+    if c.producto == "pase" and c.pase_id is not None:
+        _acabar_pase(s, c)
+    elif c.paquete_id is not None:
+        s.execute(text("update paquetes set candidaturas = :n, desistido_en = now() where id = :p"),
+                  {"n": usadas, "p": c.paquete_id})
+    s.execute(text(
+        "update compras set estado = 'desistida', desistida_en = now(), devuelto_cent = :d, "
+        "devolucion = :v, acuse_en = case when :a then null else now() end where id = :i"),
+        {"d": devuelto, "v": devolucion, "a": acuse, "i": c.id})
+
+
 def desistir(engine: Engine, stripe, usuaria_id: int, ref: str) -> dict | None:
     """Desiste de una compra (RF-19.16): todo lo de la base, en una transacción; después, la devolución en
     Stripe y el acuse, que se reintentan si fallan. `None` si la compra no es suya."""
@@ -438,15 +457,7 @@ def desistir(engine: Engine, stripe, usuaria_id: int, ref: str) -> dict | None:
             return None
         usadas, devuelve, en_plazo = _situacion(s, c)
         resumen = _resumen(c, usadas, devuelve, en_plazo)
-        s.execute(text("select pg_advisory_xact_lock(1700001, :u)"), {"u": usuaria_id})
-        if c.producto == "pase" and c.pase_id is not None:
-            _acabar_pase(s, c)
-        elif c.paquete_id is not None:
-            s.execute(text("update paquetes set candidaturas = :n, desistido_en = now() where id = :p"),
-                      {"n": usadas, "p": c.paquete_id})
-        s.execute(text(
-            "update compras set estado = 'desistida', desistida_en = now(), devuelto_cent = :d, "
-            "devolucion = 'pendiente' where id = :i"), {"d": devuelve, "i": c.id})
+        _retirar(s, c, usadas, devuelve, "pendiente")
     devolver(engine, stripe, str(c.ref))
     enviar_acuse(engine, str(c.ref))
     return {"mensaje": f"Has desistido. Te devolvemos {resumen['devuelve']}: el banco puede tardar unos días "
@@ -497,6 +508,47 @@ def enviar_acuse(engine: Engine, ref: str) -> None:
     if mia and not correo_usuaria.enviar_del_cobro(destino, asunto, cuerpo, ajustes()):
         with sesion_sistema(engine) as s:
             s.execute(text("update compras set acuse_en = null where ref = :r"), {"r": ref})
+
+
+def reflejar_devolucion(engine: Engine, cargo: dict) -> None:
+    """Una devolución de Stripe (RF-19.18, S18). Si la pidió Horma, solo se da por hecha; si la hizo ella en
+    su panel, se acaba el pase o se quita lo que quede del paquete, sin otro correo."""
+    with sesion_sistema(engine) as s:
+        c = s.execute(text(_SELECT + "where c.stripe_pago = :p for update of c"),
+                      {"p": cargo.get("payment_intent")}).first()
+        if c is None:
+            return
+        if c.estado == "desistida":
+            s.execute(text("update compras set devolucion = 'hecha' where id = :i and devolucion <> 'hecha'"),
+                      {"i": c.id})
+        elif c.estado == "pagada":
+            _retirar(s, c, _usadas(s, c), int(cargo.get("amount_refunded") or c.importe_cent), "hecha",
+                     acuse=False)
+
+
+def disputa(engine: Engine, objeto: dict) -> None:
+    """Una disputa solo crea una alerta, sin identificadores: se atiende en el panel de Stripe (S28)."""
+    with sesion_sistema(engine) as s:
+        producto = s.execute(text("select producto from compras where stripe_pago = :p"),
+                             {"p": objeto.get("payment_intent")}).scalar_one_or_none()
+        importe = (objeto.get("amount") or 0) / 100
+        alertas.avisar_ingesta(s, "cobro_disputa", producto or "sin compra", importe, 0)
+
+
+def reintentar_devoluciones(engine: Engine, stripe) -> None:
+    """La periódica de RF-19.16: pide otra vez las devoluciones pendientes y, si a las 24 h siguen sin salir,
+    deja una alerta (la ley da 14 días, art. 107)."""
+    with sesion_sistema(engine) as s:
+        refs = s.execute(text(
+            "select ref from compras where estado = 'desistida' and devolucion = 'pendiente' "
+            "order by desistida_en")).scalars().all()
+    for ref in refs:
+        devolver(engine, stripe, str(ref))
+    with sesion_sistema(engine) as s:
+        for producto, cent in s.execute(text(
+                "select producto, devuelto_cent from compras where estado = 'desistida' "
+                "and devolucion = 'pendiente' and desistida_en < now() - interval '24 hours'")).all():
+            alertas.avisar_ingesta(s, "cobro_devolucion", producto, cent / 100, 24)
 
 
 def caducar(engine: Engine) -> int:

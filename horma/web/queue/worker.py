@@ -59,6 +59,7 @@ from horma.tools.leer_enlace import leer_enlace
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
 from horma.tools.validar_url import validar_url
 from horma.web import alertas
+from horma.web.cobro_stripe import crear_stripe
 from horma.web.db import motor, sesion_de, sesion_sistema
 from horma.web.queue import cola, lotes, programador
 from horma.web.queue.latido import Latido
@@ -790,6 +791,7 @@ def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
     if n := servicio_cobro.caducar(engine):
         log.info("Cobro: %s compras caducadas", n)
     servicio_cobro.enviar_pendientes(engine)
+    servicio_cobro.reintentar_devoluciones(engine, crear_stripe(ajustes()))
 
 
 def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:

@@ -43,6 +43,12 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
     if tipo == "cobro_importe":   # `umbral`, lo que valía la compra; 0, si no hay ninguna
         esperado = f"la compra era de {umbral:.2f} €" if umbral else "sin ninguna compra"
         return "Un cobro no coincide con su compra", f"cobrado {valor:.2f} € ({esperado})".replace(".", ",")
+    if tipo == "cobro_devolucion":   # `valor`, lo que falta devolver; `umbral`, las horas esperadas
+        sin = f"{valor:.2f} € sin devolver tras {umbral:.0f} horas"
+        return "Una devolución no ha salido", sin.replace(".", ",")
+    if tipo == "cobro_disputa":
+        en = f"{valor:.2f} € en disputa: se atiende en el panel de Stripe"
+        return "Una compra está en disputa", en.replace(".", ",")
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     if tipo == "tope_usuarias":

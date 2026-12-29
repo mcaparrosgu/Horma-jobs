@@ -97,11 +97,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     capturas.
   - Nota: en los tests del cobro, no uses `ana@ejemplo.test` (choca con los de «Avísame»). Al volver de Stripe, una
     compra `desistida` va a `/cuenta`. Ver si tras comprar se retoman las candidaturas en espera o guardadas, como al canjear.
-- [ ] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
+- [x] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
   - **Test:** una devolución que falla se reintenta y a las 24 h crea la alerta; `charge.refunded` hecho en el panel
     acaba el pase o quita el paquete sin otro correo; `charge.dispute.created` crea una alerta sin identificadores.
-  - Relevo: los `cobro%` ya salen por correo (T11); faltan los textos de `cobro_devolucion` y `cobro_disputa` en
-    `alertas._formato`.
+  - Nota: los textos de `cobro_devolucion` y `cobro_disputa` están en `alertas._formato`; supuestos en S40.
 - [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
