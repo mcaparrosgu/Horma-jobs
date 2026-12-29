@@ -20,7 +20,7 @@ from horma.web.services import contacto
 
 pytestmark = [pytest.mark.bd, pytest.mark.usefixtures("sin_pase_de_prueba")]
 
-ANA = "ana@ejemplo.test"
+ANA = "ana@cobro.test"
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def correos(monkeypatch, ajuste):  # noqa: F811
     """Lo que saldría de verdad: se sustituye solo el transporte; las reglas de a quién, no."""
     ajuste(HORMA_CORREOS_PRUEBA=ANA, HORMA_RESPONSABLE_NOMBRE="Responsable de Prueba",
            HORMA_RESPONSABLE_NIF="00000000T", HORMA_RESPONSABLE_DOMICILIO="Calle Inventada 1, Madrid",
-           HORMA_RESPONSABLE_CORREO="legal@ejemplo.test", HORMA_DOMINIO="horma.ejemplo.test")
+           HORMA_RESPONSABLE_CORREO="legal@cobro.test", HORMA_DOMINIO="horma.ejemplo.test")
 
     class Salida(list):
         caida = False
@@ -67,12 +67,12 @@ def test_sale_una_vez_con_todo_lo_que_pide_la_ley(app, ajuste, correos, motor_ap
     assert (destino, asunto) == (ANA, "Tu compra en Horma: pase de 30 días")
     (compra,) = compras(motor_migrador)
     assert compra["correo_confirmacion_en"] and compra["factura_url"] in cuerpo
-    for parte in ("Responsable de Prueba", "00000000T", "Calle Inventada 1, Madrid", "legal@ejemplo.test",
+    for parte in ("Responsable de Prueba", "00000000T", "Calle Inventada 1, Madrid", "legal@cobro.test",
                   "Pase de 30 días: 20 candidaturas.", "12,99 €, IVA incluido", "Fecha y hora:",
                   f"de {compra['pagada_en'].year} a las", *CASILLAS, compra["condiciones_version"],
                   "14 días naturales", "Desistir del contrato aquí", "11,05 €", "2,40 €",
                   "Modelo de formulario de desistimiento",
-                  "A la atención de Responsable de Prueba, Calle Inventada 1, Madrid, legal@ejemplo.test:",
+                  "A la atención de Responsable de Prueba, Calle Inventada 1, Madrid, legal@cobro.test:",
                   "Por la presente le comunico/comunicamos (*)", "Táchese lo que no proceda.",
                   "https://horma.ejemplo.test/cuenta"):
         assert parte in cuerpo, parte
@@ -92,7 +92,7 @@ def test_el_del_paquete_dice_lo_suyo(app, ajuste, correos, motor_app):  # noqa: 
 def test_sin_cobro_real_solo_va_a_la_lista_de_pruebas(app, ajuste, correos, motor_app, motor_migrador):  # noqa: F811
     ajuste(HORMA_ENVIO_MODO="real")   # el modo de envío no abre los correos del cobro
     c, h, u = entrar(app, "ana")
-    con_correo(motor_app, u, "otra@ejemplo.test")
+    con_correo(motor_app, u, "otra@cobro.test")
     pagar(app, c, h)
     assert correos == [] and compras(motor_migrador)[0]["correo_confirmacion_en"] is None
 
@@ -101,9 +101,9 @@ def test_en_real_va_a_la_cuenta_aunque_el_envio_siga_en_prueba(app, ajuste, corr
     c, h, u = entrar(app, "bea")
     ajuste(HORMA_COBRO_MODO="real", HORMA_ENVIO_MODO="prueba", STRIPE_CLAVE_SECRETA="sk_live_x",
            STRIPE_SECRETO_AVISO="w", STRIPE_IVA="t")
-    con_correo(motor_app, u, "bea@ejemplo.test")
+    con_correo(motor_app, u, "bea@cobro.test")
     pagar(app, c, h)
-    assert [x[0] for x in correos] == ["bea@ejemplo.test"]
+    assert [x[0] for x in correos] == ["bea@cobro.test"]
 
 
 def test_si_no_sale_se_reintenta_y_no_se_manda_dos_veces(app, ajuste, correos, motor_app):  # noqa: F811
