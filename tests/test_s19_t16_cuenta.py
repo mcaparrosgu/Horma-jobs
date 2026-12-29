@@ -57,7 +57,8 @@ def test_la_confirmacion_dice_lo_que_se_pierde(app, motor_app, motor_migrador):
         m.execute(text("delete from paquetes"))
     assert pierdes(c) == f"Si borras tu cuenta, pierdes tu pase, activo hasta el {dia}. {AVISO}"
     with motor_migrador.begin() as m:
-        m.execute(text("insert into paquetes (usuaria_id, candidaturas, origen) values (:u, 1, 'compra')"), {"u": u})
+        m.execute(text("insert into paquetes (usuaria_id, candidaturas, origen) "
+                       "values (:u, 1, 'compra')"), {"u": u})
     assert pierdes(c) == (f"Si borras tu cuenta, pierdes tu pase, activo hasta el {dia}, "
                           f"y la candidatura que te queda del paquete. {AVISO}")
     with motor_migrador.begin() as m:
