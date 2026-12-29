@@ -9,7 +9,8 @@ Tipos de tarea (la carga es siempre un id, nunca texto):
 - `puntuar_una` (fase 8; id de la oferta): «Puntuar ahora», puntúa solo esa oferta.
 Fase 8 (RF-8.7): cada tarea sube su `progreso` (nunca baja) y `recomendar` guarda cada tanda al terminarla.
 - `candidatura` (fase 3; id de la candidatura): CV y carta para una oferta.
-- `leer_url` (fase 5; id de la importación): lee la página con el proveedor y crea la oferta propia.
+- `leer_url` (fase 5; id de la importación): lee la página por capas (spec 014, RF-14.44) y crea la oferta
+  propia.
 - `analizar_estilo` (fase 5; id de la usuaria): guía de estilo con sus CV y cartas.
 - `preparar_entrevista` (spec 016; id de la usuaria): las preguntas de su entrevista.
 El tope de coste vale para cualquier tarea: se corta en la puerta única (`metricas.capturar(tope=…)`) y
@@ -54,8 +55,8 @@ from horma.tools import descargar, dominio, sigue_abierta
 from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.tools.datos_delicados import filtrar
 from horma.tools.huella_perfil import huella_compatibilidad
+from horma.tools.leer_enlace import leer_enlace
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
-from horma.tools.leer_pagina import leer_pagina
 from horma.tools.validar_url import validar_url
 from horma.web import alertas
 from horma.web.db import motor, sesion_de, sesion_sistema
@@ -114,7 +115,7 @@ class Dependencias:
     descargador: descargar.Descargador
     engine: Engine | None = None
     entidad_id: int | None = None
-    lector: Callable[[str], str] = leer_pagina
+    lector: Callable[[str], str] = leer_enlace
     usuaria_id: int | None = None
     tarea_id: int | None = None
     avanzar: Callable[[int], None] | None = None  # RF-8.7: sube el avance de la tarea (nunca baja)
@@ -458,7 +459,7 @@ class _Releer:
 class _LeerUrl:
     """Lee la URL de una importación y entrega el texto a `recibir`, como una oferta pegada: privada de la
     usuaria y con su URL guardada (RF-5.3f). Entidad = id de la importación. Cualquier fallo deja un motivo
-    fijo (la web pide pegar el texto) y no se reintenta: cada lectura cuesta."""
+    fijo (la web pide pegar el texto) y no se reintenta: el respaldo cuesta."""
 
     def cargar(self, s, tarea: dict) -> dict:
         fila = repo_importaciones.fila(s, tarea["entidad_id"])
@@ -611,7 +612,7 @@ def _margen_de_la_duena(engine: Engine, tarea: dict) -> presupuesto.Margen | Non
 def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                  resolver: dominio.Resolvedor | None = dominio.resuelve,
                  descargador: descargar.Descargador = descargar.descargar_http,
-                 lector: Callable[[str], str] = leer_pagina) -> str | None:
+                 lector: Callable[[str], str] = leer_enlace) -> str | None:
     """Procesa una tarea. Devuelve el estado final de la tarea o None si no había ninguna."""
     tarea = cola.reclamar(engine)
     if tarea is None:

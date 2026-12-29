@@ -86,7 +86,7 @@ documentos de trabajo fuera del repo. El PRD (paso 5 y sección 7) las recoge. A
 - **«¿Sigue abierta?» (RF-011):** antes de puntuar, por código y sin red: la oferta se vio en la última pasada completa
   de su fuente, dentro de dos intervalos `cada_horas` (48 h en las diarias), y no pasó su fecha de cierre. Antes de redactar o enviar, además, una petición a su URL
   original. En LinkedIn, Indeed e InfoJobs nunca se pide su página (D-140): vale la última pasada de Apify.
-- **Telegram y boletines (D-150):** si la muestra no trae ofertas nuevas de fuentes aptas, quedan solo como semilla del
+- **Boletines (D-150; Telegram, fuera por D-437):** si la muestra no trae ofertas nuevas de fuentes aptas, quedan solo como semilla del
   vigía. El buzón del robot es `robot@hormajobs.com` y llega por la recepción de SES de la 011 (D-381): un solo canal de
   correo entrante, sin IMAP ni contraseña de aplicación.
 - **Portales con permiso:** cada uno entra con un «sí» por escrito, como cambio pequeño.
@@ -130,3 +130,40 @@ etiqueta «Autónoma o freelance»). Evidencia: informe F22, apartados 2 y 3.3 (
 - **Sin filtro de modalidad nuevo:** «Solo remoto» ya es estricto; uno de híbrido o presencial no lo ha pedido nadie.
 - **Mapa de una fuente sin probar** (Ashby, Personio, Recruitee, Workable, `JobPosting`, InfoJobs, SAE y Castilla-La
   Mancha): entra solo con una respuesta real como fixture; si el campo no llega, se quita del mapa.
+
+## Bloque J · Lector de enlaces propio (D-295 y D-422; 28-dic)
+**Decisiones:** D-295 (lector por capas: API del ATS → JSON-LD → trafilatura, con Apify de respaldo; antes, 20-30
+enlaces reales sin gasto), D-422 (antes del 6-ene) y D-228 (quién prohíbe robots).
+
+**Medida (28-dic, 0 USD, sin Apify):** ~40 enlaces, de ellos 27 ofertas vivas; el resto, caducadas, listados o buscadores.
+
+| Sistema o web (ofertas) | La lee | Falta o veta |
+|---|---|---|
+| Greenhouse (1), Ashby (2) | API pública | — |
+| Lever (2) | API pública | El `robots.txt` de la página veta a los agentes de IA; el de la API, no |
+| Workable (2) | API pública | La página no trae texto sin navegador |
+| Personio (2) | Su XML | Solo trae la descripción en el idioma del anuncio: se pide sin idioma y en español |
+| Workday (4), Factorial (1), Teamtailor con dominio propio (1), Greenhouse incrustado (N26) | JSON-LD | — |
+| SmartRecruiters (1) | trafilatura | El `robots.txt` de su API veta a todos |
+| Eurofirms (1) | trafilatura | Su JSON-LD viene cortado |
+| SuccessFactors (Mapfre, 2), Factorial sin JSON-LD (1), webs de dos entidades | trafilatura | — |
+| Randstad (2) | Apify | `robots.txt` veta a `ClaudeBot` |
+| Hays (1) | Apify | La oferta solo se pinta con JavaScript |
+| PDF de una entidad (1) | Apify | No es una página |
+
+**Sin medir:** qué lee Apify de las cuatro últimas filas (costaría dinero) y las webs que no se piden por D-228 (a
+permiso o no aptas). Ninguna de las probadas pidió sesión ni captcha; el aviso de Cloudflare que llevan algunas no lo es.
+
+**Trampas vistas** (RF-14.47): una oferta caducada da 200; trafilatura devuelve entonces el aviso de cookies (Factorial)
+o «no disponible» (Amazon), y SAP redirige al listado.
+
+**Supuestos (D-262):**
+- **Los portales vetados** (LinkedIn, Indeed, Glassdoor, InfoJobs) siguen sin leerse por ninguna capa (RF-5.3g).
+- **La capa propia aplica a `robots.txt` el criterio de la ingesta** (D-104): veto a todos, a `HormaBot`, a un agente
+  de IA o `ai-input=no`; con 5xx, veto; con 4xx, sin reglas.
+- **Cuando la capa propia no puede o no debe leer, entra Apify, como hoy,** también si la web dice que no (veto,
+  403, captcha o sesión). Lo decide Mar (D-434, 29-dic): «Apify en todos los casos», «como hoy. Hay que cambiar la
+  constitución (excepción expresa para enlaces que pega el usuario) y asumes el riesgo legal».
+- **SmartRecruiters** no usa su API (vetada); la página, si su `robots.txt` deja.
+- **Los PDF** no se leen por la capa propia: se aparca.
+- **Dependencia nueva, `trafilatura`** (Apache-2.0), la que nombra D-295.

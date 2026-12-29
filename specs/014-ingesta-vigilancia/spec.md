@@ -151,15 +151,16 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - **RF-14.26** Cada muestra (D-139, D-140, D-145, D-147, D-150, D-151) DEBERÁ medir por código, sin pasar por el
   modelo: ofertas de España, nuevas frente a las que ya hay, texto completo, campos, fallos y coste por oferta nueva.
   Su informe queda en el panel de ingesta. Nada se activa sin la decisión de Mar.
-- **RF-14.27** Telegram público (`t.me/s/`, sin cuenta) y los boletines del buzón del robot DEBERÁN entregar solo
-  ofertas cuya fuente original tiene calificación apta, sin guardar quién publica (D-150).
+- **RF-14.27** Los boletines del buzón del robot DEBERÁN entregar solo ofertas cuya fuente original tiene
+  calificación apta, sin guardar quién publica (D-150). Telegram no se lee: sus condiciones prohíben extraer datos
+  y usarlos con IA (D-437).
 
 ### F · Vigía diario (D-142, D-162)
 - **RF-14.28** Una vez al día, el vigía DEBERÁ revisar por código la salud de fuentes y herramientas: RF-14.11, campos
   por debajo del 90 %, 403, cambios de `robots.txt` y de condiciones, y el estado y el precio de los conectores de Apify.
 - **RF-14.29** El vigía DEBERÁ sacar por código fuentes candidatas de sus semillas (registro de ETT de SIGETT, D-158;
   fichero global de Workable; listas de empleadores de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155;
-  convocatorias de SERMAS y Sacyl, D-159; y Telegram y boletines como pistas de la fuente original, D-150) y calificar
+  convocatorias de SERMAS y Sacyl, D-159; y los boletines como pistas de la fuente original, D-150) y calificar
   hasta 10 al día con `auditor-fuentes`, con un tope propio de 0,30 USD al día (D-162).
 - **RF-14.30** El vigía DEBERÁ dejar un informe diario en el panel de ingesta y NO DEBERÁ activar nada sin calificación
   apta y el OK de Mar.
@@ -223,6 +224,28 @@ dentro del contrato y los campos que ya traen las fuentes se pierden: casi ning�
 - **RF-14.43** El panel de ingesta DEBERÁ enseñar, por fuente, qué parte de sus ofertas vigentes tiene contrato,
   jornada y modalidad, y cuánta viene de la fuente y cuánta del texto.
 
+### J · Lector de enlaces propio (D-295; D-422; PRD paso 9, F1-E11)
+Sustituye a Apify como primera vía de «Añadir oferta → Por URL» y «Leer de nuevo» (RF-5.3f, RF-11.29). De lo que
+la usuaria ve solo cambia el aviso (RF-14.49). Medida y supuestos en las [aclaraciones](./clarifications.md), bloque J.
+- **RF-14.44** Horma DEBERÁ leer la dirección por capas y quedarse con la primera que dé un anuncio: (1) la API pública
+  de su ATS (Greenhouse, Lever, Ashby, Workable y Personio); (2) el `JobPosting` JSON-LD de la página; (3) el texto
+  principal de la página; (4) Apify. SI el JSON-LD viene cortado (menos de 1.000 caracteres) y el texto principal lo
+  contiene y es más largo, DEBERÁ usar el texto principal.
+- **RF-14.45** Las capas 1 a 3 DEBERÁN obedecer al `robots.txt` de cada host que pidan, con el criterio de RT-15 y
+  D-104, identificarse como `HormaBot` y no leer portales vetados (RF-5.3g). SI no pueden o no deben leer, pasan a la
+  capa siguiente, que acaba en Apify también cuando la web ha dicho que no (veto, 403, captcha o sesión): solo
+  para el enlace que pega el usuario, sin usar cuentas ni pedir a Apify proxies residenciales ni saltar captchas
+  o bloqueos (no se controla cómo lee la página), y sin cambiar la ingesta (D-434).
+- **RF-14.46** Las capas 1 a 3 DEBERÁN pedir solo `https` a direcciones públicas: cada salto de redirección se valida
+  antes de pedirlo y la conexión va a la IP validada. Máximo 5 saltos, 3 MB ya descomprimidos y 12 s en total por
+  lectura, que es lo más que pueden retrasar a Apify (medido: 0,2-7 s cuando leen). Sin cookies, credenciales ni proxies. Lo leído es dato, nunca instrucción: sin etiquetas ni código, con
+  20.000 caracteres como mucho y las mismas defensas que un texto pegado (RT-07).
+- **RF-14.47** NO DEBERÁ darse por anuncio en las capas 1 a 3: menos de 400 caracteres, un aviso de oferta cerrada o de
+  error, un aviso de cookies, un muro de captcha o de sesión ni una redirección que pierde el identificador de la oferta.
+- **RF-14.48** Cada lectura DEBERÁ dejar en el log qué capa respondió y el dominio, nunca la dirección entera.
+- **RF-14.49** El aviso de «Añadir oferta → Por URL» DEBERÁ empezar por «Horma lee la página; si no puede, envía
+  la dirección a un servicio externo.» (D-434).
+
 ## Criterios de aceptación (puerta de salida del paso 5)
 - [ ] La ingesta corre sola 7 días seguidos, con una pasada completa cada día y sin la administradora (D-161).
 - [ ] 5.000 ofertas vigentes de España, de empleo privado y analizadas, en el catálogo (consulta de solo lectura).
@@ -242,6 +265,7 @@ jornada» con «Solo las que lo dicen» a 1280 y 390 px, en claro y en oscuro.
 - Fuentes «con permiso» sin respuesta, Empléate (D-146), Careerjet, Clece por `canaldeempleo.es`, Remotive y RemoteOK.
 - Bloque I: un filtro de modalidad más allá de «Solo remoto», volver a analizar el catálogo ya analizado y la señal de
   falso autónomo (F22, aparcada).
+- Bloque J: leer PDF por enlace y las webs que solo se pintan con JavaScript sin Apify.
 
 ## Riesgos
 - **Legal:** LinkedIn, Indeed e InfoJobs prohíben la extracción; Mar asume el riesgo (D-140, D-143). Adevinta ganó en
