@@ -100,6 +100,13 @@ def precios_de_fabrica(engine: Engine) -> None:
                   {"c": list(PRECIOS)})
 
 
+def precios_publicos(engine: Engine) -> dict[str, str]:
+    """Los de Admin ya escritos, para quien los enseña: la portada, las condiciones y «Avísame»."""
+    with sesion_sistema(engine) as s:
+        v = valores(s)
+    return {"precio_pase": euros(v["precio_pase_cent"]), "precio_paquete": euros(v["precio_paquete_cent"])}
+
+
 def valores_de_condiciones(engine: Engine, candidaturas_pase: int) -> dict[str, str]:
     """Los precios y los dos ejemplos de la devolución de las condiciones (RF-19.21)."""
     with sesion_sistema(engine) as s:
