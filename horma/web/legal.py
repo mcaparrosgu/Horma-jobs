@@ -55,6 +55,18 @@ TEXTO_CV_ORIGINAL_VARIOS = (  # el mismo, cuando sube varios documentos a la vez
     "consientes que los guardemos con ellos. Puedes borrarlos cuando quieras."
 )
 
+# El correo con tus ofertas nuevas (spec 015, RF-15.29): se da al encenderlo en «Cuenta», con la frecuencia
+# que elige, y se guarda tal cual. No está en `CONSENTIMIENTOS`: la ruta general no sabe la frecuencia.
+VERSION_CORREO_OFERTAS = "2026-12-29"
+FRECUENCIAS_CORREO_OFERTAS = {"semanal": "cada semana", "diario": "cada día"}
+
+
+def texto_correo_ofertas(frecuencia: str) -> str:
+    return ('Te enviamos por correo tus ofertas nuevas que cumplen "Qué buscas", '
+            f"{FRECUENCIAS_CORREO_OFERTAS[frecuencia]}, a tu correo de contacto. "
+            "Puedes darte de baja en un toque desde cada correo o aquí.")
+
+
 # El envío (spec 011, RF-11.2c y 11.2d): ella ve estos textos y se guardan tal cual con su consentimiento.
 VERSION_ENVIO = "2026-12-09"
 TEXTOS_ENVIO = {

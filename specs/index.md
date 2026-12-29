@@ -42,7 +42,7 @@ Formato: carpeta — qué es. **Estado.**
 - `012-matcher-puestos/` — `matcher` y puestos afines. **Cerrada como «medido, sin aprobar» (D-127 y D-414): examen de 30, 21 de 30 con la parte 1 de D-415; falta la parte 2 (28 y 29-dic).**
 - `013-calidad-cv-carta/` — calidad de CV y carta, con PDF comprobado. **Cerrada.**
 - `014-ingesta-vigilancia/` — ingesta programada, conectores, vigilancia y búsqueda por lugar (pasos 5 y 5b). **Paso 5, cerrado; paso 5b, en construcción (bloque I, construido y medido; bloque J, lector de enlaces, construido, sin publicar).**
-- `015-privacidad-cuenta/` — privacidad y cuenta, con el CV original y el correo de ofertas nuevas (bloque N). **Construida, con los bloques O y P; faltan el lote de Mar (T22), la tabla de proveedores «Por leer» (antes del paso 9) y el bloque N (firmado, sin construir).**
+- `015-privacidad-cuenta/` — privacidad y cuenta, con el CV original y el correo de ofertas nuevas (bloque N). **Construida, con los bloques O y P; faltan el lote de Mar (T22), la tabla de proveedores «Por leer» (antes del paso 9) y el bloque N (en construcción).**
 - `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida; móvil y dictado se prueban en la 021 (T14).**
 - `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes. **Construida hasta el bloque V; faltan la puerta (T12, lote de Mar) y los bloques X (lotes) e Y (traza por candidatura), firmados y sin construir.**
 - `018-despliegue/` — Horma en un servidor propio (Netcup). **Partes 1 y 2, cerradas (Horma en producción en hormajobs.com); falta T20, en el paso 9.**
