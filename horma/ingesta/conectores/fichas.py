@@ -3,6 +3,8 @@
 Solo se pide la ficha de lo nuevo o cambiado (RT-18). Lo que el filtro descartó se recuerda para no pedirlo
 otra
 vez."""
+import gzip
+import io
 import json
 import logging
 import re
@@ -193,6 +195,54 @@ def _lugar_de_la_url(url: str):
     if not (m := re.search(r"/job/([^/]+)/", url)):
         return lugar.Lugar()
     return lugar.reconocer(re.sub(r"-{2,}", ", ", m[1]).replace("-", " "))
+
+
+_RUTA_DE_EMPLEO = re.compile(
+    r"(?i)/(?:jobs?|ofertas?|empleos?|vacantes?|vacancy|positions?|careers?|trabajos?)(?:[-_][^/]*)?/.")
+MAX_SITEMAPS = 20
+MAX_SITEMAP = 20_000_000  # bytes descomprimidos
+
+
+class WebEmpleo(Sitemap):
+    """Cualquier web con sitemap y `JobPosting` en sus fichas, sin selectores propios (D-195). No sale del
+    dominio de la fuente: lo que diga un sitemap ajeno no lleva al ingestor a otra parte."""
+    name = "web_empleo"
+
+    async def listar(self):
+        inicio = self.trabajo.fuente.url
+        dominio = urlsplit(inicio).hostname
+        patron = self.trabajo.parametros.get("patron")
+        vale = (lambda u: patron in u) if patron else _RUTA_DE_EMPLEO.search
+        cola, vistos, entradas = [inicio], {inicio}, {}
+        for url in cola:  # la cola crece con los índices; como mucho, MAX_SITEMAPS
+            r = await self.pedir(url)
+            self.exigir_200(r)
+            cuerpo = r.body
+            if cuerpo.startswith(b"\x1f\x8b"):  # un `.xml.gz`, servido como fichero
+                cuerpo = gzip.GzipFile(fileobj=io.BytesIO(cuerpo)).read(MAX_SITEMAP + 1)
+            if len(cuerpo) > MAX_SITEMAP:
+                raise self.parte.parar(f"Sitemap de más de {MAX_SITEMAP // 1_000_000} MB")
+            xml = cuerpo.decode("utf-8", errors="replace")
+            es_indice = "<sitemapindex" in xml
+            for bloque in re.findall(r"(?s)<(?:sitemap|url)>(.*?)</(?:sitemap|url)>", xml):
+                loc = re.search(r"<loc>\s*([^<\s]+)", bloque)
+                if not loc or urlsplit(loc[1]).hostname != dominio:
+                    continue
+                if es_indice:
+                    if loc[1] not in vistos:
+                        vistos.add(loc[1])
+                        cola.append(loc[1])
+                elif vale(loc[1]):
+                    marca = re.search(r"<lastmod>([^<]+)</lastmod>", bloque)
+                    entradas[loc[1]] = Entrada(loc[1], marca=marca[1].strip() if marca else "")
+            if len(cola) > MAX_SITEMAPS:
+                del cola[MAX_SITEMAPS:]
+        return list(entradas.values()), len(vistos) <= MAX_SITEMAPS
+
+    def ficha(self, pagina: str) -> dict | None:
+        """Sin título o sin texto no es una oferta que se pueda enseñar."""
+        datos = super().ficha(pagina)
+        return datos if datos and datos["titulo"] and datos["descripcion"] else None
 
 
 class Talentclue(Fichas):
