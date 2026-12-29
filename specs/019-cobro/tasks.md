@@ -89,7 +89,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     factura); con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
     `HORMA_ENVIO_MODO` siga en `prueba`; `invoice.finalized` guarda el enlace si llega después.
   - El enlace «Ver la factura» de «Tus compras», en T13. Sin enlace de factura, el correo espera 10 minutos.
-- [ ] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).
+- [x] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).
   - **Test:** «Tus compras» tras «Esta sesión», solo con compras; «Desistir del contrato aquí» los días 1 a 14 y no el
     15; la cuenta de RF-19.17 con 0, 1, 3, 19 y 20 usadas y con dos paquetes (del más antiguo al más nuevo); con 0 €,
     la frase de S16 en lugar del botón; confirmar acaba el pase y adelanta el encadenado, o recorta el paquete; pide la

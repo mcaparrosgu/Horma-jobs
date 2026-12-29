@@ -177,6 +177,13 @@ details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 
 .editor-area h3, .editor-area h4{ font-size: 1rem; margin: 0.5rem 0 0.25rem; }
 /* «Cómo lo leerán» (RF-13.18): una fila por lector; la etiqueta a la izquierda desde 901 px */
 .lineas-lector{ display: grid; }
+/* «Tus compras» (spec 019, RF-19.14): una compra por bloque, con el aire de las líneas del lector. */
+.compra{ padding: 12px 0; min-width: 0; }
+.compra:first-child{ padding-top: 0; }
+.compra:last-child{ padding-bottom: 0; }
+.compra .dato{ margin: 0; }
+.compra .fila{ margin-top: 8px; }
+.compra .suave{ margin: 8px 0 0; }
 .linea-lector{ padding: 12px 0; min-width: 0; }
 .linea-lector:last-child{ padding-bottom: 0; }
 .linea-lector h4{ margin: 0 0 4px; }
