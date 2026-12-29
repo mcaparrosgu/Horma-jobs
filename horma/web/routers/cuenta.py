@@ -1,5 +1,6 @@
 """Cuenta de la usuaria (spec 015): descargar sus datos. Con sesión."""
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
@@ -15,6 +16,7 @@ from horma.web.auth.sesion import (
     usuaria_actual,
     usuaria_con_baja,
 )
+from horma.web.services import correo_ofertas
 from horma.web.services import cuenta as servicio
 
 router = APIRouter()
@@ -49,6 +51,26 @@ def dar(datos: Consentimiento, request: Request, usuaria_id: int = Depends(usuar
 def retirar(consentimiento_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)) -> Response:
     if not servicio.retirar_consentimiento(request.app.state.engine, usuaria_id, consentimiento_id):
         raise HTTPException(status_code=404, detail="No existe ese consentimiento.")
+    return Response(status_code=204)
+
+
+class CorreoOfertas(BaseModel):
+    frecuencia: Literal["nunca", "semanal", "diario"]
+
+
+@router.get("/api/cuenta/correo-ofertas")
+def ver_correo_ofertas(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return correo_ofertas.estado(request.app.state.engine, usuaria_id)
+
+
+@router.put("/api/cuenta/correo-ofertas", status_code=204, dependencies=[Depends(exigir_csrf)])
+def fijar_correo_ofertas(datos: CorreoOfertas, request: Request,
+                         usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    try:
+        correo_ofertas.fijar(request.app.state.engine, usuaria_id, datos.frecuencia)
+    except correo_ofertas.SinCorreo:
+        raise HTTPException(status_code=409,
+                            detail="Para recibirlo, añade tu correo de contacto en «Tu perfil».") from None
     return Response(status_code=204)
 
 
