@@ -2,22 +2,26 @@
 
 Uso: `uv run --with playwright python scripts/grabar_formulario.py <url>` (con el Chrome instalado:
 `HORMA_CHROMIUM_CANAL=chrome`). Lee el robots.txt, abre la página con Chromium y el User-Agent de Horma,
-corta toda petición que no sea GET, pulsa como mucho el botón que muestra el formulario y escribe en la salida
-el esqueleto (JSON). No rellena, no sube archivos, no acepta cookies ni condiciones, no envía, no reintenta y
-no escribe en disco: la página vive solo en memoria. Con robots.txt que veta, captcha, cuenta o error,
-para y lo dice (código 2)."""
+corta toda petición que no sea GET, ignora el formulario de cookies, pulsa como mucho «Apply» (aunque lleve a
+otra página de Teamtailor; D-453) y escribe en la salida el esqueleto (JSON). No rellena, no sube archivos, no
+acepta cookies ni condiciones, no envía, no reintenta y no escribe en disco: la página vive solo en memoria.
+Con robots.txt que veta, captcha, cuenta o error, para y lo dice (código 2)."""
 import json
 import os
-import re
 import sys
 import urllib.request
 from urllib.parse import urlsplit
 
-from horma.tools.esqueleto_formulario import grabar, peticion_permitida
+from horma.tools.esqueleto_formulario import (
+    es_de_teamtailor,
+    esqueleto,
+    grabar,
+    peticion_permitida,
+    primer_apply,
+)
 from horma.tools.robots import USER_AGENT
 
 ESPERA_MS = 20_000
-BOTON = re.compile(r"apply|solicitar|aplicar|postul|inscrib|candidat", re.I)
 
 
 def leer_robots(url: str) -> str | None:
@@ -47,11 +51,14 @@ def abrir(url: str) -> str:
             respuesta = pagina.goto(url)
             if respuesta is None or respuesta.status >= 400:
                 raise ConnectionError("la página no respondió bien")
-            if pagina.locator("form input, form textarea, form select").count() == 0:
-                boton = pagina.get_by_role("button", name=BOTON)   # solo botones; ningún enlace
-                if boton.count():
-                    boton.first.click()   # como mucho, uno: el que muestra el formulario
+            if not esqueleto(pagina.content())["formularios"]:   # el de cookies no cuenta
+                textos = pagina.locator("a, button").all_inner_texts()
+                if (i := primer_apply(textos)) is not None:
+                    pagina.locator("a, button").nth(i).click()   # una sola pulsación, solo «Apply»
+                    pagina = contexto.pages[-1]
                     pagina.wait_for_load_state("networkidle")
+                    if not es_de_teamtailor(pagina.url):
+                        raise ConnectionError("«Apply» sacó de Teamtailor")
             return pagina.content()
         finally:
             navegador.close()

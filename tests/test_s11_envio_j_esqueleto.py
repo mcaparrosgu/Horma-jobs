@@ -174,3 +174,47 @@ def test_sin_captcha_devuelve_solo_el_esqueleto_y_no_escribe_en_disco(monkeypatc
     limpia = PAGINA.replace('<div class="g-recaptcha" data-sitekey="SITEKEY-123"></div>', "")
     r = ef.grabar("https://x.test/jobs/1", lambda u: LIBRE, Abre(limpia))
     assert set(r) == {"esqueleto"} and "SECRETO" not in json.dumps(r) and list(tmp_path.iterdir()) == []
+
+
+# --- La segunda visita (D-453): el formulario de cookies no cuenta y solo se pulsa «Apply» ---
+COOKIES = """
+<form action="/cookies" method="get">
+  <input type="checkbox" name="cookies[analytics]"><input type="checkbox" name="cookies[marketing]">
+  <input type="checkbox" name="cookies[necessary]" checked disabled>
+  <button type="submit">Save preferences</button>
+</form>
+"""
+
+
+def test_el_formulario_de_cookies_no_es_un_formulario_de_candidatura():
+    solo = ef.esqueleto(COOKIES)
+    assert solo["formularios"] == []
+    con_otro = ef.esqueleto(COOKIES + PAGINA)
+    assert len(con_otro["formularios"]) == 1
+    assert [c["nombre"] for c in con_otro["formularios"][0]["campos"]][0] == "candidate[first_name]"
+
+
+def test_con_solo_el_formulario_de_cookies_para_sin_inventar_un_esqueleto():
+    r = ef.grabar("https://x.test/jobs/1", lambda u: LIBRE, Abre(COOKIES))
+    assert "formulario" in r["parada"] and "esqueleto" not in r
+
+
+def test_solo_se_pulsa_apply():
+    assert ef.primer_apply(["Home", "Accept all cookies", "Apply", "Apply now"]) == 2
+    assert ef.primer_apply(["Jobs", "  Apply for this job ", "Apply"]) == 1
+    assert ef.primer_apply(["APPLY"]) == 0
+
+
+def test_no_se_pulsa_nada_que_se_parezca_a_apply_pero_no_lo_sea():
+    assert ef.primer_apply([]) is None
+    assert ef.primer_apply(["Save preferences", "Accept cookies", "Reject all", "Sign in", "Share"]) is None
+    assert ef.primer_apply(["Apply cookie preferences", "Apply consent", "Applying", "Reapply"]) is None
+    assert ef.primer_apply(["Solicitar", "Aplicar", "Postular"]) is None   # solo «Apply» (D-453)
+
+
+def test_tras_pulsar_solo_se_sigue_en_teamtailor():
+    assert ef.es_de_teamtailor("https://career.teamtailor.com/jobs/1/apply")
+    assert ef.es_de_teamtailor("https://acme.teamtailor.com/jobs/1")
+    assert not ef.es_de_teamtailor("https://teamtailor.com.falsa.test/jobs/1")
+    assert not ef.es_de_teamtailor("https://otro.test/apply")
+    assert not ef.es_de_teamtailor("")
