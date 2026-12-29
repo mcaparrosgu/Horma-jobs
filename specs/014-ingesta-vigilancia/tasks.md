@@ -291,6 +291,13 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     un robot?»). Se para: ni reintento, ni las otras cinco, ni saltarlo (RF-14.26, D-137). Costó 0,0104 USD (ciclo del
     15-dic al 14-ene: de 0,0043 a 0,0146 de 5). El conector no se entera del bloqueo: devuelve una lista vacía, sin
     motivo. No se ha activado nada ni entrado en el catálogo.
+  - **29-dic (D-444): Mar quiere conector de reserva; `easyapi`, descartado.** Tienda de Apify mirada sin ejecutar nada
+    (ninguno pide cuenta ni cookies; el «éxito» de la tienda no dice si InfoJobs puso un captcha). Recomendado:
+    `memo23~infojobs-scraper` (195 usuarios, 86 en 30 días; 4.521 ejecuciones; 30 días, 2.551 de 2.554; cambiado el
+    7-dic; texto, empresa, ciudad, provincia y fecha; 0,001 USD de arranque y 0,0008 por oferta, con un extra de 0,001
+    en algunos datos). Segundo: `solidcode~infojobs-net-scraper` (20 usuarios; 230 de 272; cambiado el 24-dic; 0,00108
+    por oferta y 0,0006 con detalle). `igolaizola` es el más usado (401; 0,001), pero sus ejemplos no traen el texto.
+    Prueba de una provincia con 100 ofertas: 0,08 a 0,18 USD con memo23. **Sin OK y sin correr.**
 - [x] T71 — **Prioritaria: va antes de abrir Indeed o LinkedIn** (RF-14.25; hallazgo de la medida de `infojobs-b`,
   29-dic; el OK de Mar a anotarla, por la coordinadora). El conector de Apify repetía hasta tres veces una ejecución de
   pago ante un 429, un 503 o un corte por tiempo, y daba por buena una lista vacía. Ahora no repite
