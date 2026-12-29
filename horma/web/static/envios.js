@@ -64,10 +64,11 @@ async function cargarEstado() {
   const encabezado = nodo("thead");
   encabezado.append(cabecera);
   const cuerpo = nodo("tbody");
+  const nombreDePortal = (portal) => t.nombres[portal] || portal;
   portales.forEach((p) => {
     const tr = nodo("tr");
     const visto = p.comprobado_en ? new Date(p.comprobado_en).toLocaleString("es-ES") : t.nunca;
-    tr.append(nodo("td", p.portal), nodo("td", p.en_pausa ? t.enPausa : t.enMarcha), nodo("td", visto),
+    tr.append(nodo("td", nombreDePortal(p.portal)), nodo("td", p.en_pausa ? t.enPausa : t.enMarcha), nodo("td", visto),
       nodo("td", p.ultimo_fallo || "—"));
     cuerpo.append(tr);
   });
@@ -81,7 +82,7 @@ async function cargarEstado() {
   $("portales").replaceChildren(encabezado, cuerpo);
   // Fuera de la tabla: en el móvil, una columna con botón queda escondida tras el desplazamiento.
   $("reactivar").replaceChildren(...portales.filter((p) => p.en_pausa).map((p) => {
-    const b = nodo("button", `${t.reactivar} ${p.portal}`, "secundario");
+    const b = nodo("button", `${t.reactivar}: ${nombreDePortal(p.portal)}`, "secundario");
     b.type = "button";
     b.onclick = () => mandar(`/api/admin/envios/portales/${encodeURIComponent(p.portal)}/reactivar`, "POST");
     return b;
