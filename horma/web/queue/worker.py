@@ -85,6 +85,7 @@ from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas, vigia_candidatas
+from horma.web.services import respuestas as servicio_respuestas
 from horma.web.services import sinonimos as servicio_sinonimos
 from horma.web.services import tanda as servicio_tanda
 from horma.web.services import vigia as servicio_vigia
@@ -562,11 +563,29 @@ class _Envio:
         servicio_aplicar.no_preparado(s, tarea["entidad_id"])
 
 
+class _EtiquetarCorreo:
+    """Etiqueta un correo que casa con un envío y mueve lo que toque (spec 011, RF-11.19b). Entidad = id del
+    correo."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        return servicio_respuestas.cargar(s, tarea["entidad_id"])
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        return servicio_respuestas.clasificar(estado, d.proveedor)
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        servicio_respuestas.aplicar(s, tarea["usuaria_id"], estado)
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Queda sin etiqueta; ella ya tiene su copia."""
+
+
 def _envio_tras_candidatura(s, tarea: dict) -> None:
     servicio_aplicar.tras_candidatura(s, tarea["usuaria_id"], tarea["entidad_id"])
 
 
 MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
+               "etiquetar_correo": _EtiquetarCorreo(),
                "procesar_oferta": _ProcesarOferta(),
                "calificar_fuente": _CalificarFuente(), "perfilar": _Perfilar(),
                "clasificar_perfil": _ClasificarPerfil(),
@@ -779,6 +798,7 @@ def _inactividad(engine: Engine, reloj: Callable[[], datetime]) -> None:
 def _envios(engine: Engine, reloj: Callable[[], datetime]) -> None:
     servicio_tanda.ciclo(engine)
     servicio_aplicar.avanzar(engine)
+    servicio_respuestas.avisar_sin_confirmar(engine, reloj())
 
 
 def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:

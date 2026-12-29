@@ -44,13 +44,6 @@ def test_agente_correr_de_los_agentes_de_la_fase_3_en_simulado(tmp_path, nombre)
     assert r.exit_code == 0, r.output
 
 
-@pytest.mark.parametrize("aparcado", ["clasificador-respuesta"])
-def test_agente_aparcado_avisa_y_no_se_ejecuta(tmp_path, aparcado):
-    e = _json(tmp_path / "e.json", {})
-    r = CliRunner().invoke(cli, ["agente", "correr", aparcado, "--entrada", str(e)])
-    assert r.exit_code == 2 and "aparcado" in r.output
-
-
 @pytest.mark.parametrize("quitado", ["juez-cv", "juez-carta", "selector-cv-base", "generador-cv-base"])
 def test_agente_quitado_falla_con_un_mensaje_claro(tmp_path, quitado):
     e = _json(tmp_path / "e.json", {})
@@ -94,11 +87,13 @@ def test_oferta_que_no_esta_en_el_catalogo_da_error(tmp_path):
     assert r.exit_code == 2
 
 
-def test_flujo_correr_clasificar_respuesta_esta_aparcado(tmp_path):
+def test_flujo_correr_clasificar_respuesta_ya_no_esta_aparcado(tmp_path):
     entrada = _json(tmp_path / "e.json", {"texto": "Queremos entrevistarte.", "estado_actual": "enviada"})
     r = CliRunner().invoke(cli, ["flujo", "correr", "clasificar_respuesta", "--entrada", str(entrada),
-                                 "--simulado"])
-    assert r.exit_code == 2 and "aparcado" in r.output  # RF-10.11d
+                                 "--simulado", "--respuestas",
+                                 str(_json(tmp_path / "r.json",
+                                           [{"etiqueta": "entrevista", "instrucciones_embebidas": []}]))])
+    assert r.exit_code == 0, r.output
 
 
 @pytest.mark.usefixtures("limites_reales")
@@ -118,7 +113,7 @@ def _texto(ruta: str) -> str:
 def test_ci_corre_los_dos_sets_de_la_fase_3_con_tope_y_en_simulado_sin_clave():
     ci = _texto(".github/workflows/ci.yml")
     simulado, real = ci.split("evals-reales:")
-    assert "eval correr cv --simulado" in simulado and "respuestas" not in simulado  # aparcado (RF-10.11d)
+    assert "eval correr cv --simulado" in simulado and "respuestas" not in simulado  # a mano (T38)
     assert "eval correr cv --tope-coste 1.0" in real and "respuestas" not in real
 
 
