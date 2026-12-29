@@ -163,8 +163,9 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
   nadie ha pedido.
 - **Hasta 10 ofertas, de nota 50 o más** (Compatible o Muy compatible): una lista corta que se lee en el móvil; las
   peores no traen a nadie de vuelta.
-- **«Sin repetir» por fecha:** entran las que llegaron desde el correo anterior; la fecha del último se guarda en los
-  ajustes de la usuaria. Descartada una tabla de ofertas enviadas: con la fecha basta, y una oferta llega una sola vez.
+- **«Sin repetir»:** entran las analizadas desde el correo anterior y se recuerdan las ya enviadas (las últimas 1.000,
+  en los ajustes de la usuaria). La fecha sola no basta: con la de llegada se perderían las que se analizan después
+  de las 8:00; con la de análisis, un nuevo análisis las repetiría. Sigue sin haber tabla nueva.
 - **Sin modelo al escribirlo:** texto fijo y los datos de cada oferta; puntuar es lo único que gasta, dentro de un
   tope que ya existe.
 - **Rebote o queja → se apaga:** cuidar la reputación del remitente que comparten todos los correos de Horma.
@@ -172,6 +173,26 @@ Evidencia: informe F22, hueco 5 (RadarJobs manda 3 ofertas a la semana gratis; J
   y a terceras, no a ella. Con `HORMA_ENVIO_MODO` en `prueba`, como seguirá en el paso 9 hasta el «sí» del abogado
   (D-334), el correo no llegaría a las cinco personas. Regla propia en el guardia: solo su correo de contacto y solo
   con el consentimiento vigente. Descartado meterlas en la lista de pruebas: solo vale mientras dure la prueba (D-221).
+
+**Supuestos de la construcción (29-dic):**
+- **Cuentan desde que se enciende:** las ofertas anteriores no se mandan. Sin correo de contacto, no se envía.
+- **Sin las ofertas que la usuaria añadió:** no son nuevas para ella.
+- **Puntuar antes de enviar** es una tarea del `worker` (`puntuar_correo`, una por envío), con el margen de lo que
+  Horma hace sola; sin margen o si falla, van sin nota.
+- **El registro del envío** (usuaria, número y resultado) va al registro del `worker`, sin contenido ni dirección.
+- **La baja es un toque:** el enlace del correo da de baja al abrirlo; el de la cabecera, con su `POST`.
+
+**Texto para la política (T28; la versión la sube el PR de las alertas, D-311).** Apartado nuevo, tras «Si pides que
+te avisemos»:
+
+> **Si pides el correo con tus ofertas.** Si lo enciendes en «Cuenta», te escribimos cada semana o cada día a tu correo
+> de contacto con las ofertas nuevas que cumplen «Qué buscas», con tu consentimiento. Lleva los datos de cada oferta y,
+> si la tiene, su compatibilidad; nunca tu CV ni tu perfil. Guardamos cada cuánto lo quieres, la fecha del último y qué
+> ofertas te han llegado ya, para no repetirlas. Puedes darte de baja desde cualquiera de los correos o en «Cuenta». Si
+> un correo vuelve o lo marcas como no deseado, lo apagamos. Lo envía Amazon, en Irlanda.
+
+En «Quién más los ve»: «…y, para el correo de tu dirección de Horma y el de tus ofertas, Amazon (en Irlanda)»; lo
+mismo en la fila de Amazon de `proveedores.html`.
 
 ## T30: «estar de baja» sin motivo (D-333, 11-dic)
 **Supuestos (D-262):**

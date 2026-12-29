@@ -70,6 +70,10 @@ def enviar_a(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> None:
     msg["Subject"], msg["To"] = asunto, destino
     msg["From"] = a.smtp_usuario or a.alertas_correo
     msg.set_content(cuerpo)
+    mandar(msg, a)
+
+
+def mandar(msg: EmailMessage, a: Ajustes) -> None:
     with smtplib.SMTP(a.smtp_host, a.smtp_port, timeout=15) as smtp:
         smtp.starttls()
         if a.smtp_usuario:

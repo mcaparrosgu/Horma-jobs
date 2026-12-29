@@ -147,6 +147,14 @@ const envioForzado = (cambios) => async (ctx) => ctx.route('**/api/envio', async
   await r.fulfill({ response: resp, json: { ...(await resp.json()), ...cambios } });
 });
 
+// «Correo con tus ofertas nuevas» (spec 015, T25): los estados se fuerzan sobre la respuesta real; nada se guarda.
+const correoOfertas = (cambios) => async (ctx) => ctx.route('**/api/cuenta/correo-ofertas', async (r) => {
+  const respuesta = await r.fetch();
+  await r.fulfill({ response: respuesta, json: { ...(await respuesta.json()), ...cambios } });
+});
+const verCorreo = async (p) => { await p.locator('#t-correo').evaluate((e) => e.parentElement.scrollIntoView()); await p.waitForTimeout(300); };
+const CON_CORREO = { correo: 'ana.prueba@ejemplo.test', rebotado: false };
+
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
@@ -213,6 +221,14 @@ const pantallas = (candidatura) => [
     await p.fill('#avisame-correo', 'persona@ejemplo.test'); await pulsar('#avisame-form button[type=submit]')(p); } }],
   ['aviso-confirmar', '/aviso#confirmar=ficha-de-prueba', { anonima: true }],
   ['aviso-borrar', '/aviso#borrar=ficha-de-prueba', { anonima: true }],
+  ['correo-ofertas-apagado', '/configuracion', { ventana: true, accion: verCorreo, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca' }) }],
+  ['correo-ofertas-activar', '/configuracion', { ventana: true, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca' }),
+    accion: async (p) => { await verCorreo(p); await pulsar('#correo-ofertas button:has-text("Activar")')(p); await verCorreo(p); } }],
+  ['correo-ofertas-semanal', '/configuracion', { ventana: true, accion: verCorreo, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'semanal' }) }],
+  ['correo-ofertas-sin-correo', '/configuracion', { ventana: true, accion: verCorreo, preparar: correoOfertas({ frecuencia: 'nunca', correo: null, rebotado: false }) }],
+  ['correo-ofertas-rebote', '/configuracion', { ventana: true, accion: verCorreo, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca', rebotado: true }) }],
+  ['correo-ofertas-baja', '/aviso#ofertas=ficha-de-prueba', { anonima: true, preparar: (ctx) => ctx.route('**/api/correo-ofertas/baja**',
+    (r) => r.fulfill({ json: { mensaje: 'Ya no te enviamos ofertas por correo. Puedes volver a activarlo en Cuenta.' } })) }],
   ['perfil', '/perfil'],
   // Las pestañas de Perfil (spec 021, RF-21.17 a 21.20); `perfil` es la primera, con «Por hacer» arriba.
   ['perfil-las-demas', '/perfil', { accion: pulsar('#ver-demas') }],
