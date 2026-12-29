@@ -43,14 +43,14 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     if tipo == "tope_usuarias":
-        return "Usuarias en su tope", _en_tope(int(valor), int(umbral))
+        return "Usuarios en su tope", _en_tope(int(valor), int(umbral))
     return "Tasa de errores", f"{valor * 100:.1f} % (umbral {umbral * 100:.1f} %)"
 
 
 def _en_tope(dia: int, periodo: int) -> str:
     """RF-17.26. En la alerta, `valor` son las del tope del día y `umbral`, las del periodo."""
     n, cual = (dia, "día") if dia else (periodo, "periodo")
-    frase = f"Hoy {n} usuaria{'s han' if n != 1 else ' ha'} llegado a su tope del {cual}."
+    frase = f"Hoy {n} usuario{'s han' if n != 1 else ' ha'} llegado a su tope del {cual}."
     return f"{frase} Al del periodo, {periodo}." if dia and periodo else frase
 
 

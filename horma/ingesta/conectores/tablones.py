@@ -172,6 +172,15 @@ class Personio(PorTablones):
         arbol = await self.xml_de(f"https://{host}/xml?language=es", "workzag-jobs")
         if arbol is None:
             return []
+        textos = {p.findtext("id") or "": "\n".join(v.text or "" for v in p.iter("value"))
+                  for p in arbol.findall("position")}
+        # La descripción solo llega en el idioma en que se escribió el anuncio: las vacías, sin pedir idioma.
+        if not all(t.strip() for t in textos.values()):
+            original = await self.xml_de(f"https://{host}/xml", "workzag-jobs")
+            for p in original.findall("position") if original is not None else []:
+                identificador = p.findtext("id") or ""
+                if identificador in textos and not textos[identificador].strip():
+                    textos[identificador] = "\n".join(v.text or "" for v in p.iter("value"))
         salida = []
         for p in arbol.findall("position"):
             identificador = p.findtext("id") or ""
@@ -179,7 +188,7 @@ class Personio(PorTablones):
                 "id": f"{host}/{identificador}", "titulo": p.findtext("name"),
                 "empresa": p.findtext("subcompany") or host.split(".")[0], "ubicacion": p.findtext("office"),
                 "fecha": p.findtext("createdAt"), "url": f"https://{host}/job/{identificador}",
-                "descripcion": "\n".join(v.text or "" for v in p.iter("value"))})
+                "descripcion": textos[identificador]})
         return salida
 
 

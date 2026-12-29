@@ -35,6 +35,14 @@
   --fw-head: 600;
   --fw-num: 500;
 
+  /* La marca (RF-21.1b): nombre y H; en la portada, más grandes, y en su móvil (-m) */
+  --fs-marca: 32px;
+  --marca-h: 30px;
+  --fs-marca-portada: 60px;
+  --marca-h-portada: 54px;
+  --fs-marca-portada-m: 44px;
+  --marca-h-portada-m: 40px;
+
   /* Forma: cuatro radios (RF-21.3) */
   --radius-field: 8px;
   --radius-panel: 12px;

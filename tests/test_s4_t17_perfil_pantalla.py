@@ -36,8 +36,8 @@ def test_documentos_lleva_cv_completo_documentos_y_al_pie_subir_archivos():
 
 def test_por_resolver_junta_preguntas_huecos_y_avisos_con_dos_acciones():
     js = leer("perfil.js")
-    # RF-20.11 y 20.12: en «Por hacer», una fila por tarea con un botón; el aviso entero, junto a su dato
-    assert "preguntas.map(pregunta)" in js and "items.map(avisoTarea)" in js and "avisoFila(a)" in js
+    # RF-20.11 (D-425): todo en «Por hacer», una fila por tarea con un botón
+    assert "preguntas.map(pregunta)" in js and "items.map(avisoTarea)" in js
     assert js.count('"Dar por visto"') == 2          # preguntas y avisos/huecos
     assert "Está bien así" not in js and "Está bien así" not in leer("perfil.html")
     html = leer("perfil.html")
@@ -51,7 +51,7 @@ def test_por_resolver_junta_preguntas_huecos_y_avisos_con_dos_acciones():
 def test_la_eleccion_de_longitud_esta_solo_en_el_aviso_de_cv_largo():
     js = leer("perfil.js")
     assert "maestro-longitud" not in js and "longitudElegida" not in js
-    assert js.count('"Mantener la longitud"') == 1 and js.count("elegirLongitud(") == 2
+    assert js.count('"Mantener la longitud"') == 1 and js.count("elegirLongitud(") == 1
 
 
 def test_tu_cv_completo_tiene_ver_y_descargar_pdf_con_editar_por_seccion():
