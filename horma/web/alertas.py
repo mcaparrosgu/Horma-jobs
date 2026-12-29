@@ -46,6 +46,8 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
     if tipo == "cobro_devolucion":   # `valor`, lo que falta devolver; `umbral`, las horas esperadas
         sin = f"{valor:.2f} € sin devolver tras {umbral:.0f} horas"
         return "Una devolución no ha salido", sin.replace(".", ",")
+    if tipo == "cobro_pdf":
+        return "Un PDF de compra no se ha podido preparar", f"{valor:.0f} confirmación(es) esperando su PDF"
     if tipo == "cobro_disputa":
         en = f"{valor:.2f} € en disputa: se atiende en el panel de Stripe"
         return "Una compra está en disputa", en.replace(".", ",")
@@ -74,11 +76,15 @@ def enviar_correo(asunto: str, cuerpo: str, a: Ajustes) -> None:
     enviar_a(a.alertas_correo, asunto, cuerpo, a)
 
 
-def enviar_a(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> None:
+def enviar_a(destino: str, asunto: str, cuerpo: str, a: Ajustes,
+             adjuntos: tuple[tuple[str, bytes], ...] = ()) -> None:
+    """`adjuntos`: pares (nombre, PDF), para los correos del cobro (spec 019)."""
     msg = EmailMessage()
     msg["Subject"], msg["To"] = asunto, destino
     msg["From"] = a.smtp_usuario or a.alertas_correo
     msg.set_content(cuerpo)
+    for nombre, pdf in adjuntos:
+        msg.add_attachment(pdf, maintype="application", subtype="pdf", filename=nombre)
     with smtplib.SMTP(a.smtp_host, a.smtp_port, timeout=15) as smtp:
         smtp.starttls()
         if a.smtp_usuario:

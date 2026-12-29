@@ -85,8 +85,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     minutos; capturas de la vuelta.
   - Nota: el aviso no pasa por `exigir_cobro`; `/comprar/hecho` va antes de `/comprar/{producto}`; confirmar con `confirmar_compra` en sesión de sistema. Capturas de la vuelta hechas el 29-dic.
 - [x] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
-  - **Test:** sale una vez por compra, con todo lo de RF-19.10 (también el modelo de formulario y el enlace a la
-    factura); con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
+  - **Test:** sale una vez por compra, corto y sin datos de la responsable, con el PDF adjunto con todo lo de RF-19.10
+    (también el modelo de formulario y el enlace a la factura; D-450); sin PDF no sale, se reintenta y crea la
+    alerta; con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
     `HORMA_ENVIO_MODO` siga en `prueba`; `invoice.finalized` guarda el enlace si llega después.
   - El enlace «Ver la factura» de «Tus compras», en T13. Sin enlace de factura, el correo espera 10 minutos.
 - [x] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).

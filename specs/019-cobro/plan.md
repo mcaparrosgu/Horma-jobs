@@ -97,7 +97,8 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
   `/comprar/…`. Textos en `textos.js`.
 - **Correos (`web/correo_cobro.py`):** confirmación, acuse y aviso de tres días, con `correo_usuaria.enviar` y una
   regla propia en el guardia (S20): con el cobro en `real`, la dirección de la cuenta; si no, solo la lista de pruebas.
-  El modelo de formulario de desistimiento, en el cuerpo. Una marca en `compras` por cada correo, para no repetir.
+  La confirmación es corta y lleva lo legal en un PDF adjunto (`web/pdf_cobro.py`, con `fpdf2`; RF-19.10, S41); el modelo
+  de formulario de desistimiento, en el PDF. Una marca en `compras` por cada correo, para no repetir.
 - **Admin (`static/costes.html` y `costes.js`, `web/services/costes.py`, `web/routers/costes.py`):** «Precios» (`GET`
   y `PUT /api/costes/precios`, `POST /api/costes/precios/fabrica`, con `exigir_admin_con_csrf`).
 - **Guion (`scripts/stripe_preparar.py`):** crea una vez el tipo de IVA del 21 % incluido y el aviso web hacia

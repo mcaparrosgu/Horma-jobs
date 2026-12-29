@@ -1,5 +1,8 @@
 """Spec 019, T12 (RF-19.10, 19.11, 19.13): el correo de confirmación, una vez, y el enlace a la factura."""
+import io
+
 import pytest
+from pypdf import PdfReader
 from sqlalchemy import text
 from test_f3_t14_t17_api import (
     archivos,  # noqa: F401
@@ -11,10 +14,11 @@ from test_s19_t10_comprar import (
     app,  # noqa: F401
     compras,
 )
-from test_s19_t11_confirmar import COMPLETADA, avisar, comprar, volver
+from test_s19_t11_confirmar import COMPLETADA, avisar, comprar, filas, volver
 
+from horma import config
 from horma.schemas.contacto import Contacto
-from horma.web import correo_usuaria
+from horma.web import arranque, correo_cobro, correo_usuaria
 from horma.web.queue import worker
 from horma.web.services import contacto
 
@@ -32,12 +36,15 @@ def correos(monkeypatch, ajuste):  # noqa: F811
 
     class Salida(list):
         caida = False
+        adjuntos: list
 
     salida = Salida()
+    salida.adjuntos = []   # los de cada correo, en el mismo orden
 
-    def entregar(destino, asunto, cuerpo, a, _):
+    def entregar(destino, asunto, cuerpo, a, _, adjuntos=()):
         if not salida.caida:
             salida.append((destino, asunto, cuerpo))
+            salida.adjuntos.append(adjuntos)
         return not salida.caida
 
     monkeypatch.setattr(correo_usuaria, "_entregar", entregar)
@@ -56,7 +63,13 @@ def pagar(app, c, h, producto="pase", avisando=True):  # noqa: F811
     return s
 
 
-def test_sale_una_vez_con_todo_lo_que_pide_la_ley(app, ajuste, correos, motor_app, motor_migrador):  # noqa: F811
+def texto_del_pdf(adjuntos) -> str:
+    ((nombre, pdf),) = adjuntos
+    assert nombre == correo_cobro.NOMBRE_PDF and pdf.startswith(b"%PDF")
+    return "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
+
+
+def test_sale_una_vez_corto_y_con_lo_legal_en_el_pdf(app, ajuste, correos, motor_app, motor_migrador):  # noqa: F811
     c, h, u = entrar(app, "ana")
     con_correo(motor_app, u)
     s = pagar(app, c, h)
@@ -66,7 +79,23 @@ def test_sale_una_vez_con_todo_lo_que_pide_la_ley(app, ajuste, correos, motor_ap
     ((destino, asunto, cuerpo),) = correos
     assert (destino, asunto) == (ANA, "Tu compra en Horma: pase de 30 días")
     (compra,) = compras(motor_migrador)
-    assert compra["correo_confirmacion_en"] and compra["factura_url"] in cuerpo
+    assert compra["correo_confirmacion_en"]
+    hasta = filas(motor_migrador, "select hasta from pases")[0]["hasta"]
+    mes = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+           "noviembre", "diciembre")[hasta.astimezone(correo_cobro.ZONA).month - 1]
+    # el cuerpo: corto, sin datos de la responsable y con el enlace a la factura y a la cuenta
+    assert cuerpo == (
+        "Hola:\n\n"
+        f"Ya tienes tu pase: 20 candidaturas hasta el {hasta.astimezone(correo_cobro.ZONA).day} de {mes}.\n"
+        "Has pagado 12,99 €, IVA incluido. Es un solo pago y no se renueva.\n\n"
+        f"Ver factura: {compra['factura_url']}\n"
+        "Ir a tu cuenta: https://horma.ejemplo.test/cuenta\n\n"
+        "En el PDF adjunto tienes los datos de tu compra, las condiciones y la información sobre el "
+        "desistimiento.\n\nHorma\n")
+    for dato in ("Responsable de Prueba", "00000000T", "Calle Inventada 1", "legal@cobro.test"):
+        assert dato not in cuerpo
+    # el PDF, adjunto de verdad, lleva todo lo que antes llevaba el correo
+    pdf = texto_del_pdf(correos.adjuntos[0])
     for parte in ("Responsable de Prueba", "00000000T", "Calle Inventada 1, Madrid", "legal@cobro.test",
                   "Pase de 30 días: 20 candidaturas.", "12,99 €, IVA incluido", "Fecha y hora:",
                   f"de {compra['pagada_en'].year} a las", *CASILLAS, compra["condiciones_version"],
@@ -74,9 +103,9 @@ def test_sale_una_vez_con_todo_lo_que_pide_la_ley(app, ajuste, correos, motor_ap
                   "Modelo de formulario de desistimiento",
                   "A la atención de Responsable de Prueba, Calle Inventada 1, Madrid, legal@cobro.test:",
                   "Por la presente le comunico/comunicamos (*)", "Táchese lo que no proceda.",
-                  "https://horma.ejemplo.test/cuenta"):
-        assert parte in cuerpo, parte
-    assert "<" not in cuerpo and "{" not in cuerpo and "data-" not in cuerpo
+                  compra["factura_url"], "https://horma.ejemplo.test/cuenta"):
+        assert " ".join(parte.split()) in " ".join(pdf.split()), parte
+    assert "{" not in pdf and "data-" not in pdf
 
 
 def test_el_del_paquete_dice_lo_suyo(app, ajuste, correos, motor_app):  # noqa: F811
@@ -85,8 +114,10 @@ def test_el_del_paquete_dice_lo_suyo(app, ajuste, correos, motor_app):  # noqa: 
     pagar(app, c, h, "paquete")
     ((_, asunto, cuerpo),) = correos
     assert asunto == "Tu compra en Horma: 5 candidaturas"
-    assert "5 candidaturas que no caducan." in cuerpo and "3,99 €, IVA incluido" in cuerpo
-    assert "Tu pase vale hasta" not in cuerpo
+    assert "Ya tienes 5 candidaturas más: no caducan." in cuerpo
+    assert "Has pagado 3,99 €, IVA incluido. Es un solo pago.\n" in cuerpo and "no se renueva" not in cuerpo
+    pdf = texto_del_pdf(correos.adjuntos[0])
+    assert "5 candidaturas que no caducan." in pdf and "Tu pase vale hasta" not in pdf
 
 
 def test_sin_cobro_real_solo_va_a_la_lista_de_pruebas(app, ajuste, correos, motor_app, motor_migrador):  # noqa: F811
@@ -150,4 +181,36 @@ def test_sin_enlace_de_factura_sale_a_los_diez_minutos(app, ajuste, correos, mot
         m.execute(text("update compras set pagada_en = now() - interval '11 minutes'"))
     worker.comprobar("cobro", motor_app, None, 0.0)
     ((_, _, cuerpo),) = correos
-    assert "la tienes en «Tus compras», dentro de «Cuenta»." in cuerpo
+    assert "Tu factura está en «Tus compras», dentro de «Cuenta»." in cuerpo
+    assert "la tienes en «Tus compras», dentro de «Cuenta»." in texto_del_pdf(correos.adjuntos[0])
+
+
+def test_si_el_pdf_falla_no_sale_el_correo_se_reintenta_y_avisa(
+        app, ajuste, correos, motor_app, monkeypatch, motor_migrador):  # noqa: F811
+    c, h, u = entrar(app, "ana")
+    con_correo(motor_app, u)
+
+    def roto(*a, **k):
+        raise RuntimeError("fuente perdida")
+
+    bueno = correo_cobro.confirmacion_pdf
+    monkeypatch.setattr(correo_cobro, "confirmacion_pdf", roto)
+    pagar(app, c, h)
+    worker.comprobar("cobro", motor_app, None, 0.0)
+    assert correos == [] and compras(motor_migrador)[0]["correo_confirmacion_en"] is None
+    (alerta,) = filas(motor_migrador, "select * from alertas")
+    assert (alerta["tipo"], alerta["detalle"]) == ("cobro_pdf", "pase")
+    monkeypatch.setattr(correo_cobro, "confirmacion_pdf", bueno)
+    worker.comprobar("cobro", motor_app, None, 0.0)
+    assert [x[1] for x in correos] == ["Tu compra en Horma: pase de 30 días"]
+    assert len(correos.adjuntos[0]) == 1
+
+
+def test_en_real_sin_datos_del_vendedor_el_cobro_no_arranca(ajuste):  # noqa: F811
+    """D-450: el vendedor sale en el PDF; sin sus datos no se enciende, y «Horma» no los sustituye."""
+    ajuste(HORMA_COBRO_MODO="real", STRIPE_CLAVE_SECRETA="sk_live_x", STRIPE_SECRETO_AVISO="w",
+           STRIPE_IVA="t", HORMA_RESPONSABLE_NOMBRE="", HORMA_RESPONSABLE_NIF="",
+           HORMA_RESPONSABLE_DOMICILIO="", HORMA_RESPONSABLE_CORREO="")
+    assert arranque.problemas_del_cobro(config.ajustes()) == [
+        "Falta HORMA_RESPONSABLE_NOMBRE", "Falta HORMA_RESPONSABLE_NIF", "Falta HORMA_RESPONSABLE_DOMICILIO",
+        "Falta HORMA_RESPONSABLE_CORREO"]
