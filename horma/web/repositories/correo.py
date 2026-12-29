@@ -1,4 +1,5 @@
 """SQL del buzón (spec 011, bloque G). Con la sesión de la usuaria, la RLS limita a lo suyo."""
+import json
 from datetime import datetime
 
 from sqlalchemy import text
@@ -63,7 +64,52 @@ def candidatura_del_envio(s: Session, envio_id: int) -> tuple[int, str]:
 
 
 def guardar(s: Session, usuaria_id: int, envio_id: int, *, remitente: str, asunto: str, cuerpo: str,
-            cuando: datetime) -> None:
-    s.execute(text("insert into correos_entrantes (usuaria_id, envio_id, remitente, asunto, cuerpo, "
-                   "recibido_en) values (:u, :e, :r, :a, :c, :h)"),
-              {"u": usuaria_id, "e": envio_id, "r": remitente, "a": asunto, "c": cuerpo, "h": cuando})
+            cuando: datetime) -> int:
+    consulta = text("insert into correos_entrantes (usuaria_id, envio_id, remitente, asunto, cuerpo, "
+                    "recibido_en) values (:u, :e, :r, :a, :c, :h) returning id")
+    valores = {"u": usuaria_id, "e": envio_id, "r": remitente, "a": asunto, "c": cuerpo, "h": cuando}
+    return s.execute(consulta, valores).scalar_one()
+
+
+# --- Bloque G2: seguir las respuestas ------------------------------------------------------------
+def entrante(s: Session, correo_id: int) -> dict | None:
+    """El correo con su envío y su candidatura, bloqueados mientras se cambian."""
+    fila = s.execute(text(
+        "select x.etiqueta, x.asunto, x.cuerpo, x.cambio, x.deshecho_en, x.envio_id, e.modo, "
+        "e.estado as envio_estado, c.id as candidatura_id, c.estado as candidatura_estado, c.motivo_cierre "
+        "from correos_entrantes x join envios e on e.id = x.envio_id "
+        "join candidaturas c on c.id = e.candidatura_id where x.id = :i for update of x, e, c"),
+        {"i": correo_id}).mappings().first()
+    return dict(fila) if fila else None
+
+
+def etiquetar(s: Session, correo_id: int, etiqueta: str, cambio: dict) -> None:
+    s.execute(text("update correos_entrantes set etiqueta = :e, cambio = cast(:c as jsonb) where id = :i"),
+              {"i": correo_id, "e": etiqueta, "c": json.dumps(cambio) if cambio else None})
+
+
+def deshacer(s: Session, correo_id: int, cuando: datetime) -> None:
+    s.execute(text("update correos_entrantes set deshecho_en = :h where id = :i"),
+              {"i": correo_id, "h": cuando})
+
+
+def contestado(s: Session, correo_id: int, cuando: datetime) -> None:
+    s.execute(text("update correos_entrantes set contestado_en = coalesce(contestado_en, :h) where id = :i"),
+              {"i": correo_id, "h": cuando})
+
+
+def sin_confirmar(s: Session, antes: datetime) -> list[dict]:
+    """Sesión del sistema: de quién es cada envío que lleva demasiado sin confirmación."""
+    consulta = text("select * from envios_sin_confirmar(:a)")
+    return [dict(f) for f in s.execute(consulta, {"a": antes}).mappings()]
+
+
+def marcar_avisado(s: Session, envio_id: int, cuando: datetime) -> dict | None:
+    """`None` si ya se avisó o ya no está sin confirmar: el aviso sale una vez."""
+    fila = s.execute(text(
+        "update envios e set aviso_confirmacion_en = :h "
+        "from candidaturas c join ofertas o on o.id = c.oferta_id "
+        "where e.id = :i and c.id = e.candidatura_id and e.estado = 'sin_confirmar' "
+        "and e.aviso_confirmacion_en is null returning e.modo, o.titulo, o.empresa, o.url"),
+        {"i": envio_id, "h": cuando}).mappings().first()
+    return dict(fila) if fila else None

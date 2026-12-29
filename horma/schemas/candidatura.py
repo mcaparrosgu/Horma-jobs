@@ -14,7 +14,7 @@ Estado = Literal["borrador", "aprobada", "enviada", "entrevista", "cerrada"]
 Preparacion = Literal["en_curso", "lista", "pendiente_de_ti", "error", "en_espera"]
 Canal = Literal["correo", "web", "linkedin", "otro"]  # lista ampliable (P3)
 MotivoCierre = Literal["rechazo", "descartada", "retirada", "contratada"]  # contratada: RF-10.17
-EtiquetaRespuesta = Literal["entrevista", "rechazo", "piden_informacion", "otro"]
+EtiquetaRespuesta = Literal["confirmacion", "entrevista", "rechazo", "piden_informacion", "otro"]
 TipoProblema = Literal["sin_origen", "inflado", "promesa", "rasgo_personal", "repite_cv", "incoherente",
                        "suena_a_ia"]
 TipoEvento = Literal["transicion", "nota"]

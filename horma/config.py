@@ -42,6 +42,9 @@ class Ajustes(BaseSettings):
     horma_correos_prueba: str = ""  # RT-20: en modo prueba, solo se escribe a estas (con comas)
     horma_portal_prueba: str = "normal"  # variante del portal de mentira (RF-11.16)
     tope_coste_envio: float = 0.05  # USD: responder un formulario (modelo pequeño)
+    # Spec 011, G2: apagado hasta que la política lo diga y pase el eval `respuestas` (T38).
+    horma_leer_respuestas: bool = False
+    tope_coste_etiqueta: float = 0.02  # USD: etiquetar un correo (modelo pequeño)
     horma_dominio_correo: str = "hormajobs.com"  # el de la dirección de Horma de cada usuaria (D-180)
     horma_buzon: str = ""  # «local» (carpeta de `.eml`, pruebas) o «ses»; vacío, sin buzón
     horma_buzon_carpeta: str = ""
@@ -80,7 +83,7 @@ class Ajustes(BaseSettings):
     # a la vez, la suma debe quedar por debajo de las 100 de Postgres.
     db_conexiones: int = 0
 
-    # Fase 5 · Lector de URL (Apify). Sin token no se lee ninguna URL; límite por usuaria y hora (RF-5.3j)
+    # Lector de URL (spec 014, bloque J): Apify, de respaldo; sin token, solo las capas propias (RF-5.3j)
     apify_token: str = ""
     vigia_candidatas: bool = False  # T46: calificaciones con modelo (hasta 0,30 USD al día), con el OK de Mar
     apify_timeout_s: float = 60.0

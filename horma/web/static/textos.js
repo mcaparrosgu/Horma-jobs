@@ -38,7 +38,12 @@ const TE_TOCA = {
   "No se pudo preparar": ["No se pudo preparar. Inténtalo otra vez.", "Reintentar"],
   enCola: ["Está en la cola de envío. Si no quieres que salga, párala.", "Abrir"],
   parado: "Falta algo tuyo para que pueda salir.",
+  piden: "La empresa te pide información. Mira su correo en tu bandeja y contéstale.",
 };
+
+// «Piden información» cae además en «Te toca» (RF-11.19b; D-441), hasta que la candidatura avance.
+const pideInformacion = (c, envios) => ["aprobada", "enviada"].includes(c.estado)
+  && envios.some((e) => e.respuesta === "piden_informacion" && !e.contestada);
 
 const MOTIVOS_CIERRE = { rechazo: "Rechazo", descartada: "Descartada", retirada: "Retirada", contratada: "Contratada" };
 const MOTIVOS_PREGUNTA = [["descartada", "La descarto yo"], ["retirada", "La retiro"]];
@@ -198,7 +203,7 @@ const TEXTOS = {
   contratada: "Nos alegramos mucho por ti, esperamos que no vuelvas por aquí.",   // RF-10.17
   anadirOculta: "Oferta añadida. No la ves porque en «Qué buscas» tienes desmarcado «Incluir las ofertas que añado».",
   anadirPuesto: (t) => `Hemos añadido «${t}» a tus puestos de «Qué buscas». Puedes quitarlo cuando quieras.`,
-  anadirUrl: "Para leerla, la dirección se envía a un servicio externo de lectura de páginas. LinkedIn, Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto.",
+  anadirUrl: "Horma lee la página; si no puede, envía la dirección a un servicio externo. LinkedIn, Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
   lectorPrograma: "Los programas que reciben tu CV antes que una persona: comprueban que pueden leer su texto.",   // D.1
@@ -330,6 +335,14 @@ const TEXTOS = {
       enviadaEl: (f) => `Enviada el ${f}`,
       coste: (c) => `Coste: ${c.toFixed(3)} USD`,
       enlace: "Abrir la oferta",
+      respuestas: {   // lo que contestó la empresa (RF-11.19b)
+        confirmacion: "La empresa confirma que la ha recibido",
+        entrevista: "Te proponen una entrevista",
+        rechazo: "No siguen adelante",
+        piden_informacion: "Te piden información",
+      },
+      deshacer: "Deshacer",
+      contestado: "Ya he contestado",
     },
     pendientes: {
       tuRespuesta: "Tu respuesta",

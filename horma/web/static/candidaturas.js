@@ -19,6 +19,18 @@ function botonDeTarjeta(texto, c) {
   });
 }
 
+// «Ya he contestado» (D-443): quita el aviso; la etiqueta del envío se queda.
+function botonContestado(envios) {
+  return botonDePendiente(TEXTOS.envio.registro.contestado, "boton-texto", async (b) => {
+    b.disabled = true;
+    for (const e of envios.filter((x) => x.respuesta === "piden_informacion" && !x.contestada)) {
+      const r = await api(`/api/envio/respuestas/${e.respuesta_id}/contestada`, { metodo: "POST" });
+      if (!r.ok) { b.disabled = false; return avisar(r.motivo, true); }
+    }
+    await cargar();
+  });
+}
+
 function tarjetaCandidatura(c) {
   const li = nodo("li", null, "tarjeta");
   const enlace = nodo("a", c.titulo || "Oferta sin título", "titulo-oferta");
@@ -36,6 +48,10 @@ function tarjetaCandidatura(c) {
   const envios = cargadas.registro.filter((e) => e.candidatura_id === c.id);
   if (parados.length) {
     li.append(nodo("p", TE_TOCA.parado), ...parados.map(bloquePendientes));
+  } else if (pideInformacion(c, envios)) {
+    const acciones = nodo("div", null, "respuesta-empresa");
+    acciones.append(botonDeTarjeta("Abrir", c), botonContestado(envios));
+    li.append(nodo("p", TE_TOCA.piden), acciones);
   } else if (chipDe(c, false) === "toca") {
     const [frase, boton] = envios.some((e) => e.estado === "en_tanda") ? TE_TOCA.enCola : TE_TOCA[visible];
     li.append(nodo("p", frase), botonDeTarjeta(boton, c));
@@ -100,8 +116,10 @@ function pintarUso() {
 function pintar() {
   const todas = cargadas.todas.filter((c) => coincideBusqueda(busqueda, [c.titulo, c.empresa]));
   const parados = new Set(cargadas.pendientes.map((e) => e.candidatura_id));
+  const esperan = (c) => parados.has(c.id)
+    || pideInformacion(c, cargadas.registro.filter((e) => e.candidatura_id === c.id));
   const grupos = Object.entries(CHIPS_CANDIDATURAS).map(([valor, [texto, titulo]]) =>
-    ({ valor, texto, titulo, candidaturas: todas.filter((c) => chipDe(c, parados.has(c.id)) === valor) }));
+    ({ valor, texto, titulo, candidaturas: todas.filter((c) => chipDe(c, esperan(c)) === valor) }));
   $("chips").hidden = !cargadas.total;
   $("chips").replaceChildren(...grupos.map((g) => {
     const b = nodo("button", `${g.texto} (${g.candidaturas.length})`, "secundario chip");
