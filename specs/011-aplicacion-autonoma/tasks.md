@@ -403,7 +403,8 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 Una rama y un PR. Sin migración. Proveedor simulado en todos los tests. **Ninguna tarea envía nada ni escribe en la página
 real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromium, en la CI.
 - [x] T57 — 🛑 Aclaraciones, spec, plan y tareas del bloque J, firmadas por Mar el 28-dic con su resumen de una página (D-430).
-- [ ] T58 — Cierre al portal real (RF-11.42). Va la primera.
+- [x] T58 — Cierre al portal real (RF-11.42). Va la primera. *(29-dic, C, D-451: `PORTALES_REALES` en `guardia.py`, vacía;
+  `tests/test_s11_envio_j_cierre.py`.)*
   - **Test:** con `HORMA_ENVIO_MODO=real` y Teamtailor admitido en la base, `exigir_destino` y el contenedor rechazan
     `career.teamtailor.com` y un dominio de empresa; `PORTALES_REALES` está vacía; en modo prueba, como hoy.
 - [ ] T59 — El esqueleto y la grabación, una sola vez (RF-11.37 a 11.37c).
