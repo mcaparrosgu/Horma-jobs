@@ -62,6 +62,6 @@ def test_avisa_si_el_coste_medido_no_cabe_y_no_lleva_identificadores(app, motor_
 
 def test_la_pantalla_tiene_los_tres_bloques():
     html = (ESTATICOS / "costes.html").read_text(encoding="utf-8")
-    for titulo in ("Topes por usuaria", "Códigos de pase", "Uso por usuaria"):
+    for titulo in ("Topes por usuario", "Códigos de pase", "Uso por usuario"):
         assert titulo in html
     assert "Volver al de fábrica" in (ESTATICOS / "costes.js").read_text(encoding="utf-8")

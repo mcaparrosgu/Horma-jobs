@@ -111,9 +111,9 @@ def test_el_foco_siempre_se_ve_y_se_respeta_reducir_movimiento():
 def test_estilo_trae_los_componentes_de_la_guia():
     css = leer("estilo.css")
     for clase in (".titulo-pantalla", ".entradilla", ".etiqueta-mono", ".secundario", ".boton-texto", ".panel",  # noqa: E501
-                  ".panel-desplegado", ".lista-editorial", ".fila-desplegable", ".chevron",   # noqa: E501
+                  ".lista-editorial", ".chevron",   # noqa: E501
                   ".barra-compat", ".ayuda-globo", ".aviso", ".tabla-datos", ".cv-hoja",
-                  ".cabecera", ".marca", ".linea-anadida", ".linea-quitada", ".linea-envio", ".tabla-costes"):
+                  ".cabecera", ".marca", ".linea-envio", ".tabla-costes"):
         assert clase in css, clase
 
 

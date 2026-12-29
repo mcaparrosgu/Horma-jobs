@@ -99,7 +99,7 @@ def cargar(s: Session, envio_id: int) -> dict:
     """Lo que hace falta de la base, con la sesión de su dueña. `omitir`: no toca prepararlo ahora."""
     envio = repo.envio(s, envio_id)
     if envio is None:
-        raise ValueError(f"no existe el envío {envio_id} de esta usuaria")
+        raise ValueError(f"no existe el envío {envio_id} en tu cuenta")
     c = repo.candidatura_de(s, envio_id)
     if envio["estado"] != "preparando" or c["preparacion"] in ("en_curso", "en_espera"):
         return {"omitir": True}

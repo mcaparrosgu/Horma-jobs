@@ -34,7 +34,7 @@ async function medir() {
     const r = await fetch("/api/admin/envios/medicion");
     if (!r.ok) {
       $("aviso").className = "error";
-      $("aviso").textContent = r.status === 403 ? "Solo para administradoras." : `Error ${r.status}`;
+      $("aviso").textContent = r.status === 403 ? "Solo para administradores." : `Error ${r.status}`;
       return;
     }
     $("aviso").textContent = "";

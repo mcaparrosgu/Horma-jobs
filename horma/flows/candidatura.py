@@ -80,7 +80,7 @@ from horma.tools.verificar_trazabilidad import (
 )
 
 PROPUESTA_HUECO = ("La oferta lo pide y no aparece en tu perfil: si lo tienes, añádelo tú a tu CV "
-                   "maestro y vuelve a preparar la candidatura.")
+                   "completo y vuelve a preparar la candidatura.")
 
 
 def _clave_hueco(texto: str) -> str:
