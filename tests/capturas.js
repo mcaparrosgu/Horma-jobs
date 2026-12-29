@@ -208,7 +208,7 @@ const pantallas = (candidatura) => [
   ['desistir-paquete', `/cuenta/desistir/${REF_PAQUETE}`, { preparar: desistiendo(REF_PAQUETE, DESISTIR_PAQUETE) }],
   ['desistir-hecho', `/cuenta/desistir/${REF_PASE}`, { preparar: desistiendo(REF_PASE, DESISTIR_PASE),
     accion: pulsar('#confirmar') }],
-  ['cuenta-borrar-compras', '/cuenta', { preparar: varias(responde('**/api/compras', COMPRAS), responde('**/api/cuenta/baja', { pierdes: 'Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».' })),
+  ['cuenta-borrar-compras', '/cuenta', { preparar: varias(responde('**/api/compras', COMPRAS), responde('**/api/cuenta/baja', { pierdes: 'Si borras tu cuenta, pierdes tu pase, activo hasta el 7 de enero, y las 3 candidaturas que te quedan del paquete. Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».' })),
     accion: pulsar('#borrar') }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],

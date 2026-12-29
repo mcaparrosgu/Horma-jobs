@@ -123,15 +123,16 @@ def al_borrar(engine: Engine, usuaria_id: int) -> str | None:
         saldo, hasta = s.execute(text(
             "select saldo_paquete(:u), (select (max(hasta) at time zone 'Europe/Madrid')::date from pases "
             "where usuaria_id = :u and origen = 'compra' and hasta > now())"), {"u": usuaria_id}).one()
-    partes = []
-    if saldo:
-        partes.append(f"{saldo} candidatura{'s' if saldo != 1 else ''} de paquete sin usar")
-    if hasta:
-        partes.append(f"tu pase hasta el {presupuesto.fecha(hasta)}")
-    if not partes:
+    if not saldo and not hasta:
         return None
-    pierde = "se pierde" if len(partes) == 1 and (hasta or saldo == 1) else "se pierden"
-    return (f"Tienes {' y '.join(partes)}: {pierde} al borrar tu cuenta. Si compraste hace menos de 14 días, "
+    paquete = (f"{'la candidatura que te queda' if saldo == 1 else f'las {saldo} candidaturas que te quedan'} "
+               "del paquete") if saldo else None
+    if hasta:
+        pase = f"tu pase, activo hasta el {presupuesto.fecha(hasta)}"
+        pierde = f"{pase}, y {paquete}" if paquete else pase
+    else:
+        pierde = paquete
+    return (f"Si borras tu cuenta, pierdes {pierde}. Si compraste hace menos de 14 días, "
             'puedes desistir antes en «Tus compras».')
 
 

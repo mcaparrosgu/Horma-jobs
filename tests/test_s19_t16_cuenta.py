@@ -45,17 +45,24 @@ def test_la_confirmacion_dice_lo_que_se_pierde(app, motor_app, motor_migrador):
     c, _, u = entrar(app, "ana")
     assert pierdes(c) is None
     comprar(motor_app, u, "paquete")
-    assert pierdes(c) == f"Tienes 5 candidaturas de paquete sin usar: se pierden al borrar tu cuenta. {AVISO}"
+    assert pierdes(c) == f"Si borras tu cuenta, pierdes las 5 candidaturas que te quedan del paquete. {AVISO}"
     comprar(motor_app, u, "pase")
     with motor_migrador.connect() as m:
         sql = "select (max(hasta) at time zone 'Europe/Madrid')::date from pases"
         hasta = m.execute(text(sql)).scalar_one()
     dia = presupuesto.fecha(hasta)
-    assert pierdes(c) == (f"Tienes 5 candidaturas de paquete sin usar y tu pase hasta el {dia}: "
-                          f"se pierden al borrar tu cuenta. {AVISO}")
+    assert pierdes(c) == (f"Si borras tu cuenta, pierdes tu pase, activo hasta el {dia}, "
+                          f"y las 5 candidaturas que te quedan del paquete. {AVISO}")
     with motor_migrador.begin() as m:
         m.execute(text("delete from paquetes"))
-    assert pierdes(c) == f"Tienes tu pase hasta el {dia}: se pierde al borrar tu cuenta. {AVISO}"
+    assert pierdes(c) == f"Si borras tu cuenta, pierdes tu pase, activo hasta el {dia}. {AVISO}"
+    with motor_migrador.begin() as m:
+        m.execute(text("insert into paquetes (usuaria_id, candidaturas, origen) values (:u, 1, 'compra')"), {"u": u})
+    assert pierdes(c) == (f"Si borras tu cuenta, pierdes tu pase, activo hasta el {dia}, "
+                          f"y la candidatura que te queda del paquete. {AVISO}")
+    with motor_migrador.begin() as m:
+        m.execute(text("delete from pases"))
+    assert pierdes(c) == f"Si borras tu cuenta, pierdes la candidatura que te queda del paquete. {AVISO}"
 
 
 def test_un_pase_de_codigo_no_cuenta_como_perdida(app, motor_migrador):
