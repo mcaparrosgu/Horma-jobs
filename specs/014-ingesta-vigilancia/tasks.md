@@ -306,6 +306,10 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     contradice sobre el proxy (el campo `proxy` dice que ya pasa todo por un proxy residencial propio; el README, que
     va directo). Horma no pidió ninguno (`useApifyProxy: false`) y el registro no dice cuál usó. Si es residencial,
     choca con «sin eludir protecciones» en la ingesta: lo decide Mar antes de activarlo. Los datos, fuera del repo.
+  - **29-dic, proxy, mirado sin ejecutar:** sigue sin aclarar. La definición de entrada (build 0.0.88) dice que usa un
+    proxy residencial propio; el README, que va directo. El registro y el consumo de la ejecución no lo muestran (cobra
+    por resultado). El registro dice además que lee con `impit`, una librería que imita a un navegador. Solo lo puede
+    confirmar su autor.
 - [x] T71 — **Prioritaria: va antes de abrir Indeed o LinkedIn** (RF-14.25; hallazgo de la medida de `infojobs-b`,
   29-dic; el OK de Mar a anotarla, por la coordinadora). El conector de Apify repetía hasta tres veces una ejecución de
   pago ante un 429, un 503 o un corte por tiempo, y daba por buena una lista vacía. Ahora no repite
