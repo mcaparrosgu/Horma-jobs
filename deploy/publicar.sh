@@ -119,6 +119,9 @@ main() {
     return 7
   fi
   registrar "publicado $sha"
+  # Sin esto, las imágenes de versiones viejas llenan el disco (29-dic: 94 %). Una vuelta atrás las vuelve a bajar de ghcr.
+  # La publicación ya está hecha: si el borrado falla, vale igual.
+  docker image prune -a -f --filter until=48h >/dev/null || registrar "no se han podido borrar las imágenes antiguas"
 }
 
 main "$@"
