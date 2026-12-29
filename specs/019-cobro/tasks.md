@@ -115,6 +115,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
   - Nota: los precios de la portada y de «Avísame» salen ya de Admin; la base del carril, con la 0070 tras la
     0076.
+  - Relevo (29-dic): el #71, sin fusionar, espera el OK de Mar a las pantallas y al correo de T15 y T18
+    (`Extra Horma jobs\cobro-capturas\t18`) y el aviso de la coordinadora; puede cambiar la frase de lo que se
+    pierde al borrar la cuenta (`services/cobro.py`, `al_borrar`; test de T16). En la CI no hay `HORMA_CLAVE_DATOS`:
+    los tests que cifren la ponen ellos. Alertas (011, I: T50 a T56), sin empezar.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
   con la tarjeta de prueba; el botón final de Stripe dice «Pagar 12,99 €» (captura); la vuelta activa; desistir y ver la
   devolución en el modo de prueba de Stripe. Lo que falle se anota aquí como tarea.
