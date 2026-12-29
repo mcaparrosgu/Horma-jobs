@@ -105,6 +105,7 @@ case "$*" in
   *ejecuciones_ingesta*) [ -z "${STUB_BASE_MUDA:-}" ] || exit 1
                          if [ "$(grep -c ejecuciones_ingesta "$STUB_LOG")" -le "${STUB_EN_MARCHA:-0}" ]; then echo "sae, lanbide"; else echo; fi ;;
   *alembic*) exit "${STUB_MIGRA_RC:-0}" ;;
+  "image prune"*) exit "${STUB_LIMPIEZA_RC:-0}" ;;
   *sha256sum*) if [ -n "${STUB_CADDY_VIEJO:-}" ] && { [ -n "${STUB_CADDY_ATASCADO:-}" ] || ! grep -q force-recreate "$STUB_LOG"; }; then
                  echo "0000 /etc/caddy/Caddyfile"; else sha256sum "$HORMA_DIR/Caddyfile"; fi ;;
   *urlopen*) grep -qxF "$(cat "$STUB_ESTADO" 2>/dev/null)" <<< "${STUB_ROTAS:-}" && exit 1; exit 0 ;;
@@ -277,3 +278,27 @@ def test_si_se_agota_la_espera_no_reinicia_sigue_la_anterior_y_avisa(servidor, e
     assert "/fail" in servidor.llamadas() and "no se reinicia" in r.stderr
     assert "basta con relanzar el job" in r.stderr
     assert ("sae, lanbide" if "STUB_EN_MARCHA" in extra else "la base no contesta") in r.stderr.splitlines()[-1]
+
+
+# ---------- Limpieza de imágenes (29-dic: 91 imágenes viejas, disco al 94 %) ----------
+LIMPIEZA = "image prune -a -f --filter until=48h"
+
+
+def test_tras_publicar_borra_las_imagenes_sin_uso_de_mas_de_48_horas(servidor):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    ll = servidor.llamadas()
+    assert ll.count(LIMPIEZA) == 1 and ll.index("up -d --remove-orphans") < ll.index(LIMPIEZA)
+    assert "--volumes" not in ll and "system prune" not in ll
+
+
+def test_una_publicacion_que_no_sale_no_borra_imagenes(servidor):
+    assert servidor.publicar(servidor.shas["A"]).returncode == 0
+    assert servidor.publicar(servidor.shas["B"], STUB_ROTAS=servidor.shas["B"]).returncode != 0
+    assert servidor.llamadas().count(LIMPIEZA) == 1  # solo la de A
+
+
+def test_si_la_limpieza_falla_la_publicacion_vale_igual(servidor):
+    r = servidor.publicar(servidor.shas["A"], STUB_LIMPIEZA_RC="1")
+    assert r.returncode == 0, r.stderr
+    assert servidor.version() == servidor.shas["A"] and "/fail" not in servidor.llamadas()
+    assert "no se han podido borrar" in r.stderr
