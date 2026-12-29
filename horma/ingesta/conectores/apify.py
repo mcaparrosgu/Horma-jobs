@@ -125,7 +125,8 @@ class Apify(Conector):
                     self.parte.llenas.append(lugar or "")
                 for item in items:
                     if (motivo := self._error(item)):
-                        log.warning("Apify: resultado con error en %s: %s", lugar or "la búsqueda", motivo[:120])
+                        log.warning("Apify: resultado con error en %s: %s",
+                                    lugar or "la búsqueda", motivo[:120])
                         continue
                     self.emitir(item, t.fuente.mapeo)
                     consumidas += 1
