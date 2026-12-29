@@ -325,6 +325,8 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
     *(9-dic: 77 de 77 ofertas de los 15 correos (100 %), con enlace; sin salario ni extracto: el correo no los trae.
     LinkedIn entra.)*
 - [ ] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
+  *(29-dic, a medias: hecho `tools/alertas/reconocer.py` y `Correo.autenticacion`, con tests puros (6). Falta cablearlo en
+  `procesar_correo` (alerta con ofertas no se copia; sin ofertas, sí) y sus tests de BD, junto con T51; 0075 irá tras la última de main.)*
   - **Test:** las alertas inventadas con DMARC «pass» se reconocen; con el `From` de un portal y DMARC «fail»
     (falsificada), sigue RF-11.19 y no crea ofertas; un dominio parecido (`indeed.com.ejemplo.net`) no pasa; un portal
     sin lector activo sigue RF-11.19. Copia (D-308): una alerta reconocida con ofertas no se copia; sin ofertas, sí;
