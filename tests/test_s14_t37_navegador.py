@@ -149,3 +149,9 @@ def test_la_imagen_con_navegador_va_aparte_y_con_un_solo_contexto():
     receta = (RAIZ / "docker" / "navegador.Dockerfile").read_text(encoding="utf-8")
     assert "libatomic1" in receta.split("playwright install")[0]
     assert "playwright" not in (RAIZ / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_el_numero_de_pasadas_a_la_vez_se_ajusta_en_env():
+    compose = (RAIZ / "docker-compose.yml").read_text(encoding="utf-8")
+    ingestor = compose.split("\n  ingestor:")[1].split("\n  ingestor-navegador:")[0]
+    assert "HORMA_INGESTA_MAX_PASADAS: ${HORMA_INGESTA_MAX_PASADAS:-4}" in ingestor
