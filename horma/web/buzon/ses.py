@@ -34,9 +34,12 @@ class Ses:
     def copiar(self, mensaje: bytes, destino: str) -> None:
         self.ses.send_email(Destination={"ToAddresses": [destino]}, Content={"Raw": {"Data": mensaje}})
 
-    def enviar(self, remitente: str, destino: str, asunto: str, cuerpo: str) -> None:
-        """Un correo de Horma a la usuaria (la víspera)."""
+    def enviar(self, remitente: str, destino: str, asunto: str, cuerpo: str,
+               adjuntos: tuple[tuple[str, bytes], ...] = ()) -> None:
+        """Un correo de Horma a la usuaria (la víspera, la confirmación de compra con su PDF)."""
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = remitente, destino, asunto
         m.set_content(cuerpo)
+        for nombre, pdf in adjuntos:
+            m.add_attachment(pdf, maintype="application", subtype="pdf", filename=nombre)
         self.copiar(m.as_bytes(), destino)

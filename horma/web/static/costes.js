@@ -90,20 +90,32 @@ const CAMPOS_PLAN = [["candidaturas_periodo", "Candidaturas del periodo", 1], ["
 const CAMPOS_AJUSTES = [["pase_dias", "Días del pase", 1], ["paquete_candidaturas", "Candidaturas del paquete", 1],
   ["paquete_usd", "Sube el tope cada paquete (USD)", 0.01], ["gratuito_puntuar", "Ofertas que puntúa el gratuito", 1]];
 
+// En euros en pantalla y en céntimos en la API (spec 019, RF-19.2).
+const CAMPOS_PRECIOS = [["precio_pase_cent", "Pase (€, IVA incluido)", 0.01, 100],
+  ["precio_paquete_cent", "Paquete (€, IVA incluido)", 0.01, 100]];
+
+async function pintarPrecios() {
+  const r = await api("/api/costes/precios");
+  if (!r.ok) return avisar(r.motivo, true);
+  $("precios").replaceChildren(formularioDeTopes("Pase y paquete", "/api/costes/precios", CAMPOS_PRECIOS,
+    r.datos.valores, r.datos.fabrica));
+}
+
 // Un formulario por plan y otro para los ajustes: guardar y volver al de fábrica.
 function formularioDeTopes(titulo, ruta, campos, valores, fabrica) {
   const f = nodo("form", null, "panel");
   f.append(nodo("h3", titulo, "subtitulo"));
   const rejilla = nodo("div", null, "rejilla rejilla-topes");
-  const entradas = campos.map(([clave, texto, paso]) => {
+  const entradas = campos.map(([clave, texto, paso, factor = 1]) => {
     const i = nodo("input");
     i.type = "number";
     i.min = "0";
     i.step = String(paso);
     i.required = true;
     i.name = clave;
-    i.value = String(valores[clave]);
-    const etiqueta = campo(`${texto} · fábrica: ${String(fabrica[clave]).replace(".", ",")}`, i);
+    i.value = String(valores[clave] / factor);
+    i.dataset.factor = factor;
+    const etiqueta = campo(`${texto} · fábrica: ${String(fabrica[clave] / factor).replace(".", ",")}`, i);
     rejilla.append(etiqueta);
     return i;
   });
@@ -121,7 +133,10 @@ function formularioDeTopes(titulo, ruta, campos, valores, fabrica) {
   };
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const cuerpo = Object.fromEntries(entradas.map((i) => [i.name, Number(i.value)]));
+    const cuerpo = Object.fromEntries(entradas.map((i) => {
+      const n = Number(i.value) * i.dataset.factor;
+      return [i.name, i.dataset.factor === "1" ? n : Math.round(n)];
+    }));
     await hecho(await api(ruta, { metodo: "PUT", cuerpo }), `Guardado: ${titulo}.`);
   });
   volver.addEventListener("click", async () => {
@@ -225,6 +240,7 @@ async function refrescar() {
   const r = await api("/api/costes");
   if (!r.ok) return avisar(r.motivo, true);
   pintarTopes(r.datos.topes);
+  await pintarPrecios();
 }
 
 async function cargar() {
@@ -238,6 +254,7 @@ async function cargar() {
   const datos = await r.json();
   pintar(datos);
   pintarTopes(datos.topes);
+  await pintarPrecios();
   pintarUsoAgregado(datos.uso);
   pintarAvisame(datos);
   await pintarCodigos();

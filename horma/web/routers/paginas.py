@@ -10,8 +10,8 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from horma.config import ajustes
 from horma.web.auth.sesion import en_baja, es_admin, usuaria_de_sesion
+from horma.web.services import cobro, topes
 from horma.web.services import perfil as servicio_perfil
-from horma.web.services import topes
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -58,7 +58,9 @@ def _condiciones(request: Request):
     fuera = "sin-pago" if ajustes().cobro_para(es_admin(request)) else "pago"
     html = (ESTATICOS / "condiciones.html").read_text(encoding="utf-8")
     html = re.sub(rf"<!--{fuera}-->.*?<!--/{fuera}-->", "", html, flags=re.DOTALL)
-    for clave, valor in topes.valores_publicos(request.app.state.engine).items():
+    planes = topes.valores_publicos(request.app.state.engine)
+    precios = cobro.valores_de_condiciones(request.app.state.engine, planes["pase_candidaturas"])
+    for clave, valor in {**planes, **precios}.items():
         html = html.replace("{" + clave + "}", str(valor))
     return HTMLResponse(html)
 
@@ -110,7 +112,10 @@ def _entrada(request: Request):
     """`/` (RF-10.1d): con sesión, a Ofertas (o a Perfil si aún no hay perfil); sin ella, la landing."""
     usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
-        return FileResponse(ESTATICOS / "index.html")
+        html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
+        for clave, valor in cobro.precios_publicos(request.app.state.engine).items():   # spec 019
+            html = html.replace("{" + clave + "}", valor)
+        return HTMLResponse(html)
     if en_baja(request, usuaria_id):
         return RedirectResponse("/recuperar", status_code=302)
     hay_perfil = servicio_perfil.hay_perfil(request.app.state.engine, usuaria_id)

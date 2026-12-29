@@ -75,8 +75,12 @@ const avisame = (ctx) => ctx.route('**/api/avisame', (r) => r.fulfill({ json: { 
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
   puntuar_sola_agotado: false, puntuar_ahora: true, guardadas: null, compra: null, ...mas,
   candidaturas: { usadas: 12, total: 20, quedan: 8, paquete: 0, pase_hasta: '2027-01-07', pase_acabo: null, ...candidaturas } });
+// Spec 019: los botones de compra, como los manda `GET /api/uso` con el cobro encendido.
+const COMPRAR = (producto, texto) => ({ producto, texto, url: `/comprar/${producto}` });
+const SIN_NADA = [COMPRAR('paquete', '5 candidaturas · 3,99 €'), COMPRAR('pase', 'Pase de 30 días · 12,99 €')];
+const ANADIR = [COMPRAR('paquete', 'Añadir 5 candidaturas · 3,99 €')];
 const uso = (datos) => async (ctx) => ctx.route('**/api/uso', (r) => r.fulfill({ json: datos }));
-const SIN_PLAN = USO({ plan: 'gratuito', aviso: 'sin_plan', puntuar_ahora: false }, { usadas: 0, total: 0, quedan: 0, pase_hasta: null, pase_acabo: '2027-01-07' });
+const SIN_PLAN = USO({ plan: 'gratuito', aviso: 'sin_plan', puntuar_ahora: false, compra: SIN_NADA }, { usadas: 0, total: 0, quedan: 0, pase_hasta: null, pase_acabo: '2027-01-07' });
 const DIA = USO({ aviso: 'dia', margen: 'dia', vuelve: '2026-12-11', puntuar_ahora: false });
 // La primera candidatura del tablero, en espera o guardada.
 const enEspera = (datos, espera) => async (ctx) => {
@@ -128,6 +132,25 @@ const ventanaNombre = async (p) => { await desplegar(p); await pulsar('button:ha
 const responde = (ruta, json, status = 200) => async (ctx) => {
   await ctx.route(ruta, (r) => (r.request().method() === 'GET' ? r.fulfill({ status, json }) : r.abort()));
 };
+const varias = (...preparar) => async (ctx) => { for (const f of preparar) await f(ctx); };
+// «Tus compras» y desistir (spec 019, RF-19.14 y 19.15), con datos inventados: nada se guarda ni se devuelve.
+const REF_PASE = '11111111-1111-4111-8111-111111111111';
+const REF_PAQUETE = '22222222-2222-4222-8222-222222222222';
+const COMPRA = (ref, titulo, precio, mas = {}) => ({ ref, titulo, fecha: '2026-12-29T17:30:00+01:00', precio, estado: 'Pagada',
+  factura_url: 'https://factura.stripe.test/in_ejemplo', desistir_url: `/cuenta/desistir/${ref}`, sin_devolucion: null, ...mas });
+const COMPRAS = [COMPRA(REF_PASE, 'Pase de 30 días', '12,99 €'),
+  COMPRA(REF_PAQUETE, '5 candidaturas', '3,99 €', { desistir_url: null,
+    sin_devolucion: 'Has usado todas las candidaturas de esta compra: no hay nada que devolver.' }),
+  COMPRA('33333333-3333-4333-8333-333333333333', '5 candidaturas', '3,99 €', { desistir_url: null,
+    estado: 'Desistida · devueltos 2,40 €' })];
+const DESISTIR_PASE = { producto: 'pase', usadas: 3, total: 20, devuelve: '11,05 €',
+  texto: 'Has usado 3 de las 20 candidaturas de este pase. Te devolvemos 11,05 €. Tu pase acaba ahora; todo lo que has hecho sigue aquí.' };
+const DESISTIR_PAQUETE = { producto: 'paquete', usadas: 2, total: 5, devuelve: '2,40 €',
+  texto: 'Has usado 2 de las 5 candidaturas de este paquete. Te devolvemos 2,40 €. Las 3 que te quedan de este paquete se quitan.' };
+const desistiendo = (ref, datos) => async (ctx) => {
+  await ctx.route(`**/api/compras/${ref}/desistir`, (r) => r.fulfill({ json: r.request().method() === 'GET' ? datos
+    : { mensaje: `Has desistido. Te devolvemos ${datos.devuelve}: el banco puede tardar unos días en mostrarlo. Te hemos enviado el acuse por correo.` } }));
+};
 const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null, cv_maestro: null, creado_en: null };
 const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
 
@@ -158,7 +181,7 @@ const CON_CORREO = { correo: 'ana.prueba@ejemplo.test', rebotado: false };
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
-  ['uso-agotadas', '/candidaturas', { preparar: uso(USO({ aviso: 'agotadas' }, { usadas: 20, quedan: 0 })) }],
+  ['uso-agotadas', '/candidaturas', { preparar: uso(USO({ aviso: 'agotadas', compra: ANADIR }, { usadas: 20, quedan: 0 })) }],
   ['uso-paquete', '/candidaturas', { preparar: uso(USO({}, { paquete: 3, quedan: 11 })) }],
   ['uso-gratuito', '/candidaturas', { preparar: uso(SIN_PLAN) }],
   ['uso-canje', '/candidaturas', { preparar: uso(SIN_PLAN), accion: pulsar('#uso button:has-text("Tengo un código")') }],
@@ -167,6 +190,26 @@ const pantallas = (candidatura) => [
   ['uso-ofertas-dia', '/ofertas', { preparar: ofertaSinCandidatura(DIA) }],
   ['uso-ofertas-gratuito', '/ofertas', { preparar: ofertaSinCandidatura(SIN_PLAN), accion: pulsar('button:has-text("Preparar candidatura"):visible') }],
   ['uso-perfil-dia', '/perfil', { preparar: uso(DIA) }],
+  ['uso-ofertas-agotadas', '/ofertas',
+    { preparar: ofertaSinCandidatura(USO({ aviso: 'agotadas', compra: ANADIR }, { usadas: 20, quedan: 0 })) }],
+  ['comprar-pase', '/comprar/pase'],
+  ['comprar-pase-marcadas', '/comprar/pase', { accion: async (p) => {
+    await p.check('#empezar-ya');
+    await p.check('#sabe');
+  } }],
+  ['comprar-paquete', '/comprar/paquete'],
+  // La vuelta de Stripe (RF-19.8), con lo que respondería `GET /api/compras/{ref}`.
+  ...[['pagada', 'Ya tienes tu pase: 20 candidaturas hasta el 7 de enero.'],
+    ['confirmando', 'Estamos confirmando tu pago…'], ['no_cobrado', 'No se ha cobrado nada.']]
+    .map(([estado, mensaje]) => [`comprar-hecho-${estado.replace('_', '-')}`, '/comprar/hecho?compra=x',
+      { preparar: responde('**/api/compras/x*', { estado, mensaje }) }]),
+  ['cuenta-compras', '/cuenta', { preparar: responde('**/api/compras', COMPRAS) }],
+  ['desistir-pase', `/cuenta/desistir/${REF_PASE}`, { preparar: desistiendo(REF_PASE, DESISTIR_PASE) }],
+  ['desistir-paquete', `/cuenta/desistir/${REF_PAQUETE}`, { preparar: desistiendo(REF_PAQUETE, DESISTIR_PAQUETE) }],
+  ['desistir-hecho', `/cuenta/desistir/${REF_PASE}`, { preparar: desistiendo(REF_PASE, DESISTIR_PASE),
+    accion: pulsar('#confirmar') }],
+  ['cuenta-borrar-compras', '/cuenta', { preparar: varias(responde('**/api/compras', COMPRAS), responde('**/api/cuenta/baja', { pierdes: 'Si borras tu cuenta, pierdes tu pase, activo hasta el 7 de enero, y las 3 candidaturas que te quedan del paquete. Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».' })),
+    accion: pulsar('#borrar') }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],
   ['perfil-sin-cv', '/perfil', { preparar: responde('**/api/perfil', SIN_CV) }],
@@ -221,6 +264,9 @@ const pantallas = (candidatura) => [
     await p.fill('#avisame-correo', 'persona@ejemplo.test'); await pulsar('#avisame-form button[type=submit]')(p); } }],
   ['aviso-confirmar', '/aviso#confirmar=ficha-de-prueba', { anonima: true }],
   ['aviso-borrar', '/aviso#borrar=ficha-de-prueba', { anonima: true }],
+  // Spec 019, T15: la baja del aviso de fin de pase; la respuesta se fuerza y nada se guarda.
+  ['aviso-fin-pase-baja', '/aviso#fin-pase=ficha-de-prueba', { anonima: true, preparar: (ctx) => ctx.route('**/api/avisos/fin-pase/baja**',
+    (r) => r.fulfill({ json: { mensaje: 'Hecho: no te avisaremos cuando se acabe tu pase.' } })) }],
   ['correo-ofertas-apagado', '/configuracion', { ventana: true, accion: verCorreo, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca' }) }],
   ['correo-ofertas-activar', '/configuracion', { ventana: true, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca' }),
     accion: async (p) => { await verCorreo(p); await pulsar('#correo-ofertas button:has-text("Activar")')(p); await verCorreo(p); } }],

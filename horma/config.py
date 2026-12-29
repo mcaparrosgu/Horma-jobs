@@ -39,6 +39,9 @@ class Ajustes(BaseSettings):
     horma_avisame: bool = False  # «Avísame» en la portada (spec 021, RF-21.48)
     horma_envio_modo: str = "prueba"  # «real» solo en la parte 3 de la spec 011 (RF-11.16)
     horma_cobro_modo: str = "apagado"  # «prueba» (solo administradores) o «real» (spec 019, RF-19.1)
+    stripe_clave_secreta: str = ""
+    stripe_secreto_aviso: str = ""  # el que firma los avisos de Stripe
+    stripe_iva: str = ""  # id del tipo de IVA del 21 % incluido (scripts/stripe_preparar.py)
     horma_correos_prueba: str = ""  # RT-20: en modo prueba, solo se escribe a estas (con comas)
     horma_portal_prueba: str = "normal"  # variante del portal de mentira (RF-11.16)
     tope_coste_envio: float = 0.05  # USD: responder un formulario (modelo pequeño)
@@ -102,6 +105,7 @@ class Ajustes(BaseSettings):
     limite_cv_por_minuto: int = 10
     limite_candidaturas_por_minuto: int = 10
     limite_codigos_por_minuto: int = 5   # canjes de código de pase (spec 017)
+    limite_compras_por_minuto: int = 5   # compras creadas (spec 019)
 
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True
