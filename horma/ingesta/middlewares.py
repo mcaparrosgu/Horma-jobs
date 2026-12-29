@@ -60,6 +60,7 @@ class Parte:
     saltados: list = field(default_factory=list)  # tablones que han dicho que no
     retiradas: list = field(default_factory=list)  # id_externo cuya ficha responde 410
     llenas: list = field(default_factory=list)  # ejecuciones de Apify con el máximo justo (RF-14.25)
+    vacias: list = field(default_factory=list)  # ejecuciones de Apify sin nada, si otras sí traen (T71)
 
     def parar(self, motivo: str, *, no_apta: bool = False) -> Parada:
         if self.motivo is None:
