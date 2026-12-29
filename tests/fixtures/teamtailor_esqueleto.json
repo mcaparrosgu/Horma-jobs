@@ -1,0 +1,208 @@
+{
+ "formularios": [
+  {
+   "metodo": "post",
+   "enctype": "application/x-www-form-urlencoded",
+   "campos": [
+    {
+     "nombre": "candidate[answers_attributes][101][boolean]",
+     "tipo": "radio",
+     "obligatorio": false,
+     "opciones": 2,
+     "orden": 0,
+     "grupo": 1
+    },
+    {
+     "nombre": "candidate[answers_attributes][102][boolean]",
+     "tipo": "radio",
+     "obligatorio": false,
+     "opciones": 2,
+     "orden": 1,
+     "grupo": 2
+    },
+    {
+     "nombre": "candidate[answers_attributes][103][choices][]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 2,
+     "grupo": 3
+    },
+    {
+     "nombre": "candidate[answers_attributes][103][choices][]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 3,
+     "grupo": 3
+    },
+    {
+     "nombre": "candidate[answers_attributes][103][choices][]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 4,
+     "grupo": 3
+    },
+    {
+     "nombre": "candidate[answers_attributes][103][choices][]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 5,
+     "grupo": 3
+    },
+    {
+     "nombre": "candidate[answers_attributes][103][choices][]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 6,
+     "grupo": 3
+    },
+    {
+     "nombre": "candidate[answers_attributes][103][choices][]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 7,
+     "grupo": 3
+    },
+    {
+     "nombre": "candidate[answers_attributes][104][text]",
+     "tipo": "textarea",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 8,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[first_name]",
+     "tipo": "text",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 9,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[last_name]",
+     "tipo": "text",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 10,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[email]",
+     "tipo": "email",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 11,
+     "grupo": 0
+    },
+    {
+     "nombre": "iti-101__search-input",
+     "tipo": "otro",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 12,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[phone]",
+     "tipo": "tel",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 13,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[location][query]",
+     "tipo": "text",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 14,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate_resume_remote_url",
+     "tipo": "file",
+     "obligatorio": true,
+     "opciones": 0,
+     "orden": 15,
+     "grupo": 0,
+     "multiple": false,
+     "formatos": [
+      ".doc",
+      ".docx",
+      ".pptx",
+      ".pdf",
+      ".pages",
+      ".txt",
+      ".rtf"
+     ]
+    },
+    {
+     "nombre": "candidate[resume_remote_url]",
+     "tipo": "text",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 16,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate_file_remote_url",
+     "tipo": "file",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 17,
+     "grupo": 0,
+     "multiple": true,
+     "formatos": []
+    },
+    {
+     "nombre": "candidate[file_remote_url]",
+     "tipo": "text",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 18,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[job_applications_attributes][101][cover_letter]",
+     "tipo": "textarea",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 19,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[consent_given]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 20,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[consent_given_future_jobs]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 21,
+     "grupo": 0
+    },
+    {
+     "nombre": "candidate[consent_given_sms]",
+     "tipo": "checkbox",
+     "obligatorio": false,
+     "opciones": 0,
+     "orden": 22,
+     "grupo": 0
+    }
+   ]
+  }
+ ],
+ "captcha": false,
+ "cuenta": false
+}
