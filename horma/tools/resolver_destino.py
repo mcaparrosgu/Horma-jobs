@@ -71,10 +71,16 @@ def _clasificar(url: str) -> Destino | None:
     return None
 
 
-def resolver_destino(url: str | None, seguir: Seguidor = seguir_redireccion) -> Destino:
-    """El canal de una oferta o «no automático» con su motivo. Nunca lanza: un fallo de red es un motivo."""
+def resolver_destino(url: str | None, seguir: Seguidor = seguir_redireccion,
+                     fuente: str | None = None) -> Destino:
+    """El canal de una oferta o «no automático» con su motivo. Nunca lanza: un fallo de red es un motivo.
+    `fuente`: el conector que la leyó; lo de la fuente Teamtailor es de Teamtailor aunque use el dominio de la
+    empresa (RF-11.41b)."""
     if not (url or "").strip():
         return Destino(portal=None, automatico=False, motivo="La oferta no tiene enlace.")
+    if fuente == "teamtailor":
+        return Destino(portal="Teamtailor", automatico=True,
+                       exige_cuenta=bool(_portales()["Teamtailor"]["exige_cuenta"]), url_final=url)
     if (d := _clasificar(url)):
         return d
     try:

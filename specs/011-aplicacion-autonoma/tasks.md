@@ -403,30 +403,45 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 Una rama y un PR. Sin migración. Proveedor simulado en todos los tests. **Ninguna tarea envía nada ni escribe en la página
 real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromium, en la CI.
 - [x] T57 — 🛑 Aclaraciones, spec, plan y tareas del bloque J, firmadas por Mar el 28-dic con su resumen de una página (D-430).
-- [ ] T58 — Cierre al portal real (RF-11.42). Va la primera.
+- [x] T58 — Cierre al portal real (RF-11.42). Va la primera. *(29-dic, C, D-451: `PORTALES_REALES` en `guardia.py`, vacía;
+  `tests/test_s11_envio_j_cierre.py`.)*
   - **Test:** con `HORMA_ENVIO_MODO=real` y Teamtailor admitido en la base, `exigir_destino` y el contenedor rechazan
     `career.teamtailor.com` y un dominio de empresa; `PORTALES_REALES` está vacía; en modo prueba, como hoy.
-- [ ] T59 — El esqueleto y la grabación, una sola vez (RF-11.37 a 11.37c).
+- [x] T59 — El esqueleto y la grabación, una sola vez (RF-11.37 a 11.37c). *(29-dic, C, D-451 y D-453: dos visitas.)*
   - **Test (antes de abrir nada):** con páginas inventadas que llevan textos, nombre y foto de una persona, correo, enlaces,
     valores y claves ocultas, el esqueleto solo saca lo permitido; una petición `POST` se corta; con captcha, veto de
     `robots.txt` o error, para sin reintentar; nada se escribe en disco.
   - **Después:** una ejecución contra una vacante de `career.teamtailor.com`. Anotar aquí la hora y lo que había (captcha,
     pasos, subida de archivos). 🛑 Si para, o si hay captcha, avisar a Mar por la coordinadora antes de seguir.
-- [ ] T60 — La copia y sus variantes (RF-11.37d y 11.38).
+  - **29-dic, 18:44-18:45 (D-451, C): una visita, sin copia todavía.** `robots.txt` abierto a `/jobs` (`ai-input=yes`); sin captcha, veto,
+    cuenta ni error. Pero en la página de la vacante solo había el formulario de preferencias de cookies (3 casillas, `GET`):
+    el de la candidatura no se ve sin pulsar algo, y el programa no acepta cookies (RF-11.37). Ningún paso ni subida de
+    archivos que anotar. No se reintentó ni se abrió otra página (RF-11.37b); otra visita pide un OK nuevo de Mar.
+  - **29-dic, 19:00:47-19:01:06 (D-453, C): segunda y última visita, a la misma vacante.** Script corregido antes (ignora el formulario
+    de cookies; pulsa solo «Apply»; test primero). Sin captcha, veto, cuenta ni error. Un solo formulario, de una sola página
+    (`POST`, `application/x-www-form-urlencoded`): 4 preguntas de la empresa (2 de sí/no, 1 de casillas con 6 opciones, 1 de texto
+    largo), nombre, apellidos, correo, teléfono (con selector de país), ubicación, **CV (único obligatorio, `.doc .docx .pptx .pdf
+    .pages .txt .rtf`)**, otros archivos (varios, sin formatos), carta (texto) y 3 casillas de consentimiento (ninguna `required`
+    en el HTML). Los archivos van con dos campos de archivo y dos de texto «remote_url», lo que apunta a una subida previa con
+    JavaScript, no en el `POST`. Sin pasos intermedios ni cuenta. Tercera visita: no se hace; T60 se construye con este esqueleto.
+- [x] T60 — La copia y sus variantes (RF-11.37d y 11.38). *(29-dic, C: `portal_prueba/teamtailor.py`; del esqueleto,
+  `tests/fixtures/teamtailor_esqueleto.json`.)*
   - **Test:** mismos campos, tipos y orden que el esqueleto; las ocho variantes responden y dicen «Copia de prueba»; no hay
     direcciones externas, correos ni teléfonos; fuera del modo prueba, 404.
-- [ ] T61 — Adaptador y pasos fijos (RF-11.39 y 11.40).
+- [x] T61 — Adaptador y pasos fijos (RF-11.39 y 11.40). *(29-dic, C: Chromium, en la CI.)*
   - **Test (lector):** nombre, apellidos, correo, teléfono, CV y carta se reconocen con los textos en otro idioma; un botón de
     opción se lee con sus opciones; un campo obligatorio desconocido da «Envíala tú»; uno voluntario, en blanco.
   - **Test (Chromium, en la CI):** envía a la copia, sube los dos PDF y guarda la captura; sin permiso no pulsa; con captcha
     no toca nada; sin «gracias» reconocible, «sin confirmar» y ningún segundo envío; leer y rellenar, menos de 30 s.
-- [ ] T62 — Elegir canal por oferta y dominios propios (RF-11.41 y 11.41b).
+- [x] T62 — Elegir canal por oferta y dominios propios (RF-11.41 y 11.41b).
+  *(29-dic, C: `portales.portal_de`, `tests/test_s11_envio_j_canal.py` y `..._j_bd.py`. Capturas sin Docker: las
+  pantallas reales con datos inventados, a 1280 y 390 px, en claro y oscuro.)*
   - **Test:** una oferta de teamtailor.com y otra con dominio propio leída de la fuente Teamtailor van a la copia; una de
     otra fuente, al portal de mentira; la pausa de uno no para al otro; la vigilancia mira los dos; la medición de Admin
     cuenta las de dominio propio.
   - **Navegador:** el registro de un envío y Admin › Envíos, a 1280 y 390 px, en claro y en oscuro.
   - Si el bloque pasa de 2 días, RF-11.41b sale de aquí y se dice.
-- [ ] T63 — Cierre: paso de Chromium en `ci.yml`, `specs/system.md` (RT-20) y `specs/index.md` al día, lote de Mar en
+- [x] T63 — Cierre: paso de Chromium en `ci.yml`, `specs/system.md` (RT-20) y `specs/index.md` al día, lote de Mar en
   `docs/plan-pruebas-manuales.md` (un envío de una oferta de Teamtailor y su captura), suite en verde y PR.
 
 ### Envío real 🔒 paso 9, DEP-03, DEP-04 y OK de Mar
