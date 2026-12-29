@@ -58,12 +58,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.
 
-  - La migración que se fusione después de la 0070 conserva los `cobro_*` del CHECK de `alertas` (la 0075 también lo toca).
 - [x] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
   `ajustes_sistema`, `avisos_fin_pase` en `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
   dueña, con RLS (RF-19.26).
   - **Test:** el de RT-22 (la base frente al registro) en verde; una usuaria no lee las compras de otra; `CHECK` de
     producto y estado.
+  - La migración que se fusione después de la 0070 conserva los `cobro_*` del CHECK de `alertas` (la 0075 también lo toca).
 - [x] T08 — `web/cobro_stripe.py`, su simulado y `scripts/stripe_preparar.py` (RF-19.27; S30, S31).
   - **Test:** `import-linter` impide importar `stripe` fuera del módulo; la sesión lleva `mode = payment`, EUR,
     `submit_type = pay`, `locale = es`, el tipo de IVA, `invoice_creation`, `client_reference_id` y caducidad, y no
@@ -101,14 +101,14 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
 
-  - Captura de la confirmación de borrar con compras, pendiente (con las de T09 y T10).
 - [x] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
     «Descargar mis datos» las incluye sin identificadores de Stripe que no sean los suyos.
+  - Captura de la confirmación de borrar con compras, pendiente (con las de T09 y T10).
 
-  - Antes de encender (T21): los precios van escritos en `services/avisame.py` e `index.html`; una sola fuente, la de Admin. Si es menos de un día y sin migración, en T18.
 - [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
+  - Antes de encender (T21): los precios van escritos en `services/avisame.py` e `index.html`; una sola fuente, la de Admin. Si es menos de un día y sin migración, en T18.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
   con la tarjeta de prueba; el botón final de Stripe dice «Pagar 12,99 €» (captura); la vuelta activa; desistir y ver la
   devolución en el modo de prueba de Stripe. Lo que falle se anota aquí como tarea.
