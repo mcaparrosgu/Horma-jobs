@@ -1,12 +1,13 @@
 """Vigilancia de los portales de envío (spec 011, RF-11.23 y 11.23b): cada día, antes de la tanda, el
 formulario tiene la forma que su adaptador espera; si no, o con dos envíos fallidos seguidos, el portal se
-pausa solo y sus envíos pasan a «Envíala tú». Hoy el único portal es el de mentira."""
+pausa solo y sus envíos pasan a «Envíala tú». Hay dos: el de mentira y la copia de Teamtailor (RF-11.41)."""
 import logging
 from datetime import UTC, datetime
 
 from sqlalchemy import Engine
 
 from horma.config import ajustes
+from horma.tools.resolver_destino import resolver_destino
 from horma.web import alertas
 from horma.web.canales.base import FalloDeRed
 from horma.web.canales.guardia import PORTAL
@@ -16,16 +17,34 @@ from horma.web.repositories import envios as repo
 
 log = logging.getLogger("horma.envios")
 MENTIRA = "mentira"
+TEAMTAILOR = "teamtailor"
+# Dónde vive la copia de cada portal dentro del portal de prueba (RF-11.38); la variante la fija el ajuste.
+COPIAS = {MENTIRA: "", TEAMTAILOR: "teamtailor/"}
 FALLOS_PARA_PAUSAR = 2
 EN_PAUSA = "El portal ha cambiado o no responde: este envío lo haces tú."
 # Lo que el adaptador de cada portal da por hecho: sin esto no sabe rellenarlo.
 FORMA = {MENTIRA: {"nombre": "texto", "correo": "correo", "cv": "archivo"}}
+# Los portales que la vigilancia comprueba cada día (RF-11.23): el de Teamtailor entra con su copia (T60).
+VIGILADOS = (MENTIRA,)
+
+
+def portal_de(url: str | None, conector: str | None = None) -> str:
+    """El portal de una oferta (RF-11.41 y 11.41b): Teamtailor por su dirección o porque la ingesta la leyó
+    de esa fuente, aunque use el dominio de la empresa; las demás, el portal de mentira. Sin red."""
+    if conector == TEAMTAILOR or resolver_destino(url, seguir=lambda u: u).portal == "Teamtailor":
+        return TEAMTAILOR
+    return MENTIRA
+
+
+def url_del(portal: str) -> str:
+    """La dirección de prueba de cada portal; un portal sin copia no tiene (KeyError)."""
+    return PORTAL + COPIAS[portal] + ajustes().horma_portal_prueba
 
 
 def problema(portal: str) -> str | None:
     """Qué le pasa al formulario del portal, sin datos de nadie; None si está como se espera."""
     try:
-        formulario = CanalDeMentira().leer_formulario(PORTAL + ajustes().horma_portal_prueba)
+        formulario = CanalDeMentira().leer_formulario(url_del(portal))
     except FalloDeRed:
         return "no responde"
     except Exception as e:  # noqa: BLE001 - una página que no se puede leer también es un cambio
@@ -36,19 +55,22 @@ def problema(portal: str) -> str | None:
 
 
 def vigilar(engine: Engine, ahora: datetime) -> None:
-    """Una vez al día y portal. En modo real todavía no hay ninguno admitido (RF-11.16b)."""
+    """Una vez al día y portal; cada uno se comprueba y se pausa por separado. En modo real todavía no hay
+    ninguno admitido (RF-11.16b)."""
     if ajustes().horma_envio_modo != "prueba":
         return
-    with sesion_sistema(engine) as s:
-        fila = repo.portales(s).get(MENTIRA)
-        vista = next((p["comprobado_en"] for p in repo.portales_completos(s) if p["portal"] == MENTIRA), None)
-    if (fila and fila["en_pausa"]) or (vista and vista.date() == ahora.date()):
-        return
-    motivo = problema(MENTIRA)
-    with sesion_sistema(engine) as s:
-        repo.anotar_portal(s, MENTIRA, comprobado_en=ahora)
-    if motivo:
-        pausar(engine, MENTIRA, motivo, fallos=1)
+    for portal in VIGILADOS:
+        with sesion_sistema(engine) as s:
+            fila = repo.portales(s).get(portal)
+            vista = next((p["comprobado_en"] for p in repo.portales_completos(s)
+                          if p["portal"] == portal), None)
+        if (fila and fila["en_pausa"]) or (vista and vista.date() == ahora.date()):
+            continue
+        motivo = problema(portal)
+        with sesion_sistema(engine) as s:
+            repo.anotar_portal(s, portal, comprobado_en=ahora)
+        if motivo:
+            pausar(engine, portal, motivo, fallos=1)
 
 
 def resultado(engine: Engine, portal: str, *, bien: bool) -> None:
