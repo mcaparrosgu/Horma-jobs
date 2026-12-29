@@ -167,3 +167,22 @@ o «no disponible» (Amazon), y SAP redirige al listado.
 - **SmartRecruiters** no usa su API (vetada); la página, si su `robots.txt` deja.
 - **Los PDF** no se leen por la capa propia: se aparca.
 - **Dependencia nueva, `trafilatura`** (Apache-2.0), la que nombra D-295.
+
+## InfoJobs de reserva · el proxy de `memo23~infojobs-scraper` (D-447; 29-dic)
+El conector no se activa; se decide al abrir InfoJobs. Lo medido, en T42. Borrador **sin enviar** para su autor (el
+contacto está en la ficha del conector):
+
+> **Subject:** Question about your InfoJobs Scraper: which connection does it use?
+>
+> Hi,
+>
+> I tested your InfoJobs Scraper (`memo23/infojobs-scraper`) on 29 December: 100 offers from Madrid, all complete.
+> Before using it regularly I need to know how it connects to InfoJobs, because its page says two different things.
+>
+> The input schema says it "routes all traffic through its own built-in residential proxy". The README says it runs
+> "on a direct connection by default".
+>
+> Which one is true? And if I send `proxy: {"useApifyProxy": false}`, as I did, does the run use any proxy at all?
+>
+> Thanks,
+> Mar
