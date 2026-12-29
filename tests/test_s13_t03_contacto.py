@@ -92,8 +92,8 @@ def test_el_contacto_no_llega_a_ningun_prompt():
 
 
 def test_ninguna_entrada_de_agente_tiene_campo_de_contacto():
-    from horma.agents.registry import AGENTES, APARCADOS
-    for nombre, agente in {**AGENTES, **APARCADOS}.items():
+    from horma.agents.registry import AGENTES
+    for nombre, agente in AGENTES.items():
         assert not ({"contacto", "correo", "telefono", "linkedin"} & set(agente.entrada.model_fields)), nombre
 
 

@@ -22,7 +22,5 @@ AGENTES: dict[str, type[Agente]] = {
     a.nombre: a for a in (AnalizadorOferta, AuditorFuentes, ExtractorPerfil, ClasificadorPostulante, Matcher,
                           RedactorCv, RedactorCarta, JuezCandidatura, AnalizadorEstilo, SinonimosPuestos,
                           LectorIa, IdeasLogros, Entrevistador, OrientadorRespuesta, Puntuador,
-                          RellenadorFormulario, Retocador)
+                          RellenadorFormulario, Retocador, ClasificadorRespuesta)
 }
-# Aparcados (RF-10.11d, 21-nov-2026): el código se conserva, pero no están activos ni en la CI.
-APARCADOS: dict[str, type[Agente]] = {a.nombre: a for a in (ClasificadorRespuesta,)}

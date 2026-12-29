@@ -1,7 +1,8 @@
 """Lo que llega a una dirección de Horma (spec 011, bloque G: RF-11.18b a 11.19d).
 
 Se le copia a su correo y, si casa por código con un envío suyo, se guarda junto a él con un evento de origen
-`correo`. Lo que no casa no se guarda. Ningún modelo lee correos (D-355)."""
+`correo`. Lo que no casa no se guarda ni llega a ningún modelo. Etiquetarlo es de `respuestas` (bloque G2),
+apagado de fábrica."""
 import logging
 from datetime import UTC, datetime, timedelta
 
@@ -17,6 +18,7 @@ from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import candidaturas as repo_candidaturas
 from horma.web.repositories import contacto as repo_contacto
 from horma.web.repositories import correo as repo
+from horma.web.services import respuestas
 
 log = logging.getLogger("horma.correo")
 NOTA = "Ha llegado un correo de la empresa"
@@ -95,8 +97,9 @@ def _casar(s, usuaria_id: int, correo: Correo, ahora: datetime) -> None:
                          asunto=correo.asunto, cuerpo=correo.cuerpo)
     if envio_id is None:
         return
-    repo.guardar(s, usuaria_id, envio_id, remitente=correo.remitente, asunto=correo.asunto,
-                 cuerpo=correo.cuerpo, cuando=ahora)
+    correo_id = repo.guardar(s, usuaria_id, envio_id, remitente=correo.remitente, asunto=correo.asunto,
+                             cuerpo=correo.cuerpo, cuando=ahora)
+    respuestas.encolar(s, usuaria_id, correo_id)
     candidatura_id, estado = repo.candidatura_del_envio(s, envio_id)
     repo_candidaturas.registrar_evento(s, usuaria_id, candidatura_id, tipo="nota", origen="correo",
                                        de=estado, a=estado, motivo=NOTA)
