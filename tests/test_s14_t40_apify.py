@@ -196,11 +196,27 @@ def test_una_ejecucion_de_pago_no_se_repite_sola(lugares, fallo):
     assert res["estado"] == "error" and res["motivo_error"]
 
 
-def test_una_lista_vacia_es_posible_bloqueo_y_no_una_pasada_buena(lugares):
+def test_si_todos_los_lugares_salen_vacios_es_posible_bloqueo(lugares):
     lugares("Madrid, Spain", "Barcelona, Spain")
-    falso = Apify([], [puesto(1)])
+    falso = Apify([])
     api, res, _ = pasar(falso)
-    assert len(falso.cuerpos) == 2 and len(api.publicadas) == 1  # los demás lugares se siguen leyendo
     motivo = res["motivo_error"]
-    assert res["estado"] == "error" and "lista vacía" in motivo and "Madrid" in motivo
+    assert len(falso.cuerpos) == 2 and res["estado"] == "error"
+    assert "posible bloqueo" in motivo and "Madrid" in motivo and "Barcelona" in motivo
     assert api.paradas == []  # posible, no seguro: la fuente no se marca como no apta
+
+
+def test_si_solo_algunos_salen_vacios_la_pasada_vale_y_se_anotan(lugares):
+    """La ventana es incremental: una provincia pequeña puede no tener nada nuevo."""
+    lugares("Soria, Spain", "Teruel, Spain", "Madrid, Spain")
+    falso = Apify([], [], [puesto(1)])
+    api, res, _ = pasar(falso)
+    assert len(falso.cuerpos) == 3 and res["estado"] == "hecha" and len(api.publicadas) == 1
+    assert api.cierres[-1]["embudo"]["vacias"] == ["Soria, Spain", "Teruel, Spain"]
+
+
+def test_si_los_tres_primeros_salen_vacios_no_se_pagan_mas(lugares):
+    lugares("A", "B", "C", "D", "E")
+    falso = Apify([], [], [], [puesto(1)])
+    _, res, _ = pasar(falso)
+    assert len(falso.cuerpos) == 3 and res["estado"] == "error" and "posible bloqueo" in res["motivo_error"]
