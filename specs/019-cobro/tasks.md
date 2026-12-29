@@ -62,7 +62,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   dueña, con RLS (RF-19.26).
   - **Test:** el de RT-22 (la base frente al registro) en verde; una usuaria no lee las compras de otra; `CHECK` de
     producto y estado.
-- [ ] T08 — `web/cobro_stripe.py`, su simulado y `scripts/stripe_preparar.py` (RF-19.27; S30, S31).
+- [x] T08 — `web/cobro_stripe.py`, su simulado y `scripts/stripe_preparar.py` (RF-19.27; S30, S31).
   - **Test:** `import-linter` impide importar `stripe` fuera del módulo; la sesión lleva `mode = payment`, EUR,
     `submit_type = pay`, `locale = es`, el tipo de IVA, `invoice_creation`, `client_reference_id` y caducidad, y no
     lleva `customer`, correo ni `setup_future_usage`; `leer_aviso` rechaza una firma mala; el guion es idempotente
