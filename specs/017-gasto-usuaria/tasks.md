@@ -197,11 +197,12 @@ bloque y se fusiona entero tras T18.
 ### X · `lotes-medida` (RF-17.39 a 17.52; D-376 a D-378 y D-391) — carril B; ≤ 3 USD, sobre aparte, solo en T25 y T26 (y T27, si falta)
 Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `matcher` (D-386) fusionada y examinada. T25 puede ir antes.
 - [x] T20 — 🛑 Aclaraciones, spec, plan y tareas del bloque X, firmadas por Mar con su resumen de una página (D-391).
-- [ ] T21 — Registro (RF-17.48): migración con las columnas de `llm_llamadas` y `tareas`, y la puerta y el worker que las
+- [x] T21 — Registro (RF-17.48): migración con las columnas de `llm_llamadas` y `tareas`, y la puerta y el worker que las
   llenan. **Antes del examen de D-386.**
   - **Test:** con una respuesta que trae 700 tokens de pensamiento de 1.500, se guardan los dos; sin el desglose, nulo; una
     tanda del `matcher` guarda sus ofertas y los demás agentes, nulo; `primeras_notas_en` es la de la primera tanda y no
     cambia con la segunda; una tarea sin notas la deja nula; en un lote del catálogo también se guarda el pensamiento.
+  - Hecha (29-dic): columnas en la migración **0076**. El lote del catálogo ya lo guardaba por la puerta única.
 - [ ] T22 — Borrar y cancelar lotes (RF-17.45), primero con los del catálogo, que no llevan datos de usuarias.
   - **Test (cliente falso):** lo recogido y guardado se borra; si guardar falla, no se borra; un borrado que falla se
     repite en la vuelta siguiente y a las 24 h sale la alerta, sin identificadores; un lote en marcha se cancela y solo se

@@ -44,7 +44,9 @@ def _respuesta(r) -> Respuesta:
     return Respuesta(texto=json.dumps(bloque.input, ensure_ascii=False),
                      tokens_entrada=r.usage.input_tokens, tokens_salida=r.usage.output_tokens,
                      tokens_cache_lectura=getattr(r.usage, "cache_read_input_tokens", 0) or 0,
-                     tokens_cache_escritura=getattr(r.usage, "cache_creation_input_tokens", 0) or 0)
+                     tokens_cache_escritura=getattr(r.usage, "cache_creation_input_tokens", 0) or 0,
+                     tokens_pensamiento=getattr(getattr(r.usage, "output_tokens_details", None),
+                                                "thinking_tokens", None))
 
 
 class LotesAnthropic:
