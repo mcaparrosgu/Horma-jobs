@@ -58,7 +58,8 @@ def test_la_pagina_responde_con_sesion_y_la_cabecera_enlaza_a_ella(app):
     comun = (ESTATICOS / "comun.js").read_text(encoding="utf-8")
     assert '["Cuenta", "/cuenta", ' in comun
     html = (ESTATICOS / "configuracion.html").read_text(encoding="utf-8")
-    for texto in ("Tus consentimientos", "Tus datos", "/privacidad", "/proveedores", "/aviso-legal"):
+    for texto in ('id="consentimientos"', "Descargar mis datos", "/privacidad", "/proveedores",
+                  "/aviso-legal"):
         assert texto in html
     from fastapi.testclient import TestClient
     assert TestClient(app, follow_redirects=False).get("/cuenta").status_code == 302   # sin sesión

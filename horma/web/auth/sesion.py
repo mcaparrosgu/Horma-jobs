@@ -80,7 +80,7 @@ def es_admin(request: Request) -> bool:
 def exigir_admin(request: Request, _usuaria: int = Depends(usuaria_actual)) -> None:
     """RF-1.10: el dashboard de ingesta es solo para las cuentas de HORMA_ADMINS."""
     if not es_admin(request):
-        raise HTTPException(status_code=403, detail="Solo para administradoras")
+        raise HTTPException(status_code=403, detail="Solo para administradores")
 
 
 def exigir_admin_con_csrf(request: Request, _a: None = Depends(exigir_admin),
