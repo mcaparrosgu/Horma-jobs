@@ -357,7 +357,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - 28-dic: el Excel de SIGETT (239 ETT) trae autorización, NIF, razón social y comunidad, **sin webs**: no da
     candidatas sin buscar la web de cada una (búsqueda web, D-196, con gasto). No se añade el lector de `.xls`.
     *Recomiendo* usar esta lista en la prueba de búsqueda (~0,40 USD) y dejar el vigía apagado hasta entonces.
-    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado.
+    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado. **Medida y descartada** (3 aptas nuevas en 20 búsquedas, 0,272 USD; ver la prueba más abajo): la lista de SIGETT no
+    pasa a candidatas y el vigía sigue sin búsqueda web.
 - [ ] T47 — Boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
   IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
@@ -668,9 +669,15 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
   RF-14.21 en Lever se pregunta a su API, nunca a `jobs.lever.co`. La marca va en `estado_incremental`, sin tocar
   tablas. Las dos fuentes siguen inactivas y sin calificar.
-- [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
+- [x] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
-  - **29-dic (D-438):** OK al gasto (Mar: «Sí, ~0,40 USD»). Sin correr.
+  - **29-dic (D-438), medida y descartada, sin código:** 20 ETT al azar del Excel de SIGETT (T46), una búsqueda cada una
+    (Haiku 5.5 con `web_search`, `max_uses` 1), y `calificar_fuente` sobre cada web nueva. 15 con web; 3 **aptas nuevas**
+    (Sercotem, Galva7 Empleo y OSC ETT; mínimo 5, D-196). El resto: 7 con 403 al acceso automático, 3 sin condiciones
+    halladas (pendientes de revisar), 1 con certificado mal configurado y 5 sin web. Gasto real: **0,272 USD** (búsquedas
+    0,235; calificaciones 0,037), 0,09 USD por apta. «Sin búsqueda web» (D-162) se mantiene.
+    *Límites:* «nueva» se comparó con los dominios de `config/`, no con la base; «apta» solo dice que las condiciones no
+    prohíben leer, no que la web publique ofertas.
 - [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
