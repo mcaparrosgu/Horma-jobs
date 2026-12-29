@@ -357,7 +357,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - 28-dic: el Excel de SIGETT (239 ETT) trae autorización, NIF, razón social y comunidad, **sin webs**: no da
     candidatas sin buscar la web de cada una (búsqueda web, D-196, con gasto). No se añade el lector de `.xls`.
     *Recomiendo* usar esta lista en la prueba de búsqueda (~0,40 USD) y dejar el vigía apagado hasta entonces.
-    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado.
+    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado. **Medida y descartada** (3 aptas nuevas en 20 búsquedas, 0,272 USD; ver la prueba más abajo): la lista de SIGETT no
+    pasa a candidatas y el vigía sigue sin búsqueda web.
 - [ ] T47 — Boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
   IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
@@ -668,21 +669,26 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
   RF-14.21 en Lever se pregunta a su API, nunca a `jobs.lever.co`. La marca va en `estado_incremental`, sin tocar
   tablas. Las dos fuentes siguen inactivas y sin calificar.
-- [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
+- [x] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
-  - **29-dic (D-438):** OK al gasto (Mar: «Sí, ~0,40 USD»). Sin correr.
+  - **29-dic (D-438), medida y descartada, sin código:** 20 ETT al azar del Excel de SIGETT (T46), una búsqueda cada una
+    (Haiku 5.5 con `web_search`, `max_uses` 1), y `calificar_fuente` sobre cada web nueva. 15 con web; 3 **aptas nuevas**
+    (Sercotem, Galva7 Empleo y OSC ETT; mínimo 5, D-196). El resto: 7 con 403 al acceso automático, 3 sin condiciones
+    halladas (pendientes de revisar), 1 con certificado mal configurado y 5 sin web. Gasto real: **0,272 USD** (búsquedas
+    0,235; calificaciones 0,037), 0,09 USD por apta. «Sin búsqueda web» (D-162) se mantiene.
+    *Límites:* «nueva» se comparó con los dominios de `config/`, no con la base; «apta» solo dice que las condiciones no
+    prohíben leer, no que la web publique ofertas.
 - [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
   35; Hacesfalta, hasta 100.
-- [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
+- [x] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
   captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
-  - **29-dic (D-436):** OK a la prueba (Mar: «Sí, la prueba»). Activar la fuente pide otro OK.
-  - Si pasa: una fuente `navegador` por empresa (las ocho), cada una con su calificación, los mismos 10 s y cierre por
-    ausencia en el listado. BBVA, fuera: ya llega por Workday. Sin tocar esquemas.
-  - Supuestos de Fable, a revisar al especificar: los dos tablones de la prueba y el umbral de 50.
+  - **29-dic (D-436), medida y descartada, sin lector ni fuente:** 5 ofertas de España entre los dos (Bankinter, 1,
+    en el portal que enlaza su web; Fluidra, 4 de 7, algunas de 2023 o antes y una sin texto). Sin sesión ni captcha; da
+    país; menos de 1 min por tablón (listado y dos fichas). Con Chrome en el PC, como `HormaBot`.
 - [x] Tras los lotes B y D (3-dic): orden del panel (D-190), ciudad, provincia o comunidad a elegir (D-191), lugares al
   momento (D-192) y «Volver a incluir» un dominio (D-193).
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
