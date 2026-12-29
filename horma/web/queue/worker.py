@@ -78,6 +78,7 @@ from horma.web.services import avisame as servicio_avisame
 from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
+from horma.web.services import correo_ofertas as servicio_correo_ofertas
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
 from horma.web.services import entrevista as servicio_entrevista
@@ -379,6 +380,27 @@ class _PuntuarUna(_Recomendar):
                 "_huella": huella_compatibilidad(perfil)}
 
 
+class _PuntuarCorreo(_PuntuarPropias):
+    """Antes del correo con tus ofertas nuevas (spec 015, RF-15.31): puntúa las que entrarían en él y aún no
+    tienen nota. Es de lo que Horma hace sola (RF-17.12). Entidad = el día del envío."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        fila = repo_perfiles.vigente(s)
+        if fila is None:
+            return {"candidatas": []}
+        perfil = repo_perfiles.perfil_modelo(fila)
+        prefs = repo_perfiles.preferencias(s).model_copy(update={"rango_min": 0, "rango_max": 100})
+        ids = servicio_correo_ofertas.sin_puntuar(s, perfil)[:recomendar.MAX_PUNTUADAS]
+        ofertas = repo_ofertas.completas(s, ids)
+        return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
+                "candidatas": [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")}
+                               for i in ids if i in ofertas],
+                "ya_puntuadas": [], "_version": fila["version"], "_huella": huella_compatibilidad(perfil)}
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Sin fila propia: las que no se puntuaron van en el correo sin nota."""
+
+
 class _Candidatura:
     """Prepara CV y carta para una oferta (entidad = id de la candidatura): carga el perfil vigente, el
     CV maestro y la longitud elegida."""
@@ -572,6 +594,7 @@ MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "clasificar_perfil": _ClasificarPerfil(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
                "puntuar_una": _PuntuarUna(),
+               "puntuar_correo": _PuntuarCorreo(),
                "candidatura": _Candidatura(), "releer": _Releer(), "leer_url": _LeerUrl(),
                "analizar_estilo": _AnalizarEstilo(), "preparar_entrevista": _PrepararEntrevista()}
 
@@ -790,6 +813,10 @@ def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     servicio_correo.limpiar(engine)
 
 
+def _correo_ofertas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    servicio_correo_ofertas.revisar(engine, reloj())
+
+
 @dataclass(frozen=True)
 class Periodica:
     """Una tarea periódica del `worker` (RF-10.23): su nombre, su cerrojo (RF-18.4), cada cuántos segundos y
@@ -820,6 +847,9 @@ PERIODICAS = (
     Periodica("buzon", 1800112, lambda: _MINUTOS, _buzon, "No se pudo leer el buzón"),
     Periodica("correos_vencidos", 1800113, lambda: _DIA, _correos_vencidos,
               "No se pudieron limpiar los correos"),
+    # 1800114 es la de las compras (spec 019).
+    Periodica("correo_ofertas", 1800115, lambda: _MINUTOS, _correo_ofertas,
+              "No se pudo preparar el correo de ofertas"),
 )
 CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
 _POR_NOMBRE = {p.nombre: p for p in PERIODICAS}

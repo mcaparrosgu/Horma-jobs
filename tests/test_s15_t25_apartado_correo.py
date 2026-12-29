@@ -75,7 +75,7 @@ def test_apagar_lo_retira_aunque_ya_no_haya_correo(app, motor_app):
     _con_correo(motor_app, u)
     c.put(RUTA, json={"frecuencia": "diario"}, headers=h)
     with sesion_de(motor_app, u) as s:
-        s.execute(text("update usuarias set contacto = null where id = :u"), {"u": u})
+        s.execute(text("update usuarias set contacto = '{}'::jsonb where id = :u"), {"u": u})
     assert c.put(RUTA, json={"frecuencia": "nunca"}, headers=h).status_code == 204
     assert c.get(RUTA).json()["frecuencia"] == "nunca"
     assert _consentimientos(motor_app, u)[-1]["retirado_en"] is not None

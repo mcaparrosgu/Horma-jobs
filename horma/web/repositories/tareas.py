@@ -27,6 +27,12 @@ def pendiente(s: Session, tipo: str, entidad_id: int) -> bool:
                           "and estado = 'pendiente'"), {"t": tipo, "e": entidad_id}).first() is not None
 
 
+def hubo(s: Session, tipo: str, entidad_id: int) -> bool:
+    """¿Se ha encolado ya, haya acabado como haya acabado?"""
+    return s.execute(text("select 1 from tareas where tipo = :t and entidad_id = :e"),
+                     {"t": tipo, "e": entidad_id}).first() is not None
+
+
 def registrar_llamadas(s: Session, tarea_id: int, llamadas: list[Llamada]) -> None:
     for ll in llamadas:
         s.execute(text(

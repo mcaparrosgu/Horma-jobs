@@ -35,7 +35,7 @@ def test_nunca_de_fabrica_con_fila_y_sin_ella(motor_app, bd_limpia):
     u = _usuaria(motor_app)
     with sesion_de(motor_app, u) as s:
         assert perfiles.correo_ofertas(s) == ("nunca", None)
-        perfiles.fijar_longitud(s, u, "una")
+        perfiles.fijar_longitud(s, u, "mantener")
         assert perfiles.correo_ofertas(s) == ("nunca", None)
 
 

@@ -1,9 +1,10 @@
 // Los enlaces de los correos de «Avísame» (RF-21.52 y 21.53). Abrirlos no hace nada: hay que pulsar. La ficha va
 // tras «#», así que no llega al servidor al abrir ni queda en sus registros.
+// El de «Darme de baja» del correo de ofertas (RF-15.33) da de baja al abrirlo: es un solo toque.
 (async () => {
   const el = (id) => document.getElementById(id);
   const NO_VALE = "Este enlace ya no vale.";
-  const [, uso, token] = location.hash.match(/^#(confirmar|borrar)=([\w=-]+)$/) || [];
+  const [, uso, token] = location.hash.match(/^#(confirmar|borrar|ofertas)=([\w=-]+)$/) || [];
   const decir = (texto, error) => {
     const m = el("mensaje");
     m.textContent = texto;
@@ -11,6 +12,18 @@
     m.focus();
   };
   if (!uso) return decir(NO_VALE, true);
+
+  if (uso === "ofertas") {
+    el("titulo").textContent = "Correo con tus ofertas";
+    document.title = "Correo con tus ofertas · Horma";
+    try {
+      const r = await fetch(`/api/correo-ofertas/baja?t=${token}`, { method: "POST" });
+      const d = await r.json();
+      return r.ok ? decir(d.mensaje) : decir(typeof d.detail === "string" ? d.detail : NO_VALE, true);
+    } catch (e) {
+      return decir("No se ha podido hacer. Vuelve a abrir el enlace.", true);
+    }
+  }
 
   el(uso).hidden = false;
   el(uso).addEventListener("click", async () => {
