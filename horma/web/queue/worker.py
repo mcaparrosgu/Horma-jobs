@@ -80,6 +80,7 @@ from horma.web.services import candidaturas as servicio_candidaturas
 from horma.web.services import cobro as servicio_cobro
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
+from horma.web.services import correo_ofertas as servicio_correo_ofertas
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
 from horma.web.services import entrevista as servicio_entrevista
@@ -87,6 +88,7 @@ from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas, vigia_candidatas
+from horma.web.services import respuestas as servicio_respuestas
 from horma.web.services import sinonimos as servicio_sinonimos
 from horma.web.services import tanda as servicio_tanda
 from horma.web.services import vigia as servicio_vigia
@@ -381,6 +383,27 @@ class _PuntuarUna(_Recomendar):
                 "_huella": huella_compatibilidad(perfil)}
 
 
+class _PuntuarCorreo(_PuntuarPropias):
+    """Antes del correo con tus ofertas nuevas (spec 015, RF-15.31): puntúa las que entrarían en él y aún no
+    tienen nota. Es de lo que Horma hace sola (RF-17.12). Entidad = el día del envío."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        fila = repo_perfiles.vigente(s)
+        if fila is None:
+            return {"candidatas": []}
+        perfil = repo_perfiles.perfil_modelo(fila)
+        prefs = repo_perfiles.preferencias(s).model_copy(update={"rango_min": 0, "rango_max": 100})
+        ids = servicio_correo_ofertas.sin_puntuar(s, perfil)[:recomendar.MAX_PUNTUADAS]
+        ofertas = repo_ofertas.completas(s, ids)
+        return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
+                "candidatas": [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")}
+                               for i in ids if i in ofertas],
+                "ya_puntuadas": [], "_version": fila["version"], "_huella": huella_compatibilidad(perfil)}
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Sin fila propia: las que no se puntuaron van en el correo sin nota."""
+
+
 class _Candidatura:
     """Prepara CV y carta para una oferta (entidad = id de la candidatura): carga el perfil vigente, el
     CV maestro y la longitud elegida."""
@@ -564,16 +587,35 @@ class _Envio:
         servicio_aplicar.no_preparado(s, tarea["entidad_id"])
 
 
+class _EtiquetarCorreo:
+    """Etiqueta un correo que casa con un envío y mueve lo que toque (spec 011, RF-11.19b). Entidad = id del
+    correo."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        return servicio_respuestas.cargar(s, tarea["entidad_id"])
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        return servicio_respuestas.clasificar(estado, d.proveedor)
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        servicio_respuestas.aplicar(s, tarea["usuaria_id"], estado)
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Queda sin etiqueta; ella ya tiene su copia."""
+
+
 def _envio_tras_candidatura(s, tarea: dict) -> None:
     servicio_aplicar.tras_candidatura(s, tarea["usuaria_id"], tarea["entidad_id"])
 
 
 MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
+               "etiquetar_correo": _EtiquetarCorreo(),
                "procesar_oferta": _ProcesarOferta(),
                "calificar_fuente": _CalificarFuente(), "perfilar": _Perfilar(),
                "clasificar_perfil": _ClasificarPerfil(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
                "puntuar_una": _PuntuarUna(),
+               "puntuar_correo": _PuntuarCorreo(),
                "candidatura": _Candidatura(), "releer": _Releer(), "leer_url": _LeerUrl(),
                "analizar_estilo": _AnalizarEstilo(), "preparar_entrevista": _PrepararEntrevista()}
 
@@ -781,6 +823,7 @@ def _inactividad(engine: Engine, reloj: Callable[[], datetime]) -> None:
 def _envios(engine: Engine, reloj: Callable[[], datetime]) -> None:
     servicio_tanda.ciclo(engine)
     servicio_aplicar.avanzar(engine)
+    servicio_respuestas.avisar_sin_confirmar(engine, reloj())
 
 
 def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:
@@ -797,6 +840,10 @@ def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
 def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     """Vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
     servicio_correo.limpiar(engine)
+
+
+def _correo_ofertas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    servicio_correo_ofertas.revisar(engine, reloj())
 
 
 @dataclass(frozen=True)
@@ -830,6 +877,8 @@ PERIODICAS = (
     Periodica("correos_vencidos", 1800113, lambda: _DIA, _correos_vencidos,
               "No se pudieron limpiar los correos"),
     Periodica("cobro", 1800114, lambda: _MINUTOS, _cobro, "No se pudieron revisar las compras"),
+    Periodica("correo_ofertas", 1800115, lambda: _MINUTOS, _correo_ofertas,
+              "No se pudo preparar el correo de ofertas"),
 )
 CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
 _POR_NOMBRE = {p.nombre: p for p in PERIODICAS}

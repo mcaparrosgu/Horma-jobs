@@ -211,6 +211,8 @@ def ejecutar(api: ClienteApi, encargo: dict, transporte: httpx.Client | None = N
         embudo["cortada"] = True
     if parte.llenas:  # puede haber más de lo que devolvió (RF-14.25)
         embudo["llenas"] = parte.llenas
+    if parte.vacias:
+        embudo["vacias"] = parte.vacias
     api.cerrar(ejecucion["id"], **numeros, motivo=motivo, completa=parte.completa and not motivo,
                sin_cambios=parte.sin_cambios, embudo=embudo, peticiones=parte.peticiones,
                vistos=list(parte.vistos), tablones=_tablones(fuente, parte),

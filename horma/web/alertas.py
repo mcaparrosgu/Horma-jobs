@@ -85,6 +85,10 @@ def enviar_a(destino: str, asunto: str, cuerpo: str, a: Ajustes,
     msg.set_content(cuerpo)
     for nombre, pdf in adjuntos:
         msg.add_attachment(pdf, maintype="application", subtype="pdf", filename=nombre)
+    mandar(msg, a)
+
+
+def mandar(msg: EmailMessage, a: Ajustes) -> None:
     with smtplib.SMTP(a.smtp_host, a.smtp_port, timeout=15) as smtp:
         smtp.starttls()
         if a.smtp_usuario:

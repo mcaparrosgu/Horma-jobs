@@ -663,6 +663,7 @@ function filaDescartada(o) {
 // fecha. Lo que la oferta no dice no ocupa sitio; lo de RF-21.28 no se pliega nunca.
 function tarjeta(o) {
   const li = nodo("li", null, "tarjeta-oferta");   // abierta, el detalle ya dice el motivo y lo que falta
+  li.id = `oferta-${o.id}`;
   const cabecera = nodo("div", null, "tarjeta-cabecera");
   const quien = nodo("div");
   quien.append(nodo("h2", o.titulo || "Sin título", "titulo-oferta"));   // el enlace de origen va en «Ver oferta original»
@@ -1456,6 +1457,12 @@ async function pintarEnvio() {
   if (!(await arrancar("/ofertas"))) return;
   pintarEnvio();
   vista = leerVista();
+  // El enlace del correo de ofertas (RF-15.32): esa oferta, abierta y a la vista aunque se salga del rango.
+  const pedida = Number(location.hash.match(/^#oferta=(\d+)$/)?.[1]);
+  if (pedida) {
+    corregidas.add(pedida);
+    abiertas = new Set([pedida]);
+  }
   if (location.hash === "#anadir") abrirAnadir();
   // Todo lo que no depende entre sí, a la vez, y cada dato una sola vez (RF-10.22).
   const [p, o, lista] = await Promise.all([api("/api/preferencias"), api("/api/preferencias/opciones"),
@@ -1469,6 +1476,7 @@ async function pintarEnvio() {
   retomarLectura();
   pintarAvisosDeUso();
   await cargarLista(lista);
+  if (pedida) $(`oferta-${pedida}`)?.scrollIntoView();
   pintarTitular();
   await retomarOLanzar();
   // Al volver a la pantalla se retoma el seguimiento de las añadidas que aún se analizan o esperan nota.

@@ -286,6 +286,38 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     ~0,18 por arrancar, no 0,09; usa un navegador con `rebrowser-puppeteer`). Después, la cuenta de Apify (plan gratuito)
     se quedó sin uso mensual (5,13 USD gastados; le quedaban 0,03 USD) y responde 402: **no se puede medir hasta subir el
     límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
+  - **29-dic (salida de la coordinadora, D-347; tope 2,5 USD): `infojobs-b`, medido en una sola provincia (Madrid):
+    0 ofertas.** La ejecución termina «bien», pero su registro dice que InfoJobs le puso un captcha («¿Eres humano o
+    un robot?»). Se para: ni reintento, ni las otras cinco, ni saltarlo (RF-14.26, D-137). Costó 0,0104 USD (ciclo del
+    15-dic al 14-ene: de 0,0043 a 0,0146 de 5). El conector no se entera del bloqueo: devuelve una lista vacía, sin
+    motivo. No se ha activado nada ni entrado en el catálogo.
+  - **29-dic (D-444): Mar quiere conector de reserva; `easyapi`, descartado.** Tienda de Apify mirada sin ejecutar nada
+    (ninguno pide cuenta ni cookies; el «éxito» de la tienda no dice si InfoJobs puso un captcha). Recomendado:
+    `memo23~infojobs-scraper` (195 usuarios, 86 en 30 días; 4.521 ejecuciones; 30 días, 2.551 de 2.554; cambiado el
+    7-dic; texto, empresa, ciudad, provincia y fecha; 0,001 USD de arranque y 0,0008 por oferta, con un extra de 0,001
+    en algunos datos). Segundo: `solidcode~infojobs-net-scraper` (20 usuarios; 230 de 272; cambiado el 24-dic; 0,00108
+    por oferta y 0,0006 con detalle). `igolaizola` es el más usado (401; 0,001), pero sus ejemplos no traen el texto.
+    Prueba de una provincia con 100 ofertas: 0,08 a 0,18 USD con memo23. Antes del OK de Mar no se corrió.
+  - **29-dic (D-446, tope 0,20 USD): `memo23`, medido en Madrid, una sola ejecución, sin activar ni entrar en el
+    catálogo.** 100 ofertas en 12 s, las 100 con texto, empresa, fecha, ciudad y provincia; texto de 166 a 4.000
+    caracteres (mediana, 1.648; 5 con menos de 400 y 4 justo en 4.000, quizá cortadas). 75 publicadas en diciembre, 52
+    el 28 o el 29; la más antigua, de junio. 0 repetidas con `infojobs-a` (del 6-dic), ni por código ni por puesto y
+    empresa. Sin captcha. Coste 0,0811 USD (ciclo: de 0,0157 a 0,0968 de 5). **Aviso antes de usarlo:** su ficha se
+    contradice sobre el proxy (el campo `proxy` dice que ya pasa todo por un proxy residencial propio; el README, que
+    va directo). Horma no pidió ninguno (`useApifyProxy: false`) y el registro no dice cuál usó. Si es residencial,
+    choca con «sin eludir protecciones» en la ingesta: lo decide Mar antes de activarlo. Los datos, fuera del repo.
+  - **29-dic, proxy, mirado sin ejecutar:** sigue sin aclarar. La definición de entrada (build 0.0.88) dice que usa un
+    proxy residencial propio; el README, que va directo. El registro y el consumo de la ejecución no lo muestran (cobra
+    por resultado). El registro dice además que lee con `impit`, una librería que imita a un navegador. Solo lo puede
+    confirmar su autor. No se le escribe: se decide al abrir InfoJobs (D-447; borrador, en las aclaraciones).
+- [x] T71 — **Prioritaria: va antes de abrir Indeed o LinkedIn** (RF-14.25; hallazgo de la medida de `infojobs-b`,
+  29-dic; el OK de Mar a anotarla, por la coordinadora). El conector de Apify repetía hasta tres veces una ejecución de
+  pago ante un 429, un 503 o un corte por tiempo, y daba por buena una lista vacía. Ahora no repite
+  (`reintentos_max = 0`). Lista vacía (regla de la coordinadora, 29-dic: la ventana es incremental): si todos los
+  lugares leídos salen vacíos, error «posible bloqueo», sin marcar la fuente como no apta; si solo algunos, la pasada
+  vale y se anotan (`vacias` en el embudo); con los tres primeros vacíos, no se piden más. Se ve en el panel; el correo
+  llega si se pausa por tres errores seguidos.
+  `tests/test_s14_t40_apify.py`.
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
   - **11-dic (D-349):** las dos, a prueba, cuando haya muestra: a Fantastic.jobs, sus condiciones por escrito antes; Hirebase, la gratuita.
@@ -325,7 +357,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   - 28-dic: el Excel de SIGETT (239 ETT) trae autorización, NIF, razón social y comunidad, **sin webs**: no da
     candidatas sin buscar la web de cada una (búsqueda web, D-196, con gasto). No se añade el lector de `.xls`.
     *Recomiendo* usar esta lista en la prueba de búsqueda (~0,40 USD) y dejar el vigía apagado hasta entonces.
-    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado.
+    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado. **Medida y descartada** (3 aptas nuevas en 20 búsquedas, 0,272 USD; ver la prueba más abajo): la lista de SIGETT no
+    pasa a candidatas y el vigía sigue sin búsqueda web.
 - [ ] T47 — Boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
   IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
@@ -636,21 +669,26 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
   RF-14.21 en Lever se pregunta a su API, nunca a `jobs.lever.co`. La marca va en `estado_incremental`, sin tocar
   tablas. Las dos fuentes siguen inactivas y sin calificar.
-- [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
+- [x] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
-  - **29-dic (D-438):** OK al gasto (Mar: «Sí, ~0,40 USD»). Sin correr.
+  - **29-dic (D-438), medida y descartada, sin código:** 20 ETT al azar del Excel de SIGETT (T46), una búsqueda cada una
+    (Haiku 5.5 con `web_search`, `max_uses` 1), y `calificar_fuente` sobre cada web nueva. 15 con web; 3 **aptas nuevas**
+    (Sercotem, Galva7 Empleo y OSC ETT; mínimo 5, D-196). El resto: 7 con 403 al acceso automático, 3 sin condiciones
+    halladas (pendientes de revisar), 1 con certificado mal configurado y 5 sin web. Gasto real: **0,272 USD** (búsquedas
+    0,235; calificaciones 0,037), 0,09 USD por apta. «Sin búsqueda web» (D-162) se mantiene.
+    *Límites:* «nueva» se comparó con los dominios de `config/`, no con la base; «apta» solo dice que las condiciones no
+    prohíben leer, no que la web publique ofertas.
 - [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
   35; Hacesfalta, hasta 100.
-- [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
+- [x] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
   captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
-  - **29-dic (D-436):** OK a la prueba (Mar: «Sí, la prueba»). Activar la fuente pide otro OK.
-  - Si pasa: una fuente `navegador` por empresa (las ocho), cada una con su calificación, los mismos 10 s y cierre por
-    ausencia en el listado. BBVA, fuera: ya llega por Workday. Sin tocar esquemas.
-  - Supuestos de Fable, a revisar al especificar: los dos tablones de la prueba y el umbral de 50.
+  - **29-dic (D-436), medida y descartada, sin lector ni fuente:** 5 ofertas de España entre los dos (Bankinter, 1,
+    en el portal que enlaza su web; Fluidra, 4 de 7, algunas de 2023 o antes y una sin texto). Sin sesión ni captcha; da
+    país; menos de 1 min por tablón (listado y dos fichas). Con Chrome en el PC, como `HormaBot`.
 - [x] Tras los lotes B y D (3-dic): orden del panel (D-190), ciudad, provincia o comunidad a elegir (D-191), lugares al
   momento (D-192) y «Volver a incluir» un dominio (D-193).
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
@@ -670,8 +708,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     Leído una vez: 87 ofertas, 85 de España. Falta dar de alta la fuente.
   - Fuera: Tecnoempleo («no», 10-dic), Welcome to the Jungle («no», 7-dic), Portalento («no» el 14-dic, con un servicio de pago;
     antes había dicho «sí, en principio») y Jobijoba (20-dic: sus condiciones prohíben extraer sin licencia escrita de HelloWork).
-- [ ] **Solo de mi PC (14-dic), sin arreglar:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin completar (comillas rotas en esa consulta; `psql`
+- [x] **Solo de mi PC (14-dic), sin arreglar:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin completar (comillas rotas en esa consulta; `psql`
   falla y el vacío se lee como «ninguna»). No se toca: la mudanza (T18) apaga la ingesta del PC.
+  - Sin objeto (29-dic, D-418 P2): se quitan el script, su prueba y su apartado del README; la ingesta va solo en el servidor.
 - [x] **Fallos de la ingesta del 20-dic** (rama `ingesta-fallos`; `tests/test_s14_ingesta_fallos.py`):
   - Un corte por el límite de 30 s (Arbeitnow, Cloudflare e Himalayas, una vez cada uno en una semana; sus pasadas normales tardan segundos) se reintenta
     con espera hasta 3 veces (RT-17), como un 429; el límite sigue en 30 s.

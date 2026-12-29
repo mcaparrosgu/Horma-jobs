@@ -52,8 +52,10 @@ def retirar(s: Session, tipo: str) -> None:
 
 
 def apagar(s: Session, tipo: str) -> None:
-    """Lo que para al retirar un consentimiento (RF-11.2d y 11.5c)."""
-    if tipo == "envio":
+    """Lo que para al retirar un consentimiento (RF-11.2d, 11.5c y 15.33)."""
+    if tipo == "correo_ofertas":
+        s.execute(text("update ajustes_perfil set correo_ofertas = 'nunca'"))
+    elif tipo == "envio":
         s.execute(text("update envio_usuaria set activo = false"))
     elif tipo == "guardar_datos_envio":
         s.execute(text("update envio_usuaria set guardar_datos = false"))
@@ -191,8 +193,14 @@ def coste_de(s: Session, envio_id: int):
 _REGISTRO = ("select e.id, e.candidatura_id, e.estado, e.modo, e.origen, e.portal, e.motivo, e.respuestas, "
              "e.enlace_politica, e.pdf, e.coste, e.creado_en, e.enviado_en, o.titulo, o.empresa, o.url, "
              "e.cv_pdf is not null as tiene_cv, e.carta_pdf is not null as tiene_carta, "
-             "e.captura is not null as tiene_captura from envios e "
-             "join candidaturas c on c.id = e.candidatura_id join ofertas o on o.id = c.oferta_id ")
+             "e.captura is not null as tiene_captura, r.id as respuesta_id, r.etiqueta as respuesta, "
+             "r.contestado_en is not null as contestada "
+             "from envios e join candidaturas c on c.id = e.candidatura_id "
+             "join ofertas o on o.id = c.oferta_id "
+             "left join lateral (select x.id, x.etiqueta, x.contestado_en from correos_entrantes x "
+             "where x.envio_id = e.id "
+             "and x.etiqueta <> 'otro' and x.deshecho_en is null "
+             "order by x.recibido_en desc, x.id desc limit 1) r on true ")
 
 
 def registro(s: Session) -> list[dict]:
