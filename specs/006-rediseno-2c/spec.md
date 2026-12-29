@@ -63,7 +63,7 @@ en [clarifications.md](./clarifications.md); aquí se citan como P1…P3.
 ### Cabecera y navegación (RF-6.3)
 - **RF-6.3** *(Spec 021: para el usuario, lo sustituye el menú flotante, RF-21.10 a 21.13, al construirse su bloque N.)* Todas las pantallas con sesión DEBERÁN llevar la misma cabecera, generada en un solo
   sitio:
-  - **Marca:** el logo de Horma (la H, spec 021, RF-21.1b) y «Horma» en 26 px, que enlaza a Ofertas (RF-10.1d).
+  - **Marca:** el logo de Horma (la H) y «Horma», a los tamaños de RF-21.1b (spec 021), que enlaza a Ofertas (RF-10.1d).
   - **Navegación:** «Principal», con las pestañas de RF-10.1c (spec 010):
     - cada una mide al menos 44 px de alto;
     - la activa lleva `aria-current="page"`, fondo lima, texto tinta y peso 700;
@@ -96,14 +96,18 @@ mientras uno de estos sirva (RF-6.9).
 | **Botón de texto** | subrayado con desplazamiento de 4 px, peso 600, 44 px de alto |
 | **Campo** | 44 px de alto, fondo superficie-2, sin borde, radio de 8 px; en móvil, texto de 16 px (para que iOS no haga zoom). La etiqueta va encima, en estilo de etiqueta |
 | **Cuadro de texto** (añadido por la spec 011) | campo de varias líneas con el ancho de su columna: crece en alto con lo que se escribe (hasta el 70 % de la pantalla; después se desplaza por dentro), nunca en ancho, y solo se estira en vertical (`resize: vertical`, `contain: inline-size`). Mismo fondo que el campo |
-| **Casilla** | 22 px, la del navegador, con la fila entera clicable de 44 px; marcada, en el acento |
+| **Casilla** | 22 px, la del navegador, con la fila entera clicable de 44 px; marcada, en el acento; sin marcar, con su contorno gris (spec 021, RF-21.2) |
+| **Grupo de casillas** | zona como un panel, con su título **dentro** de la zona, nunca a caballo del canto |
 | **Panel** | superficie, sin borde, sombra leve en claro, radio de 12 px, 20 px de relleno (16 px en móvil). Agrupa formularios y filtros |
 | **Panel desplegado** | superficie, sin borde y con la sombra leve. Para guías y detalles |
 | **Lista editorial** | filas sin caja ni línea, separadas por 26 px de relleno vertical |
 | **Fila desplegable** | toda la fila es clicable, con un chevrón de 44 px dibujado con bordes que lleva `aria-expanded` y `aria-controls`; el contenido desplegado va debajo, separado por espacio. Los clics en los enlaces y botones de dentro no la pliegan |
 | **Plegable** | `<details>`/`<summary>` o botón con `aria-expanded`, con el mismo chevrón |
-| **Menú de apartados** (añadido por la spec 020) | `<nav>` con enlaces de 44 px de alto, uno por vista y cada uno con su dirección; el activo lleva `aria-current="page"`, una línea izquierda de 3 px y peso 700. A la izquierda desde 900 px; por debajo, una fila por apartado, con su contador y un chevrón, bajo la vista de entrada. Un contador a 0 no se ve y cada contador se lee con su palabra |
+| **Línea** (spec 021, RF-21.18b y 21.21) | `.linea`: el texto a la izquierda (lo que es en 600; su valor, en gris) y, a la derecha, un enlace de texto o un botón secundario; 44 px de alto como mínimo, sin tarjetas dentro de la tarjeta. Lo vacío se junta en una fila («Aún vacío») y los enlaces legales van en otra, al pie |
+| **Pestañas de vista** (spec 021, RF-21.17) | `<nav>` con un enlace en píldora de 44 px por vista, cada uno con su dirección; el activo lleva `aria-current="page"`, relleno de acento y peso 700. Un contador a 0 no se ve y cada contador se lee con su palabra |
 | **De dónde sale cada línea** (añadido por la spec 017) | panel propio, fuera de los documentos, con un plegable «Ver las citas» cerrado de entrada; dentro, por documento (etiqueta en mono), una lista con la línea en tinta y debajo cada cita de la fuente en `blockquote` |
+| **Menú flotante** (spec 021, RF-21.10 a 21.15) | cinco destinos con icono y nombre: desde 900 px, a la izquierda, con la marca arriba y el tema abajo; por debajo, barra flotante abajo. El activo, en acento y peso 700 |
+| **Conversación** (spec 021, RF-21.9) | turnos en burbujas sin borde: la pregunta a la izquierda, en superficie; la respuesta a la derecha, en superficie-2, con «Editar» y «Borrar» como enlaces de texto |
 | **Chips** (spec 021, RF-21.25) | botones en píldora de 44 px; el elegido lleva `aria-pressed`, relleno de acento y peso 700. Un filtro puesto es una píldora con su «Quitar» |
 | **Panel lateral** (spec 021, RF-21.26) | `<dialog>` pegado a la derecha, de 32 rem como mucho (a pantalla completa en el móvil), con la cabecera y «Cerrar» fijos y las secciones plegables con su contador |
 | **Tarjeta de oferta** (spec 021, RF-21.27) | fondo de superficie, sombra leve y radio de panel, con el chevrón arriba a la derecha y el detalle plegado debajo |
@@ -116,18 +120,18 @@ mientras uno de estos sirva (RF-6.9).
 | **Aviso** | texto con `role="status"` (o `alert` si es un error; en su propia fila, sin flotar sobre lo de debajo, RF-21.7), con el color de error y nunca solo con color: el texto dice qué pasó |
 | **Tabla de datos** (admin) | cabeceras mono, filas sin línea, desplazamiento horizontal dentro de su caja en móvil |
 | **Documento** (CV y carta) | hoja de superficie con sombra leve, tipografía del cuerpo y anchura de lectura |
-| **Diferencias** | lo añadido, sobre superficie-2, en peso 600 y con «+» delante (`.linea-anadida`); lo quitado, tachado, en apagado y con «−» (`.linea-quitada`). Nunca solo con color (RF-6.7e) |
 | **Ventana** (añadida por la spec 008) | `<dialog class="ventana">` modal de ancho de lectura (60 rem como máximo), sin borde, radio de 20 px y sombra, cabecera con el título y «Cerrar» (secundario de 44 px), cuerpo con desplazamiento propio; con un documento (CV o carta), el documento ocupa todo el cuerpo (spec 011, T08o). Esc la cierra y el foco vuelve al botón que la abrió. Generaliza el visor de CV de Perfil |
 | **Barra de avance** (añadida por la spec 008) | pista de 6 px sin radio ni borde con relleno según el tema, `role="progressbar"` con `aria-valuenow`, mínimo y máximo, y encima una frase en mono con el porcentaje («Calculando la compatibilidad de las ofertas · 40 %»). Entre pasos avanza sola según lo que suele tardar la tarea, rápida al principio y cada vez más despacio, hacia el 95 %; si el % no cambia en 3 s, el relleno late; al volver de otra pestaña cuenta el tiempo fuera (RF-10.8c, D-035). El color nunca es la única señal. Sin animación si se pide reducir el movimiento |
-| **Aviso con dos acciones** (añadido por la spec 009) | fila con el texto a la izquierda y dos botones a la derecha, ambos de 44 px de alto (la acción que arregla y «Dar por visto»), separada por una línea inferior de 1 px. En móvil, el texto arriba y los botones debajo. Lleva el texto del aviso, nunca solo un color |
+| **Aviso con dos acciones** (añadido por la spec 009) | fila con el texto a la izquierda y dos botones a la derecha, ambos de 44 px de alto. En móvil, el texto arriba y los botones debajo. Lleva el texto del aviso, nunca solo un color |
+| **Tarea de «Por hacer»** (spec 020, RF-20.11) | una frase, un solo botón (de color solo el de la primera) y, como enlaces de texto, «Dar por visto» e «Ideas para medirlo» |
+| **Motivo junto al dato** (spec 020, RF-20.12) | zona en superficie-2 encima del dato al que se llega desde «Por hacer», con el foco; se quita al guardar o al cambiar de pestaña |
 | **Aviso con elección de longitud** (añadido por la spec 009) | el aviso con dos acciones con el texto arriba y las dos opciones debajo, de igual ancho («Mantener la longitud» y «Que Horma lo sintetice») |
 | **Lectores de «Cómo lo leerán»** (añadido por la spec 013) | dentro de un panel, una fila por lector: etiqueta en mono, una frase en tinta y peso 600 (en color de error si algo falla, con el texto diciendo qué) y debajo, si las hay, las mejoras en lista y «Leído antes de tus cambios» en apagado. Desde 901 px, la etiqueta a la izquierda (14 rem) y el texto a la derecha; en móvil, apiladas. Sin las palabras de RF-6.8 |
-| **Ideas para medirlo** (añadido por la spec 013) | dentro de un aviso de Perfil, un botón secundario de 44 px que abre debajo dos listas de preguntas con su título en mono («Para cualquier puesto» al momento, «Para este puesto» cuando llegan) y una línea apagada que dice que son solo preguntas y no entran en el CV. Se cierra con el mismo botón. En un aviso agrupado, una por experiencia, bajo su fila |
+| **Ideas para medirlo** (añadido por la spec 013) | enlace de texto en una tarea de «Por hacer» o en el motivo junto al dato, que abre debajo dos listas de preguntas con su título («Para cualquier puesto» al momento, «Para este puesto» cuando llegan) y una línea apagada que dice que son solo preguntas y no entran en el CV. Se cierra con el mismo enlace |
 | **Editor con formato** (añadido por la spec 013) | hoja editable sobre superficie-2 (tipografía del cuerpo, anchura de lectura), foco visible, `role="textbox"` con `aria-multiline` y `aria-label`; encima, para el CV, una fila de botones secundarios de 44 px («Negrita», «Lista», «Título»). La carta no lleva barra: solo párrafos. Lo pegado entra sin formato. Por dentro guarda el mismo Markdown |
 | **Selector de diseño** (añadido por la spec 013) | campo de selección de 44 px con su etiqueta encima («Diseño del PDF», en mono), de ancho máximo 24 rem, y debajo una línea apagada que describe el diseño elegido. Va junto a «Aprobar y descargar», a «Descargar CV/carta» y a «Descargar PDF» de Perfil, y Horma recuerda el último |
 | **Indicador de avance** (añadido por la spec 010) | Retirado: la cabecera no muestra ningún indicador; el avance se ve solo en la pantalla de la tarea, con la barra de avance (RF-10.8, spec 010) |
 | **Barra de rango** (añadida por la spec 011) | un solo control para un mínimo y un máximo: pista de 6 px sin borde, tramo elegido en el color de relleno, dos tiradores con zona táctil de 44 px y sus dos números en mono a los lados. El mínimo no pasa del máximo. Se maneja con el teclado (flechas) y cada tirador lleva su `aria-label`. Etiqueta encima, como un campo |
-| **Menú de apartados** (añadido por la spec 020, RF-20.16) | un `<nav>` con `aria-label` para moverse entre las vistas de una pantalla. Desde 900 px, columna de unos 14 rem a la izquierda de la vista: un enlace por apartado de al menos 44 px de alto, en el texto del cuerpo, con su contador a la derecha (tamaño fijo, RF-6.4b; sin contador a 0; con su palabra para el lector de pantalla); el activo lleva `aria-current="page"`, una línea izquierda de 3 px en tinta y peso 700. Por debajo de 900 px, una lista editorial con una fila por apartado, su contador y el chevrón; la vista abierta lleva el enlace «← Perfil» arriba |
 | **Botón de archivo** (añadido por la spec 011) | sigue la norma de los botones: primario si subir el archivo es la acción principal de la pantalla («Subir mi CV» en Ofertas, «Elegir archivos» en Perfil sin CV) y secundario si no («Subir archivos» en Perfil con CV) |
 
 Al pintar cualquier componente:
@@ -187,8 +191,8 @@ Ofertas (RF-10.6b).
   chevrones.
 - **RF-6.7c** El foco DEBERÁ verse siempre: contorno de 3 px en el color del texto, separado 2 px.
 - **RF-6.7d** — Sustituido por RF-21.2 (spec 021).
-- **RF-6.7e** El color NUNCA DEBERÁ ser la única señal: los puestos, las notas, los estados, las
-  diferencias y los avisos siempre llevan texto.
+- **RF-6.7e** El color NUNCA DEBERÁ ser la única señal: los puestos, las notas, los estados y los
+  avisos siempre llevan texto.
 - **RF-6.7f** CUANDO el sistema pida reducir el movimiento, los giros de chevrón y los despliegues
   NO DEBERÁN animarse.
 - **RF-6.7g** Sin desplazamiento horizontal de la página a 390 px; solo dentro de las tablas de admin.
