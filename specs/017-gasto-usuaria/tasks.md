@@ -202,7 +202,7 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
   - **Test:** con una respuesta que trae 700 tokens de pensamiento de 1.500, se guardan los dos; sin el desglose, nulo; una
     tanda del `matcher` guarda sus ofertas y los demás agentes, nulo; `primeras_notas_en` es la de la primera tanda y no
     cambia con la segunda; una tarea sin notas la deja nula; en un lote del catálogo también se guarda el pensamiento.
-  - Hecha (29-dic): columnas en la migración **0076**. El lote del catálogo ya lo guardaba por la puerta única.
+  - Hecha y fusionada (29-dic, #77, `b3755229`): columnas en la migración **0076**. El lote del catálogo ya lo guardaba por la puerta única.
 - [ ] T22 — Borrar y cancelar lotes (RF-17.45), primero con los del catálogo, que no llevan datos de usuarias.
   - **Test (cliente falso):** lo recogido y guardado se borra; si guardar falla, no se borra; un borrado que falla se
     repite en la vuelta siguiente y a las 24 h sale la alerta, sin identificadores; un lote en marcha se cancela y solo se
