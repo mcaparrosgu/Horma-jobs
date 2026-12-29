@@ -18,8 +18,18 @@ def exigir_destino(url: str) -> None:
         raise EnvioBloqueado("En modo prueba no se escribe a ningún portal real.")
 
 
+def _de_pruebas(direccion: str) -> bool:
+    pruebas = {d.strip().casefold() for d in ajustes().horma_correos_prueba.split(",") if d.strip()}
+    return direccion.strip().casefold() in pruebas
+
+
 def exigir_correo(direccion: str) -> None:
-    a = ajustes()
-    pruebas = {d.strip().casefold() for d in a.horma_correos_prueba.split(",") if d.strip()}
-    if a.horma_envio_modo != "real" and direccion.strip().casefold() not in pruebas:
+    if ajustes().horma_envio_modo != "real" and not _de_pruebas(direccion):
         raise EnvioBloqueado("En modo prueba solo se escribe a la lista de pruebas.")
+
+
+def exigir_correo_del_cobro(direccion: str) -> None:
+    """RF-19.13 (matiza RT-20): con el cobro en `real`, a la dirección de la cuenta; si no, solo a la lista de
+    pruebas, diga lo que diga `HORMA_ENVIO_MODO`."""
+    if ajustes().horma_cobro_modo.strip().lower() != "real" and not _de_pruebas(direccion):
+        raise EnvioBloqueado("Sin cobro real, solo se escribe a la lista de pruebas.")

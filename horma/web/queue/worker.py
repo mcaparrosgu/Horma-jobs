@@ -789,6 +789,7 @@ def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:
 def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
     if n := servicio_cobro.caducar(engine):
         log.info("Cobro: %s compras caducadas", n)
+    servicio_cobro.enviar_pendientes(engine)
 
 
 def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
