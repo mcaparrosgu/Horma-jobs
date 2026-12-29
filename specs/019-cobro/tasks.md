@@ -78,12 +78,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     «Ir al pago» desactivado hasta marcar las dos; la API rechaza la compra sin las dos; el importe sale del servidor
     aunque la página mande otro; se guardan los textos y versiones de las casillas y de las condiciones; CSRF y límite
     de ritmo; capturas.
-- [ ] T11 — Confirmar el pago por el aviso firmado y a la vuelta (RF-19.7, 19.8).
+- [x] T11 — Confirmar el pago por el aviso firmado y a la vuelta (RF-19.7, 19.8).
   - **Test:** el aviso activa el pase (encadenado si hay otro) o suma el paquete una sola vez, también repetido o fuera
     de orden; la vuelta antes del aviso activa y el aviso después no repite; firma mala, 400; importe o moneda
     distintos, nada y alerta; cancelada, fallida o caducada, «No se ha cobrado nada.»; la pendiente caduca a los 30
     minutos; capturas de la vuelta.
-  - Relevo: el aviso no pasa por `exigir_cobro`; `/comprar/hecho` va antes de `/comprar/{producto}`; confirmar con `confirmar_compra` en sesión de sistema; ver si tras comprar se retoman las candidaturas en espera o guardadas, como al canjear.
+  - Nota: el aviso no pasa por `exigir_cobro`; `/comprar/hecho` va antes de `/comprar/{producto}`; confirmar con `confirmar_compra` en sesión de sistema. Capturas de la vuelta hechas el 29-dic.
 - [x] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
   - **Test:** sale una vez por compra, con todo lo de RF-19.10 (también el modelo de formulario y el enlace a la
     factura); con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
@@ -95,10 +95,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     la frase de S16 en lugar del botón; confirmar acaba el pase y adelanta el encadenado, o recorta el paquete; pide la
     devolución con clave de idempotencia; el acuse sale con fecha y hora; los códigos de pase no tienen desistimiento;
     capturas.
-  - Relevo (29-dic): T11 construida; su casilla espera las capturas de la vuelta (`comprar-hecho-*`, ya en
-    `tests/capturas.js`) y repetir `cuenta-borrar-compras` (comillas «»). Docker `--build` y navegador, con el
-    «adelante» de la coordinadora, ya pedido. En los tests del cobro, no uses `ana@ejemplo.test` (choca con los de
-    «Avísame»). Al volver de Stripe, una compra `desistida` va a `/cuenta`.
+  - Nota: en los tests del cobro, no uses `ana@ejemplo.test` (choca con los de «Avísame»). Al volver de Stripe, una
+    compra `desistida` va a `/cuenta`. Ver si tras comprar se retoman las candidaturas en espera o guardadas, como al canjear.
 - [ ] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
   - **Test:** una devolución que falla se reintenta y a las 24 h crea la alerta; `charge.refunded` hecho en el panel
     acaba el pase o quita el paquete sin otro correo; `charge.dispute.created` crea una alerta sin identificadores.
