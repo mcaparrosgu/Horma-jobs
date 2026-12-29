@@ -125,8 +125,8 @@ def al_borrar(engine: Engine, usuaria_id: int) -> str | None:
             "where usuaria_id = :u and origen = 'compra' and hasta > now())"), {"u": usuaria_id}).one()
     if not saldo and not hasta:
         return None
-    paquete = (f"{'la candidatura que te queda' if saldo == 1 else f'las {saldo} candidaturas que te quedan'} "
-               "del paquete") if saldo else None
+    quedan = "la candidatura que te queda" if saldo == 1 else f"las {saldo} candidaturas que te quedan"
+    paquete = f"{quedan} del paquete" if saldo else None
     if hasta:
         pase = f"tu pase, activo hasta el {presupuesto.fecha(hasta)}"
         pierde = f"{pase}, y {paquete}" if paquete else pase
