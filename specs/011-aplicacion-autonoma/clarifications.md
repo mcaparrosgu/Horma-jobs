@@ -320,3 +320,11 @@ Si hay captcha, si el formulario tiene varios pasos o pide cuenta o código por 
   lee el correo de una empresa a la que has enviado solo para decir si es una confirmación, una entrevista, un rechazo
   o te piden información. Se le envía sin tu nombre completo ni tu contacto; lee el resto del mensaje, que puede llevar
   el nombre de quien lo firma.»
+
+## Bloque J · supuestos al construir (29-dic; D-262)
+- **Nombre, apellidos, correo y privacidad** cuentan como obligatorios aunque la página no lo marque: sin ellos no hay
+  candidatura. Con más de dos palabras en el nombre no se parte: se pregunta. Salen solo del contacto, así que la
+  pregunta **vuelve en cada envío** (también a quien tiene dos apellidos).
+- **La privacidad** se marca solo si su texto es un acuse (RF-11.8); si consiente algo más, decide el usuario. Las casillas
+  de futuras vacantes y SMS quedan sin marcar.
+- **Una pregunta de varias casillas** se contesta con una sola opción.

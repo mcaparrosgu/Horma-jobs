@@ -138,6 +138,8 @@ class _Resolver:
 
     def campo(self, c: Campo) -> None:
         d, e = self.d, _etiqueta(c)
+        if c.fijo:
+            return self.fijo(c)
         if c.tipo == "casilla":
             return self.casilla(c)
         if _ART9.search(e):
@@ -179,6 +181,19 @@ class _Resolver:
         if c.tipo == "texto_largo" and _CARTA.search(e) and d.documentos.get("carta_texto"):
             return self.pon(c, d.documentos["carta_texto"], "documento")
         self.propia(c)
+
+    def fijo(self, c: Campo) -> None:
+        """Lo que el adaptador reconoció por su nombre interno (RF-11.39): la etiqueta no decide nada."""
+        d = self.d
+        if c.fijo == "correo":
+            return self.o_para(c, d.direccion, "direccion")
+        if c.fijo in ("cv", "carta", "carta_texto"):
+            return self.o_para(c, d.documentos.get(c.fijo), "documento")
+        if c.fijo in ("nombre_pila", "apellidos"):
+            valor = _nombre(d.contacto, "pila" if c.fijo == "nombre_pila" else "apellidos")
+        else:
+            valor = getattr(d.contacto, c.fijo)  # teléfono o ciudad
+        self.o_para(c, valor, "contacto")
 
     def casilla(self, c: Campo) -> None:
         if not c.obligatorio:

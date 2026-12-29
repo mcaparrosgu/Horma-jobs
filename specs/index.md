@@ -38,7 +38,7 @@ Formato: carpeta — qué es. **Estado.**
 - `008-portada-ofertas/` — landing, catálogo, puntuación sin botón y avance con %. **Cerrada.**
 - `009-cv-maestro-entrevista/` — huecos, avisos y puestos sugeridos (9a); la entrevista (9b) es la 016. **9a, cerrada; 9b, retirada.**
 - `010-simplificacion/` — 4 pantallas y 4 clics, candidatura sin CV base, un agente por oferta, gasto y orden interno. **Cerrada.**
-- `011-aplicacion-autonoma/` — medición de destinos (parte 1), envío y correo en modo prueba (parte 2) y envío real (parte 3). **Parte 1, cerrada; parte 2, construida salvo las alertas (bloque I), con seguir respuestas (G2) apagado (#68); faltan los dos lotes de Mar (T30 y T47); parte 3: canal de Teamtailor sobre una copia (bloque J), firmado, sin construir; envío real, sin especificar.**
+- `011-aplicacion-autonoma/` — medición de destinos (parte 1), envío y correo en modo prueba (parte 2) y envío real (parte 3). **Parte 1, cerrada; parte 2, construida salvo las alertas (bloque I), con seguir respuestas (G2) apagado (#68); faltan los dos lotes de Mar (T30 y T47); parte 3: canal de Teamtailor sobre una copia (bloque J), construido (#76), falta el lote de Mar; envío real, sin especificar.**
 - `012-matcher-puestos/` — `matcher` y puestos afines. **Cerrada, medida sin aprobar; parte 2, medida y no publicada (D-452).**
 - `013-calidad-cv-carta/` — calidad de CV y carta, con PDF comprobado. **Cerrada.**
 - `014-ingesta-vigilancia/` — ingesta programada, conectores, vigilancia y búsqueda por lugar (pasos 5 y 5b). **Paso 5, cerrado; paso 5b, en construcción: bloques I y J (lector de enlaces, #66), construidos.**

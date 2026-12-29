@@ -1,11 +1,18 @@
 """RT-20: mientras `HORMA_ENVIO_MODO` no valga `real`, solo existe el portal de mentira y solo sale correo a
 la lista de pruebas. Todo canal y todo buzón pasan por aquí antes de tocar nada."""
+from urllib.parse import urlsplit
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from horma.config import ajustes
 from horma.schemas.envio import PORTAL
 from horma.web.repositories import contacto as repo_contacto
+
+# RF-11.42: los portales reales a los que se puede escribir, por nombre de host. Vacía a propósito: ningún
+# ajuste, variable, pantalla ni dato la amplía. Añadir un portal pide un PR con el «sí» del abogado (DEP-04)
+# y el OK de Mar.
+PORTALES_REALES: frozenset[str] = frozenset()
 
 
 class EnvioBloqueado(Exception):
@@ -20,6 +27,8 @@ def exigir_destino(url: str) -> None:
         return
     if modo != "real":
         raise EnvioBloqueado("En modo prueba no se escribe a ningún portal real.")
+    if (urlsplit(url).hostname or "").casefold() not in PORTALES_REALES:
+        raise EnvioBloqueado("Ese portal real no está admitido (RF-11.42).")
 
 
 def exigir_correo(direccion: str) -> None:

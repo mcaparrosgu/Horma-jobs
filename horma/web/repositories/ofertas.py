@@ -240,6 +240,18 @@ def vigencia_para_redactar(s: Session, oferta_id: int) -> dict:
         {"i": oferta_id}).mappings().one())
 
 
+def conectores_de(s: Session, ids: list[int]) -> dict[int, str]:
+    """El conector de la fuente que leyó cada oferta (RF-11.41b); no salen las que no tienen fuente ni las
+    propias, que la sesión de sistema no ve. `fuentes` solo la lee el sistema."""
+    return dict(s.execute(text(
+        "select o.id, f.conector from ofertas o join fuentes f on f.id = o.fuente_id "
+        "where o.id = any(cast(:ids as int[]))"), {"ids": list(ids)}).all())
+
+
+def conector_de(s: Session, oferta_id: int) -> str | None:
+    return conectores_de(s, [oferta_id]).get(oferta_id)
+
+
 def para_original(s: Session, oferta_id: int) -> dict | None:
     """Lo que decide si se lee la original al preparar una candidatura (RF-13.36): dirección, marcas de
     extracto o «sin copiar», si es propia y si ya no está abierta."""
@@ -504,10 +516,12 @@ def listar(s: Session, limite: int = 200) -> list[dict]:
     return [dict(f) for f in filas]
 
 
-def urls_catalogo(s: Session) -> list[str | None]:
-    """La dirección de cada oferta del catálogo común (sin las propias de las usuarias)."""
-    filas = s.execute(text("select url from ofertas where usuaria_id is null order by id")).all()
-    return [u for (u,) in filas]
+def urls_catalogo(s: Session) -> list[tuple[str | None, str | None]]:
+    """(dirección, conector de su fuente) de cada oferta del catálogo común (sin las propias)."""
+    filas = s.execute(text(
+        "select o.url, f.conector from ofertas o left join fuentes f on f.id = o.fuente_id "
+        "where o.usuaria_id is null order by o.id")).all()
+    return [(u, c) for u, c in filas]
 
 
 def por_estado(s: Session) -> dict[str, int]:

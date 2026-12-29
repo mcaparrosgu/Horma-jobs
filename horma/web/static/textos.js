@@ -303,6 +303,10 @@ const TEXTOS = {
       nunca: "Sin comprobar",
       reactivar: "Reactivar",
       columnas: ["Portal", "Estado", "Última comprobación", "Último fallo"],
+      nombres: {
+        mentira: "Portal de mentira",
+        teamtailor: "Copia de Teamtailor",
+      },
     },
     registro: {
       titulo: "Envíos",
@@ -331,7 +335,10 @@ const TEXTOS = {
       cifrado: "No se guarda a la vista",
       documentos: { cv: "CV (PDF)", carta: "Carta (PDF)", captura: "Captura" },
       politica: "Política de la empresa",
-      canal: "Canal: portal de mentira",
+      canales: {
+        mentira: "Canal: portal de mentira",
+        teamtailor: "Canal: copia de Teamtailor",
+      },
       enviadaEl: (f) => `Enviada el ${f}`,
       coste: (c) => `Coste: ${c.toFixed(3)} USD`,
       enlace: "Abrir la oferta",
