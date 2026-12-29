@@ -83,10 +83,12 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     de orden; la vuelta antes del aviso activa y el aviso después no repite; firma mala, 400; importe o moneda
     distintos, nada y alerta; cancelada, fallida o caducada, «No se ha cobrado nada.»; la pendiente caduca a los 30
     minutos; capturas de la vuelta.
+  - Relevo: el aviso no pasa por `exigir_cobro`; `/comprar/hecho` va antes de `/comprar/{producto}`; confirmar con `confirmar_compra` en sesión de sistema; ver si tras comprar se retoman las candidaturas en espera o guardadas, como al canjear.
 - [ ] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
   - **Test:** sale una vez por compra, con todo lo de RF-19.10 (también el modelo de formulario y el enlace a la
     factura); con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
     `HORMA_ENVIO_MODO` siga en `prueba`; `invoice.finalized` guarda el enlace si llega después.
+  - Relevo: la dirección de la cuenta es `contacto.correo` (D-409), leída con `sesion_de` (el sistema no lee `usuarias`); hace falta un envío propio en `web/correo_usuaria.py`.
 - [ ] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).
   - **Test:** «Tus compras» tras «Esta sesión», solo con compras; «Desistir del contrato aquí» los días 1 a 14 y no el
     15; la cuenta de RF-19.17 con 0, 1, 3, 19 y 20 usadas y con dos paquetes (del más antiguo al más nuevo); con 0 €,
@@ -96,6 +98,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
   - **Test:** una devolución que falla se reintenta y a las 24 h crea la alerta; `charge.refunded` hecho en el panel
     acaba el pase o quita el paquete sin otro correo; `charge.dispute.created` crea una alerta sin identificadores.
+  - Relevo: `alertas._enviar_pendientes_de_ingesta` no manda por correo los tipos `cobro%`: añadirlos.
 - [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
