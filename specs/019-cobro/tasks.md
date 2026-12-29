@@ -84,11 +84,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     distintos, nada y alerta; cancelada, fallida o caducada, «No se ha cobrado nada.»; la pendiente caduca a los 30
     minutos; capturas de la vuelta.
   - Relevo: el aviso no pasa por `exigir_cobro`; `/comprar/hecho` va antes de `/comprar/{producto}`; confirmar con `confirmar_compra` en sesión de sistema; ver si tras comprar se retoman las candidaturas en espera o guardadas, como al canjear.
-- [ ] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
+- [x] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
   - **Test:** sale una vez por compra, con todo lo de RF-19.10 (también el modelo de formulario y el enlace a la
     factura); con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
     `HORMA_ENVIO_MODO` siga en `prueba`; `invoice.finalized` guarda el enlace si llega después.
-  - Relevo: la dirección de la cuenta es `contacto.correo` (D-409), leída con `sesion_de` (el sistema no lee `usuarias`); hace falta un envío propio en `web/correo_usuaria.py`.
+  - El enlace «Ver la factura» de «Tus compras», en T13. Sin enlace de factura, el correo espera 10 minutos.
 - [ ] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).
   - **Test:** «Tus compras» tras «Esta sesión», solo con compras; «Desistir del contrato aquí» los días 1 a 14 y no el
     15; la cuenta de RF-19.17 con 0, 1, 3, 19 y 20 usadas y con dos paquetes (del más antiguo al más nuevo); con 0 €,
