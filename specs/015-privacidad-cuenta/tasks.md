@@ -258,7 +258,7 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
 - [x] T24 — Migración: `correo_ofertas` y `correo_ofertas_ultimo` en los ajustes de la usuaria; consentimiento
   `correo_ofertas`.
   - **Test:** `nunca` de fábrica; en el registro de tablas con dueña; «Descargar mis datos» lo incluye.
-- [ ] T25 — Apartado en «Cuenta» (RF-15.29).
+- [x] T25 — Apartado en «Cuenta» (RF-15.29).
   - **Test:** encender pide el consentimiento con su texto y marca «Cada semana»; sin correo de contacto, el aviso y el
     enlace a «Tu perfil»; apagar lo retira; capturas a 1280 y 390 px, en claro y en oscuro.
 - [x] T26 — Periódica `correo_ofertas` (RF-15.30, 15.31, 15.34).
