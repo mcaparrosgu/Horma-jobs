@@ -75,8 +75,12 @@ const avisame = (ctx) => ctx.route('**/api/avisame', (r) => r.fulfill({ json: { 
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
   puntuar_sola_agotado: false, puntuar_ahora: true, guardadas: null, compra: null, ...mas,
   candidaturas: { usadas: 12, total: 20, quedan: 8, paquete: 0, pase_hasta: '2027-01-07', pase_acabo: null, ...candidaturas } });
+// Spec 019: los botones de compra, como los manda `GET /api/uso` con el cobro encendido.
+const COMPRAR = (producto, texto) => ({ producto, texto, url: `/comprar/${producto}` });
+const SIN_NADA = [COMPRAR('paquete', '5 candidaturas · 3,99 €'), COMPRAR('pase', 'Pase de 30 días · 12,99 €')];
+const ANADIR = [COMPRAR('paquete', 'Añadir 5 candidaturas · 3,99 €')];
 const uso = (datos) => async (ctx) => ctx.route('**/api/uso', (r) => r.fulfill({ json: datos }));
-const SIN_PLAN = USO({ plan: 'gratuito', aviso: 'sin_plan', puntuar_ahora: false }, { usadas: 0, total: 0, quedan: 0, pase_hasta: null, pase_acabo: '2027-01-07' });
+const SIN_PLAN = USO({ plan: 'gratuito', aviso: 'sin_plan', puntuar_ahora: false, compra: SIN_NADA }, { usadas: 0, total: 0, quedan: 0, pase_hasta: null, pase_acabo: '2027-01-07' });
 const DIA = USO({ aviso: 'dia', margen: 'dia', vuelve: '2026-12-11', puntuar_ahora: false });
 // La primera candidatura del tablero, en espera o guardada.
 const enEspera = (datos, espera) => async (ctx) => {
@@ -150,7 +154,7 @@ const envioForzado = (cambios) => async (ctx) => ctx.route('**/api/envio', async
 const pantallas = (candidatura) => [
   ['uso-pase', '/candidaturas', { preparar: uso(USO()) }],
   ['uso-pocas', '/candidaturas', { preparar: uso(USO({ aviso: 'quedan_pocas' }, { usadas: 16, quedan: 4 })) }],
-  ['uso-agotadas', '/candidaturas', { preparar: uso(USO({ aviso: 'agotadas' }, { usadas: 20, quedan: 0 })) }],
+  ['uso-agotadas', '/candidaturas', { preparar: uso(USO({ aviso: 'agotadas', compra: ANADIR }, { usadas: 20, quedan: 0 })) }],
   ['uso-paquete', '/candidaturas', { preparar: uso(USO({}, { paquete: 3, quedan: 11 })) }],
   ['uso-gratuito', '/candidaturas', { preparar: uso(SIN_PLAN) }],
   ['uso-canje', '/candidaturas', { preparar: uso(SIN_PLAN), accion: pulsar('#uso button:has-text("Tengo un código")') }],
@@ -159,6 +163,16 @@ const pantallas = (candidatura) => [
   ['uso-ofertas-dia', '/ofertas', { preparar: ofertaSinCandidatura(DIA) }],
   ['uso-ofertas-gratuito', '/ofertas', { preparar: ofertaSinCandidatura(SIN_PLAN), accion: pulsar('button:has-text("Preparar candidatura"):visible') }],
   ['uso-perfil-dia', '/perfil', { preparar: uso(DIA) }],
+  ['uso-ofertas-agotadas', '/ofertas',
+    { preparar: ofertaSinCandidatura(USO({ aviso: 'agotadas', compra: ANADIR }, { usadas: 20, quedan: 0 })) }],
+  ['comprar-pase', '/comprar/pase'],
+  ['comprar-pase-marcadas', '/comprar/pase', { accion: async (p) => {
+    await p.check('#empezar-ya');
+    await p.check('#sabe');
+  } }],
+  ['comprar-paquete', '/comprar/paquete'],
+  ['cuenta-borrar-compras', '/cuenta', { preparar: responde('**/api/cuenta/baja', { pierdes: 'Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".' }),
+    accion: pulsar('#borrar') }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],
   ['perfil-sin-cv', '/perfil', { preparar: responde('**/api/perfil', SIN_CV) }],
