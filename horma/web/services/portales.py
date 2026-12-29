@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Engine
 
 from horma.config import ajustes
+from horma.schemas.envio import COPIAS
 from horma.tools.resolver_destino import resolver_destino
 from horma.web import alertas
 from horma.web.canales.base import FalloDeRed
@@ -18,14 +19,13 @@ from horma.web.repositories import envios as repo
 log = logging.getLogger("horma.envios")
 MENTIRA = "mentira"
 TEAMTAILOR = "teamtailor"
-# Dónde vive la copia de cada portal dentro del portal de prueba (RF-11.38); la variante la fija el ajuste.
-COPIAS = {MENTIRA: "", TEAMTAILOR: "teamtailor/"}
 FALLOS_PARA_PAUSAR = 2
 EN_PAUSA = "El portal ha cambiado o no responde: este envío lo haces tú."
 # Lo que el adaptador de cada portal da por hecho: sin esto no sabe rellenarlo.
-FORMA = {MENTIRA: {"nombre": "texto", "correo": "correo", "cv": "archivo"}}
-# Los portales que la vigilancia comprueba cada día (RF-11.23): el de Teamtailor entra con su copia (T60).
-VIGILADOS = (MENTIRA,)
+FORMA = {MENTIRA: {"nombre": "texto", "correo": "correo", "cv": "archivo"},
+         TEAMTAILOR: {"candidate[first_name]": "texto", "candidate[last_name]": "texto",
+                      "candidate[email]": "correo", "candidate_resume_remote_url": "archivo"}}
+VIGILADOS = (MENTIRA, TEAMTAILOR)   # los que la vigilancia comprueba cada día (RF-11.23)
 
 
 def portal_de(url: str | None, conector: str | None = None) -> str:

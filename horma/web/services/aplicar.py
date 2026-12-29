@@ -40,6 +40,7 @@ CERROJO = 1800120
 SIN_RED = "El portal no respondió. No se ha enviado nada."
 SIN_PREPARAR = "No se ha podido preparar este envío."
 CAPTCHA = "El portal pide un captcha: este envío lo haces tú."
+SIN_SOPORTE = "El formulario pide algo que Horma no sabe rellenar: este envío lo haces tú."
 
 
 class Parado(Exception):
@@ -200,7 +201,11 @@ def ejecutar(estado: dict, proveedor: Proveedor | None = None, por: Canal | None
         return {**estado, "sin_red": True}
     if formulario.captcha:
         return {**estado, "captcha": True}
+    if formulario.sin_soporte:
+        return {**estado, "sin_soporte": True}
     estado["datos"].documentos = {k: f"{k}.pdf" for k, v in (("cv", cv), ("carta", carta)) if v}
+    if carta:   # la misma carta, para un portal que la pide escrita (RF-11.39)
+        estado["datos"].documentos["carta_texto"] = c["carta_contenido"].strip()
     hechas = [Respuesta.model_validate(r) for r in estado["envio"]["respuestas"] if r["origen"] == "tuya"]
     salida = flujo_aplicar.crear(proveedor=proveedor).run(
         {"formulario": formulario, "datos": estado["datos"], "cv": estado["cv_maestro"], "hechas": hechas})
@@ -250,6 +255,8 @@ def guardar(s: Session, usuaria_id: int, estado: dict) -> None:
                 "preparado_en": repo.hora_de_la_base(s)}
     if estado.get("captcha"):
         return _cambiar(s, envio, "enviala_tu", motivo=CAPTCHA, pendientes=[], **comunes)
+    if estado.get("sin_soporte"):
+        return _cambiar(s, envio, "enviala_tu", motivo=SIN_SOPORTE, pendientes=[], **comunes)
     if estado.get("sin_red"):
         return _cambiar(s, envio, "pendiente_de_ti", pendientes=[_pausa("red", SIN_RED, "aviso")], **comunes)
 
@@ -346,6 +353,9 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
             formulario = por.leer_formulario(url)
             if formulario.captcha:
                 destino, motivo = "enviala_tu", CAPTCHA
+                break
+            if formulario.sin_soporte:
+                destino, motivo = "enviala_tu", SIN_SOPORTE
                 break
             if _faltan(formulario, respuestas):
                 destino = "preparando"   # el formulario ha cambiado: se vuelve a rellenar
