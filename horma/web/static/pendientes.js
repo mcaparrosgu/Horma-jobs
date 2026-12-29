@@ -110,6 +110,7 @@ function bloqueEnvio(envio, bloque) {
   const cuando = envio.estado === "en_tanda" ? ` · ${cuandoSale(bloque)}` : "";
   caja.append(nodo("p", t.estados[envio.estado] + cuando + (envio.motivo ? `: ${envio.motivo}` : "")));
   if (envio.modo === "prueba") caja.append(nodo("p", t.prueba, "suave"));
+  if (envio.respuesta) caja.append(respuestaDeLaEmpresa(envio));
   if (envio.estado === "enviala_tu" && envio.url) caja.append(enlaceNuevo(t.enlace, envio.url));
 
   const d = nodo("details");
@@ -132,6 +133,21 @@ function bloqueEnvio(envio, bloque) {
   if (envio.estado === "en_tanda") caja.append(controlParar(envio));
   if (["enviada", "sin_confirmar"].includes(envio.estado)) caja.append(controlRetirar(envio, bloque));
   return caja;
+}
+
+// La etiqueta del correo de la empresa y «Deshacer», en la fila de su envío (RF-11.19b; D-441).
+function respuestaDeLaEmpresa(envio) {
+  const t = TEXTOS.envio.registro;
+  const deshacer = botonDePendiente(t.deshacer, "boton-texto", async (b) => {
+    b.disabled = true;
+    const r = await api(`/api/envio/respuestas/${envio.respuesta_id}/deshacer`, { metodo: "POST" });
+    if (!r.ok) { b.disabled = false; return avisar(r.motivo, true); }
+    await cargar();
+  });
+  const clase = envio.respuesta === "rechazo" ? "estado apagado" : "estado bien";
+  const linea = nodo("div", null, "respuesta-empresa");
+  linea.append(nodo("span", t.respuestas[envio.respuesta], clase), deshacer);
+  return linea;
 }
 
 // «Parar» una (RF-11.22c): antes de la tanda se cancela; después, el texto para retirarla lo manda ella.

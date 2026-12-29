@@ -313,3 +313,6 @@ Si hay captcha, si el formulario tiene varios pasos o pide cuenta o código por 
 - **Sin margen de gasto**, el correo queda sin etiqueta; su copia ya le ha llegado. Tope por correo: 0,02 USD.
 - **Al modelo** van el asunto y el cuerpo, con un máximo de 20.000 caracteres; nunca enlaces abiertos ni adjuntos.
 - **«Deshacer»** no pisa lo que se cambió a mano después.
+- **El aviso es la etiqueta** de la fila del envío (D-441: sin correo aparte).
+- **«Piden información» sale de «Te toca»** al pasar la candidatura a entrevista o cerrada, al llegar otra respuesta
+  o con «Deshacer»; no hay botón «ya he contestado» (a confirmar con Mar).
