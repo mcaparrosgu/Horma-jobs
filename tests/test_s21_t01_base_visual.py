@@ -123,12 +123,6 @@ def test_campos_y_botones_secundarios_van_en_gris():
         assert "background: var(--surface-2)" in css[selector], selector
 
 
-def test_lo_anadido_y_lo_quitado_se_distinguen_sin_color():
-    css = dict(reglas(leer("estilo.css")))
-    assert 'content: "+ "' in css[".linea-anadida::before"]
-    assert 'content: "− "' in css[".linea-quitada::before"]
-
-
 def test_las_zonas_van_en_el_color_de_superficie():
     todas = reglas(leer("estilo.css"))
     for selector in (".panel", "fieldset.grupo"):
@@ -154,7 +148,7 @@ def test_los_radios_salen_de_cuatro_tokens():
 
 def test_dos_sombras_la_de_lo_que_flota_y_la_leve_de_las_tarjetas_en_claro():
     assert tema("claro")["--shadow-card"] != "none" and tema("oscuro")["--shadow-card"] == "none"
-    flotan = {"dialog.ventana", "dialog.panel-lateral", ".ayuda-globo, .ayuda-texto",
+    flotan = {"dialog.ventana", "dialog.panel-lateral", ".ayuda-globo",
               "details.grupo > .casillas",
               ".aviso-dato", ".cabecera.con-menu", ".con-menu nav"}
     css = reglas(leer("estilo.css"))

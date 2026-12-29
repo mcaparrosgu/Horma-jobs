@@ -193,7 +193,7 @@ def test_secciones_de_perfil_son_desplegables_cerrados_con_su_numero():
             '"certificaciones",\n'
             '                   "actividades", "otros"]') in js
     assert 'id="cvs-subidos"' in leer("perfil.html") and 'id="n-cvs"' in leer("perfil.html")
-    assert 'nodo(plegable ? "details" : "section"' in js
+    assert 'nodo("details", null, "seccion-plegable")' in js
     assert 'nodo("span", String(hijos.length), "estado")' in js
     assert "s.open = abiertas.has(clave)" in js   # cerrados salvo que ella los abriera
     assert 'addEventListener("toggle"' in js

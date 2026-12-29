@@ -22,29 +22,35 @@
     <h1 class="titulo-pantalla">Cuenta</h1>
     <p id="aviso" role="status"></p>
 
-    <p class="enlace-pagina"><a class="boton secundario" href="/envio-automatico">Envío automático</a></p>
-
-    <section class="panel" aria-labelledby="t-sesion">
-      <h2 id="t-sesion" class="etiqueta-mono">Sesión</h2>
-      <p id="cuenta-entrada">Has entrado con tu cuenta de Google.</p>
-      <div id="codigo"></div>
-      <div class="fila">
-        <button id="salir" class="secundario" type="button">Salir</button>
+    <section class="panel linea cuenta-quien" aria-labelledby="cuenta-quien">
+      <div>
+        <h2 id="cuenta-quien">Tu cuenta</h2>
+        <p id="cuenta-entrada" class="suave">Has entrado con tu cuenta de Google.</p>
       </div>
+      <button id="salir" class="secundario" type="button">Salir</button>
     </section>
 
-    <!-- Aquí, entre los dos bloques, van «Tus compras» (RF-19.14) y «Correo con tus ofertas nuevas» (RF-15.29) cuando existan. -->
+    <section class="panel" aria-labelledby="t-horma">
+      <h2 id="t-horma" class="etiqueta-mono">Tu Horma</h2>
+      <div class="linea">
+        <p class="dato">Envío automático <span id="envio-estado" class="suave"></span></p>
+        <a class="boton boton-texto" href="/envio-automatico" aria-label="Ajustar el envío automático">Ajustar</a>
+      </div>
+      <div id="codigo"></div>
+    </section>
+
+    <!-- Aquí, antes de «Privacidad y datos», van «Tus compras» (RF-19.14) y «Correo con tus ofertas nuevas» (RF-15.29) cuando existan. -->
 
     <section class="panel" aria-labelledby="t-privacidad">
       <h2 id="t-privacidad" class="etiqueta-mono">Privacidad y datos</h2>
-      <h3>Tus consentimientos</h3>
       <div id="consentimientos"></div>
-
-      <h3>Tus datos</h3>
-      <p class="suave">Descarga todo lo que Horma guarda de ti, o borra tu cuenta.</p>
-      <div class="acciones-datos">
-        <a class="boton secundario" href="/api/cuenta/descarga" download>Descargar mis datos</a>
-        <button type="button" id="borrar" class="secundario">Borrar mi cuenta</button>
+      <div class="linea">
+        <p class="dato">Descargar mis datos</p>
+        <a class="boton boton-texto" href="/api/cuenta/descarga" download aria-label="Descargar mis datos">Descargar</a>
+      </div>
+      <div class="linea">
+        <p class="dato">Borrar mi cuenta</p>
+        <button type="button" id="borrar" class="boton-texto" aria-label="Borrar mi cuenta">Borrar</button>
       </div>
       <div id="confirmar" hidden>
         <p>Tu cuenta se cierra ahora y se borra del todo a los 30 días. Hasta entonces puedes recuperarla entrando
@@ -55,9 +61,7 @@
           <button type="button" id="cancelar" class="secundario">Cancelar</button>
         </div>
       </div>
-
-      <h3>Información legal</h3>
-      <ul class="lista-enlaces">
+      <ul class="enlaces-legales" aria-label="Información legal">
         <li><a href="/privacidad">Política de privacidad</a></li>
         <li><a href="/proveedores">Proveedores que tratan tus datos</a></li>
         <li><a href="/condiciones">Condiciones de uso</a></li>

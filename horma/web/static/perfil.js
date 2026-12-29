@@ -29,7 +29,6 @@ let idiomasValidos = [];
 let perfilActual = null;
 let maestroActual = "";
 let temporizador = null;
-let avisosActuales = [];   // los avisos de «Tu perfil» (RF-20.12)
 let leyendo = false;   // ya se enseñó la barra «Estamos leyendo tu CV»
 let barraLectura = null;   // esa barra, que se conserva entre consultas
 let subiendoLote = false;   // hay un lote en camino: la barra no se quita aunque aún no haya tarea (RF-10.18h)
@@ -151,16 +150,22 @@ async function cambiarPerfil(ruta, metodo, cuerpo) {
 const CAMPOS_CONTACTO = [["nombre", "Tu nombre", "text", "name"], ["correo", "Correo", "email", "email"], ["telefono", "Teléfono", "tel", "tel"],
   ["ciudad", "Ciudad", "text", "address-level2"], ["linkedin", "LinkedIn (opcional)", "url", "url"]];
 
+// Una línea de «Tus datos» (RF-21.18b): qué es, su valor y, al final, su enlace.
+function linea(titulo, valor) {
+  const fila = nodo("div", null, "linea");
+  const texto = nodo("p", null, "dato");
+  texto.append(titulo);
+  if (valor) texto.append(nodo("span", ` · ${valor}`, "suave"));
+  fila.append(texto);
+  return fila;
+}
+
 function filaContacto(contacto) {
   const caja = nodo("div", null, "contacto");
-  const fila = nodo("div", null, "fila");
-  const texto = nodo("p", null, "dato");
-  texto.append(nodo("strong", "Tu nombre y contacto: "));
   const puesto = CAMPOS_CONTACTO.map(([k]) => contacto[k]).filter(Boolean);
-  texto.append(puesto.length ? puesto.join(" · ") : "aún sin escribir");
-  if (!puesto.length) texto.className = "suave";
-  fila.append(texto);
-  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir nombre y contacto", "secundario");
+  const resto = contacto.nombre ? puesto.filter((x) => x !== contacto.nombre) : puesto;
+  const fila = linea(contacto.nombre || "Tu nombre y contacto", puesto.length ? resto.join(" · ") : "aún sin escribir");
+  const abrir = nodo("button", puesto.length ? "Modificar" : "Añadir nombre y contacto", "boton-texto");
   abrir.type = "button";
   abrir.addEventListener("click", () => {
     abrir.hidden = true;
@@ -301,7 +306,7 @@ function pregunta(p, i) {
   descartar.type = "button";
   descartar.className = "boton-texto";   // un botón por fila (RF-20.11): «Dar por visto» pasa a botón de texto (D-262)
   descartar.addEventListener("click", () => responder(null));
-  acciones.append(descartar);
+  acciones.prepend(descartar);   // «Responder», a la derecha
   li.append(acciones);
   return li;
 }
@@ -428,25 +433,19 @@ function botonAnadir(clave, ul) {
   return fila;
 }
 
-// Estas se pliegan, cerradas, con su número en el título (RF-7.5d). Lo abierto sobrevive a guardar.
+// Todas las secciones se pliegan, cerradas; estas, con su número (RF-7.5d). Lo abierto sobrevive a guardar.
 const PLEGABLES = ["experiencias", "formacion", "idiomas", "habilidades", "proyectos", "certificaciones",
                    "actividades", "otros"];
 const abiertas = new Set();
 
 function seccion(titulo, hijos, clave) {
-  const plegable = PLEGABLES.includes(clave);
-  const s = nodo(plegable ? "details" : "section", null, plegable ? "leer seccion-plegable" : null);
-  if (plegable) {
-    const resumen = nodo("summary", titulo);
-    resumen.append(nodo("span", String(hijos.length), "estado"));
-    s.append(resumen);
-    s.dataset.seccion = clave;
-    s.open = abiertas.has(clave);
-    s.addEventListener("toggle", () => { if (s.open) abiertas.add(clave); else abiertas.delete(clave); });
-  } else {
-    s.append(nodo("h3", titulo, "subtitulo"));
-    s.dataset.seccion = clave;
-  }
+  const s = nodo("details", null, "seccion-plegable");
+  const resumen = nodo("summary", titulo);
+  if (PLEGABLES.includes(clave)) resumen.append(nodo("span", String(hijos.length), "estado"));   // las listas, con número
+  s.append(resumen);
+  s.dataset.seccion = clave;
+  s.open = abiertas.has(clave);
+  s.addEventListener("toggle", () => { if (s.open) abiertas.add(clave); else abiertas.delete(clave); });
   if (AYUDA[clave]) s.append(nodo("p", AYUDA[clave], "suave"));
   const ul = nodo("ul", null, "lista");
   ul.append(...hijos);
@@ -461,10 +460,11 @@ function irASeccion(clave, anadir = false) {
   irAVista("tu-perfil", { foco: false });
   const s = document.querySelector(`#perfil [data-seccion="${clave}"]`);
   if (!s) { $("mi-perfil").scrollIntoView({ behavior: "smooth" }); return; }
-  if (s.tagName === "DETAILS") { s.open = true; abiertas.add(clave); }
+  s.mostrar?.();
+  s.open = true;
+  abiertas.add(clave);
   s.scrollIntoView({ behavior: "smooth", block: "start" });
-  s.tabIndex = -1;   // el foco llega al dato (RF-20.12)
-  s.focus({ preventScroll: true });
+  s.querySelector(":scope > summary").focus({ preventScroll: true });   // el foco llega al dato (RF-20.12)
   if (anadir) s.querySelector(`[data-anadir="${clave}"]`)?.click();
 }
 
@@ -475,11 +475,58 @@ function corregirExperiencia(indice) {
 }
 
 function corregirAviso(a) {
-  if (a.seccion === "hueco") return irASeccion("actividades", true);
   if (a.seccion === "resumen") return irASeccion("resumen", true);
   if (a.seccion === "experiencia") return irASeccion("experiencias");
   irAVista("documentos", { foco: false });
   $("subir-otro").scrollIntoView({ behavior: "smooth" });   // lo que falta está en el CV original: se sube uno corregido
+}
+
+// RF-20.12 (D-425): junto a los datos no hay avisos fijos; al llegar desde «Por hacer», allí se ve el motivo.
+function quitarMotivos() {
+  document.querySelectorAll(".motivo-aviso").forEach((n) => n.remove());
+}
+
+function motivo(a, texto, indice = null) {
+  const caja = nodo("div", null, "motivo-aviso");
+  caja.tabIndex = -1;
+  caja.append(nodo("p", texto));
+  if (a.regla === "sin_cifras") {
+    caja.append(nodo("p", TEXTOS.ejemplosCifras, "suave"));   // RF-10.14k
+    if (indice != null) {
+      const ideas = nodo("div", null, "ideas-medir");
+      const b = nodo("button", TEXTOS.ideasBoton, "boton-texto");
+      b.type = "button";
+      b.addEventListener("click", () => mostrarIdeas(ideas, indice));
+      caja.append(b, ideas);
+    }
+  }
+  return caja;
+}
+
+function mostrarMotivo(a, clave) {
+  quitarMotivos();
+  const cajas = [];
+  if (a.seccion === "cv_fuente") {
+    cajas.push(motivo(a, a.texto));
+    $("subir-otro").before(cajas[0]);
+  } else {
+    const s = document.querySelector(`#perfil [data-seccion="${clave}"]`);
+    if (!s) return;
+    const filas = s.querySelectorAll(":scope > ul > li");
+    for (const x of a.elementos.filter((e) => clave === "experiencias" && filas[e.indice])) {
+      const caja = motivo(a, a.elementos.length > 1 ? x.texto : a.texto, x.indice);
+      filas[x.indice].prepend(caja);
+      cajas.push(caja);
+    }
+    if (!cajas.length) {   // sin experiencia concreta: junto a «Añadir» de su sección
+      cajas.push(motivo(a, a.texto));
+      const anadir = s.querySelector(`[data-anadir="${clave}"]`);
+      if (anadir) anadir.closest(".fila").before(cajas[0]);
+      else s.append(cajas[0]);
+    }
+  }
+  cajas[0].scrollIntoView({ behavior: "smooth", block: "center" });
+  cajas[0].focus({ preventScroll: true });
 }
 
 async function pedirAvisos(ruta, cuerpo, mensaje) {
@@ -506,78 +553,38 @@ const MENSAJE_LONGITUD = {
 const elegirLongitud = (longitud) => pedirAvisos("/api/perfil/longitud", { longitud }, MENSAJE_LONGITUD[longitud]);
 
 // «Añadir» en un hueco pregunta qué fue y abre Experiencia u «Otras actividades» (RF-10.14i).
-function preguntarTipoDeHueco(li, acciones) {
+function preguntarTipoDeHueco(li, acciones, a) {
   if (li.querySelector(".tipo-hueco")) return;
   const caja = nodo("div", null, "fila tipo-hueco");
   caja.append(nodo("span", TEXTOS.preguntaTipoHueco));
   for (const [texto, clave] of [["Un empleo", "experiencias"], ["Otra cosa", "actividades"]]) {
     const b = nodo("button", texto, "secundario");
     b.type = "button";
-    b.addEventListener("click", () => irASeccion(clave, true));
+    b.addEventListener("click", () => { irASeccion(clave, true); mostrarMotivo(a, clave); });
     caja.append(b);
   }
   li.insertBefore(caja, acciones);
 }
 
-// «Ideas para medirlo» (RF-13.4b): las preguntas generales salen al momento; las del puesto, cuando las da Horma.
-// Son solo preguntas: no entran en el CV (lo que cuenta es lo que ella escribe en la experiencia).
-// Mismo diseño que las preguntas: etiqueta, titular y acciones (la primera, destacada).
-function avisoFila(a) {
-  const li = nodo("li", null, "tarjeta aviso-accion");
+// «CV largo» lleva en Documentos su elección de longitud (RF-10.5d, RF-20.13).
+function eleccionLongitud(a) {
+  const li = nodo("li", null, "tarjeta aviso-accion aviso-longitud");
   li.append(nodo("h3", a.texto));
-  if (a.regla === "sin_cifras") li.append(nodo("p", TEXTOS.ejemplosCifras, "suave"));   // RF-10.14k
-  const ideas = nodo("div", null, "ideas-medir");   // sus preguntas, que se abren y se cierran
-  const botonIdeas = (indice, caja) => {
-    const b = nodo("button", TEXTOS.ideasBoton, "secundario");
-    b.type = "button";
-    b.addEventListener("click", () => mostrarIdeas(caja, indice));
-    return b;
-  };
-  if (a.elementos.length > 1) {   // aviso agrupado: sus elementos debajo (RF-10.13)
-    const ul = nodo("ul", null, "lista");
-    ul.append(...a.elementos.map((x) => {
-      const item = nodo("li");
-      const e = nodo("div", null, "fila");
-      const caja = nodo("div", null, "ideas-medir");
-      item.append(e, caja);
-      e.append(nodo("span", x.texto, "suave"));
-      if (x.indice != null) {   // un «Corregir» por experiencia
-        const b = nodo("button", "Corregir", "secundario");
-        b.type = "button";
-        b.addEventListener("click", () => corregirExperiencia(x.indice));
-        e.append(b);
-        if (a.regla === "sin_cifras") e.append(botonIdeas(x.indice, caja));
-      }
-      return item;
-    }));
-    li.append(ul);
-  }
   const acciones = nodo("div", null, "fila acciones-aviso");
-  const boton = (texto, alPulsar) => {
-    const b = nodo("button", texto, acciones.children.length ? "secundario" : null);
+  for (const [texto, longitud, clase] of [["Mantener la longitud", "mantener", null],
+                                          ["Que Horma lo sintetice", "sintetizar", "secundario"]]) {
+    const b = nodo("button", texto, clase);
     b.type = "button";
-    b.addEventListener("click", alPulsar);
+    b.addEventListener("click", () => elegirLongitud(longitud));
     acciones.append(b);
-  };
-  if (a.clave === "largo") {   // dos opciones en lugar de «Corregir» (RF-9.2d)
-    li.classList.add("aviso-longitud");
-    boton("Mantener la longitud", () => elegirLongitud("mantener"));
-    boton("Que Horma lo sintetice", () => elegirLongitud("sintetizar"));
-  } else {
-    const porElemento = a.elementos.length > 1 && a.elementos.every((x) => x.indice != null);   // cada uno tiene su «Corregir»
-    if (a.seccion === "hueco") boton("Añadir", () => preguntarTipoDeHueco(li, acciones));
-    else if (!porElemento) boton("Corregir", () => (a.elementos[0]?.indice != null ? corregirExperiencia(a.elementos[0].indice) : corregirAviso(a)));
-    if (a.regla === "sin_cifras" && a.elementos.length === 1 && a.elementos[0].indice != null) {
-      boton(TEXTOS.ideasBoton, () => mostrarIdeas(ideas, a.elementos[0].indice));
-    }
-    boton("Dar por visto", () => verAviso(a));
   }
-  li.append(acciones, ideas);
+  li.append(acciones);
   return li;
 }
 
 // «Por hacer» (RF-21.18 y 21.19): las tres primeras tareas, cada una dicha con una frase y con un solo botón; solo el
 // de la primera va de color. Las preguntas se responden ahí; un aviso lleva al dato; la entrevista, a su página.
+// Junto al botón de un aviso, «Dar por visto» e «Ideas para medirlo» como enlaces (RF-20.11, D-425 y D-432).
 const TAREAS_A_LA_VISTA = 3;
 let filasDelPerfil = [];
 let verTodas = false;
@@ -607,13 +614,20 @@ function avisoTarea(a) {
   const li = nodo("li", null, "tarjeta aviso-accion");
   li.append(nodo("h3", fraseDeTarea(a)));
   const acciones = nodo("div", null, "fila acciones-aviso");
+  const ideas = nodo("div", null, "ideas-medir");   // sus preguntas, que se abren y se cierran
+  const boton = (texto, alPulsar, clase = null) => {
+    const b = nodo("button", texto, clase);
+    b.type = "button";
+    b.addEventListener("click", alPulsar);
+    acciones.append(b);
+  };
   const hueco = a.seccion === "hueco";
-  const textoBoton = hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir";
-  const b = nodo("button", textoBoton);
-  b.type = "button";
-  b.addEventListener("click", () => irAlAviso(a));
-  acciones.append(b);
-  li.append(acciones);
+  const unica = a.regla === "sin_cifras" && a.elementos.length === 1 ? a.elementos[0].indice : null;
+  if (unica != null) boton(TEXTOS.ideasBoton, () => mostrarIdeas(ideas, unica), "boton-texto");
+  if (a.clave !== "largo") boton("Dar por visto", () => verAviso(a), "boton-texto");
+  boton(hueco ? "Añadir" : a.clave === "largo" ? "Elegir" : "Corregir",
+        () => (hueco ? preguntarTipoDeHueco(li, acciones, a) : irAlAviso(a)));
+  li.append(acciones, ideas);
   return li;
 }
 
@@ -644,8 +658,11 @@ function actualizarPorHacer() {
   const filas = [...(tareaEntrevista ? [filaDeEntrevista()] : []), ...filasDelPerfil];
   filas.forEach((fila, i) => {
     fila.hidden = !verTodas && i >= TAREAS_A_LA_VISTA;
-    const b = fila.querySelector(".acciones-aviso button");
-    if (b && !b.classList.contains("boton-texto")) b.classList.toggle("secundario", i > 0);
+    const b = fila.querySelector(".acciones-aviso button:not(.boton-texto)");
+    if (b) {
+      b.classList.toggle("primario", i === 0);   // cede el color a un editor abierto (RF-21.6)
+      b.classList.toggle("secundario", i > 0);
+    }
   });
   $("lista-tareas").replaceChildren(...filas);
   $("pendientes").hidden = !filas.length;
@@ -659,43 +676,19 @@ async function cargarAvisos(preguntas) {
   const r = await api("/api/perfil/avisos");
   const items = r.ok ? r.datos.grupos : [];
   filasDelPerfil = [...preguntas.map(pregunta), ...items.map(avisoTarea)];
-  avisosActuales = items;
+  quitarMotivos();
+  const largo = items.find((a) => a.clave === "largo");
+  $("aviso-largo").replaceChildren(...(largo ? [eleccionLongitud(largo)] : []));
   actualizarPorHacer();
-  colocarAvisos();
 }
 
-// RF-20.12: cada aviso se ve también junto a su dato, con su acción, «Dar por visto» e «Ideas para medirlo». Uno solo de
-// una experiencia va bajo ella; un grupo, al principio de su sección. «CV largo» y «CV sin contacto» van en Documentos.
-function colocarAvisos() {
-  document.querySelectorAll(".aviso-colocado").forEach((n) => n.remove());
-  const poner = (destino, nodoAviso, antes = false) => {
-    const caja = nodo("ul", null, "lista-editorial aviso-colocado");
-    caja.append(nodoAviso);
-    if (antes) destino.before(caja); else destino.after(caja);
-  };
-  for (const a of avisosActuales) {
-    if (a.clave === "largo") { $("aviso-largo").append(...avisoColocado(avisoFila(a))); continue; }
-    if (a.seccion === "cv_fuente") { poner($("cvs"), avisoFila(a), true); continue; }
-    const lista = document.querySelector(`#perfil [data-seccion="${a.seccion === "resumen" ? "resumen" : "experiencias"}"] > ul`);
-    if (!lista) continue;
-    const indice = a.seccion === "experiencia" && a.elementos.length === 1 ? a.elementos[0].indice : null;
-    const experiencia = indice != null ? lista.children[indice] : null;
-    if (experiencia) poner(experiencia, avisoFila(a));
-    else poner(lista, avisoFila(a), true);
-  }
-}
-
-function avisoColocado(fila) {   // «CV largo» va dentro del bloque de Tu CV completo, sin su lista
-  fila.classList.add("aviso-colocado");
-  return [fila];
-}
-
-// «Corregir» desde «Por hacer»: a la vista y al dato (RF-20.12).
+// «Corregir» desde «Por hacer»: a la vista y al dato, con el motivo al lado (RF-20.12).
 function irAlAviso(a) {
   if (a.clave === "largo") { irAVista("documentos", { foco: false }); return $("maestro").scrollIntoView({ behavior: "smooth" }); }
-  if (a.seccion === "hueco") return irASeccion("actividades");
-  if (a.elementos[0]?.indice != null) return corregirExperiencia(a.elementos[0].indice);
-  corregirAviso(a);
+  const indice = a.seccion === "experiencia" ? a.elementos[0]?.indice : null;
+  if (indice != null) corregirExperiencia(indice);
+  else corregirAviso(a);
+  mostrarMotivo(a, a.seccion === "resumen" ? "resumen" : "experiencias");
 }
 
 // --- Tu CV completo (RF-9.4, RF-10.4): el texto que usan los redactores, con «Editar» por sección ------------
@@ -793,10 +786,9 @@ async function cargarPerfil() {
   const contacto = await api("/api/perfil/contacto");
   cont.append(filaContacto(contacto.ok ? contacto.datos : {}));
   if (perfil.genero_puestos) {
-    const fila = nodo("div", null, "fila");
-    fila.append(nodo("p", `Tus puestos se escriben en género ${perfil.genero_puestos}.`, "suave"));
+    const fila = linea("Tus puestos", `en género ${perfil.genero_puestos}`);
     const otro = perfil.genero_puestos === "femenino" ? "masculino" : "femenino";
-    const cambiar = nodo("button", `Cambiar a ${otro}`, "secundario");
+    const cambiar = nodo("button", `Cambiar a ${otro}`, "boton-texto");
     cambiar.type = "button";
     cambiar.addEventListener("click", () => cambiarPerfil("/api/perfil/datos", "PATCH",
                                                           { campo: "genero_puestos", dato: { valor: otro } }));
@@ -805,13 +797,14 @@ async function cargarPerfil() {
   }
   if (perfil.taxonomia) {
     const t = perfil.taxonomia;
-    const fila = nodo("div", null, "fila fila-junta");
+    const fila = linea("Buscas", `${etiqueta(t.familia)}, ${etiqueta(t.nivel).toLowerCase()}`);
     const cambiar = nodo("a", "Cambiar", "boton boton-texto");
     cambiar.href = "/ofertas#que-buscas";
-    fila.append(nodo("p", `Horma te busca ofertas de: ${etiqueta(t.familia)} · ${etiqueta(t.nivel)}`, "suave"), cambiar);
+    fila.append(cambiar);
     cont.append(fila);
   }
   let formacion = null;
+  const vacias = nodo("p", "Aún vacío: ", "suave aun-vacio");
   for (const [clave, titulo] of SECCIONES) {
     const valor = perfil[clave];
     const elementos = Array.isArray(valor) ? valor : valor ? [valor] : [];
@@ -819,20 +812,35 @@ async function cargarPerfil() {
     const esLista = Array.isArray(valor);
     const bloque = seccion(titulo, elementos.map((d, i) => dato(clave, d, esLista ? i : null)), clave);
     if (clave === "formacion") formacion = bloque;
-    // «Formación» reúne los títulos y, debajo, «Cursos y certificados» (RF-10.14g)
-    if (clave === "certificaciones" && formacion) formacion.append(bloque);
+    // «Formación» reúne los títulos y, dentro, «Cursos y certificados» (RF-10.14g)
+    if (clave === "certificaciones" && formacion && elementos.length) formacion.append(bloque);
     else cont.append(bloque);
-    if (clave === "resumen" && (perfil.resumenes || []).length > 1) cont.append(otrosResumenes(perfil.resumenes));
+    if (clave === "resumen" && (perfil.resumenes || []).length > 1) bloque.append(otrosResumenes(perfil.resumenes));
+    if (!elementos.length) vacias.append(enlaceVacio(titulo, bloque, vacias));
   }
-  colocarAvisos();
+  if (vacias.querySelector("button")) cont.append(vacias);
   if (perfil.instrucciones_embebidas && perfil.instrucciones_embebidas.length) {
-    cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigidas a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
+    cont.append(nodo("p", `Tu CV contenía ${perfil.instrucciones_embebidas.length} instrucción(es) dirigida(s) a una IA. Se han registrado y no se han ejecutado.`, "alerta"));
   }
+}
+
+// Lo vacío no ocupa su línea (RF-21.18b): su nombre la enseña, abierta y con «Añadir».
+function enlaceVacio(titulo, bloque, vacias) {
+  const b = nodo("button", titulo, "boton-texto");
+  b.type = "button";
+  bloque.hidden = true;
+  b.addEventListener("click", () => irASeccion(bloque.dataset.seccion, true));
+  bloque.mostrar = () => {
+    bloque.hidden = false;
+    b.remove();
+    if (!vacias.querySelector("button")) vacias.remove();
+  };
+  return b;
 }
 
 // Un resumen por CV (RF-10.14d): se guardan todos y, al redactar un CV, Horma elige el que mejor encaja.
 function otrosResumenes(resumenes) {
-  const d = nodo("details", null, "leer");
+  const d = nodo("details");   // sin tarjeta dentro de la tarjeta (RF-21.18b)
   d.append(nodo("summary", `Resumen de cada uno de tus CV (${resumenes.length})`));
   d.append(nodo("p", TEXTOS.resumenesPorCv, "suave"));
   const ul = nodo("ul", null, "lista");
@@ -1381,6 +1389,7 @@ function pintarMenu() {
 }
 
 function mostrarVista(foco = false) {
+  quitarMotivos();
   vistaActual = vistaDeLaDireccion();
   for (const s of document.querySelectorAll("[data-vista]")) s.hidden = s.dataset.vista !== vistaActual;
   $("titulo-vista").textContent = VISTAS.find(([c]) => c === vistaActual)[1];
