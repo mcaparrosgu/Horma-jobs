@@ -1,15 +1,18 @@
-"""Cobro (spec 019): la pantalla antes de pagar y la compra. Con el cobro apagado para quien pregunta, no
-existen (RF-19.1)."""
+"""Cobro (spec 019): la pantalla antes de pagar, la compra, la vuelta de Stripe y su aviso firmado. Con el
+cobro apagado para quien pregunta, no existen (RF-19.1); el aviso no tiene sesión y entra siempre: lo pagado
+se activa aunque después se apague."""
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 
 from horma.config import ajustes
 from horma.web import legal
 from horma.web.auth.sesion import en_baja, es_admin, exigir_csrf, usuaria_actual, usuaria_de_sesion
+from horma.web.cobro_stripe import RUTA_AVISO, FirmaNoValida
 from horma.web.limites import limite_compras
 from horma.web.services import cobro as servicio
 from horma.web.services import contacto
@@ -25,14 +28,52 @@ def exigir_cobro(request: Request) -> None:
         raise HTTPException(status_code=404, detail="Not Found")
 
 
-@router.get("/comprar/{producto}", include_in_schema=False, dependencies=[Depends(exigir_cobro)])
-def pagina(producto: Producto, request: Request):
+def _pantalla(request: Request):
     usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
         return RedirectResponse("/", status_code=302)
     if en_baja(request, usuaria_id):
         return RedirectResponse("/recuperar", status_code=302)
     return FileResponse(ESTATICOS / "comprar.html")
+
+
+# Antes que `/comprar/{producto}`: es la misma página, a la vuelta de Stripe.
+@router.get("/comprar/hecho", include_in_schema=False, dependencies=[Depends(exigir_cobro)])
+def vuelta(request: Request):
+    return _pantalla(request)
+
+
+@router.get("/comprar/{producto}", include_in_schema=False, dependencies=[Depends(exigir_cobro)])
+def pagina(producto: Producto, request: Request):
+    return _pantalla(request)
+
+
+@router.get("/api/compras/{ref}", dependencies=[Depends(exigir_cobro)])
+def estado(ref: UUID, request: Request, cancelada: bool = False,
+           usuaria_id: int = Depends(usuaria_actual)):
+    estado_app = request.app.state
+    r = servicio.estado_de(estado_app.engine, estado_app.stripe, usuaria_id, str(ref), cancelada)
+    if r is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return r
+
+
+async def _cuerpo(request: Request) -> bytes:
+    return await request.body()
+
+
+@router.post(RUTA_AVISO)
+def aviso(request: Request, cuerpo: bytes = Depends(_cuerpo), stripe_signature: str = Header("")):
+    """Sin sesión ni CSRF: vale lo que venga firmado por Stripe."""
+    stripe = request.app.state.stripe
+    if stripe is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    try:
+        evento = stripe.leer_aviso(cuerpo, stripe_signature)
+    except FirmaNoValida:
+        raise HTTPException(status_code=400, detail="Firma no válida") from None
+    servicio.atender(request.app.state.engine, evento)
+    return {"recibido": True}
 
 
 @router.get("/api/comprar/{producto}", dependencies=[Depends(exigir_cobro)])

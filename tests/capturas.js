@@ -171,7 +171,12 @@ const pantallas = (candidatura) => [
     await p.check('#sabe');
   } }],
   ['comprar-paquete', '/comprar/paquete'],
-  ['cuenta-borrar-compras', '/cuenta', { preparar: responde('**/api/cuenta/baja', { pierdes: 'Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".' }),
+  // La vuelta de Stripe (RF-19.8), con lo que respondería `GET /api/compras/{ref}`.
+  ...[['pagada', 'Ya tienes tu pase: 20 candidaturas hasta el 7 de enero.'],
+    ['confirmando', 'Estamos confirmando tu pago…'], ['no_cobrado', 'No se ha cobrado nada.']]
+    .map(([estado, mensaje]) => [`comprar-hecho-${estado.replace('_', '-')}`, '/comprar/hecho?compra=x',
+      { preparar: responde('**/api/compras/x*', { estado, mensaje }) }]),
+  ['cuenta-borrar-compras', '/cuenta', { preparar: responde('**/api/cuenta/baja', { pierdes: 'Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».' }),
     accion: pulsar('#borrar') }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],
