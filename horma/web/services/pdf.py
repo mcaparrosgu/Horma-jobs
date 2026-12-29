@@ -17,7 +17,7 @@ class PdfIlegible(Exception):
     def __init__(self, fallos: list[Fallo]):
         self.fallos = fallos
         self.motivo = ("No hemos podido preparar un PDF que los programas de selección lean bien "
-                       f"({'; '.join(f.mensaje for f in fallos)}) Ya hemos avisado a la administradora: "
+                       f"({'; '.join(f.mensaje for f in fallos)}) Ya hemos avisado al administrador: "
                        "es un fallo de Horma, no tuyo.")
         super().__init__(self.motivo)
 

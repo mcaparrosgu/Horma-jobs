@@ -190,7 +190,10 @@ const pantallas = (candidatura) => [
   ['entrevista-fallo-guardar', ENTREVISTA, { preparar: entrevista(A_MEDIAS), accion: async (p) => { await abrirEntrevista(p); await p.locator('.entrevista-pregunta textarea').fill('x'.repeat(4600)); await pulsar('button[aria-label="Guardar y seguir"]')(p); } }],
   ['entrevista-dictando', ENTREVISTA, { preparar: dictando(EN_CURSO), accion: async (p) => { await abrirEntrevista(p); await p.locator('#entrevista button[aria-label="Dictar"]').first().click(); await p.waitForTimeout(500); } }],
   ['entrevista-contar', ENTREVISTA, { preparar: entrevista(HECHA), accion: async (p) => { await abrirEntrevista(p); await pulsar('button:has-text("Contar algo más")')(p); } }],
-  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; })); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
+  // RF-20.11 y 20.12 (D-425): «Ideas para medirlo» y el motivo junto al dato salen desde «Por hacer».
+  ['perfil-ideas-logros', '/perfil', { accion: async (p) => { await pulsar('#ver-demas')(p); await pulsar('button:has-text("Ideas para medir"):visible')(p); } }],
+  ['perfil-motivo', '/perfil', { accion: async (p) => { await pulsar('#ver-demas')(p); await pulsar('.aviso-accion:has(button:has-text("Ideas para medir")) button:has-text("Corregir")')(p); } }],
+  ['perfil-motivo-hueco', '/perfil', { accion: async (p) => { await pulsar('.aviso-accion button:has-text("Añadir")')(p); await pulsar('button:has-text("Un empleo")')(p); } }],
   // La cuenta de prueba ya la vio y saltaría a Ofertas: se le dice que la tiene pendiente.
   ['politica-nueva', '/politica-nueva', { preparar: (ctx) => ctx.route('**/api/yo', async (r) => {
     const resp = await r.fetch();
