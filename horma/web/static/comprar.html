@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprar · Horma</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/iconos/icono.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/static/iconos/apple-touch-icon.png?v=2">
+  <meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/tema.js"></script>
+</head>
+<body>
+  <header id="cabecera" class="cabecera con-menu">
+    <a class="marca" href="/">Horma</a>
+    <nav id="pestanas" class="pestanas" aria-label="Principal"></nav>
+  </header>
+  <main class="ancho">
+    <h1 class="titulo-pantalla" id="titulo">Comprar</h1>
+    <p id="aviso" role="status"></p>
+
+    <section class="panel" id="compra" aria-labelledby="titulo" hidden>
+      <p class="dato" id="que"></p>
+      <p id="empieza" hidden></p>
+      <p class="suave">Pagas por los CV y las cartas que preparamos. Ver las ofertas es gratis siempre.</p>
+      <div class="casillas">
+        <label class="casilla"><input type="checkbox" id="empezar-ya"> <span id="texto-1"></span></label>
+        <label class="casilla"><input type="checkbox" id="sabe"> <span id="texto-2"></span></label>
+      </div>
+      <p>Al continuar aceptas las <a href="/condiciones" target="_blank" rel="noopener">condiciones de uso</a>.</p>
+      <div class="fila">
+        <button type="button" id="pagar" disabled>Ir al pago</button>
+        <a class="boton secundario" href="/candidaturas" id="volver">Volver</a>
+      </div>
+      <p class="suave" id="falta">Para empezar ya, marca las dos casillas.</p>
+    </section>
+  </main>
+  <script src="/static/textos.js"></script>
+  <script src="/static/comun.js"></script>
+  <script src="/static/comprar.js"></script>
+  <script src="/static/pwa.js"></script>
+</body>
+</html>

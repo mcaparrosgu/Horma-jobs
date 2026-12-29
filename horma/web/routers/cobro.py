@@ -1,10 +1,65 @@
-"""Cobro (spec 019): las rutas de compra. Con el cobro apagado para quien pregunta, no existen (RF-19.1)."""
-from fastapi import HTTPException, Request
+"""Cobro (spec 019): la pantalla antes de pagar y la compra. Con el cobro apagado para quien pregunta, no
+existen (RF-19.1)."""
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse, RedirectResponse
+from pydantic import BaseModel
 
 from horma.config import ajustes
-from horma.web.auth.sesion import es_admin
+from horma.web import legal
+from horma.web.auth.sesion import en_baja, es_admin, exigir_csrf, usuaria_actual, usuaria_de_sesion
+from horma.web.limites import limite_compras
+from horma.web.services import cobro as servicio
+from horma.web.services import contacto
+
+router = APIRouter()
+ESTATICOS = Path(__file__).resolve().parent.parent / "static"
+Producto = Literal["pase", "paquete"]
+FALTAN_CASILLAS = "Para empezar ya, marca las dos casillas."
 
 
 def exigir_cobro(request: Request) -> None:
     if not ajustes().cobro_para(es_admin(request)):
         raise HTTPException(status_code=404, detail="Not Found")
+
+
+@router.get("/comprar/{producto}", include_in_schema=False, dependencies=[Depends(exigir_cobro)])
+def pagina(producto: Producto, request: Request):
+    usuaria_id = usuaria_de_sesion(request)
+    if not usuaria_id:
+        return RedirectResponse("/", status_code=302)
+    if en_baja(request, usuaria_id):
+        return RedirectResponse("/recuperar", status_code=302)
+    return FileResponse(ESTATICOS / "comprar.html")
+
+
+@router.get("/api/comprar/{producto}", dependencies=[Depends(exigir_cobro)])
+def antes_de_pagar(producto: Producto, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return servicio.antes_de_pagar(request.app.state.engine, usuaria_id, producto)
+
+
+class NuevaCompra(BaseModel):
+    """El importe no viene de la página: sale del servidor."""
+    producto: Producto
+    empezar_ya: bool = False
+    sabe_lo_que_pierde: bool = False
+
+
+@router.post("/api/compras", status_code=201,
+             dependencies=[Depends(exigir_cobro), Depends(exigir_csrf), Depends(limite_compras)])
+def comprar(datos: NuevaCompra, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    if not (datos.empezar_ya and datos.sabe_lo_que_pierde):
+        raise HTTPException(status_code=422, detail=FALTAN_CASILLAS)
+    engine, a = request.app.state.engine, ajustes()
+    # La confirmación va a la dirección de su contacto: si está vacía, la de Google con la que ha entrado.
+    contacto.prellenar_correo(engine, usuaria_id, request.session.get("correo"))
+    base = f"https://{a.horma_dominio}" if a.horma_dominio else str(request.base_url).rstrip("/")
+    version = legal.condiciones(a.cobro_para(es_admin(request)))["version"]
+    try:
+        url = servicio.crear_compra(engine, request.app.state.stripe, usuaria_id, datos.producto, version,
+                                    f"{base}/comprar/hecho")
+    except servicio.PagoNoDisponible as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
+    return {"url": url}
