@@ -57,7 +57,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** `apagado` de fábrica: `compra` nulo y rutas de compra 404; `prueba`: solo administradoras; `real` no
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.
-- [ ] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
+- [x] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
   `ajustes_sistema`, `avisos_fin_pase` en `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
   dueña, con RLS (RF-19.26).
   - **Test:** el de RT-22 (la base frente al registro) en verde; una usuaria no lee las compras de otra; `CHECK` de
