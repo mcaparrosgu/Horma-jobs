@@ -95,10 +95,15 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     la frase de S16 en lugar del botón; confirmar acaba el pase y adelanta el encadenado, o recorta el paquete; pide la
     devolución con clave de idempotencia; el acuse sale con fecha y hora; los códigos de pase no tienen desistimiento;
     capturas.
+  - Relevo (29-dic): T11 construida; su casilla espera las capturas de la vuelta (`comprar-hecho-*`, ya en
+    `tests/capturas.js`) y repetir `cuenta-borrar-compras` (comillas «»). Docker `--build` y navegador, con el
+    «adelante» de la coordinadora, ya pedido. En los tests del cobro, no uses `ana@ejemplo.test` (choca con los de
+    «Avísame»). Al volver de Stripe, una compra `desistida` va a `/cuenta`.
 - [ ] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
   - **Test:** una devolución que falla se reintenta y a las 24 h crea la alerta; `charge.refunded` hecho en el panel
     acaba el pase o quita el paquete sin otro correo; `charge.dispute.created` crea una alerta sin identificadores.
-  - Relevo: `alertas._enviar_pendientes_de_ingesta` no manda por correo los tipos `cobro%`: añadirlos.
+  - Relevo: los `cobro%` ya salen por correo (T11); faltan los textos de `cobro_devolucion` y `cobro_disputa` en
+    `alertas._formato`.
 - [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
