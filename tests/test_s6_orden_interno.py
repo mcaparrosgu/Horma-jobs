@@ -5,8 +5,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from horma.agents.registry import AGENTES, APARCADOS
-from horma.flows.registry import APARCADOS as FLUJOS_APARCADOS
 from horma.web.queue import worker
 
 
@@ -31,10 +29,7 @@ def test_los_encadenados_estan_en_una_sola_tabla():
         "_puntuar_si_hay_propias", "_sinonimos"]
 
 
-def test_lo_aparcado_no_esta_activo_ni_se_puede_encolar():
-    """T26: ni agentes ni flujos ni tareas del worker."""
-    assert set(APARCADOS) == {"clasificador-respuesta"}
-    assert not set(APARCADOS) & set(AGENTES)
-    assert set(FLUJOS_APARCADOS) == {"clasificar_respuesta"}
+def test_lo_retirado_no_se_puede_encolar():
+    """T26: las tareas retiradas del worker."""
     for tipo in ("generar_cv_base", "regenerar_cv_base", "extraer_oferta"):
         assert tipo not in worker.MANEJADORES

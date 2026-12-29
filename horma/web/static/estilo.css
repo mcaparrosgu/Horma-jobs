@@ -153,6 +153,7 @@ summary > .estado, legend > .estado{
 summary > .estado{ margin-left: auto; white-space: nowrap; flex: none; }
 summary > .estado:empty{ display: none; }
 details > summary:has(> .estado:not(:empty):not([hidden]))::after{ margin-left: 10px; }
+.tarjeta > .estado + .estado{ margin-left: var(--col-gap); }   /* «Cerrada» y su motivo, sin pegarse */
 .estado.error{ color: var(--error); }
 .estado.apagado{ color: var(--muted); }
 .estado.bien{ background: var(--accent); color: var(--on-accent); }
@@ -721,6 +722,9 @@ main.ancho.lectura{ max-width: 40rem; }
 .registro-datos{ overflow-wrap: anywhere; }
 .registro-datos dt{ font-weight: 600; margin-top: 8px; }
 .registro-datos dd{ margin: 0; }
+/* La etiqueta de la respuesta de la empresa y «Deshacer», sin estirarse (RF-11.19b). */
+.respuesta-empresa{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--col-gap); }
+.respuesta-empresa > *{ margin: 0; }
 .registro-enlaces{ display: flex; flex-wrap: wrap; gap: 0 16px; }
 .registro-enlaces a{ display: inline-flex; align-items: center; min-height: var(--tap); }
 
