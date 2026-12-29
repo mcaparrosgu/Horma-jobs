@@ -19,7 +19,7 @@ son webs y «Buscar por lugar»). Las tareas, en [tasks.md](./tasks.md).
 ## Arquitectura (simple primero)
 
 ```
-Tarea programada de Windows (D-161) → Docker: api, worker, postgres, ingestor
+Docker: api, worker, postgres, ingestor
 worker: programador (cada 5 min) → ejecuciones vencidas en la cola
 ingestor: reclama → un subproceso Scrapy por ejecución (hasta 4 a la vez, sin hosts compartidos)
         → limpiar (RT-19) → filtrar y normalizar lugar → POST /ofertas → fin con embudo y vistas

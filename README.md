@@ -107,9 +107,7 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
    credenciales de la base de datos.
 4. Lanza la ingesta desde el dashboard o con `uv run horma ingestar arbeitnow --limite 20`. Con el worker en marcha,
    las fuentes activas se ingieren solas cada `cada_horas` y sus ofertas se analizan por lotes, bajo el tope diario
-   de «Ajustes». En Windows, `scripts\ingesta-diaria.ps1 -Registrar -Hora 10:00` (como administradora) levanta Docker
-   una vez al día y mantiene el equipo despierto hasta el fin de la pasada; si está suspendido, solo lo despierta
-   enchufado.
+   de «Ajustes».
 
 ### Perfil y ofertas
 

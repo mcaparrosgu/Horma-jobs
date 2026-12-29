@@ -670,8 +670,9 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
     Leído una vez: 87 ofertas, 85 de España. Falta dar de alta la fuente.
   - Fuera: Tecnoempleo («no», 10-dic), Welcome to the Jungle («no», 7-dic), Portalento («no» el 14-dic, con un servicio de pago;
     antes había dicho «sí, en principio») y Jobijoba (20-dic: sus condiciones prohíben extraer sin licencia escrita de HelloWork).
-- [ ] **Solo de mi PC (14-dic), sin arreglar:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin completar (comillas rotas en esa consulta; `psql`
+- [x] **Solo de mi PC (14-dic), sin arreglar:** `ingesta-diaria.ps1` escribe «Pasada terminada.» aunque queden fuentes sin completar (comillas rotas en esa consulta; `psql`
   falla y el vacío se lee como «ninguna»). No se toca: la mudanza (T18) apaga la ingesta del PC.
+  - Sin objeto (29-dic, D-418 P2): se quitan el script, su prueba y su apartado del README; la ingesta va solo en el servidor.
 - [x] **Fallos de la ingesta del 20-dic** (rama `ingesta-fallos`; `tests/test_s14_ingesta_fallos.py`):
   - Un corte por el límite de 30 s (Arbeitnow, Cloudflare e Himalayas, una vez cada uno en una semana; sus pasadas normales tardan segundos) se reintenta
     con espera hasta 3 veces (RT-17), como un 429; el límite sigue en 30 s.
