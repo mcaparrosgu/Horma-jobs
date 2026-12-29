@@ -6,6 +6,7 @@ claves ni nombres de personas o empresas. Es solo código: no abre nada, no escr
 import re
 from collections.abc import Callable
 from html.parser import HTMLParser
+from urllib.parse import urlsplit
 
 from horma.tools import robots
 
@@ -117,11 +118,17 @@ class _Esqueleto(HTMLParser):
             self._select = None
 
 
+def _es_de_cookies(formulario: dict) -> bool:
+    """El panel de cookies solo tiene casillas; una candidatura siempre pide algo más (D-453)."""
+    return all(c["tipo"] == "checkbox" for c in formulario["campos"])
+
+
 def esqueleto(html: str) -> dict:
-    """{"formularios": [{"metodo", "enctype", "campos"}], "captcha", "cuenta"}; sin texto de la página."""
+    """{"formularios": [{"metodo", "enctype", "campos"}], "captcha", "cuenta"}; sin texto de la página ni el
+    formulario de cookies."""
     p = _Esqueleto()
     p.feed(html)
-    formularios = [f for f in p.formularios if f["campos"]]
+    formularios = [f for f in p.formularios if f["campos"] and not _es_de_cookies(f)]
     return {"formularios": formularios, "captcha": p.captcha, "cuenta": p.cuenta}
 
 
@@ -140,6 +147,29 @@ def motivo_parada(robots_txt: str | None, url: str, esq: dict | None = None) -> 
     if not esq["formularios"]:
         return "no se ve un formulario sin aceptar o rellenar algo"
     return None
+
+
+_APPLY = re.compile(r"^apply\b", re.I)
+_NO_APPLY = re.compile(r"cookie|preferenc|consent|accept|reject|privacy|terms", re.I)
+
+
+def primer_apply(textos: list[str]) -> int | None:
+    """D-453: de los botones y enlaces de una página, solo se pulsa «Apply» (el primero); ni cookies ni
+    condiciones ni sinónimos. Devuelve su posición, o None si no hay."""
+    for i, texto in enumerate(textos):
+        limpio = " ".join(texto.split())
+        if _APPLY.match(limpio) and not _NO_APPLY.search(limpio):
+            return i
+    return None
+
+
+def es_de_teamtailor(url: str) -> bool:
+    """Tras pulsar «Apply» se puede seguir en otra página de Teamtailor, y solo ahí (D-453)."""
+    try:
+        host = (urlsplit(url).hostname or "").rstrip(".").casefold()
+    except ValueError:
+        return False
+    return host == "teamtailor.com" or host.endswith(".teamtailor.com")
 
 
 def peticion_permitida(metodo: str) -> bool:
