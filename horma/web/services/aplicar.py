@@ -23,7 +23,6 @@ from horma.tools.puerta_envio import Freno, Puerta, puerta
 from horma.tools.responder_formulario import Datos
 from horma.web import entidades, legal
 from horma.web.canales.base import Canal, Captcha, FalloDeRed
-from horma.web.canales.guardia import PORTAL
 from horma.web.canales.mentira import CanalDeMentira
 from horma.web.canales.navegador import CanalNavegador
 from horma.web.cifrado import descifrar
@@ -54,8 +53,16 @@ def canal(engine: Engine, usuaria_id: int, envio_id: int) -> Canal:
     return CanalDeMentira()
 
 
-def _url_del_portal() -> str:
-    return PORTAL + ajustes().horma_portal_prueba
+def _portal_del_envio(envio: dict) -> str:
+    """El portal que quedó anotado en el envío (RF-11.41); sin anotar o desconocido, el de mentira."""
+    return envio.get("portal") if envio.get("portal") in portales.COPIAS else portales.MENTIRA
+
+
+def _portal_de_la_oferta(engine: Engine, estado: dict) -> str:
+    """Por la dirección y por la fuente que leyó la oferta (RF-11.41b). `fuentes` solo la lee el sistema."""
+    with sesion_sistema(engine) as s:
+        conector = repo_ofertas.conector_de(s, estado["candidatura"]["oferta_id"])
+    return portales.portal_de(estado["url"] or str(estado["oferta"].url or ""), conector)
 
 
 def _apagado(engine: Engine) -> bool:
@@ -167,11 +174,11 @@ def _pdfs(estado: dict) -> tuple[str, bytes | None, bytes | None]:
     return resultado, hechos.get("cv"), hechos.get("carta")
 
 
-def _leer_formulario(por: Canal) -> Formulario | None:
+def _leer_formulario(por: Canal, portal: str) -> Formulario | None:
     """Con un solo reintento antes de enviar (RF-11.14); None si el portal no responde."""
     for _ in range(2):
         try:
-            return por.leer_formulario(_url_del_portal())
+            return por.leer_formulario(portales.url_del(portal))
         except FalloDeRed:
             continue
     return None
@@ -188,7 +195,7 @@ def ejecutar(estado: dict, proveedor: Proveedor | None = None, por: Canal | None
         return {**estado, "cerrada": True}
     pdf, cv, carta = _pdfs(estado)
     estado = {**estado, "pdf": pdf, "cv_pdf": cv, "carta_pdf": carta}
-    formulario = _leer_formulario(por or CanalDeMentira())
+    formulario = _leer_formulario(por or CanalDeMentira(), estado.get("portal", portales.MENTIRA))
     if formulario is None:
         return {**estado, "sin_red": True}
     if formulario.captcha:
@@ -204,7 +211,7 @@ def ejecutar(estado: dict, proveedor: Proveedor | None = None, por: Canal | None
 def _puerta(s: Session, envio: dict, *, estado: dict, enviados_hoy: int) -> list[Freno]:
     regla = estado["regla"]
     por_regla = envio["origen"] == "regla"
-    portal = repo.portales(s).get("mentira", {})
+    portal = repo.portales(s).get(estado.get("portal", portales.MENTIRA), {})
     oferta = estado["oferta"]
     return puerta(Puerta(
         origen=envio["origen"], modo=envio["modo"], cumple_regla=estado.get("cumple_regla", True),
@@ -228,7 +235,7 @@ def guardar(s: Session, usuaria_id: int, estado: dict) -> None:
     if envio is None or envio["estado"] != "preparando":   # lo paró mientras se preparaba
         return
     c = estado["candidatura"]
-    comunes = {"coste": repo.coste_de(s, envio["id"]), "portal": "mentira"}
+    comunes = {"coste": repo.coste_de(s, envio["id"]), "portal": estado.get("portal", portales.MENTIRA)}
     if c["estado"] in ("enviada", "entrevista", "cerrada"):
         return _cambiar(s, envio, "cancelada", motivo="La candidatura ya no está por enviar.", **comunes)
     if c["preparacion"] == "error":
@@ -271,6 +278,8 @@ def preparar(engine: Engine, usuaria_id: int, envio_id: int, proveedor: Proveedo
         estado = cargar(s, envio_id)
     if not estado["omitir"] and estado["envio"]["origen"] == "regla":
         estado["cumple_regla"] = cumple_regla(engine, usuaria_id, estado)
+    if not estado["omitir"]:
+        estado["portal"] = _portal_de_la_oferta(engine, estado)
     estado = ejecutar(estado, proveedor, canal(engine, usuaria_id, envio_id))
     with sesion_de(engine, usuaria_id) as s:
         guardar(s, usuaria_id, estado)
@@ -314,6 +323,7 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
         if envio["estado"] != "en_tanda":
             return envio["estado"]
         listo = _listo(s, envio)
+        portal = _portal_del_envio(envio)
     if isinstance(listo, str):
         return listo
     respuestas, ficheros = listo
@@ -332,7 +342,7 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
     por, captura, motivo, destino = canal(engine, usuaria_id, envio_id), None, None, None
     for intento in (1, 2):
         try:
-            url = _url_del_portal()
+            url = portales.url_del(portal)
             formulario = por.leer_formulario(url)
             if formulario.captcha:
                 destino, motivo = "enviala_tu", CAPTCHA
@@ -363,7 +373,7 @@ def _enviar(engine: Engine, usuaria_id: int, envio_id: int) -> str | None:
         extra = {"pendientes": [_pausa("red", SIN_RED, "aviso")]} if destino == "pendiente_de_ti" else {}
         _cambiar(s, fila, destino, motivo=motivo, captura=captura, **extra)
     if destino in ("enviada", "sin_confirmar", "pendiente_de_ti"):   # RF-11.23: dos fallos seguidos, pausa
-        portales.resultado(engine, "mentira", bien=destino == "enviada")
+        portales.resultado(engine, portal, bien=destino == "enviada")
     return destino
 
 

@@ -240,6 +240,13 @@ def vigencia_para_redactar(s: Session, oferta_id: int) -> dict:
         {"i": oferta_id}).mappings().one())
 
 
+def conector_de(s: Session, oferta_id: int) -> str | None:
+    """El conector de la fuente que leyó la oferta (RF-11.41b); None si no tiene fuente, o si es propia y la
+    sesión de sistema no la ve. `fuentes` solo la lee el sistema."""
+    return s.execute(text("select f.conector from ofertas o join fuentes f on f.id = o.fuente_id "
+                          "where o.id = :i"), {"i": oferta_id}).scalar()
+
+
 def para_original(s: Session, oferta_id: int) -> dict | None:
     """Lo que decide si se lee la original al preparar una candidatura (RF-13.36): dirección, marcas de
     extracto o «sin copiar», si es propia y si ya no está abierta."""
