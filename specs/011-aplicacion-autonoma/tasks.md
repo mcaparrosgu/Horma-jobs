@@ -299,7 +299,7 @@ En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del 
     millón de tokens) [E]; `evals-reales` entero, ~2 USD (`ci.yml`).
   - **29-dic (D-442), con el modelo real:** 19 de 19, adversarias 100 %, **0,0031 USD**. Se corre a mano
     (`horma eval correr respuestas`); no está en la CI.
-- [ ] T39b — Confirmación por correo y aviso a las 24 h (RF-11.20).
+- [x] T39b — Confirmación por correo y aviso a las 24 h (RF-11.20).
   - **Test:** un correo de confirmación cierra un «sin confirmar»; sin él, aviso a las 24 h.
   - **28-dic (`tests/test_s11_respuestas.py`):** construido y apagado con T37 (sin leer los correos, el aviso saltaría
     siempre). El aviso sale una vez por envío, a su correo de Perfil, con el enlace de la oferta. *Supuesto:* asunto
