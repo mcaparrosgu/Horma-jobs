@@ -7,9 +7,9 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 from protego import Protego
 
+from horma.tools.robots import USER_AGENT
 from horma.tools.validar_url import Resolvedor, validar_url
 
-USER_AGENT = "HormaBot/0.1 (robot@hormajobs.com)"
 # D-140: su página no se pide nunca; vale la última pasada de Apify.
 SIN_PEDIR = ("linkedin.", "indeed.", "infojobs.")
 _CERRADA = re.compile(
