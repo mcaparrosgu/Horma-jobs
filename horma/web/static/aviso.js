@@ -5,11 +5,11 @@
   const el = (id) => document.getElementById(id);
   const NO_VALE = "Este enlace ya no vale.";
   const [, uso, token] = location.hash.match(/^#(confirmar|borrar|ofertas)=([\w=-]+)$/) || [];
-  const decir = (texto, error) => {
+  const decir = (texto, error, enfocar = true) => {
     const m = el("mensaje");
     m.textContent = texto;
     m.className = error ? "aviso error" : "aviso";
-    m.focus();
+    if (enfocar) m.focus();   // sin pulsar nada no se mueve el foco: el aviso ya se lee (role="status")
   };
   if (!uso) return decir(NO_VALE, true);
 
@@ -19,9 +19,10 @@
     try {
       const r = await fetch(`/api/correo-ofertas/baja?t=${token}`, { method: "POST" });
       const d = await r.json();
-      return r.ok ? decir(d.mensaje) : decir(typeof d.detail === "string" ? d.detail : NO_VALE, true);
+      return r.ok ? decir(d.mensaje, false, false)
+        : decir(typeof d.detail === "string" ? d.detail : NO_VALE, true, false);
     } catch (e) {
-      return decir("No se ha podido hacer. Vuelve a abrir el enlace.", true);
+      return decir("No se ha podido hacer. Vuelve a abrir el enlace.", true, false);
     }
   }
 

@@ -125,7 +125,7 @@ input[type="radio"]{ border-radius: var(--radius-round); }
 input.corto{ width: 7rem; }
 label input.corto{ width: 7rem; }
 .fila{ display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap; }
-.fila input:not(.corto):not([type="checkbox"]){ flex: 1 1 14rem; }
+.fila input:not(.corto):not([type="checkbox"]):not([type="radio"]){ flex: 1 1 14rem; }
 .editor{ display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .editor.fila{ display: flex; }
 .contacto{ margin-top: 1.25rem; }
