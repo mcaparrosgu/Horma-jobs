@@ -286,6 +286,38 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     ~0,18 por arrancar, no 0,09; usa un navegador con `rebrowser-puppeteer`). Después, la cuenta de Apify (plan gratuito)
     se quedó sin uso mensual (5,13 USD gastados; le quedaban 0,03 USD) y responde 402: **no se puede medir hasta subir el
     límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
+  - **29-dic (salida de la coordinadora, D-347; tope 2,5 USD): `infojobs-b`, medido en una sola provincia (Madrid):
+    0 ofertas.** La ejecución termina «bien», pero su registro dice que InfoJobs le puso un captcha («¿Eres humano o
+    un robot?»). Se para: ni reintento, ni las otras cinco, ni saltarlo (RF-14.26, D-137). Costó 0,0104 USD (ciclo del
+    15-dic al 14-ene: de 0,0043 a 0,0146 de 5). El conector no se entera del bloqueo: devuelve una lista vacía, sin
+    motivo. No se ha activado nada ni entrado en el catálogo.
+  - **29-dic (D-444): Mar quiere conector de reserva; `easyapi`, descartado.** Tienda de Apify mirada sin ejecutar nada
+    (ninguno pide cuenta ni cookies; el «éxito» de la tienda no dice si InfoJobs puso un captcha). Recomendado:
+    `memo23~infojobs-scraper` (195 usuarios, 86 en 30 días; 4.521 ejecuciones; 30 días, 2.551 de 2.554; cambiado el
+    7-dic; texto, empresa, ciudad, provincia y fecha; 0,001 USD de arranque y 0,0008 por oferta, con un extra de 0,001
+    en algunos datos). Segundo: `solidcode~infojobs-net-scraper` (20 usuarios; 230 de 272; cambiado el 24-dic; 0,00108
+    por oferta y 0,0006 con detalle). `igolaizola` es el más usado (401; 0,001), pero sus ejemplos no traen el texto.
+    Prueba de una provincia con 100 ofertas: 0,08 a 0,18 USD con memo23. Antes del OK de Mar no se corrió.
+  - **29-dic (D-446, tope 0,20 USD): `memo23`, medido en Madrid, una sola ejecución, sin activar ni entrar en el
+    catálogo.** 100 ofertas en 12 s, las 100 con texto, empresa, fecha, ciudad y provincia; texto de 166 a 4.000
+    caracteres (mediana, 1.648; 5 con menos de 400 y 4 justo en 4.000, quizá cortadas). 75 publicadas en diciembre, 52
+    el 28 o el 29; la más antigua, de junio. 0 repetidas con `infojobs-a` (del 6-dic), ni por código ni por puesto y
+    empresa. Sin captcha. Coste 0,0811 USD (ciclo: de 0,0157 a 0,0968 de 5). **Aviso antes de usarlo:** su ficha se
+    contradice sobre el proxy (el campo `proxy` dice que ya pasa todo por un proxy residencial propio; el README, que
+    va directo). Horma no pidió ninguno (`useApifyProxy: false`) y el registro no dice cuál usó. Si es residencial,
+    choca con «sin eludir protecciones» en la ingesta: lo decide Mar antes de activarlo. Los datos, fuera del repo.
+  - **29-dic, proxy, mirado sin ejecutar:** sigue sin aclarar. La definición de entrada (build 0.0.88) dice que usa un
+    proxy residencial propio; el README, que va directo. El registro y el consumo de la ejecución no lo muestran (cobra
+    por resultado). El registro dice además que lee con `impit`, una librería que imita a un navegador. Solo lo puede
+    confirmar su autor. No se le escribe: se decide al abrir InfoJobs (D-447; borrador, en las aclaraciones).
+- [x] T71 — **Prioritaria: va antes de abrir Indeed o LinkedIn** (RF-14.25; hallazgo de la medida de `infojobs-b`,
+  29-dic; el OK de Mar a anotarla, por la coordinadora). El conector de Apify repetía hasta tres veces una ejecución de
+  pago ante un 429, un 503 o un corte por tiempo, y daba por buena una lista vacía. Ahora no repite
+  (`reintentos_max = 0`). Lista vacía (regla de la coordinadora, 29-dic: la ventana es incremental): si todos los
+  lugares leídos salen vacíos, error «posible bloqueo», sin marcar la fuente como no apta; si solo algunos, la pasada
+  vale y se anotan (`vacias` en el embudo); con los tres primeros vacíos, no se piden más. Se ve en el panel; el correo
+  llega si se pausa por tres errores seguidos.
+  `tests/test_s14_t40_apify.py`.
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
   - **11-dic (D-349):** las dos, a prueba, cuando haya muestra: a Fantastic.jobs, sus condiciones por escrito antes; Hirebase, la gratuita.

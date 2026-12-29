@@ -147,7 +147,9 @@ en [clarifications.md](./clarifications.md); las D-NNN, en `docs/decisiones.md` 
 - **RF-14.25** Los conectores de Apify DEBERÁN ir fijados por nombre, con tope de resultados y de coste por ejecución,
   pidiendo solo lo publicado desde la pasada anterior (F15, 7.2: por provincia y «últimas 24 h», con aviso si una
   ejecución devuelve el máximo justo). SI el conector informa de un bloqueo o un captcha, ENTONCES la
-  fuente DEBERÁ pararse (D-137). LinkedIn, Indeed e InfoJobs entran solo así (D-140, D-143), nunca para enviar.
+  fuente DEBERÁ pararse (D-137). LinkedIn, Indeed e InfoJobs entran solo así (D-140, D-143), nunca para enviar. Una ejecución de pago NO DEBERÁ
+  repetirse sola; si todos los lugares leídos salen vacíos, la pasada DEBERÁ quedar en error como posible bloqueo (con los tres
+  primeros vacíos, sin pedir más); si solo algunos, la pasada vale y DEBERÁ anotar cuáles (T71).
 - **RF-14.26** Cada muestra (D-139, D-140, D-145, D-147, D-150, D-151) DEBERÁ medir por código, sin pasar por el
   modelo: ofertas de España, nuevas frente a las que ya hay, texto completo, campos, fallos y coste por oferta nueva.
   Su informe queda en el panel de ingesta. Nada se activa sin la decisión de Mar.
