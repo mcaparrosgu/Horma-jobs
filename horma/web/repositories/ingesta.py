@@ -328,6 +328,7 @@ def ajustes_sistema(s: Session) -> list[dict]:
         "select clave, valor, fabrica from ajustes_sistema "
         "where clave <> 'envio_apagado' "   # los del gasto por usuaria (spec 017) van en Admin › Costes
         "and clave not in ('pase_dias', 'paquete_candidaturas', 'paquete_usd', 'gratuito_puntuar') "
+        "and clave not like 'precio%' "
         "order by clave"))]
 
 

@@ -59,6 +59,7 @@ from horma.tools.leer_enlace import leer_enlace
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
 from horma.tools.validar_url import validar_url
 from horma.web import alertas
+from horma.web.cobro_stripe import crear_stripe
 from horma.web.db import motor, sesion_de, sesion_sistema
 from horma.web.queue import cola, lotes, programador
 from horma.web.queue.latido import Latido
@@ -76,6 +77,7 @@ from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
 from horma.web.services import avisame as servicio_avisame
 from horma.web.services import candidaturas as servicio_candidaturas
+from horma.web.services import cobro as servicio_cobro
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
 from horma.web.services import correo_ofertas as servicio_correo_ofertas
@@ -832,6 +834,14 @@ def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:
     servicio_correo.recoger(engine)
 
 
+def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    if n := servicio_cobro.caducar(engine):
+        log.info("Cobro: %s compras caducadas", n)
+    servicio_cobro.enviar_pendientes(engine)
+    servicio_cobro.reintentar_devoluciones(engine, crear_stripe(ajustes()))
+    servicio_cobro.avisar_fin_de_pase(engine, reloj())
+
+
 def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     """Vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
     servicio_correo.limpiar(engine)
@@ -871,7 +881,7 @@ PERIODICAS = (
     Periodica("buzon", 1800112, lambda: _MINUTOS, _buzon, "No se pudo leer el buzón"),
     Periodica("correos_vencidos", 1800113, lambda: _DIA, _correos_vencidos,
               "No se pudieron limpiar los correos"),
-    # 1800114 es la de las compras (spec 019).
+    Periodica("cobro", 1800114, lambda: _MINUTOS, _cobro, "No se pudieron revisar las compras"),
     Periodica("correo_ofertas", 1800115, lambda: _MINUTOS, _correo_ofertas,
               "No se pudo preparar el correo de ofertas"),
 )

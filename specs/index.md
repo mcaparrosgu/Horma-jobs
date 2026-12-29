@@ -46,7 +46,7 @@ Formato: carpeta — qué es. **Estado.**
 - `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida; móvil y dictado se prueban en la 021 (T14).**
 - `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes. **Construida hasta el bloque V y el registro del X (T21); faltan la puerta (T12, lote de Mar), el resto del bloque X (lotes) y el Y (traza por candidatura), firmados.**
 - `018-despliegue/` — Horma en un servidor propio (Netcup). **Partes 1 y 2, cerradas (Horma en producción en hormajobs.com); falta T20, en el paso 9.**
-- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada; condiciones de uso, publicadas; faltan T04 y el cobro.**
+- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada; condiciones de uso, publicadas; cobro construido y apagado; faltan T04, probarlo con Stripe en modo de prueba (T19 y T20) y encenderlo (T21).**
 - `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Construida; el lote de Mar (T21) se hace en la 021 (T14).**
 - `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **En construcción: hechas T01 a T11 («Avísame», apagada), T13 y T15 (demo, sin publicar); faltan T12, T14, T16 y T17.**
 

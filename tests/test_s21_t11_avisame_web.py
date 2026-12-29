@@ -134,8 +134,8 @@ def test_un_enlace_roto_o_con_avisame_apagado_dice_que_ya_no_vale():
 def test_los_textos_de_la_portada_y_del_enlace_son_los_de_la_spec():
     index = " ".join((ESTATICOS / "index.html").read_text(encoding="utf-8").split())
     for frase in ("Todavía no se vende", "Pase de 30 días",
-                  "12,99 € (IVA incluido) · 20 candidaturas · No se renueva solo.",
-                  "Paquete de 5 candidaturas", "3,99 € (IVA incluido) · No caduca.", "Tu correo",
+                  "{precio_pase} (IVA incluido) · 20 candidaturas · No se renueva solo.",
+                  "Paquete de 5 candidaturas", "{precio_paquete} (IVA incluido) · No caduca.", "Tu correo",
                   "No es una reserva ni te compromete a nada. Puedes borrarte cuando quieras.",
                   '<script src="/static/avisame.js"></script>'):
         assert frase in index
