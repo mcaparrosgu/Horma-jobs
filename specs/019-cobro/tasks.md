@@ -105,6 +105,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
+  - Relevo (29-dic, nada hecho): `compras.aviso_fin_en` y `usuarias.avisos_fin_pase` ya existen (0070). Ficha firmada como en `services/avisame.py` (Fernet; la baja no caduca) o la del correo de ofertas (#73). Ruta `GET /api/avisos/fin-pase/baja`, sin sesión ni CSRF; periódica: `_cobro` en `worker.py`. Se manda con `correo_usuaria.enviar_del_cobro` (sin PDF), con el texto de RF-19.12 y sin datos de la responsable (D-450); el pase comprado es el que tiene `compras.pase_id` y `hasta` a 3 días o menos, sin otro pase que empiece justo detrás.
 
 - [x] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
@@ -113,6 +114,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
   - Antes de encender (T21): los precios van escritos en `services/avisame.py` e `index.html`; una sola fuente, la de Admin. Si es menos de un día y sin migración, en T18.
+  - Relevo (29-dic): capturas de RF-19.28 hechas hasta T13 (`Extra Horma jobs\cobro-capturas`); faltan las del aviso de tres días, si lleva pantalla de baja. `main` traído (0070 tras la 0071); revisar la CI del #71 tras ese merge. En la base local del carril, la 0070 se bajó y se subió con la cadena nueva.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
   con la tarjeta de prueba; el botón final de Stripe dice «Pagar 12,99 €» (captura); la vuelta activa; desistir y ver la
   devolución en el modo de prueba de Stripe. Lo que falle se anota aquí como tarea.
