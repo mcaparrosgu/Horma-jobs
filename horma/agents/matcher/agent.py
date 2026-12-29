@@ -7,3 +7,7 @@ class Matcher(Agente[EntradaMatcher, SalidaMatcher]):
     modelo = "mayor"
     entrada = EntradaMatcher
     salida = SalidaMatcher
+
+    @classmethod
+    def unidades(cls, entrada: EntradaMatcher) -> int | None:
+        return len(entrada.ofertas)

@@ -15,6 +15,8 @@ class Llamada:
     latencia_ms: int
     resultado: str  # ok | salida_invalida | error
     senales_entrada: tuple[str, ...] = ()  # solo tipos de señal (RF-4.5), nunca texto
+    tokens_pensamiento: int | None = None  # RF-17.48: de `tokens_salida`; nulo sin desglose
+    ofertas: int | None = None  # RF-17.48: las ofertas de una tanda del `matcher`; nulo en los demás agentes
 
 
 class TopeSuperado(Exception):
