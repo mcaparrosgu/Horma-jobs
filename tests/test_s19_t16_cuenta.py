@@ -17,7 +17,7 @@ from horma.web.main import crear_app
 from horma.web.services import cuenta, presupuesto
 
 ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
-AVISO = 'Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".'
+AVISO = 'Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».'
 
 pytestmark = [pytest.mark.bd, pytest.mark.usefixtures("sin_pase_de_prueba")]
 

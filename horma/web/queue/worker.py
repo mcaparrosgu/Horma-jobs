@@ -76,6 +76,7 @@ from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
 from horma.web.services import avisame as servicio_avisame
 from horma.web.services import candidaturas as servicio_candidaturas
+from horma.web.services import cobro as servicio_cobro
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
 from horma.web.services import cuenta as servicio_cuenta
@@ -785,6 +786,11 @@ def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:
     servicio_correo.recoger(engine)
 
 
+def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    if n := servicio_cobro.caducar(engine):
+        log.info("Cobro: %s compras caducadas", n)
+
+
 def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     """Vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
     servicio_correo.limpiar(engine)
@@ -820,6 +826,7 @@ PERIODICAS = (
     Periodica("buzon", 1800112, lambda: _MINUTOS, _buzon, "No se pudo leer el buzón"),
     Periodica("correos_vencidos", 1800113, lambda: _DIA, _correos_vencidos,
               "No se pudieron limpiar los correos"),
+    Periodica("cobro", 1800114, lambda: _MINUTOS, _cobro, "No se pudieron revisar las compras"),
 )
 CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
 _POR_NOMBRE = {p.nombre: p for p in PERIODICAS}

@@ -40,6 +40,9 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "«Avísame» ha llegado a su tope", f"{valor:.0f} correos de confirmación hoy"
     if tipo == "envio_rebote":
         return "Un correo rebotado o marcado como no deseado", "mira la lista de supresión de SES"
+    if tipo == "cobro_importe":   # `umbral`, lo que valía la compra; 0, si no hay ninguna
+        esperado = f"la compra era de {umbral:.2f} €" if umbral else "sin ninguna compra"
+        return "Un cobro no coincide con su compra", f"cobrado {valor:.2f} € ({esperado})".replace(".", ",")
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     if tipo == "tope_usuarias":
@@ -117,7 +120,8 @@ def _enviar_pendientes_de_ingesta(s, a: Ajustes, enviar: Enviar) -> None:
     if not correo_configurado(a):
         return
     for f in s.execute(text("select id, tipo, valor, umbral, detalle from alertas "
-                            "where (tipo like 'ingesta%' or tipo like 'envio%' or tipo = 'pdf_ilegible') "
+                            "where (tipo like 'ingesta%' or tipo like 'envio%' or tipo like 'cobro%' "
+                            "or tipo = 'pdf_ilegible') "
                             "and not correo_enviado and creada_en > now() - interval '1 day'")
                        ).mappings().all():
         asunto, cuerpo = _texto_correo(f["tipo"], float(f["valor"]), float(f["umbral"]), a)

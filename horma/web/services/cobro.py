@@ -1,11 +1,13 @@
 """Cobro (spec 019): los precios de Admin, lo que se ofrece comprar (RF-19.4) y lo que se devuelve al
 desistir (RF-19.17). Los importes, siempre en céntimos y con IVA."""
 import json
+from uuid import UUID
 
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
-from horma.web.cobro_stripe import StripeNoDisponible
+from horma.web import alertas
+from horma.web.cobro_stripe import CADUCA_S, StripeNoDisponible
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.services import presupuesto
 
@@ -18,6 +20,8 @@ CASILLAS = ("Quiero empezar a usarlo ahora, sin esperar 14 días.",
             "Sé que, si desisto, pago las candidaturas que ya haya preparado, y que no hay devolución de un "
             "paquete gastado entero.")
 NO_DISPONIBLE = "El pago no está disponible ahora. No se ha cobrado nada. Prueba dentro de un rato."
+CONFIRMANDO = "Estamos confirmando tu pago…"
+NO_COBRADO = "No se ha cobrado nada."
 
 
 class PagoNoDisponible(Exception):
@@ -104,7 +108,7 @@ def al_borrar(engine: Engine, usuaria_id: int) -> str | None:
         return None
     pierde = "se pierde" if len(partes) == 1 and (hasta or saldo == 1) else "se pierden"
     return (f"Tienes {' y '.join(partes)}: {pierde} al borrar tu cuenta. Si compraste hace menos de 14 días, "
-            'puedes desistir antes en "Tus compras".')
+            'puedes desistir antes en «Tus compras».')
 
 
 def _candidaturas(s: Session, v: dict[str, int], producto: str) -> int:
@@ -156,3 +160,99 @@ def crear_compra(engine: Engine, stripe, usuaria_id: int, producto: str, condici
     with sesion_sistema(engine) as s:
         s.execute(text("update compras set stripe_sesion = :s where ref = :r"), {"s": sesion.id, "r": ref})
     return sesion.url
+
+
+def _ref(sesion: dict) -> str | None:
+    """La referencia de la compra; `None` si la sesión de Stripe no es de Horma."""
+    try:
+        return str(UUID(str(sesion.get("client_reference_id"))))
+    except ValueError:
+        return None
+
+
+def confirmar(engine: Engine, sesion: dict) -> str | None:
+    """Activa lo comprado, una sola vez, con una sesión de Checkout ya pagada (RF-19.7); `None` si no lo está.
+    Un cobro que no cuadra con su compra no activa nada y deja una alerta, sin identificadores."""
+    ref = _ref(sesion)
+    if ref is None or sesion.get("payment_status") != "paid":
+        return None
+    importe = sesion.get("amount_total")
+    with sesion_sistema(engine) as s:
+        compra = s.execute(
+            text("select producto, importe_cent from compras where ref = :r"), {"r": ref}).first()
+        if compra and sesion.get("currency") != "eur":
+            resultado = "no_coincide"
+        else:
+            resultado = s.execute(text("select confirmar_compra(:r, :s, :p, :i)"),
+                                  {"r": ref, "s": sesion["id"], "p": sesion.get("payment_intent"),
+                                   "i": importe}).scalar_one()
+        if resultado in ("no_coincide", "no_existe"):
+            alertas.avisar_ingesta(s, "cobro_importe", compra.producto if compra else "sin compra",
+                                   (importe or 0) / 100, compra.importe_cent / 100 if compra else 0)
+    return resultado
+
+
+def _cerrar(engine: Engine, sesion: dict, estado: str) -> None:
+    """Solo lo pendiente: un aviso que llega tarde no deshace un cobro."""
+    if ref := _ref(sesion):
+        with sesion_sistema(engine) as s:
+            s.execute(text("update compras set estado = :e where ref = :r and estado = 'pendiente'"),
+                      {"e": estado, "r": ref})
+
+
+def atender(engine: Engine, evento: dict) -> None:
+    """Un aviso de Stripe ya verificado. Puede llegar repetido o fuera de orden."""
+    tipo, objeto = evento["type"], evento["data"]["object"]
+    if tipo in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        confirmar(engine, objeto)
+    elif tipo == "checkout.session.async_payment_failed":
+        _cerrar(engine, objeto, "fallida")
+    elif tipo == "checkout.session.expired":
+        _cerrar(engine, objeto, "caducada")
+
+
+def estado_de(engine: Engine, stripe, usuaria_id: int, ref: str, cancelada: bool) -> dict | None:
+    """Lo que se le dice al volver de Stripe (RF-19.8); `None` si la compra no es suya. Si no está pagada, se
+    le pregunta a Stripe, y solo se afirma que no se ha cobrado cuando Stripe lo confirma."""
+    def leer():
+        with sesion_de(engine, usuaria_id) as s:
+            return s.execute(text(
+                "select c.producto, c.estado, c.candidaturas, c.stripe_sesion, "
+                "(p.hasta at time zone 'Europe/Madrid')::date as hasta "
+                "from compras c left join pases p on p.id = c.pase_id where c.ref = :r"), {"r": ref}).first()
+
+    compra = leer()
+    if compra is None:
+        return None
+    en_stripe = None
+    if compra.estado not in ("pagada", "desistida") and compra.stripe_sesion and stripe is not None:
+        try:
+            en_stripe = stripe.leer_sesion(compra.stripe_sesion)
+        except StripeNoDisponible:
+            pass
+        else:
+            if confirmar(engine, en_stripe) is None and en_stripe.get("status") == "expired":
+                _cerrar(engine, en_stripe, "caducada")
+            compra = leer()
+    if compra.estado == "desistida":
+        return {"estado": "desistida"}
+    if compra.estado == "pagada":
+        if compra.producto == "paquete":
+            mensaje = f"Ya tienes {compra.candidaturas} candidaturas más. No caducan."
+        else:
+            mensaje = (f"Ya tienes tu pase: {compra.candidaturas} candidaturas hasta el "
+                       f"{presupuesto.fecha(compra.hasta)}.")
+        return {"estado": "pagada", "mensaje": mensaje}
+    sin_respuesta = compra.stripe_sesion is not None and en_stripe is None
+    abandonada = cancelada and en_stripe is not None and en_stripe.get("status") == "open"
+    if not sin_respuesta and (compra.estado != "pendiente" or abandonada):
+        return {"estado": "no_cobrado", "mensaje": NO_COBRADO}
+    return {"estado": "confirmando", "mensaje": CONFIRMANDO}
+
+
+def caducar(engine: Engine) -> int:
+    """Las pendientes cuya sesión de Stripe ya no se puede pagar (RF-19.8), por si no llega su aviso."""
+    with sesion_sistema(engine) as s:
+        return s.execute(text(
+            "update compras set estado = 'caducada' where estado = 'pendiente' "
+            "and creada_en < now() - make_interval(secs => :s)"), {"s": CADUCA_S}).rowcount
