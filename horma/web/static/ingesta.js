@@ -78,7 +78,7 @@ function tarjetaFuente(f) {
   const c = f.calificacion;
   if (c) {
     if (c.permiso_fecha) {
-      const cubre = c.permiso_cubre_pago ? "cubre usuarias y pago" : "no cubre usuarias ni pago";
+      const cubre = c.permiso_cubre_pago ? "cubre usuarios y pago" : "no cubre usuarios ni pago";
       li.append(nodo("p", `«Sí» de ${c.permiso_quien}, ${new Date(c.permiso_fecha).toLocaleDateString("es-ES")}: ${cubre}.`));
     }
     li.append(nodo("p", `Calificación: ${veredicto(c)} (${fechaHora(c.calificada_en)})`, c.apta ? null : "alerta"));

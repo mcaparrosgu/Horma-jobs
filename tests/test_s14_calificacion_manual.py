@@ -25,7 +25,7 @@ def test_la_calificacion_manual_queda_hecha_y_apta_sin_pasar_por_la_cola(cliente
     c = cliente.get(f"/api/fuentes/calificaciones/{r.json()['id']}", headers=h).json()
     assert c["estado"] == "hecha" and c["apta"] is True and c["calificada_en"]
     assert c["prohibe_copiar"] is False and c["pendiente_revisar"] is False
-    assert c["motivos"] == [f"Calificación manual de la administradora: {MOTIVO}"]
+    assert c["motivos"] == [f"Calificación manual del administrador: {MOTIVO}"]
     with sesion_sistema(motor_app) as s:
         assert s.execute(text("select count(*) from tareas where tipo='calificar_fuente'")).scalar_one() == 0
         assert servicio.es_apta(s, {"web": "https://empleo.empresa.test", "licencia_abierta": False})
