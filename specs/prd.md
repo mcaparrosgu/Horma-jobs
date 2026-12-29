@@ -209,7 +209,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
   - Ofertas que llegan con permiso de origen (D-189): los servicios de desbloqueo quedan fuera. A ETT y empresas
     se les pide la URL del feed que ya envían a los agregadores; se lee como una fuente más al primer «sí»
     (D-203). Lector genérico de `JobPosting`, tras su prueba (D-195); Lever y Ashby, con censo semanal (D-200).
-    Cornerstone, por Playwright en el PC, tras su prueba (D-209).
+    Cornerstone, descartado: su prueba no llegó al mínimo (D-209; spec 014).
     A prueba, sin decidir: búsqueda web para el vigía (D-196).
     Alertas de empleo que la usuaria hace llegar a su dirección de Horma (D-214; tras la prueba con las cinco
     personas, D-355): InfoJobs, Indeed y LinkedIn.
@@ -287,7 +287,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 - **Historia:** US-005, la misma del paso 5.
 - **Qué incluye** (RF-010; las tareas siguen en la spec 014): abrir los grandes por tramos (D-229, D-230), con lo
   que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, boletines, lector genérico de
-  `JobPosting`, Cornerstone, Personio completo y Gi Group); índices para un catálogo grande; y probar el
+  `JobPosting`, Personio completo y Gi Group); índices para un catálogo grande; y probar el
   razonamiento limitado del analizador antes de abrir Indeed y LinkedIn.
   - Datos de la oferta (D-324, RF-020; spec 014, bloque I): contrato, jornada y modalidad tomados por código de los
     campos de las fuentes que los traen, con un mapa por fuente; la jornada, como dato propio; el analizador solo
