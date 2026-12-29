@@ -27,7 +27,8 @@ MINUTOS_NAVEGADOR = 120  # SAE y Castilla-La Mancha, ~30 s por ficha; el subproc
 CONECTORES = {c.name: c for c in (
     ApiJson, ficheros.Workable, ficheros.Feina, tablones.Teamtailor, tablones.Personio, fichas.Sitemap,
     fichas.Talentclue, fichas.Ananda, fichas.Bizneo, fichas.Eurofirms, fichas.SuccessFactors,
-    fichas.MichaelPage, fichas.Manfred, tablones.Lever, tablones.Ashby, publico.Andalucia, publico.Boe,
+    fichas.MichaelPage, fichas.Manfred, fichas.WebEmpleo, tablones.Lever, tablones.Ashby, publico.Andalucia,
+    publico.Boe,
     publico.Boa, feeds.FeedXml, feeds.FeedFichas, pintadas.Sae, pintadas.CastillaLaMancha, apify.Apify)}
 OFERTAS_POR_LOTE = 100  # lotes de ~4,5 MB: la petición no crece sin límite ni pierde un lote entero (D-264)
 BYTES_POR_LOTE = 3_500_000  # tope propio, con margen sobre esos 4,5 MB

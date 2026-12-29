@@ -34,13 +34,15 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   activa y casillas marcadas) DEBERÁ usar un solo acento, el token `--accent` (`#2BDFE1`, D-416), con texto oscuro
   encima. Ningún otro token ni archivo de la web DEBERÁ repetir ese valor (salvo el logo y los iconos). Los textos y
   enlaces DEBERÁN ir en el color del texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
-- **RF-21.1b** *(Logo, D-417 y D-420.)* La marca DEBERÁ ser la H sin borde en el acento, sobre claro y sobre oscuro,
-  junto a «Horma» en la cabecera de todas las pantallas. Los iconos (pestaña, app instalada y iPhone) DEBERÁN ser todos
+- **RF-21.1b** *(Logo, D-417, D-420 y D-423.)* La marca DEBERÁ ser la H sin borde en el acento, sobre claro y sobre
+  oscuro, junto a «Horma» en la cabecera de todas las pantallas: el nombre a 32 px y la H a 30. En la portada, a 60 y
+  54 px (44 y 40 por debajo de 900 px), alineados con el borde izquierdo del texto (D-432). Los iconos (pestaña, app instalada y iPhone) DEBERÁN ser todos
   el mismo: la H en el acento sobre fondo claro (`#FBFBFB`). DEBERÁN ser SVG en la pestaña y en la app, y PNG
   o ICO dibujados a cada tamaño donde no se admite SVG. Su dirección DEBERÁ llevar una versión, que cambia con el dibujo.
 - **RF-21.2** Ninguna pantalla, Admin incluido, DEBERÁ llevar bordes ni líneas separadoras (D-416). El color NUNCA
-  DEBERÁ ser la única señal: lo elegido va además en peso 700, y lo añadido y lo quitado, con «+» y «−». Los únicos
-  trazos son el contorno de foco del teclado (RF-6.7c) y los iconos (chevrones). *(Sustituye RF-6.7d.)*
+  DEBERÁ ser la única señal: lo elegido va además en peso 700. Los únicos
+  trazos son el contorno de foco del teclado (RF-6.7c), los iconos (chevrones) y el contorno gris de las casillas sin
+  marcar. *(Sustituye RF-6.7d.)*
 
   | Tema | Fondo | Zonas (paneles y lo que agrupa) | Texto |
   |---|---|---|---|
@@ -81,8 +83,13 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 ### P · Perfil (R6 a R9; sustituye RF-20.6, 20.9 y 20.10; cambia RF-20.7, 20.8, 20.11, 20.13, 20.14 y RF-10.5)
 - **RF-21.17** Con perfil, Perfil DEBERÁ tener tres pestañas: **Tu perfil** (`/perfil`), **Documentos**
   (`/perfil/documentos`) y **Cómo escribes** (`/perfil/como-escribes`). El botón de atrás DEBERÁ funcionar entre ellas.
-- **RF-21.18** «Por hacer» DEBERÁ ir arriba en «Tu perfil» con las tres primeras tareas y «Ver las demás (N)». Solo la
-  primera DEBERÁ llevar botón de color. Sin tareas, NO DEBERÁ verse.
+- **RF-21.18** «Por hacer» DEBERÁ ir arriba en «Tu perfil» con las tres primeras tareas y «Ver las demás (N)» arriba a la
+  derecha. Cada tarea DEBERÁ ir en una línea: la frase y, a su derecha, «Dar por visto» y su botón; por debajo de
+  600 px, los botones, debajo. Solo la primera DEBERÁ llevar botón de color. Sin tareas, NO DEBERÁ verse. *(D-432.)*
+- **RF-21.18b** «Tus datos» DEBERÁ decir cada cosa en una línea, sin tarjetas dentro de la suya: el contacto (con «Salen
+  arriba en tus CV y cartas. La IA no los ve.»), el género de los puestos y lo que Horma busca, con su enlace de texto a
+  la derecha; las secciones con contenido, plegadas con su título; las vacías, juntas en «Aún vacío», y cada nombre
+  DEBERÁ abrir su «Añadir». *(D-432.)*
 - **RF-21.19** Cada tarea DEBERÁ decirse con una frase («Cuenta qué hiciste entre 2019 y 2020»), sin las etiquetas internas
   «Hueco», «Sin cifras», «Sin resumen» ni «Sin descripción».
 - **RF-21.20** Sin perfil, «Sube tu CV» DEBERÁ enseñar el título, el campo del nombre, el archivo y el botón. El aviso de
@@ -90,9 +97,11 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   (Claude, de Anthropic, en EE. UU.) para crear tu perfil.») y «Qué enviamos y qué no», que abre el resto.
 
 ### C · Cuenta y «Envío automático» (R29 y R30; cambia RF-20.25, RF-11.2b, 11.5 y RF-16.7b)
-- **RF-21.21** «Cuenta» DEBERÁ tener dos bloques: **Sesión** (con qué cuenta se ha entrado, «Tengo un código» y «Salir») y
-  **Privacidad y datos** (consentimientos, descargar, borrar y enlaces legales). «Tus compras» (RF-19.14) y «Correo con
-  tus ofertas nuevas» (RF-15.29) DEBERÁN ir entre los dos cuando existan.
+- **RF-21.21** *(D-432.)* «Cuenta» DEBERÁ tener, en este orden: quién ha entrado (el nombre guardado y el correo; sin
+  nombre, solo el correo), con «entras con Google» y «Salir»; **Tu Horma** (envío automático con su estado y su enlace,
+  y «Tengo un código»); y **Privacidad y datos** (consentimientos, descargar, borrar y, en una fila al final, los
+  enlaces legales). Una línea por cosa. «Tus compras» (RF-19.14) y «Correo con tus ofertas nuevas» (RF-15.29) DEBERÁN
+  ir entre «Tu Horma» y «Privacidad y datos» cuando existan.
 - **RF-21.22** «Envío automático» DEBERÁ tener su página, enlazada desde Cuenta y Candidaturas, con tres secciones:
   **Cuándo** (mínimo, tope diario, hora y días), **Qué puestos** y **Respuestas y permisos** (todo lo demás de RF-11.5).
 - **RF-21.23** El envío DEBERÁ encenderse en un solo sitio: el interruptor de esa página. «Envíala por mí» (una oferta) sigue
@@ -249,7 +258,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   frase: también lo que escribe el servidor (correos, avisos y condiciones). Ya vistos: «Autónoma o freelance» (el
   filtro y la línea de condiciones) y «tienes que estar de alta como autónoma». Los puestos sugeridos («Camarera»)
   salen de los datos de cada persona y NO DEBERÁN tocarse.
-- **RF-21.63** Ninguna pantalla DEBERÁ pedir más datos al servidor que hoy al abrirse (RF-10.22), salvo el número del menú. Todos sus
+- **RF-21.63** Ninguna pantalla DEBERÁ pedir más datos al servidor que hoy al abrirse (RF-10.22), salvo el número del menú y, en «Cuenta», el nombre y el estado del envío (RF-21.21). Todos sus
   datos DEBERÁN llegar por `GET /api/…`, sin nada escrito por el servidor dentro del HTML: así funcionan igual con
   respuestas grabadas en ficheros.
 

@@ -38,13 +38,13 @@ def test_una_al_dia_con_el_recuento_y_sin_identificadores(motor_app, motor_migra
     _usuaria_que_gasta(motor_migrador, "eva-secreta", 2.0)
     assert _comprobar(motor_app) == [("tope_usuarias", 2, 0)]
     assert _comprobar(motor_app) == []
-    assert "Hoy 2 usuarias han llegado a su tope del día." in caplog.text and "secreta" not in caplog.text
+    assert "Hoy 2 usuarios han llegado a su tope del día." in caplog.text and "secreta" not in caplog.text
     assert _sql(motor_migrador, "select tipo, detalle from alertas") == [("tope_usuarias", "")]
 
 
 @pytest.mark.parametrize("dia, periodo, texto", [
-    (1, 0, "Hoy 1 usuaria ha llegado a su tope del día."),
-    (0, 2, "Hoy 2 usuarias han llegado a su tope del periodo."),
-    (2, 1, "Hoy 2 usuarias han llegado a su tope del día. Al del periodo, 1.")])
+    (1, 0, "Hoy 1 usuario ha llegado a su tope del día."),
+    (0, 2, "Hoy 2 usuarios han llegado a su tope del periodo."),
+    (2, 1, "Hoy 2 usuarios han llegado a su tope del día. Al del periodo, 1.")])
 def test_el_texto(dia, periodo, texto):
     assert alertas._formato("tope_usuarias", dia, periodo)[1] == texto

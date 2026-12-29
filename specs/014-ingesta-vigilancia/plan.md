@@ -120,7 +120,7 @@ Cada fuente entra con su calificación apta, su fixture y su test (RF-14.23). [L
 | 2 | Extracto tras muestra: SpainJobs.io, Jobgether (D-145), Adzuna (mientras dure su prueba), Jooble | `extracto` | [?] |
 | 3 | SAE y Castilla-La Mancha (D-157): JSON de la página, si no, Playwright; ScrapingBee y Apify, medidos (D-139) | `navegador` | ~910 (T38) |
 | 4 | LinkedIn, Indeed e InfoJobs por Apify (D-140, D-143; dos conectores de InfoJobs, D-147); Fantastic.jobs y Hirebase, solo muestra (D-151) | `apify` | lo que quepa en el tope [E] |
-| 5 | Telegram público y boletines del buzón del robot (D-150) | `extracto` | [?] |
+| 5 | Boletines del buzón del robot (D-150; Telegram, fuera por D-437) | `extracto` | [?] |
 
 Fuera: Clece por `canaldeempleo.es` (D-155), Murcia mientras redirija a captcha, Careerjet, Empléate (D-146), RemoteOK y
 los portales «con permiso» hasta que contesten que sí.

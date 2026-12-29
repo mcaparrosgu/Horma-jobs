@@ -300,8 +300,8 @@ spec 016; su texto está en el historial de git (commit 72bfe15).
 - **RF-10.14i** «Añadir» en un hueco DEBERÁ preguntar «¿Fue un empleo u otra cosa?» y abrir Experiencia u «Otras
   actividades».
 - **RF-10.14j** Toda fecha que se escribe o se ve en Horma DEBERÁ ir como MM-AAAA (o AAAA si solo hay año).
-- **RF-10.14k** El aviso «Sin cifras» DEBERÁ tener un «Corregir» por experiencia, que abra directamente la caja
-  de «Modificar» de ese puesto, y dar ejemplos de logros medibles sin ventas (mesas o cubiertos por servicio,
+- **RF-10.14k** *(D-425.)* «Corregir» en el aviso «Sin cifras» DEBERÁ abrir directamente la caja de «Modificar» de
+  la primera experiencia afectada, señalar las demás y dar ejemplos de logros medibles sin ventas (mesas o cubiertos por servicio,
   aforo, caja diaria, personas formadas, temporadas repetidas, ascensos, idiomas con los que atendió).
   *(Ampliado por la spec 013, RF-13.4b: «Ideas para medirlo», con preguntas generales y del puesto.)*
 

@@ -93,17 +93,20 @@ Configuración pasa a ser la cuarta pestaña, «Cuenta».
 - **RF-20.10** *(Spec 021: lo sustituye RF-21.17 al construirse su bloque P.)* Por debajo de 900 px, `/perfil` DEBERÁ enseñar «Por hacer» y, debajo, la lista de los otros cuatro
   apartados, una fila por apartado con su contador y un chevrón. Al tocar uno, se abre su vista con el enlace «←
   Perfil» arriba.
-- **RF-20.11** «Por hacer» DEBERÁ reunir, una fila por tarea y con un solo botón cada una:
+- **RF-20.11** *(D-425.)* «Por hacer» DEBERÁ reunir, una fila por tarea y con un solo botón cada una:
   - las preguntas pendientes de datos del perfil (RF-2.3), con «Responder»;
-  - los avisos y huecos del CV (RF-9.1, RF-9.2, agrupados según RF-10.13), con «Corregir» o «Añadir», que lleva a
-    la vista y al dato donde se resuelve;
+  - los avisos y huecos del CV (RF-9.1, RF-9.2, agrupados según RF-10.13), con «Corregir», que lleva a la vista y al
+    dato; con «Añadir», en un hueco, que pregunta antes qué fue (RF-10.14i); o con «Elegir», en el de CV largo;
   - la entrevista sin empezar o con preguntas sin responder, con «Empezar» o «Continuar».
 
-  Sin tareas, DEBERÁ decir «Tu perfil está al día». Lo visto no vuelve mientras no cambie su causa (RF-9.2c).
-- **RF-20.12** «Tu perfil» DEBERÁ enseñar el contacto, el resumen y las secciones del perfil a todo el ancho de la
-  vista, como hoy (secciones plegables con su número y «Añadir»). Cada aviso DEBERÁ verse también junto a su dato,
-  con sus dos acciones (la que lo resuelve y «Dar por visto», RF-10.5c) e «Ideas para medirlo» (RF-13.4b) ahí mismo.
-  Al llegar desde «Corregir», la vista DEBERÁ bajar al dato y llevarle el foco.
+  Además del botón, cada aviso DEBERÁ tener como enlaces de texto «Dar por visto» (menos el de CV largo) y, si es de
+  una sola experiencia sin cifras, «Ideas para medirlo» (RF-13.4b). Lo visto no vuelve mientras no cambie su causa
+  (RF-9.2c). Sin tareas, no se ve (RF-21.18).
+- **RF-20.12** *(D-425.)* «Tu perfil» DEBERÁ enseñar el contacto, el resumen y las secciones del perfil a todo el ancho
+  de la vista (secciones plegables con su número y «Añadir»). Junto a los datos NO DEBERÁ haber avisos fijos. CUANDO se
+  llegue a un dato desde «Corregir» o «Añadir», DEBERÁ verse junto a él el motivo (en un grupo, junto a cada
+  experiencia afectada) y llevar el foco; con «Sin cifras», además, los ejemplos (RF-10.14k) e «Ideas para medirlo».
+  El motivo DEBERÁ quitarse al guardar o al cambiar de pestaña.
 - **RF-20.13** «Tu CV y documentos» DEBERÁ tener, en este orden:
   - la frase «Horma hace tu CV completo con tu perfil; tus documentos son lo que tú subiste.»;
   - **Tu CV completo** (RF-10.4), con «Ver» y «Descargar PDF», el aviso de CV largo con su elección de longitud
