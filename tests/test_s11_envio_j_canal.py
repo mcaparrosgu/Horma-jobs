@@ -1,9 +1,15 @@
 """Spec 011, bloque J, T62: elegir el canal por oferta (RF-11.41 y 11.41b). Sin Postgres ni red."""
+import re
+from pathlib import Path
+
 import pytest
 
 from horma import config
+from horma.schemas.envio import COPIAS
+from horma.tools.resolver_destino import Destino, resolver_destino
 from horma.web.canales.guardia import PORTAL, exigir_destino
 from horma.web.services import aplicar, portales
+from horma.web.services.envios import resumir
 
 
 @pytest.fixture(autouse=True)
@@ -70,3 +76,33 @@ def test_el_envio_lee_el_formulario_de_su_portal():
     assert aplicar._leer_formulario(Canal(), "teamtailor") == "formulario"
     assert aplicar._leer_formulario(Canal(), "mentira") == "formulario"
     assert pedidas == [PORTAL + "teamtailor/normal", PORTAL + "normal"]
+
+
+def test_con_dominio_propio_la_fuente_basta_para_reconocerla():   # RF-11.41b
+    def no_seguir(url):
+        raise AssertionError("no hace falta mirar la red")
+
+    d = resolver_destino("https://trabaja.acme.es/jobs/12", seguir=no_seguir, fuente="teamtailor")
+    assert (d.portal, d.automatico, d.exige_cuenta) == ("Teamtailor", True, False)
+    assert not resolver_destino("", fuente="teamtailor").automatico
+    otra = resolver_destino("https://trabaja.acme.es/jobs/12", seguir=lambda u: u, fuente="lever")
+    assert not otra.automatico
+
+
+def test_la_medicion_cuenta_las_de_dominio_propio():
+    propia = "https://trabaja.acme.es/jobs/12"
+
+    def nada(url):
+        return Destino(portal=None, automatico=False, motivo="x")
+
+    r = resumir([propia, propia, "https://otra.example/1"], nada, frozenset({propia}))
+    assert [(f["portal"], f["ofertas"]) for f in r["filas"]] == [("Teamtailor", 2), ("No automático", 1)]
+
+
+def test_el_registro_y_admin_nombran_cada_portal():   # RF-11.41
+    estaticos = Path(__file__).resolve().parents[1] / "horma" / "web" / "static"
+    textos = (estaticos / "textos.js").read_text(encoding="utf-8")
+    for portal in COPIAS:
+        assert len(re.findall(rf"^\s+{portal}: \"", textos, re.M)) == 2, portal   # registro y Admin
+    assert "canales[envio.portal]" in (estaticos / "pendientes.js").read_text(encoding="utf-8")
+    assert "nombreDePortal(p.portal)" in (estaticos / "envios.js").read_text(encoding="utf-8")
