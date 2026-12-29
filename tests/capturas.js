@@ -264,6 +264,9 @@ const pantallas = (candidatura) => [
     await p.fill('#avisame-correo', 'persona@ejemplo.test'); await pulsar('#avisame-form button[type=submit]')(p); } }],
   ['aviso-confirmar', '/aviso#confirmar=ficha-de-prueba', { anonima: true }],
   ['aviso-borrar', '/aviso#borrar=ficha-de-prueba', { anonima: true }],
+  // Spec 019, T15: la baja del aviso de fin de pase; la respuesta se fuerza y nada se guarda.
+  ['aviso-fin-pase-baja', '/aviso#fin-pase=ficha-de-prueba', { anonima: true, preparar: (ctx) => ctx.route('**/api/avisos/fin-pase/baja**',
+    (r) => r.fulfill({ json: { mensaje: 'Hecho: no te avisaremos cuando se acabe tu pase.' } })) }],
   ['correo-ofertas-apagado', '/configuracion', { ventana: true, accion: verCorreo, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca' }) }],
   ['correo-ofertas-activar', '/configuracion', { ventana: true, preparar: correoOfertas({ ...CON_CORREO, frecuencia: 'nunca' }),
     accion: async (p) => { await verCorreo(p); await pulsar('#correo-ofertas button:has-text("Activar")')(p); await verCorreo(p); } }],
