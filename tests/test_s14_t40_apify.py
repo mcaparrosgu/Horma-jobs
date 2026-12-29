@@ -6,6 +6,7 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 from ingesta_falsa import ApiFalsa, Web, fuente
+from scrapy.exceptions import DownloadTimeoutError
 
 from horma.ingesta import pasada
 from horma.ingesta.conectores import apify
@@ -176,3 +177,46 @@ def test_el_token_no_sale_en_el_motivo_de_un_fallo(lugares):
     lugares("A")
     _, res, _ = pasar(Apify(httpx.Response(500, text="token-de-prueba")))
     assert "token-de-prueba" not in (res["motivo_error"] or "")
+
+
+# ---------- T71: una ejecución de pago no se repite sola y una lista vacía avisa ----------
+@pytest.mark.parametrize("fallo", [429, 503, "tiempo"])
+def test_una_ejecucion_de_pago_no_se_repite_sola(lugares, fallo):
+    lugares("A")
+    pedidas = []
+
+    def falla(request: httpx.Request) -> httpx.Response:
+        pedidas.append(request)
+        if fallo == "tiempo":
+            raise DownloadTimeoutError("30 s")
+        return httpx.Response(fallo, headers={"Retry-After": "0"})
+
+    _, res, _ = pasar(falla)
+    assert len(pedidas) == 1
+    assert res["estado"] == "error" and res["motivo_error"]
+
+
+def test_si_todos_los_lugares_salen_vacios_es_posible_bloqueo(lugares):
+    lugares("Madrid, Spain", "Barcelona, Spain")
+    falso = Apify([])
+    api, res, _ = pasar(falso)
+    motivo = res["motivo_error"]
+    assert len(falso.cuerpos) == 2 and res["estado"] == "error"
+    assert "posible bloqueo" in motivo and "Madrid" in motivo and "Barcelona" in motivo
+    assert api.paradas == []  # posible, no seguro: la fuente no se marca como no apta
+
+
+def test_si_solo_algunos_salen_vacios_la_pasada_vale_y_se_anotan(lugares):
+    """La ventana es incremental: una provincia pequeña puede no tener nada nuevo."""
+    lugares("Soria, Spain", "Teruel, Spain", "Madrid, Spain")
+    falso = Apify([], [], [puesto(1)])
+    api, res, _ = pasar(falso)
+    assert len(falso.cuerpos) == 3 and res["estado"] == "hecha" and len(api.publicadas) == 1
+    assert api.cierres[-1]["embudo"]["vacias"] == ["Soria, Spain", "Teruel, Spain"]
+
+
+def test_si_los_tres_primeros_salen_vacios_no_se_pagan_mas(lugares):
+    lugares("A", "B", "C", "D", "E")
+    falso = Apify([], [], [], [puesto(1)])
+    _, res, _ = pasar(falso)
+    assert len(falso.cuerpos) == 3 and res["estado"] == "error" and "posible bloqueo" in res["motivo_error"]
