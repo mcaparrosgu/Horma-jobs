@@ -315,4 +315,4 @@ Si hay captcha, si el formulario tiene varios pasos o pide cuenta o código por 
 - **«Deshacer»** no pisa lo que se cambió a mano después.
 - **El aviso es la etiqueta** de la fila del envío (D-441: sin correo aparte).
 - **«Piden información» sale de «Te toca»** al pasar la candidatura a entrevista o cerrada, al llegar otra respuesta
-  o con «Deshacer»; no hay botón «ya he contestado» (a confirmar con Mar).
+- **29-dic (D-443):** «piden información» sale de «Te toca» con «Ya he contestado» (la etiqueta se queda), al pasar la candidatura a entrevista o cerrada, al llegar otra respuesta o con «Deshacer».

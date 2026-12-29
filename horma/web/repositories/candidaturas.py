@@ -55,9 +55,10 @@ def te_toca(s: Session) -> int:
         "select count(*) from candidaturas c where (c.estado = 'borrador' and c.preparacion in "
         "('lista', 'pendiente_de_ti', 'error')) or c.estado = 'aprobada' or exists (select 1 from envios e "
         "where e.candidatura_id = c.id and e.estado = 'pendiente_de_ti') or (c.estado = 'enviada' and "
-        "exists (select 1 from envios e where e.candidatura_id = c.id and (select x.etiqueta from "
+        "exists (select 1 from envios e where e.candidatura_id = c.id and (select "
+        "x.etiqueta = 'piden_informacion' and x.contestado_en is null from "
         "correos_entrantes x where x.envio_id = e.id and x.etiqueta <> 'otro' and x.deshecho_en is null "
-        "order by x.recibido_en desc, x.id desc limit 1) = 'piden_informacion'))")).scalar_one()
+        "order by x.recibido_en desc, x.id desc limit 1)))")).scalar_one()
 
 
 def detalle(s: Session, candidatura_id: int) -> dict | None:

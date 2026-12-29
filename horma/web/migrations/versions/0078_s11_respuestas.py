@@ -14,6 +14,7 @@ depends_on = None
 def upgrade() -> None:
     op.execute("""
     ALTER TABLE correos_entrantes ADD COLUMN cambio jsonb;
+    ALTER TABLE correos_entrantes ADD COLUMN contestado_en timestamptz;
     ALTER TABLE envios ADD COLUMN aviso_confirmacion_en timestamptz;
 
     -- El programador no es de nadie: solo ve de quién es cada envío que espera su confirmación.
@@ -32,5 +33,6 @@ def downgrade() -> None:
     op.execute("""
     DROP FUNCTION envios_sin_confirmar(timestamptz);
     ALTER TABLE envios DROP COLUMN aviso_confirmacion_en;
+    ALTER TABLE correos_entrantes DROP COLUMN contestado_en;
     ALTER TABLE correos_entrantes DROP COLUMN cambio;
     """)
