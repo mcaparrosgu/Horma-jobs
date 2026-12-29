@@ -112,7 +112,10 @@ def _entrada(request: Request):
     """`/` (RF-10.1d): con sesión, a Ofertas (o a Perfil si aún no hay perfil); sin ella, la landing."""
     usuaria_id = usuaria_de_sesion(request)
     if not usuaria_id:
-        return FileResponse(ESTATICOS / "index.html")
+        html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
+        for clave, valor in cobro.precios_publicos(request.app.state.engine).items():   # spec 019
+            html = html.replace("{" + clave + "}", valor)
+        return HTMLResponse(html)
     if en_baja(request, usuaria_id):
         return RedirectResponse("/recuperar", status_code=302)
     hay_perfil = servicio_perfil.hay_perfil(request.app.state.engine, usuaria_id)

@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import text
 from test_f3_t14_t17_api import (
     IdentidadFalsa,
@@ -10,6 +11,7 @@ from test_f3_t14_t17_api import (
 )
 
 from horma import config
+from horma.web.db import sesion_sistema
 from horma.web.main import crear_app
 from horma.web.services import cobro
 
@@ -112,3 +114,14 @@ def test_las_pantallas_pintan_los_botones_que_manda_el_servidor():
     for archivo in ("candidaturas.js", "ofertas.js"):
         assert "botonesDeCompra(" in (ESTATICOS / archivo).read_text(encoding="utf-8")
     assert "/api/costes/precios" in (ESTATICOS / "costes.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.bd
+def test_la_portada_dice_los_precios_de_admin(app, motor_app):
+    with sesion_sistema(motor_app) as s:
+        s.execute(text("update ajustes_sistema set valor = case clave when 'precio_pase_cent' then 1450 "
+                       "else 450 end where clave in ('precio_pase_cent', 'precio_paquete_cent')"))
+    portada = TestClient(app).get("/").text
+    assert "14,50 € (IVA incluido)" in portada and "4,50 € (IVA incluido)" in portada
+    assert "12,99" not in portada and "{precio" not in portada
+    assert cobro.precios_publicos(motor_app) == {"precio_pase": "14,50 €", "precio_paquete": "4,50 €"}
