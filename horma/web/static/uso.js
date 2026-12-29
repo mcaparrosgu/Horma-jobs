@@ -13,6 +13,7 @@ function formularioCodigo(alCanjear) {
   tengo.type = "button";
   const forma = nodo("form", null, "fila fila-url");
   forma.hidden = true;
+  forma.dataset.manda = "";   // abierto, su «Activar» lleva el color (RF-21.6)
   const campoCodigo = nodo("input");
   campoCodigo.type = "text";
   campoCodigo.maxLength = 40;
