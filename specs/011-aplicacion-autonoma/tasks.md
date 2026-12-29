@@ -424,7 +424,8 @@ real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromi
     .pages .txt .rtf`)**, otros archivos (varios, sin formatos), carta (texto) y 3 casillas de consentimiento (ninguna `required`
     en el HTML). Los archivos van con dos campos de archivo y dos de texto «remote_url», lo que apunta a una subida previa con
     JavaScript, no en el `POST`. Sin pasos intermedios ni cuenta. Tercera visita: no se hace; T60 se construye con este esqueleto.
-- [ ] T60 — La copia y sus variantes (RF-11.37d y 11.38).
+- [x] T60 — La copia y sus variantes (RF-11.37d y 11.38). *(29-dic, C: `portal_prueba/teamtailor.py`; del esqueleto,
+  `tests/fixtures/teamtailor_esqueleto.json`.)*
   - **Test:** mismos campos, tipos y orden que el esqueleto; las ocho variantes responden y dicen «Copia de prueba»; no hay
     direcciones externas, correos ni teléfonos; fuera del modo prueba, 404.
 - [ ] T61 — Adaptador y pasos fijos (RF-11.39 y 11.40).
