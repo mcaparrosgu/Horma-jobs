@@ -100,5 +100,5 @@ def test_ninguna_entrada_de_agente_tiene_campo_de_contacto():
 def test_la_pantalla_de_perfil_enseña_el_contacto_y_dice_que_la_ia_no_lo_ve():
     from pathlib import Path
     js = Path("horma/web/static/perfil.js").read_text(encoding="utf-8")
-    assert "/api/perfil/contacto" in js and "Tu nombre y contacto" in js and "La IA no los ve" in js
+    assert "/api/perfil/contacto" in js and "nombre y contacto" in js and "La IA no los ve" in js
     assert "Teléfono" in js and "LinkedIn (opcional)" in js

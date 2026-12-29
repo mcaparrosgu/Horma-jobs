@@ -121,6 +121,11 @@ function pintar() {
     s.append(nodo("h2", g.titulo, "subtitulo"), ul);
     return s;
   }));
+  // RF-21.6: en la lista, solo la primera acción pendiente lleva color, sea un enlace o «Responder».
+  $("lista").querySelectorAll(".pendiente > button, a.boton, button:not(.secundario, .boton-texto)").forEach((b, i) => {
+    b.classList.toggle("primario", !i);
+    b.classList.toggle("secundario", i > 0);
+  });
   const sinNada = !cargadas.total ? TEXTOS.sinCandidaturas
     : !todas.length ? "Ninguna candidatura coincide con la búsqueda." : !vistos.length ? "Ninguna." : "";
   $("vacio").textContent = sinNada;

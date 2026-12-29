@@ -310,7 +310,7 @@ def calificar_a_mano(engine: Engine, url: str, motivo: str, prohibe_copiar: bool
     with sesion_sistema(engine) as s:
         cid = repo.crear_calificacion_manual(
             s, url, dominio.de_calificacion(url) or url,
-            f"Calificación manual de la administradora: {motivo.strip()}",
+            f"Calificación manual del administrador: {motivo.strip()}",
             prohibe_copiar and not permiso, permiso)  # con un «sí», texto completo
         aplicar_calificacion(s, dominio.de_calificacion(url) or url)
         return {"id": cid, "estado": "hecha"}

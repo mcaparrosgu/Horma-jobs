@@ -227,7 +227,7 @@ class _CalificarFuente:
 def _perfil_de_la_tarea(s, tarea: dict, *, hecha: bool = False) -> dict:
     fila = repo_perfiles.perfil_fila(s, tarea["entidad_id"])
     if fila is None:
-        raise ValueError(f"no existe el perfil {tarea['entidad_id']} de esta usuaria")
+        raise ValueError(f"no existe el perfil {tarea['entidad_id']} en tu cuenta")
     if hecha and fila["estado"] != "hecha":
         raise ValueError(f"el perfil {fila['version']} no está listo (estado: {fila['estado']})")
     return fila
@@ -241,7 +241,7 @@ class _Perfilar:
         fila = _perfil_de_la_tarea(s, tarea)
         cvs = repo_perfiles.cvs_fuente(s)
         if not cvs:
-            raise ValueError("la usuaria no tiene ningún CV para perfilar")
+            raise ValueError("no tienes ningún CV para crear tu perfil")
         return {"cvs": cvs, "_version": fila["version"],
                 "de_usuaria": repo_perfiles.lo_de_la_usuaria(s, tarea["usuaria_id"])}
 
@@ -365,7 +365,7 @@ class _PuntuarUna(_Recomendar):
     def cargar(self, s, tarea: dict) -> dict:
         fila = repo_perfiles.vigente(s)
         if fila is None:
-            raise ValueError("la usuaria no tiene un perfil construido")
+            raise ValueError("todavía no tienes un perfil")
         oferta = repo_ofertas.completas(s, [tarea["entidad_id"]]).get(tarea["entidad_id"])
         if oferta is None:
             raise ValueError(f"la oferta {tarea['entidad_id']} no está procesada")
@@ -386,10 +386,10 @@ class _Candidatura:
     def cargar(self, s, tarea: dict) -> dict:
         c = repo_candidaturas.fila(s, tarea["entidad_id"])
         if c is None:
-            raise ValueError(f"no existe la candidatura {tarea['entidad_id']} de esta usuaria")
+            raise ValueError(f"no existe la candidatura {tarea['entidad_id']} en tu cuenta")
         perfil = repo_perfiles.vigente(s)
         if perfil is None:
-            raise ValueError("la usuaria no tiene un perfil construido")
+            raise ValueError("todavía no tienes un perfil")
         oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
         if oferta is None:
             raise ValueError(f"la oferta {c['oferta_id']} no está procesada")
@@ -430,7 +430,7 @@ class _Releer:
     def cargar(self, s, tarea: dict) -> dict:
         c = repo_candidaturas.fila(s, tarea["entidad_id"])
         if c is None:
-            raise ValueError(f"no existe la candidatura {tarea['entidad_id']} de esta usuaria")
+            raise ValueError(f"no existe la candidatura {tarea['entidad_id']} en tu cuenta")
         perfil = repo_perfiles.por_version(s, c["perfil_version"])
         oferta = repo_ofertas.completas(s, [c["oferta_id"]]).get(c["oferta_id"])
         guia = repo_estilo.guia(s)
@@ -463,7 +463,7 @@ class _LeerUrl:
     def cargar(self, s, tarea: dict) -> dict:
         fila = repo_importaciones.fila(s, tarea["entidad_id"])
         if fila is None:
-            raise ValueError(f"no existe la importación {tarea['entidad_id']} de esta usuaria")
+            raise ValueError(f"no existe la importación {tarea['entidad_id']} en tu cuenta")
         if (motivo := validar_url(fila["url"])) is not None:  # otra vez: pasó tiempo desde que se pidió
             raise ValueError(motivo)
         return {"url": fila["url"], "usuaria_id": tarea["usuaria_id"], "oferta_id": fila["oferta_id"]}
@@ -490,7 +490,7 @@ class _AnalizarEstilo:
     def cargar(self, s, tarea: dict) -> dict:
         documentos = repo_estilo.documentos_con_entrevista(s)
         if not documentos:
-            raise ValueError("la usuaria no tiene documentos para analizar su estilo")
+            raise ValueError("no tienes documentos para analizar tu estilo")
         return {"documentos": documentos}
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
@@ -510,7 +510,7 @@ class _PrepararEntrevista:
     def cargar(self, s, tarea: dict) -> dict:
         estado = servicio_entrevista.datos_para_preparar(s)
         if estado is None:
-            raise ValueError("la usuaria no tiene perfil para preparar su entrevista")
+            raise ValueError("no tienes un perfil para preparar tu entrevista")
         return estado
 
     def ejecutar(self, estado: dict, d: Dependencias) -> dict:
