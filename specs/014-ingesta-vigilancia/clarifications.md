@@ -161,8 +161,9 @@ o «no disponible» (Amazon), y SAP redirige al listado.
 - **Los portales vetados** (LinkedIn, Indeed, Glassdoor, InfoJobs) siguen sin leerse por ninguna capa (RF-5.3g).
 - **La capa propia aplica a `robots.txt` el criterio de la ingesta** (D-104): veto a todos, a `HormaBot`, a un agente
   de IA o `ai-input=no`; con 5xx, veto; con 4xx, sin reglas.
-- **Cuando la capa propia no puede o no debe leer, entra Apify, como hoy:** así no cambia lo que se ve. Si la web dice
-  que no (veto, 403, captcha o sesión), es pregunta para Mar ([tareas](./tasks.md), bloque J).
+- **Cuando la capa propia no puede o no debe leer, entra Apify, como hoy,** también si la web dice que no (veto,
+  403, captcha o sesión). Lo decide Mar (D-434, 29-dic): «Apify en todos los casos», «como hoy. Hay que cambiar la
+  constitución (excepción expresa para enlaces que pega el usuario) y asumes el riesgo legal».
 - **SmartRecruiters** no usa su API (vetada); la página, si su `robots.txt` deja.
 - **Los PDF** no se leen por la capa propia: se aparca.
 - **Dependencia nueva, `trafilatura`** (Apache-2.0), la que nombra D-295.
