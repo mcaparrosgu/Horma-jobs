@@ -202,6 +202,17 @@ class Decision(BaseModel):
     accion: Literal["igual", "yo", "descartar"]
 
 
+@router.post("/api/envio/respuestas/{correo_id}/contestada", status_code=204, dependencies=CSRF)
+def respuesta_contestada(correo_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    """D-443: «Ya he contestado»."""
+    try:
+        respuestas.contestada(request.app.state.engine, usuaria_id, correo_id)
+    except respuestas.NoExiste:
+        raise HTTPException(status_code=404, detail="No existe.") from None
+    except respuestas.NoPideInformacion:
+        raise HTTPException(status_code=409, detail="Ese correo ya no pide información.") from None
+
+
 @router.post("/api/envio/respuestas/{correo_id}/deshacer", status_code=204, dependencies=CSRF)
 def deshacer_respuesta(correo_id: int, request: Request, usuaria_id: int = Depends(usuaria_actual)):
     """RF-11.19b: lo que movió un correo de la empresa vuelve a como estaba."""

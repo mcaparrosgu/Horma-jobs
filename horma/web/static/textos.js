@@ -43,7 +43,7 @@ const TE_TOCA = {
 
 // «Piden información» cae además en «Te toca» (RF-11.19b; D-441), hasta que la candidatura avance.
 const pideInformacion = (c, envios) => ["aprobada", "enviada"].includes(c.estado)
-  && envios.some((e) => e.respuesta === "piden_informacion");
+  && envios.some((e) => e.respuesta === "piden_informacion" && !e.contestada);
 
 const MOTIVOS_CIERRE = { rechazo: "Rechazo", descartada: "Descartada", retirada: "Retirada", contratada: "Contratada" };
 const MOTIVOS_PREGUNTA = [["descartada", "La descarto yo"], ["retirada", "La retiro"]];
@@ -342,6 +342,7 @@ const TEXTOS = {
         piden_informacion: "Te piden información",
       },
       deshacer: "Deshacer",
+      contestado: "Ya he contestado",
     },
     pendientes: {
       tuRespuesta: "Tu respuesta",

@@ -83,11 +83,19 @@ def test_los_estados_seguidos_de_una_tarjeta_no_salen_pegados():
 def test_piden_informacion_cae_en_te_toca_hasta_que_la_candidatura_avanza():
     casos = [("enviada", "piden_informacion"), ("aprobada", "piden_informacion"),
              ("entrevista", "piden_informacion"), ("cerrada", "piden_informacion"), ("enviada", "rechazo"),
-             ("enviada", None)]
+             ("enviada", None), ("enviada", "piden_informacion", True)]
     js = (ESTATICOS / "textos.js").read_text(encoding="utf-8") + (
-        f"\nconsole.log(JSON.stringify({json.dumps(casos)}.map(([estado, respuesta]) =>"
-        " pideInformacion({ estado }, [{ respuesta }]))));")
+        f"\nconsole.log(JSON.stringify({json.dumps(casos)}.map(([estado, respuesta, contestada]) =>"
+        " pideInformacion({ estado }, [{ respuesta, contestada }]))));")
     r = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8", check=True)
-    assert json.loads(r.stdout) == [True, True, False, False, False, False]
+    assert json.loads(r.stdout) == [True, True, False, False, False, False, False]
     pantalla = (ESTATICOS / "candidaturas.js").read_text(encoding="utf-8")
     assert pantalla.count("pideInformacion(") >= 2 and "TE_TOCA.piden" in pantalla
+
+
+def test_el_aviso_se_quita_con_ya_he_contestado():
+    """D-443: el botón va junto al aviso y no es «Deshacer»."""
+    assert 'contestado: "Ya he contestado"' in (ESTATICOS / "textos.js").read_text(encoding="utf-8")
+    pantalla = (ESTATICOS / "candidaturas.js").read_text(encoding="utf-8")
+    assert "/api/envio/respuestas/${e.respuesta_id}/contestada" in pantalla
+    assert "botonContestado(envios)" in pantalla

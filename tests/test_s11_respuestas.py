@@ -92,6 +92,11 @@ def test_piden_informacion_sale_en_el_registro_y_cuenta_en_te_toca(escenario, aj
     with sesion_de(motor, u) as s:
         [fila] = repo_envios.registro(s)
         assert fila["respuesta"] == "piden_informacion" and repo_candidaturas.te_toca(s) == 1
+    respuestas.contestada(motor, u, fila["respuesta_id"])  # D-443: sale de «Te toca», la etiqueta se queda
+    with sesion_de(motor, u) as s:
+        [contestada] = repo_envios.registro(s)
+        assert contestada["contestada"] and contestada["respuesta"] == "piden_informacion"
+        assert repo_candidaturas.te_toca(s) == 0
     respuestas.deshacer(motor, u, fila["respuesta_id"])
     with sesion_de(motor, u) as s:
         assert repo_envios.registro(s)[0]["respuesta"] is None and repo_candidaturas.te_toca(s) == 0

@@ -28,6 +28,10 @@ class NoExiste(Exception):
     """Ese correo no es suyo."""
 
 
+class NoPideInformacion(Exception):
+    """El correo no pide información, o se deshizo."""
+
+
 class NoSeDeshace(Exception):
     """No movió nada, ya está deshecho o ella lo cambió después."""
 
@@ -106,6 +110,17 @@ def deshacer(engine: Engine, usuaria_id: int, correo_id: int) -> None:
         if cambio.get("envio") and f["envio_estado"] == "enviada":
             repo_envios.actualizar(s, f["envio_id"], estado=cambio["envio"])
         repo.deshacer(s, correo_id, datetime.now(UTC))
+
+
+def contestada(engine: Engine, usuaria_id: int, correo_id: int) -> None:
+    """D-443: ya ha contestado; el aviso sale de «Te toca» y la etiqueta se queda."""
+    with sesion_de(engine, usuaria_id) as s:
+        f = repo.entrante(s, correo_id)
+        if f is None:
+            raise NoExiste
+        if f["deshecho_en"] or f["etiqueta"] != "piden_informacion":
+            raise NoPideInformacion
+        repo.contestado(s, correo_id, datetime.now(UTC))
 
 
 def texto_sin_confirmar(envio: dict) -> tuple[str, str]:

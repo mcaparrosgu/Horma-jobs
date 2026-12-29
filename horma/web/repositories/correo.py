@@ -93,6 +93,11 @@ def deshacer(s: Session, correo_id: int, cuando: datetime) -> None:
               {"i": correo_id, "h": cuando})
 
 
+def contestado(s: Session, correo_id: int, cuando: datetime) -> None:
+    s.execute(text("update correos_entrantes set contestado_en = coalesce(contestado_en, :h) where id = :i"),
+              {"i": correo_id, "h": cuando})
+
+
 def sin_confirmar(s: Session, antes: datetime) -> list[dict]:
     """Sesión del sistema: de quién es cada envío que lleva demasiado sin confirmación."""
     consulta = text("select * from envios_sin_confirmar(:a)")
