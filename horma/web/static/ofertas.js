@@ -225,6 +225,11 @@ function accionesCandidatura(o, contenedor) {
   let repetir = false;
   const junto = usoActual ? textoJuntoAPreparar(usoActual) : "";
   b.junto = junto ? nodo("p", junto, "suave junto-preparar") : null;   // va justo debajo del botón
+  b.compra = null;   // «Añadir 5 candidaturas», antes del botón (RF-19.4); sin plan, van en su aviso
+  if (!sinPlan && usoActual && usoActual.compra) {
+    b.compra = nodo("div", null, "acciones-ahora");
+    b.compra.append(...botonesDeCompra(usoActual));
+  }
   const preparar = async (boton, guardar) => {
     const sinCarta = await elegirCarta(boton === b ? boton.textContent : USO.guardarOferta);
     if (sinCarta === null) return;
@@ -264,7 +269,10 @@ function accionesCandidatura(o, contenedor) {
     const guardar = nodo("button", USO.guardarOferta, "secundario");
     guardar.type = "button";
     guardar.addEventListener("click", (ev) => { ev.stopPropagation(); preparar(guardar, true); });
-    caja.append(nodo("p", USO.gratuitoOferta, "suave"), guardar, accionesGratuito(trasCanjear));
+    const comprar = nodo("div", null, "acciones-datos");
+    comprar.append(...botonesDeCompra(usoActual));
+    caja.append(nodo("p", USO.gratuitoOferta, "suave"), comprar, guardar,
+      accionesGratuito(trasCanjear, { compra: false }));
     b.after(caja);
   });
   if (sinPlan) {   // «Guardar» (RF-17.21): con margen o sin cupo no hace falta, ya lo es el botón principal (S6)
@@ -597,6 +605,7 @@ function accionCandidatura(o, contenedor) {
   const preparar = accionesCandidatura(o, contenedor);
   contenedor.append(preparar);
   if (preparar.junto) preparar.after(preparar.junto);
+  if (preparar.compra) preparar.before(preparar.compra);
   return [...(preparar.guardar ? [preparar.guardar] : []), botonEnviala(o)];
 }
 

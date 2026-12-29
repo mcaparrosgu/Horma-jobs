@@ -7,8 +7,8 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from horma.web.auth.sesion import exigir_admin, exigir_admin_con_csrf
+from horma.web.services import cobro, pases, topes
 from horma.web.services import costes as servicio
-from horma.web.services import pases, topes
 
 router = APIRouter()
 ESTATICOS = Path(__file__).resolve().parent.parent / "static"
@@ -66,6 +66,29 @@ def guardar_ajustes(datos: Ajustes, request: Request):
 @router.post("/api/costes/ajustes/fabrica", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
 def ajustes_de_fabrica(request: Request):
     topes.ajustes_de_fabrica(request.app.state.engine)
+    return Response(status_code=204)
+
+
+class Precios(BaseModel):
+    """En céntimos y con IVA. Stripe no cobra menos de 0,50 €."""
+    precio_pase_cent: int | None = Field(default=None, ge=50, le=100_000)
+    precio_paquete_cent: int | None = Field(default=None, ge=50, le=100_000)
+
+
+@router.get("/api/costes/precios", dependencies=[Depends(exigir_admin)])
+def precios(request: Request):
+    return cobro.precios(request.app.state.engine)
+
+
+@router.put("/api/costes/precios", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def guardar_precios(datos: Precios, request: Request):
+    cobro.guardar_precios(request.app.state.engine, datos.model_dump(exclude_none=True))
+    return Response(status_code=204)
+
+
+@router.post("/api/costes/precios/fabrica", status_code=204, dependencies=[Depends(exigir_admin_con_csrf)])
+def precios_de_fabrica(request: Request):
+    cobro.precios_de_fabrica(request.app.state.engine)
     return Response(status_code=204)
 
 
