@@ -1,5 +1,5 @@
 """Spec 017, bloque X, T21 (RF-17.48): cada llamada guarda sus tokens de pensamiento y, en el `matcher`, las
-ofertas que llevaba. Solo números: nada de la usuaria (RT-06). Sin Postgres: el guardado en la base va en
+ofertas que llevaba. Solo números: nada del usuario (RT-06). Sin Postgres: el guardado en la base va en
 `test_s17_t21_registro_bd.py`."""
 import json
 from types import SimpleNamespace
@@ -8,8 +8,8 @@ from pydantic import BaseModel
 
 from horma.agents.matcher.agent import Matcher
 from horma.agents.matcher.schemas import EntradaMatcher
-from horma.llm import gateway, metricas
-from horma.llm.anthropic_proveedor import _respuesta
+from horma.llm import gateway, lotes, metricas
+from horma.llm.anthropic_proveedor import LotesAnthropic, _respuesta
 from horma.llm.proveedor import Respuesta
 
 
@@ -38,7 +38,7 @@ def test_sin_desglose_el_pensamiento_es_nulo_y_no_cero():
     assert _respuesta(_mensaje(1500, SimpleNamespace(thinking_tokens=None))).tokens_pensamiento is None
 
 
-def _completar(respuestas, **kw):
+def _completar(respuestas, ya=None, **kw):
     class Proveedor:
         def __init__(self):
             self.cola = list(respuestas)
@@ -49,7 +49,8 @@ def _completar(respuestas, **kw):
     metricas.vaciar()
     with metricas.capturar() as llamadas:
         gateway.completar(agente="a", prompt="p", entrada=Entrada(texto="t"), esquema_salida=Salida,
-                          proveedor=Proveedor(), dormir=lambda s: None, **kw)
+                          proveedor=lotes.YaRespondida(ya, Proveedor()) if ya else Proveedor(),
+                          dormir=lambda s: None, **kw)
     return llamadas[0]
 
 
@@ -80,3 +81,14 @@ def test_el_matcher_da_sus_ofertas_y_los_demas_agentes_nada():
     assert Matcher.unidades(entrada) == 3
     from horma.agents.extractor_perfil.agent import ExtractorPerfil
     assert ExtractorPerfil.unidades(Entrada(texto="t")) is None
+
+
+def test_en_un_lote_el_pensamiento_llega_hasta_la_llamada_registrada():
+    resultado = SimpleNamespace(custom_id="7", result=SimpleNamespace(
+        type="succeeded", message=_mensaje(1500, SimpleNamespace(thinking_tokens=700))))
+    cliente = LotesAnthropic("clave-falsa")
+    cliente._lotes = SimpleNamespace(retrieve=lambda i: SimpleNamespace(processing_status="ended"),
+                                     results=lambda i: [resultado])
+    respuesta = cliente.recoger("lote-1")["7"]
+    ll = _completar([], ya=respuesta)
+    assert (ll.tokens_salida, ll.tokens_pensamiento) == (1500, 700)
