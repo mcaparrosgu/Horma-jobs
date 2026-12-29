@@ -83,7 +83,14 @@ function pintarUso() {
     .map((t) => (cargadas.total ? t.replace(" Mira un ejemplo.", "") : t));
   panel.replaceChildren(...lineas.map((t) => nodo("p", t)));
   if (u.aviso === "sin_plan") panel.append(accionesGratuito(cargar, { ejemplo: !cargadas.total }));
-  else panel.append(nodo("p", USO.soloCuentan, "suave"));
+  else {
+    if (u.compra) {
+      const comprar = nodo("div", null, "acciones-datos");
+      comprar.append(...botonesDeCompra(u));
+      panel.append(comprar);
+    }
+    panel.append(nodo("p", USO.soloCuentan, "suave"));
+  }
   if (!u.guardadas) return;
   const pregunta = preguntaDeGuardadas(u.guardadas);
   const b = nodo("button", pregunta.boton, "primario-mov");

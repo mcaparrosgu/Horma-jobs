@@ -4,12 +4,12 @@ from sqlalchemy import Engine, text
 from horma.web.db import sesion_de
 from horma.web.repositories import candidaturas as repo
 from horma.web.repositories import ofertas as repo_ofertas
-from horma.web.services import presupuesto
+from horma.web.services import cobro, presupuesto
 
 POCAS = 0.2  # RF-17.15: aviso al quedar el 20 % o menos de las del pase
 
 
-def uso(engine: Engine, usuaria_id: int) -> dict:
+def uso(engine: Engine, usuaria_id: int, con_cobro: bool = False) -> dict:
     with sesion_de(engine, usuaria_id) as s:
         p = presupuesto.periodo(s, usuaria_id)
         nueva = presupuesto.margen(s, usuaria_id, "candidatura")   # pedir una candidatura
@@ -39,6 +39,7 @@ def uso(engine: Engine, usuaria_id: int) -> dict:
             abiertas = sum(not repo_ofertas.vigencia_para_redactar(s, repo.oferta_de(s, i))["cerrada"]
                            for i in ids)
             guardadas = {"total": len(ids), "abiertas": abiertas} if abiertas else None
+        compra = cobro.productos_de(cobro.valores(s), p.plan, aviso, resto.motivo) if con_cobro else []
         return {
             "plan": p.plan,
             "candidaturas": {"usadas": f.usadas, "total": nueva.candidaturas, "quedan": quedan,
@@ -50,5 +51,5 @@ def uso(engine: Engine, usuaria_id: int) -> dict:
             "puntuar_sola_agotado": sola.motivo == "sola",
             "puntuar_ahora": resto.motivo is None and presupuesto.puede_puntuar(s, usuaria_id),
             "guardadas": guardadas,
-            "compra": None,   # el hueco de los botones de compra, hasta el cobro (D-277, D-288)
+            "compra": compra or None,   # los botones de compra (spec 019, RF-19.4)
         }

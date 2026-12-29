@@ -67,10 +67,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     `submit_type = pay`, `locale = es`, el tipo de IVA, `invoice_creation`, `client_reference_id` y caducidad, y no
     lleva `customer`, correo ni `setup_future_usage`; `leer_aviso` rechaza una firma mala; el guion es idempotente
     (simulado).
-- [ ] T09 — Precios en Admin y botones de compra (RF-19.2, RF-19.4).
+- [x] T09 — Precios en Admin y botones de compra (RF-19.2, RF-19.4).
   - **Test:** cambiar y volver al de fábrica; un precio nuevo vale para la compra siguiente y no cambia las hechas;
     `GET /api/uso` devuelve en `compra` los productos de cada caso de RF-19.4 con su precio, y nulo con el cobro
     apagado; los botones llevan a `/comprar/…`.
+  - Capturas de los botones y de «Precios», pendientes (van con las de T10).
 - [ ] T10 — Pantalla antes de pagar y crear la compra (RF-19.3, 19.5, 19.6, 19.9; D-341).
   - **Test:** los textos de RF-19.5 con los valores de Admin y de la 017, y el de «Empieza el…» con un pase en vigor;
     «Ir al pago» desactivado hasta marcar las dos; la API rechaza la compra sin las dos; el importe sale del servidor
