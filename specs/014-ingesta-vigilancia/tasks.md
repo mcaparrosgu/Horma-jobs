@@ -286,6 +286,11 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     ~0,18 por arrancar, no 0,09; usa un navegador con `rebrowser-puppeteer`). Después, la cuenta de Apify (plan gratuito)
     se quedó sin uso mensual (5,13 USD gastados; le quedaban 0,03 USD) y responde 402: **no se puede medir hasta subir el
     límite de la cuenta o usar otra.** `scripts/muestra_apify.py` ya lo lleva (`leer infojobs-b 100 6 2.5`).
+  - **29-dic (salida de la coordinadora, D-347; tope 2,5 USD): `infojobs-b`, medido en una sola provincia (Madrid):
+    0 ofertas.** La ejecución termina «bien», pero su registro dice que InfoJobs le puso un captcha («¿Eres humano o
+    un robot?»). Se para: ni reintento, ni las otras cinco, ni saltarlo (RF-14.26, D-137). Costó 0,0104 USD (ciclo del
+    15-dic al 14-ene: de 0,0043 a 0,0146 de 5). El conector no se entera del bloqueo: devuelve una lista vacía, sin
+    motivo. No se ha activado nada ni entrado en el catálogo.
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
   - **11-dic (D-349):** las dos, a prueba, cuando haya muestra: a Fantastic.jobs, sus condiciones por escrito antes; Hirebase, la gratuita.
