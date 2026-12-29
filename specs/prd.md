@@ -210,7 +210,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
     se les pide la URL del feed que ya envían a los agregadores; se lee como una fuente más al primer «sí»
     (D-203). Lector genérico de `JobPosting`, tras su prueba (D-195); Lever y Ashby, con censo semanal (D-200).
     Cornerstone, descartado: su prueba no llegó al mínimo (D-209; spec 014).
-    A prueba, sin decidir: búsqueda web para el vigía (D-196).
+    Búsqueda web para el vigía, descartada: su prueba no llegó al mínimo (D-196; spec 014).
     Alertas de empleo que la usuaria hace llegar a su dirección de Horma (D-214; tras la prueba con las cinco
     personas, D-355): InfoJobs, Indeed y LinkedIn.
   - Fuentes de extracto con enlace (D-141, D-145) y «sin copiar» (D-228), marcadas «sin texto completo», y empleo
