@@ -15,6 +15,8 @@ def configurar_logs() -> int:
     nivel = getattr(logging, nombre.upper()) if nombre in _NIVELES else logging.INFO
     logging.basicConfig(level=nivel, force=True)
     logging.getLogger().setLevel(nivel)
+    for cliente in ("httpx", "httpcore"):  # anotan cada dirección entera, también la que pega un usuario
+        logging.getLogger(cliente).setLevel(logging.WARNING)
     iniciar_sentry()
     return nivel
 

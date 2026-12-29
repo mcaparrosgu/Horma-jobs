@@ -15,8 +15,8 @@ from scrapy.http import Headers
 from scrapy.responsetypes import responsetypes
 
 from horma.ingesta.middlewares import Parte
+from horma.tools.robots import USER_AGENT
 
-USER_AGENT = "HormaBot/0.1 (robot@hormajobs.com)"
 TRANSPORTE: contextvars.ContextVar[httpx.Client] = contextvars.ContextVar("transporte")
 
 

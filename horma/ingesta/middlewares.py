@@ -15,13 +15,10 @@ from scrapy.utils.asyncio import sleep
 from scrapy.utils.httpobj import urlparse_cached
 
 from horma.tools import candidatura_url, dominio
+from horma.tools.robots import AGENTE, AGENTES_IA, SIN_ENTRADA_IA
 
 log = logging.getLogger("horma.ingesta")
 
-AGENTE = "HormaBot"
-AGENTES_IA = ("ClaudeBot", "Claude-Web", "Claude-User", "anthropic-ai", "GPTBot", "OAI-SearchBot",
-              "ChatGPT-User", "PerplexityBot", "Google-Extended", "CCBot")
-_SIN_ENTRADA_IA = re.compile(r"(?im)^\s*content-signal\s*:[^#\n]*\bai-input\s*=\s*no\b")
 _CAPTCHA = re.compile(r"g-recaptcha|h-captcha|hcaptcha\.com|cf-challenge|challenge-platform|captcha-delivery",
                       re.I)
 _ESTILOS = re.compile(r"(?is)<style\b.*?</style>")  # una regla CSS no es un captcha
@@ -155,7 +152,7 @@ class Robots:
         if r.status >= 400:
             return None
         texto = r.body.decode("utf-8", errors="replace")
-        if _SIN_ENTRADA_IA.search(texto) and not arana.licencia_abierta:
+        if SIN_ENTRADA_IA.search(texto) and not arana.licencia_abierta:
             raise veto(arana, request, f"robots.txt de {host} dice ai-input=no")
         reglas = Protego.parse(texto)
         if pausa := reglas.crawl_delay(AGENTE):

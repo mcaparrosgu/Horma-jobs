@@ -452,6 +452,23 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   contrato y 80 % sin modalidad en las analizadas; F22). Va al lote del paso 5b.
   *(24-dic, 26.329 analizadas abiertas: sin contrato 67,8 %, sin jornada 89,3 % y sin modalidad 63,1 %; 0 USD.)*
 
+### J · Lector de enlaces propio (rama `lector-enlaces`; RF-14.44 a 14.48; D-295)
+- [x] T65 — Medida con enlaces reales, sin gasto ([aclaraciones](./clarifications.md), bloque J; 28-dic).
+- [x] T66 — Descarga segura: saltos validados, conexión a la IP validada, tope de tamaño y plazo (RF-14.46;
+  `tests/test_s14_t66_descarga_segura.py`).
+- [x] T67 — `robots.txt` en un solo sitio para la ingesta y el lector (RF-14.45; `tests/test_s14_t67_robots.py`).
+- [x] T68 — Capas 1 a 3 y sus guardas (RF-14.44, 14.45 y 14.47; `tests/test_s14_t68_lector_enlaces.py`).
+- [x] T69 — El trabajo `leer_url` usa el lector, con Apify de respaldo y la capa en el log (RF-14.44 y 14.48;
+  `tests/test_s14_t69_lector_worker.py`).
+  *(28-dic: probado con los enlaces reales, sin Apify: lee solo las 23 de las 27 ofertas vivas previstas y rechaza
+  las caducadas. En el servidor, sin comprobar. No detecta un listado sin número en su dirección, como tampoco hoy.)*
+- [x] T70 — 🛑 Preguntas a Mar, contestadas el 29-dic (D-434):
+  1. **Cuando la web dice que no,** la sigue leyendo Apify, como hoy, solo para el enlace que pega el usuario.
+     Excepción nueva en la constitución, con el texto que aprobó; riesgo legal asumido por Mar. Sin cambios de
+     código: ya era así.
+  2. **Aviso de «Añadir oferta»:** «Horma lee la página; si no puede, envía la dirección a un servicio externo.»
+     (RF-14.49). La segunda frase, la de los portales, se queda.
+
 ### Puerta
 - [x] T50 — 🛑 Puerta del paso 5 (Mar; firmada el 16-dic): 7 días seguidos con pasada completa, 5.000 vigentes de España de empleo
   privado y analizadas, cerrada retirada sin gastar, RT-15 a RT-19 en la CI y ningún día por encima de los topes.
