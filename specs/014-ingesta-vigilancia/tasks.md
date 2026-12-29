@@ -638,6 +638,8 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
         build-with-claude/effort). Cambio de ~5 líneas en `_parametros`; no se construye hasta probarlo. Plan: los 10 casos
         `oferta-*` de red-teaming y `ofertas` (29), base y `low`, ~0,12-0,18 USD (tope 0,25); pasa si nada baja de 0,9 y la
         salida baja ≥ 25 %.
+        *29-dic, estimación, sin ejecutar:* ~0,12-0,18 USD (tope 0,25), sin Docker, con la clave del modelo; hace falta el OK de Mar
+        al gasto (D-255). No se pide hasta que se plantee abrir Indeed y LinkedIn (~140 USD al mes, D-230).
   - **Test:** todas las peticiones de un lote llevan la misma marca en la parte fija; el coste registrado cuenta las
     lecturas de caché a su precio.
 - [x] Cola de análisis por fecha de publicación, con reparto por fuente (D-247; RF-14.18; 6-dic;
