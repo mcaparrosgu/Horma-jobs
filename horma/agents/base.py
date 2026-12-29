@@ -22,7 +22,13 @@ class Agente(Generic[E, S]):
             encoding="utf-8")
 
     @classmethod
+    def unidades(cls, entrada: E) -> int | None:
+        """Unidades de trabajo de la entrada, para el registro (RF-17.48); nulo salvo en el `matcher`."""
+        return None
+
+    @classmethod
     def run(cls, entrada: E, proveedor: Proveedor | None = None) -> S:
         """Sin estado, sin E/S de datos, sin llamar a otros agentes (RT-01, RT-13)."""
         return completar(agente=cls.nombre, prompt=cls.prompt(), entrada=entrada,
-                         esquema_salida=cls.salida, modelo=cls.modelo, proveedor=proveedor)
+                         esquema_salida=cls.salida, modelo=cls.modelo, proveedor=proveedor,
+                         unidades=cls.unidades(entrada))
