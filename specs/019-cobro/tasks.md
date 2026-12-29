@@ -57,6 +57,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** `apagado` de fábrica: `compra` nulo y rutas de compra 404; `prueba`: solo administradoras; `real` no
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.
+
+  - La migración que se fusione después de la 0070 conserva los `cobro_*` del CHECK de `alertas` (la 0075 también lo toca).
 - [x] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
   `ajustes_sistema`, `avisos_fin_pase` en `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
   dueña, con RLS (RF-19.26).
@@ -98,9 +100,13 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
-- [ ] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
+
+  - Captura de la confirmación de borrar con compras, pendiente (con las de T09 y T10).
+- [x] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
     «Descargar mis datos» las incluye sin identificadores de Stripe que no sean los suyos.
+
+  - Antes de encender (T21): los precios van escritos en `services/avisame.py` e `index.html`; una sola fuente, la de Admin. Si es menos de un día y sin migración, en T18.
 - [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete

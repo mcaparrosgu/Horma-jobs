@@ -3,7 +3,8 @@ desistir (RF-19.17). Los importes, siempre en céntimos y con IVA."""
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
-from horma.web.db import sesion_sistema
+from horma.web.db import sesion_de, sesion_sistema
+from horma.web.services import presupuesto
 
 PRECIOS = ("precio_pase_cent", "precio_paquete_cent")
 _VALORES = (*PRECIOS, "pase_dias", "paquete_candidaturas")
@@ -72,3 +73,21 @@ def valores_de_condiciones(engine: Engine, candidaturas_pase: int) -> dict[str, 
     return {"precio_pase": euros(pase), "precio_paquete": euros(paquete),
             "devuelve_pase": euros(devolucion_cent(pase, 3, candidaturas_pase)),
             "devuelve_paquete": euros(devolucion_cent(paquete, 2, v["paquete_candidaturas"]))}
+
+
+def al_borrar(engine: Engine, usuaria_id: int) -> str | None:
+    """Lo comprado que pierde si borra la cuenta, para la confirmación (RF-19.26); un código no cuenta."""
+    with sesion_de(engine, usuaria_id) as s:
+        saldo, hasta = s.execute(text(
+            "select saldo_paquete(:u), (select (max(hasta) at time zone 'Europe/Madrid')::date from pases "
+            "where usuaria_id = :u and origen = 'compra' and hasta > now())"), {"u": usuaria_id}).one()
+    partes = []
+    if saldo:
+        partes.append(f"{saldo} candidatura{'s' if saldo != 1 else ''} de paquete sin usar")
+    if hasta:
+        partes.append(f"tu pase hasta el {presupuesto.fecha(hasta)}")
+    if not partes:
+        return None
+    pierde = "se pierde" if len(partes) == 1 and (hasta or saldo == 1) else "se pierden"
+    return (f"Tienes {' y '.join(partes)}: {pierde} al borrar tu cuenta. Si compraste hace menos de 14 días, "
+            'puedes desistir antes en "Tus compras".')

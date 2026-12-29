@@ -57,7 +57,15 @@ async function pintarEnvio() {
 }
 
 function activarBorrado() {
-  $("borrar").addEventListener("click", () => { $("confirmar").hidden = false; $("borrar").hidden = true; $("palabra").focus(); });
+  $("borrar").addEventListener("click", async () => {
+    $("confirmar").hidden = false;
+    $("borrar").hidden = true;
+    $("palabra").focus();
+    const r = await api("/api/cuenta/baja");   // lo comprado que perdería (spec 019, RF-19.26)
+    const texto = r.ok ? r.datos.pierdes : null;
+    $("pierdes").textContent = texto || "";
+    $("pierdes").hidden = !texto;
+  });
   $("cancelar").addEventListener("click", () => { $("confirmar").hidden = true; $("borrar").hidden = false; $("palabra").value = ""; });
   $("confirmar-borrar").addEventListener("click", async () => {
     const r = await api("/api/cuenta/baja", { metodo: "POST", cuerpo: { confirmacion: $("palabra").value } });
