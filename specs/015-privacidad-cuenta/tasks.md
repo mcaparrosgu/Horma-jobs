@@ -261,17 +261,19 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
 - [ ] T25 — Apartado en «Cuenta» (RF-15.29).
   - **Test:** encender pide el consentimiento con su texto y marca «Cada semana»; sin correo de contacto, el aviso y el
     enlace a «Tu perfil»; apagar lo retira; capturas a 1280 y 390 px, en claro y en oscuro.
-- [ ] T26 — Periódica `correo_ofertas` (RF-15.30, 15.31, 15.34).
+- [x] T26 — Periódica `correo_ofertas` (RF-15.30, 15.31, 15.34).
   - **Test (reloj falso, correo y modelo simulados):** el lunes a las 8:00 sale uno con las nuevas desde el anterior;
     ninguna oferta repetida; sin ofertas, ningún correo; con pase, solo nota 50 o más y hasta 10; al acabarse el tope,
     las que faltan van sin nota; en el gratuito, sin puntuar; lanzada dos veces, un solo correo; con `HORMA_ENVIO_MODO`
     en `prueba`, sale a su correo de contacto con el consentimiento vigente, y a otra dirección o sin él, no (RT-20).
-- [ ] T27 — Plantilla y baja (RF-15.32, 15.33).
+- [x] T27 — Plantilla y baja (RF-15.32, 15.33).
   - **Test:** una oferta con HTML o instrucciones en el título sale escapada; sin datos del CV; el enlace de baja sin
     sesión retira el consentimiento y enseña su texto; `List-Unsubscribe-Post` hace lo mismo; un token cambiado no vale.
 - [ ] T28 — Rebotes y quejas (RF-15.34) y política nueva (RF-15.35).
   - **Test:** un rebote simulado apaga el correo de esa usuaria y lo dice en «Cuenta»; la política sube de versión y la
     explica.
+  - **Estado (29-dic):** rebotes hechos y en CI; el texto está en `clarifications.md` y la versión la sube el PR de las
+    alertas (D-311). Se marca con ella.
 - [ ] T29 — 🛑 En la puerta del paso 7: Mar recibe un correo real, lo lee en el móvil y se da de baja desde él.
 
 ### O · `cv-original` (RF-15.6 y RF-15.36 a 15.42; D-336, D-353) — carril A, ~2,5 días, 0 USD
