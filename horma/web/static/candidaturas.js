@@ -36,6 +36,8 @@ function tarjetaCandidatura(c) {
   const envios = cargadas.registro.filter((e) => e.candidatura_id === c.id);
   if (parados.length) {
     li.append(nodo("p", TE_TOCA.parado), ...parados.map(bloquePendientes));
+  } else if (pideInformacion(c, envios)) {
+    li.append(nodo("p", TE_TOCA.piden), botonDeTarjeta("Abrir", c));
   } else if (chipDe(c, false) === "toca") {
     const [frase, boton] = envios.some((e) => e.estado === "en_tanda") ? TE_TOCA.enCola : TE_TOCA[visible];
     li.append(nodo("p", frase), botonDeTarjeta(boton, c));
@@ -100,8 +102,10 @@ function pintarUso() {
 function pintar() {
   const todas = cargadas.todas.filter((c) => coincideBusqueda(busqueda, [c.titulo, c.empresa]));
   const parados = new Set(cargadas.pendientes.map((e) => e.candidatura_id));
+  const esperan = (c) => parados.has(c.id)
+    || pideInformacion(c, cargadas.registro.filter((e) => e.candidatura_id === c.id));
   const grupos = Object.entries(CHIPS_CANDIDATURAS).map(([valor, [texto, titulo]]) =>
-    ({ valor, texto, titulo, candidaturas: todas.filter((c) => chipDe(c, parados.has(c.id)) === valor) }));
+    ({ valor, texto, titulo, candidaturas: todas.filter((c) => chipDe(c, esperan(c)) === valor) }));
   $("chips").hidden = !cargadas.total;
   $("chips").replaceChildren(...grupos.map((g) => {
     const b = nodo("button", `${g.texto} (${g.candidaturas.length})`, "secundario chip");

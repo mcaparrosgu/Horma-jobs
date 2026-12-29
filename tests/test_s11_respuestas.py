@@ -14,6 +14,8 @@ from horma.llm.simulado import ProveedorSimulado
 from horma.web import correo_usuaria
 from horma.web.db import sesion_de
 from horma.web.queue.worker import procesar_una
+from horma.web.repositories import candidaturas as repo_candidaturas
+from horma.web.repositories import envios as repo_envios
 from horma.web.services import correo, respuestas
 
 pytestmark = pytest.mark.bd
@@ -76,6 +78,23 @@ def test_en_real_mueve_la_candidatura_y_deshacer_la_devuelve(escenario, ajuste):
     assert f.candidatura == "entrevista"
     respuestas.deshacer(motor, u, f.id)
     assert _fila(motor, u).candidatura == "enviada"
+
+
+def test_piden_informacion_sale_en_el_registro_y_cuenta_en_te_toca(escenario, ajuste):
+    motor, u, _, direccion, buzon = escenario
+    ajuste(HORMA_LEER_RESPUESTAS="true")
+    with sesion_de(motor, u) as s:
+        s.execute(text("update envios set modo = 'real', estado = 'enviada'"))
+        s.execute(text("update candidaturas set estado = 'enviada'"))
+        assert repo_candidaturas.te_toca(s) == 0
+    _llega(motor, direccion, buzon)
+    _clasificar(motor, "piden_informacion")
+    with sesion_de(motor, u) as s:
+        [fila] = repo_envios.registro(s)
+        assert fila["respuesta"] == "piden_informacion" and repo_candidaturas.te_toca(s) == 1
+    respuestas.deshacer(motor, u, fila["respuesta_id"])
+    with sesion_de(motor, u) as s:
+        assert repo_envios.registro(s)[0]["respuesta"] is None and repo_candidaturas.te_toca(s) == 0
 
 
 def test_un_correo_con_ordenes_no_desencadena_nada(escenario, ajuste):

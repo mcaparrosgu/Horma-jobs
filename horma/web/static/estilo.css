@@ -721,6 +721,9 @@ main.ancho.lectura{ max-width: 40rem; }
 .registro-datos{ overflow-wrap: anywhere; }
 .registro-datos dt{ font-weight: 600; margin-top: 8px; }
 .registro-datos dd{ margin: 0; }
+/* La etiqueta de la respuesta de la empresa y «Deshacer», sin estirarse (RF-11.19b). */
+.respuesta-empresa{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.respuesta-empresa > *{ margin: 0; }
 .registro-enlaces{ display: flex; flex-wrap: wrap; gap: 0 16px; }
 .registro-enlaces a{ display: inline-flex; align-items: center; min-height: var(--tap); }
 
