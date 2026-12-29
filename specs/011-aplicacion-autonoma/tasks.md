@@ -413,6 +413,10 @@ real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromi
     `robots.txt` o error, para sin reintentar; nada se escribe en disco.
   - **Después:** una ejecución contra una vacante de `career.teamtailor.com`. Anotar aquí la hora y lo que había (captcha,
     pasos, subida de archivos). 🛑 Si para, o si hay captcha, avisar a Mar por la coordinadora antes de seguir.
+  - **29-dic, 18:44-18:45 (D-451, C): una visita, sin copia todavía.** `robots.txt` abierto a `/jobs` (`ai-input=yes`); sin captcha, veto,
+    cuenta ni error. Pero en la página de la vacante solo había el formulario de preferencias de cookies (3 casillas, `GET`):
+    el de la candidatura no se ve sin pulsar algo, y el programa no acepta cookies (RF-11.37). Ningún paso ni subida de
+    archivos que anotar. No se reintentó ni se abrió otra página (RF-11.37b); otra visita pide un OK nuevo de Mar.
 - [ ] T60 — La copia y sus variantes (RF-11.37d y 11.38).
   - **Test:** mismos campos, tipos y orden que el esqueleto; las ocho variantes responden y dicen «Copia de prueba»; no hay
     direcciones externas, correos ni teléfonos; fuera del modo prueba, 404.
