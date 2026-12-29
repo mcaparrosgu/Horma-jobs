@@ -111,10 +111,10 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
     «Descargar mis datos» las incluye sin identificadores de Stripe que no sean los suyos.
 
-- [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
+- [x] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
-  - Antes de encender (T21): los precios van escritos en `services/avisame.py` e `index.html`; una sola fuente, la de Admin. Si es menos de un día y sin migración, en T18.
-  - Relevo (29-dic): capturas de RF-19.28 hechas hasta T13 (`Extra Horma jobs\cobro-capturas`); faltan las del aviso de tres días, si lleva pantalla de baja. `main` traído (0070 tras la 0071); revisar la CI del #71 tras ese merge. En la base local del carril, la 0070 se bajó y se subió con la cadena nueva.
+  - Nota: los precios de la portada y de «Avísame» salen ya de Admin; la base del carril, con la 0070 tras la
+    0076.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
   con la tarjeta de prueba; el botón final de Stripe dice «Pagar 12,99 €» (captura); la vuelta activa; desistir y ver la
   devolución en el modo de prueba de Stripe. Lo que falle se anota aquí como tarea.
