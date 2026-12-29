@@ -53,7 +53,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   suite en verde y PR.
 
 ### C · `cobro` (RF-19.1 a 19.19, 19.26 a 19.29) · del 8 al 14-ene
-- [ ] T06 — Modos del cobro y arranque (RF-19.1): `HORMA_COBRO_MODO`, claves en `config.py` y `.env.example`.
+- [x] T06 — Modos del cobro y arranque (RF-19.1): `HORMA_COBRO_MODO`, claves en `config.py` y `.env.example`.
   - **Test:** `apagado` de fábrica: `compra` nulo y rutas de compra 404; `prueba`: solo administradoras; `real` no
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.

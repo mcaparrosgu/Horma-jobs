@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from horma.config import ajustes
 from horma.logs import configurar_logs
-from horma.web.arranque import problemas_de_arranque
+from horma.web.arranque import problemas_de_arranque, problemas_del_cobro
 from horma.web.auth.identidad import Identidad, crear_identidad
 from horma.web.db import motor
 from horma.web.limites import Limitador
@@ -64,6 +64,10 @@ def crear_app(engine: Engine | None = None, identidad: Identidad | None = None) 
     en_produccion = a.app_env == "produccion"
     if en_produccion and (problemas := problemas_de_arranque(a)):
         raise RuntimeError("Configuración de producción no válida: " + "; ".join(problemas))
+    if problemas := problemas_del_cobro(a):
+        for problema in problemas:
+            logging.getLogger("horma").error("Cobro: %s", problema)
+        raise RuntimeError("Configuración del cobro no válida: " + "; ".join(problemas))
     secreto = a.session_secret
     if not secreto:
         if not en_desarrollo:
