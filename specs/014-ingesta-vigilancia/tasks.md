@@ -291,6 +291,12 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     un robot?»). Se para: ni reintento, ni las otras cinco, ni saltarlo (RF-14.26, D-137). Costó 0,0104 USD (ciclo del
     15-dic al 14-ene: de 0,0043 a 0,0146 de 5). El conector no se entera del bloqueo: devuelve una lista vacía, sin
     motivo. No se ha activado nada ni entrado en el catálogo.
+- [x] T71 — **Prioritaria: va antes de abrir Indeed o LinkedIn** (RF-14.25; hallazgo de la medida de `infojobs-b`,
+  29-dic; el OK de Mar a anotarla, por la coordinadora). El conector de Apify repetía hasta tres veces una ejecución de
+  pago ante un 429, un 503 o un corte por tiempo, y daba por buena una lista vacía. Ahora no repite
+  (`reintentos_max = 0`) y la lista vacía deja la pasada en error, «posible bloqueo», sin marcar la fuente como no apta
+  y leyendo los demás lugares. Se ve en el panel; el correo llega si se pausa por tres errores seguidos.
+  `tests/test_s14_t40_apify.py`.
 - [ ] T43 — 🛑 Mar crea las cuentas de prueba de Fantastic.jobs (antes, sus condiciones por escrito) y Hirebase; muestra
   gratis de cada una (D-151). Comprar es decisión de Mar, con ingresos o si la muestra lo justifica (D-230).
   - **11-dic (D-349):** las dos, a prueba, cuando haya muestra: a Fantastic.jobs, sus condiciones por escrito antes; Hirebase, la gratuita.

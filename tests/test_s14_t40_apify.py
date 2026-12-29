@@ -6,6 +6,7 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 from ingesta_falsa import ApiFalsa, Web, fuente
+from scrapy.exceptions import DownloadTimeoutError
 
 from horma.ingesta import pasada
 from horma.ingesta.conectores import apify
@@ -176,3 +177,30 @@ def test_el_token_no_sale_en_el_motivo_de_un_fallo(lugares):
     lugares("A")
     _, res, _ = pasar(Apify(httpx.Response(500, text="token-de-prueba")))
     assert "token-de-prueba" not in (res["motivo_error"] or "")
+
+
+# ---------- T71: una ejecución de pago no se repite sola y una lista vacía avisa ----------
+@pytest.mark.parametrize("fallo", [429, 503, "tiempo"])
+def test_una_ejecucion_de_pago_no_se_repite_sola(lugares, fallo):
+    lugares("A")
+    pedidas = []
+
+    def falla(request: httpx.Request) -> httpx.Response:
+        pedidas.append(request)
+        if fallo == "tiempo":
+            raise DownloadTimeoutError("30 s")
+        return httpx.Response(fallo, headers={"Retry-After": "0"})
+
+    _, res, _ = pasar(falla)
+    assert len(pedidas) == 1
+    assert res["estado"] == "error" and res["motivo_error"]
+
+
+def test_una_lista_vacia_es_posible_bloqueo_y_no_una_pasada_buena(lugares):
+    lugares("Madrid, Spain", "Barcelona, Spain")
+    falso = Apify([], [puesto(1)])
+    api, res, _ = pasar(falso)
+    assert len(falso.cuerpos) == 2 and len(api.publicadas) == 1  # los demás lugares se siguen leyendo
+    motivo = res["motivo_error"]
+    assert res["estado"] == "error" and "lista vacía" in motivo and "Madrid" in motivo
+    assert api.paradas == []  # posible, no seguro: la fuente no se marca como no apta

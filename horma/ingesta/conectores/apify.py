@@ -20,6 +20,9 @@ resto va tal cual a la entrada del conector:
 | `inicio_usd`         | lo que cuesta arrancarlo, por ejecución (por defecto, 0,001)      |
 | `campo_fecha`, `valor_fecha` | ventana de lo publicado (solo lo nuevo)                    |
 
+Una ejecución de pago no se repite sola (429, 503 o corte por tiempo). Una lista vacía es un posible bloqueo:
+la pasada sigue con los demás lugares y acaba en error con su motivo (T71).
+
 Una ejecución que devuelve justo el máximo queda anotada (`parte.llenas`): puede haber más. La pasada nunca es
 completa: lo ausente no cuenta como cerrado; las ofertas se cierran a los 30 días sin verse (D-249)."""
 import json
@@ -67,6 +70,7 @@ def _error_de(item: dict) -> str | None:
 
 class Apify(Conector):
     name = "apify"
+    reintentos_max = 0  # cada ejecución es de pago: no se repite sola (T71)
 
     def _destino(self) -> str:
         partes = urlsplit(self.trabajo.fuente.url)
@@ -91,36 +95,45 @@ class Apify(Conector):
             entrada[p["campo_fecha"]] = p["valor_fecha"]
         lugares = lugares_de(t.fuente.nombre) if "campo_lugar" in p else []
         consumidas, gastado = 0, 0.0
-        for lugar in lugares or [None]:
-            if consumidas >= t.limite or self.sin_tiempo():
-                return
-            if tope_pasada is not None and gastado >= tope_pasada:
-                log.warning("tope de la pasada alcanzado (%.3f USD estimados): no se lanza otra", gastado)
-                self.parte.cortada = True
-                return
-            maximo = int(min(tope, t.limite - consumidas))
-            cuerpo = dict(entrada)
-            if lugar is not None:
-                cuerpo[p["campo_lugar"]] = [lugar] if p.get("lugar_en_lista") else lugar
-            if "campo_tope" in p:
-                cuerpo[p["campo_tope"]] = maximo
-            consulta = f"?maxItems={maximo}"
-            if tope_usd is not None:
-                consulta += f"&maxTotalChargeUsd={tope_usd:g}"
-            self.url_autorizada = base + consulta  # API de pago con la clave de Horma: sin su robots.txt
-            r = await self.pedir(base + consulta, metodo="POST", cuerpo=json.dumps(cuerpo),
-                                 cabeceras={**t.cabeceras, "Content-Type": "application/json"},
-                                 espera=ESPERA_S)
-            items = self._items(r, lugar)
-            gastado += inicio + len(items) * precio
-            if len(items) >= maximo:
-                self.parte.llenas.append(lugar or "")
-            for item in items:
-                if (motivo := self._error(item)):
-                    log.warning("Apify: resultado con error en %s: %s", lugar or "la búsqueda", motivo[:120])
-                    continue
-                self.emitir(item, t.fuente.mapeo)
-                consumidas += 1
+        vacios: list[str] = []
+        try:
+            for lugar in lugares or [None]:
+                if consumidas >= t.limite or self.sin_tiempo():
+                    return
+                if tope_pasada is not None and gastado >= tope_pasada:
+                    log.warning("tope de la pasada alcanzado (%.3f USD estimados): no se lanza otra", gastado)
+                    self.parte.cortada = True
+                    return
+                maximo = int(min(tope, t.limite - consumidas))
+                cuerpo = dict(entrada)
+                if lugar is not None:
+                    cuerpo[p["campo_lugar"]] = [lugar] if p.get("lugar_en_lista") else lugar
+                if "campo_tope" in p:
+                    cuerpo[p["campo_tope"]] = maximo
+                consulta = f"?maxItems={maximo}"
+                if tope_usd is not None:
+                    consulta += f"&maxTotalChargeUsd={tope_usd:g}"
+                self.url_autorizada = base + consulta  # API de pago con la clave de Horma: sin su robots.txt
+                r = await self.pedir(base + consulta, metodo="POST", cuerpo=json.dumps(cuerpo),
+                                     cabeceras={**t.cabeceras, "Content-Type": "application/json"},
+                                     espera=ESPERA_S)
+                items = self._items(r, lugar)
+                if not items:  # un captcha puede llegar así, sin error (T71)
+                    vacios.append(lugar or "la búsqueda")
+                gastado += inicio + len(items) * precio
+                if len(items) >= maximo:
+                    self.parte.llenas.append(lugar or "")
+                for item in items:
+                    if (motivo := self._error(item)):
+                        log.warning("Apify: resultado con error en %s: %s", lugar or "la búsqueda", motivo[:120])
+                        continue
+                    self.emitir(item, t.fuente.mapeo)
+                    consumidas += 1
+        finally:  # al final: con `motivo` puesto, los demás lugares ya no se pedirían
+            if vacios and self.parte.motivo is None:
+                donde = ", ".join(vacios)
+                self.parte.motivo = f"Apify: lista vacía en {donde}: posible bloqueo"
+                log.warning("%s", self.parte.motivo)
 
     def _items(self, r, lugar) -> list[dict]:
         if r.status == 402:  # sin saldo o tope de coste de la cuenta: no es un bloqueo de la fuente
