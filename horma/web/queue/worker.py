@@ -316,12 +316,16 @@ class _Recomendar:
             si una tanda posterior falla, lo ya guardado se queda."""
             with sesion_de(d.engine, d.usuaria_id) as s:
                 repo_matches.guardar(s, d.usuaria_id, estado["_version"], nuevas, estado["_huella"])
+                if nuevas:
+                    repo_tareas.marcar_primeras_notas(s, d.tarea_id)
                 repo_tareas.avanzar(s, d.tarea_id, min(99, round(hechas / max(1, previstas) * 100)))
         return recomendar.crear(proveedor=d.proveedor, al_tanda=al_tanda).run(estado)
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_matches.guardar(s, tarea["usuaria_id"], estado["_version"], estado["recomendaciones"],
                              estado["_huella"])
+        if estado["recomendaciones"]:
+            repo_tareas.marcar_primeras_notas(s, tarea["id"])
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
         """Sin fila propia: el motivo queda en la tarea. Si las 10 del gratuito no llegaron a puntuarse, la

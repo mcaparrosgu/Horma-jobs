@@ -62,7 +62,7 @@ def _cadenas(valor) -> str:
 
 def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: type[BaseModel],
               modelo: str = "pequeno", proveedor: Proveedor | None = None,
-              dormir: Callable[[float], None] = time.sleep) -> BaseModel:
+              dormir: Callable[[float], None] = time.sleep, unidades: int | None = None) -> BaseModel:
     a = ajustes()
     metricas.comprobar_tope()  # antes de gastar: si el bloque ya superó su tope, no se llama al modelo
     proveedor = proveedor or _proveedor_por_defecto()
@@ -78,6 +78,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     senales = tuple(dict.fromkeys(
         [*vigilancia.senales_entrada(usuario), *vigilancia.senales_entrada(_cadenas(datos_entrada))]))
     t_in = t_out = 0
+    pensamiento: int | None = None  # nulo mientras ninguna respuesta traiga el desglose
     gastado = 0.0  # tokens por precio, ya con el factor de cada respuesta
     t0 = time.monotonic()
 
@@ -90,7 +91,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
             agente=agente, modelo=nombre_modelo, tokens_entrada=t_in, tokens_salida=t_out,
             coste=round(gastado / 1_000_000, 6),
             latencia_ms=int((time.monotonic() - t0) * 1000), resultado=resultado,
-            senales_entrada=senales))
+            senales_entrada=senales, tokens_pensamiento=pensamiento, ofertas=unidades))
 
     try:
         error_validacion = ""
@@ -110,6 +111,8 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
                     dormir(2 ** intento)
             t_in += r.tokens_entrada + r.tokens_cache_lectura + r.tokens_cache_escritura
             t_out += r.tokens_salida
+            if r.tokens_pensamiento is not None:
+                pensamiento = (pensamiento or 0) + r.tokens_pensamiento
             entrada = (r.tokens_entrada + r.tokens_cache_lectura * LECTURA_CACHE
                        + r.tokens_cache_escritura * ESCRITURA_CACHE_1H)
             gastado += (entrada * p_in + r.tokens_salida * p_out) * r.factor
