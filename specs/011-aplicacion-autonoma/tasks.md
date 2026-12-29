@@ -407,7 +407,7 @@ real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromi
   `tests/test_s11_envio_j_cierre.py`.)*
   - **Test:** con `HORMA_ENVIO_MODO=real` y Teamtailor admitido en la base, `exigir_destino` y el contenedor rechazan
     `career.teamtailor.com` y un dominio de empresa; `PORTALES_REALES` está vacía; en modo prueba, como hoy.
-- [ ] T59 — El esqueleto y la grabación, una sola vez (RF-11.37 a 11.37c).
+- [x] T59 — El esqueleto y la grabación, una sola vez (RF-11.37 a 11.37c). *(29-dic, C, D-451 y D-453: dos visitas.)*
   - **Test (antes de abrir nada):** con páginas inventadas que llevan textos, nombre y foto de una persona, correo, enlaces,
     valores y claves ocultas, el esqueleto solo saca lo permitido; una petición `POST` se corta; con captcha, veto de
     `robots.txt` o error, para sin reintentar; nada se escribe en disco.
@@ -417,6 +417,13 @@ real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromi
     cuenta ni error. Pero en la página de la vacante solo había el formulario de preferencias de cookies (3 casillas, `GET`):
     el de la candidatura no se ve sin pulsar algo, y el programa no acepta cookies (RF-11.37). Ningún paso ni subida de
     archivos que anotar. No se reintentó ni se abrió otra página (RF-11.37b); otra visita pide un OK nuevo de Mar.
+  - **29-dic, 19:00:47-19:01:06 (D-453, C): segunda y última visita, a la misma vacante.** Script corregido antes (ignora el formulario
+    de cookies; pulsa solo «Apply»; test primero). Sin captcha, veto, cuenta ni error. Un solo formulario, de una sola página
+    (`POST`, `application/x-www-form-urlencoded`): 4 preguntas de la empresa (2 de sí/no, 1 de casillas con 6 opciones, 1 de texto
+    largo), nombre, apellidos, correo, teléfono (con selector de país), ubicación, **CV (único obligatorio, `.doc .docx .pptx .pdf
+    .pages .txt .rtf`)**, otros archivos (varios, sin formatos), carta (texto) y 3 casillas de consentimiento (ninguna `required`
+    en el HTML). Los archivos van con dos campos de archivo y dos de texto «remote_url», lo que apunta a una subida previa con
+    JavaScript, no en el `POST`. Sin pasos intermedios ni cuenta. Tercera visita: no se hace; T60 se construye con este esqueleto.
 - [ ] T60 — La copia y sus variantes (RF-11.37d y 11.38).
   - **Test:** mismos campos, tipos y orden que el esqueleto; las ocho variantes responden y dicen «Copia de prueba»; no hay
     direcciones externas, correos ni teléfonos; fuera del modo prueba, 404.
