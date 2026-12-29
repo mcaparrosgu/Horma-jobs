@@ -250,6 +250,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
   más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
   escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
+  - **29-dic (D-439):** ScrapingBee, aplazado. Mar: «Aplazarlo».
 - [x] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
   para la fuente. *(F15, 7.2; D-249)* Búsqueda por provincia y «últimas 24 h» (los conectores dan 1.000 por ejecución
   como máximo); aviso si una ejecución devuelve el máximo justo; cierre a los 30 días sin verse.
@@ -310,7 +311,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     completa, con aviso a partir de 26. El 7-dic el PC dormido tumbó la pasada de las 10:00 sin dejar rastro
     (Windows no lanzó la tarea al despertar). Supuesto: sin ninguna pasada todavía, no se avisa.
 - [ ] T46 — Vigía, candidatas (RF-14.29 y 14.30): semillas (Excel de SIGETT que baja Mar, D-158; fichero de Workable;
-  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; Telegram y
+  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; los
   boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
   - **11-dic (D-350):** se enciende con las semillas de SIGETT y T47; hasta entonces, apagado.
@@ -319,20 +320,20 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
     calificación, pide hasta 10 al día y para cuando las tareas `calificar_fuente` del día suman el tope (`tope_vigia_usd`, 0,30 USD); el informe
     lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Apagado de fábrica** (`VIGIA_CANDIDATAS=false`): no pide nada con modelo hasta el OK de Mar. **Pantalla:** el informe sale en `/ingesta` («Informe del vigía»; `resumen` lleva `vigia`; escrita el 8-dic; comprobada el 8-dic a 1280 y 390 px, en claro y en oscuro, con datos inventados: `admin-ingesta-vigia` en `tests/capturas.js`). **Pendiente:** las semillas con lista propia: SIGETT (hace falta un lector de .xls,
-    dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
+    dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), boletines (T47).
     *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
   - 28-dic: el Excel de SIGETT (239 ETT) trae autorización, NIF, razón social y comunidad, **sin webs**: no da
     candidatas sin buscar la web de cada una (búsqueda web, D-196, con gasto). No se añade el lector de `.xls`.
     *Recomiendo* usar esta lista en la prueba de búsqueda (~0,40 USD) y dejar el vigía apagado hasta entonces.
-- [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot (D-150), solo con ofertas de
+    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado.
+- [ ] T47 — Boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
   IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
   `horma/ingesta/scrapy_base.py` y `horma/tools/sigue_abierta.py`).
   - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
-  - 🛑 **Pregunta a Mar (28-dic):** Telegram prohíbe extraer y agregar datos de su plataforma y usarlos con IA
-    (`telegram.org/tos` y `/tos/content-licensing`, leídos el 28-dic; su `robots.txt` responde 404). Por D-228 sería no
-    apta, y choca con D-150. *Recomiendo* quitar Telegram y dejar T47 en los boletines, que van tras el bloque G de la
-    011. Sin construir.
+  - **Telegram, fuera (D-437, 29-dic; Mar: «Quitar Telegram»):** prohíbe extraer y agregar datos de su plataforma y
+    usarlos con IA (`telegram.org/tos` y `/tos/content-licensing`; su `robots.txt` responde 404). La tarea queda en
+    los boletines, que van tras el bloque G de la 011. Sin construir.
 - [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
   a 1280 y 390 px, en claro y en oscuro.
@@ -620,6 +621,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   tablas. Las dos fuentes siguen inactivas y sin calificar.
 - [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
+  - **29-dic (D-438):** OK al gasto (Mar: «Sí, ~0,40 USD»). Sin correr.
 - [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
@@ -628,6 +630,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
   captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
+  - **29-dic (D-436):** OK a la prueba (Mar: «Sí, la prueba»). Activar la fuente pide otro OK.
   - Si pasa: una fuente `navegador` por empresa (las ocho), cada una con su calificación, los mismos 10 s y cierre por
     ausencia en el listado. BBVA, fuera: ya llega por Workday. Sin tocar esquemas.
   - Supuestos de Fable, a revisar al especificar: los dos tablones de la prueba y el umbral de 50.

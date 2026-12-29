@@ -286,7 +286,7 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
   cuestan cada mes desde que se abren y su lectura ya corre en el servidor (D-264).
 - **Historia:** US-005, la misma del paso 5.
 - **Qué incluye** (RF-010; las tareas siguen en la spec 014): abrir los grandes por tramos (D-229, D-230), con lo
-  que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, Telegram y boletines, lector genérico de
+  que digan sus muestras; descubrir fuentes nuevas (vigía de candidatas, boletines, lector genérico de
   `JobPosting`, Cornerstone, Personio completo y Gi Group); índices para un catálogo grande; y probar el
   razonamiento limitado del analizador antes de abrir Indeed y LinkedIn.
   - Datos de la oferta (D-324, RF-020; spec 014, bloque I): contrato, jornada y modalidad tomados por código de los
@@ -771,9 +771,9 @@ estructuradas, como un indexador de ofertas públicas (D-018).
   de conectores de Apify (D-140); Horma no los rastrea por su cuenta. Nunca para enviar.
 - Entran también las fuentes que solo dan extracto, con enlace al original, y el empleo público, etiquetado
   aparte (D-141).
-- Canales que no son webs (D-150, a prueba en la spec 014): Telegram público, sin cuenta, como extracto y
-  enlace; y boletines de empleo en el buzón del robot, solo con las ofertas cuya fuente original es apta.
-  Discord, Slack, WhatsApp, grupos de LinkedIn y Reddit, fuera.
+- Canales que no son webs (D-150, a prueba en la spec 014): boletines de empleo en el buzón del robot, solo con las
+  ofertas cuya fuente original es apta. Telegram (D-437), Discord, Slack, WhatsApp, grupos de LinkedIn y Reddit,
+  fuera.
 - Las vías de pago (Apify, Zyte, Firecrawl o un feed comprado) entran con presupuesto y coste por oferta (D-137).
 
 ### 7.2 Exclusiones que se mantienen
