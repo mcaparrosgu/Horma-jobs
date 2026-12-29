@@ -9,9 +9,9 @@ from horma.config import ajustes
 from horma.schemas.envio import PORTAL
 from horma.web.repositories import contacto as repo_contacto
 
-
-# RF-11.42: los portales reales a los que se puede escribir, por nombre de host. Vacía a propósito: ningún ajuste,
-# variable, pantalla ni dato la amplía. Añadir un portal pide un PR con el «sí» del abogado (DEP-04) y el OK de Mar.
+# RF-11.42: los portales reales a los que se puede escribir, por nombre de host. Vacía a propósito: ningún
+# ajuste, variable, pantalla ni dato la amplía. Añadir un portal pide un PR con el «sí» del abogado (DEP-04)
+# y el OK de Mar.
 PORTALES_REALES: frozenset[str] = frozenset()
 
 
