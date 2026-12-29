@@ -643,14 +643,13 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
   35; Hacesfalta, hasta 100.
-- [ ] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
+- [x] Cornerstone (`{empresa}.csod.com`; D-209), después de T37 (usa `ingestor-navegador`). *(6-dic: Mar quiere probarlo; falta su OK a la prueba, después de SAE y Castilla-La Mancha.)* 🛑 OK a la prueba (0 USD):
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
   captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
-  - **29-dic (D-436):** OK a la prueba (Mar: «Sí, la prueba»). Activar la fuente pide otro OK.
-  - Si pasa: una fuente `navegador` por empresa (las ocho), cada una con su calificación, los mismos 10 s y cierre por
-    ausencia en el listado. BBVA, fuera: ya llega por Workday. Sin tocar esquemas.
-  - Supuestos de Fable, a revisar al especificar: los dos tablones de la prueba y el umbral de 50.
+  - **29-dic (D-436), medida y descartada, sin lector ni fuente:** 5 ofertas de España entre los dos (Bankinter, 1,
+    en el portal que enlaza su web; Fluidra, 4 de 7, algunas de 2023 o antes y una sin texto). Sin sesión ni captcha; da
+    país; menos de 1 min por tablón (listado y dos fichas). Con Chrome en el PC, como `HormaBot`.
 - [x] Tras los lotes B y D (3-dic): orden del panel (D-190), ciudad, provincia o comunidad a elegir (D-191), lugares al
   momento (D-192) y «Volver a incluir» un dominio (D-193).
 - [x] URL de condiciones al calificar (panel, API y migración 0036) y calificación por empresa en `myworkdayjobs.com`:
