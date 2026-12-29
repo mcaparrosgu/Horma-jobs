@@ -6,10 +6,11 @@ from uuid import UUID
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
-from horma.web import alertas
+from horma.config import ajustes
+from horma.web import alertas, correo_cobro, correo_usuaria
 from horma.web.cobro_stripe import CADUCA_S, StripeNoDisponible
 from horma.web.db import sesion_de, sesion_sistema
-from horma.web.services import presupuesto
+from horma.web.services import contacto, presupuesto, topes
 
 PRECIOS = ("precio_pase_cent", "precio_paquete_cent")
 _VALORES = (*PRECIOS, "pase_dias", "paquete_candidaturas")
@@ -170,7 +171,55 @@ def _ref(sesion: dict) -> str | None:
         return None
 
 
-def confirmar(engine: Engine, sesion: dict) -> str | None:
+def _guardar_factura(engine: Engine, ref: str, url: str | None) -> None:
+    if url:
+        with sesion_sistema(engine) as s:
+            s.execute(text("update compras set factura_url = :u where ref = :r"), {"u": url, "r": ref})
+
+
+def enviar_confirmacion(engine: Engine, ref: str, sin_factura: bool = False) -> None:
+    """El correo de RF-19.10, una sola vez: se marca antes de mandarlo y, si no sale, se desmarca para
+    reintentarlo. Sin enlace de factura espera, salvo `sin_factura`."""
+    with sesion_sistema(engine) as s:
+        compra = s.execute(text(
+            "select usuaria_id, producto, importe_cent, candidaturas, casillas, condiciones_version, "
+            "factura_url, pagada_en, pase_id from compras "
+            "where ref = :r and estado = 'pagada' and correo_confirmacion_en is null"), {"r": ref}).first()
+    if compra is None or not (compra.factura_url or sin_factura):
+        return
+    destino = contacto.ver(engine, compra.usuaria_id).correo
+    if not destino:
+        return
+    hasta = None
+    if compra.producto == "pase":
+        with sesion_de(engine, compra.usuaria_id) as s:
+            hasta = s.execute(text(
+                "select (hasta at time zone 'Europe/Madrid')::date from pases where id = :p"),
+                {"p": compra.pase_id}).scalar_one_or_none()
+    planes = topes.valores_publicos(engine)
+    valores = {**planes, **valores_de_condiciones(engine, planes["pase_candidaturas"])}
+    asunto, cuerpo = correo_cobro.confirmacion(compra, hasta, valores, ajustes())
+    with sesion_sistema(engine) as s:
+        mia = s.execute(text(
+            "update compras set correo_confirmacion_en = now() "
+            "where ref = :r and correo_confirmacion_en is null returning 1"), {"r": ref}).first()
+    if mia and not correo_usuaria.enviar_del_cobro(destino, asunto, cuerpo, ajustes()):
+        with sesion_sistema(engine) as s:
+            s.execute(text("update compras set correo_confirmacion_en = null where ref = :r"), {"r": ref})
+
+
+def enviar_pendientes(engine: Engine) -> None:
+    """Las confirmaciones que no salieron o que esperaban su factura: sin enlace, a los 10 minutos."""
+    with sesion_sistema(engine) as s:
+        refs = s.execute(text(
+            "select ref from compras where estado = 'pagada' and correo_confirmacion_en is null "
+            "and pagada_en > now() - interval '3 days' "
+            "and (factura_url is not null or pagada_en < now() - interval '10 minutes')")).scalars().all()
+    for ref in refs:
+        enviar_confirmacion(engine, str(ref), sin_factura=True)
+
+
+def confirmar(engine: Engine, stripe, sesion: dict) -> str | None:
     """Activa lo comprado, una sola vez, con una sesión de Checkout ya pagada (RF-19.7); `None` si no lo está.
     Un cobro que no cuadra con su compra no activa nada y deja una alerta, sin identificadores."""
     ref = _ref(sesion)
@@ -189,6 +238,12 @@ def confirmar(engine: Engine, sesion: dict) -> str | None:
         if resultado in ("no_coincide", "no_existe"):
             alertas.avisar_ingesta(s, "cobro_importe", compra.producto if compra else "sin compra",
                                    (importe or 0) / 100, compra.importe_cent / 100 if compra else 0)
+    if resultado == "pagada":
+        try:
+            _guardar_factura(engine, ref, stripe.factura_url(sesion.get("invoice")))
+        except StripeNoDisponible:
+            pass   # llegará con `invoice.finalized`
+        enviar_confirmacion(engine, ref)
     return resultado
 
 
@@ -200,11 +255,15 @@ def _cerrar(engine: Engine, sesion: dict, estado: str) -> None:
                       {"e": estado, "r": ref})
 
 
-def atender(engine: Engine, evento: dict) -> None:
+def atender(engine: Engine, stripe, evento: dict) -> None:
     """Un aviso de Stripe ya verificado. Puede llegar repetido o fuera de orden."""
     tipo, objeto = evento["type"], evento["data"]["object"]
     if tipo in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
-        confirmar(engine, objeto)
+        confirmar(engine, stripe, objeto)
+    elif tipo == "invoice.finalized":
+        if ref := _ref({"client_reference_id": (objeto.get("metadata") or {}).get("compra")}):
+            _guardar_factura(engine, ref, objeto.get("hosted_invoice_url"))
+            enviar_confirmacion(engine, ref)
     elif tipo == "checkout.session.async_payment_failed":
         _cerrar(engine, objeto, "fallida")
     elif tipo == "checkout.session.expired":
@@ -231,7 +290,7 @@ def estado_de(engine: Engine, stripe, usuaria_id: int, ref: str, cancelada: bool
         except StripeNoDisponible:
             pass
         else:
-            if confirmar(engine, en_stripe) is None and en_stripe.get("status") == "expired":
+            if confirmar(engine, stripe, en_stripe) is None and en_stripe.get("status") == "expired":
                 _cerrar(engine, en_stripe, "caducada")
             compra = leer()
     if compra.estado == "desistida":

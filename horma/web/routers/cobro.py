@@ -72,7 +72,7 @@ def aviso(request: Request, cuerpo: bytes = Depends(_cuerpo), stripe_signature: 
         evento = stripe.leer_aviso(cuerpo, stripe_signature)
     except FirmaNoValida:
         raise HTTPException(status_code=400, detail="Firma no válida") from None
-    servicio.atender(request.app.state.engine, evento)
+    servicio.atender(request.app.state.engine, stripe, evento)
     return {"recibido": True}
 
 

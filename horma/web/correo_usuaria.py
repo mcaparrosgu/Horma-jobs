@@ -7,7 +7,7 @@ from collections.abc import Callable
 from horma.config import Ajustes, ajustes
 from horma.web import alertas
 from horma.web.buzon.ses import Ses
-from horma.web.canales.guardia import EnvioBloqueado, exigir_correo
+from horma.web.canales.guardia import EnvioBloqueado, exigir_correo, exigir_correo_del_cobro
 
 log = logging.getLogger("horma.envios")
 
@@ -31,6 +31,16 @@ def enviar_de_avisame(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> boo
     """La excepción de RT-20 (spec 021, RF-21.57): solo los dos correos de «Avísame», que compone
     `services/avisame.py`, y solo con «Avísame» encendido. Nada más puede usarla."""
     return a.horma_avisame and _entregar(destino, asunto, cuerpo, a, None)
+
+
+def enviar_del_cobro(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> bool:
+    """La otra excepción de RT-20 (spec 019, RF-19.13): solo los correos del cobro, que compone
+    `correo_cobro.py`."""
+    try:
+        exigir_correo_del_cobro(destino)
+    except EnvioBloqueado:
+        return False
+    return _entregar(destino, asunto, cuerpo, a, None)
 
 
 def _entregar(destino: str, asunto: str, cuerpo: str, a: Ajustes, entregar: Callable | None) -> bool:
