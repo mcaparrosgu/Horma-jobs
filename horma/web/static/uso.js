@@ -56,11 +56,11 @@ function formularioCodigo(alCanjear) {
 }
 
 // «Ver un ejemplo» y «Tengo un código» (RF-17.16b y 17.24c). En Candidaturas, el ejemplo solo sin ninguna (RF-21.43).
-function accionesGratuito(alCanjear, { ejemplo = true, compra = true } = {}) {
+function accionesGratuito(alCanjear, { ejemplo = true } = {}) {
   const caja = nodo("div", null, "acciones-ahora");
   const botones = nodo("div", null, "acciones-datos");
   const { tengo, forma, estado } = formularioCodigo(alCanjear);
-  if (compra) botones.append(...botonesDeCompra(usoActual));   // los primeros (RF-19.4)
+  botones.append(...botonesDeCompra(usoActual));   // los primeros (RF-19.4)
   if (ejemplo) {
     const ver = nodo("a", USO.verEjemplo, "boton secundario");
     ver.href = "/candidaturas/ejemplo?ejemplo";

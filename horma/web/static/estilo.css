@@ -281,6 +281,8 @@ fieldset.grupo > legend + *{ clear: both; }
 .casillas{ display: grid; gap: 0; margin-top: 0.4rem; }
 fieldset.grupo > .casillas{ max-height: 18rem; overflow-y: auto; padding: 0 6px 0 4px; }  /* cajas del mismo alto aunque haya 30 países */
 .casillas label.casilla span{ overflow-wrap: anywhere; }
+.casillas.compra-casillas{ gap: 12px; margin-bottom: 12px; }   /* antes de pagar (019): textos de varias líneas */
+.compra-casillas label.casilla{ align-items: flex-start; }
 details.grupo{ position: relative; }
 details.grupo > summary{ background: var(--surface-2); border-radius: var(--radius-field); padding: 0 12px; min-height: var(--tap); text-transform: none; }
 details.grupo > .casillas{
@@ -492,6 +494,7 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   input[type="file"]::file-selector-button{ padding: 0 12px; margin-right: 8px; font-size: 14px; }
   .detalle .acciones button, .detalle .acciones .boton{ min-height: 48px; width: 100%; }
   .detalle .acciones :is(.primario-mov, .junto-preparar, .aviso-gratuito, .acciones-ahora, a.boton:not(.secundario)){ order: -1; }   /* lo principal, arriba; su aviso, justo después */
+  .detalle .acciones .aviso-gratuito > div.acciones-ahora{ order: 0; }   /* dentro del aviso, los botones tras su frase */
   .barra-contador .derecha{ margin-left: 0; width: 100%; }
 }
 /* Con poca altura (horizontal o con zoom) una cabecera fija come la pantalla: no se fija (RF-20.27, WCAG 1.4.10). */

@@ -269,10 +269,9 @@ function accionesCandidatura(o, contenedor) {
     const guardar = nodo("button", USO.guardarOferta, "secundario");
     guardar.type = "button";
     guardar.addEventListener("click", (ev) => { ev.stopPropagation(); preparar(guardar, true); });
-    const comprar = nodo("div", null, "acciones-datos");
-    comprar.append(...botonesDeCompra(usoActual));
-    caja.append(nodo("p", USO.gratuitoOferta, "suave"), comprar, guardar,
-      accionesGratuito(trasCanjear, { compra: false }));
+    const botones = accionesGratuito(trasCanjear);   // los de compra, el ejemplo, «Guardar» y el código
+    botones.querySelector(".acciones-datos").lastElementChild.before(guardar);
+    caja.append(nodo("p", USO.gratuitoOferta, "suave"), botones);
     b.after(caja);
   });
   if (sinPlan) {   // «Guardar» (RF-17.21): con margen o sin cupo no hace falta, ya lo es el botón principal (S6)

@@ -73,8 +73,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Test:** cambiar y volver al de fábrica; un precio nuevo vale para la compra siguiente y no cambia las hechas;
     `GET /api/uso` devuelve en `compra` los productos de cada caso de RF-19.4 con su precio, y nulo con el cobro
     apagado; los botones llevan a `/comprar/…`.
-  - Capturas de los botones y de «Precios», pendientes (van con las de T10).
-- [ ] T10 — Pantalla antes de pagar y crear la compra (RF-19.3, 19.5, 19.6, 19.9; D-341).
+- [x] T10 — Pantalla antes de pagar y crear la compra (RF-19.3, 19.5, 19.6, 19.9; D-341).
   - **Test:** los textos de RF-19.5 con los valores de Admin y de la 017, y el de «Empieza el…» con un pase en vigor;
     «Ir al pago» desactivado hasta marcar las dos; la API rechaza la compra sin las dos; el importe sale del servidor
     aunque la página mande otro; se guardan los textos y versiones de las casillas y de las condiciones; CSRF y límite
@@ -104,7 +103,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 - [x] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
     «Descargar mis datos» las incluye sin identificadores de Stripe que no sean los suyos.
-  - Captura de la confirmación de borrar con compras, pendiente (con las de T09 y T10).
 
 - [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.

@@ -1,7 +1,5 @@
 // Antes de pagar (spec 019, RF-19.5 y 19.6): qué compra, las dos casillas y «Ir al pago». Los textos y el
 // importe los pone el servidor.
-const TITULOS = { pase: "Pase de 30 días", paquete: "Paquete de candidaturas" };
-
 (async () => {
   const yo = await arrancar("/cuenta");
   if (!yo) return;
@@ -9,8 +7,6 @@ const TITULOS = { pase: "Pase de 30 días", paquete: "Paquete de candidaturas" }
   const r = await api(`/api/comprar/${producto}`);
   if (!r.ok) return avisar(r.motivo, true);
   const d = r.datos;
-  $("titulo").textContent = TITULOS[producto];
-  document.title = `${TITULOS[producto]} · Horma`;
   $("que").textContent = d.texto;
   $("empieza").textContent = d.empieza || "";
   $("empieza").hidden = !d.empieza;

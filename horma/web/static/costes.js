@@ -97,7 +97,7 @@ const CAMPOS_PRECIOS = [["precio_pase_cent", "Pase (€, IVA incluido)", 0.01, 1
 async function pintarPrecios() {
   const r = await api("/api/costes/precios");
   if (!r.ok) return avisar(r.motivo, true);
-  $("precios").replaceChildren(formularioDeTopes("Precios", "/api/costes/precios", CAMPOS_PRECIOS,
+  $("precios").replaceChildren(formularioDeTopes("Pase y paquete", "/api/costes/precios", CAMPOS_PRECIOS,
     r.datos.valores, r.datos.fabrica));
 }
 
