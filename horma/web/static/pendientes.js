@@ -114,7 +114,7 @@ function bloqueEnvio(envio, bloque) {
   if (envio.estado === "enviala_tu" && envio.url) caja.append(enlaceNuevo(t.enlace, envio.url));
 
   const d = nodo("details");
-  d.append(nodo("summary", t.ver), nodo("p", t.canal, "suave"));
+  d.append(nodo("summary", t.ver), nodo("p", t.canales[envio.portal] || t.canales.mentira, "suave"));
   if (envio.enviado_en) d.append(nodo("p", t.enviadaEl(new Date(envio.enviado_en).toLocaleString("es-ES")), "suave"));
   d.append(nodo("p", t.coste(envio.coste), "suave"));
   const lista = nodo("dl", null, "registro-datos");

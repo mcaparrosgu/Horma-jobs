@@ -44,6 +44,7 @@ from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo
 from horma.web.repositories import perfiles
 from horma.web.services import cuenta
+from horma.web.services.portales import portal_de
 
 NO_AUTOMATICO = "No automático"
 SIN_ENLACE = "La oferta no tiene enlace."
@@ -52,14 +53,18 @@ HILOS = 8
 
 def medir_destinos(engine: Engine, resolver: Callable[[str | None], Destino] = resolver_destino) -> dict:
     with sesion_sistema(engine) as s:
-        urls = repo.urls_catalogo(s)
-    return resumir(urls, resolver)
+        filas = repo.urls_catalogo(s)
+    return resumir([u for u, _ in filas], resolver,
+                   frozenset(u for u, conector in filas if u and conector == "teamtailor"))
 
 
-def resumir(urls: list[str | None], resolver: Callable[[str | None], Destino] = resolver_destino) -> dict:
-    distintas = sorted({u for u in urls if u})
+def resumir(urls: list[str | None], resolver: Callable[[str | None], Destino] = resolver_destino,
+            de_teamtailor: frozenset[str] = frozenset()) -> dict:
+    """`de_teamtailor`: las que leyó esa fuente, que cuentan como suyas aunque usen otro dominio."""
+    distintas = sorted({u for u in urls if u} - de_teamtailor)
     with ThreadPoolExecutor(max_workers=HILOS) as pool:  # una dirección se resuelve una sola vez
         destinos = dict(zip(distintas, pool.map(resolver, distintas), strict=True))
+    destinos |= {u: resolver_destino(u, fuente="teamtailor") for u in de_teamtailor}
     cuentas: Counter[tuple[str, bool]] = Counter()
     motivos: Counter[str] = Counter()
     for u in urls:
@@ -124,8 +129,8 @@ def _reutilizar(valores: list[str]) -> list[str]:
     return ["nunca"] if "nunca" in valores else sorted(set(valores) & {"misma", "parecida"})
 
 
-def _destino(url: str | None) -> Destino:
-    return resolver_destino(url, seguir=lambda u: u)   # sin red: solo la dirección tal cual
+def _destino(url: str | None, conector: str | None = None) -> Destino:
+    return resolver_destino(url, seguir=lambda u: u, fuente=conector)   # sin red: la dirección y su fuente
 
 
 def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
@@ -162,12 +167,17 @@ def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
         recientes = {empresa_norm(e) for e in repo_envios.empresas_recientes(s, sin_oferta=solo)}
         portales = repo_envios.portales(s)
         real = ajustes().horma_envio_modo == "real"
+        with sesion_sistema(engine) as sistema:
+            conectores = repo.conectores_de(sistema, [f["id"] for f in filas])
         salida = []
         for f in filas:
-            destino = _destino(f["url"])
+            conector = conectores.get(f["id"])
+            destino = _destino(f["url"], conector)
             portal = portales.get(destino.portal or "", {})
+            # La pausa es del portal al que iría (RF-11.41), no del nombre del destino.
+            en_pausa = portales.get(portal_de(f["url"], conector), {}).get("en_pausa")
             # En modo prueba no se escribe a nadie: vale cualquier canal automático que no esté en pausa.
-            admitido = (portal.get("admitido", False) if real else True) and not portal.get("en_pausa")
+            admitido = (portal.get("admitido", False) if real else True) and not en_pausa
             oferta = completas.get(f["id"])
             faltan = (elim.eliminatorios(oferta, vigente["datos"], vigente["cv_maestro"] or "")
                       if oferta else [])
