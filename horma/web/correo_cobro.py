@@ -92,6 +92,21 @@ def acuse(compra, dias_pase: int, a: Ajustes) -> tuple[str, str]:
     return asunto, "\n".join(lineas) + "\n"
 
 
+def fin_de_pase(hasta: datetime, web: str, ficha: str, a: Ajustes) -> tuple[str, str]:
+    """RF-19.12: el aviso de que el pase acaba, con la baja. `ficha` va tras «#», así no llega a los
+    registros. De la responsable, solo el correo (S41)."""
+    fecha = presupuesto.fecha(hasta.astimezone(ZONA))
+    lineas = [
+        "Hola:", "",
+        f"Tu pase acaba el {fecha}. No te cobramos nada más. Si quieres seguir, puedes comprar otro.", "",
+        f"Comprar otro pase: {web}/comprar/pase",
+        f"No quiero estos avisos: {web}/aviso#fin-pase={ficha}", "",
+        f"Si tienes dudas, escribe a {_responsable(a)['correo']}.", "",
+        "Horma",
+    ]
+    return f"Tu pase de Horma acaba el {fecha}", "\n".join(lineas) + "\n"
+
+
 def _comprado(compra, valores: dict, hasta: date | None) -> str:
     if compra.producto == "pase":
         hasta_el = f" hasta el {presupuesto.fecha(hasta)}" if hasta else ""

@@ -87,7 +87,7 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
   Stripe si está pendiente), `GET` y `POST /api/compras/{ref}/desistir` (lo que se devuelve; confirmar con
   `exigir_csrf`), `POST /api/cobro/aviso` (sin sesión ni CSRF; firma obligatoria; eventos `checkout.session.completed`,
   `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`,
-  `invoice.finalized`, `charge.refunded` y `charge.dispute.created`; 200 a los demás) y `GET /api/avisos/fin-pase/baja`
+  `invoice.finalized`, `charge.refunded` y `charge.dispute.created`; 200 a los demás) y `POST /api/avisos/fin-pase/baja`
   (enlace firmado). Páginas `/comprar/{producto}`, `/comprar/hecho` y `/cuenta/desistir/{ref}` en `paginas.py`.
 - **Uso (`web/services/uso.py`, 017):** `compra` deja de ser siempre nulo: `cobro.productos()` cuando el cobro está
   encendido para ella.

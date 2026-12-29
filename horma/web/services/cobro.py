@@ -1,14 +1,19 @@
 """Cobro (spec 019): los precios de Admin, lo que se ofrece comprar (RF-19.4) y lo que se devuelve al
 desistir (RF-19.17). Los importes, siempre en céntimos y con IVA."""
+import base64
+import hashlib
+import hmac
 import json
 import logging
+from datetime import datetime
 from uuid import UUID
 
+from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from horma.config import ajustes
-from horma.web import alertas, correo_cobro, correo_usuaria
+from horma.web import alertas, cifrado, correo_cobro, correo_usuaria
 from horma.web.cobro_stripe import CADUCA_S, StripeNoDisponible
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.services import contacto, presupuesto, topes
@@ -28,6 +33,8 @@ CONFIRMANDO = "Estamos confirmando tu pago…"
 NO_COBRADO = "No se ha cobrado nada."
 PLAZO_DIAS = 14   # días naturales desde el pago (RF-19.14)
 NADA_QUE_DEVOLVER = "Has usado todas las candidaturas de esta compra: no hay nada que devolver."
+AVISO_DIAS = 3   # días antes de acabar el pase (RF-19.12)
+BAJA_HECHA = "Hecho: no te avisaremos cuando se acabe tu pase."
 
 
 class PagoNoDisponible(Exception):
@@ -36,6 +43,10 @@ class PagoNoDisponible(Exception):
 
 class NoSeDesiste(Exception):
     """Fuera de plazo, ya desistida o sin nada que devolver; el mensaje es para ella."""
+
+
+class FichaNoValida(Exception):
+    """Enlace de baja manipulado o ilegible."""
 
 
 def devolucion_cent(importe_cent: int, usadas: int, total: int) -> int:
@@ -568,3 +579,53 @@ def caducar(engine: Engine) -> int:
         return s.execute(text(
             "update compras set estado = 'caducada' where estado = 'pendiente' "
             "and creada_en < now() - make_interval(secs => :s)"), {"s": CADUCA_S}).rowcount
+
+
+def _fernet() -> Fernet:
+    maestra = ajustes().horma_clave_datos
+    if not maestra:
+        raise cifrado.SinClave("Falta HORMA_CLAVE_DATOS en .env")
+    clave = hmac.new(maestra.encode(), b"fin-pase-baja", hashlib.sha256).digest()
+    return Fernet(base64.urlsafe_b64encode(clave))
+
+
+def dar_de_baja(engine: Engine, ficha: str) -> None:
+    """«No quiero estos avisos» (RF-19.12), sin sesión: la firma del enlace dice de quién es. No caduca."""
+    try:
+        usuaria_id = int(_fernet().decrypt(ficha.encode()))
+    except (InvalidToken, ValueError):
+        raise FichaNoValida from None
+    with sesion_de(engine, usuaria_id) as s:
+        s.execute(text("update usuarias set avisos_fin_pase = false where id = :u"), {"u": usuaria_id})
+
+
+def avisar_fin_de_pase(engine: Engine, ahora: datetime) -> None:
+    """El aviso de RF-19.12, una vez por pase comprado y solo si no tiene otro detrás. Se marca antes de
+    mandarlo, como la confirmación. No sale si ya no se puede comprar o si no hay dirección para la baja."""
+    a = ajustes()
+    web = a.horma_dominio or a.horma_dominio_correo
+    if a.horma_cobro_modo.strip().lower() == "apagado" or not web:
+        return
+    with sesion_sistema(engine) as s:
+        filas = s.execute(text(
+            "select c.ref, c.usuaria_id, p.hasta from compras c join pases p on p.id = c.pase_id "
+            "where c.estado = 'pagada' and c.aviso_fin_en is null "
+            "and p.hasta > :a and p.hasta <= :a + make_interval(days => :d) "
+            "and not exists (select 1 from pases o where o.usuaria_id = p.usuaria_id and o.hasta > p.hasta)"),
+            {"a": ahora, "d": AVISO_DIAS}).all()
+    for f in filas:
+        with sesion_de(engine, f.usuaria_id) as s:
+            quiere = s.execute(text(
+                "select avisos_fin_pase and baja_pedida_en is null from usuarias where id = :u"),
+                {"u": f.usuaria_id}).scalar_one()
+        destino = contacto.ver(engine, f.usuaria_id).correo if quiere else None
+        if not destino:
+            continue
+        ficha = _fernet().encrypt(str(f.usuaria_id).encode()).decode()
+        asunto, cuerpo = correo_cobro.fin_de_pase(f.hasta, f"https://{web}", ficha, a)
+        with sesion_sistema(engine) as s:
+            mia = s.execute(text("update compras set aviso_fin_en = :a where ref = :r "
+                                 "and aviso_fin_en is null returning 1"), {"a": ahora, "r": f.ref}).first()
+        if mia and not correo_usuaria.enviar_del_cobro(destino, asunto, cuerpo, a):
+            with sesion_sistema(engine) as s:
+                s.execute(text("update compras set aviso_fin_en = null where ref = :r"), {"r": f.ref})
