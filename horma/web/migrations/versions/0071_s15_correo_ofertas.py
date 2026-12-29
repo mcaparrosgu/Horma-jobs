@@ -6,12 +6,12 @@ encenderlo y en cada envío); `correo_ofertas_enviadas`, las que ya salieron, pa
 que se borra y se descarga con la cuenta. La función deja a la periódica saber a quién mirar, sin más datos.
 
 Revision ID: 0071
-Revises: 0072
+Revises: 0078
 """
 from alembic import op
 
 revision = "0071"
-down_revision = "0072"  # la última que haya en main al fusionar
+down_revision = "0078"  # la última que haya en main al fusionar
 branch_labels = None
 depends_on = None
 
