@@ -215,14 +215,12 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T20 — 🔒 Puerta del paso 9 (D-261). 🛑 Mar elige el entorno de pruebas: otro proyecto de Compose en el mismo
   servidor, con su base y su subdominio (0 €), o un servidor pequeño aparte (precio, el de entonces). Solo datos inventados. Y,
   antes de la primera usuaria, otra restauración de prueba (RF-18.19).
-  - **Pregunta a Mar (28-dic):** ¿el entorno de pruebas va en este servidor o en otro aparte?
-    - **A · Mismo servidor** (otro proyecto de Compose, con su base y su subdominio): 0 €. Comparte memoria, disco y
-      máquina con la Horma real: una prueba que se desboque o un despliegue mal hecho la puede tirar.
-    - **B · Servidor aparte** (Netcup VPS 500 G12.5: 2 núcleos, 4 GB, 64 GB; a 1 mes): **unos 9,50 € al mes**, o 10,50 €
-      en Núremberg (netcup.com, leído el 28-dic, con IVA alemán; con el español puede variar algo). Que 4 GB basten es
-      una estimación: se mide al montarlo.
-    - **Recomiendo B.** Con usuarios y cobro, las migraciones, los despliegues, las pruebas de ataque y la restauración
-      se ensayan sin poder tocar sus datos ni tirar el servicio; y sigue valiendo al abrir. Se contrata a 1 mes y se
-      puede dar de baja.
+  - **29-dic (D-435):** Mar elige el mismo servidor, 0 €: «Mismo servidor, 0 €». Construido
+    (`tests/test_s18_entorno_pruebas.py`): `docker-compose.pruebas.yml` (proyecto `horma-pruebas`, sus servicios, su base
+    y límites de memoria; sin ingesta, envío, correo ni clave del modelo), `deploy/pruebas.sh`, el bloque de
+    `pruebas.hormajobs.com` en el `Caddyfile` y la red `horma-borde` en el Compose de producción. Comparte máquina,
+    disco y memoria con la Horma real (riesgo asumido frente al servidor aparte).
+  - **Sin montar:** falta, de Mar, el DNS y la URI de Google, y entrar al servidor con su clave; y sitio en el disco
+    (al 94 % el 29-dic). Pasos en [deploy/README.md](../../deploy/README.md). La restauración de prueba, sin hacer.
 
 - [x] T21 — Construir las imágenes tras un antivirus que intercepta el TLS (8-dic, D-216; `docker/con-ca-local.sh`, `docker-compose.override.example.yml`): el certificado raíz del antivirus entra como secreto de BuildKit `ca_local`, solo en los `uv sync`, `apt` y `playwright install`, y no queda en la imagen. Sin el secreto (CI, OVH) todo se construye igual que antes.

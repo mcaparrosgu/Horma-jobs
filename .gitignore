@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.produccion.example
+!.env.pruebas.example
 
 # Python
 __pycache__/

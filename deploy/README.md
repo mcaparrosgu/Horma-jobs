@@ -12,6 +12,7 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 | `restaurar.sh` | Restaura una copia en una base aparte y comprueba filas y huellas. Se niega con la base de producción salvo `--encima-de-produccion` y confirmación escrita. | Tú |
 | `latido-web.sh` | Cada 5 min: pide `/salud` y `/salud/cola` por el dominio público y da el latido al check `horma-web` (o `/fail`). | El temporizador `horma-latido.timer` |
 | `cerrar-22.sh` | Cierra el 22 al público: SSH solo por `wg0`. Se niega si la sesión no viene de la red privada o el túnel no tiene un apretón de manos reciente. Respaldo: la consola de Netcup, donde se entra como `root` con su contraseña (`horma` no tiene), y `ufw allow 22/tcp`. | Tú, por el túnel, en T16 |
+| `pruebas.sh` | Entorno de pruebas en este mismo servidor (T20; D-435): `subir [sha]`, `parar`, `borrar`. Otro proyecto, otra base y sus secretos en `.env.pruebas`; solo datos inventados. No arranca con el disco al 85 %. | Tú, por el túnel |
 | `lib.sh` | Funciones comunes (no se ejecuta). | — |
 
 ## Orden de la primera vez
@@ -28,6 +29,15 @@ Horma entera en un servidor propio con el Compose de producción (spec 018; D-26
 **Si la base está caída**, la espera no deja publicar. En el servidor: `cd /srv/horma && . deploy/lib.sh && dc up -d --wait postgres`
 y repite `deploy/publicar.sh <sha>`. Si Postgres no arranca, no hay fuente que cortar:
 `git checkout --force --detach <sha> && HORMA_VERSION=<sha> dc up -d`.
+
+## Entorno de pruebas
+1. DNS: un registro A de `pruebas.hormajobs.com` a la IP del servidor.
+2. En `/srv/horma/.env.produccion`: `HORMA_DOMINIO_PRUEBAS=pruebas.hormajobs.com`, y publicar (recrea Caddy).
+3. En la consola de Google Cloud, añadir la URI `https://pruebas.hormajobs.com/auth/google/callback`.
+4. `deploy/pruebas.sh subir`: la primera vez crea `.env.pruebas`; completa Google y las cuentas que entran, y repite.
+
+Usa la misma imagen que la real y como mucho ~2,3 GB de memoria; cuando no se use, `parar`. No tiene ingesta,
+envío, correo ni clave del modelo, así que no gasta: lo que llame al modelo falla hasta que se ponga una.
 
 ## Variables
 `.env.produccion`: `GHCR_USUARIA` y `GHCR_TOKEN` (token de solo lectura, ver arriba), `HORMA_LATIDO_URL` (check `copia-horma`; el de fallo es la misma URL con `/fail`), `HORMA_LATIDO_WEB_URL` (check `horma-web`: `latido-web.sh`, cada 5 min por `horma-latido.timer`, pide `/salud` y `/salud/cola`),
