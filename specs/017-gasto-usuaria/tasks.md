@@ -208,6 +208,15 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     repite en la vuelta siguiente y a las 24 h sale la alerta, sin identificadores; un lote en marcha se cancela y solo se
     borra cuando ha terminado; el barrido borra uno sin anotar de más de 1 h y no toca los anotados ni los recientes; con
     `LOTES_USUARIAS` apagado no hay barrido.
+  - **Relevo (29-dic, diseño sin código):** el catálogo no tiene tarea donde anotar lo pendiente de borrar y `devolver`
+    pierde `lote_id`: tabla `lotes_por_borrar (lote_id, cancelar, creado_en)`, política `sistema` como `ajustes_sistema`
+    (cambia el «descartado» del plan: anotarlo en las aclaraciones, D-262, y en el plan); sirve también para T23, sin
+    `borrado_en`. Migración **0080** para T22 y T23, pendiente del sí de la coordinadora. `ClienteLotes`: `cancelar`,
+    `borrar` (False si aún no ha terminado; ya borrado, True) y `listar`; las respuestas falsas de los tests de la 014, con
+    ellos. Se anota tras el bucle de `avanzar` (si algo falla antes, no) y al devolver por 24 h (`cancelar`). El borrado
+    corre en `_lotes` aunque `horma_ingesta_lotes` esté apagado. A las 24 h, alerta `ingesta_…` sin identificadores (el
+    `CHECK` de `alertas.tipo`, 0035: ampliarlo). Barrido: periódica diaria nueva (cerrojo 1800116), solo con
+    `LOTES_USUARIAS` (`config.py`). La tabla, también en `tests/conftest.py` (limpieza) y en el registro de tablas.
 - [ ] T23 — Puntuar por lotes (RF-17.39 a 17.42, 17.44 y 17.46): la puerta prepara la petición, `puntuar_lote`, el estado
   `en_lote`, la reserva en el margen, la recogida, la baja y los dos disparadores (ofertas del día y abrir Ofertas).
   - **Test del disparador (reloj falso):** con una pasada en cola o en marcha, o un análisis por volver, no sale nada; en
