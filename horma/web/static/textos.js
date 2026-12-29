@@ -203,7 +203,7 @@ const TEXTOS = {
   contratada: "Nos alegramos mucho por ti, esperamos que no vuelvas por aquí.",   // RF-10.17
   anadirOculta: "Oferta añadida. No la ves porque en «Qué buscas» tienes desmarcado «Incluir las ofertas que añado».",
   anadirPuesto: (t) => `Hemos añadido «${t}» a tus puestos de «Qué buscas». Puedes quitarlo cuando quieras.`,
-  anadirUrl: "Para leerla, la dirección se envía a un servicio externo de lectura de páginas. LinkedIn, Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto.",
+  anadirUrl: "Horma lee la página; si no puede, envía la dirección a un servicio externo. LinkedIn, Indeed, Glassdoor e InfoJobs no se pueden leer: pega su texto.",
   anadirRepetida: "Esa oferta ya la habías añadido.",
   anadidaYa: (f) => `Ya añadiste esta oferta el ${f}.`,
   lectorPrograma: "Los programas que reciben tu CV antes que una persona: comprueban que pueden leer su texto.",   // D.1

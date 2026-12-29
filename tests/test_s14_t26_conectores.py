@@ -96,6 +96,27 @@ def test_personio_lee_su_xml(monkeypatch):
     assert fin["completa"]
 
 
+def test_personio_pide_sin_idioma_la_descripcion_que_no_llega_en_espanol(monkeypatch):
+    """Personio solo da la descripción en el idioma en que se escribió el anuncio."""
+    _lista(monkeypatch, "acme.jobs.personio.test")
+
+    def posicion(i, nombre, texto):
+        return (f"<position><id>{i}</id><name>{nombre}</name><office>Madrid</office><createdAt>{HOY}</createdAt>"
+                f"<jobDescriptions><jobDescription><value>{texto}</value></jobDescription></jobDescriptions>"
+                "</position>")
+
+    def xml(request):
+        en_espanol = request.url.params.get("language") == "es"
+        return _xml("<workzag-jobs>" + posicion(7, "Mozo", TEXTO if en_espanol else "")
+                    + posicion(8, "Picker", "" if en_espanol else "Order picking.") + "</workzag-jobs>")
+
+    api, fin, web = _pasada("personio", {"acme.jobs.personio.test/xml": xml})
+
+    assert _titulos(api) == ["Mozo", "Picker"] and fin["completa"]
+    assert api.publicadas[1].texto.count("Order picking.") == 1
+    assert len(web.pedidas()) == 2
+
+
 def test_greenhouse_ya_lee_con_el_conector_de_api():
     nombre = next(n for n in SEMILLA if n.startswith("gh-"))
     f = SEMILLA[nombre]
