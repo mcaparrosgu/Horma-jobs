@@ -3,11 +3,13 @@ import pytest
 from sqlalchemy import text
 
 from horma.llm.metricas import Llamada
+from horma.llm.proveedor import Respuesta
 from horma.llm.simulado import ProveedorSimulado
 from horma.web.db import sesion_de
-from horma.web.queue import worker
+from horma.web.queue import lotes, worker
 from horma.web.repositories import tareas as repo_tareas
 from tests.test_f8_e_puntuar import app, entrar, matches, ofertas, perfil_hecho, usuaria  # noqa: F401,F811
+from tests.test_s14_t23_lotes import Lotes, catalogo  # noqa: F401,F811
 
 
 def _llamada(**kw):
@@ -65,9 +67,28 @@ def test_una_tarea_sin_notas_deja_primeras_notas_nula(app, motor_app, motor_migr
     c, h = entrar(app)
     u = usuaria(motor_migrador)
     perfil_hecho(motor_app, u)
+    ofertas(motor_migrador, 3)
     t = c.post("/api/recomendar", headers=h, json={"motivo": "buscar"}).json()["tarea_id"]
-    worker.procesar_una(motor_app, ProveedorSimulado([]))
+    assert worker.procesar_una(motor_app, ProveedorSimulado([])) is not None  # sin respuestas: sin notas
     with motor_migrador.connect() as c2:
         pendiente = c2.execute(text("select primeras_notas_en from tareas where id=:i"),
                                {"i": t}).scalar_one()
     assert pendiente is None
+
+
+class _LotesConPensamiento(Lotes):
+    def recoger(self, lote_id):
+        return {i: Respuesta(r.texto, r.tokens_entrada, r.tokens_salida, tokens_pensamiento=150)
+                for i, r in super().recoger(lote_id).items()}
+
+
+@pytest.mark.bd
+@pytest.mark.lotes
+def test_en_un_lote_del_catalogo_tambien_se_guarda_el_pensamiento(  # noqa: F811
+        motor_app, motor_migrador, catalogo):  # noqa: F811
+    api = _LotesConPensamiento()
+    lotes.avanzar(motor_app, api)
+    lotes.avanzar(motor_app, api, proveedor=ProveedorSimulado([]))
+    with motor_migrador.connect() as con:
+        filas = con.execute(text("select tokens_pensamiento, ofertas from llm_llamadas")).all()
+    assert [tuple(f) for f in filas] == [(150, None)] * 3

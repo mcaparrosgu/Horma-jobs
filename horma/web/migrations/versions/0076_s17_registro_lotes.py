@@ -2,7 +2,7 @@
 
 `llm_llamadas.tokens_pensamiento` (de los de salida) y `llm_llamadas.ofertas` (las de una tanda del
 `matcher`), nulas en lo anterior y en los agentes que no las dan; `tareas.primeras_notas_en`, cuándo se
-vieron las primeras notas de una tarea de puntuar. Solo números y fechas: nada de la usuaria (RT-06).
+vieron las primeras notas de una tarea de puntuar. Solo números y fechas: nada del usuario (RT-06).
 Los permisos de las dos tablas ya cubren las columnas nuevas.
 
 Revision ID: 0076
