@@ -433,6 +433,8 @@ real;** solo T59 la abre, una vez. Sin Docker en el PC de Mar: la suite y Chromi
   - **Test (Chromium, en la CI):** envía a la copia, sube los dos PDF y guarda la captura; sin permiso no pulsa; con captcha
     no toca nada; sin «gracias» reconocible, «sin confirmar» y ningún segundo envío; leer y rellenar, menos de 30 s.
 - [ ] T62 — Elegir canal por oferta y dominios propios (RF-11.41 y 11.41b).
+  - **Relevo (29-dic, 19:10, C; `ecda6395`):** hecho `portales.portal_de` y `url_del`, el envío y la preparación por portal en `aplicar.py`, `conector_de` y la vigilancia por portal (`VIGILADOS`; Teamtailor entra con T60). Faltan: Admin › Envíos y el registro nombran el portal (hoy `textos.js`: «Canal: portal de mentira»), la cuenta de dominios propios en la medición (`urls_catalogo` + conector), el test de BD «la pausa de uno no para al otro», la captura a 1280 y 390 px y la casilla.
+  - T60 y T61, sin empezar: se construyen con el esqueleto real de T59 (arriba). Subida de archivos con JavaScript y dos campos «remote_url»: la copia lo imita. T63, sin empezar: `ci.yml` y `textos.js` cruzan con A; traer `main` antes de cerrar. #76 sigue en borrador y no sale de ahí sin T60 y T61.
   - **Test:** una oferta de teamtailor.com y otra con dominio propio leída de la fuente Teamtailor van a la copia; una de
     otra fuente, al portal de mentira; la pausa de uno no para al otro; la vigilancia mira los dos; la medición de Admin
     cuenta las de dominio propio.
