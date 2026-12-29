@@ -202,6 +202,11 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
   - **Test:** con una respuesta que trae 700 tokens de pensamiento de 1.500, se guardan los dos; sin el desglose, nulo; una
     tanda del `matcher` guarda sus ofertas y los demás agentes, nulo; `primeras_notas_en` es la de la primera tanda y no
     cambia con la segunda; una tarea sin notas la deja nula; en un lote del catálogo también se guarda el pensamiento.
+  - **Relevo (29-dic, rama `puntuar-lotes`, sin push):** hecho el registro de llamadas (`Respuesta`, `Llamada`, puerta,
+    `Agente.unidades`, proveedor y `registrar_llamadas`) y `marcar_primeras_notas` (worker, por tanda y al guardar).
+    Migración **0076** (`down_revision = "0071"`, la cabeza de `main`; recomprobar las cabezas antes de fusionar).
+    Pasan en local `tests/test_s17_t21_registro.py` (7) y el linter; `tests/test_s17_t21_registro_bd.py` (3, Postgres)
+    solo corre en la CI. Falta: lote de un catálogo con pensamiento (RF-17.48, `lotes.py`), CI en verde y marcar T21.
 - [ ] T22 — Borrar y cancelar lotes (RF-17.45), primero con los del catálogo, que no llevan datos de usuarias.
   - **Test (cliente falso):** lo recogido y guardado se borra; si guardar falla, no se borra; un borrado que falla se
     repite en la vuelta siguiente y a las 24 h sale la alerta, sin identificadores; un lote en marcha se cancela y solo se
