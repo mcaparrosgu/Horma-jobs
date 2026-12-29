@@ -115,6 +115,8 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
   fichero global y Greenhouse con su lista. Una tarea y un test por conector.
   - **Hecho salvo Personio:** los cuatro conectores con sus tests; Teamtailor con 1.078 tablones. Personio solo con 16
     (los de la prueba): no hay una lista completa con licencia clara. En ambos, un «no» salta solo ese tablón (D-175).
+  - 28-dic: el directorio de LastRound (CC BY 4.0) tampoco trae Personio. Corregido, con su test: las ofertas
+    escritas en otro idioma se perdían, porque solo se pedía `?language=es` y llegaban sin descripción.
 - [ ] T27 — Tanda 1, datos abiertos: Feina Activa y Lanbide (con más texto: la ficha de detalle, si la fuente la da;
   D-103) y ECyL (D-104, limpiando contactos). 🛑 Si el permiso automático frena la lectura de ECyL, Mar lo autoriza; no
   se fuerza.
@@ -122,6 +124,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     feed; leer su ficha web queda por decidir.
   - 5-dic: Feina Activa, calificada apta (licencia abierta de la Generalitat) y activada; su fichero está al día.
     Lanbide, con su licencia marcada (D-104) y sin activar: su servidor de datos no respondía ese día.
+  - 28-dic: sigue sin responder (desconecta sin contestar); la ficha web no se ha podido mirar.
 - [x] T28 — Tanda 1, HTML y sitemap: Imán y Grupo Crit (Bizneo), Eurofirms (1 cada 3 s), SuccessFactors (Meliá,
   Mapfre, Vithas), Workday (sitemap y `JobPosting`, D-020), Lidl y McDonald's (1 cada 10 s). Un test por conector.
 - [x] T29 — Tanda 1, Ananda solo con extracto y enlace (D-164).
@@ -247,6 +250,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
 - [ ] T39 — 🛑 OK al gasto (0-1 USD): ScrapingBee y Apify con la misma muestra en SAE y Castilla-La Mancha; se queda la
   más estable (D-139). Firecrawl entra como tercer candidato (D-197): créditos gratis, siempre con `proxy: "basic"`
   escrito y solo tras pasar `Robots` de Horma; la cuenta la crea Mar.
+  - **29-dic (D-439):** ScrapingBee, aplazado. Mar: «Aplazarlo».
 - [x] T40 — `apify.py` (RF-14.25): conector fijado por nombre, tope de resultados y de coste, solo lo nuevo; un bloqueo
   para la fuente. *(F15, 7.2; D-249)* Búsqueda por provincia y «últimas 24 h» (los conectores dan 1.000 por ejecución
   como máximo); aviso si una ejecución devuelve el máximo justo; cierre a los 30 días sin verse.
@@ -307,7 +311,7 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     completa, con aviso a partir de 26. El 7-dic el PC dormido tumbó la pasada de las 10:00 sin dejar rastro
     (Windows no lanzó la tarea al despertar). Supuesto: sin ninguna pasada todavía, no se avisa.
 - [ ] T46 — Vigía, candidatas (RF-14.29 y 14.30): semillas (Excel de SIGETT que baja Mar, D-158; fichero de Workable;
-  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; Telegram y
+  listas de SpainJobs.io y Jobgether; `canaldeempleo.es` y epreselec, D-155; SERMAS y Sacyl, D-159; los
   boletines, D-150, en cuanto esté T47); hasta 10
   calificaciones al día con tope de 0,30 USD; informe en el panel; no activa nada.
   - **11-dic (D-350):** se enciende con las semillas de SIGETT y T47; hasta entonces, apagado.
@@ -316,13 +320,20 @@ La migración 0034 adelanta de T12 las columnas de `fuentes` que RT-15 a RT-19 n
     decisiones: canaldeempleo y epreselec, D-155; oficina virtual de Madrid, D-159), `vigia_candidatas.calificar_hoy`: quita los dominios con
     calificación, pide hasta 10 al día y para cuando las tareas `calificar_fuente` del día suman el tope (`tope_vigia_usd`, 0,30 USD); el informe
     lleva `candidatas` (nuevas, calificadas, pendientes, tope). **Apagado de fábrica** (`VIGIA_CANDIDATAS=false`): no pide nada con modelo hasta el OK de Mar. **Pantalla:** el informe sale en `/ingesta` («Informe del vigía»; `resumen` lleva `vigia`; escrita el 8-dic; comprobada el 8-dic a 1280 y 390 px, en claro y en oscuro, con datos inventados: `admin-ingesta-vigia` en `tests/capturas.js`). **Pendiente:** las semillas con lista propia: SIGETT (hace falta un lector de .xls,
-    dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), Telegram y boletines (T47).
+    dependencia nueva), SERMAS y Sacyl (falta una página concreta), Workable y Jobgether/SpainJobs (T36: no valen), boletines (T47).
     *Supuesto (D-262):* sin tabla de candidatas: lo ya calificado sale solo de la lista, así que la pendiente de hoy es la de mañana.
-- [ ] T47 — Telegram público (`t.me/s/`, sin cuenta) y boletines del buzón del robot (D-150), solo con ofertas de
+  - 28-dic: el Excel de SIGETT (239 ETT) trae autorización, NIF, razón social y comunidad, **sin webs**: no da
+    candidatas sin buscar la web de cada una (búsqueda web, D-196, con gasto). No se añade el lector de `.xls`.
+    *Recomiendo* usar esta lista en la prueba de búsqueda (~0,40 USD) y dejar el vigía apagado hasta entonces.
+    *29-dic (D-438):* gasto de la prueba de búsqueda, aprobado.
+- [ ] T47 — Boletines del buzón del robot (D-150), solo con ofertas de
   fuentes aptas y sin quién publica. El buzón es `robot@hormajobs.com`, por la recepción de SES de la 011 (D-381; sin
   IMAP): va detrás de su bloque G. El `User-Agent` ya lleva esa dirección (28-dic;
   `horma/ingesta/scrapy_base.py` y `horma/tools/sigue_abierta.py`).
   - **Test:** una oferta de un boletín cuya fuente original no es apta no entra; el nombre de quien publica no se guarda.
+  - **Telegram, fuera (D-437, 29-dic; Mar: «Quitar Telegram»):** prohíbe extraer y agregar datos de su plataforma y
+    usarlos con IA (`telegram.org/tos` y `/tos/content-licensing`; su `robots.txt` responde 404). La tarea queda en
+    los boletines, que van tras el bloque G de la 011. Sin construir.
 - [x] T48 — «Buscar por lugar» (RF-14.31 a 14.34): campo «Lugares» en «Qué buscas», reconocimiento con la tabla del INE
   y comarcas donde haya lista oficial abierta, opciones ante lo ambiguo y filtro en recomendación y Ofertas. Comprobado
   a 1280 y 390 px, en claro y en oscuro.
@@ -612,9 +623,14 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   petición para el límite por minuto de la clave. **Al desplegar: primero la API y luego el ingestor** (el ingestor nuevo
   necesita la ruta).
   - **Test:** una pasada de 1.000 ofertas llega en varios lotes; si uno falla, se repite solo ese.
-- [ ] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
+- [x] Lector genérico `web_empleo` (D-195): sitemap → ficha → `JobPosting` del JSON-LD, sin selectores por web y sin
   tocar esquemas. Antes, 🛑 prueba de 0 USD con fichas guardadas de 5 webs ya aptas; se descarta si título, empresa,
   lugar, texto o URL bajan del 90 % en más de una.
+  - **Prueba (28-dic, 0 USD, 12 fichas por web): pasa.** Santander y Sanofi (Workday), Amavir y CUN (Teamtailor), los
+    cinco campos al 100 %; Mapfre (SuccessFactors), sin JSON-LD. Sirve para webs con `JobPosting`, no para
+    SuccessFactors.
+  - **Construido** (`tests/test_s14_web_empleo.py`): índices de sitemaps y `.gz`, solo el dominio de la fuente, y
+    `patron` opcional. Sin ninguna fuente que lo use todavía: cada web entra con su calificación (RF-14.23).
 - [x] Lever y Ashby (D-200 y D-240; 5-dic; #70, fusionado; `tests/test_s14_lever_ashby_censo.py`): censo semanal de los tablones para
   marcar los que tienen España (por país o lugar, también remotos abiertos) y lectura diaria solo de esos; un tablón
   pierde la marca tras dos lecturas sin España y sale del censo tras dos 404; Lever, en sus dos hosts. La vigencia de
@@ -622,6 +638,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   tablas. Las dos fuentes siguen inactivas y sin calificar.
 - [ ] 🛑 OK al gasto (~0,40 USD): prueba de búsqueda web para el vigía (D-196), 20 búsquedas por sector; solo descubre
   candidatas. «Sin búsqueda web» (D-162) no cambia hasta ver el resultado.
+  - **29-dic (D-438):** OK al gasto (Mar: «Sí, ~0,40 USD»). Sin correr.
 - [x] Lector de feeds (D-203, D-234 y D-235; 5-dic; `tests/test_s14_feed_xml.py`, migración 0039): `feed_xml` (subclase
   de `FicheroXml`: Infoempleo y Stratos) y `feed_fichas` (Hacesfalta, cuyo RSS no trae el texto). Solo se lee lo que
   dice el mapeo (fuera los campos de contacto, RT-19). Con los ficheros del 5-dic: Infoempleo, 7.896 ofertas; Stratos,
@@ -630,6 +647,7 @@ Cuatro resultados, iguales para fuentes activas y nuevas: no apta, a permiso, si
   dos tablones, Bankinter y Fluidra, con Playwright. Se lee la página pintada; nunca `*.api.csod.com` ni el token de la
   página; 10 s entre páginas (`Crawl-delay`). Mide ofertas, país, texto completo y minutos. Se para si pide sesión o
   captcha; se descarta también si no da país o si entre los dos no llegan a 50 ofertas de España.
+  - **29-dic (D-436):** OK a la prueba (Mar: «Sí, la prueba»). Activar la fuente pide otro OK.
   - Si pasa: una fuente `navegador` por empresa (las ocho), cada una con su calificación, los mismos 10 s y cierre por
     ausencia en el listado. BBVA, fuera: ya llega por Workday. Sin tocar esquemas.
   - Supuestos de Fable, a revisar al especificar: los dos tablones de la prueba y el umbral de 50.
