@@ -559,7 +559,25 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
 main.landing{ max-width: 860px; }
 main.landing section{ margin-top: 48px; }
 .portada-arriba, .funcion{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 358px); gap: 32px; align-items: center; }
-.funcion{ padding-block: var(--row-py); }
+/* Las tres funciones, en bandas a todo el ancho con borde en onda (D-433, RF-21.44b). Cada una tapa el final de la
+   anterior, así la onda se dibuja sobre su color; la última acaba en otra onda del color de la página. */
+.funcion{ --onda: 48px; position: relative; isolation: isolate; padding-block: calc(var(--onda) + 16px); }
+.funcion + .funcion{ margin-top: calc(-1 * var(--onda)); }
+body:has(main.landing){ overflow-x: clip; }
+.funcion::before{
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw);
+  -webkit-mask: url("/static/portada/onda.svg") top / 100% var(--onda) no-repeat, linear-gradient(var(--ink) 0 0) bottom / 100% calc(100% - var(--onda) + 1px) no-repeat;
+  mask: url("/static/portada/onda.svg") top / 100% var(--onda) no-repeat, linear-gradient(var(--ink) 0 0) bottom / 100% calc(100% - var(--onda) + 1px) no-repeat;
+}
+.funcion:last-of-type::after{
+  content: ""; position: absolute; z-index: -1; inset: auto calc(50% - 50vw) 0; height: var(--onda); background: var(--bg);
+  -webkit-mask: url("/static/portada/onda.svg") center / 100% 100% no-repeat;
+  mask: url("/static/portada/onda.svg") center / 100% 100% no-repeat;
+}
+.funcion:nth-of-type(1){ color: var(--on-accent); }
+.funcion:nth-of-type(1)::before{ background: var(--accent); }
+.funcion:nth-of-type(2)::before{ background: var(--surface-2); transform: scaleX(-1); }
+.funcion:nth-of-type(3)::before{ background: var(--surface); }
 .captura img{ display: block; width: 100%; height: auto; margin: 0 auto; box-shadow: var(--shadow-card); border-radius: var(--radius-panel); }
 .captura .img-oscura{ display: none; }
 :root[data-theme="dark"] .captura .img-clara{ display: none; }
@@ -573,6 +591,7 @@ main.landing section{ margin-top: 48px; }
 .garantias h3{ margin-top: 0; }
 @media (max-width: 760px){
   .portada-arriba, .funcion, .garantias{ grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .funcion{ --onda: 32px; }
 }
 main.landing .lista-editorial + .panel{ margin-top: 16px; }   /* «Avísame» (021): separado de la lista de precios */
 #avisame-form:not([hidden]){ display: grid; gap: 12px; }
