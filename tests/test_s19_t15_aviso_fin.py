@@ -19,11 +19,18 @@ from test_s19_t12_correo import ANA, con_correo, correos, pagar  # noqa: F401
 
 from horma.web import correo_cobro
 from horma.web.queue import worker
+from horma.web.services import cobro
 
 pytestmark = [pytest.mark.bd, pytest.mark.usefixtures("sin_pase_de_prueba")]
 
 TRES_DIAS = timedelta(days=3)
 MINUTO = timedelta(minutes=1)
+
+
+@pytest.fixture(autouse=True)
+def _clave_de_los_enlaces(ajuste):  # noqa: F811
+    """La que firma la baja; en la CI no hay `.env`."""
+    ajuste(HORMA_CLAVE_DATOS="x7Gq0mA2y1v0cJ4n9rVdQeSg6mYtB3uKzXpLw8aHf5E=")
 
 
 def revisar(motor_app, momento):
@@ -148,3 +155,16 @@ def test_sin_poder_comprar_o_sin_enlace_de_baja_no_sale(app, ajuste, correos, mo
     ajuste(**variables)
     revisar(motor_app, hasta - TRES_DIAS)
     assert avisos(correos) == [] and compras(motor_migrador)[0]["aviso_fin_en"] is None
+
+
+def test_si_el_aviso_falla_las_devoluciones_se_reintentan_igual(app, ajuste, motor_app,  # noqa: F811
+                                                                monkeypatch):
+    llamadas = []
+
+    def rompe(*_):
+        raise RuntimeError("sin clave")
+
+    monkeypatch.setattr(cobro, "avisar_fin_de_pase", rompe)
+    monkeypatch.setattr(cobro, "reintentar_devoluciones", lambda *_: llamadas.append(1))
+    worker.comprobar("cobro", motor_app, None, 0.0)
+    assert llamadas == [1]
