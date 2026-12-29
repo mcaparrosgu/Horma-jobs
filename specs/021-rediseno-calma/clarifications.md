@@ -97,6 +97,7 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S42 | Sin chip pulsado se ve todo, por grupos; pulsado otra vez, se quita. «Pausar» sale de la línea del envío; «Reanudar» solo aparece si está en pausa | «Una sola lista» (RF-21.40) y una línea (RF-21.42) |
 | S48 | La cabecera de la portada no lleva botón de entrar: quedan el de arriba, con la frase y la imagen, y el de «Cómo empezar» | Cada botón lleva su línea «Al entrar aceptas…» (RF-21.46) |
 | S49 | Las tres garantías son «Sin inventar», «Tú decides» y «Ofertas revisadas»; la privacidad, «Puedes descargar tus datos o borrar tu cuenta cuando quieras» | Solo dicen lo que Horma ya hace |
+| S50 | RF-21.6: con un editor o un aviso con su botón abierto, ese lleva el color y la acción de la pantalla pasa a gris; en Candidaturas, solo el primero. No cuentan Admin (RF-21.8) ni los dos «Continuar con Google» de la portada, que no se ven a la vez | Es la regla ya firmada; Mar dio la portada por buena (D-432) |
 
 ## Comprobado sobre el correo (23-dic)
 

@@ -34,5 +34,9 @@ def test_por_documento_ver_y_mas_con_sus_acciones_y_lo_escribi_yo_a_la_vista():
 
 def test_el_aviso_de_cv_largo_solo_sale_en_esta_vista():
     js = _js("perfil.js")
-    assert '$("aviso-largo").append(' in js
-    assert js.count("elegirLongitud(") == 2   # las dos opciones, solo en la fila del aviso
+    assert js.count('$("aviso-largo")') == 1 and "eleccionLongitud(largo)" in js
+    assert js.count("eleccionLongitud(") == 2   # se define y se usa una vez, en «aviso-largo»
+    fila = js.split("function eleccionLongitud(a)")[1].split("return li;")[0]
+    assert '"mantener"' in fila and '"sintetizar"' in fila
+    assert "elegirLongitud(longitud)" in fila
+    assert js.count("elegirLongitud(") == 1   # las dos opciones, solo en la fila del aviso

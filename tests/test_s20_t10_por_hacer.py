@@ -24,7 +24,8 @@ def test_corregir_lleva_a_la_vista_y_al_dato_con_el_foco():
     js = _js("perfil.js")
     irA = js.split("function irASeccion(")[1].split("\n}\n")[0]
     assert 'irAVista("tu-perfil", { foco: false })' in irA
-    assert "s.tabIndex = -1" in irA and "s.focus({ preventScroll: true })" in irA
+    assert 'querySelector(":scope > summary").focus({ preventScroll: true })' in irA
+    assert "tabIndex" not in irA   # con tabindex en el desplegable, Tab se saltaba lo de dentro (021, T13)
 
 
 def test_corregir_lleva_a_la_vista_del_dato():

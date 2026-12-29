@@ -38,7 +38,7 @@ def avisos_perfil(perfil: Perfil, cv_maestro: str = "",
     palabras = len(cv_maestro.split())
     if palabras > PALABRAS_CV_LARGO:
         avisos.append(Aviso("largo", _hash(str(round(palabras, -2))),
-                            "Tu CV maestro tiene más de 1.000 palabras; un CV de selección "
+                            "Tu CV completo tiene más de 1.000 palabras; un CV de selección "
                             "suele quedarse por debajo.", "cv"))
     if perfil.resumen is None and not perfil.resumenes:   # solo si ningún CV lo tiene (RF-10.14d)
         avisos.append(Aviso("sin_resumen", _hash("sin_resumen"),

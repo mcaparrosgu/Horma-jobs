@@ -68,7 +68,7 @@ const TEXTOS = {
   pideMenos: "Pide menos de lo que tienes",
   tambienPide: (requisito, aMedias) =>
     `También pide «${requisito}» y en tu perfil ${aMedias ? "no consta del todo" : "no consta"}. Puedes intentarlo.`,   // RF-12.40
-  cuentaPropia: "Es trabajo por cuenta propia: facturas tú y tienes que estar de alta como autónoma.",
+  cuentaPropia: "Es trabajo por cuenta propia: facturas tú y tienes que estar de alta como autónomo.",
   sinPerfil: "Sube tu CV para ver qué ofertas encajan contigo",
   sinPerfilBoton: "Subir mi CV",
   // Al quitar un dato personal (RF-11.25): sale junto a lo que ella ve, sin ventana emergente.
@@ -144,7 +144,6 @@ const TEXTOS = {
   dudososSinResponder: (nombres) => `No se han guardado, porque no dijiste qué eran: ${nombres.join(", ")}.`,   // RF-10.18e
   preguntaLoteElegir: "Elige en cada documento si es un CV o una carta.",
   preguntaLote: "No sabemos si estos documentos son un CV o una carta. Dinos qué es cada uno.",   // RF-10.18e
-  preguntaClase: "No sabemos si este documento es un CV o una carta. ¿Cuál es?",   // RF-10.14b
   confirmarEliminarCv: "¿Eliminar este CV? Rehacemos tu perfil sin él. No se puede deshacer.",   // RF-10.14
   confirmarEliminarUltimoCv: "¿Eliminar tu único CV? Borramos tu perfil y vuelves a «Sube tu CV». No se puede deshacer.",   // RF-10.14
   confirmarEliminarCvConNombre: "¿Eliminar este CV? Rehacemos tu perfil sin él. También se borran el nombre que pusiste y las copias enviadas que lo llevan. No se puede deshacer.",   // RF-15.13
@@ -161,7 +160,7 @@ const TEXTOS = {
   anadidaPorTi: "Añadida por ti",
   corregirMotivo: "¿En qué nos hemos equivocado? Corrígenos (opcional)",
   corregirNota: "Compatibilidad que te parece justa (opcional)",
-  correccionRango: "La compatibilidad va de 0 a 100 y si no rellenas nada más, escribe al menos un motivo o información nueva.",
+  correccionRango: "La compatibilidad va de 0 a 100. Si no rellenas nada más, escribe al menos un motivo o información nueva.",
   correccionGuardada: "Corrección guardada. Gracias.",
   // «Corregir explicación» con información nueva (RF-10.15 a 10.15e)
   corregirAyuda: "Si pones una compatibilidad, tu lista usa la tuya para ordenar, filtrar y dar el veredicto. El equipo de Horma revisa la tuya y el motivo. La información nueva solo se usa en las candidaturas nuevas de esta oferta. Tu perfil no cambia hasta que tú lo confirmes.",
@@ -193,7 +192,6 @@ const TEXTOS = {
   errorPuntuar: "No se ha podido puntuar esta oferta. Inténtalo otra vez.",
   errorPuntuacion: "El cálculo de compatibilidad se ha detenido por un error. Lo ya calculado se conserva.",
   errorPresupuesto: "Hoy ya hemos trabajado todo lo posible para ti. Lo ya calculado se conserva.",
-  senalesFraude: "Señales de fraude: Horma ha visto en esta oferta indicios de que podría no ser real.",
   fuenteDesconocida: "Fuente no reconocida por Horma",
   sinFuente: "Sin fuente indicada",
   anadirIntro: "Es solo tuya: nadie más la ve.",

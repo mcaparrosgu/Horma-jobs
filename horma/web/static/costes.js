@@ -54,7 +54,7 @@ const CIFRAS = [
   { titulo: "Errores", clave: "tasa_errores", formato: porcentaje },
 ];
 
-const NOMBRE_ALERTA = { gasto_dia: "Gasto del día", tasa_errores: "Tasa de errores", tope_usuarias: "Usuarias en su tope" };
+const NOMBRE_ALERTA = { gasto_dia: "Gasto del día", tasa_errores: "Tasa de errores", tope_usuarias: "Usuarios en su tope" };
 
 function pintar(r) {
   tabla("dias", [{ titulo: "Día", clave: "dia" }, ...CIFRAS], r.dias);
@@ -196,18 +196,18 @@ function pintarUsoAgregado(u) {
   const reparto = (r) => (r ? `media ${usd(r.media)} · p90 ${usd(r.p90)} · máximo ${usd(r.maximo)}` : "Sin datos");
   const decimal = (n) => Number(n).toLocaleString("es-ES", { maximumFractionDigits: 1 });
   const filas = [
-    ["Usuarias activas este mes", `${u.activas_mes} (${u.con_pase} con pase, ${u.en_gratuito} en el gratuito)`],
+    ["Usuarios activos este mes", `${u.activas_mes} (${u.con_pase} con pase, ${u.en_gratuito} en el gratuito)`],
     ["Gasto hoy, con pase", reparto(u.gasto_hoy.pase)], ["Gasto hoy, gratuito", reparto(u.gasto_hoy.gratuito)],
     ["Gasto del periodo, con pase", reparto(u.gasto_periodo.pase)], ["Gasto del periodo, gratuito", reparto(u.gasto_periodo.gratuito)],
     ["Gasto del primer día de las nuevas del mes (media)", usd(u.primer_dia_nuevas)],
-    ["Candidaturas por usuaria en el periodo", `media ${decimal(u.candidaturas.media)} · máximo ${u.candidaturas.maximo}`],
+    ["Candidaturas por usuario en el periodo", `media ${decimal(u.candidaturas.media)} · máximo ${u.candidaturas.maximo}`],
     ["Candidaturas de paquete gastadas este mes", entero(u.de_paquete_mes)],
     ["Pases activados este mes", `${u.pases_mes.codigo} por código, ${u.pases_mes.compra} comprados`],
-    ["Usuarias con saldo de paquete", entero(u.con_paquete)],
-    ["Usuarias que hoy han llegado a su tope del día", entero(u.en_tope_dia)],
-    ["Días del mes con alguna en su tope", entero(u.dias_con_tope)],
-    ["Usuarias en su tope del periodo", entero(u.en_tope_periodo)],
-    ["Ofertas puntuadas por usuaria y día (media)", decimal(u.puntuadas_por_dia)],
+    ["Usuarios con saldo de paquete", entero(u.con_paquete)],
+    ["Usuarios que hoy han llegado a su tope del día", entero(u.en_tope_dia)],
+    ["Días del mes con algún usuario en su tope", entero(u.dias_con_tope)],
+    ["Usuarios en su tope del periodo", entero(u.en_tope_periodo)],
+    ["Ofertas puntuadas por usuario y día (media)", decimal(u.puntuadas_por_dia)],
     ["Perfiles rehechos este mes", entero(u.perfiles_mes)],
     ["Coste medio de una candidatura (30 días)", u.coste_candidatura ? usd(u.coste_candidatura) : "Sin datos"],
   ];
@@ -232,7 +232,7 @@ async function cargar() {
   const r = await fetch("/api/costes");
   if (!r.ok) {
     $("aviso").className = "error";
-    $("aviso").textContent = r.status === 403 ? "Solo para administradoras." : `Error ${r.status}`;
+    $("aviso").textContent = r.status === 403 ? "Solo para administradores." : `Error ${r.status}`;
     return;
   }
   const datos = await r.json();
