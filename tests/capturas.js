@@ -132,6 +132,25 @@ const ventanaNombre = async (p) => { await desplegar(p); await pulsar('button:ha
 const responde = (ruta, json, status = 200) => async (ctx) => {
   await ctx.route(ruta, (r) => (r.request().method() === 'GET' ? r.fulfill({ status, json }) : r.abort()));
 };
+const varias = (...preparar) => async (ctx) => { for (const f of preparar) await f(ctx); };
+// «Tus compras» y desistir (spec 019, RF-19.14 y 19.15), con datos inventados: nada se guarda ni se devuelve.
+const REF_PASE = '11111111-1111-4111-8111-111111111111';
+const REF_PAQUETE = '22222222-2222-4222-8222-222222222222';
+const COMPRA = (ref, titulo, precio, mas = {}) => ({ ref, titulo, fecha: '2026-12-29T17:30:00+01:00', precio, estado: 'Pagada',
+  factura_url: 'https://factura.stripe.test/in_ejemplo', desistir_url: `/cuenta/desistir/${ref}`, sin_devolucion: null, ...mas });
+const COMPRAS = [COMPRA(REF_PASE, 'Pase de 30 días', '12,99 €'),
+  COMPRA(REF_PAQUETE, '5 candidaturas', '3,99 €', { desistir_url: null,
+    sin_devolucion: 'Has usado todas las candidaturas de esta compra: no hay nada que devolver.' }),
+  COMPRA('33333333-3333-4333-8333-333333333333', '5 candidaturas', '3,99 €', { desistir_url: null,
+    estado: 'Desistida · devueltos 2,40 €' })];
+const DESISTIR_PASE = { producto: 'pase', usadas: 3, total: 20, devuelve: '11,05 €',
+  texto: 'Has usado 3 de las 20 candidaturas de este pase. Te devolvemos 11,05 €. Tu pase acaba ahora; todo lo que has hecho sigue aquí.' };
+const DESISTIR_PAQUETE = { producto: 'paquete', usadas: 2, total: 5, devuelve: '2,40 €',
+  texto: 'Has usado 2 de las 5 candidaturas de este paquete. Te devolvemos 2,40 €. Las 3 que te quedan de este paquete se quitan.' };
+const desistiendo = (ref, datos) => async (ctx) => {
+  await ctx.route(`**/api/compras/${ref}/desistir`, (r) => r.fulfill({ json: r.request().method() === 'GET' ? datos
+    : { mensaje: `Has desistido. Te devolvemos ${datos.devuelve}: el banco puede tardar unos días en mostrarlo. Te hemos enviado el acuse por correo.` } }));
+};
 const SIN_CV = { perfil: null, construyendo: false, aplazado: false, error: null, cv_maestro: null, creado_en: null };
 const FALLO = { detail: 'No se pudo completar la acción. Vuelve a intentarlo en unos minutos.' };
 
@@ -176,7 +195,12 @@ const pantallas = (candidatura) => [
     ['confirmando', 'Estamos confirmando tu pago…'], ['no_cobrado', 'No se ha cobrado nada.']]
     .map(([estado, mensaje]) => [`comprar-hecho-${estado.replace('_', '-')}`, '/comprar/hecho?compra=x',
       { preparar: responde('**/api/compras/x*', { estado, mensaje }) }]),
-  ['cuenta-borrar-compras', '/cuenta', { preparar: responde('**/api/cuenta/baja', { pierdes: 'Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».' }),
+  ['cuenta-compras', '/cuenta', { preparar: responde('**/api/compras', COMPRAS) }],
+  ['desistir-pase', `/cuenta/desistir/${REF_PASE}`, { preparar: desistiendo(REF_PASE, DESISTIR_PASE) }],
+  ['desistir-paquete', `/cuenta/desistir/${REF_PAQUETE}`, { preparar: desistiendo(REF_PAQUETE, DESISTIR_PAQUETE) }],
+  ['desistir-hecho', `/cuenta/desistir/${REF_PASE}`, { preparar: desistiendo(REF_PASE, DESISTIR_PASE),
+    accion: pulsar('#confirmar') }],
+  ['cuenta-borrar-compras', '/cuenta', { preparar: varias(responde('**/api/compras', COMPRAS), responde('**/api/cuenta/baja', { pierdes: 'Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en «Tus compras».' })),
     accion: pulsar('#borrar') }],
   ['candidatura-ejemplo', '/candidaturas/ejemplo?ejemplo'],
   ['candidatura-ejemplo-citas', '/candidaturas/ejemplo?ejemplo', { accion: abrirCitas }],
