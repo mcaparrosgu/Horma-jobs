@@ -2,12 +2,12 @@
 de pase, lo que pide desistir y `confirmar_compra`, que activa lo comprado una sola vez.
 
 Revision ID: 0070
-Revises: 0071
+Revises: 0076
 """
 from alembic import op
 
 revision = "0070"
-down_revision = "0071"  # al fusionar, la última que haya en main
+down_revision = "0076"  # al fusionar, la última que haya en main
 branch_labels = None
 depends_on = None
 

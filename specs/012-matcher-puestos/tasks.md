@@ -355,14 +355,7 @@ el test que falla (`tests/test_s12_experiencia_central.py`); `acotar_nota.py` y 
 - [x] Comprobar los 60 casos y las 30 (0 USD): los 60, iguales (nota 0,963); las 30, de 19 a 21 en su franja y de 7 a 5 a
   dos o más; los casos 25 y 30 no bajan.
 
-**Parte 2 · el 28 y 29-dic, rama `matcher-tareas`, migración 0073, tope 5 USD.**
-- [ ] Spec, plan y tareas: campo `tareas` (frases literales del anuncio) y definición de «requisito» en
-  `analizador-oferta` (equipamiento y reconocimiento médico no lo son). Las antiguas se releen solo al puntuarlas.
-- [ ] Prompt del `matcher`: las tareas cuentan cuando no hay requisitos; otro oficio si no se parecen a su experiencia;
-  sin el título obligatorio no es «afín»; los carnés y cursos citados en las tareas pesan.
-- [ ] «Técnico en…» exigido cuenta como título (caso 29, oferta 34207), sin que empeore el caso 09 de los 60: una
-  enfermera con grado que mira «Auxiliar de enfermería» bajaba a «No te la recomendamos». Fuera de la parte 1 (D-415).
-- [ ] Medir: 2 pasadas de 60 para ajustar y la puerta de 3 (D-077, D-100), ~4 USD. Las 30 del 26-dic solo para ajustar y
-  comprobar que nada empeora.
-- [ ] Examen de Mar: 30 ofertas nuevas y 5 de reserva, en dos tandas de 15; aprueba con 26, ninguna a dos y 0 inventados.
-  La hoja enseña requisitos y tareas.
+**Parte 2 · medida y no publicada (D-452).** Rama `matcher-tareas` (PR #65, cerrado sin fusionar; la rama se conserva).
+Resultado de la hoja 1 del examen (15 casos): con tareas, 10 de 15; sin ellas (`main`), 9 de 15; ninguna aprueba, y con las
+antiguas empatan a 30 de 43. Costaba más y tardaba más: el `matcher` se queda como está en `main`. Spec, plan, prompt y
+«Técnico en…» como título, sin construir en `main`.
