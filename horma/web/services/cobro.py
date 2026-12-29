@@ -1,6 +1,7 @@
 """Cobro (spec 019): los precios de Admin, lo que se ofrece comprar (RF-19.4) y lo que se devuelve al
 desistir (RF-19.17). Los importes, siempre en céntimos y con IVA."""
 import json
+import logging
 from uuid import UUID
 
 from sqlalchemy import Engine, text
@@ -12,6 +13,7 @@ from horma.web.cobro_stripe import CADUCA_S, StripeNoDisponible
 from horma.web.db import sesion_de, sesion_sistema
 from horma.web.services import contacto, presupuesto, topes
 
+log = logging.getLogger("horma.cobro")
 euros = presupuesto.euros
 PRECIOS = ("precio_pase_cent", "precio_paquete_cent")
 _VALORES = (*PRECIOS, "pase_dias", "paquete_candidaturas")
@@ -201,12 +203,21 @@ def enviar_confirmacion(engine: Engine, ref: str, sin_factura: bool = False) -> 
                 {"p": compra.pase_id}).scalar_one_or_none()
     planes = topes.valores_publicos(engine)
     valores = {**planes, **valores_de_condiciones(engine, planes["pase_candidaturas"])}
-    asunto, cuerpo = correo_cobro.confirmacion(compra, hasta, valores, ajustes())
+    a = ajustes()
+    asunto, cuerpo = correo_cobro.confirmacion(compra, hasta, valores, a)
+    try:
+        pdf = correo_cobro.confirmacion_pdf(compra, hasta, valores, a)
+    except Exception as e:  # noqa: BLE001 - sin PDF no sale el correo: se reintenta y avisa (RF-19.10)
+        log.error("No se pudo preparar el PDF de la compra (%s)", type(e).__name__)
+        with sesion_sistema(engine) as s:
+            alertas.avisar_ingesta(s, "cobro_pdf", compra.producto, 1, 0)
+        return
     with sesion_sistema(engine) as s:
         mia = s.execute(text(
             "update compras set correo_confirmacion_en = now() "
             "where ref = :r and correo_confirmacion_en is null returning 1"), {"r": ref}).first()
-    if mia and not correo_usuaria.enviar_del_cobro(destino, asunto, cuerpo, ajustes()):
+    adjuntos = ((correo_cobro.NOMBRE_PDF, pdf),)
+    if mia and not correo_usuaria.enviar_del_cobro(destino, asunto, cuerpo, a, adjuntos):
         with sesion_sistema(engine) as s:
             s.execute(text("update compras set correo_confirmacion_en = null where ref = :r"), {"r": ref})
 

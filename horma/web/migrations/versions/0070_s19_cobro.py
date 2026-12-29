@@ -11,10 +11,10 @@ down_revision = "0072"  # al fusionar, la última que haya en main
 branch_labels = None
 depends_on = None
 
-# La lista de la 0072, más las tres del cobro (RF-19.7, 19.16 y 19.18).
+# La lista de la 0072, más las cuatro del cobro (RF-19.7, 19.10, 19.16 y 19.18).
 ALERTAS = ("'gasto_dia', 'tasa_errores', 'ingesta_caida', 'ingesta_pausa', 'pdf_ilegible', 'envio_pausa', "
            "'envio_tanda', 'envio_buzon', 'envio_limite', 'envio_rebote', 'tope_usuarias', 'envio_avisame'")
-DEL_COBRO = "'cobro_importe', 'cobro_devolucion', 'cobro_disputa'"
+DEL_COBRO = "'cobro_importe', 'cobro_devolucion', 'cobro_disputa', 'cobro_pdf'"
 PRECIOS = "'precio_pase_cent', 'precio_paquete_cent'"
 
 TABLAS = f"""

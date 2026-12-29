@@ -7,11 +7,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from horma.config import Ajustes
+from horma.web import pdf_cobro
 from horma.web.services import presupuesto
 from horma.web.services.presupuesto import euros
 
 CONDICIONES = Path(__file__).parent / "static" / "condiciones.html"
 ZONA = ZoneInfo("Europe/Madrid")
+NOMBRE_PDF = "tu-compra-en-horma.pdf"
 POR_COMPLETAR = "(por completar antes de abrir Horma)"
 ASUNTOS = {"pase": "Tu compra en Horma: pase de {dias} días",
            "paquete": "Tu compra en Horma: {n} candidaturas"}
@@ -44,17 +46,18 @@ def _direccion(a: Ajustes, ruta: str) -> str:
     return f"https://{a.horma_dominio}{ruta}"
 
 
-def parte_del_pago(valores: dict, a: Ajustes) -> str:
-    """El bloque del pago de las condiciones, en texto plano y con los valores puestos."""
+def bloques_del_pago(valores: dict, a: Ajustes) -> list[pdf_cobro.Bloque]:
+    """El bloque del pago de las condiciones, en bloques de texto plano y con los valores puestos."""
     pagina = CONDICIONES.read_text(encoding="utf-8")
     bloque = re.search(r"<!--pago-->(.*?)<!--/pago-->", pagina, flags=re.DOTALL).group(1)
     for clave, valor in valores.items():
         bloque = bloque.replace("{" + clave + "}", str(valor))
     bloque = bloque.replace('<span data-responsable="correo"></span>', html.escape(_responsable(a)["correo"]))
-    bloque = re.sub(r"\s+", " ", bloque).replace("<li>", "\n- ").replace("<h3>", "\n\n")
-    bloque = re.sub(r"</(p|h3|ul)>", "\n", bloque)
-    lineas = (linea.strip() for linea in html.unescape(re.sub(r"<[^>]+>", "", bloque)).split("\n"))
-    return "\n".join(linea for linea in lineas if linea)
+    salida = []
+    for etiqueta, texto in re.findall(r"<(h3|p|li)>(.*?)</\1>", bloque, flags=re.DOTALL):
+        limpio = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"\s+", " ", texto))).strip()
+        salida.append(({"h3": "h", "p": "p", "li": "li"}[etiqueta], limpio))
+    return salida
 
 
 def acuse(compra, dias_pase: int, a: Ajustes) -> tuple[str, str]:
@@ -89,32 +92,57 @@ def acuse(compra, dias_pase: int, a: Ajustes) -> tuple[str, str]:
     return asunto, "\n".join(lineas) + "\n"
 
 
+def _comprado(compra, valores: dict, hasta: date | None) -> str:
+    if compra.producto == "pase":
+        hasta_el = f" hasta el {presupuesto.fecha(hasta)}" if hasta else ""
+        return f"Ya tienes tu pase: {compra.candidaturas} candidaturas{hasta_el}."
+    return f"Ya tienes {compra.candidaturas} candidaturas más: no caducan."
+
+
 def confirmacion(compra, hasta: date | None, valores: dict, a: Ajustes) -> tuple[str, str]:
-    """RF-19.10. `compra` es su fila; `hasta`, cuándo acaba el pase que ha comprado."""
+    """RF-19.10 (D-450): el correo corto, sin datos de la responsable; lo legal va en el PDF adjunto."""
+    asunto = ASUNTOS[compra.producto].format(dias=valores["pase_dias"], n=compra.candidaturas)
+    renueva = " Es un solo pago y no se renueva." if compra.producto == "pase" else " Es un solo pago."
+    lineas = [
+        "Hola:", "", _comprado(compra, valores, hasta),
+        f"Has pagado {euros(compra.importe_cent)}, IVA incluido.{renueva}", "",
+        f"Ver factura: {compra.factura_url}" if compra.factura_url
+        else "Tu factura está en «Tus compras», dentro de «Cuenta».",
+    ]
+    if a.horma_dominio:
+        lineas.append(f"Ir a tu cuenta: {_direccion(a, '/cuenta')}")
+    lineas += ["", "En el PDF adjunto tienes los datos de tu compra, las condiciones y la información sobre "
+               "el desistimiento.", "", "Horma"]
+    return asunto, "\n".join(lineas) + "\n"
+
+
+def confirmacion_pdf(compra, hasta: date | None, valores: dict, a: Ajustes) -> bytes:
+    """El PDF adjunto de RF-19.10: quién vende, lo comprado, las dos casillas, el pago y el desistimiento de
+    las condiciones en su versión, los ejemplos y el modelo de formulario."""
     r, n = _responsable(a), compra.candidaturas
-    asunto = ASUNTOS[compra.producto].format(dias=valores["pase_dias"], n=n)
+    cuando: datetime = compra.pagada_en.astimezone(ZONA)
     comprado = (f"Pase de {valores['pase_dias']} días: {n} candidaturas." if compra.producto == "pase"
                 else f"{n} candidaturas que no caducan.")
-    cuando: datetime = compra.pagada_en.astimezone(ZONA)
-    precio = f"{compra.importe_cent // 100},{compra.importe_cent % 100:02d} €"
-    lineas = [
-        "Hola:", "", "Esta es la confirmación de tu compra en Horma.", "",
-        "Quién vende",
-        f"{r['nombre']} (NIF {r['nif']}), {r['domicilio']}. Correo: {r['correo']}.", "",
-        "Qué has comprado", comprado,
-        f"Precio: {precio}, IVA incluido. Un solo pago.",
-        f"Fecha y hora: {presupuesto.fecha(cuando)} de {cuando.year} a las {cuando:%H:%M} (hora de Madrid).",
+    bloques: list[pdf_cobro.Bloque] = [
+        ("h", "Quién vende"),
+        ("p", f"{r['nombre']} (NIF {r['nif']}), {r['domicilio']}. Correo: {r['correo']}."),
+        ("h", "Qué has comprado"),
+        ("p", comprado),
+        ("p", f"Precio: {euros(compra.importe_cent)}, IVA incluido. Un solo pago."),
+        ("p", f"Fecha y hora: {presupuesto.fecha(cuando)} de {cuando.year} a las {cuando:%H:%M} "
+              "(hora de Madrid)."),
     ]
     if hasta:
-        lineas.append(f"Tu pase vale hasta el {presupuesto.fecha(hasta)}.")
-    lineas += [
-        f"Factura: {compra.factura_url}" if compra.factura_url
-        else "Factura: la tienes en «Tus compras», dentro de «Cuenta».", "",
-        "Lo que marcaste antes de pagar", *(f"- «{t}»" for t in compra.casillas["textos"]), "",
-        f"El pago y cómo desistir (condiciones de uso, versión {compra.condiciones_version})",
-        parte_del_pago(valores, a), "",
-        *([f"Tu cuenta: {_direccion(a, '/cuenta')}",
-           f"Condiciones completas: {_direccion(a, '/condiciones')}", ""] if a.horma_dominio else []),
-        FORMULARIO.format(atencion=f"{r['nombre']}, {r['domicilio']}, {r['correo']}"),
-    ]
-    return asunto, "\n".join(lineas) + "\n"
+        bloques.append(("p", f"Tu pase vale hasta el {presupuesto.fecha(hasta)}."))
+    bloques.append(("p", f"Factura: {compra.factura_url}" if compra.factura_url
+                    else "Factura: la tienes en «Tus compras», dentro de «Cuenta»."))
+    casillas = [("li", f"«{t}»") for t in compra.casillas["textos"]]
+    bloques += [("h", "Lo que marcaste antes de pagar"), *casillas,
+                ("h", f"El pago y cómo desistir (condiciones de uso, versión {compra.condiciones_version})"),
+                *bloques_del_pago(valores, a)]
+    if a.horma_dominio:
+        bloques += [("p", f"Tu cuenta: {_direccion(a, '/cuenta')}"),
+                    ("p", f"Condiciones completas: {_direccion(a, '/condiciones')}")]
+    formulario = FORMULARIO.format(atencion=f"{r['nombre']}, {r['domicilio']}, {r['correo']}").split("\n")
+    bloques += [("salto", ""), ("h", formulario[0]), *(("p", linea) for linea in formulario[1:])]
+    return pdf_cobro.documento("Tu compra en Horma", bloques)
