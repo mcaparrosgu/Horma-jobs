@@ -16,7 +16,9 @@ const auditar = async (p) => {
     const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-    const fondo = (el) => { let capas = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor);
+    // Una banda pintada detrás con `::before` (portada, D-433) cuenta como fondo de lo que lleva encima.
+    const fondo = (el) => { let capas = []; for (let e = el; e; e = e.parentElement) { const banda = getComputedStyle(e, '::before');
+        const c = rgba((banda.position === 'absolute' && banda.zIndex === '-1' ? banda : getComputedStyle(e)).backgroundColor);
         if (c[3] > 0) { capas.push(c); if (c[3] === 1) break; } }
       let base = [255, 255, 255, 1]; if (getComputedStyle(document.documentElement).colorScheme.includes('dark') && !capas.length) base = [10, 10, 10, 1];
       return capas.reverse().reduce((acc, c) => mezcla(c, acc), base); };

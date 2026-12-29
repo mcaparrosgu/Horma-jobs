@@ -185,3 +185,19 @@ def test_las_filas_de_botones_guardan_su_aire():
     assert 'nodo("div", null, "acciones-datos")' in leer("pendientes.js")
     regla = reglas_de(".acciones-datos")
     assert "gap: 12px" in regla and "flex-wrap: wrap" in regla
+
+
+# --- D-433 · bandas de la portada (RF-21.44b) ----------------------------------------------------
+def test_las_tres_funciones_de_la_portada_van_en_bandas_acento_gris_y_blanco():
+    assert leer("index.html").count('<div class="funcion">') == 3
+    for n, fondo in ((1, "--accent"), (2, "--surface-2"), (3, "--surface")):
+        assert f"background: var({fondo})" in reglas_de(f".funcion:nth-of-type({n})::before")
+    assert "color: var(--on-accent)" in reglas_de(".funcion:nth-of-type(1)")
+
+
+def test_las_bandas_van_a_todo_el_ancho_con_borde_curvo_y_sin_desbordar():
+    banda = reglas_de(".funcion::before")
+    assert "inset: 0 calc(50% - 50vw)" in banda and 'url("/static/portada/onda.svg")' in banda
+    assert "overflow-x: clip" in reglas_de("body:has(main.landing)")
+    onda = leer("portada/onda.svg")
+    assert 'preserveAspectRatio="none"' in onda and " C" in onda

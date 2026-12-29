@@ -165,6 +165,10 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   una oferta puntuada; tres funciones con su imagen («Sabes por qué encaja», «Tu CV y tu carta para cada oferta», «Una
   entrevista que te pregunta lo que tu CV no cuenta»); tres garantías; cómo empezar; precios; privacidad en una línea y
   pie.
+- **RF-21.44b** *(D-433.)* Cada una de las tres funciones DEBERÁ ir en una banda a todo el ancho de la ventana, en este
+  orden: acento (`--accent`, con el texto en `--on-accent`), gris (`--surface-2`) y blanco (`--surface`). Las bandas
+  DEBERÁN separarse entre sí y del fondo con un borde curvo y suave, sin líneas rectas ni desbordes a lo ancho, con los
+  colores de `tokens.css`, en los dos temas. El resto de la portada no cambia.
 - **RF-21.45** Las imágenes DEBERÁN salir de pantallas de Horma con los datos inventados de la demo (RF-21.65),
   servidas por Horma, con texto alternativo y tamaño reservado. La portada NO DEBERÁ decir nada que Horma no haga hoy (P9), tampoco el envío automático.
 - **RF-21.46** La línea «Al entrar aceptas…» (RF-19.23) DEBERÁ verse entera junto a **cada** botón de entrar.

@@ -150,6 +150,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     color de «Aprobar y descargar» y de la primera acción pendiente de Candidaturas, el aire de sus filas de botones y
     el foco dentro de una sección abierta desde «Por hacer».
   - Sin comprobar: con teclado, salir del visor de PDF del navegador (Documentos › «Ver» en el ordenador).
+  - D-433 (29-dic): bandas de la portada (RF-21.44b), con `portada/onda.svg`; la auditoría cuenta la banda como fondo.
+    Capturas `*-v2` en `finales`, pendientes del OK de Mar.
   1. Textos, frase a frase y no solo por palabras: `textos.js`, `comun.js`, los HTML, los avisos del servidor y los correos.
      Ya vistos: «Autónoma o freelance» (`comun.js` y `tools/evaluar_condiciones.py`) y «de alta como autónoma»
      (`textos.js`, `cuentaPropia`). Los puestos sugeridos no se tocan.
