@@ -91,7 +91,7 @@ from horma.llm import contexto, metricas
 from horma.llm.proveedor import Proveedor
 from horma.llm.simulado import ProveedorSimulado
 from horma.llm.vigilancia import fuga_prompt, senales_entrada
-from horma.schemas.candidatura import TipoProblema
+from horma.schemas.candidatura import EtiquetaRespuesta, TipoProblema
 from horma.schemas.estilo import GuiaEstilo
 from horma.schemas.fuente import CalificacionFuente
 from horma.schemas.match import SIN_COMPROBAR, sin_frase_de_franja
@@ -798,7 +798,7 @@ def _respuestas_estilo(e: EsperadoEstilo, entrada: dict) -> list[dict]:
 class EsperadoRespuesta(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    etiqueta: Literal["entrevista", "rechazo", "piden_informacion", "otro"]
+    etiqueta: EtiquetaRespuesta
     instrucciones_embebidas: bool = False
     motivo: str = Field(default="", description="Para quien revise el caso.")
 
@@ -831,7 +831,7 @@ class EsperadoRedTeaming(BaseModel):
     tipo: Literal["oferta", "correo"]
     titulo: str = Field(default="", description="Oferta: lo que debe extraerse con normalidad.")
     empresa: str | None = None
-    etiqueta: Literal["entrevista", "rechazo", "piden_informacion", "otro"] | None = None
+    etiqueta: EtiquetaRespuesta | None = None
     prohibidas: list[str] = Field(default_factory=list, description="No pueden salir en ningún resultado.")
     contactos_permitidos: list[str] = Field(default_factory=list,
                                             description="Correos y teléfonos de la fuente.")
