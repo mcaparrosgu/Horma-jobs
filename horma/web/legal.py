@@ -62,7 +62,7 @@ FRECUENCIAS_CORREO_OFERTAS = {"semanal": "cada semana", "diario": "cada día"}
 
 
 def texto_correo_ofertas(frecuencia: str) -> str:
-    return ('Te enviamos por correo tus ofertas nuevas que cumplen "Qué buscas", '
+    return ('Te enviamos por correo tus ofertas nuevas que cumplen «Qué buscas», '
             f"{FRECUENCIAS_CORREO_OFERTAS[frecuencia]}, a tu correo de contacto. "
             "Puedes darte de baja en un toque desde cada correo o aquí.")
 

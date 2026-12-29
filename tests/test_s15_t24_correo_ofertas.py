@@ -22,7 +22,7 @@ def _usuaria(motor_app) -> int:
 @pytest.mark.parametrize(("frecuencia", "cada"), [("semanal", "cada semana"), ("diario", "cada día")])
 def test_el_consentimiento_dice_la_frecuencia_con_el_texto_de_la_spec(frecuencia, cada):
     assert legal.texto_correo_ofertas(frecuencia) == (
-        f'Te enviamos por correo tus ofertas nuevas que cumplen "Qué buscas", {cada}, a tu correo de '
+        f'Te enviamos por correo tus ofertas nuevas que cumplen «Qué buscas», {cada}, a tu correo de '
         "contacto. Puedes darte de baja en un toque desde cada correo o aquí.")
 
 
