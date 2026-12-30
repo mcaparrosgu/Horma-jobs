@@ -115,7 +115,8 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - **Enlaces:** `/aviso#confirmar=<token>` y `/aviso#borrar=<token>`. La página de borrarse abre también con
     `HORMA_AVISAME` apagado (RF-21.48).
   - 🛑 Antes de encender: Mar aprueba los textos (aclaraciones, M2), la política nueva está publicada y SES ha pasado su
-    prueba real, con las direcciones de prueba de AWS y con el correo de Mar.
+    prueba real, con las direcciones de prueba de AWS y con el correo de Mar. Y Mar ha hecho las pruebas de «Avísame»
+    (pedir, confirmar, borrarse) con él encendido (D-459).
   - **Test:** sin casilla no se envía; abrir el enlace no confirma ni borra; el plan elegido llega hasta la fila; el clic se
     cuenta una vez por carga; el foco va al mensaje de resultado; el consentimiento enseñado es el de la versión guardada.
 - [ ] T12 — `avisame-venta` · antes de abrir la venta (019). «Avisar a quien lo pidió» en Costes (RF-21.54). No bloquea la
@@ -160,5 +161,6 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ### Puerta
 - [ ] T14 — 🛑 Puerta del paso 13: un solo lote de Mar en el servidor, unos 30 minutos, en el ordenador y en su móvil: el
   recorrido entero (entrar, filtrar, abrir una oferta, preparar, revisar, responder una pregunta dictando, mirar el
-  envío, Cuenta) y «Avísame» con su correo (pedir, confirmar, borrarse).
+  envío, Cuenta).
+  - «Avísame» (pedir, confirmar, borrarse) queda fuera de la puerta y es condición para encenderlo (T11; D-459).
   - Cubre también lo que quedaba de 016 T16 y 020 T21 (D-405): móvil y dictado; 390 y 1280 px, en claro y en oscuro.
