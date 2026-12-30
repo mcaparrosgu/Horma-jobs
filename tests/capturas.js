@@ -187,11 +187,11 @@ const PANTALLAS_ALERTAS = [
   ['ofertas-alerta-enlace', '/ofertas', { preparar: ofertasDeAlerta('enlace'), accion: abrirDetalle }],
   ['ofertas-alerta-sin-enlace', '/ofertas', { preparar: ofertasDeAlerta('sin_enlace'), accion: abrirDetalle }],
   ['ofertas-alerta-cruzada', '/ofertas', { preparar: ofertasDeAlerta('cruzada'), accion: abrirDetalle }],
-  ['ofertas-alerta-pide-texto', '/ofertas', { preparar: varias(ofertasDeAlerta('sin_enlace'), pideElTexto), ventana: true,
+  ['ofertas-alerta-pide-texto', '/ofertas', { preparar: varias(uso(USO()), ofertasDeAlerta('sin_enlace'), pideElTexto), ventana: true,
     accion: async (p) => {
       await abrirDetalle(p);
       await pulsar('button:has-text("Preparar candidatura"):visible')(p);
-      await pulsar('dialog.ventana-carta button:not(.secundario):not(.boton-texto)')(p);
+      await pulsar('dialog.ventana-carta button >> nth=0')(p);
     } }],
 ];
 // «Tus compras» y desistir (spec 019, RF-19.14 y 19.15), con datos inventados: nada se guarda ni se devuelve.
