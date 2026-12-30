@@ -225,6 +225,9 @@ form.panel.fila > label, form.panel.fila > button{ margin: 0; min-width: 0; }
 form.panel.fila > button[type="submit"]{ justify-self: start; }
 
 .pestanas-ventana{ flex: none; }
+/* La dirección, entera en su línea: si no cabe con «Copiar», el botón baja. */
+#direccion-cuerpo .linea{ flex-wrap: wrap; }
+#direccion-cuerpo .linea > p{ flex-basis: 18rem; }
 #portales{ margin-bottom: 16px; }
 #guia-cuerpo h3{ margin: 24px 0 8px; }
 #guia-cuerpo h4{ margin: 16px 0 4px; }
