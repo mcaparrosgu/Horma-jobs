@@ -715,7 +715,7 @@ function tarjeta(o) {
   if (o.empleo_publico) estado(TEXTOS.empleoPublico);
   if (o.sin_texto_completo) estado(TEXTOS.sinTextoCompleto, "apagado");
   if (o.propia) {   // las que añade la usuaria llevan su marca y lo que Horma vio en ellas (RF-5.3e)
-    estado(`${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}`, "bien");
+    estado(o.analizada_en ? `${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}` : TEXTOS.anadidaPorTi, "bien");   // sin fecha, sin raya
     if (o.fuente_desconocida) estado(textoFuenteDesconocida(o), "apagado");
   }
   if (o.candidatura) {   // el estado, siempre con texto (RF-6.7e)
