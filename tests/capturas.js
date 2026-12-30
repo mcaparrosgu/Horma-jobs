@@ -21,6 +21,14 @@ const elegida = (n) => !solo.length || solo.some((x) => n.startsWith(x));
 const docker = (args, input) => execFileSync('docker', args, { input, encoding: 'utf8' }).trim();
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
 
+// Costes con la venta abierta y gente por avisar (021, T12), sin encender el cobro.
+const ventaAbierta = (ctx) => ctx.route('**/api/costes', async (r) => {
+  const respuesta = await r.fetch();
+  const datos = await respuesta.json();
+  datos.avisame_venta = { abierta: true, por_avisar: 12, sin_salir: 1 };
+  await r.fulfill({ response: respuesta, json: datos });
+});
+
 // «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
 const abrirConCandidatura = async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await pulsar('button.chevron')(p); };
 
@@ -380,6 +388,9 @@ const pantallas = (candidatura) => [
     datos.topes.avisos = ['Con el coste de ahora, 20 candidaturas y lo que Horma puntúa sola cuestan 9,40 USD por pase: más que el tope del pase (8 USD).'];
     await r.fulfill({ response: respuesta, json: datos });
   }) }],
+  // «Avisar a quien lo pidió» (spec 021, T12): con la venta abierta, antes y después de la primera pulsación.
+  ['admin-costes-venta', '/costes', { preparar: ventaAbierta, ventana: true, accion: async (p) => { await p.locator('#t-avisame').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
+  ['admin-costes-venta-confirmar', '/costes', { preparar: ventaAbierta, ventana: true, accion: async (p) => { await pulsar('#avisar-venta')(p); await p.locator('#t-avisame').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
   ['admin-envios', '/envios'],
 ];
 
