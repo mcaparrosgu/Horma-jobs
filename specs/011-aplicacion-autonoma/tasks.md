@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6, o a la prueba con las cinco personas (D-355), marcado 🔒; parte 3 (paso 10), solo el bloque J, el canal de Teamtailor sobre una copia (D-429). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒; parte 3 (paso 10), solo el bloque J, el canal de Teamtailor sobre una copia (D-429). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
@@ -114,7 +114,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ## Forma de trabajo
 - **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en el servidor (paso 11; D-095, D-260 y D-261). Una rama por
   bloque, desde `main` al día, en dos carriles: B → C → D → H → F en el A y, a la vez, G en el B (D-312). Seguir las
-  respuestas (G2) y las alertas (bloque I), después de la prueba con las cinco personas (D-355).
+  respuestas (G2) y las alertas (bloque I), antes del 6-ene (D-422).
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
 - **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
@@ -127,7 +127,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   B, C y D), y en la puerta (T47: F, G y H, y el recorrido completo). Los demás cierres de bloque, suite en
   verde y PR.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
-- **Bloque I** (D-355): después de la prueba con las cinco personas. Sus lectores (T48 y T49) están en `main`, sin uso
+- **Bloque I** (D-422): antes del 6-ene. Sus lectores (T48 y T49) están en `main`, sin uso
   todavía. Al construirlo, «Configuración» ya es «Cuenta» (spec 020).
 
 ### Spec
@@ -271,7 +271,7 @@ mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_COR
   - **Test:** la política sube de versión una sola vez y nombra el envío, la dirección de Horma, su copia, los 30 días y
     los signos del dictado; a quien ya entró se le enseña la nueva.
 
-### G2 · Seguir las respuestas (RF-11.19b, 11.20 y 11.20b) 🔒 después de la prueba con las cinco personas, con el paso 10 (D-355)
+### G2 · Seguir las respuestas (RF-11.19b, 11.20 y 11.20b) (D-422)
 En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del envío real.
 - [x] T37 — `clasificador-respuesta` con «confirmación»; estado, aviso y «Deshacer».
   - **Test:** cada etiqueta mueve el estado que toca (en modo prueba, el resultado del envío); «Deshacer» lo devuelve;
@@ -305,11 +305,10 @@ En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del 
     siempre). El aviso sale una vez por envío, a su correo de Perfil, con el enlace de la oferta. *Supuesto:* asunto
     «Comprueba si tu candidatura ha llegado».
 
-### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 desde T50, después de la prueba con las cinco personas (D-355)
+### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) (D-422)
 Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
 común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
-*(9-dic: hechas T48 y T49 (#127). 12-dic, D-355: de T50 a T56, con T54a, después de la prueba con las cinco personas.
-Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
+*(9-dic: hechas T48 y T49 (#127). De T50 a T56 y T54a, antes del 6-ene (D-422). Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 - [x] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
   - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
     lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
@@ -371,7 +370,7 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
   - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
     las demás se descartan y se avisa.
 - [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
-  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio (D-355).
+  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio.
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
 - [x] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
