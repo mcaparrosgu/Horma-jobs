@@ -133,6 +133,58 @@ const responde = (ruta, json, status = 200) => async (ctx) => {
   await ctx.route(ruta, (r) => (r.request().method() === 'GET' ? r.fulfill({ status, json }) : r.abort()));
 };
 const varias = (...preparar) => async (ctx) => { for (const f of preparar) await f(ctx); };
+// Alertas de empleo (spec 011, bloque I): el estado y las ofertas se fuerzan en la respuesta, con datos inventados.
+const ALERTAS = (mas = {}) => ({ direccion: 'ana.prueba.x7k2@hormajobs.com', correo: 'persona.de.prueba@ejemplo.test',
+  portales: { indeed: { ultima: null, nueva: false }, linkedin: { ultima: null, nueva: false },
+    infojobs: { ultima: null, nueva: false } }, ...mas });
+const alertas = (mas) => responde('**/api/alertas', ALERTAS(mas));
+const LLEGA = { portales: { ...ALERTAS().portales, indeed: { ultima: '2026-12-30T08:00:00Z', nueva: true } } };
+// Las primeras recomendaciones pasan a ser de alerta: con enlace, sin él y la del catálogo que llegó también por alerta.
+const DE_ALERTA = {
+  enlace: { alerta_portal: 'indeed', resumen_de_alerta: true, sin_texto_completo: true, candidatura: null,
+    url: 'https://es.indeed.com/viewjob?jk=0123456789abcdef' },
+  sin_enlace: { alerta_portal: 'infojobs', resumen_de_alerta: true, sin_texto_completo: true, candidatura: null,
+    url: null },
+  cruzada: { alerta_portal: 'linkedin', resumen_de_alerta: false, candidatura: null },
+};
+const ofertasDeAlerta = (solo) => async (ctx) => {
+  await ctx.route('**/api/recomendaciones', async (r) => {
+    const respuesta = await r.fetch();
+    const datos = await respuesta.json();
+    const nombres = solo ? [solo] : Object.keys(DE_ALERTA);
+    const deAlerta = nombres.map((n, i) => ({ ...datos.recomendaciones[i], ...DE_ALERTA[n] }));
+    datos.recomendaciones = solo ? deAlerta : [...deAlerta, ...datos.recomendaciones.slice(deAlerta.length)];
+    await r.fulfill({ response: respuesta, json: datos });
+  });
+};
+const pideElTexto = async (ctx) => ctx.route('**/api/candidaturas', (r) => (r.request().method() === 'POST'
+  ? r.fulfill({ json: { pedir_texto: 'La alerta solo trae un resumen de la oferta. Pega el texto entero, o sigue con lo que hay.' } })
+  : r.continue()));
+const abrirDetalle = pulsar('button.chevron');
+const PANTALLAS_ALERTAS = [
+  ['alertas-sin-correo', '/alertas-de-empleo', { preparar: alertas({ direccion: null, correo: null }) }],
+  ['alertas-sin-direccion', '/alertas-de-empleo', { preparar: alertas({ direccion: null }) }],
+  ['alertas-indeed', '/alertas-de-empleo', { preparar: alertas() }],
+  ['alertas-llega', '/alertas-de-empleo', { preparar: alertas(LLEGA) }],
+  ['alertas-linkedin', '/alertas-de-empleo', { preparar: alertas(), accion: pulsar('#portal-linkedin') }],
+  ['alertas-infojobs', '/alertas-de-empleo', { preparar: alertas(), accion: pulsar('#portal-infojobs') }],
+  ['ofertas-alerta', '/ofertas', { preparar: ofertasDeAlerta() }],
+  ['ofertas-alerta-filtro', '/ofertas', { preparar: ofertasDeAlerta(), ventana: true, accion: async (p) => {
+    await pulsar('#abrir-filtros')(p);
+    await p.locator('#ver-alertas').scrollIntoViewIfNeeded();
+    await p.check('#ver-alertas');
+    await p.waitForTimeout(500);
+  } }],
+  ['ofertas-alerta-enlace', '/ofertas', { preparar: ofertasDeAlerta('enlace'), accion: abrirDetalle }],
+  ['ofertas-alerta-sin-enlace', '/ofertas', { preparar: ofertasDeAlerta('sin_enlace'), accion: abrirDetalle }],
+  ['ofertas-alerta-cruzada', '/ofertas', { preparar: ofertasDeAlerta('cruzada'), accion: abrirDetalle }],
+  ['ofertas-alerta-pide-texto', '/ofertas', { preparar: varias(ofertasDeAlerta('sin_enlace'), pideElTexto), ventana: true,
+    accion: async (p) => {
+      await abrirDetalle(p);
+      await pulsar('button:has-text("Preparar candidatura"):visible')(p);
+      await pulsar('dialog.ventana-carta button:not(.secundario):not(.boton-texto)')(p);
+    } }],
+];
 // «Tus compras» y desistir (spec 019, RF-19.14 y 19.15), con datos inventados: nada se guarda ni se devuelve.
 const REF_PASE = '11111111-1111-4111-8111-111111111111';
 const REF_PAQUETE = '22222222-2222-4222-8222-222222222222';
@@ -378,6 +430,7 @@ const pantallas = (candidatura) => [
     await r.fulfill({ response: respuesta, json: datos });
   }) }],
   ['admin-envios', '/envios'],
+  ...PANTALLAS_ALERTAS,
 ];
 
 (async () => {
