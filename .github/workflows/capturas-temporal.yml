@@ -1,0 +1,70 @@
+# TEMPORAL: solo en la rama `puntuar-lotes`; se borra antes de abrir el PR a revisión (no llega a `main`).
+# Saca las capturas de Ofertas con lotes (T24; tests/capturas.js) en la CI porque el PC de Mar no tiene Docker (D-424).
+# Sin secretos, sin llamadas al modelo (ANTHROPIC_API_KEY vacía) y con datos inventados (tests/capturas_datos.py).
+# El repositorio es público y el artefacto también: solo se sube lo que dibujan las pantallas con datos inventados.
+name: Capturas (temporal)
+
+on:
+  push:
+    branches: [puntuar-lotes]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capturas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Entorno desechable (contraseñas al azar; sin claves de ningún servicio)
+        run: |
+          {
+            echo "POSTGRES_USER=horma"
+            echo "POSTGRES_DB=horma"
+            echo "POSTGRES_PORT=5434"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 12)"
+            echo "HORMA_MIGRADOR_PASSWORD=$(openssl rand -hex 12)"
+            echo "HORMA_APP_PASSWORD=$(openssl rand -hex 12)"
+            echo "SESSION_SECRET=$(openssl rand -hex 24)"
+            echo "HORMA_CLAVE_DATOS=$(openssl rand -base64 32 | tr '+/' '-_')"
+            echo "APP_ENV=development"
+            echo "HORMA_ENVIO_MODO=prueba"
+            echo "HORMA_ENTRADA=cerrada"
+            echo "ANTHROPIC_API_KEY="
+          } > .env
+          . ./.env
+          {
+            echo "DATABASE_URL=postgresql+psycopg://horma_app:${HORMA_APP_PASSWORD}@127.0.0.1:5434/horma"
+            echo "DATABASE_URL_MIGRACIONES=postgresql+psycopg://horma_migrador:${HORMA_MIGRADOR_PASSWORD}@127.0.0.1:5434/horma"
+          } >> .env
+      - name: Postgres, imagen de la API y migraciones
+        run: |
+          . ./.env
+          docker compose up -d --wait postgres
+          docker compose build api
+          docker compose run --rm --no-deps \
+            -e "DATABASE_URL_MIGRACIONES=postgresql+psycopg://horma_migrador:${HORMA_MIGRADOR_PASSWORD}@postgres:5432/horma" \
+            api alembic upgrade head
+      - name: Playwright (con el Chrome del ejecutor)
+        run: npm install --no-save --no-package-lock playwright
+      - name: Capturas a 390 y 1280 px, en claro y oscuro
+        run: |
+          mkdir -p capturas-salida
+          node tests/capturas.js capturas-salida ofertas-en-lote 2>&1 | tee capturas-salida/registro.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-lotes
+          path: capturas-salida/
+          retention-days: 1
+          if-no-files-found: ignore
