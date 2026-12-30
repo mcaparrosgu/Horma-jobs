@@ -4,6 +4,7 @@ from sqlalchemy import Engine, text
 from horma.web.db import sesion_de
 from horma.web.repositories import candidaturas as repo
 from horma.web.repositories import ofertas as repo_ofertas
+from horma.web.repositories import tareas as repo_tareas
 from horma.web.services import cobro, presupuesto
 
 POCAS = 0.2  # RF-17.15: aviso al quedar el 20 % o menos de las del pase
@@ -49,6 +50,7 @@ def uso(engine: Engine, usuaria_id: int, con_cobro: bool = False) -> dict:
             "margen": resto.motivo,
             "vuelve": resto.vuelve or (nueva.vuelve if nueva.motivo in ("dia", "periodo") else None),
             "puntuar_sola_agotado": sola.motivo == "sola",
+            "en_lote": repo_tareas.sin_nota_en_lote(s),   # RF-17.43: las que siguen en un lote sin volver
             "puntuar_ahora": resto.motivo is None and presupuesto.puede_puntuar(s, usuaria_id),
             "guardadas": guardadas,
             "compra": compra or None,   # los botones de compra (spec 019, RF-19.4)

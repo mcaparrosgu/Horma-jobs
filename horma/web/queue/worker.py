@@ -28,6 +28,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy import Engine, text
 
+from horma.agents.matcher.agent import Matcher
+from horma.agents.matcher.schemas import MAX_OFERTAS, EntradaMatcher, OfertaCandidata
 from horma.agents.sinonimos_puestos.agent import SinonimosPuestos
 from horma.agents.sinonimos_puestos.schemas import EntradaSinonimos
 from horma.config import ajustes
@@ -44,6 +46,7 @@ from horma.flows import (
 from horma.flows.candidatura import maestro_con_informacion
 from horma.flows.registry import crear_flujo
 from horma.llm import contexto, metricas
+from horma.llm import lotes as lotes_llm
 from horma.llm.proveedor import Proveedor
 from horma.logs import configurar_logs, motivo_seguro
 from horma.schemas.estilo import GuiaEstilo
@@ -53,6 +56,7 @@ from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools import descargar, dominio, sigue_abierta
 from horma.tools.buscar_ofertas import buscar_ofertas
+from horma.tools.copia_ciega import copia_ciega
 from horma.tools.datos_delicados import filtrar
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.leer_enlace import leer_enlace
@@ -86,6 +90,7 @@ from horma.web.services import cv as servicio_cv
 from horma.web.services import entrevista as servicio_entrevista
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
+from horma.web.services import lotes_usuarias as servicio_lotes_usuarias
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas, vigia_candidatas
 from horma.web.services import respuestas as servicio_respuestas
@@ -122,6 +127,8 @@ class Dependencias:
     usuaria_id: int | None = None
     tarea_id: int | None = None
     avanzar: Callable[[int], None] | None = None  # RF-8.7: sube el avance de la tarea (nunca baja)
+    cliente_lotes: lotes_llm.ClienteLotes | None = None  # el de Anthropic si no se da (spec 017, T23)
+    restante: float | None = None  # USD que le caben a la tarea, entre su tope y su margen (RF-17.40)
 
 
 def con_avance(flujo, d: Dependencias, desde: int = 0):
@@ -298,7 +305,7 @@ class _Recomendar:
             update={"rango_min": 40, "rango_max": 100, "orden": "compatibles"})
         huella = huella_compatibilidad(perfil)
         ya = repo_matches.puntuadas(s, huella)
-        limite = recomendar.MAX_PUNTUADAS
+        limite = min(recomendar.MAX_PUNTUADAS, tarea.get("limite") or recomendar.MAX_PUNTUADAS)
         if tarea["sola"] and (las_10 := presupuesto.las_del_gratuito(s, tarea["usuaria_id"])) is not None:
             limite = las_10   # RF-17.11b
         consulta = buscar_ofertas(prefs, perfil.taxonomia, excluir_ids=ya + repo_descartes.ids(s),  # RF-8.5d
@@ -385,6 +392,68 @@ class _PuntuarUna(_Recomendar):
                 "candidatas": [{"oferta_id": tarea["entidad_id"], "oferta": oferta.model_dump(mode="json")}],
                 "ya_puntuadas": [], "_version": fila["version"],
                 "_huella": huella_compatibilidad(perfil)}
+
+
+class _PuntuarLote(_Recomendar):
+    """Puntúa por lotes lo que Horma hace sola (RF-17.39): las ofertas que pasan «Qué buscas» sin nota,
+    sin las que ya van en otro lote (RF-17.42), en peticiones de hasta 30 por la puerta única (RF-17.41). No
+    llama al modelo: manda el lote y la tarea queda «en_lote» hasta que vuelva. Entidad = id de la usuaria."""
+
+    estado_final = staticmethod(lambda estado: "en_lote" if estado.get("lote") else "hecha")
+
+    def cargar(self, s, tarea: dict) -> dict:
+        if repo_perfiles.vigente(s) is None:
+            return {"candidatas": []}
+        estado = super().cargar(s, tarea)
+        en_lote = set(repo_tareas.ofertas_en_lote(s))
+        estado["candidatas"] = [c for c in estado["candidatas"] if c["oferta_id"] not in en_lote]
+        return estado
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        candidatas = estado["candidatas"][:recomendar.MAX_PUNTUADAS]
+        if not candidatas:
+            return {"lote": None}
+        perfil = copia_ciega(Perfil.model_validate(estado["perfil"]), con_taxonomia=True)
+
+        def armar(n: int) -> tuple[list[list[dict]], list[dict]]:
+            tandas = [candidatas[i:min(i + MAX_OFERTAS, n)] for i in range(0, n, MAX_OFERTAS)]
+            return tandas, [lotes_llm.peticion_de_usuaria(
+                Matcher, EntradaMatcher(perfil=perfil,
+                                        ofertas=[OfertaCandidata.model_validate(c) for c in t]),
+                str(i)) for i, t in enumerate(tandas)]   # el identificador es el orden, nunca la usuaria
+
+        def estimar(peticiones: list[dict]) -> float:
+            return round(sum(lotes_llm.estimar(p) for p in peticiones), 6)
+
+        # Solo las que caben (RF-17.40): las más parecidas primero; el estimado crece con cada oferta.
+        n = len(candidatas)
+        tandas, peticiones = armar(n)
+        if d.restante is not None and estimar(peticiones) > d.restante:
+            bajo, alto = 0, n   # `bajo` cabe (nada cabe siempre); `alto` no
+            while alto - bajo > 1:
+                medio = (bajo + alto) // 2
+                if estimar(armar(medio)[1]) <= d.restante:
+                    bajo = medio
+                else:
+                    alto = medio
+            if bajo == 0:
+                return {"lote": None}
+            tandas, peticiones = armar(bajo)
+        cliente = d.cliente_lotes or lotes.cliente_por_defecto()
+        if cliente is None:
+            raise RuntimeError("Falta ANTHROPIC_API_KEY para mandar el lote.")
+        lote_id = cliente.enviar(peticiones)
+        return {"lote": {"id": lote_id, "ofertas": [[c["oferta_id"] for c in t] for t in tandas],
+                         "estimado": estimar(peticiones),
+                         "version": estado["_version"], "huella": estado["_huella"],
+                         "enviado": datetime.now(UTC).isoformat()}}
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        if estado.get("lote"):
+            repo_tareas.poner_en_lote(s, tarea["id"], estado["lote"])
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        pass
 
 
 class _PuntuarCorreo(_PuntuarPropias):
@@ -618,6 +687,7 @@ MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "calificar_fuente": _CalificarFuente(), "perfilar": _Perfilar(),
                "clasificar_perfil": _ClasificarPerfil(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
+               "puntuar_lote": _PuntuarLote(),
                "puntuar_una": _PuntuarUna(),
                "puntuar_correo": _PuntuarCorreo(),
                "candidatura": _Candidatura(), "releer": _Releer(), "leer_url": _LeerUrl(),
@@ -641,7 +711,8 @@ def _margen_de_la_duena(engine: Engine, tarea: dict) -> presupuesto.Margen | Non
 def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                  resolver: dominio.Resolvedor | None = dominio.resuelve,
                  descargador: descargar.Descargador = descargar.descargar_http,
-                 lector: Callable[[str], str] = leer_enlace) -> str | None:
+                 lector: Callable[[str], str] = leer_enlace,
+                 cliente_lotes: lotes_llm.ClienteLotes | None = None) -> str | None:
     """Procesa una tarea. Devuelve el estado final de la tarea o None si no había ninguna."""
     tarea = cola.reclamar(engine)
     if tarea is None:
@@ -685,7 +756,7 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                     repo_tareas.avanzar(s2, tarea["id"], p)
 
             deps = Dependencias(proveedor, resolver, descargador, engine, tarea["entidad_id"], lector,
-                                usuaria, tarea["id"], avanzar)
+                                usuaria, tarea["id"], avanzar, cliente_lotes, restante)
             with contexto.de_usuaria(de_la_usuaria):   # RF-15.4: la puerta única tapa su nombre
                 estado = manejador.ejecutar(entrada, deps)
         except Exception as e:  # noqa: BLE001 - cualquier fallo cuenta como intento fallido
@@ -732,8 +803,10 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
         try:
             with sesion() as s:
                 manejador.guardar(s, tarea, estado)
-                repo_tareas.actualizar(s, tarea["id"], "hecha")
-            return "hecha"
+                final = manejador.estado_final(estado) if hasattr(manejador, "estado_final") else "hecha"
+                if final == "hecha":   # «en_lote» ya lo dejó `guardar`; espera a que vuelva (spec 017, T23)
+                    repo_tareas.actualizar(s, tarea["id"], "hecha")
+            return final
         except Exception as e:  # noqa: BLE001 - un fallo al guardar no tumba al worker (RF-18.7)
             error = e
             motivo = f"no se pudo guardar el resultado: {motivo_seguro(e)}"
@@ -792,8 +865,21 @@ def _programadas(engine: Engine, reloj: Callable[[], datetime]) -> None:
 
 
 def _lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
-    if ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
-        lotes.avanzar(engine, cliente)
+    if cliente := lotes.cliente_por_defecto():
+        if ajustes().horma_ingesta_lotes:
+            lotes.avanzar(engine, cliente)
+        lotes.recoger_de_usuarias(engine, cliente)   # los de las usuarias, vaya o no la ingesta por lotes
+        if ajustes().lotes_usuarias and (n := servicio_lotes_usuarias.encolar_del_dia(engine)):
+            log.info("%s lote(s) del día encolados para usuarias", n)
+        lotes.borrar_pendientes(engine, cliente)   # lo anotado se borra aunque no se mande más (RF-17.45)
+
+
+def _barrido_lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    """Una vez al día, los lotes de Anthropic que Horma no tiene anotados (RF-17.45). Solo con los lotes de
+    las usuarias encendidos: cuenta con que el espacio de Anthropic es solo de este Horma."""
+    if ajustes().lotes_usuarias and (cliente := lotes.cliente_por_defecto()):
+        if n := lotes.barrido(engine, cliente):
+            log.info("Barrido de lotes: %s sin anotar, a cancelar y borrar", n)
 
 
 def _vigia(engine: Engine, reloj: Callable[[], datetime]) -> None:
@@ -884,6 +970,7 @@ PERIODICAS = (
     Periodica("cobro", 1800114, lambda: _MINUTOS, _cobro, "No se pudieron revisar las compras"),
     Periodica("correo_ofertas", 1800115, lambda: _MINUTOS, _correo_ofertas,
               "No se pudo preparar el correo de ofertas"),
+    Periodica("barrido_lotes", 1800116, lambda: _DIA, _barrido_lotes, "No se pudo hacer el barrido de lotes"),
 )
 CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
 _POR_NOMBRE = {p.nombre: p for p in PERIODICAS}

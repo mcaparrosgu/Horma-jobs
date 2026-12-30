@@ -73,7 +73,7 @@ const avisame = (ctx) => ctx.route('**/api/avisame', (r) => r.fulfill({ json: { 
 
 // Uso por usuaria (spec 017): los estados se fuerzan en `/api/uso`, con datos inventados; nada se guarda.
 const USO = (mas = {}, candidaturas = {}) => ({ plan: 'pase', aviso: null, margen: null, vuelve: null,
-  puntuar_sola_agotado: false, puntuar_ahora: true, guardadas: null, compra: null, ...mas,
+  puntuar_sola_agotado: false, en_lote: 0, puntuar_ahora: true, guardadas: null, compra: null, ...mas,
   candidaturas: { usadas: 12, total: 20, quedan: 8, paquete: 0, pase_hasta: '2027-01-07', pase_acabo: null, ...candidaturas } });
 // Spec 019: los botones de compra, como los manda `GET /api/uso` con el cobro encendido.
 const COMPRAR = (producto, texto) => ({ producto, texto, url: `/comprar/${producto}` });
@@ -301,6 +301,9 @@ const pantallas = (candidatura) => [
   }, accion: pulsar('#cvs-subidos button:has-text("Ver")'), ventana: true }],
   ['ofertas', '/ofertas'],
   ['ofertas-aviso', '/ofertas', { aviso: true }],
+  // Spec 017, T24 (RF-17.43): con ofertas en un lote, su texto bajo la lista; el uso se fuerza en la respuesta.
+  ['ofertas-en-lote', '/ofertas', { preparar: uso(USO({ en_lote: 26 })) }],
+  ['ofertas-en-lote-una', '/ofertas', { preparar: uso(USO({ en_lote: 1 })) }],
   // Spec 012, bloque R (T33 y T34): título del porqué según el veredicto y «También pide…»; la última oferta, de otro puesto.
   ['ofertas-detalle-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 0); } }],
   ['ofertas-detalle-no-recomendada', '/ofertas', { accion: async (p) => { await detalleDe(p, 3); } }],

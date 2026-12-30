@@ -773,9 +773,8 @@ function pintarLista() {
   const pendientes = todas.filter((o) => o.sin_puntuar && !o.descartada).length;
   const n = lista.length === 1 ? "1 oferta" : `${lista.length} ofertas`;
   $("contador").textContent = pendientes ? `${n} · ${pendientes} sin compatibilidad en total` : n;
-  // RF-17.13: lo que Horma hace sola se ha acabado por hoy, sin mensaje de bloqueo.
-  $("sola-tope").textContent = pendientes && usoActual && usoActual.puntuar_sola_agotado && !usoActual.margen
-    ? USO.masManana : "";
+  // RF-17.13 y 17.43: sin mensaje de bloqueo; con ofertas en un lote, el texto del lote en lugar del de mañana.
+  $("sola-tope").textContent = textoBajoLaLista(usoActual, pendientes);
 }
 
 function pintarAvisosDeUso() {

@@ -222,7 +222,8 @@ Reglas comunes (RF-17.30): más de 6 trozos en un documento o un trozo que no se
 rehecha; una sola vuelta. Las instrucciones embebidas siguen sumándose como hoy (NFR-03).
 
 ## Bloque X · Lotes y medida del ahorro (RF-17.39 a 17.52; D-376 a D-378 y D-391)
-**Simple primero. Descartado:** una tabla de lotes (basta una columna en `tareas`), otra cola (sirve la periódica
+**Simple primero. Descartado:** una tabla de lotes con sus datos (basta una columna en `tareas`; sí hay una
+tabla mínima, `lotes_por_borrar`, solo con el identificador de lo que falta borrar: T22, 0080), otra cola (sirve la periódica
 `lotes`, cada 5 min), una barra de avance (no hay avance que enseñar: el lote vuelve entero), guardar el mapa de
 marcadores (se recalcula al volver) y una pantalla para la medida (se lee por SQL). Lo nuevo: un estado y dos columnas en
 `tareas`, dos en `llm_llamadas`, un tipo de tarea, borrar y cancelar lotes, un valor de Admin y un ajuste apagado. También
