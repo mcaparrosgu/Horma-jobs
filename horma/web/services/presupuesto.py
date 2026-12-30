@@ -150,13 +150,14 @@ def exigir(s: Session, usuaria_id: int, tipo: str, sola: bool = False,
 
 
 def encolar(s: Session, usuaria_id: int, tipo: str, entidad_id: int, tope_tipo: float,
-            tope_reintentos: int, sola: bool = False) -> int:
+            tope_reintentos: int, sola: bool = False, limite: int | None = None) -> int:
     """Único punto de encolado de las tareas de una usuaria. El tope de la tarea es su margen, sin pasar del
     tope de su tipo (la red de seguridad de RT-14)."""
     if s.execute(text("select cuenta_cerrada(:u)"), {"u": usuaria_id}).scalar_one():
         raise CuentaCerrada("Tu cuenta está cerrada.")
     queda = exigir(s, usuaria_id, tipo, sola, entidad_id if tipo == "candidatura" else None)
-    return tareas.encolar(s, usuaria_id, tipo, entidad_id, min(tope_tipo, queda), tope_reintentos, sola)
+    return tareas.encolar(s, usuaria_id, tipo, entidad_id, min(tope_tipo, queda), tope_reintentos, sola,
+                          limite)
 
 
 def encolar_oferta_propia(s: Session, usuaria_id: int, oferta_id: int, tope_tipo: float,

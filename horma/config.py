@@ -76,6 +76,7 @@ class Ajustes(BaseSettings):
     max_cv_bytes: int = 5 * 1024 * 1024
     tope_coste_perfilar: float = 0.50
     tope_coste_recomendar: float = 1.00
+    tope_coste_puntuar_lote: float = 1.00  # spec 017, T23: lo estimado de un lote de una usuaria
     tope_coste_puntuar_propias: float = 1.00  # fase 5: las ofertas que la usuaria añade
     tope_coste_estilo: float = 0.50  # fase 5: la guía de estilo (una llamada)
     tope_coste_entrevista: float = 0.20  # spec 016: preparar las preguntas (una llamada al modelo pequeño)

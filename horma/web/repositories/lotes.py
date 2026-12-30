@@ -27,6 +27,21 @@ def pendientes(s: Session, limite: int) -> list[dict]:
         "order by (puesto > :c), dia desc, id desc limit :l"), {"c": cuota, "l": limite}).mappings()]
 
 
+def han_llegado_las_del_dia(s: Session) -> bool:
+    """RF-17.39: ninguna pasada de la ingesta en marcha ni en cola, y ninguna oferta del catálogo por analizar
+    o con su lote sin volver."""
+    return s.execute(text(
+        "select not exists (select 1 from ejecuciones_ingesta where estado in ('pendiente', 'en_curso')) "
+        "and not exists (select 1 from ofertas o where o.usuaria_id is null and o.cerrada_en is null "
+        "and (o.analisis = 'en_lote' or (o.analisis = 'pendiente' and not exists ("
+        "select 1 from ofertas p where p.id = o.repetida_de and p.cerrada_en is null))))")).scalar_one()
+
+
+def usuarias_que_han_entrado(s: Session, dias: int) -> list[int]:
+    """Las cuentas sin baja que han entrado en los últimos `dias` días (RF-17.39)."""
+    return list(s.execute(text("select * from usuarias_que_han_entrado(:d)"), {"d": dias}).scalars())
+
+
 def marcar_enviadas(s: Session, ids: list[int], lote_id: str) -> None:
     s.execute(text("update ofertas set analisis='en_lote', lote_id=:l, lote_enviado_en=now() "
                    "where id = any(:i)"), {"i": ids, "l": lote_id})

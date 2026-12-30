@@ -88,12 +88,19 @@ def upgrade() -> None:
     """)
     _tipos_de_alerta(f"{ALERTAS}, {NUEVA}")
     op.execute("""
-    ALTER TABLE tareas ADD COLUMN lote jsonb;
+    ALTER TABLE tareas ADD COLUMN lote jsonb, ADD COLUMN limite integer CHECK (limite > 0);
     ALTER TABLE tareas DROP CONSTRAINT tareas_estado_check,
         ADD CONSTRAINT tareas_estado_check
         CHECK (estado IN ('pendiente', 'en_curso', 'en_lote', 'hecha', 'error'));
     INSERT INTO ajustes_sistema (clave, valor, fabrica) VALUES ('puntuar_dias_activa', 3, 3);
     GRANT UPDATE (ultima_entrada) ON usuarias TO horma_app;
+    CREATE FUNCTION usuarias_que_han_entrado(p_dias integer) RETURNS SETOF integer LANGUAGE sql STABLE
+    SECURITY DEFINER SET search_path = public AS $$
+        SELECT id FROM usuarias WHERE baja_pedida_en IS NULL
+        AND ultima_entrada > now() - make_interval(days => p_dias) ORDER BY 1
+    $$;
+    REVOKE ALL ON FUNCTION usuarias_que_han_entrado(integer) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION usuarias_que_han_entrado(integer) TO horma_app;
     """)
     _gastos(con_reserva=True)
     _baja(BAJA)
@@ -103,12 +110,13 @@ def downgrade() -> None:
     _baja(BAJA_ANTES)
     _gastos(con_reserva=False)
     op.execute("""
+    DROP FUNCTION usuarias_que_han_entrado(integer);
     REVOKE UPDATE (ultima_entrada) ON usuarias FROM horma_app;
     DELETE FROM ajustes_sistema WHERE clave = 'puntuar_dias_activa';
     UPDATE tareas SET estado = 'error', motivo_error = 'lote retirado' WHERE estado = 'en_lote';
     ALTER TABLE tareas DROP CONSTRAINT tareas_estado_check,
         ADD CONSTRAINT tareas_estado_check CHECK (estado IN ('pendiente', 'en_curso', 'hecha', 'error'));
-    ALTER TABLE tareas DROP COLUMN lote;
+    ALTER TABLE tareas DROP COLUMN lote, DROP COLUMN limite;
     """)
     op.execute(f"DELETE FROM alertas WHERE tipo = {NUEVA}")
     _tipos_de_alerta(ALERTAS)

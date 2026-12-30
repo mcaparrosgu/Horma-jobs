@@ -212,7 +212,7 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     0070); `ClienteLotes` con `cancelar`, `borrar` y `listar`; `borrar_pendientes` en cada vuelta de `lotes` (también con la
     ingesta por lotes apagada) y `barrido` diario (cerrojo 1800116, solo con `LOTES_USUARIAS`). Sin tocar `tests/` de la 014:
     `avanzar` solo anota. T23 reutiliza la tabla.
-- [ ] T23 — Puntuar por lotes (RF-17.39 a 17.42, 17.44 y 17.46): la puerta prepara la petición, `puntuar_lote`, el estado
+- [x] T23 — Puntuar por lotes (RF-17.39 a 17.42, 17.44 y 17.46): la puerta prepara la petición, `puntuar_lote`, el estado
   `en_lote`, la reserva en el margen, la recogida, la baja y los dos disparadores (ofertas del día y abrir Ofertas).
   - **Test del disparador (reloj falso):** con una pasada en cola o en marcha, o un análisis por volver, no sale nada; en
     calma, un lote para quien entró hace 2 días y ninguno para quien entró hace 4, ni en el gratuito, ni sin perfil, ni con
@@ -249,19 +249,16 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     (ultima_entrada)`; `Dependencias.restante` recorta el lote a las ofertas que caben. Y la **recogida y la baja**
     (`ddd824ac`): `queue/lotes.recoger_de_usuarias` (la llama `worker._lotes`), `pedir_baja_cuenta` cancela los lotes
     (0080), `repo.conocidos` cuenta los de las tareas, `recomendar.crear(primera=…)`. Tests: `test_s17_t23_topes.py` y
-    `test_s17_t23_recogida.py`. **Falta solo los dos disparadores.** Apuntes para hacerlos:
-    - *Ofertas del día:* en `worker._lotes`, con `ajustes().lotes_usuarias` y `puntuar_dias_activa > 0`. «Han llegado»: ninguna
-      `ejecuciones_ingesta` en `pendiente`/`en_curso`, ninguna oferta del catálogo con `analisis` `pendiente` (`repo._PENDIENTES`)
-      ni `en_lote`. Elegibles: pase en vigor (`periodo_usuaria`), `ultima_entrada` dentro de los días, sin baja, perfil `hecha`,
-      sin tarea `puntuar_lote` activa y con alguna oferta de catálogo con `procesada_en` posterior a su última tarea `sola`
-      no fallida. Se encola con `presupuesto.encolar(..., "puntuar_lote", u, <tope nuevo en config>, ..., sola=True)`; falta
-      el tope en `config.py` y que `duena_de_tarea` conozca el tipo (mirar `_margen_de_la_duena`).
-    - *Abrir Ofertas* (`services/recomendaciones.recomendar`, motivo `abrir`): anotar `ultima_entrada = now()`; con pase y
-      `lotes_usuarias`, puntuar en vivo solo 10 (hoy `_Recomendar.cargar` solo limita a 10 en el gratuito: hace falta otra marca
-      que no sea `sola`, porque RF-17.42 pide que esas 10 cuenten solo en día y periodo si el lote reserva todo lo de «sola») y
-      encolar después el `puntuar_lote` (el worker corre una tarea por usuaria, así que el lote ya no ve esas 10). Con el lote sin
-      volver, 10 en vivo una sola vez por lote (anotarlo en `tareas.lote`, p. ej. `"vivo": true`).
-    - Las periódicas siguen siendo 14: no añadir otra; el test `test_s11_periodicas` las cuenta.
+    `test_s17_t23_recogida.py`. Faltaban solo los dos disparadores (hechos abajo).
+  - **Hecho (30-dic): los dos disparadores.** *Ofertas del día:* `services/lotes_usuarias.encolar_del_dia` (la llama
+    `worker._lotes` con `lotes_usuarias`): «han llegado» = ninguna pasada de ingesta en cola o en marcha y ningún análisis
+    del catálogo por volver (`repo_lotes.han_llegado_las_del_dia`); elegibles = pase, entrada en los `puntuar_dias_activa`
+    días (`usuarias_que_han_entrado`, función de la 0080), perfil hecho, sin lote en marcha y con ofertas analizadas tras su
+    última tarea «sola» no fallida. Encola `puntuar_lote` «sola» con `tope_coste_puntuar_lote` (1 USD); sin margen, calla.
+    *Abrir Ofertas* (`recomendaciones.recomendar`, motivo `abrir`): anota `ultima_entrada`; con pase y `lotes_usuarias`,
+    `recomendar` de 10 (`tareas.limite`, nueva en la 0080) que **no** es «sola» y, detrás, el `puntuar_lote`; con un lote
+    sin volver, solo las 10 y una vez (`tareas.lote.vivo`). Tests: `test_s17_t23_disparadores.py`. Las periódicas siguen
+    siendo 14.
 - [ ] T24 — Lo que ve (RF-17.43).
   - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
     no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.

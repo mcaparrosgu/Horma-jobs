@@ -187,7 +187,8 @@ def test_la_vuelta_borra_aunque_el_analisis_por_lotes_este_apagado(motor_app, ca
 
     api = Nube()
     monkeypatch.setattr(worker.lotes, "cliente_por_defecto", lambda: api)
-    monkeypatch.setattr(worker, "ajustes", lambda: SimpleNamespace(horma_ingesta_lotes=False))
+    monkeypatch.setattr(worker, "ajustes",
+                        lambda: SimpleNamespace(horma_ingesta_lotes=False, lotes_usuarias=False))
     _anotar(motor_app, "viejo-1")
     worker._lotes(motor_app, datetime.now)
     assert api.borrados == ["viejo-1"] and api.enviados == []   # borra, pero no manda nada nuevo
