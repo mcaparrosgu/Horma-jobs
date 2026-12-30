@@ -159,6 +159,7 @@ label input.corto{ width: 7rem; }
 .fila input:not(.corto):not([type="checkbox"]):not([type="radio"]){ flex: 1 1 14rem; }
 .editor{ display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .editor.fila{ display: flex; }
+.fila > form.editor{ flex: 1 1 100%; min-width: 0; }   /* «Añadir» abre su formulario a todo el ancho de la fila (fila 12) */
 .contacto{ margin-top: 1.25rem; }
 .rango{ display: block; }
 
@@ -326,6 +327,9 @@ button.ayuda:hover{ background: var(--surface-2); filter: none; color: var(--ink
 .rejilla-topes{ align-items: end; }   /* una etiqueta de dos líneas no descuadra los campos de su fila (017) */
 .detalle .acciones .aviso-gratuito, .detalle .acciones .aviso-gratuito .acciones-datos{ gap: 12px; }   /* la misma separación que el resto de botones (017) */
 fieldset.grupo{ background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-panel); padding: 0.6rem 1rem 0.9rem; min-width: 0; margin: 0; }
+/* Dentro de un panel, el grupo no es una caja dentro de otra caja (repaso a 390 px, fila 10; también a 1280 px). */
+.panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0; padding-bottom: 0; }
+.panel fieldset.grupo legend{ padding-inline: 0; }
 fieldset.grupo legend{ font-size: var(--fs-label); font-weight: 600; color: var(--muted); padding: 0 0.4rem; display: flex; gap: 0.5rem; align-items: center; }
 /* El título, dentro de su zona: un legend flotado deja de dibujarse a caballo del canto. */
 fieldset.grupo > legend{ float: left; width: 100%; margin-bottom: 4px; }
@@ -387,6 +391,7 @@ details.porque > summary{ color: var(--ink); font-size: 0.9rem; }
 .tarjeta-oferta > .estado{ margin: 8px 6px 0 0; }
 .tarjeta-detalle{ margin-top: 16px; padding-top: 16px; cursor: auto; }
 .tarjeta-detalle p{ margin: 0; }
+.tarjeta-detalle form.editor > p.suave{ margin-bottom: 1.4rem; }   /* aire entre la explicación y la primera etiqueta, como entre las demás (fila 34) */
 dialog.panel-lateral{ margin: 0 0 0 auto; width: min(32rem, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 0 1rem 1rem; overflow-y: auto; background: var(--surface); color: var(--ink); border: 0; box-shadow: var(--shadow); }
 dialog.panel-lateral::backdrop{ background: var(--scrim); }
 .panel-lateral > header{ position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 0; background: var(--surface); }
@@ -551,6 +556,7 @@ textarea.json, .json{ font-family: var(--f-mono); font-size: 0.9rem; }
   .fila-titulo .titulo-pantalla{ margin: 0; }
   .panel{ padding: 16px; }
   .leer{ padding-inline: 16px; }   /* la misma sangría que el resto de tarjetas */
+  .cv-hoja{ padding-inline: 16px; }   /* el texto de la carta y del CV, a 16 px como las demás tarjetas (fila 39) */
   form.panel.fila{ grid-template-columns: 1fr; }
   input:not([type="checkbox"]), select, textarea{ font-size: 16px; }
 
@@ -665,6 +671,7 @@ ol.pasos > li::before{ content: counter(paso); display: inline-grid; place-items
 /* El motivo, junto al dato solo al llegar desde «Por hacer» (RF-20.12). */
 .motivo-aviso{ background: var(--surface-2); border-radius: var(--radius-field); padding: 10px 12px; margin-bottom: 10px; }
 .motivo-aviso > p{ margin: 0 0 4px; }
+.lista + .motivo-aviso{ margin-top: 12px; }   /* el motivo de «Añadir», separado de la fila de arriba */
 .motivo-aviso textarea{ background: var(--surface); }
 /* Aviso con elección de longitud: las dos opciones a partes iguales. */
 .aviso-accion.aviso-longitud > .acciones-aviso > button{ flex: 1 1 14rem; max-width: 20rem; }
@@ -681,6 +688,7 @@ fieldset.grupo.grupo-puestos > .casillas{ flex: 1 1 auto; }
 .terminos > li{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); padding-block: 4px; }
 .terminos > li > span{ min-width: 0; overflow-wrap: anywhere; }
 .terminos > li > button{ flex: none; min-height: var(--tap); }
+#vigia > li{ min-height: 0; padding-block: 6px; }   /* el informe es texto: el mismo espacio entre frases, ocupen una línea o dos (fila 40) */
 
 /* Tu CV maestro: el documento con una fila de cabecera y «Editar» por sección. */
 .maestro-meta{ margin: 0 0 12px; }
@@ -716,7 +724,6 @@ fieldset.grupo > .solo-dicho{ padding-left: 4px; }  /* en línea con las casilla
   .acciones-fuente > *{ grid-column: span 2; width: 100%; min-width: 0; padding-inline: 8px; justify-content: center; }
   .acciones-fuente > :nth-child(-n+2){ grid-column: span 3; }
   #candidatura details, #mi-perfil .fila + details{ margin-top: 16px; }
-  .panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0; }   /* sin caja dentro de la caja */
   /* Archivo sin seleccionar: el texto nativo cabe en una línea. */
   input[type="file"]{ font-size: 14px; white-space: nowrap; }
 }
@@ -783,6 +790,9 @@ main.ancho.lectura{ max-width: 40rem; }
 .dictado .fila > .boton-icono.primario{ margin-left: auto; }
 .sugerencia .panel{ margin-top: 0.75rem; }
 .sugerencia .hueco{ font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* El mensaje de estado, separado del botón de arriba (fila 36). */
+.ideas-medir > p{ margin: 12px 0; }
+.ideas-medir > p:first-child{ margin-top: 0; }
 .ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */
 
 /* «Horma envía por ti» (spec 011): el interruptor, aparte de «Guardar y buscar», y los botones de la ventana. */
@@ -836,12 +846,16 @@ main.ancho.lectura{ max-width: 40rem; }
   .contacto > .linea{ flex-wrap: wrap; }   /* «Modificar» baja a su línea si el correo no deja sitio */
   .contacto > .linea > p{ flex-basis: 12rem; }
   fieldset.grupo > .fila:has(> label.casilla){ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }   /* los días, en tres columnas */
+  .fila:has(> details) > :is(button, .boton){ flex: 1 1 100%; }   /* «Ver», con el ancho de sus vecinos (fila 27) */
+  #subir-doc > label{ flex: 1 1 100%; }
+  #subir-doc .selector-archivo .boton{ flex: 1 1 auto; }   /* «Subir archivos», a todo el ancho */
   .fila.tipo-hueco{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tipo-hueco > span{ grid-column: 1 / -1; }
 }
 #mi-perfil summary > .estado{ margin-left: -4px; padding: 0; background: transparent; color: var(--muted); font-size: var(--fs); }
 #mi-perfil summary > .estado::before{ content: "·\00a0"; }
 #mi-perfil details > summary::after{ margin-left: auto; }
+.aun-vacio > button.boton-texto{ padding-inline: 0; }   /* en línea con el resto de textos (fila 24) */
 .aun-vacio{ display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; margin: 0; }
 .cuenta-quien h2{ margin: 0; font-size: var(--fs-title); overflow-wrap: anywhere; }
 .cuenta-quien p{ margin: 0; }
