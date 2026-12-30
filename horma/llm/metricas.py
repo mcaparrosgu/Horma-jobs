@@ -19,7 +19,7 @@ class Llamada:
     ofertas: int | None = None  # RF-17.48: las ofertas de una tanda del `matcher`; nulo en los demás agentes
     # RF-17.53: (entrada, salida) tapadas, solo si un bloque `capturar(con_textos=True)` las pide. Fuera del
     # `repr` y del registro en memoria: RT-06 sigue sin texto.
-    textos: tuple[str, str | None] | None = field(default=None, repr=False, compare=False)
+    traza: tuple[str, str | None] | None = field(default=None, repr=False, compare=False)
 
 
 class TopeSuperado(Exception):
@@ -33,7 +33,7 @@ _piden_textos: list[bool] = []   # un elemento por bloque `capturar` abierto
 
 
 def registrar(llamada: Llamada) -> None:
-    _registro.append(replace(llamada, textos=None))
+    _registro.append(replace(llamada, traza=None))
     for destino in list(_destinos):
         destino(llamada)
 

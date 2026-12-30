@@ -119,7 +119,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
             latencia_ms=int((time.monotonic() - t0) * 1000), resultado=resultado,
             senales_entrada=senales, tokens_pensamiento=pensamiento, ofertas=unidades,
             # RF-17.53 y 17.55: lo que recibió y devolvió el modelo, con marcadores y sin reponer
-            textos=(usuario, ultimo_texto) if metricas.piden_textos() else None))
+            traza=(usuario, ultimo_texto) if metricas.piden_textos() else None))
 
     try:
         error_validacion = ""
