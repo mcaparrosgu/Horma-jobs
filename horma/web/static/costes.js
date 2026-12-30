@@ -258,6 +258,68 @@ function pintarVenta(v) {
   };
 }
 
+// --- La traza por candidatura (RF-17.56): solo las del propio administrador, 30 días ----------------------------------
+const segundos = (ms) => `${(Number(ms) / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} s`;
+
+// El texto que entró o salió: JSON sangrado si lo es; si no, tal cual. Siempre como texto, nunca como HTML.
+function sangrar(texto) {
+  if (texto === null) return "Sin respuesta: la llamada falló antes de recibirla.";
+  try {
+    return JSON.stringify(JSON.parse(texto), null, 2);
+  } catch (e) {
+    return texto;
+  }
+}
+
+function textoAbierto(titulo, texto) {
+  const pre = nodo("pre", sangrar(texto));
+  pre.className = "cv-texto";
+  const bloque = nodo("div");
+  bloque.append(nodo("h3", titulo), pre);
+  return bloque;
+}
+
+// Una fila por llamada: la línea de números siempre a la vista y, al abrirla, la entrada y la salida.
+function pintarTraza(d) {
+  const t = d.total;
+  $("traza-suma").textContent = `${entero(t.llamadas)} llamadas · ${segundos(t.latencia_ms)} · ${usd(t.coste)}`;
+  $("traza").replaceChildren(...d.llamadas.map((ll, i) => {
+    const pensado = ll.tokens_pensamiento === null ? "" : `, de ellos ${entero(ll.tokens_pensamiento)} de pensamiento`;
+    const fila = nodo("details");
+    fila.className = "leer";
+    fila.append(
+      nodo("summary", `${i + 1} · ${ll.agente} · ${ll.modelo} · ${segundos(ll.latencia_ms)} · ` +
+        `${entero(ll.tokens_entrada)} tokens de entrada · ${entero(ll.tokens_salida)} de salida${pensado} · ` +
+        `${usd(ll.coste)} · ${ll.resultado}`),
+      textoAbierto("Entrada", ll.entrada), textoAbierto("Salida", ll.salida));
+    return fila;
+  }));
+}
+
+async function elegirTraza() {
+  const r = await api(`/api/costes/trazas/${$("traza-candidatura").value}`);
+  if (!r.ok) return avisar(r.motivo, true);
+  pintarTraza(r.datos);
+}
+
+async function cargarTrazas() {
+  const r = await api("/api/costes/trazas");
+  if (!r.ok) return avisar(r.motivo, true);
+  const lista = r.datos.candidaturas;
+  $("sin-traza").hidden = lista.length > 0;
+  $("traza-panel").hidden = lista.length === 0;
+  if (!lista.length) return;
+  const dia = (iso) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+  $("traza-candidatura").replaceChildren(...lista.map((c) => {
+    const o = nodo("option", `${c.titulo || "Sin puesto"} · ${c.empresa || "Sin empresa"} · ${dia(c.creada_en)}`);
+    o.value = c.id;
+    return o;
+  }));
+  await elegirTraza();
+}
+
+$("traza-candidatura").addEventListener("change", elegirTraza);
+
 async function refrescar() {
   const r = await api("/api/costes");
   if (!r.ok) return avisar(r.motivo, true);
@@ -280,6 +342,7 @@ async function cargar() {
   pintarUsoAgregado(datos.uso);
   pintarAvisame(datos);
   await pintarCodigos();
+  await cargarTrazas();
 }
 
 cargar();
