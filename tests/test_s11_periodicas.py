@@ -21,8 +21,8 @@ def _con(monkeypatch, hacer_de: dict, **cada):
 def test_la_lista_tiene_las_doce_con_su_cerrojo_y_sus_tiempos(monkeypatch):
     assert [p.nombre for p in worker.PERIODICAS] == [
         "plazos", "bajas", "inactividad", "vigia", "lotes", "programadas", "alertas", "aplazadas", "envios",
-        "buzon", "correos_vencidos", "correo_ofertas"]
-    assert len(set(worker.CERROJOS.values())) == 12   # cada una, el suyo
+        "buzon", "correos_vencidos", "cobro", "correo_ofertas"]
+    assert len(set(worker.CERROJOS.values())) == 13   # cada una, el suyo
     monkeypatch.setenv("ALERTA_INTERVALO_MIN", "7")
     worker.ajustes.cache_clear()
     try:
@@ -31,7 +31,7 @@ def test_la_lista_tiene_las_doce_con_su_cerrojo_y_sus_tiempos(monkeypatch):
         worker.ajustes.cache_clear()
     assert cada == {"plazos": 86400, "bajas": 86400, "inactividad": 86400, "vigia": 3600, "lotes": 300,
                     "programadas": 300, "alertas": 420, "aplazadas": 420, "envios": 60, "buzon": 300,
-                    "correos_vencidos": 86400, "correo_ofertas": 300}
+                    "correos_vencidos": 86400, "cobro": 300, "correo_ofertas": 300}
 
 
 @pytest.mark.parametrize("nombre,segundos", [("plazos", 86400), ("vigia", 3600), ("lotes", 300), ("envios", 60),
@@ -71,7 +71,7 @@ def test_si_una_falla_las_demas_siguen_y_se_reintenta_en_su_siguiente_turno(monk
             parar.set()
         return "hecha"
 
-    ahora = iter([0.0] * 12 + [10.0] * 12)   # primera vuelta en 0 s; la segunda, cuando les toca otra vez
+    ahora = iter([0.0] * 13 + [10.0] * 13)   # primera vuelta en 0 s; la segunda, cuando les toca otra vez
     monkeypatch.setattr(worker.time, "monotonic", lambda: next(ahora))
     worker.servir(None, parar, procesar)   # no lanza: el fallo no para el worker
     assert hechas == ["rota", "bajas", "envios", "rota", "bajas", "envios"]

@@ -49,6 +49,11 @@ def fecha(d: date) -> str:
     return f"{d.day} de {MESES[d.month - 1]}"
 
 
+def euros(cent: int) -> str:
+    """Un importe en céntimos, con IVA, como se escribe a la usuaria (spec 019)."""
+    return f"{cent // 100},{cent % 100:02d} €"
+
+
 def mensaje(m: Margen) -> str:
     """El texto de la usuaria (RF-17.16 y 17.17): candidaturas y fechas, nunca dinero."""
     if m.motivo == "cupo":

@@ -27,6 +27,7 @@ dependencies = [
   "pillow>=13.0.0",
   "scrapy>=2.20.0",
   "boto3>=1.35",
+  "stripe>=17.2,<18",
   "trafilatura>=2.0",
 ]
 
@@ -68,6 +69,14 @@ name = "Solo horma.llm importa el SDK de Anthropic (RT-02)"
 type = "forbidden"
 source_modules = ["horma.schemas", "horma.agents", "horma.tools", "horma.flows", "horma.web", "horma.cli"]
 forbidden_modules = ["anthropic"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Solo horma.web.cobro_stripe importa el SDK de Stripe (RF-19.27)"
+type = "forbidden"
+source_modules = ["horma"]
+forbidden_modules = ["stripe"]
+ignore_imports = ["horma.web.cobro_stripe -> stripe"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

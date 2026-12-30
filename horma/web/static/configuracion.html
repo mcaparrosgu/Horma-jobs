@@ -39,7 +39,10 @@
       <div id="codigo"></div>
     </section>
 
-    <!-- Aquí va «Tus compras» (RF-19.14) cuando exista. -->
+    <section class="panel" id="compras" aria-labelledby="t-compras" hidden>
+      <h2 id="t-compras" class="etiqueta-mono">Tus compras</h2>
+      <ul id="lista-compras" class="lista-enlaces"></ul>
+    </section>
 
     <section class="panel" aria-labelledby="t-correo">
       <h2 id="t-correo" class="etiqueta-mono">Correo con tus ofertas nuevas</h2>
@@ -60,6 +63,7 @@
       <div id="confirmar" hidden>
         <p>Tu cuenta se cierra ahora y se borra del todo a los 30 días. Hasta entonces puedes recuperarla entrando
           de nuevo. Escribe <strong>borrar</strong> para confirmar.</p>
+        <p id="pierdes" class="alerta" hidden></p>
         <div class="fila">
           <input id="palabra" type="text" autocomplete="off" aria-label="Escribe borrar para confirmar">
           <button type="button" id="confirmar-borrar">Borrar mi cuenta</button>

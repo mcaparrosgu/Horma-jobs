@@ -51,8 +51,8 @@ def test_la_0035_sube_y_baja_sin_tocar_la_rls_de_ofertas(bd_migrada, motor_migra
         ajustes = dict(c.execute(text("select clave, fabrica::float from ajustes_sistema")).all())
     assert ajustes == {"tope_ingesta_usd": 3.0, "tope_vigia_usd": 0.3, "antiguedad_dias": 60.0,
                        "envio_apagado": 0.0, "pase_dias": 30.0, "paquete_candidaturas": 5.0,
-                       "paquete_usd": 1.2,
-                       "gratuito_puntuar": 10.0}   # las cuatro últimas, de la 0064
+                       "paquete_usd": 1.2, "gratuito_puntuar": 10.0,   # de la 0064
+                       "precio_pase_cent": 1299.0, "precio_paquete_cent": 399.0}   # de la 0070
 
 
 def test_las_tablas_nuevas_son_solo_del_sistema(motor_app, motor_migrador, bd_limpia):

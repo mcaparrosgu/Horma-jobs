@@ -150,6 +150,15 @@ crear una clave en la base del carril. Después: `docker compose up -d --build p
 7. **Antes de abrir Horma a usuarios reales:** el `matcher` tiene que pasar la puerta del paso 2 del PRD (spec 012;
    estado en el [índice](./specs/index.md)). La recomendación está fuera de `evals-reales`.
 
+### Cobro (spec 019, apagado de fábrica)
+
+1. `HORMA_COBRO_MODO`: `apagado` (nada se vende), `prueba` (solo `HORMA_ADMINS`, con claves de prueba de Stripe) o
+   `real`. En `real` la API no arranca sin claves reales, el secreto del aviso, el tipo de IVA y los datos del vendedor.
+2. Con la clave de Stripe en `.env`, `uv run python scripts/stripe_preparar.py` crea el tipo de IVA y el aviso web
+   y dice qué poner en `STRIPE_IVA` y `STRIPE_SECRETO_AVISO`.
+3. Los precios se cambian en Admin › Costes; la portada, las condiciones y los botones leen de ahí.
+4. ⚠️ Un cobro real no se deshace solo: se devuelve.
+
 ## Consola
 
 - `uv run horma agente listar` · `uv run horma agente correr <agente> --entrada x [--salida y]`
