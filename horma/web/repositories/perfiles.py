@@ -1,6 +1,7 @@
 """SQL de los CV, los perfiles con versiones y las preferencias. Todo es de una usuaria:
 la sesión (RLS «propia») ya filtra, aquí no se repite el filtro por usuaria salvo al escribir."""
 import json
+from datetime import datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -358,6 +359,20 @@ def fijar_diseno(s: Session, usuaria_id: int, diseno: str) -> None:
         "insert into ajustes_perfil (usuaria_id, diseno_pdf) values (:u, :d) "
         "on conflict (usuaria_id) do update set diseno_pdf = excluded.diseno_pdf"),
         {"u": usuaria_id, "d": diseno})
+
+
+# --- el correo con tus ofertas nuevas (spec 015, RF-15.29 a 15.35) ------------------------------
+def correo_ofertas(s: Session) -> tuple[str, datetime | None]:
+    """(`nunca`, `semanal` o `diario`; cuándo salió el último). Sin fila, apagado."""
+    fila = s.execute(text("select correo_ofertas, correo_ofertas_ultimo from ajustes_perfil")).first()
+    return (fila.correo_ofertas, fila.correo_ofertas_ultimo) if fila else ("nunca", None)
+
+
+def fijar_correo_ofertas(s: Session, usuaria_id: int, frecuencia: str) -> None:
+    s.execute(text(
+        "insert into ajustes_perfil (usuaria_id, correo_ofertas) values (:u, :f) "
+        "on conflict (usuaria_id) do update set correo_ofertas = excluded.correo_ofertas"),
+        {"u": usuaria_id, "f": frecuencia})
 
 
 def otros_resumenes(fila: dict) -> list[str]:

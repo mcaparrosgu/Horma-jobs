@@ -27,15 +27,28 @@ def pendiente(s: Session, tipo: str, entidad_id: int) -> bool:
                           "and estado = 'pendiente'"), {"t": tipo, "e": entidad_id}).first() is not None
 
 
+def hubo(s: Session, tipo: str, entidad_id: int) -> bool:
+    """¿Se ha encolado ya, haya acabado como haya acabado?"""
+    return s.execute(text("select 1 from tareas where tipo = :t and entidad_id = :e"),
+                     {"t": tipo, "e": entidad_id}).first() is not None
+
+
 def registrar_llamadas(s: Session, tarea_id: int, llamadas: list[Llamada]) -> None:
     for ll in llamadas:
         s.execute(text(
             "insert into llm_llamadas (tarea_id, agente, modelo, tokens_entrada, tokens_salida, "
-            "coste, latencia_ms, resultado, senales_entrada) "
-            "values (:t, :a, :m, :ti, :to, :c, :l, :r, :s)"),
+            "coste, latencia_ms, resultado, senales_entrada, tokens_pensamiento, ofertas) "
+            "values (:t, :a, :m, :ti, :to, :c, :l, :r, :s, :p, :o)"),
             {"t": tarea_id, "a": ll.agente, "m": ll.modelo, "ti": ll.tokens_entrada,
              "to": ll.tokens_salida, "c": ll.coste, "l": ll.latencia_ms, "r": ll.resultado,
-             "s": list(ll.senales_entrada)})
+             "s": list(ll.senales_entrada), "p": ll.tokens_pensamiento, "o": ll.ofertas})
+
+
+def marcar_primeras_notas(s: Session, tarea_id: int) -> None:
+    """Cuándo se vieron las primeras notas de la tarea (RF-17.48): las de la primera tanda; las siguientes no
+    lo cambian."""
+    s.execute(text("update tareas set primeras_notas_en = coalesce(primeras_notas_en, now()) where id = :i"),
+              {"i": tarea_id})
 
 
 def sumar_coste(s: Session, tarea_id: int, coste: float) -> None:

@@ -8,6 +8,7 @@ import zipfile
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
+from uuid import UUID
 
 from sqlalchemy import Engine, text
 
@@ -45,6 +46,8 @@ def _valor(v):
         return v.isoformat()
     if isinstance(v, Decimal):
         return float(v)
+    if isinstance(v, UUID):
+        return str(v)
     return v
 
 
@@ -89,7 +92,7 @@ def descargar(engine: Engine, usuaria_id: int, ahora: datetime | None = None) ->
                         z.writestr(f"cv/{f['id']}-{Path(f['nombre_original']).name}", original)
         cuenta = s.execute(text("select id, creada_en, ultima_entrada, politica_version, politica_vista_en, "
                                 "condiciones_version, condiciones_vistas_en, "
-                                "contacto, google_sub from usuarias where id = :u"),
+                                "contacto, google_sub, avisos_fin_pase from usuarias where id = :u"),
                          {"u": usuaria_id}).mappings().one()
         legibles = entidades.nombres(s)
         if legibles:   # sus nombres, legibles (RF-15.50)

@@ -38,17 +38,17 @@ Formato: carpeta — qué es. **Estado.**
 - `008-portada-ofertas/` — landing, catálogo, puntuación sin botón y avance con %. **Cerrada.**
 - `009-cv-maestro-entrevista/` — huecos, avisos y puestos sugeridos (9a); la entrevista (9b) es la 016. **9a, cerrada; 9b, retirada.**
 - `010-simplificacion/` — 4 pantallas y 4 clics, candidatura sin CV base, un agente por oferta, gasto y orden interno. **Cerrada.**
-- `011-aplicacion-autonoma/` — medición de destinos (parte 1), envío y correo en modo prueba (parte 2) y envío real (parte 3). **Parte 1, cerrada; parte 2, construida (G2, seguir respuestas, apagado hasta la política de D-440) salvo las alertas desde T50 (antes del 6-ene, D-422), con la recepción de correo por SES probada en el servidor (27-dic); faltan los dos lotes de Mar (T30 y T47); parte 3: el canal de Teamtailor sobre una copia (bloque J), firmado, sin construir; el envío real, sin especificar.**
-- `012-matcher-puestos/` — `matcher` y puestos afines. **Cerrada como «medido, sin aprobar» (D-127 y D-414): examen de 30, 21 de 30 con la parte 1 de D-415; falta la parte 2 (28 y 29-dic).**
+- `011-aplicacion-autonoma/` — medición de destinos (parte 1), envío y correo en modo prueba (parte 2) y envío real (parte 3). **Parte 1, cerrada; parte 2, construida salvo las alertas (bloque I), con seguir respuestas (G2) apagado (#68); faltan los dos lotes de Mar (T30 y T47); parte 3: canal de Teamtailor sobre una copia (bloque J), construido (#76), falta el lote de Mar; envío real, sin especificar.**
+- `012-matcher-puestos/` — `matcher` y puestos afines. **Cerrada, medida sin aprobar; parte 2, medida y no publicada (D-452).**
 - `013-calidad-cv-carta/` — calidad de CV y carta, con PDF comprobado. **Cerrada.**
-- `014-ingesta-vigilancia/` — ingesta programada, conectores, vigilancia y búsqueda por lugar (pasos 5 y 5b). **Paso 5, cerrado; paso 5b, en construcción (bloque I, construido y medido; bloque J, lector de enlaces, construido, sin publicar).**
-- `015-privacidad-cuenta/` — privacidad y cuenta, con el CV original y el correo de ofertas nuevas (bloque N). **Construida, con los bloques O y P; faltan el lote de Mar (T22), la tabla de proveedores «Por leer» (antes del paso 9) y el bloque N (firmado, sin construir).**
+- `014-ingesta-vigilancia/` — ingesta programada, conectores, vigilancia y búsqueda por lugar (pasos 5 y 5b). **Paso 5, cerrado; paso 5b, en construcción: bloques I y J (lector de enlaces, #66), construidos.**
+- `015-privacidad-cuenta/` — privacidad y cuenta, con el CV original y el correo de ofertas nuevas (bloque N). **Construida, con los bloques O y P; bloque N: T24 a T27 hechas y publicadas apagadas de fábrica (#73); faltan el lote de Mar (T22), la tabla de proveedores «Por leer» (antes del paso 9) y T28, con el PR de las alertas.**
 - `016-entrevista/` — entrevista por texto, con respuesta sugerida y dictado. **Construida; móvil y dictado se prueban en la 021 (T14).**
-- `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes. **Construida hasta el bloque V; faltan la puerta (T12, lote de Mar) y los bloques X (lotes) e Y (traza por candidatura), firmados y sin construir.**
+- `017-gasto-usuaria/` — gasto por usuaria: planes, pase, paquete y topes. **Construida hasta el bloque V y el registro del X (T21); faltan la puerta (T12, lote de Mar), el resto del bloque X (lotes) y el Y (traza por candidatura), firmados.**
 - `018-despliegue/` — Horma en un servidor propio (Netcup). **Partes 1 y 2, cerradas (Horma en producción en hormajobs.com); falta T20, en el paso 9.**
-- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada; condiciones de uso, publicadas; faltan T04 y el cobro.**
+- `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada; condiciones de uso, publicadas; cobro construido y apagado; faltan T04, probarlo con Stripe en modo de prueba (T19 y T20) y encenderlo (T21).**
 - `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Construida; el lote de Mar (T21) se hace en la 021 (T14).**
-- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **Firmada, en construcción: hechas T01 a T11 (portada publicada; «Avísame», apagada) y T15 (demo, sin publicar); T13 (publicados el acento sin bordes, #58, y los iconos nuevos, #59; el repaso y D-432, en #61); faltan T12, T14, T16 y T17.**
+- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **En construcción: hechas T01 a T11 («Avísame», apagada), T13 y T15 (demo, sin publicar); faltan T12, T14, T16 y T17.**
 
 **Antes de usuarias reales:** lo que pide el [PRD](./prd.md), paso 9 (qué incluye y de qué depende), y además
 `evals-reales` con el set `ofertas` estable, el repaso a 390 px de todas las pantallas (006 T17 y 010 T36, con

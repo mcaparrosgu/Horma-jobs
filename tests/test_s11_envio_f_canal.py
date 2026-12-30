@@ -20,7 +20,7 @@ from horma.llm.simulado import ProveedorSimulado
 from horma.navegador_envio import RUTA, Agente
 from horma.web import portal_prueba
 from horma.web.canales.navegador import CanalNavegador
-from horma.web.services import aplicar
+from horma.web.services import aplicar, portales
 from horma.web.services import ingesta as servicio_claves
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -139,7 +139,7 @@ def test_un_paso_pedido_no_se_hace_dos_veces_y_solo_con_la_clave_de_envio(app, m
                                                                           clave_envio, monkeypatch):
     _, _, u, _, envio = _listo(app, motor_app)
     canal = CanalNavegador(motor_app, u, envio)
-    paso = canal._pedir("leer_formulario", aplicar._url_del_portal())
+    paso = canal._pedir("leer_formulario", portales.url_del("mentira"))
     api = TestClient(app, headers={"Authorization": f"Bearer {clave_envio}"})
     assert api.post(RUTA).json()["id"] == paso["id"]
     assert api.post(RUTA).status_code == 204

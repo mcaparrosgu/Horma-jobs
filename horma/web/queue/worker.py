@@ -59,6 +59,7 @@ from horma.tools.leer_enlace import leer_enlace
 from horma.tools.leer_pagina import MENSAJE as MOTIVO_LECTURA
 from horma.tools.validar_url import validar_url
 from horma.web import alertas
+from horma.web.cobro_stripe import crear_stripe
 from horma.web.db import motor, sesion_de, sesion_sistema
 from horma.web.queue import cola, lotes, programador
 from horma.web.queue.latido import Latido
@@ -76,8 +77,10 @@ from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import aplicar as servicio_aplicar
 from horma.web.services import avisame as servicio_avisame
 from horma.web.services import candidaturas as servicio_candidaturas
+from horma.web.services import cobro as servicio_cobro
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import correo as servicio_correo
+from horma.web.services import correo_ofertas as servicio_correo_ofertas
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import cv as servicio_cv
 from horma.web.services import entrevista as servicio_entrevista
@@ -313,12 +316,16 @@ class _Recomendar:
             si una tanda posterior falla, lo ya guardado se queda."""
             with sesion_de(d.engine, d.usuaria_id) as s:
                 repo_matches.guardar(s, d.usuaria_id, estado["_version"], nuevas, estado["_huella"])
+                if nuevas:
+                    repo_tareas.marcar_primeras_notas(s, d.tarea_id)
                 repo_tareas.avanzar(s, d.tarea_id, min(99, round(hechas / max(1, previstas) * 100)))
         return recomendar.crear(proveedor=d.proveedor, al_tanda=al_tanda).run(estado)
 
     def guardar(self, s, tarea: dict, estado: dict) -> None:
         repo_matches.guardar(s, tarea["usuaria_id"], estado["_version"], estado["recomendaciones"],
                              estado["_huella"])
+        if estado["recomendaciones"]:
+            repo_tareas.marcar_primeras_notas(s, tarea["id"])
 
     def marcar_error(self, s, tarea: dict, motivo: str) -> None:
         """Sin fila propia: el motivo queda en la tarea. Si las 10 del gratuito no llegaron a puntuarse, la
@@ -378,6 +385,27 @@ class _PuntuarUna(_Recomendar):
                 "candidatas": [{"oferta_id": tarea["entidad_id"], "oferta": oferta.model_dump(mode="json")}],
                 "ya_puntuadas": [], "_version": fila["version"],
                 "_huella": huella_compatibilidad(perfil)}
+
+
+class _PuntuarCorreo(_PuntuarPropias):
+    """Antes del correo con tus ofertas nuevas (spec 015, RF-15.31): puntúa las que entrarían en él y aún no
+    tienen nota. Es de lo que Horma hace sola (RF-17.12). Entidad = el día del envío."""
+
+    def cargar(self, s, tarea: dict) -> dict:
+        fila = repo_perfiles.vigente(s)
+        if fila is None:
+            return {"candidatas": []}
+        perfil = repo_perfiles.perfil_modelo(fila)
+        prefs = repo_perfiles.preferencias(s).model_copy(update={"rango_min": 0, "rango_max": 100})
+        ids = servicio_correo_ofertas.sin_puntuar(s, perfil)[:recomendar.MAX_PUNTUADAS]
+        ofertas = repo_ofertas.completas(s, ids)
+        return {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
+                "candidatas": [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")}
+                               for i in ids if i in ofertas],
+                "ya_puntuadas": [], "_version": fila["version"], "_huella": huella_compatibilidad(perfil)}
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        """Sin fila propia: las que no se puntuaron van en el correo sin nota."""
 
 
 class _Candidatura:
@@ -591,6 +619,7 @@ MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "clasificar_perfil": _ClasificarPerfil(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
                "puntuar_una": _PuntuarUna(),
+               "puntuar_correo": _PuntuarCorreo(),
                "candidatura": _Candidatura(), "releer": _Releer(), "leer_url": _LeerUrl(),
                "analizar_estilo": _AnalizarEstilo(), "preparar_entrevista": _PrepararEntrevista()}
 
@@ -805,9 +834,21 @@ def _buzon(engine: Engine, reloj: Callable[[], datetime]) -> None:
     servicio_correo.recoger(engine)
 
 
+def _cobro(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    if n := servicio_cobro.caducar(engine):
+        log.info("Cobro: %s compras caducadas", n)
+    servicio_cobro.enviar_pendientes(engine)
+    servicio_cobro.reintentar_devoluciones(engine, crear_stripe(ajustes()))
+    servicio_cobro.avisar_fin_de_pase(engine, reloj())
+
+
 def _correos_vencidos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     """Vacía los correos de más de 30 días y mira si el buzón calla (RF-11.19d, 11.23b)."""
     servicio_correo.limpiar(engine)
+
+
+def _correo_ofertas(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    servicio_correo_ofertas.revisar(engine, reloj())
 
 
 @dataclass(frozen=True)
@@ -840,6 +881,9 @@ PERIODICAS = (
     Periodica("buzon", 1800112, lambda: _MINUTOS, _buzon, "No se pudo leer el buzón"),
     Periodica("correos_vencidos", 1800113, lambda: _DIA, _correos_vencidos,
               "No se pudieron limpiar los correos"),
+    Periodica("cobro", 1800114, lambda: _MINUTOS, _cobro, "No se pudieron revisar las compras"),
+    Periodica("correo_ofertas", 1800115, lambda: _MINUTOS, _correo_ofertas,
+              "No se pudo preparar el correo de ofertas"),
 )
 CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
 _POR_NOMBRE = {p.nombre: p for p in PERIODICAS}

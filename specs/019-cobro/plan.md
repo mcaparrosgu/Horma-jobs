@@ -87,7 +87,7 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
   Stripe si está pendiente), `GET` y `POST /api/compras/{ref}/desistir` (lo que se devuelve; confirmar con
   `exigir_csrf`), `POST /api/cobro/aviso` (sin sesión ni CSRF; firma obligatoria; eventos `checkout.session.completed`,
   `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`,
-  `invoice.finalized`, `charge.refunded` y `charge.dispute.created`; 200 a los demás) y `GET /api/avisos/fin-pase/baja`
+  `invoice.finalized`, `charge.refunded` y `charge.dispute.created`; 200 a los demás) y `POST /api/avisos/fin-pase/baja`
   (enlace firmado). Páginas `/comprar/{producto}`, `/comprar/hecho` y `/cuenta/desistir/{ref}` en `paginas.py`.
 - **Uso (`web/services/uso.py`, 017):** `compra` deja de ser siempre nulo: `cobro.productos()` cuando el cobro está
   encendido para ella.
@@ -97,7 +97,8 @@ worker.periodica (cada hora) ─> caducar pendientes · reintentar devoluciones 
   `/comprar/…`. Textos en `textos.js`.
 - **Correos (`web/correo_cobro.py`):** confirmación, acuse y aviso de tres días, con `correo_usuaria.enviar` y una
   regla propia en el guardia (S20): con el cobro en `real`, la dirección de la cuenta; si no, solo la lista de pruebas.
-  El modelo de formulario de desistimiento, en el cuerpo. Una marca en `compras` por cada correo, para no repetir.
+  La confirmación es corta y lleva lo legal en un PDF adjunto (`web/pdf_cobro.py`, con `fpdf2`; RF-19.10, S41); el modelo
+  de formulario de desistimiento, en el PDF. Una marca en `compras` por cada correo, para no repetir.
 - **Admin (`static/costes.html` y `costes.js`, `web/services/costes.py`, `web/routers/costes.py`):** «Precios» (`GET`
   y `PUT /api/costes/precios`, `POST /api/costes/precios/fabrica`, con `exigir_admin_con_csrf`).
 - **Guion (`scripts/stripe_preparar.py`):** crea una vez el tipo de IVA del 21 % incluido y el aviso web hacia

@@ -1,5 +1,6 @@
 """Cuenta de la usuaria (spec 015): descargar sus datos. Con sesión."""
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
@@ -15,6 +16,7 @@ from horma.web.auth.sesion import (
     usuaria_actual,
     usuaria_con_baja,
 )
+from horma.web.services import cobro, correo_ofertas
 from horma.web.services import cuenta as servicio
 
 router = APIRouter()
@@ -52,6 +54,26 @@ def retirar(consentimiento_id: int, request: Request, usuaria_id: int = Depends(
     return Response(status_code=204)
 
 
+class CorreoOfertas(BaseModel):
+    frecuencia: Literal["nunca", "semanal", "diario"]
+
+
+@router.get("/api/cuenta/correo-ofertas")
+def ver_correo_ofertas(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return correo_ofertas.estado(request.app.state.engine, usuaria_id)
+
+
+@router.put("/api/cuenta/correo-ofertas", status_code=204, dependencies=[Depends(exigir_csrf)])
+def fijar_correo_ofertas(datos: CorreoOfertas, request: Request,
+                         usuaria_id: int = Depends(usuaria_actual)) -> Response:
+    try:
+        correo_ofertas.fijar(request.app.state.engine, usuaria_id, datos.frecuencia)
+    except correo_ofertas.SinCorreo:
+        raise HTTPException(status_code=409,
+                            detail="Para recibirlo, añade tu correo de contacto en «Tu perfil».") from None
+    return Response(status_code=204)
+
+
 @router.get("/api/legal")
 def textos_legales(request: Request):
     """Sin sesión: la responsable (de los ajustes del servidor) y las versiones de la política y las
@@ -72,7 +94,8 @@ def politica_vista(request: Request, usuaria_id: int = Depends(usuaria_actual)) 
 def estado(request: Request, usuaria_id: int = Depends(usuaria_con_baja)):
     """Para la pantalla de recuperar: la fecha del borrado y el CSRF (con la baja no hay `/api/yo`)."""
     return {**servicio.estado_de_baja(request.app.state.engine, usuaria_id),
-            "csrf": request.session.get("csrf", ""), "cerrada": en_baja(request, usuaria_id)}
+            "csrf": request.session.get("csrf", ""), "cerrada": en_baja(request, usuaria_id),
+            "pierdes": cobro.al_borrar(request.app.state.engine, usuaria_id)}
 
 
 @router.post("/api/cuenta/baja", status_code=204, dependencies=[Depends(exigir_csrf)])

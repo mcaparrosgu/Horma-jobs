@@ -225,6 +225,11 @@ function accionesCandidatura(o, contenedor) {
   let repetir = false;
   const junto = usoActual ? textoJuntoAPreparar(usoActual) : "";
   b.junto = junto ? nodo("p", junto, "suave junto-preparar") : null;   // va justo debajo del botón
+  b.compra = null;   // «Añadir 5 candidaturas», antes del botón (RF-19.4); sin plan, van en su aviso
+  if (!sinPlan && usoActual && usoActual.compra) {
+    b.compra = nodo("div", null, "acciones-ahora");
+    b.compra.append(...botonesDeCompra(usoActual));
+  }
   const preparar = async (boton, guardar) => {
     const sinCarta = await elegirCarta(boton === b ? boton.textContent : USO.guardarOferta);
     if (sinCarta === null) return;
@@ -264,7 +269,9 @@ function accionesCandidatura(o, contenedor) {
     const guardar = nodo("button", USO.guardarOferta, "secundario");
     guardar.type = "button";
     guardar.addEventListener("click", (ev) => { ev.stopPropagation(); preparar(guardar, true); });
-    caja.append(nodo("p", USO.gratuitoOferta, "suave"), guardar, accionesGratuito(trasCanjear));
+    const botones = accionesGratuito(trasCanjear);   // los de compra, el ejemplo, «Guardar» y el código
+    botones.querySelector(".acciones-datos").lastElementChild.before(guardar);
+    caja.append(nodo("p", USO.gratuitoOferta, "suave"), botones);
     b.after(caja);
   });
   if (sinPlan) {   // «Guardar» (RF-17.21): con margen o sin cupo no hace falta, ya lo es el botón principal (S6)
@@ -597,6 +604,7 @@ function accionCandidatura(o, contenedor) {
   const preparar = accionesCandidatura(o, contenedor);
   contenedor.append(preparar);
   if (preparar.junto) preparar.after(preparar.junto);
+  if (preparar.compra) preparar.before(preparar.compra);
   return [...(preparar.guardar ? [preparar.guardar] : []), botonEnviala(o)];
 }
 
@@ -655,6 +663,7 @@ function filaDescartada(o) {
 // fecha. Lo que la oferta no dice no ocupa sitio; lo de RF-21.28 no se pliega nunca.
 function tarjeta(o) {
   const li = nodo("li", null, "tarjeta-oferta");   // abierta, el detalle ya dice el motivo y lo que falta
+  li.id = `oferta-${o.id}`;
   const cabecera = nodo("div", null, "tarjeta-cabecera");
   const quien = nodo("div");
   quien.append(nodo("h2", o.titulo || "Sin título", "titulo-oferta"));   // el enlace de origen va en «Ver oferta original»
@@ -1448,6 +1457,12 @@ async function pintarEnvio() {
   if (!(await arrancar("/ofertas"))) return;
   pintarEnvio();
   vista = leerVista();
+  // El enlace del correo de ofertas (RF-15.32): esa oferta, abierta y a la vista aunque se salga del rango.
+  const pedida = Number(location.hash.match(/^#oferta=(\d+)$/)?.[1]);
+  if (pedida) {
+    corregidas.add(pedida);
+    abiertas = new Set([pedida]);
+  }
   if (location.hash === "#anadir") abrirAnadir();
   // Todo lo que no depende entre sí, a la vez, y cada dato una sola vez (RF-10.22).
   const [p, o, lista] = await Promise.all([api("/api/preferencias"), api("/api/preferencias/opciones"),
@@ -1461,6 +1476,7 @@ async function pintarEnvio() {
   retomarLectura();
   pintarAvisosDeUso();
   await cargarLista(lista);
+  if (pedida) $(`oferta-${pedida}`)?.scrollIntoView();
   pintarTitular();
   await retomarOLanzar();
   // Al volver a la pantalla se retoma el seguimiento de las añadidas que aún se analizan o esperan nota.
