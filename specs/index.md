@@ -51,5 +51,4 @@ Formato: carpeta — qué es. **Estado.**
 - `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **En construcción: hechas T01 a T11 («Avísame», apagada), T13 y T15 (demo, sin publicar); faltan T12, T14, T16 y T17.**
 
 **Antes de usuarias reales:** lo que pide el [PRD](./prd.md), paso 9 (qué incluye y de qué depende), y además
-`evals-reales` con el set `ofertas` estable, el repaso a 390 px de todas las pantallas (006 T17 y 010 T36, con
-`tests/capturas.js`) y `/costes` revisado en el móvil.
+`evals-reales` con el set `ofertas` estable y `/costes` revisado en el móvil.
