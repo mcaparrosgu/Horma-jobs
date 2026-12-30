@@ -236,6 +236,10 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     «conocidos» (`repositories/lotes.conocidos`). `worker._lotes` ya corre aunque la ingesta por lotes esté apagada. Orden
     sugerido: puerta (`gateway`: sacar la preparación de la entrada) → `puntuar_lote` y `en_lote` → topes SQL → recogida y baja
     → disparadores. En local hace falta `uv sync --system-certs` (faltaba `stripe`).
+  - **Avance (30-dic):** hecha la **puerta** (`23f624de`): `gateway.preparar` (tapa y vigila, sin llamar) la usan `completar` y
+    `lotes.peticion_de_usuaria` (dentro de `contexto.de_usuaria`; test `test_s17_t23_puerta.py`). PR en borrador #78. Falta, en
+    orden: `puntuar_lote` y `en_lote` (la recogida repite `preparar` con el mismo contexto y `YaRespondida`; el reintento de citas
+    de `flows/recomendar.py` usa el proveedor normal) → topes SQL → recogida y baja → disparadores.
 - [ ] T24 — Lo que ve (RF-17.43).
   - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
     no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.
