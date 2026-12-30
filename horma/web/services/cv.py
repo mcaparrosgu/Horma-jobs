@@ -19,6 +19,7 @@ from horma.web.db import sesion_de, sesion_sistema
 from horma.web.originales import carpeta
 from horma.web.repositories import cv as repo
 from horma.web.repositories import perfiles
+from horma.web.repositories import trazas as repo_trazas
 from horma.web.services import contacto as servicio_contacto
 from horma.web.services import cuenta as servicio_cuenta
 from horma.web.services import estilo as servicio_estilo
@@ -303,6 +304,7 @@ def eliminar(engine: Engine, usuaria_id: int, cv_id: int) -> dict | None:
         if cv is None:
             return None
         repo.eliminar(s, cv_id)
+        repo_trazas.borrar_todas(s)   # llevan texto de su CV (RF-17.58)
         sin_abrir = _quitar_nombres_de(s, usuaria_id, cv_id)
         if cv["clase"] == "fuente":
             _rehacer_perfil(s, usuaria_id)
