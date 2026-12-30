@@ -109,6 +109,9 @@ class Ajustes(BaseSettings):
 
     # RF-14.18: las ofertas de una fuente se analizan por lotes y dentro del tope diario.
     horma_ingesta_lotes: bool = True
+    # Spec 017, bloque X: puntuar por lotes a las usuarias y barrer a diario los lotes sin anotar. Apagado de
+    # fábrica hasta T27.
+    lotes_usuarias: bool = False
 
     # Fase 4 · Alertas (RF-4.7b). Sin `SMTP_HOST` solo hay pantalla y log.
     alerta_gasto_dia_usd: float = 5.0

@@ -1,5 +1,6 @@
 """Tarea del worker: el analizador de la ingesta por lotes, dentro del tope diario (RF-14.17, 14.18)."""
 import logging
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Engine
 
@@ -11,6 +12,7 @@ from horma.llm import lotes, metricas
 from horma.llm.proveedor import Proveedor
 from horma.logs import motivo_seguro
 from horma.tools import dominio
+from horma.web import alertas
 from horma.web.db import sesion_sistema
 from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import lotes as repo
@@ -20,6 +22,9 @@ from horma.web.repositories import tareas as repo_tareas
 log = logging.getLogger("horma.worker")
 MAXIMO_POR_LOTE = 1000
 HORAS_PARA_VOLVER = 24
+HORAS_PARA_AVISAR = 24   # un lote que lleva tanto sin poder borrarse avisa (RF-17.45)
+HORAS_DEL_BARRIDO = 1    # el barrido no toca lo que lleva menos de esto: puede estar enviándose
+ALERTA_SIN_BORRAR = "ingesta_lote_sin_borrar"
 
 
 def peticiones(engine: Engine, limite: int = MAXIMO_POR_LOTE) -> list[dict]:
@@ -69,6 +74,7 @@ def avanzar(engine: Engine, cliente: lotes.ClienteLotes, *, proveedor: Proveedor
             if lote_id in viejos:
                 with sesion_sistema(engine) as s:
                     cuenta["devueltas"] += repo.devolver_lote(s, lote_id)
+                    repo.anotar_por_borrar(s, lote_id, cancelar=True)   # sigue en marcha: se cancela
             continue
         for oferta_id in ids:
             if (r := respuestas.get(str(oferta_id))) is None:
@@ -78,6 +84,8 @@ def avanzar(engine: Engine, cliente: lotes.ClienteLotes, *, proveedor: Proveedor
                 continue
             normal = proveedor or _normal()
             cuenta["analizadas"] += _analizar(engine, oferta_id, r, normal, resolver)
+        with sesion_sistema(engine) as s:   # todo guardado; si algo falló antes, no se anota (RF-17.45)
+            repo.anotar_por_borrar(s, lote_id)
 
     with sesion_sistema(engine) as s:
         libre = repo_ingesta.ajuste(s, "tope_ingesta_usd") - repo.gasto_de_hoy(s)
@@ -98,6 +106,48 @@ def avanzar(engine: Engine, cliente: lotes.ClienteLotes, *, proveedor: Proveedor
         cuenta["enviadas"] = len(caben)
         log.info("lote %s con %s ofertas", lote_id, len(caben))
     return cuenta
+
+
+def borrar_pendientes(engine: Engine, cliente: lotes.ClienteLotes) -> dict:
+    """Cancela y borra de Anthropic los lotes anotados (RF-17.45). Lo que no se puede, se repite en la vuelta
+    siguiente; si lleva 24 h, avisa por los canales de las alertas, sin identificadores."""
+    cuenta = {"borrados": 0, "pendientes": 0}
+    atrasados = 0
+    with sesion_sistema(engine) as s:
+        anotados = repo.por_borrar(s)
+    for lote_id, cancelar, horas in anotados:
+        try:
+            if cancelar:
+                cliente.cancelar(lote_id)
+            hecho = cliente.borrar(lote_id)
+        except Exception as e:  # noqa: BLE001 - un lote que falla no frena a los demás
+            log.warning("lote por borrar: %s", motivo_seguro(e))
+            hecho = False
+        if hecho:
+            with sesion_sistema(engine) as s:
+                repo.quitar_por_borrar(s, lote_id)
+            cuenta["borrados"] += 1
+        else:
+            cuenta["pendientes"] += 1
+            atrasados += horas >= HORAS_PARA_AVISAR
+    if atrasados:
+        with sesion_sistema(engine) as s:
+            alertas.avisar_ingesta(s, ALERTA_SIN_BORRAR, "lotes", atrasados, HORAS_PARA_AVISAR)
+    return cuenta
+
+
+def barrido(engine: Engine, cliente: lotes.ClienteLotes, ahora: datetime | None = None) -> int:
+    """Una vez al día: los lotes del espacio de Anthropic que Horma no tiene anotados y llevan más de una
+    hora, se anotan para cancelarlos y borrarlos (RF-17.45). Cuenta cuántos."""
+    ahora = ahora or datetime.now(UTC)
+    with sesion_sistema(engine) as s:
+        conocidos = repo.conocidos(s)
+    ajenos = [i for i, creado in cliente.listar()
+              if i not in conocidos and creado <= ahora - timedelta(hours=HORAS_DEL_BARRIDO)]
+    for lote_id in ajenos:
+        with sesion_sistema(engine) as s:
+            repo.anotar_por_borrar(s, lote_id, cancelar=True)
+    return len(ajenos)
 
 
 def _normal() -> Proveedor:
