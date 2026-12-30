@@ -131,6 +131,9 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas. L
 - [x] T15 — 🛑 Puerta: 3 ejecuciones seguidas con el modelo mayor. Las de T14t y T14u no pasaron (D-115): van tres nuevas,
   en el bloque R. **Medida, sin llegar la pasada 3** (regla de parada, D-363): ver su bloque R.
 - [x] T16 — 🛑 3 ejecuciones con el modelo pequeño. 🛑 Mar decide F1-E6 (D-117).
+  - **F1-E6, cerrada (30-dic; spec 017, T26, tramo 2):** el `matcher` en el modelo pequeño con esfuerzo alto, una pasada de
+    `recomendacion` (60 casos, 0,149 USD), dio `nota` 0,80 y `adversarias` 0,75: no pasa la puerta de RF-12.12. Consecuencia de
+    D-376 y RF-17.50; el `matcher` sigue en el modelo mayor.
 - [x] T28 — Con T12 y antes de T14: el `matcher` con la copia y sin condiciones (RF-12.31), RF-12.32 en el prompt y
   `huella_compatibilidad` sobre la copia, con la migración 0032, que reescribe las huellas guardadas.
   - **Test:** el proveedor simulado no recibe el nombre, «Camarera» ni las condiciones; cambiar el nombre no

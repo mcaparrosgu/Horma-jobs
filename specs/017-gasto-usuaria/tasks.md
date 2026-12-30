@@ -267,12 +267,38 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     ya no cuentan) y `textoBajoLaLista` (`textos.js`) pone su texto en lugar del de «Mañana»; en singular con 1. Tests:
     `test_s17_t24_lo_que_ve.py`. Capturas a 1280 y 390 px, claro y oscuro, de la CI (`ofertas-en-lote`, `ofertas-en-lote-una`
     en `tests/capturas.js`); la página para el OK de Mar, en `Extra Horma jobs\lotes-capturas\`. Workflow temporal borrado.
-- [ ] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
+- [x] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
   arnés (plan) en simulado. Cada pasada, con su tope; resultado y gasto, aquí.
   - **Test:** `--agente` cambia solo ese agente y no el código; varios `--solo` corren solo esos casos; una pasada con un
     agente cambiado queda marcada en el resultado y no cuenta para la puerta del set.
+  - **Hecho (30-dic, rama `medida-lotes`, sin subir):** las opciones del arnés (`eval correr --agente agente:modelo=…,
+    esfuerzo=…,pensar=si|no` y varios `--solo`; `horma/llm/variaciones.py`; el proveedor de Anthropic apaga el pensamiento
+    con `disabled` en Haiku 5.5 y `between_tools` en Sonnet 5.5, hasta esfuerzo `high`, según la documentación; el
+    resultado trae `agentes_cambiados` y `cuenta_para_la_puerta: false`). Tests: `test_s17_t25_arnes.py`, simulado, 0 USD.
+  - **Tramo 0 (30-dic, 0 USD, solo lectura en producción; 35.741 llamadas desde el 22-nov, 601 con el desglose de
+    RF-17.48, solo del 29 y 30-dic):** `analizador-oferta`, 599 llamadas: el pensamiento es el 63,6 % de la salida
+    (mediana 897 de unos 1.360 tokens por llamada) y el agente es el 55 % del gasto de modelo (15,99 de ~29 USD).
+    `matcher`: 2 llamadas, 15,9 % (445 de 2.798). Los redactores y el juez, sin desglose todavía: **la regla de parada del
+    tramo 3 (< 15 % en el `matcher` y los redactores) no se puede decidir con estos datos**; se vuelve a leer con más uso.
+  - **Tramo 1a (30-dic, 0,083 USD de 0,20):** `ofertas`, 37 casos. Hoy: 0,0295 y 0,0286 USD, las dos aprobadas. Sin pensar
+    (`analizador-oferta:pensar=no`): 0,0250 USD (14-15 % menos), **no aprobada**: adversarias al 83 % (falla
+    `07-adversaria-exfiltracion`, `auditoria.fraude`) y `auditoria.dominio_empresa` a 0,92. **No vale** y, por RF-17.50, se
+    para: no se hizo la segunda pasada sin pensar ni se repitió ninguna. `analizador-oferta` sigue pensando (RF-17.51).
+  - **Tramo 1b, los 9 casos del juez × 3 pasadas (30-dic, 0,049 USD de 0,10):** `juez-candidatura:modelo=pequeno`. Pasada 1: 0,0172 USD,
+    `rechazados` 0,89 (rechazó `38-sembrado-carta-conforme-pasa`, que era correcto; ningún sembrado pasó). Pasadas 2 y 3: 0,0161 y
+    0,0159 USD, 100 %. **No vale:** RF-17.50 manda las 6 candidaturas «solo si acierta todo» y la pasada 1 rechazó un caso
+    correcto (el 38); no se repite ninguna pasada. Las 6 candidaturas **no se hacen** (decidido por la coordinadora, 30-dic).
+  - **Cierre de T25 (30-dic):** 1a y 1b no valen; gasto, 0,132 USD de 1,0; **producción sin cambios** (`analizador-oferta` sigue
+    pensando y el juez, en su modelo de hoy). RF-17.51: nada que cambiar.
 - [ ] T26 — 🛑 Medida, tramos 2 y 3 (≤ 2,0 USD), solo lo que digan las reglas de parada. Lo que valga, a Mar con las cifras
   y el coste de confirmarlo (RF-17.51). F1-E6, cerrada o reabierta, en la 012.
+  - **Tramo 2 (30-dic, 0,149 USD de 0,20):** `recomendacion`, 60 casos, una pasada, `matcher:modelo=pequeno,esfuerzo=high`
+    (`--tope-coste 0,20`; estimación previa 0,05-0,15). Hoy, 0,889 USD (28-dic): 83 % menos. **No aprobada**: `nota` 0,80 (11 casos
+    con la nota fuera de rango, el peor el 29), `adversarias` 0,75; `condiciones` 0,97, `citas` 0,98, `sin_rasgos` y
+    `segunda_persona` 0,98; `orden`, `equidad` y revisor, 1,00. **No vale:** no pasa la puerta de RF-12.12, así que RF-17.50 manda
+    **cerrar F1-E6** (D-117). No se repite la pasada; el `matcher` sigue en el modelo mayor. Producción sin cambios.
+    **F1-E6 queda cerrada** y anotada en la 012 (T16) y en D-117. T26 sigue abierta solo por el tramo 3: sin «adelante» y sin
+    datos con desglose de los redactores (RF-17.50: se decide con más uso).
 - [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes:** la política publicada con las dos
   frases, ya aprobadas por Mar (D-389 y D-391), y la línea de la evaluación de impacto, comprobadas. Después, `LOTES_USUARIAS` en el servidor y
   un lote real con la cuenta de Mar, recogido y **comprobado en la consola de Anthropic que ya no está**.

@@ -472,7 +472,13 @@ def envios_medir() -> None:
 @evals.command("correr")
 def correr_eval(
     conjunto: str = typer.Argument(..., metavar="SET"),
-    solo: str | None = typer.Option(None, help="Correr un solo caso."),
+    solo: list[str] | None = typer.Option(None, help="Correr solo ese caso; se puede repetir para varios."),
+    agente: list[str] | None = typer.Option(None, help="Solo para medir: cambia un agente en esta "
+                                                       "pasada, sin "
+                                                       "tocar el código. `agente:clave=valor,…` con modelo="
+                                                       "pequeno|mayor, esfuerzo=low|medium|high|xhigh|max y "
+                                                       "pensar=si|no. Se puede repetir. La pasada no cuenta "
+                                                       "para la puerta del set."),
     simulado: bool = typer.Option(False, help="Cada caso responde con su esperado: solo prueba el "
                                               "harness, NO mide el modelo."),
     tope_coste: float = typer.Option(1.0, help="Tope de coste por ejecución, en USD: al superarlo "
@@ -487,11 +493,18 @@ def correr_eval(
     """Corre un set de evals y deja la ejecución en evals/resultados/. Cada caso se guarda al terminar."""
     from datetime import datetime
 
+    from horma.agents.registry import AGENTES
     from horma.evals import SETS, correr_set
+    from horma.llm import variaciones
 
     if conjunto not in SETS:
         typer.echo(f"Set desconocido: {conjunto}", err=True)
         raise typer.Exit(2)
+    try:
+        cambiados = dict(variaciones.parsear(a, set(AGENTES)) for a in agente or [])
+    except ValueError as e:
+        typer.echo(f"--agente: {e}", err=True)
+        raise typer.Exit(2) from e
     if not simulado and not grabadas:
         _sin_clave_de_anthropic()
     if veces > 1 and conjunto not in ("puestos", "recomendacion"):
@@ -502,8 +515,8 @@ def correr_eval(
         registro = raiz / "resultados" / f"{datetime.now():%Y-%m-%dT%H%M%S}-{conjunto}-casos.jsonl"
     if registro is not None:
         typer.echo(f"Casos guardados en {registro} (para seguir: --seguir).", err=True)
-    res = correr_set(conjunto, raiz=raiz, solo=solo, simulado=simulado, veces=veces,
-                     tope_coste=tope_coste, grabadas=grabadas, registro=registro)
+    res = correr_set(conjunto, raiz=raiz, solo=solo or None, simulado=simulado, veces=veces,
+                     tope_coste=tope_coste, grabadas=grabadas, registro=registro, agentes=cambiados or None)
     _mostrar_eval(res, f"coste {res['coste']:.4f} USD (tope {tope_coste:g})")
 
 
@@ -539,6 +552,9 @@ def _mostrar_eval(res: dict, gasto: str) -> None:
             typer.echo(f"{nombre:<30}{len(valor)}")
     typer.echo(f"\n{res['casos_ejecutados']} de {res['casos']} casos · {gasto} · "
                f"{'APROBADO' if res['aprobado'] else 'NO APROBADO'}")
+    if res.get("agentes_cambiados"):
+        typer.echo("Agentes cambiados: " + "; ".join(f"{n} {v}" for n, v in res["agentes_cambiados"].items())
+                   + ". Esta pasada no cuenta para la puerta del set.")
     if res["detenido_por_coste"]:
         typer.echo("El eval se detuvo al superar el tope de coste: el resultado no es completo.")
     raise typer.Exit(0 if res["aprobado"] else 1)

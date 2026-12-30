@@ -19,7 +19,7 @@ class ProveedorSimulado:
         self.lecturas: list[dict] = []
 
     def generar(self, *, modelo: str, sistema: str, usuario: str, esquema: dict,
-                timeout: float) -> Respuesta:
+                timeout: float, **variacion) -> Respuesta:
         if sistema.startswith(LECTOR):
             self.lecturas.append({"modelo": modelo, "sistema": sistema, "usuario": usuario})
             if self._lector:
@@ -30,7 +30,7 @@ class ProveedorSimulado:
             else:
                 r = LECTURA_NEUTRA
         else:
-            self.llamadas.append({"modelo": modelo, "sistema": sistema, "usuario": usuario})
+            self.llamadas.append({"modelo": modelo, "sistema": sistema, "usuario": usuario, **variacion})
             r = self._respuestas.pop(0) if self._respuestas else {}
         if isinstance(r, BaseException):
             raise r
