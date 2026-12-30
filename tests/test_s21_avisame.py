@@ -280,8 +280,9 @@ def test_con_cien_en_el_dia_deja_de_enviar_y_avisa(web, salida, tablas):
 
 
 # --- RT-20 -------------------------------------------------------------------------------------------------
-def test_en_modo_prueba_salen_estos_dos_correos_y_ningun_otro(web, salida, tablas, motor_app):
+def test_en_modo_prueba_salen_estos_dos_correos_y_ningun_otro(web, salida, tablas, motor_app, ajuste):
     _alta(web, salida)
+    ajuste(HORMA_COBRO_MODO="real")
     (fila,) = _filas(tablas)
     assert avisame.escribir_al_confirmado(motor_app, fila["id"])
     aviso = salida.enviados[-1]
@@ -295,10 +296,125 @@ def test_en_modo_prueba_salen_estos_dos_correos_y_ningun_otro(web, salida, tabla
 
 
 def test_apagado_no_sale_ningun_correo_de_la_excepcion(web, salida, tablas, motor_app, ajuste):
+    """La confirmación, solo con «Avísame» encendido; el aviso de venta, solo con el cobro en real."""
     _alta(web, salida)
+    for modo in ("apagado", "prueba"):
+        ajuste(HORMA_COBRO_MODO=modo)
+        assert not avisame.escribir_al_confirmado(motor_app, _filas(tablas)[0]["id"])
     ajuste(HORMA_AVISAME="false")
-    assert not avisame.escribir_al_confirmado(motor_app, _filas(tablas)[0]["id"])
+    assert not correo_usuaria.enviar_de_avisame("bea@ejemplo.test", "a", "b", config.ajustes())
     assert len(salida.enviados) == 1
+
+
+# --- Avisar a quien lo pidió (T12, RF-21.54) ---------------------------------------------------------------
+@pytest.fixture
+def admin(ajuste, salida, tablas, motor_app):
+    from test_f1_t10_t15_api_ingesta import ADMIN, IdentidadFalsa
+
+    from horma.web.main import crear_app
+
+    ajuste(HORMA_ADMINS=ADMIN)
+    with TestClient(crear_app(engine=motor_app, identidad=IdentidadFalsa()), headers=ORIGEN,
+                    follow_redirects=False) as c:
+        yield c
+
+
+def _abrir_venta(admin, salida, ajuste, *correos) -> dict:
+    """Deja confirmados esos correos, apaga «Avísame» y enciende el cobro real. Devuelve la cabecera CSRF."""
+    from test_f1_t10_t15_api_ingesta import entrar
+
+    for correo in correos:
+        _alta(admin, salida, correo)
+    salida.enviados.clear()
+    ajuste(HORMA_AVISAME="false", HORMA_COBRO_MODO="real")
+    return entrar(admin)
+
+
+def _avisados(salida) -> list:
+    assert {m["Subject"] for m in salida.enviados} <= {"Ya se puede comprar en Horma"}
+    return [m["To"] for m in salida.enviados]
+
+
+def _venta(admin) -> dict:
+    return admin.get("/api/costes").json()["avisame_venta"]
+
+
+@pytest.mark.parametrize("modo", ["apagado", "prueba"])
+def test_sin_la_venta_abierta_no_se_avisa(admin, salida, tablas, ajuste, modo):
+    cabeceras = _abrir_venta(admin, salida, ajuste, CORREO)
+    ajuste(HORMA_COBRO_MODO=modo)
+    r = admin.post("/api/costes/avisar-venta", headers=cabeceras)
+    assert r.status_code == 409 and r.json()["detail"].startswith("Todavía no se vende")
+    assert salida.enviados == [] and len(_filas(tablas)) == 1
+    assert _venta(admin) == {"abierta": False, "por_avisar": 1, "sin_salir": 0}
+
+
+def test_avisa_una_vez_a_cada_uno_borra_la_fila_y_deja_los_numeros(admin, salida, tablas, ajuste):
+    cabeceras = _abrir_venta(admin, salida, ajuste, CORREO, "bea@ejemplo.test")
+    assert _venta(admin) == {"abierta": True, "por_avisar": 2, "sin_salir": 0}
+    r = admin.post("/api/costes/avisar-venta", headers=cabeceras)
+    assert (r.status_code, r.json()) == (202, {"a_enviar": 2})
+    assert sorted(_avisados(salida)) == [CORREO, "bea@ejemplo.test"]
+    assert _filas(tablas) == [] and _cuenta(tablas) == (0, 2, 2)
+    assert admin.post("/api/costes/avisar-venta", headers=cabeceras).json() == {"a_enviar": 0}
+    assert len(salida.enviados) == 2
+
+
+def test_dos_pulsaciones_a_la_vez_un_correo_por_persona(admin, salida, tablas, ajuste, motor_app,
+                                                        monkeypatch):
+    _abrir_venta(admin, salida, ajuste, CORREO, "bea@ejemplo.test", "eva@ejemplo.test")
+    enviar, dentro = salida.send_email, []
+
+    def con_otra_pulsacion(**k):
+        if not dentro:            # con el primer correo a medio salir, llega la segunda pulsación
+            dentro.append(True)
+            avisame.avisar_venta(motor_app)
+        enviar(**k)
+
+    monkeypatch.setattr(salida, "send_email", con_otra_pulsacion)
+    avisame.avisar_venta(motor_app)
+    assert sorted(_avisados(salida)) == [CORREO, "bea@ejemplo.test", "eva@ejemplo.test"]
+    assert _filas(tablas) == []
+
+
+@pytest.mark.parametrize("corte", [RuntimeError("sin red"), KeyboardInterrupt()])
+def test_un_corte_a_medias_no_repite(admin, salida, tablas, ajuste, motor_app, monkeypatch, corte):
+    """Si el envío falla o el proceso muere, esa fila no se reintenta; las demás salen al volver a pulsar."""
+    cabeceras = _abrir_venta(admin, salida, ajuste, CORREO, "bea@ejemplo.test", "eva@ejemplo.test")
+    enviar = salida.send_email
+
+    def cortado(**k):
+        if "bea@" in str(message_from_bytes(k["Content"]["Raw"]["Data"], policy=policy.default)["To"]):
+            raise corte
+        enviar(**k)
+
+    monkeypatch.setattr(salida, "send_email", cortado)
+    if isinstance(corte, KeyboardInterrupt):
+        with pytest.raises(KeyboardInterrupt):
+            avisame.avisar_venta(motor_app)
+    else:
+        avisame.avisar_venta(motor_app)   # al primer fallo para
+    assert _avisados(salida) == [CORREO] and len(_filas(tablas)) == 2
+    monkeypatch.setattr(salida, "send_email", enviar)
+    assert _venta(admin) == {"abierta": True, "por_avisar": 1, "sin_salir": 1}
+    assert admin.post("/api/costes/avisar-venta", headers=cabeceras).json() == {"a_enviar": 1}
+    assert _avisados(salida) == [CORREO, "eva@ejemplo.test"]
+    (fila,) = _filas(tablas)
+    assert fila["enviando_en"]   # se borra en su plazo (RF-21.55)
+
+
+def test_solo_la_administradora_y_con_csrf(admin, salida, tablas, ajuste):
+    from test_f1_t10_t15_api_ingesta import entrar
+
+    _abrir_venta(admin, salida, ajuste, CORREO)
+    admin.cookies.clear()
+    assert admin.post("/api/costes/avisar-venta").status_code == 401
+    cabeceras = entrar(admin, "google-normal")
+    assert admin.post("/api/costes/avisar-venta", headers=cabeceras).status_code == 403
+    admin.cookies.clear()
+    entrar(admin)
+    assert admin.post("/api/costes/avisar-venta").status_code == 403
+    assert salida.enviados == [] and len(_filas(tablas)) == 1
 
 
 # --- Base de datos -----------------------------------------------------------------------------------------

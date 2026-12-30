@@ -7,6 +7,7 @@ from horma.web.repositories import avisame
 from horma.web.repositories import costes as repo
 from horma.web.repositories import trazas as repo_trazas
 from horma.web.services import topes
+from horma.web.services.avisame import estado_de_la_venta
 
 DIAS = 30
 
@@ -23,6 +24,7 @@ def resumen(engine: Engine) -> dict:
         return {"dias": repo.por_dia(s, DIAS), "agentes": repo.por_agente(s, DIAS),
                 "modelos": repo.por_modelo(s, DIAS), "tareas_en_error": repo.tareas_en_error(s),
                 "alertas": con_texto(repo.alertas_recientes(s)), "avisame": avisame.totales(s),
+                "avisame_venta": estado_de_la_venta(s),
                 **topes.resumen(s)}
 
 

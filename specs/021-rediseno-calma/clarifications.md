@@ -98,6 +98,7 @@ Mar (documentos de trabajo, fuera del repositorio).
 | S48 | La cabecera de la portada no lleva botón de entrar: quedan el de arriba, con la frase y la imagen, y el de «Cómo empezar» | Cada botón lleva su línea «Al entrar aceptas…» (RF-21.46) |
 | S49 | Las tres garantías son «Sin inventar», «Tú decides» y «Ofertas revisadas»; la privacidad, «Puedes descargar tus datos o borrar tu cuenta cuando quieras» | Solo dicen lo que Horma ya hace |
 | S50 | RF-21.6: con un editor o un aviso con su botón abierto, ese lleva el color y la acción de la pantalla pasa a gris; en Candidaturas, solo el primero. No cuentan Admin (RF-21.8) ni los dos «Continuar con Google» de la portada, que no se ven a la vez | Es la regla ya firmada; Mar dio la portada por buena (D-432) |
+| S51 | T12: «abrir la venta» es `HORMA_COBRO_MODO=real` (en `prueba` solo compran los administradores). El aviso no depende de `HORMA_AVISAME`. Cada fila se marca antes de enviar, se envía detrás de la respuesta y al primer fallo se para; volver a pulsar sigue con las no intentadas | Al abrir, «Avísame» se apagará; así un correo caído no gasta la lista y nada se envía dos veces (RF-21.54) |
 
 ## Comprobado sobre el correo (23-dic)
 

@@ -2,12 +2,12 @@
 from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from horma.web.auth.sesion import exigir_admin, exigir_admin_con_csrf, usuaria_actual
-from horma.web.services import cobro, pases, topes
+from horma.web.services import avisame, cobro, pases, topes
 from horma.web.services import costes as servicio
 
 router = APIRouter()
@@ -37,6 +37,16 @@ def traza(candidatura_id: int, request: Request, usuaria_id: int = Depends(usuar
     if datos is None:
         raise HTTPException(status_code=404, detail="No hay traza de esa candidatura.")
     return datos
+
+
+@router.post("/api/costes/avisar-venta", status_code=202, dependencies=[Depends(exigir_admin_con_csrf)])
+def avisar_venta(request: Request, tareas: BackgroundTasks):
+    """«Avisar a quien lo pidió» (spec 021, RF-21.54). Responde ya y envía detrás: pueden ser cientos."""
+    if not avisame.venta_abierta():
+        raise HTTPException(status_code=409, detail="Todavía no se vende: el cobro no está en real.")
+    n = avisame.cuantos_por_avisar(request.app.state.engine)
+    tareas.add_task(avisame.avisar_venta, request.app.state.engine)
+    return {"a_enviar": n}
 
 
 class Plan(BaseModel):
