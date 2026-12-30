@@ -48,7 +48,7 @@ Formato: carpeta — qué es. **Estado.**
 - `018-despliegue/` — Horma en un servidor propio (Netcup). **Partes 1 y 2, cerradas (Horma en producción en hormajobs.com); falta T20, en el paso 9.**
 - `019-cobro/` — cobro y condiciones de uso (paso 8b). **Firmada; condiciones de uso, publicadas; cobro construido y apagado; faltan T04, probarlo con Stripe en modo de prueba (T19 y T20) y encenderlo (T21).**
 - `020-perfil-cuenta/` — Perfil por vistas, la entrevista como vista y «Cuenta» (paso 12). **Construida; el lote de Mar (T21) se hace en la 021 (T14).**
-- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **En construcción: hechas T01 a T11 («Avísame», apagada), T13 y T15 (demo, sin publicar); faltan T12, T14, T16 y T17.**
+- `021-rediseno-calma/` — rediseño «Calma» de todas las pantallas, «Avísame» y la demo pública (paso 13). **En construcción: hechas T01 a T13 («Avísame», apagada) y T15 (demo, sin publicar); faltan T14, T16 y T17.**
 
 **Antes de usuarias reales:** lo que pide el [PRD](./prd.md), paso 9 (qué incluye y de qué depende), y además
 `evals-reales` con el set `ofertas` estable y `/costes` revisado en el móvil.

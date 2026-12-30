@@ -147,9 +147,36 @@ def borrar_vencidos(engine: Engine, ahora: datetime) -> int:
         return repo.borrar_vencidos(s, ahora)
 
 
+def venta_abierta() -> bool:
+    return ajustes().horma_cobro_modo.strip().lower() == "real"
+
+
+def estado_de_la_venta(s) -> dict:
+    return {"abierta": venta_abierta(), **repo.por_avisar(s)}
+
+
+def cuantos_por_avisar(engine: Engine) -> int:
+    with sesion_sistema(engine) as s:
+        return repo.por_avisar(s)["por_avisar"]
+
+
+def avisar_venta(engine: Engine) -> None:
+    """RF-21.54: un correo a cada uno y fuera su dirección. Cada fila se marca antes de enviar, así que no se
+    intenta dos veces; al primer fallo para, para no gastar la lista con el correo caído."""
+    while True:
+        with sesion_sistema(engine) as s:
+            aviso_id = repo.reclamar(s)
+        if aviso_id is None:
+            return
+        if not escribir_al_confirmado(engine, aviso_id):
+            log.error("«Avísame»: un aviso de venta no ha salido y no se reintenta")
+            return
+        with sesion_sistema(engine) as s:
+            repo.borrar_avisado(s, aviso_id)
+
+
 def escribir_al_confirmado(engine: Engine, aviso_id: int) -> bool:
-    """El aviso de que ya se vende (RF-21.54), solo a una fila confirmada. Lo de no repetirlo y borrar al
-    salir es de T12."""
+    """El aviso de que ya se vende (RF-21.54), solo a una fila confirmada."""
     a = ajustes()
     with sesion_sistema(engine) as s:
         fila = repo.leer(s, aviso_id)
@@ -164,4 +191,4 @@ def escribir_al_confirmado(engine: Engine, aviso_id: int) -> bool:
         "Este es el único correo que te enviamos por esto: al enviártelo borramos tu dirección.\n\n"
         f"¿Quieres asegurarte? Bórrala aquí: {_enlace('borrar', correo, plan, a)}\n\n"
         f"{_politica(a)}\n")
-    return correo_usuaria.enviar_de_avisame(correo, "Ya se puede comprar en Horma", cuerpo, a)
+    return correo_usuaria.enviar_de_la_venta(correo, "Ya se puede comprar en Horma", cuerpo, a)
