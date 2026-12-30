@@ -574,15 +574,15 @@ qué y cuándo: la hoja de ruta (documento de trabajo). Prioridad MoSCoW: D-011.
 - **Qué incluye** (RF-018 y RF-019; F8, apartados 7 y 8):
   - Pago único con Stripe Checkout, con tarjeta y Bizum (cuando Stripe lo apruebe), solo en España (D-286). Activa el
     pase o suma el paquete al confirmarlo Stripe; nunca un cargo automático ni una renovación (ley de consumo, art. 60
-    bis). Tres modos: apagado (de fábrica), prueba (solo administradoras) y real.
+    bis). Tres modos: apagado (de fábrica), prueba (solo administradores) y real.
   - Los botones de compra que la spec 017 deja ocultos, con el precio con IVA a la vista: «Pase de 30 días · 12,99 €» y
     «5 candidaturas · 3,99 €» (D-286, D-288). Los precios, cambiables en Admin.
   - Antes de pagar, «Pase de 30 días: 20 candidaturas. 12,99 €, IVA incluido. Un solo pago: no se renueva. Puedes
     desistir en 14 días.» y dos casillas sin marcar, obligatorias para pagar (D-341; F25, 2.4, corrige la casilla única
     «Quiero empezar ya» que decía este PRD): «Quiero empezar a usarlo ahora, sin esperar 14 días.» y «Sé que, si
     desisto, pago las candidaturas que ya haya preparado, y que no hay devolución de un paquete gastado entero.». El
-    botón «Pagar 12,99 €» es el último, el de Stripe (art. 98.2). Después, un correo con lo comprado, el precio, cómo
-    desistir y el modelo de desistimiento, y la factura simplificada de Stripe; y tres días antes de acabar el pase,
+    botón «Pagar 12,99 €» es el último, el de Stripe (art. 98.2). Después, un correo corto con lo comprado y el precio, con lo legal (cómo
+    desistir y el modelo de desistimiento) en un PDF adjunto (D-450), y la factura simplificada de Stripe; y tres días antes de acabar el pase,
     otro: «Tu pase acaba el 7 de enero. No te cobramos nada más. Si quieres seguir, puedes comprar otro.».
   - «Tus compras», en «Cuenta», con «Desistir del contrato aquí» durante 14 días (Real Decreto-ley 44/2026, art. 106
     bis, desde el 25-ene-2027; F25 corrige a F8, que daba la Directiva (UE) 2023/2673 sin transponer): devuelve lo no

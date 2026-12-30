@@ -6,7 +6,7 @@ import time
 import httpx
 
 from horma.navegador_envio import Agente
-from horma.navegador_envio.pasos.mentira import ConductorDeMentira
+from horma.navegador_envio.pasos import ConductorPorPortal
 
 CADA_S = 2.0
 log = logging.getLogger("horma.navegador_envio")
@@ -20,7 +20,7 @@ def main() -> None:
     if not clave:
         raise SystemExit("Falta HORMA_CLAVE_ENVIO: créala en /ingesta con alcance «envío».")
     with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {clave}"}, timeout=60) as api:
-        agente = Agente(api, ConductorDeMentira(base), base)
+        agente = Agente(api, ConductorPorPortal(base), base)
         log.info("esperando pasos de %s", base)
         while True:
             try:

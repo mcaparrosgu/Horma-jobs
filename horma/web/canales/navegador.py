@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 from sqlalchemy import Engine
 
-from horma.schemas.envio import Formulario, Respuesta
+from horma.schemas.envio import Formulario, Respuesta, portal_de_url
 from horma.tools.leer_formulario import leer_formulario
 from horma.web.canales.base import Captcha, FalloDeRed
 from horma.web.canales.guardia import exigir_destino
@@ -60,7 +60,7 @@ class CanalNavegador:
     def leer_formulario(self, url: str) -> Formulario:
         paso = self._pedir("leer_formulario", url)
         resultado = self._resultado(self._esperar(paso["id"], "hecho"))
-        formulario = leer_formulario(resultado.get("html") or "", "mentira")
+        formulario = leer_formulario(resultado.get("html") or "", portal_de_url(url))
         return formulario.model_copy(update={"captcha": formulario.captcha or bool(resultado.get("captcha"))})
 
     def enviar(self, url: str, formulario: Formulario, respuestas: list[Respuesta],

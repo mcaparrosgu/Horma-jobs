@@ -28,7 +28,8 @@ def app(motor_app, bd_limpia, archivos):  # noqa: F811
 def test_cuenta_dice_quien_eres_tu_horma_y_privacidad():
     html = _leer("configuracion.html")
     assert re.findall(r"<h2[^>]*>([^<]+)</h2>", html) == [
-        "Tu cuenta", "Tu Horma", "Correo con tus ofertas nuevas", "Privacidad y datos"]
+        "Tu cuenta", "Tu Horma", "Tus compras", "Correo con tus ofertas nuevas",
+        "Privacidad y datos"]
     quien, resto = html.split(">Tu Horma</h2>")
     horma, datos = resto.split(">Privacidad y datos</h2>")
     assert 'id="salir"' in quien
@@ -37,7 +38,7 @@ def test_cuenta_dice_quien_eres_tu_horma_y_privacidad():
                   'href="/proveedores"', 'href="/condiciones"', 'href="/aviso-legal"'):
         assert trozo in datos, trozo
     assert "<details" not in datos   # sin plegar (RF-21.60)
-    assert "RF-19.14" in html   # el sitio de «Tus compras»
+    assert 'id="lista-compras"' in html   # «Tus compras» (RF-19.14)
     assert "ajustes-envio" not in html and "ajustes-entrevista" not in html
     js = _leer("configuracion.js")
     for trozo in ("formularioCodigo(", "/api/cuenta/baja", "/retirar", "/auth/logout"):

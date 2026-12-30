@@ -62,6 +62,10 @@ jobs:
         env:
           HORMA_PRUEBAS_DOCKER: "1"
         run: uv run pytest -q
+      - name: Pasos del envío en Chromium (RF-11.17b y 11.40; con el Chrome del ejecutor)
+        env:
+          HORMA_CHROMIUM_CANAL: chrome
+        run: uv run --extra navegador pytest -q -rs tests/test_s11_envio_f_pasos.py tests/test_s11_envio_j_pasos.py
       - name: Evals en simulado (prueban el harness y los umbrales de evals/umbrales.json; NO miden el modelo)
         run: |
           for set in ofertas fuentes perfil recomendacion red-teaming formulario retoque; do
