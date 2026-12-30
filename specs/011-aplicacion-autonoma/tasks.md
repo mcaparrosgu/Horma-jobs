@@ -348,11 +348,11 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     ofertas que añado», salen); sin sector, familia ni nivel, pasan; se puntúan dentro del tope de lo que Horma puntúa
     sola y, en el gratuito, quedan «Sin puntuar»; a los 30 días sin volver a llegar se cierran, y 30 días después se
     borran si no tienen candidatura.
-  *(30-dic, `tests/test_s11_t52_alertas_ver.py`. El tope de puntuar es el de las del catálogo (flujo `recomendar`), sin
-  test propio para las de alertas ni para el gratuito.)*
+  *(30-dic, `tests/test_s11_t52_alertas_ver.py` y `test_s11_t52_alertas_puntuar.py`. El tope de puntuar es el de las del
+  catálogo (flujo `recomendar`).)*
 
   **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan T55, T53, T54, la política (D-311) y T56, en ese
-  orden (T54a, capturas de Mar, sin llegar; avisa la coordinadora). De T52 no queda nada salvo el test dicho arriba.
+  orden (T54a, capturas de Mar, sin llegar; avisa la coordinadora).
   - **T55:** la 0075 ya trae los tipos `alerta_sin_ofertas` y `alerta_tope`. Falta su texto en `web/alertas.py`
     (`_formato`), mirar si Admin nombra los tipos, avisar en `services/correo.py` (portal reconocido y ninguna oferta:
     portal y tamaño, sin datos personales) y el tope de 200 al día por usuaria en `services/alertas.guardar`.
