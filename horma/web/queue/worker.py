@@ -757,10 +757,10 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
             with sesion() as s:
                 repo_tareas.registrar_llamadas(s, tarea["id"], [ll])
                 repo_tareas.sumar_coste(s, tarea["id"], ll.coste)
-                if trazada is not None and ll.textos is not None:
+                if trazada is not None and ll.traza is not None:
                     try:   # RF-17.59: si la traza falla, el gasto ya está y la candidatura sigue
                         with s.begin_nested():
-                            repo_trazas.guardar(s, usuaria, trazada, *ll.textos)
+                            repo_trazas.guardar(s, usuaria, trazada, *ll.traza)
                     except Exception as e:  # noqa: BLE001
                         log.error("no se pudo guardar la traza de una llamada (%s)", type(e).__name__)
         except Exception as e:  # noqa: BLE001 - no se pierde: se guarda al terminar
