@@ -397,7 +397,7 @@ function borrarEsta() {
         const r = await api(`/api/candidaturas/${ID}`, { metodo: "DELETE" });
         if (r.ok) location.href = "/candidaturas";
         else avisar(r.motivo, true);
-      }, "secundario"),
+      }, "secundario peligro"),
       boton("Cancelar", () => { while (caja.children.length > 1) caja.lastChild.remove(); abrir.hidden = false; }, "secundario"),
     );
   }, "secundario");
