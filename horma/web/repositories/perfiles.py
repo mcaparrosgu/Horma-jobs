@@ -339,6 +339,23 @@ def marcar_visto(s: Session, usuaria_id: int, clave: str, huella: str) -> None:
         {"u": usuaria_id, "c": clave, "h": huella})
 
 
+# --- llegada de las alertas de empleo (spec 011, RF-11.36j) -------------------------------------
+# Van en `avisos_vistos`: `alerta:<portal>` guarda cuándo llegó la última y `alerta-vista:<portal>`, que ya
+# se enseñó «Ya llega tu alerta».
+def anotar_llegada(s: Session, usuaria_id: int, portal: str) -> bool:
+    """Devuelve si es la primera alerta de ese portal."""
+    return s.execute(text(
+        "insert into avisos_vistos (usuaria_id, clave, huella) values (:u, :c, 'si') "
+        "on conflict (usuaria_id, clave) do update set creado_en = now() returning (xmax = 0)"),
+        {"u": usuaria_id, "c": f"alerta:{portal}"}).scalar_one()
+
+
+def llegadas_de_alertas(s: Session) -> dict:
+    """clave -> fecha, de las dos claves de arriba."""
+    consulta = text("select clave, creado_en from avisos_vistos where clave like 'alerta%'")
+    return dict(s.execute(consulta).all())
+
+
 def longitud_cv(s: Session) -> str | None:
     return s.execute(text("select longitud_cv from ajustes_perfil")).scalar()
 

@@ -135,7 +135,7 @@ Estado actual. La historia de cada fase está en su spec.
 - `candidatura` se para antes de `entregar`, sin puntos de control: al aprobar la usuaria se reanuda con el texto de la fila y los PDF quedan fijos; una preparación cortada empieza de cero (RF-10.19).
 - Un solo juez (`juez-candidatura`) revisa CV y carta, con una vuelta como máximo (3-5 llamadas por candidatura): `tools/comprobaciones.py` clasifica cada fallo y decide si no se hace nada, se retoca la frase (`retocador`, sin tocar el resto; si el retoque rompe la veracidad, no se empalma) o se rehace el documento; tras la vuelta, el juez relee solo lo tocado; revisa también la coherencia y que no suene a IA. `validar_cv` y `muletillas_ia` son código, sin modelo.
 - La candidatura separa `estado` (la máquina, que solo cambia la usuaria; desde el paso 10, también un envío
-  real confirmado o un correo de la empresa, con «Deshacer», D-355) y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
+  real confirmado o un correo de la empresa, con «Deshacer») y `preparacion` (`lista` o `pendiente_de_ti`). Lo que edita en una candidatura se queda en esa candidatura. Los errores de trazabilidad y del juez son avisos junto a su frase; pulsar Aprobar cuenta como revisarlos.
 - La respuesta de la empresa se marca con dos botones («Me han llamado», «Me han rechazado»).
 
 **Gasto, seguridad y vigilancia**

@@ -18,6 +18,7 @@ ESTATICOS = Path(__file__).resolve().parent.parent / "static"
 PAGINAS = {"/politica-nueva": "politica-nueva.html", "/perfil": "perfil.html",
            "/ofertas": "ofertas.html", "/cuenta": "configuracion.html",
            "/envio-automatico": "envio-automatico.html",
+           "/alertas-de-empleo": "alertas-empleo.html",
            "/candidaturas": "candidaturas.html",
            "/candidaturas/{candidatura_id}": "candidatura.html"}
 
