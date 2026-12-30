@@ -60,6 +60,32 @@ def devolver_lote(s: Session, lote_id: str) -> int:
                           "where analisis='en_lote' and lote_id=:l"), {"l": lote_id}).rowcount
 
 
+def anotar_por_borrar(s: Session, lote_id: str, cancelar: bool = False) -> None:
+    """Anota un lote para borrarlo (RF-17.45); con `cancelar`, se cancela antes si sigue en marcha. Anotar
+    otra vez no quita un `cancelar` ya pedido."""
+    s.execute(text("insert into lotes_por_borrar (lote_id, cancelar) values (:l, :c) "
+                   "on conflict (lote_id) do update set cancelar = lotes_por_borrar.cancelar or :c"),
+              {"l": lote_id, "c": cancelar})
+
+
+def por_borrar(s: Session) -> list[tuple[str, bool, float]]:
+    """Cada lote anotado, si hay que cancelarlo y las horas que lleva anotado."""
+    return [(i, c, float(h)) for i, c, h in s.execute(text(
+        "select lote_id, cancelar, extract(epoch from now() - creado_en) / 3600 from lotes_por_borrar "
+        "order by creado_en, lote_id"))]
+
+
+def quitar_por_borrar(s: Session, lote_id: str) -> None:
+    s.execute(text("delete from lotes_por_borrar where lote_id = :l"), {"l": lote_id})
+
+
+def conocidos(s: Session) -> set[str]:
+    """Los lotes que Horma tiene anotados: en camino o por borrar."""
+    return set(s.execute(text(
+        "select lote_id from ofertas where analisis='en_lote' and lote_id is not null "
+        "union select lote_id from lotes_por_borrar")).scalars())
+
+
 def gasto_de_hoy(s: Session) -> float:
     """El del analizador de catálogo (llamadas sin tarea) y el de Apify, en el día natural de Madrid."""
     return float(s.execute(text(

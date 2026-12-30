@@ -3,6 +3,7 @@ se
 valida y se registra como siempre (RT-03 y RT-06)."""
 import json
 from dataclasses import replace
+from datetime import datetime
 from typing import Protocol
 
 from horma.llm.gateway import _modelo_real
@@ -21,6 +22,15 @@ class ClienteLotes(Protocol):
 
     def recoger(self, lote_id: str) -> dict[str, Respuesta | None] | None:
         """None si aún no ha terminado; si no, la respuesta de cada petición (None si falló)."""
+
+    def cancelar(self, lote_id: str) -> None:
+        """Pide cancelar un lote en marcha; si ya terminó o ya no existe, no hace nada."""
+
+    def borrar(self, lote_id: str) -> bool:
+        """Borra el lote de Anthropic. False si aún no ha terminado; si ya no existe, True (RF-17.45)."""
+
+    def listar(self) -> list[tuple[str, datetime]]:
+        """Todos los lotes del espacio, con su fecha de creación."""
 
 
 def precios(modelo: str) -> tuple[float, float]:

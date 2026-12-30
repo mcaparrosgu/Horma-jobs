@@ -792,8 +792,18 @@ def _programadas(engine: Engine, reloj: Callable[[], datetime]) -> None:
 
 
 def _lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
-    if ajustes().horma_ingesta_lotes and (cliente := lotes.cliente_por_defecto()):
-        lotes.avanzar(engine, cliente)
+    if cliente := lotes.cliente_por_defecto():
+        if ajustes().horma_ingesta_lotes:
+            lotes.avanzar(engine, cliente)
+        lotes.borrar_pendientes(engine, cliente)   # lo anotado se borra aunque no se mande más (RF-17.45)
+
+
+def _barrido_lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
+    """Una vez al día, los lotes de Anthropic que Horma no tiene anotados (RF-17.45). Solo con los lotes de
+    las usuarias encendidos: cuenta con que el espacio de Anthropic es solo de este Horma."""
+    if ajustes().lotes_usuarias and (cliente := lotes.cliente_por_defecto()):
+        if n := lotes.barrido(engine, cliente):
+            log.info("Barrido de lotes: %s sin anotar, a cancelar y borrar", n)
 
 
 def _vigia(engine: Engine, reloj: Callable[[], datetime]) -> None:
@@ -884,6 +894,7 @@ PERIODICAS = (
     Periodica("cobro", 1800114, lambda: _MINUTOS, _cobro, "No se pudieron revisar las compras"),
     Periodica("correo_ofertas", 1800115, lambda: _MINUTOS, _correo_ofertas,
               "No se pudo preparar el correo de ofertas"),
+    Periodica("barrido_lotes", 1800116, lambda: _DIA, _barrido_lotes, "No se pudo hacer el barrido de lotes"),
 )
 CERROJOS = {p.nombre: p.cerrojo for p in PERIODICAS}
 _POR_NOMBRE = {p.nombre: p for p in PERIODICAS}
