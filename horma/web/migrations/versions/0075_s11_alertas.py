@@ -2,19 +2,19 @@
 repiten por usuaria; y los dos avisos de RF-11.36h.
 
 Revision ID: 0075
-Revises: 0070
+Revises: 0080
 """
 from alembic import op
 
 revision = "0075"
-down_revision = "0070"  # al fusionar, la última que haya en main
+down_revision = "0080"  # la última que haya en main al fusionar
 branch_labels = None
 depends_on = None
 
-# La lista de la 0070. Si al fusionar `main` la amplió otra migración (la 0080), se conservan sus valores.
+# La lista de la 0080 (la 0070 más el aviso de un lote que no se pudo borrar).
 ALERTAS = ("'gasto_dia', 'tasa_errores', 'ingesta_caida', 'ingesta_pausa', 'pdf_ilegible', 'envio_pausa', "
            "'envio_tanda', 'envio_buzon', 'envio_limite', 'envio_rebote', 'tope_usuarias', 'envio_avisame', "
-           "'cobro_importe', 'cobro_devolucion', 'cobro_disputa', 'cobro_pdf'")
+           "'cobro_importe', 'cobro_devolucion', 'cobro_disputa', 'cobro_pdf', 'ingesta_lote_sin_borrar'")
 DE_ALERTAS = "'alerta_sin_ofertas', 'alerta_tope'"
 # La purga de la 0035 (RF-14.19): la del catálogo, cerrada hace 30 días o excluida.
 DEL_CATALOGO = ("usuaria_id IS NULL AND (cerrada_en < now() - interval '30 days' "

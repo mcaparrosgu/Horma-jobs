@@ -107,7 +107,7 @@ def bd_limpia(request, motor_migrador):
                        "calificaciones_fuente, ejecuciones_ingesta, claves_api, cv_archivos, perfiles, "
                        "preferencias, cv_base, matches, candidaturas, candidatura_eventos, "
                        "cv_base_versiones, alertas, "
-                       "exclusiones_ingesta, informes_vigia, portales_envio, codigos_pase "
+                       "exclusiones_ingesta, informes_vigia, portales_envio, codigos_pase, lotes_por_borrar "
                        "RESTART IDENTITY CASCADE"))
         c.execute(text("update ajustes_sistema set valor = fabrica"))
         sembrar_fuentes(c)

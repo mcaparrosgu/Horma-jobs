@@ -539,6 +539,18 @@ function lineasDeUso(u) {
   return lineas;
 }
 
+// Lo que sale bajo la lista de Ofertas (RF-17.13 y 17.43): con ofertas en un lote, cuántas faltan; si no, y solo con lo
+// que Horma hace sola agotado, que seguimos mañana.
+function textoBajoLaLista(u, pendientes) {
+  if (!u) return "";
+  if (u.en_lote > 0) {
+    return u.en_lote === 1
+      ? "Estamos puntuando 1 oferta más: suele estar en una hora. Para ver ya su compatibilidad, ábrela y pulsa «Puntuar ahora»."
+      : `Estamos puntuando ${u.en_lote} ofertas más: suelen estar en una hora. Para ver ya la compatibilidad de una, ábrela y pulsa «Puntuar ahora».`;
+  }
+  return pendientes && u.puntuar_sola_agotado && !u.margen ? USO.masManana : "";
+}
+
 // Sin margen del día o del periodo (RF-17.17): el mensaje que sale en Ofertas, Candidaturas y Perfil.
 function textoDeMargen(u) {
   if (!u.margen) return "";

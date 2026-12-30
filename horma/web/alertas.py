@@ -26,6 +26,9 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
         return "La ingesta trae mucho menos", f"{valor:.0f} ofertas (venía trayendo {umbral:.0f})"
     if tipo == "ingesta_pausa":
         return "Fuente de ingesta en pausa", f"{valor:.0f} pasadas fallidas seguidas"
+    if tipo == "ingesta_lote_sin_borrar":
+        return ("Un lote de Anthropic sin borrar",
+                f"{valor:.0f} lote(s) llevan más de {umbral:.0f} h sin borrarse")
     if tipo == "pdf_ilegible":
         return "Un PDF no se lee bien", f"{valor:.0f} PDF con fallos graves de lectura"
     if tipo == "envio_pausa":
