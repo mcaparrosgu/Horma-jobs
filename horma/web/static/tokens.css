@@ -76,6 +76,8 @@
   --tag-l: 0.25;
   --tag-c: 0.02;
   --focus: 3px solid var(--ink);
+  --sombra-borde: rgb(0 0 0 / 0.18);   /* sombra del borde que oculta una tabla desplazable */
+  --scrim: rgb(0 0 0 / 0.55);   /* velo de las ventanas: negro en los dos temas, oscurece siempre */
 }
 
 @media (prefers-color-scheme: dark) {

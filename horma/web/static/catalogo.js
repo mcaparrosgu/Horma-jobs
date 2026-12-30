@@ -36,7 +36,7 @@ function botonCalificar(url) {
 function tarjeta(o) {
   const li = nodo("li", null, "tarjeta");
   li.append(etiquetas(o));
-  if (o.propia) li.append(nodo("span", "Añadida por una usuaria", "estado bien"));
+  if (o.propia) li.append(nodo("span", "Añadida por un usuario", "estado bien"));
   if (o.fuente_desconocida) li.append(nodo("span", textoFuenteDesconocida(o), "estado apagado"));
   li.append(nodo("h3", o.titulo || "Oferta sin procesar todavía"));
   const detalle = [o.empresa, o.ubicacion, o.contrato].filter(Boolean).join(" · ");
