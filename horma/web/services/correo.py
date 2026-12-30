@@ -12,7 +12,7 @@ from sqlalchemy import Engine, text
 from horma.config import Ajustes, ajustes
 from horma.tools.alertas.reconocer import reconocer
 from horma.tools.emparejar_correo import emparejar
-from horma.web import alertas
+from horma.web import alertas, correo_usuaria
 from horma.web.buzon import crear
 from horma.web.buzon.base import Buzon, Correo, componer_copia, leer_correo
 from horma.web.canales.guardia import EnvioBloqueado, exigir_correo
@@ -71,6 +71,8 @@ def _de_una(engine: Engine, buzon: Buzon, clave: str, crudo: bytes, correo: Corr
         ofertas = alertas_empleo.leer(portal, crudo) if portal else []
         if ofertas:
             alertas_empleo.guardar(engine, usuaria_id, ofertas, a.limite_alertas_dia)
+            if alertas_empleo.llegada(engine, usuaria_id, portal) and destino:   # RF-11.36j
+                correo_usuaria.enviar(destino, *alertas_empleo.texto_de_llegada(portal, a.horma_dominio), a)
         elif portal:   # cambió el diseño del portal o no es una alerta (RF-11.36h): solo portal y tamaño
             _avisar(engine, "alerta_sin_ofertas", len(crudo) / 1024, 0, portal)
         copiado = not ofertas and _copiar(engine, buzon, crudo, correo, direccion, destino, copias, a)

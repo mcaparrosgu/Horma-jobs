@@ -166,6 +166,14 @@ Las alertas (bloque I, T50 a T56, con T54a), seguir las respuestas (T37, T38 y T
   textos juntos.
 - **Las ofertas de alertas** no entran en el envío solo (RF-11.36f) ni en el correo de ofertas nuevas (spec 015): ya las
   conoce por su portal (30-dic).
+- **T54 (30-dic; D-262):**
+  - «Tu dirección de Horma» y «Trae tus alertas» van en su página, «Alertas de empleo», enlazada en una línea de
+    «Tu Horma», en Cuenta (como «Envío automático»).
+  - La dirección se crea con el correo de contacto puesto: sin él no habría adónde copiar el código de Gmail.
+  - «Ya llega tu alerta de <portal>» sale una vez por correo y una vez al abrir la página, con la primera alerta que
+    trae ofertas. La fecha de la última queda en `avisos_vistos`, sin tabla nueva.
+  - En Outlook la regla es «Redirigir a»: «Reenviar a» cambia el remitente y la alerta no se reconocería.
+  - Las capturas de T54a se añaden a la guía cuando lleguen, cada una con su texto alternativo.
 
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real (el primer portal y sus condiciones, en el bloque J); escribir a empresas por correo (RES-05); confirmar las primeras

@@ -13,6 +13,7 @@ from horma.tools.regla_envio import TOPE_MAXIMO
 from horma.web.auth.sesion import exigir_admin, exigir_csrf, usuaria_actual
 from horma.web.cifrado import SinClave
 from horma.web.routers.ingesta import admin_o_ingesta
+from horma.web.services import alertas as alertas_empleo
 from horma.web.services import aplicar as pasos
 from horma.web.services import envios as servicio
 from horma.web.services import portales, respuestas, tanda
@@ -115,6 +116,11 @@ PUESTOS = Query(default=None)
 def entran(request: Request, minimo: int | None = None, puesto: list[str] | None = PUESTOS,
            usuaria_id: int = Depends(usuaria_actual)):
     return {"ofertas": servicio.que_entraria(request.app.state.engine, usuaria_id, minimo, puesto)}
+
+
+@router.get("/api/alertas")
+def alertas(request: Request, usuaria_id: int = Depends(usuaria_actual)):
+    return alertas_empleo.estado(request.app.state.engine, usuaria_id)
 
 
 @router.post("/api/envio/direccion", dependencies=CSRF)
