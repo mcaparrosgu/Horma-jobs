@@ -227,6 +227,15 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     buscas» no repite las del lote; a las 24 h vuelven a «Sin puntuar» sin llamar al modelo; con un perfil nuevo mientras
     tanto, las notas no salen como del perfil nuevo; tras pedir la baja no se guarda nada y el lote se cancela y se borra;
     otra tarea de la misma usuaria corre con un lote en marcha; gratuito, «Cómo escribes» y «Preparar mañana», en vivo.
+  - **Relevo (30-dic, tras T22; sin código de T23):** `puntuar-lotes` en `706b4f63`, con `main` traído. La **0080** (T22) solo
+    trae `lotes_por_borrar` y el tipo de alerta; no está en `main`, así que T23 puede ampliarla (tareas: estado `en_lote`, `lote`
+    jsonb; `ajustes_sistema.puntuar_dias_activa`; `GRANT UPDATE (ultima_entrada)`; las tres funciones de gasto con el estimado;
+    `pedir_baja_cuenta`) o abrir la 0081 si la 0080 ya se fusionó. La 0076 ya tiene `primeras_notas_en` y las dos columnas de
+    `llm_llamadas`. Para anotar lotes de usuarias: `repo.anotar_por_borrar(s, lote_id, cancelar=…)` y `ClienteLotes` ya tiene
+    `cancelar`, `borrar` y `listar`; el barrido (`barrido`) debe contar también los lotes de las `tareas` en lote como
+    «conocidos» (`repositories/lotes.conocidos`). `worker._lotes` ya corre aunque la ingesta por lotes esté apagada. Orden
+    sugerido: puerta (`gateway`: sacar la preparación de la entrada) → `puntuar_lote` y `en_lote` → topes SQL → recogida y baja
+    → disparadores. En local hace falta `uv sync --system-certs` (faltaba `stripe`).
 - [ ] T24 — Lo que ve (RF-17.43).
   - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
     no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.
