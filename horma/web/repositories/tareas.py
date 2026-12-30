@@ -1,3 +1,5 @@
+import json
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -104,3 +106,20 @@ def avanzar(s: Session, tarea_id: int, progreso: int) -> None:
     """El avance nunca baja (RF-8.7)."""
     s.execute(text("update tareas set progreso = greatest(progreso, :p), actualizada_en = now() "
                    "where id = :i"), {"i": tarea_id, "p": max(0, min(100, int(progreso)))})
+
+
+# --- Lotes de puntuar (spec 017, T23) ------------------------------------------------------------------
+
+
+def poner_en_lote(s: Session, tarea_id: int, lote: dict) -> None:
+    """La tarea ha mandado su lote y espera: `lote` lleva solo ids y números (RT-06)."""
+    s.execute(text("update tareas set estado = 'en_lote', lote = cast(:l as jsonb), actualizada_en = now() "
+                   "where id = :i"), {"i": tarea_id, "l": json.dumps(lote)})
+
+
+def ofertas_en_lote(s: Session) -> list[int]:
+    """Las ofertas de los lotes de puntuar en marcha de la usuaria en curso (RLS): no se mandan otra vez
+    (RF-17.42)."""
+    return list(s.execute(text(
+        "select distinct jsonb_array_elements_text(jsonb_array_elements(lote -> 'ofertas'))::int "
+        "from tareas where estado = 'en_lote' and tipo = 'puntuar_lote'")).scalars())

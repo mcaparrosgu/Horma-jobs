@@ -240,6 +240,10 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     `lotes.peticion_de_usuaria` (dentro de `contexto.de_usuaria`; test `test_s17_t23_puerta.py`). PR en borrador #78. Falta, en
     orden: `puntuar_lote` y `en_lote` (la recogida repite `preparar` con el mismo contexto y `YaRespondida`; el reintento de citas
     de `flows/recomendar.py` usa el proveedor normal) → topes SQL → recogida y baja → disparadores.
+  - **Avance 2 (30-dic):** hecha `puntuar_lote` y `en_lote` (ampliada la **0080**: estado `en_lote` y `tareas.lote` jsonb;
+    `_PuntuarLote` en el worker: tandas de 30 por `peticion_de_usuaria`, id de petición = orden, `estado_final` en el cierre;
+    `repo_tareas.poner_en_lote` y `ofertas_en_lote`). Aún sin topes (ni la reserva en el margen) y sin quien la encole; no
+    hay recogida. Falta: topes SQL → recogida y baja → disparadores.
 - [ ] T24 — Lo que ve (RF-17.43).
   - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
     no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.
