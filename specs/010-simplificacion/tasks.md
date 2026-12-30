@@ -113,7 +113,7 @@ El estado de cada bloque está en [specs/index.md](../index.md); aquí solo van 
   y casos de carta en `evals/cv`.
   - **Test (simulado):** el prompt trae la estructura de RF-10.3g y el ejemplo cumple `verificar_trazabilidad`.
     **Real:** eval `cv` en umbral y una candidatura que Mar lee.
-- [x] T36 — Repaso de simetría de todas las pantallas de la usuaria. *(Hecha a 1280 px; 390 px pendiente: ver el índice.)*
+- [x] T36 — Repaso de simetría de todas las pantallas de la usuaria. *(Hecha a 1280 px; 390 px, hecho el 30-dic en `repaso-390`, con las capturas de la CI.)*
   - **Navegador:** Perfil (vacío, leyendo, lleno), Ofertas, Candidaturas y Candidatura a 1280 y 390 px, en claro
     y en oscuro, mirando a propósito alineación y alturas.
 - [x] T37 — Cierre de S7: plan de pruebas, coherencia (spec, `index.md`, README) y prueba de Mar.

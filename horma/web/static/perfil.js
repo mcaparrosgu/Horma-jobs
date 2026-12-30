@@ -921,7 +921,7 @@ function tarjetaCv(c, _i, todos) {
   papelera.addEventListener("click", () => {
     fila.hidden = true;
     const conf = nodo("div", null, "fila editor");
-    const si = nodo("button", "Eliminar", "secundario");
+    const si = nodo("button", "Eliminar", "secundario peligro");
     si.type = "button";
     const no = nodo("button", "Cancelar", "secundario");
     no.type = "button";
@@ -959,7 +959,7 @@ function botonBorrarOriginal(c, li, fila) {   // RF-15.40: se borra el archivo; 
   boton.addEventListener("click", () => {
     fila.hidden = true;
     const conf = nodo("div", null, "fila editor");
-    const si = nodo("button", "Borrar", "secundario");
+    const si = nodo("button", "Borrar", "secundario peligro");
     si.type = "button";
     const no = nodo("button", "Cancelar", "secundario");
     no.type = "button";

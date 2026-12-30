@@ -17,7 +17,7 @@ def test_sin_menu_la_cabecera_va_fija_y_con_menu_no():
     assert ".cabecera:not(.cabecera-admin){ padding: 4px var(--pad-page-m) 0; min-height: 0; }" in movil
     assert ".cabecera:not(.con-menu){ position: sticky;" in movil
     assert "html:has(.con-menu){ scroll-padding-top: 0; }" in movil   # con menú, la barra va abajo (RF-21.12)
-    assert "html:has(.cabecera-admin){ scroll-padding-top: 160px; }" in movil   # la de admin, como antes
+    assert "html:has(.cabecera-admin){ scroll-padding-top: 168px; }" in movil   # la de admin (+8 px)
 
 
 def test_con_poca_altura_la_cabecera_no_va_fija():
