@@ -16,10 +16,14 @@ from horma.tools.normalizar import huella
 from horma.tools.normalizar_oferta import normalizar_oferta
 from horma.tools.normalizar_titulo import normalizar_titulo
 from horma.web import alertas as avisos
-from horma.web.db import sesion_sistema
+from horma.web.db import sesion_de, sesion_sistema
+from horma.web.repositories import contacto as repo_contacto
+from horma.web.repositories import envios as repo_envios
 from horma.web.repositories import ofertas as repo
+from horma.web.repositories import perfiles
 
 log = logging.getLogger("horma.alertas_empleo")
+PORTALES = {"indeed": "Indeed", "linkedin": "LinkedIn", "infojobs": "InfoJobs"}
 _CIFRA = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?\s*(k\b)?\s*(€)?", re.I)
 
 
@@ -56,6 +60,35 @@ def cruzar(engine: Engine) -> int:
     """El catálogo suele traerla más tarde que la alerta: lo repite el `worker` (RF-14.8)."""
     with sesion_sistema(engine) as s:
         return repo.cruzar_alertas(s)
+
+
+def llegada(engine: Engine, usuaria_id: int, portal: str) -> bool:
+    """Anota que ha llegado una alerta del portal con ofertas. Devuelve si es la primera (RF-11.36j)."""
+    with sesion_de(engine, usuaria_id) as s:
+        return perfiles.anotar_llegada(s, usuaria_id, portal)
+
+
+def texto_de_llegada(portal: str, dominio_web: str) -> tuple[str, str]:
+    """El correo de la primera alerta de un portal."""
+    asunto = f"Ya llega tu alerta de {PORTALES[portal]}"
+    donde = f" https://{dominio_web}/ofertas" if dominio_web else ""
+    return asunto, (f"{asunto}: sus ofertas están en Ofertas, con «De mis alertas».{donde}\n\n"
+                    "No tienes que hacer nada más: las siguientes entran solas.")
+
+
+def estado(engine: Engine, usuaria_id: int) -> dict:
+    """Lo que pinta «Alertas de empleo» (RF-11.36i y 11.36j)."""
+    with sesion_de(engine, usuaria_id) as s:
+        parte = repo_envios.direccion(s)
+        correo = repo_contacto.ver(s).correo
+        llegadas = perfiles.llegadas_de_alertas(s)
+    return {
+        "direccion": f"{parte}@{ajustes().horma_dominio_correo}" if parte else None,
+        "correo": correo,
+        "portales": {p: {"ultima": llegadas.get(f"alerta:{p}"),
+                         "nueva": f"alerta:{p}" in llegadas and f"alerta-vista:{p}" not in llegadas}
+                     for p in PORTALES},
+    }
 
 
 def _modalidad(sitio: str) -> str | None:
