@@ -297,7 +297,8 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     con la nota fuera de rango, el peor el 29), `adversarias` 0,75; `condiciones` 0,97, `citas` 0,98, `sin_rasgos` y
     `segunda_persona` 0,98; `orden`, `equidad` y revisor, 1,00. **No vale:** no pasa la puerta de RF-12.12, así que RF-17.50 manda
     **cerrar F1-E6** (D-117). No se repite la pasada; el `matcher` sigue en el modelo mayor. Producción sin cambios.
-    Queda el tramo 3 (esfuerzo medio, el modelo mayor), que no tiene «adelante» todavía.
+    **F1-E6 queda cerrada** y anotada en la 012 (T16) y en D-117. T26 sigue abierta solo por el tramo 3: sin «adelante» y sin
+    datos con desglose de los redactores (RF-17.50: se decide con más uso).
 - [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes:** la política publicada con las dos
   frases, ya aprobadas por Mar (D-389 y D-391), y la línea de la evaluación de impacto, comprobadas. Después, `LOTES_USUARIAS` en el servidor y
   un lote real con la cuenta de Mar, recogido y **comprobado en la consola de Anthropic que ya no está**.
