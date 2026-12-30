@@ -127,6 +127,7 @@ class Dependencias:
     tarea_id: int | None = None
     avanzar: Callable[[int], None] | None = None  # RF-8.7: sube el avance de la tarea (nunca baja)
     cliente_lotes: lotes_llm.ClienteLotes | None = None  # el de Anthropic si no se da (spec 017, T23)
+    restante: float | None = None  # USD que le caben a la tarea, entre su tope y su margen (RF-17.40)
 
 
 def con_avance(flujo, d: Dependencias, desde: int = 0):
@@ -412,16 +413,37 @@ class _PuntuarLote(_Recomendar):
         if not candidatas:
             return {"lote": None}
         perfil = copia_ciega(Perfil.model_validate(estado["perfil"]), con_taxonomia=True)
-        tandas = [candidatas[i:i + MAX_OFERTAS] for i in range(0, len(candidatas), MAX_OFERTAS)]
-        peticiones = [lotes_llm.peticion_de_usuaria(
-            Matcher, EntradaMatcher(perfil=perfil, ofertas=[OfertaCandidata.model_validate(c) for c in t]),
-            str(i)) for i, t in enumerate(tandas)]   # el identificador es el orden, nunca la usuaria
+
+        def armar(n: int) -> tuple[list[list[dict]], list[dict]]:
+            tandas = [candidatas[i:min(i + MAX_OFERTAS, n)] for i in range(0, n, MAX_OFERTAS)]
+            return tandas, [lotes_llm.peticion_de_usuaria(
+                Matcher, EntradaMatcher(perfil=perfil,
+                                        ofertas=[OfertaCandidata.model_validate(c) for c in t]),
+                str(i)) for i, t in enumerate(tandas)]   # el identificador es el orden, nunca la usuaria
+
+        def estimar(peticiones: list[dict]) -> float:
+            return round(sum(lotes_llm.estimar(p) for p in peticiones), 6)
+
+        # Solo las que caben (RF-17.40): las más parecidas primero; el estimado crece con cada oferta.
+        n = len(candidatas)
+        tandas, peticiones = armar(n)
+        if d.restante is not None and estimar(peticiones) > d.restante:
+            bajo, alto = 0, n   # `bajo` cabe (nada cabe siempre); `alto` no
+            while alto - bajo > 1:
+                medio = (bajo + alto) // 2
+                if estimar(armar(medio)[1]) <= d.restante:
+                    bajo = medio
+                else:
+                    alto = medio
+            if bajo == 0:
+                return {"lote": None}
+            tandas, peticiones = armar(bajo)
         cliente = d.cliente_lotes or lotes.cliente_por_defecto()
         if cliente is None:
             raise RuntimeError("Falta ANTHROPIC_API_KEY para mandar el lote.")
         lote_id = cliente.enviar(peticiones)
         return {"lote": {"id": lote_id, "ofertas": [[c["oferta_id"] for c in t] for t in tandas],
-                         "estimado": round(sum(lotes_llm.estimar(p) for p in peticiones), 6),
+                         "estimado": estimar(peticiones),
                          "version": estado["_version"], "huella": estado["_huella"],
                          "enviado": datetime.now(UTC).isoformat()}}
 
@@ -733,7 +755,7 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                     repo_tareas.avanzar(s2, tarea["id"], p)
 
             deps = Dependencias(proveedor, resolver, descargador, engine, tarea["entidad_id"], lector,
-                                usuaria, tarea["id"], avanzar, cliente_lotes)
+                                usuaria, tarea["id"], avanzar, cliente_lotes, restante)
             with contexto.de_usuaria(de_la_usuaria):   # RF-15.4: la puerta única tapa su nombre
                 estado = manejador.ejecutar(entrada, deps)
         except Exception as e:  # noqa: BLE001 - cualquier fallo cuenta como intento fallido

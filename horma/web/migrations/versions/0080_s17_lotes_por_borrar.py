@@ -1,7 +1,10 @@
 """Spec 017 (T22, RF-17.45): los lotes de Anthropic que hay que cancelar o borrar. Una fila por lote, solo
 para la sesión del sistema: no cuelga de ninguna cuenta ni lleva datos de nadie. Sirve también para T23, que
 suma el estado `en_lote` de las tareas y su columna `lote` (el id del lote, las ofertas de cada petición y lo
-estimado; solo ids y números).
+estimado; solo ids y números). Mientras una tarea está `en_lote`, lo estimado cuenta como gastado en el día,
+el periodo y lo que Horma hace sola (RF-17.40): `gastos_usuaria` y `gasto_hoy_usuaria` lo suman al coste; al
+volver el lote, la tarea pasa a `hecha` y cuenta lo real. También, los días de actividad de RF-17.39 (valor
+de Admin) y el permiso de la app para anotar cuándo entra la usuaria.
 
 Revision ID: 0080
 Revises: 0070
@@ -25,6 +28,35 @@ def _tipos_de_alerta(tipos: str) -> None:
                f"ADD CONSTRAINT alertas_tipo_check CHECK (tipo IN ({tipos}))")
 
 
+# Lo estimado de un lote en marcha, sumado al coste de su tarea (RF-17.40).
+RESERVA = "CASE WHEN t.estado = 'en_lote' THEN coalesce((t.lote ->> 'estimado')::numeric, 0) ELSE 0 END"
+
+
+def _gastos(con_reserva: bool) -> None:
+    coste = f"t.coste_acumulado + {RESERVA}" if con_reserva else "t.coste_acumulado"
+    op.execute(f"""
+    CREATE OR REPLACE FUNCTION gastos_usuaria(p_desde timestamptz)
+    RETURNS TABLE (usuaria integer, creada_en timestamptz, coste numeric, sola boolean)
+    LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+        SELECT coalesce(t.usuaria_id, o.usuaria_id), t.creada_en, {coste}, t.sola
+        FROM tareas t LEFT JOIN ofertas o
+            ON t.usuaria_id IS NULL AND t.tipo = 'procesar_oferta' AND o.id = t.entidad_id
+        WHERE t.creada_en >= p_desde AND coalesce(t.usuaria_id, o.usuaria_id) IS NOT NULL
+    $$;
+    CREATE OR REPLACE FUNCTION gasto_hoy_usuaria(p_usuaria integer) RETURNS numeric
+    LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+        SELECT CASE
+            WHEN current_setting('app.sistema', true) = 'on' OR app_usuaria() = p_usuaria THEN (
+                SELECT coalesce(sum({coste}), 0) FROM tareas t
+                WHERE (t.creada_en AT TIME ZONE 'Europe/Madrid')::date
+                      = (now() AT TIME ZONE 'Europe/Madrid')::date
+                  AND (t.usuaria_id = p_usuaria OR (t.tipo = 'procesar_oferta' AND t.entidad_id IN (
+                        SELECT o.id FROM ofertas o WHERE o.usuaria_id = p_usuaria))))
+            ELSE 0 END
+    $$;
+    """)
+
+
 def upgrade() -> None:
     op.execute("""
     CREATE TABLE lotes_por_borrar (
@@ -42,11 +74,17 @@ def upgrade() -> None:
     ALTER TABLE tareas DROP CONSTRAINT tareas_estado_check,
         ADD CONSTRAINT tareas_estado_check
         CHECK (estado IN ('pendiente', 'en_curso', 'en_lote', 'hecha', 'error'));
+    INSERT INTO ajustes_sistema (clave, valor, fabrica) VALUES ('puntuar_dias_activa', 3, 3);
+    GRANT UPDATE (ultima_entrada) ON usuarias TO horma_app;
     """)
+    _gastos(con_reserva=True)
 
 
 def downgrade() -> None:
+    _gastos(con_reserva=False)
     op.execute("""
+    REVOKE UPDATE (ultima_entrada) ON usuarias FROM horma_app;
+    DELETE FROM ajustes_sistema WHERE clave = 'puntuar_dias_activa';
     UPDATE tareas SET estado = 'error', motivo_error = 'lote retirado' WHERE estado = 'en_lote';
     ALTER TABLE tareas DROP CONSTRAINT tareas_estado_check,
         ADD CONSTRAINT tareas_estado_check CHECK (estado IN ('pendiente', 'en_curso', 'hecha', 'error'));
