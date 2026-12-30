@@ -176,7 +176,7 @@ label input.corto{ width: 7rem; }
   display: inline-block; font-size: var(--fs-label); font-weight: 600; padding: 2px 10px; background: var(--surface-2); border-radius: var(--radius-pill);
   margin: 0 0 0.4rem; color: var(--ink);
 }
-summary > .estado, legend > .estado{
+summary > .estado, legend > .estado, .pestana > .estado, .apartados-perfil .estado{
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-width: 26px; height: 22px; padding: 0 6px; margin: 0; line-height: 1; font-variant-numeric: tabular-nums;
 }
@@ -819,6 +819,10 @@ main.ancho.lectura{ max-width: 40rem; }
 @media (max-width: 600px){
   #lista-tareas > li > h3{ flex-basis: 100%; }
   #lista-tareas > li > .acciones-aviso{ flex: 1 1 100%; margin-top: 4px; }
+  #lista-tareas .acciones-aviso > .boton-texto{ padding-inline: 0; justify-content: flex-start; text-align: left; }   /* enlaces de texto, a la izquierda con la tarea */
+  .contacto > .linea{ flex-wrap: wrap; }   /* «Modificar» baja a su línea si el correo no deja sitio */
+  .contacto > .linea > p{ flex-basis: 12rem; }
+  fieldset.grupo > .fila:has(> label.casilla){ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }   /* los días, en tres columnas */
   .fila.tipo-hueco{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tipo-hueco > span{ grid-column: 1 / -1; }
 }
