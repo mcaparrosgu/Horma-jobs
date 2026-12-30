@@ -338,10 +338,11 @@ def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[st
         "analisis, procesada_en, sin_texto_completo, fantasma, fraude, titulo, titulo_norm, empresa, "
         "ubicacion, modalidad, remoto, salario_minimo, salario_maximo, salario_moneda, salario_publicado, "
         "salario_rango, salario_anual_eur_min, salario_anual_eur_max, pais, municipio_ine, provincia_ine, "
-        "comunidad_ine, vigente_hasta) values (:u, :portal, :id_externo, :texto, :huella, :url, 'procesada', "
+        "comunidad_ine, huella_blanda, "
+        "vigente_hasta) values (:u, :portal, :id_externo, :texto, :huella, :url, 'procesada', "
         "'hecho', now(), true, false, false, :titulo, :titulo_norm, :empresa, :ubicacion, :modalidad, "
         ":remoto, :smin, :smax, :smon, :publicado, :rango, :anual_min, :anual_max, :pais, :municipio, "
-        ":provincia, :comunidad, now() + interval '30 days') "
+        ":provincia, :comunidad, :huella_blanda, now() + interval '30 days') "
         "on conflict (usuaria_id, alerta_portal, id_externo) where alerta_portal is not null do update set "
         "vista_ultima = now(), vigente_hasta = excluded.vigente_hasta, cerrada_en = null, "
         "motivo_cierre = null returning id, (xmax = 0) as nueva"), {"u": usuaria_id, **c}).one()
@@ -349,6 +350,28 @@ def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[st
         for campo, fragmento in origenes:
             s.execute(text("insert into origen (entidad, entidad_id, campo, fragmento) "
                            "values ('oferta', :i, :c, :f)"), {"i": fila.id, "c": campo, "f": fragmento})
+
+
+# La del catálogo que es la misma que la de la alerta `a`: por su id en Indeed y LinkedIn (con el dominio de
+# su enlace) y, si no, por la huella blanda en 30 días.
+_DEL_CATALOGO = ("select c.id from ofertas c where c.usuaria_id is null and c.estado = 'procesada' and "
+                 "c.cerrada_en is null and c.repetida_de is null and c.recomendable and ")
+_POR_ID = (_DEL_CATALOGO + "a.alerta_portal in ('indeed', 'linkedin') and c.id_externo = a.id_externo and "
+           r"c.url ~ ('^https://([a-z0-9-]+\.)?' || a.alerta_portal || '\.com/') order by c.id limit 1")
+_POR_HUELLA = (_DEL_CATALOGO + "c.huella_blanda = a.huella_blanda and "
+               "c.creada_en > now() - make_interval(days => :d) order by c.id limit 1")
+
+
+def cruzar_alertas(s: Session) -> int:
+    """RF-11.36e2 (D-307): la oferta de una alerta de los últimos 30 días que esté en el catálogo queda
+    repetida de ella. Devuelve cuántas. Solo en modo sistema."""
+    return s.execute(text(
+        "with casa as (select a.id, coalesce((" + _POR_ID + "), (" + _POR_HUELLA + ")) as otra "
+        "from ofertas a "
+        "where a.alerta_portal is not null and a.repetida_de is null and a.cerrada_en is null "
+        "and a.creada_en > now() - make_interval(days => :d)) update ofertas o set repetida_de = casa.otra "
+        "from casa where o.id = casa.id and casa.otra is not null"),
+        {"d": DIAS_HUELLA_BLANDA}).rowcount
 
 
 def borrar_texto_sin_copiar(s: Session, oferta_id: int) -> None:
