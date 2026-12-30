@@ -5,11 +5,12 @@ responsable salen de los ajustes del servidor, nunca del código."""
 from horma import config
 
 POLITICA = {
-    "version": "2026-12-26",
-    "fecha": "26 de diciembre de 2026",
-    "cambios": "Explica «Horma envía por ti» (en modo de prueba), tu dirección de Horma y la copia de lo que "
-               "llegue a ella, el archivo original de tu CV, los signos al dictar en «Tu entrevista» y qué "
-               "pasa con tu correo si pides que te avisemos cuando se pueda comprar.",
+    "version": "2026-12-30",
+    "fecha": "30 de diciembre de 2026",
+    "cambios": "Explica las alertas de empleo que reenvíes a tu dirección de Horma, el correo con tus "
+               "ofertas, que la IA lee la respuesta de una empresa para decirte qué contesta, cuánto "
+               "conserva Anthropic lo que le enviamos y que, con un pase, comparamos las ofertas nuevas "
+               "aunque no entres.",
 }
 
 # «Avísame» (spec 021, RF-21.50): lo que se enseña junto a la casilla y la versión que se guarda al confirmar.

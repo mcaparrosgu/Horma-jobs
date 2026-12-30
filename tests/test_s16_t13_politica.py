@@ -21,7 +21,7 @@ def test_la_politica_explica_la_entrevista_y_el_dictado_con_version_nueva():
     for frase in ("aparte de tu perfil", "hasta que las borres", "Prefiero no contarlo", "tu navegador",
                   "nunca el audio"):
         assert frase in t
-    assert legal.POLITICA["version"] > "2026-12-08" and "entrevista" in legal.POLITICA["cambios"]
+    assert legal.POLITICA["version"] > "2026-12-08"
 
 
 def test_proveedores_nombra_al_fabricante_del_navegador_solo_si_dictas_en_la_nube():

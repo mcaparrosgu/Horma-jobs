@@ -114,6 +114,8 @@ def _transicionar(s, usuaria_id: int, c: dict, destino: str, **datos) -> None:
 MOTIVO_CERRADA = "La oferta ya no está abierta: no se ha gastado nada."
 MOTIVO_PEGAR = ("No se ha podido leer la oferta original. Pega el texto o la dirección de la original, "
                 "o sigue con lo que hay.")
+MOTIVO_PEGAR_ALERTA = ("La alerta solo trae un resumen de la oferta. Pega el texto entero, o sigue con lo "
+                       "que hay.")
 
 
 def _texto_parcial(o: dict | None) -> str | None:
@@ -177,9 +179,11 @@ def crear(engine: Engine, usuaria_id: int, oferta_id: int, repetir: bool = False
                                         f"{previa['actualizado_en']:%d/%m/%Y} y se cerró{motivo}. "
                                         "Revisa Candidaturas > Cerradas o confirma para preparar otra.")
         o = None if con_extracto else repo_ofertas.para_original(s, oferta_id)
-        if o and o["sin_texto_completo"] and not o["propia"]:
+        if o and o["sin_texto_completo"] and (not o["propia"] or o["de_alerta"]):
             if o["cerrada"]:   # RF-13.37: sin llamar al modelo
                 raise ErrorCandidatura(409, MOTIVO_CERRADA)
+            if o["de_alerta"]:   # RF-11.36f: se pide el texto; el portal no se lee nunca
+                return {"pedir_texto": MOTIVO_PEGAR_ALERTA}
             url = _url_legible(engine, o) or ""
     if url is not None:
         if not url:

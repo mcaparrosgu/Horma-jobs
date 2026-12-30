@@ -448,7 +448,8 @@ async function verOriginal(id) {
   const o = r.datos;
   const v = ventanaOriginal();
   $("original-titulo").textContent = o.titulo || "Oferta sin título";
-  const origen = o.propia ? TEXTOS.anadidaPorTi : (o.atribucion || o.fuente || "Catálogo de Horma");
+  const origen = o.alerta_portal ? TEXTOS.deAlerta(o.alerta_portal)
+    : o.propia ? TEXTOS.anadidaPorTi : (o.atribucion || o.fuente || "Catálogo de Horma");
   const cuerpo = $("original-cuerpo");
   cuerpo.replaceChildren(
     nodo("p", [o.empresa || "Empresa sin indicar", origen].join(" · "), "suave"),
@@ -464,7 +465,11 @@ async function verOriginal(id) {
   if (o.sin_copiar) {
     cuerpo.append(nodo("p", TEXTOS.leelaEnLaWeb(o.empresa), "alerta"));
   } else {
-    if (o.sin_texto_completo) cuerpo.append(nodo("p", TEXTOS.extractoExplicado, "alerta"));
+    if (o.sin_texto_completo) {
+      const aviso = !o.resumen_de_alerta ? TEXTOS.extractoExplicado
+        : urlSegura(o.url) ? TEXTOS.resumenDeAlerta : TEXTOS.sinEnlaceAlerta(o.alerta_portal);
+      cuerpo.append(nodo("p", aviso, "alerta"));
+    }
     cuerpo.append(textoBonito(o.texto));
   }
   v.addEventListener("close", () => { if (disparador && disparador.isConnected) disparador.focus(); }, { once: true });

@@ -24,6 +24,15 @@ COLUMNAS_LISTA = (
     "o.usuaria_id is not null as propia, f.nombre as fuente")
 
 
+# La oferta `o` y las alertas (spec 011, RF-11.36): la de una alerta no cuenta como «Añadida por ti», y la del
+# catálogo que casa con una suya lleva su portal (la RLS solo le deja ver las suyas).
+COLUMNAS_ALERTA = (
+    "o.usuaria_id is not null and o.alerta_portal is null as propia, "
+    "o.alerta_portal is not null as resumen_de_alerta, "
+    "coalesce(o.alerta_portal, (select x.alerta_portal from ofertas x where x.repetida_de = o.id "
+    "and x.alerta_portal is not null order by x.id limit 1)) as alerta_portal")
+
+
 def _dominio(url: str | None) -> str | None:
     m = re.match(r"https?://([^/:?#]+)", url or "", re.I)
     return re.sub(r"^www\.", "", m.group(1).lower()) if m else None
@@ -232,10 +241,10 @@ def caducar_notas(s: Session, oferta_id: int) -> None:
 
 
 def vigencia_para_redactar(s: Session, oferta_id: int) -> dict:
-    """Lo que se mira antes de puntuar una o redactar (RF-14.20): las propias no caducan solas."""
+    """Lo que se mira antes de puntuar una o redactar (RF-14.20): las añadidas no caducan solas."""
     return dict(s.execute(text(
         "select usuaria_id is not null as propia, url, cerrada_en is not null "
-        "or (usuaria_id is null and (coalesce(vigente_hasta < now(), false) "
+        "or ((usuaria_id is null or alerta_portal is not null) and (coalesce(vigente_hasta < now(), false) "
         "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
         {"i": oferta_id}).mappings().one())
 
@@ -256,8 +265,10 @@ def para_original(s: Session, oferta_id: int) -> dict | None:
     """Lo que decide si se lee la original al preparar una candidatura (RF-13.36): dirección, marcas de
     extracto o «sin copiar», si es propia y si ya no está abierta."""
     f = s.execute(text(
-        "select usuaria_id is not null as propia, url, sin_texto_completo, sin_copiar, "
-        "cerrada_en is not null or (usuaria_id is null and (coalesce(vigente_hasta < now(), false) "
+        "select usuaria_id is not null as propia, alerta_portal is not null as de_alerta, url, "
+        "sin_texto_completo, sin_copiar, "
+        "cerrada_en is not null or ((usuaria_id is null or alerta_portal is not null) "
+        "and (coalesce(vigente_hasta < now(), false) "
         "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
         {"i": oferta_id}).mappings().first()
     return dict(f) if f else None
@@ -328,6 +339,66 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
                   {"i": oferta_id, "c": campo, "f": fragmento})
     heredar_analisis(s, oferta_id)  # sus repetidas ya agrupadas no pasan por el modelo (RF-14.13)
     borrar_texto_sin_copiar(s, oferta_id)
+
+
+def alertas_de_hoy(s: Session, usuaria_id: int) -> int:
+    """Las ofertas de alertas que le han entrado hoy (hora de Madrid). Solo en modo sistema."""
+    return s.execute(text(
+        "select count(*) from ofertas where usuaria_id = :u and alerta_portal is not null and "
+        "(creada_en at time zone 'Europe/Madrid')::date = (now() at time zone 'Europe/Madrid')::date"),
+        {"u": usuaria_id}).scalar_one()
+
+
+def tiene_alerta(s: Session, usuaria_id: int, portal: str, id_externo: str) -> bool:
+    return s.execute(text(
+        "select 1 from ofertas where usuaria_id = :u and alerta_portal = :p and id_externo = :i"),
+        {"u": usuaria_id, "p": portal, "i": id_externo}).first() is not None
+
+
+def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[str, str]]) -> bool:
+    """La oferta de una alerta (spec 011, RF-11.36d): privada de su dueña, «sin texto completo», ya procesada
+    y sin sector, familia ni nivel. Si ya la tenía, vuelve a abrirse 30 días. Devuelve si es nueva. Solo en
+    modo sistema."""
+    fila = s.execute(text(
+        "insert into ofertas (usuaria_id, alerta_portal, id_externo, texto_crudo, huella, url, estado, "
+        "analisis, procesada_en, sin_texto_completo, fantasma, fraude, titulo, titulo_norm, empresa, "
+        "ubicacion, modalidad, remoto, salario_minimo, salario_maximo, salario_moneda, salario_publicado, "
+        "salario_rango, salario_anual_eur_min, salario_anual_eur_max, pais, municipio_ine, provincia_ine, "
+        "comunidad_ine, huella_blanda, "
+        "vigente_hasta) values (:u, :portal, :id_externo, :texto, :huella, :url, 'procesada', "
+        "'hecho', now(), true, false, false, :titulo, :titulo_norm, :empresa, :ubicacion, :modalidad, "
+        ":remoto, :smin, :smax, :smon, :publicado, :rango, :anual_min, :anual_max, :pais, :municipio, "
+        ":provincia, :comunidad, :huella_blanda, now() + interval '30 days') "
+        "on conflict (usuaria_id, alerta_portal, id_externo) where alerta_portal is not null do update set "
+        "vista_ultima = now(), vigente_hasta = excluded.vigente_hasta, cerrada_en = null, "
+        "motivo_cierre = null returning id, (xmax = 0) as nueva"), {"u": usuaria_id, **c}).one()
+    if fila.nueva:
+        for campo, fragmento in origenes:
+            s.execute(text("insert into origen (entidad, entidad_id, campo, fragmento) "
+                           "values ('oferta', :i, :c, :f)"), {"i": fila.id, "c": campo, "f": fragmento})
+    return fila.nueva
+
+
+# La del catálogo que es la misma que la de la alerta `a`: por su id en Indeed y LinkedIn (con el dominio de
+# su enlace) y, si no, por la huella blanda en 30 días.
+_DEL_CATALOGO = ("select c.id from ofertas c where c.usuaria_id is null and c.estado = 'procesada' and "
+                 "c.cerrada_en is null and c.repetida_de is null and c.recomendable and ")
+_POR_ID = (_DEL_CATALOGO + "a.alerta_portal in ('indeed', 'linkedin') and c.id_externo = a.id_externo and "
+           r"c.url ~ ('^https://([a-z0-9-]+\.)?' || a.alerta_portal || '\.com/') order by c.id limit 1")
+_POR_HUELLA = (_DEL_CATALOGO + "c.huella_blanda = a.huella_blanda and "
+               "c.creada_en > now() - make_interval(days => :d) order by c.id limit 1")
+
+
+def cruzar_alertas(s: Session) -> int:
+    """RF-11.36e2 (D-307): la oferta de una alerta de los últimos 30 días que esté en el catálogo queda
+    repetida de ella. Devuelve cuántas. Solo en modo sistema."""
+    return s.execute(text(
+        "with casa as (select a.id, coalesce((" + _POR_ID + "), (" + _POR_HUELLA + ")) as otra "
+        "from ofertas a "
+        "where a.alerta_portal is not null and a.repetida_de is null and a.cerrada_en is null "
+        "and a.creada_en > now() - make_interval(days => :d)) update ofertas o set repetida_de = casa.otra "
+        "from casa where o.id = casa.id and casa.otra is not null"),
+        {"d": DIAS_HUELLA_BLANDA}).rowcount
 
 
 def borrar_texto_sin_copiar(s: Session, oferta_id: int) -> None:
@@ -487,15 +558,17 @@ def titulo_y_familia(s: Session, oferta_id: int) -> tuple[str | None, str | None
 
 
 def hay_propias(s: Session) -> bool:
-    """¿La usuaria de la sesión tiene ofertas propias ya procesadas? (la RLS deja ver solo las suyas)"""
-    return s.execute(text("select 1 from ofertas where usuaria_id is not null and estado = 'procesada' "
-                          "limit 1")).first() is not None
+    """¿La usuaria de la sesión tiene ofertas añadidas ya procesadas? (la RLS deja ver solo las suyas; las de
+    alertas se puntúan como las del catálogo, RF-11.36e)"""
+    return s.execute(text("select 1 from ofertas where usuaria_id is not null and alerta_portal is null "
+                          "and estado = 'procesada' limit 1")).first() is not None
 
 
 def propias_sin_nota(s: Session, usuaria_id: int, huella: str, limite: int) -> list[int]:
     """Las propias procesadas que aún no tienen nota para esa huella del perfil (RF-10.10c)."""
     return list(s.execute(text(
-        "select o.id from ofertas o where o.usuaria_id = :u and o.estado = 'procesada' "
+        "select o.id from ofertas o where o.usuaria_id = :u and o.alerta_portal is null "
+        "and o.estado = 'procesada' "
         "and not exists (select 1 from matches m where m.oferta_id = o.id and m.huella_perfil = :h) "
         "and not exists (select 1 from descartes d where d.oferta_id = o.id) "
         "order by o.id limit :l"), {"u": usuaria_id, "h": huella, "l": limite}).scalars())
@@ -541,7 +614,8 @@ def propias(s: Session, usuaria_id: int, limite: int = 10) -> list[dict]:
     """Las ofertas añadidas por la usuaria, de la más nueva a la más antigua."""
     filas = s.execute(text(
         f"select {COLUMNAS_LISTA} from ofertas o left join fuentes f on f.id = o.fuente_id "
-        "where o.usuaria_id = :u order by o.id desc limit :l"), {"u": usuaria_id, "l": limite}).mappings().all()  # noqa: E501
+        "where o.usuaria_id = :u and o.alerta_portal is null order by o.id desc limit :l"),
+        {"u": usuaria_id, "l": limite}).mappings().all()
     return [dict(f) for f in filas]
 
 
@@ -559,7 +633,7 @@ def progreso_de_analisis(s: Session, ids: list[int]) -> dict[int, int]:
 def original(s: Session, oferta_id: int) -> dict | None:
     """El texto completo y su origen; la URL solo si es http(s) (RF-8.3b)."""
     f = s.execute(text(
-        "select o.titulo, o.empresa, o.atribucion, o.usuaria_id is not null as propia, "
+        f"select o.titulo, o.empresa, o.atribucion, {COLUMNAS_ALERTA}, "
         "o.fecha_publicacion, o.url, case when o.sin_copiar then '' else o.texto_crudo end as texto, "
         "f.nombre as fuente, o.sin_texto_completo, o.sin_copiar, o.empleo_publico "
         "from ofertas o left join fuentes f on f.id = o.fuente_id where o.id = :i"),
@@ -568,7 +642,8 @@ def original(s: Session, oferta_id: int) -> dict | None:
         return None
     url = f["url"] if f["url"] and f["url"].lower().startswith(("http://", "https://")) else None
     return {"titulo": f["titulo"], "empresa": f["empresa"], "atribucion": f["atribucion"],
-            "fuente": f["fuente"], "propia": f["propia"], "fecha_publicacion": f["fecha_publicacion"],
+            "fuente": f["fuente"], "propia": f["propia"], "alerta_portal": f["alerta_portal"],
+            "resumen_de_alerta": f["resumen_de_alerta"], "fecha_publicacion": f["fecha_publicacion"],
             "url": url, "texto": f["texto"], "sin_texto_completo": f["sin_texto_completo"],
             "sin_copiar": f["sin_copiar"],
             "empleo_publico": f["empleo_publico"]}
