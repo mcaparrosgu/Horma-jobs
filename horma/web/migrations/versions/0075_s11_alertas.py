@@ -16,6 +16,9 @@ ALERTAS = ("'gasto_dia', 'tasa_errores', 'ingesta_caida', 'ingesta_pausa', 'pdf_
            "'envio_tanda', 'envio_buzon', 'envio_limite', 'envio_rebote', 'tope_usuarias', 'envio_avisame', "
            "'cobro_importe', 'cobro_devolucion', 'cobro_disputa', 'cobro_pdf'")
 DE_ALERTAS = "'alerta_sin_ofertas', 'alerta_tope'"
+# La purga de la 0035 (RF-14.19): la del catálogo, cerrada hace 30 días o excluida.
+DEL_CATALOGO = ("usuaria_id IS NULL AND (cerrada_en < now() - interval '30 days' "
+                "OR motivo_cierre = 'excluida')")
 
 
 def _tipos_de_alerta(tipos: str) -> None:
@@ -31,15 +34,15 @@ def upgrade() -> None:
     op.execute("CREATE INDEX ofertas_catalogo_externo_idx ON ofertas (id_externo) "
                "WHERE usuaria_id IS NULL AND id_externo IS NOT NULL")   # el cruce con las alertas
     # La purga (RF-11.36e) borra también las suyas de alertas, ya cerradas y sin candidatura.
-    op.execute("CREATE POLICY caducada_alerta ON ofertas FOR DELETE USING (app_sistema() AND "
-               "alerta_portal IS NOT NULL AND cerrada_en < now() - interval '30 days')")
+    op.execute(f"ALTER POLICY caducada ON ofertas USING (app_sistema() AND (({DEL_CATALOGO}) "
+               "OR (alerta_portal IS NOT NULL AND cerrada_en < now() - interval '30 days')))")
     _tipos_de_alerta(f"{ALERTAS}, {DE_ALERTAS}")
 
 
 def downgrade() -> None:
     op.execute(f"DELETE FROM alertas WHERE tipo IN ({DE_ALERTAS})")
     _tipos_de_alerta(ALERTAS)
-    op.execute("DROP POLICY caducada_alerta ON ofertas")
+    op.execute(f"ALTER POLICY caducada ON ofertas USING (app_sistema() AND {DEL_CATALOGO})")
     op.execute("DROP INDEX ofertas_catalogo_externo_idx")
     op.execute("DROP INDEX ofertas_alerta_uq")
     op.execute("ALTER TABLE ofertas DROP COLUMN alerta_portal")
