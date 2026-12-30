@@ -290,9 +290,8 @@ details[open] > summary::after, [aria-expanded="true"] > .chevron::after, .chevr
 .linea-compat.veredicto{ color: var(--ink); font-weight: 600; }
 .titulo-oferta{ font-family: var(--f-head); font-size: var(--fs-title); font-weight: var(--fw-head); letter-spacing: var(--ls-head); color: var(--ink); }
 a.titulo-oferta:hover{ color: var(--muted); }
-/* Candidaturas: el título de la tarjeta no lleva línea gruesa debajo (RF-21.2); se subraya solo al apuntarlo o enfocarlo. */
-.tarjeta a.titulo-oferta{ text-decoration: none; }
-.tarjeta a.titulo-oferta:is(:hover, :focus-visible){ text-decoration: underline; text-decoration-thickness: 1px; }
+/* Candidaturas: el título de la tarjeta es el enlace que la abre; subrayado siempre, pero fino (1 px), no una línea gruesa. */
+.tarjeta a.titulo-oferta{ text-decoration-thickness: 1px; }
 
 /* ── Ayuda «?» ── */
 button.ayuda{ position: relative; width: var(--tap); height: var(--tap); padding: 0; background: transparent; color: var(--muted); border: 0; font-weight: 600; }
