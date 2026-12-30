@@ -330,6 +330,27 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
     borrar_texto_sin_copiar(s, oferta_id)
 
 
+def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[str, str]]) -> None:
+    """La oferta de una alerta (spec 011, RF-11.36d): privada de su dueña, «sin texto completo», ya procesada
+    y sin sector, familia ni nivel. Si ya la tenía, vuelve a abrirse 30 días. Solo en modo sistema."""
+    fila = s.execute(text(
+        "insert into ofertas (usuaria_id, alerta_portal, id_externo, texto_crudo, huella, url, estado, "
+        "analisis, procesada_en, sin_texto_completo, fantasma, fraude, titulo, titulo_norm, empresa, "
+        "ubicacion, modalidad, remoto, salario_minimo, salario_maximo, salario_moneda, salario_publicado, "
+        "salario_rango, salario_anual_eur_min, salario_anual_eur_max, pais, municipio_ine, provincia_ine, "
+        "comunidad_ine, vigente_hasta) values (:u, :portal, :id_externo, :texto, :huella, :url, 'procesada', "
+        "'hecho', now(), true, false, false, :titulo, :titulo_norm, :empresa, :ubicacion, :modalidad, "
+        ":remoto, :smin, :smax, :smon, :publicado, :rango, :anual_min, :anual_max, :pais, :municipio, "
+        ":provincia, :comunidad, now() + interval '30 days') "
+        "on conflict (usuaria_id, alerta_portal, id_externo) where alerta_portal is not null do update set "
+        "vista_ultima = now(), vigente_hasta = excluded.vigente_hasta, cerrada_en = null, "
+        "motivo_cierre = null returning id, (xmax = 0) as nueva"), {"u": usuaria_id, **c}).one()
+    if fila.nueva:
+        for campo, fragmento in origenes:
+            s.execute(text("insert into origen (entidad, entidad_id, campo, fragmento) "
+                           "values ('oferta', :i, :c, :f)"), {"i": fila.id, "c": campo, "f": fragmento})
+
+
 def borrar_texto_sin_copiar(s: Session, oferta_id: int) -> None:
     """RF-14.16b: terminado el análisis de una oferta «sin copiar», se borran su texto y sus fragmentos
     literales; quedan la huella (para ver cambios) y el enlace."""
