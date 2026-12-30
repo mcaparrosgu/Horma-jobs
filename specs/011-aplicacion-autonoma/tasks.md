@@ -351,28 +351,19 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
   *(30-dic, `tests/test_s11_t52_alertas_ver.py` y `test_s11_t52_alertas_puntuar.py`. El tope de puntuar es el de las del
   catálogo (flujo `recomendar`).)*
 
-  **Relevo (30-dic, rama `envio-i`, PR #79 en borrador; T50 a T53 y T55 subidas).** Quedan, en este orden:
-  mirar la CI de `e0fa8925`, las capturas de T53 (en la CI, con un workflow temporal), T54 sin las capturas (T54a, sin
-  llegar; avisa la coordinadora), la política (D-311, con T28 de la 015) y T56 (con el lote de Mar).
-  - **T54:** la guía debe filtrar el reenvío por la **dirección del remitente de las alertas**, no por el dominio: otro
-    correo del portal con ofertas recomendadas se reconocería como alerta y no se copiaría.
-  - **Antes de fusionar:** la 0075 apunta a la última migración de `main`; si la 0080 (B) entra antes, conservar sus
-    valores en `alertas_tipo_check`.
-  - **Tests:** contenedor `horma-carril-a-postgres-1`, parado al acabar. Los que crean una tabla temporal `ofertas`
-    necesitan la columna `alerta_portal`. La suite entera no se ha corrido (CI, al abrir el PR).
-- [ ] T53 — Ofertas: «De tu alerta de <portal>», «Mostrar: De mis alertas (N)», «Sin enlace: búscala en <portal> por
+- [x] T53 — Ofertas: «De tu alerta de <portal>», «Mostrar: De mis alertas (N)», «Sin enlace: búscala en <portal> por
   su título» y «Preparar candidatura», que pide el texto (RF-11.36c, 11.36f).
   - **Test:** el texto pegado pasa por `procesar_oferta` y la candidatura se prepara sobre él; sin texto, prepara con
     el extracto y lo avisa; «De mis alertas» cuenta también las del catálogo cruzadas (T51b), que no piden el texto;
     la regla de envío no la toma (si T13 ya está, el test va en `regla_envio`); los textos, en `textos.js` y sin
     palabras prohibidas.
   - **Navegador:** Ofertas y el detalle de una oferta de alerta con enlace, sin él y cruzada con el catálogo.
-  *(30-dic, `tests/test_s11_t53_alertas_ofertas.py`; falta mirarlo en el navegador.)*
+  *(30-dic, `tests/test_s11_t53_alertas_ofertas.py`; mirado a 1280 y 390 px, en claro y oscuro, con capturas en la CI.)*
 - [ ] T54a — 🛑 Mar: capturas para el reenvío guiado (D-309), desde sus cuentas: crear una alerta de Indeed con otra
   dirección; en Gmail, crear el filtro que reenvía y confirmar la dirección de destino; en Outlook, la regla de reenvío
   (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; antes de T54. Se dejan fuera del
   repo (`Extra Horma jobs\capturas-alertas`) y Sonnet tapa todo dato personal antes de subirlas.
-- [ ] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
+- [x] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
   privacidad (RF-15.21).
   - **Test:** crearla no activa el envío ni guarda el consentimiento `envio`; activar el envío después usa la misma
     dirección; cada portal enseña sus pasos y su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»);
@@ -380,12 +371,14 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     llevan texto alternativo; la política sube de versión con el párrafo de las alertas.
   - **Navegador:** Configuración, con las tres pestañas y el aviso, a 1280 y 390 px. Mira también que las capturas no
     enseñan ningún dato personal.
+  *(30-dic, `tests/test_s11_t54_alertas_guia.py`; en la página «Alertas de empleo». La guía, sin imágenes hasta T54a.)*
 - [x] T55 — Aviso a la administradora y tope diario (RF-11.36h).
   - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
     las demás se descartan y se avisa.
   *(30-dic, `tests/test_s11_t55_alertas_avisos.py`; el tope, en `LIMITE_ALERTAS_DIA`.)*
-- [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
+- [x] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
   «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio.
+  *(30-dic: el lote, en el plan de pruebas manuales.)*
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
 - [x] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
