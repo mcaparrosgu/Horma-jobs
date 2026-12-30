@@ -271,6 +271,15 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
   arnés (plan) en simulado. Cada pasada, con su tope; resultado y gasto, aquí.
   - **Test:** `--agente` cambia solo ese agente y no el código; varios `--solo` corren solo esos casos; una pasada con un
     agente cambiado queda marcada en el resultado y no cuenta para la puerta del set.
+  - **Hecho (30-dic, rama `medida-lotes`, sin subir):** las opciones del arnés (`eval correr --agente agente:modelo=…,
+    esfuerzo=…,pensar=si|no` y varios `--solo`; `horma/llm/variaciones.py`; el proveedor de Anthropic apaga el pensamiento
+    con `disabled` en Haiku 5.5 y `between_tools` en Sonnet 5.5, hasta esfuerzo `high`, según la documentación; el
+    resultado trae `agentes_cambiados` y `cuenta_para_la_puerta: false`). Tests: `test_s17_t25_arnes.py`, simulado, 0 USD.
+  - **Tramo 0 (30-dic, 0 USD, solo lectura en producción; 35.741 llamadas desde el 22-nov, 601 con el desglose de
+    RF-17.48, solo del 29 y 30-dic):** `analizador-oferta`, 599 llamadas: el pensamiento es el 63,6 % de la salida
+    (mediana 897 de unos 1.360 tokens por llamada) y el agente es el 55 % del gasto de modelo (15,99 de ~29 USD).
+    `matcher`: 2 llamadas, 15,9 % (445 de 2.798). Los redactores y el juez, sin desglose todavía: **la regla de parada del
+    tramo 3 (< 15 % en el `matcher` y los redactores) no se puede decidir con estos datos**; se vuelve a leer con más uso.
 - [ ] T26 — 🛑 Medida, tramos 2 y 3 (≤ 2,0 USD), solo lo que digan las reglas de parada. Lo que valga, a Mar con las cifras
   y el coste de confirmarlo (RF-17.51). F1-E6, cerrada o reabierta, en la 012.
 - [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes:** la política publicada con las dos
