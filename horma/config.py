@@ -57,6 +57,7 @@ class Ajustes(BaseSettings):
     horma_s3_correo: str = ""  # el cubo donde SES deja lo recibido
     horma_sns_tema: str = ""  # ARN del tema que avisa: solo se aceptan sus avisos
     limite_copias_hora: int = 30  # copias por dirección y hora
+    limite_alertas_dia: int = 200  # ofertas nuevas de alertas por usuario y día (RF-11.36h)
     buzon_callado_dias: int = 7
     # Cifra los datos de un envío (RF-11.9). Se genera una vez y no se cambia: sin ella no se leen.
     horma_clave_datos: str = ""

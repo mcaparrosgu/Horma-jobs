@@ -88,12 +88,20 @@ def cerrar(s: Session, oferta_id: int, motivo: str) -> None:
 
 def _borrar(s: Session, condicion: str, p: dict | None = None) -> int:
     # La sesión de sistema no ve `candidaturas` (RLS): se pregunta por una función que solo devuelve si hay.
-    ids = (f"(select id from ofertas o where usuaria_id is null and ({condicion}) "
+    ids = (f"(select id from ofertas o where (usuaria_id is null or alerta_portal is not null) "
+           f"and ({condicion}) "
            "and not oferta_con_candidatura(o.id))")
     s.execute(text(f"delete from matches where oferta_id in {ids}"), p or {})
     s.execute(text(f"delete from origen where entidad = 'oferta' and usuaria_id is null "
                    f"and entidad_id in {ids}"), p or {})
     return s.execute(text(f"delete from ofertas where id in {ids}"), p or {}).rowcount
+
+
+def cerrar_alertas(s: Session) -> int:
+    """Las de alertas que llevan 30 días sin volver a llegar (spec 011, RF-11.36e; D-249)."""
+    return s.execute(text(
+        "update ofertas set cerrada_en = now(), motivo_cierre = 'sin volver a llegar' "
+        "where alerta_portal is not null and cerrada_en is null and vigente_hasta < now()")).rowcount
 
 
 def borrar_cerradas(s: Session) -> int:
