@@ -152,6 +152,18 @@ def ofertas_en_lote(s: Session) -> list[int]:
         "from tareas where estado = 'en_lote' and tipo = 'puntuar_lote'")).scalars())
 
 
+def sin_nota_en_lote(s: Session) -> int:
+    """Cuántas ofertas de los lotes de puntuar en marcha de la usuaria en curso (RLS) siguen sin
+    compatibilidad para el perfil del lote: las 10 de en vivo al abrir Ofertas ya no cuentan (RF-17.43)."""
+    return int(s.execute(text(
+        "select count(distinct l.oferta) from (select t.lote ->> 'huella' as huella, "
+        "jsonb_array_elements_text(jsonb_array_elements(t.lote -> 'ofertas'))::int as oferta "
+        "from tareas t where t.estado = 'en_lote' and t.tipo = 'puntuar_lote') l "
+        "where not exists (select 1 from matches m where m.oferta_id = l.oferta "
+        "and m.huella_perfil = l.huella)"
+    )).scalar_one())
+
+
 def en_lote(s: Session) -> list[dict]:
     """Las tareas de puntuar con su lote en marcha, de todas las usuarias (solo en modo sistema), con las
     horas que lleva enviado."""
