@@ -259,10 +259,14 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     `recomendar` de 10 (`tareas.limite`, nueva en la 0080) que **no** es «sola» y, detrás, el `puntuar_lote`; con un lote
     sin volver, solo las 10 y una vez (`tareas.lote.vivo`). Tests: `test_s17_t23_disparadores.py`. Las periódicas siguen
     siendo 14.
-- [ ] T24 — Lo que ve (RF-17.43).
+- [x] T24 — Lo que ve (RF-17.43).
   - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
     no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.
     Capturas a 1280 y 390 px, claro y oscuro.
+  - **Hecho (30-dic):** `GET /api/uso` trae `en_lote` (ofertas del lote sin compatibilidad para su perfil; las 10 en vivo
+    ya no cuentan) y `textoBajoLaLista` (`textos.js`) pone su texto en lugar del de «Mañana»; en singular con 1. Tests:
+    `test_s17_t24_lo_que_ve.py`. Capturas a 1280 y 390 px, claro y oscuro, de la CI (`ofertas-en-lote`, `ofertas-en-lote-una`
+    en `tests/capturas.js`); la página para el OK de Mar, en `Extra Horma jobs\lotes-capturas\`. Workflow temporal borrado.
 - [ ] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
   arnés (plan) en simulado. Cada pasada, con su tope; resultado y gasto, aquí.
   - **Test:** `--agente` cambia solo ese agente y no el código; varios `--solo` corren solo esos casos; una pasada con un
