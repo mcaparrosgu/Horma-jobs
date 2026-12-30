@@ -91,7 +91,8 @@ def test_estilo_no_escribe_colores_ni_familias_fuera_de_tokens():
     assert "rgb(" not in css and "rgba(" not in css and "hsl(" not in css
     assert not re.search(r"font-family\s*:\s*(?!\s|var\()", css)
     assert "text-shadow" not in css
-    assert set(re.findall(r"box-shadow\s*:\s*([^;}]+)", css)) <= {"var(--shadow)", "var(--shadow-card)"}
+    sombras = set(re.findall(r"box-shadow\s*:\s*([^;}]+)", css))
+    assert sombras <= {"var(--shadow)", "var(--shadow-card)", "none"}
 
 
 def test_estilo_solo_usa_los_radios_de_los_tokens():

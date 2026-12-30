@@ -723,7 +723,7 @@ function tarjeta(o) {
   if (o.alerta_portal) estado(TEXTOS.deAlerta(o.alerta_portal), "bien");
   if (o.resumen_de_alerta && !o.url) estado(TEXTOS.sinEnlaceAlerta(o.alerta_portal), "apagado");
   if (o.propia) {   // las que añade la usuaria llevan su marca y lo que Horma vio en ellas (RF-5.3e)
-    estado(`${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}`, "bien");
+    estado(o.analizada_en ? `${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}` : TEXTOS.anadidaPorTi, "bien");   // sin fecha, sin raya
     if (o.fuente_desconocida) estado(textoFuenteDesconocida(o), "apagado");
   }
   if (o.candidatura) {   // el estado, siempre con texto (RF-6.7e)

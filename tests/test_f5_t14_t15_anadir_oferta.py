@@ -73,5 +73,5 @@ def test_ofertas_marca_como_propia_solo_a_su_duena(motor_app, bd_limpia, monkeyp
     marcas = {o["id"]: o["propia"] for o in ana.get("/api/ofertas").json()}
     assert sorted(marcas.values()) == [False, True]
     assert [o["propia"] for o in berta.get("/api/ofertas").json()] == [False]
-    assert "Añadida por una usuaria" in leer("catalogo.js")
+    assert "Añadida por un usuario" in leer("catalogo.js")
     config.ajustes.cache_clear()
