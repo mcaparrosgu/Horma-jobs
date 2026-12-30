@@ -160,7 +160,18 @@ const ofertasDeAlerta = (solo) => async (ctx) => {
 const pideElTexto = async (ctx) => ctx.route('**/api/candidaturas', (r) => (r.request().method() === 'POST'
   ? r.fulfill({ json: { pedir_texto: 'La alerta solo trae un resumen de la oferta. Pega el texto entero, o sigue con lo que hay.' } })
   : r.continue()));
-const abrirDetalle = pulsar('button.chevron');
+// La primera tarjeta puede venir ya abierta: solo se pulsa si está cerrada.
+const abrirDetalle = async (p) => {
+  const cerrada = p.locator('button.chevron[aria-expanded="false"]:visible');
+  if (await cerrada.count() === await p.locator('button.chevron:visible').count()) await cerrada.first().click();
+  await p.waitForTimeout(800);
+};
+const soloAlertas = async (p) => {
+  await pulsar('#abrir-filtros')(p);
+  await p.locator('#ver-alertas').scrollIntoViewIfNeeded();
+  await p.check('#ver-alertas');
+  await p.waitForTimeout(500);
+};
 const PANTALLAS_ALERTAS = [
   ['alertas-sin-correo', '/alertas-de-empleo', { preparar: alertas({ direccion: null, correo: null }) }],
   ['alertas-sin-direccion', '/alertas-de-empleo', { preparar: alertas({ direccion: null }) }],
@@ -168,13 +179,11 @@ const PANTALLAS_ALERTAS = [
   ['alertas-llega', '/alertas-de-empleo', { preparar: alertas(LLEGA) }],
   ['alertas-linkedin', '/alertas-de-empleo', { preparar: alertas(), accion: pulsar('#portal-linkedin') }],
   ['alertas-infojobs', '/alertas-de-empleo', { preparar: alertas(), accion: pulsar('#portal-infojobs') }],
-  ['ofertas-alerta', '/ofertas', { preparar: ofertasDeAlerta() }],
-  ['ofertas-alerta-filtro', '/ofertas', { preparar: ofertasDeAlerta(), ventana: true, accion: async (p) => {
-    await pulsar('#abrir-filtros')(p);
-    await p.locator('#ver-alertas').scrollIntoViewIfNeeded();
-    await p.check('#ver-alertas');
-    await p.waitForTimeout(500);
+  ['ofertas-alerta', '/ofertas', { preparar: ofertasDeAlerta(), accion: async (p) => {
+    await soloAlertas(p);
+    await pulsar('#cerrar-filtros')(p);
   } }],
+  ['ofertas-alerta-filtro', '/ofertas', { preparar: ofertasDeAlerta(), ventana: true, accion: soloAlertas }],
   ['ofertas-alerta-enlace', '/ofertas', { preparar: ofertasDeAlerta('enlace'), accion: abrirDetalle }],
   ['ofertas-alerta-sin-enlace', '/ofertas', { preparar: ofertasDeAlerta('sin_enlace'), accion: abrirDetalle }],
   ['ofertas-alerta-cruzada', '/ofertas', { preparar: ofertasDeAlerta('cruzada'), accion: abrirDetalle }],
