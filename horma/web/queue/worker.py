@@ -867,6 +867,7 @@ def _lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
     if cliente := lotes.cliente_por_defecto():
         if ajustes().horma_ingesta_lotes:
             lotes.avanzar(engine, cliente)
+        lotes.recoger_de_usuarias(engine, cliente)   # los de las usuarias, vaya o no la ingesta por lotes
         lotes.borrar_pendientes(engine, cliente)   # lo anotado se borra aunque no se mande más (RF-17.45)
 
 

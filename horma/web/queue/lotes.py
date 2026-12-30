@@ -2,22 +2,26 @@
 import logging
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from horma.agents.analizador_oferta.agent import AnalizadorOferta
 from horma.agents.analizador_oferta.schemas import TextoOferta
+from horma.agents.matcher.schemas import MAX_OFERTAS
 from horma.config import ajustes
-from horma.flows import procesar_oferta
-from horma.llm import lotes, metricas
+from horma.flows import procesar_oferta, recomendar
+from horma.llm import contexto, lotes, metricas
 from horma.llm.proveedor import Proveedor
 from horma.logs import motivo_seguro
 from horma.tools import dominio
 from horma.web import alertas
-from horma.web.db import sesion_sistema
+from horma.web.db import sesion_de, sesion_sistema
 from horma.web.repositories import ingesta as repo_ingesta
 from horma.web.repositories import lotes as repo
+from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
+from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
+from horma.web.services import contacto as servicio_contacto
 
 log = logging.getLogger("horma.worker")
 MAXIMO_POR_LOTE = 1000
@@ -105,6 +109,84 @@ def avanzar(engine: Engine, cliente: lotes.ClienteLotes, *, proveedor: Proveedor
             repo.marcar_enviadas(s, [int(p["id"]) for p in caben], lote_id)
         cuenta["enviadas"] = len(caben)
         log.info("lote %s con %s ofertas", lote_id, len(caben))
+    return cuenta
+
+
+def _recoger_peticion(engine: Engine, usuaria: int, tarea_id: int, lote: dict, orden: int, respuesta,
+                      normal: Proveedor) -> int:
+    """Guarda las notas de una petición que ha vuelto, con las mismas comprobaciones que en vivo (RF-17.42):
+    con el perfil con el que se mandó, sin pisar una nota que ya exista. Devuelve cuántas guardó."""
+    with sesion_de(engine, usuaria) as s:
+        fila = repo_perfiles.por_version(s, lote["version"])
+        if fila is None:
+            return 0
+        ya = set(repo_matches.puntuadas(s, lote["huella"])) | set(s.execute(text(
+            "select oferta_id from matches where perfil_version = :v"), {"v": lote["version"]}).scalars())
+        ids = [i for i in lote["ofertas"][orden] if i not in ya]
+        ofertas = repo_ofertas.completas(s, ids)
+        prefs = repo_perfiles.preferencias(s).model_copy(
+            update={"rango_min": 40, "rango_max": 100, "orden": "compatibles"})
+        perfil = repo_perfiles.perfil_modelo(fila)
+        de_la_usuaria = servicio_contacto.para_el_modelo(s)
+    candidatas = [{"oferta_id": i, "oferta": ofertas[i].model_dump(mode="json")} for i in ids if i in ofertas]
+    if not candidatas:
+        return 0
+    estado = {"perfil": perfil.model_dump(mode="json"), "preferencias": prefs.model_dump(mode="json"),
+              "candidatas": candidatas, "ya_puntuadas": []}
+    with metricas.capturar() as llamadas, contexto.de_usuaria(de_la_usuaria):
+        flujo = recomendar.crear(proveedor=lotes.YaRespondida(respuesta, normal), primera=MAX_OFERTAS)
+        notas = flujo.run(estado)["recomendaciones"]
+    with sesion_de(engine, usuaria) as s:   # ya se pagó: las llamadas se registran aunque no haya notas
+        repo_matches.guardar(s, usuaria, lote["version"], notas, lote["huella"])
+        repo_tareas.registrar_llamadas(s, tarea_id, llamadas)
+        repo_tareas.sumar_coste(s, tarea_id, float(sum(ll.coste for ll in llamadas)))
+        if notas:
+            repo_tareas.marcar_primeras_notas(s, tarea_id)
+    return len(notas)
+
+
+def recoger_de_usuarias(engine: Engine, cliente: lotes.ClienteLotes, *,
+                        proveedor: Proveedor | None = None) -> dict:
+    """Recoge los lotes de puntuar de las usuarias (RF-17.42, 17.44 y 17.46): lo que vuelve se guarda y la
+    tarea pasa a «hecha» con lo real; lo que no vuelve en 24 h queda «sin puntuar», sin aviso, y se cancela;
+    si la cuenta se cerró mientras, no se guarda nada. Cada lote queda anotado para borrarse."""
+    cuenta = {"guardadas": 0, "sin_nota": 0, "caducadas": 0, "cerradas": 0}
+    with sesion_sistema(engine) as s:
+        tareas = repo_tareas.en_lote(s)
+    for t in tareas:
+        lote = t["lote"]
+        try:
+            if (respuestas := cliente.recoger(lote["id"])) is None:
+                if t["horas"] >= HORAS_PARA_VOLVER:
+                    with sesion_de(engine, t["usuaria_id"]) as s:   # la RLS de la tarea es de la usuaria
+                        repo_tareas.cerrar_lote(s, t["id"], "hecha")
+                    with sesion_sistema(engine) as s:
+                        repo.anotar_por_borrar(s, lote["id"], cancelar=True)   # sigue en marcha: se cancela
+                    cuenta["caducadas"] += 1
+                continue
+            with sesion_sistema(engine) as s:
+                cerrada = s.execute(text("select cuenta_cerrada(:u)"), {"u": t["usuaria_id"]}).scalar_one()
+            if cerrada:   # RF-17.46: con la baja pedida no se guarda nada suyo
+                with sesion_de(engine, t["usuaria_id"]) as s:
+                    repo_tareas.cerrar_lote(s, t["id"], "error", "cuenta cerrada")
+                with sesion_sistema(engine) as s:
+                    repo.anotar_por_borrar(s, lote["id"])
+                cuenta["cerradas"] += 1
+                continue
+            normal = proveedor or _normal()
+            for orden, ids in enumerate(lote["ofertas"]):
+                if (r := respuestas.get(str(orden))) is None:   # vuelve sin nota: queda «sin puntuar»
+                    cuenta["sin_nota"] += len(ids)
+                    continue
+                guardadas = _recoger_peticion(engine, t["usuaria_id"], t["id"], lote, orden, r, normal)
+                cuenta["guardadas"] += guardadas
+                cuenta["sin_nota"] += len(ids) - guardadas
+            with sesion_de(engine, t["usuaria_id"]) as s:   # todo guardado; si algo falló antes, no se cierra
+                repo_tareas.cerrar_lote(s, t["id"], "hecha")
+            with sesion_sistema(engine) as s:
+                repo.anotar_por_borrar(s, lote["id"])
+        except Exception as e:  # noqa: BLE001 - un lote que falla no frena a los demás; se repite en la vuelta siguiente
+            log.warning("lote de puntuar sin recoger: %s", motivo_seguro(e))
     return cuenta
 
 

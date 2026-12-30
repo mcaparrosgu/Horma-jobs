@@ -123,3 +123,18 @@ def ofertas_en_lote(s: Session) -> list[int]:
     return list(s.execute(text(
         "select distinct jsonb_array_elements_text(jsonb_array_elements(lote -> 'ofertas'))::int "
         "from tareas where estado = 'en_lote' and tipo = 'puntuar_lote'")).scalars())
+
+
+def en_lote(s: Session) -> list[dict]:
+    """Las tareas de puntuar con su lote en marcha, de todas las usuarias (solo en modo sistema), con las
+    horas que lleva enviado."""
+    return [dict(f) for f in s.execute(text(
+        "select id, usuaria_id, lote, extract(epoch from now() - (lote ->> 'enviado')::timestamptz) / 3600 "
+        "as horas from tareas where estado = 'en_lote' and tipo = 'puntuar_lote' order by id")).mappings()]
+
+
+def cerrar_lote(s: Session, tarea_id: int, estado: str, motivo: str | None = None) -> None:
+    """El lote de la tarea ya no espera: vuelto, caducado o cancelado. Deja de reservar lo estimado."""
+    s.execute(text("update tareas set estado = :e, lote = null, motivo_error = :m, actualizada_en = now(), "
+                   "progreso = case when :e = 'hecha' then 100 else progreso end "
+                   "where id = :i and estado = 'en_lote'"), {"i": tarea_id, "e": estado, "m": motivo})
