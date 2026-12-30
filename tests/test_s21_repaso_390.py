@@ -69,3 +69,30 @@ def test_los_avisos_de_costes_llegan_con_su_texto_y_no_se_pintan_como_porcentaje
     assert r[3]["cifras"] == "20.0 % (umbral 10.0 %)"
     js = leer("costes.js")
     assert "a.nombre" in js and "a.cifras" in js and "NOMBRE_ALERTA" not in js
+
+
+def test_repaso_390_b_estructura_y_espacios():
+    css = leer("estilo.css")
+    # «Días» y compañía: sin caja dentro de la caja a cualquier ancho (no solo en móvil)
+    assert "\n.panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0;" in css
+    assert "padding-bottom: 0; }\n.panel fieldset.grupo legend" in css
+    assert ".panel fieldset.grupo legend{ padding-inline: 0; }" in css
+    assert ".fila > form.editor{ flex: 1 1 100%; min-width: 0; }" in css  # 12
+    assert ".aun-vacio > button.boton-texto{ padding-inline: 0; }" in css  # 24
+    assert ".fila:has(> details) > :is(button, .boton){ flex: 1 1 100%; }" in css  # 27
+    assert "#subir-doc > label{ flex: 1 1 100%; }" in css
+    assert ".tarjeta-detalle form.editor > p.suave{ margin-bottom: 1.4rem; }" in css  # 34
+    assert ".ideas-medir > p{ margin: 12px 0; }" in css  # 36
+    assert ".cv-hoja{ padding-inline: 16px; }" in css  # 39
+    assert "#vigia > li{ min-height: 0; padding-block: 6px; }" in css  # 40
+
+
+def test_la_factura_va_a_la_derecha_de_su_compra_como_los_demas_enlaces():
+    js = leer("configuracion.js")
+    assert 'const linea = nodo("div", null, "linea");' in js
+    assert "linea.append(dato, ver);" in js
+
+
+def test_la_captura_de_recuperar_se_simula_sin_tocar_la_base():
+    js = (ESTATICOS.parent.parent.parent / "tests" / "capturas.js").read_text(encoding="utf-8")
+    assert "'**/api/cuenta/baja'" in js and "recuperar.html" in js
