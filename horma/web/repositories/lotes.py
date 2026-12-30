@@ -80,9 +80,11 @@ def quitar_por_borrar(s: Session, lote_id: str) -> None:
 
 
 def conocidos(s: Session) -> set[str]:
-    """Los lotes que Horma tiene anotados: en camino o por borrar."""
+    """Los lotes que Horma tiene anotados: en camino (del catálogo o de las tareas de las usuarias) o por
+    borrar."""
     return set(s.execute(text(
         "select lote_id from ofertas where analisis='en_lote' and lote_id is not null "
+        "union select lote ->> 'id' from tareas where estado = 'en_lote' and lote is not null "
         "union select lote_id from lotes_por_borrar")).scalars())
 
 

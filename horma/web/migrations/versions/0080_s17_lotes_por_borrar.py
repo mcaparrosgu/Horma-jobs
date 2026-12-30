@@ -4,7 +4,7 @@ suma el estado `en_lote` de las tareas y su columna `lote` (el id del lote, las 
 estimado; solo ids y números). Mientras una tarea está `en_lote`, lo estimado cuenta como gastado en el día,
 el periodo y lo que Horma hace sola (RF-17.40): `gastos_usuaria` y `gasto_hoy_usuaria` lo suman al coste; al
 volver el lote, la tarea pasa a `hecha` y cuenta lo real. También, los días de actividad de RF-17.39 (valor
-de Admin) y el permiso de la app para anotar cuándo entra la usuaria.
+de Admin), el permiso de la app para anotar cuándo entra la usuaria y la baja, que cancela sus lotes.
 
 Revision ID: 0080
 Revises: 0070
@@ -57,6 +57,24 @@ def _gastos(con_reserva: bool) -> None:
     """)
 
 
+# Pedir la baja (RF-15.10, RF-17.46): además de las tareas pendientes, se cancelan los lotes en marcha, que no
+# guardarán nada y se borrarán en cuanto Anthropic lo permita.
+BAJA_ANTES = ("UPDATE tareas SET estado = 'error', motivo_error = 'cuenta cerrada' "
+              "WHERE usuaria_id = p_id AND estado = 'pendiente'; "
+              "UPDATE usuarias SET baja_pedida_en = coalesce(baja_pedida_en, now()) WHERE id = p_id")
+BAJA = ("INSERT INTO lotes_por_borrar (lote_id, cancelar) SELECT t.lote ->> 'id', true FROM tareas t "
+        "WHERE t.usuaria_id = p_id AND t.estado = 'en_lote' AND t.lote ->> 'id' IS NOT NULL "
+        "ON CONFLICT (lote_id) DO UPDATE SET cancelar = true; "
+        "UPDATE tareas SET estado = 'error', motivo_error = 'cuenta cerrada', lote = NULL "
+        "WHERE usuaria_id = p_id AND estado IN ('pendiente', 'en_lote'); "
+        "UPDATE usuarias SET baja_pedida_en = coalesce(baja_pedida_en, now()) WHERE id = p_id")
+
+
+def _baja(cuerpo: str) -> None:
+    op.execute("CREATE OR REPLACE FUNCTION pedir_baja_cuenta(p_id integer) RETURNS void LANGUAGE sql "
+               f"VOLATILE SECURITY DEFINER SET search_path = public AS $$ {cuerpo} $$")
+
+
 def upgrade() -> None:
     op.execute("""
     CREATE TABLE lotes_por_borrar (
@@ -78,9 +96,11 @@ def upgrade() -> None:
     GRANT UPDATE (ultima_entrada) ON usuarias TO horma_app;
     """)
     _gastos(con_reserva=True)
+    _baja(BAJA)
 
 
 def downgrade() -> None:
+    _baja(BAJA_ANTES)
     _gastos(con_reserva=False)
     op.execute("""
     REVOKE UPDATE (ultima_entrada) ON usuarias FROM horma_app;
