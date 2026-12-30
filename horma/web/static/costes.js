@@ -250,32 +250,21 @@ function textoAbierto(titulo, texto) {
   return bloque;
 }
 
+// Una fila por llamada: la línea de números siempre a la vista y, al abrirla, la entrada y la salida.
 function pintarTraza(d) {
   const t = d.total;
   $("traza-suma").textContent = `${entero(t.llamadas)} llamadas · ${segundos(t.latencia_ms)} · ${usd(t.coste)}`;
-  const cabecera = nodo("tr");
-  ["Agente", "Modelo", "Duración", "Tokens ent.", "Tokens sal. (de ellos, pensamiento)", "Coste", "Resultado"]
-    .forEach((c) => cabecera.append(nodo("th", c)));
-  const encabezado = nodo("thead");
-  encabezado.append(cabecera);
-  const cuerpo = nodo("tbody");
-  d.llamadas.forEach((ll) => {
-    const pensado = ll.tokens_pensamiento === null ? "" : ` (${entero(ll.tokens_pensamiento)})`;
-    const fila = nodo("tr");
-    [ll.agente, ll.modelo, segundos(ll.latencia_ms), entero(ll.tokens_entrada),
-     `${entero(ll.tokens_salida)}${pensado}`, usd(ll.coste), ll.resultado].forEach((c) => fila.append(nodo("td", c)));
-    const abierto = nodo("details");
-    abierto.className = "leer";
-    abierto.append(nodo("summary", "Leer la entrada y la salida"), textoAbierto("Entrada", ll.entrada),
-                   textoAbierto("Salida", ll.salida));
-    const celda = nodo("td");
-    celda.colSpan = 7;
-    celda.append(abierto);
-    const detalle = nodo("tr");
-    detalle.append(celda);
-    cuerpo.append(fila, detalle);
-  });
-  $("traza").replaceChildren(encabezado, cuerpo);
+  $("traza").replaceChildren(...d.llamadas.map((ll, i) => {
+    const pensado = ll.tokens_pensamiento === null ? "" : `, de ellos ${entero(ll.tokens_pensamiento)} de pensamiento`;
+    const fila = nodo("details");
+    fila.className = "leer";
+    fila.append(
+      nodo("summary", `${i + 1} · ${ll.agente} · ${ll.modelo} · ${segundos(ll.latencia_ms)} · ` +
+        `${entero(ll.tokens_entrada)} tokens de entrada · ${entero(ll.tokens_salida)} de salida${pensado} · ` +
+        `${usd(ll.coste)} · ${ll.resultado}`),
+      textoAbierto("Entrada", ll.entrada), textoAbierto("Salida", ll.salida));
+    return fila;
+  }));
 }
 
 async function elegirTraza() {
