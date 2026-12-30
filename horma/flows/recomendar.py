@@ -62,7 +62,9 @@ def _tandas_para(n: int) -> int:
 
 
 def crear(proveedor: Proveedor | None = None,
-          al_tanda: Callable[[list[dict], int, int], None] | None = None) -> PlainFlow:
+          al_tanda: Callable[[list[dict], int, int], None] | None = None,
+          primera: int = PRIMERA) -> PlainFlow:
+    """`primera` es el tamaño de la primera tanda: el de un lote que vuelve ya viene en tandas de 30."""
 
     def candidatas(e: dict) -> dict:
         ya = set(e.get("ya_puntuadas") or [])
@@ -77,7 +79,7 @@ def crear(proveedor: Proveedor | None = None,
         return e
 
     def puntuar_tanda(e: dict) -> dict:
-        tamano = min(PRIMERA if e["tandas"] == 0 else TANDA, MAX_PUNTUADAS - e["lanzadas"])
+        tamano = min(primera if e["tandas"] == 0 else TANDA, MAX_PUNTUADAS - e["lanzadas"])
         lote, e["pendientes"] = e["pendientes"][:tamano], e["pendientes"][tamano:]
         e["lanzadas"] += len(lote)
         prefs = Preferencias.model_validate(e["preferencias"])

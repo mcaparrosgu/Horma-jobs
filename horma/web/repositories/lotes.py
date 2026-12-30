@@ -27,6 +27,21 @@ def pendientes(s: Session, limite: int) -> list[dict]:
         "order by (puesto > :c), dia desc, id desc limit :l"), {"c": cuota, "l": limite}).mappings()]
 
 
+def han_llegado_las_del_dia(s: Session) -> bool:
+    """RF-17.39: ninguna pasada de la ingesta en marcha ni en cola, y ninguna oferta del catálogo por analizar
+    o con su lote sin volver."""
+    return s.execute(text(
+        "select not exists (select 1 from ejecuciones_ingesta where estado in ('pendiente', 'en_curso')) "
+        "and not exists (select 1 from ofertas o where o.usuaria_id is null and o.cerrada_en is null "
+        "and (o.analisis = 'en_lote' or (o.analisis = 'pendiente' and not exists ("
+        "select 1 from ofertas p where p.id = o.repetida_de and p.cerrada_en is null))))")).scalar_one()
+
+
+def usuarias_que_han_entrado(s: Session, dias: int) -> list[int]:
+    """Las cuentas sin baja que han entrado en los últimos `dias` días (RF-17.39)."""
+    return list(s.execute(text("select * from usuarias_que_han_entrado(:d)"), {"d": dias}).scalars())
+
+
 def marcar_enviadas(s: Session, ids: list[int], lote_id: str) -> None:
     s.execute(text("update ofertas set analisis='en_lote', lote_id=:l, lote_enviado_en=now() "
                    "where id = any(:i)"), {"i": ids, "l": lote_id})
@@ -58,6 +73,34 @@ def lotes_viejos(s: Session, horas: int) -> set[str]:
 def devolver_lote(s: Session, lote_id: str) -> int:
     return s.execute(text("update ofertas set analisis='pendiente', lote_id=null "
                           "where analisis='en_lote' and lote_id=:l"), {"l": lote_id}).rowcount
+
+
+def anotar_por_borrar(s: Session, lote_id: str, cancelar: bool = False) -> None:
+    """Anota un lote para borrarlo (RF-17.45); con `cancelar`, se cancela antes si sigue en marcha. Anotar
+    otra vez no quita un `cancelar` ya pedido."""
+    s.execute(text("insert into lotes_por_borrar (lote_id, cancelar) values (:l, :c) "
+                   "on conflict (lote_id) do update set cancelar = lotes_por_borrar.cancelar or :c"),
+              {"l": lote_id, "c": cancelar})
+
+
+def por_borrar(s: Session) -> list[tuple[str, bool, float]]:
+    """Cada lote anotado, si hay que cancelarlo y las horas que lleva anotado."""
+    return [(i, c, float(h)) for i, c, h in s.execute(text(
+        "select lote_id, cancelar, extract(epoch from now() - creado_en) / 3600 from lotes_por_borrar "
+        "order by creado_en, lote_id"))]
+
+
+def quitar_por_borrar(s: Session, lote_id: str) -> None:
+    s.execute(text("delete from lotes_por_borrar where lote_id = :l"), {"l": lote_id})
+
+
+def conocidos(s: Session) -> set[str]:
+    """Los lotes que Horma tiene anotados: en camino (del catálogo o de las tareas de las usuarias) o por
+    borrar."""
+    return set(s.execute(text(
+        "select lote_id from ofertas where analisis='en_lote' and lote_id is not null "
+        "union select lote ->> 'id' from tareas where estado = 'en_lote' and lote is not null "
+        "union select lote_id from lotes_por_borrar")).scalars())
 
 
 def gasto_de_hoy(s: Session) -> float:
