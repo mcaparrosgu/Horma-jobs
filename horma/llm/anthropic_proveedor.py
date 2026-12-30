@@ -1,6 +1,7 @@
 """Único archivo del proyecto que importa el SDK de Anthropic (RT-02)."""
 import functools
 import json
+from datetime import datetime
 
 import anthropic
 
@@ -70,3 +71,22 @@ class LotesAnthropic:
             util = mensaje and any(b.type == "tool_use" for b in mensaje.content)
             salida[r.custom_id] = _respuesta(mensaje) if util else None
         return salida
+
+    def cancelar(self, lote_id: str) -> None:
+        try:
+            if self._lotes.retrieve(lote_id).processing_status == "in_progress":
+                self._lotes.cancel(lote_id)
+        except anthropic.NotFoundError:
+            pass
+
+    def borrar(self, lote_id: str) -> bool:
+        try:
+            if self._lotes.retrieve(lote_id).processing_status != "ended":
+                return False   # Anthropic solo borra un lote terminado
+            self._lotes.delete(lote_id)
+        except anthropic.NotFoundError:
+            pass   # ya no está: es lo que se quería
+        return True
+
+    def listar(self) -> list[tuple[str, datetime]]:
+        return [(b.id, b.created_at) for b in self._lotes.list(limit=100)]   # el iterador pasa de página

@@ -313,6 +313,11 @@ seguidos, hasta un día por cada uno, y guardar a medias lo que hoy no se guarda
 | Los dos modelos piensan por defecto (mayor, esfuerzo alto; pequeño, medio) y se cobra como salida; pedirlo en el prompt no lo quita | Documentación oficial, «Effort» | Tramos 1 a 3 |
 
 ### Supuestos de Opus del bloque X (técnicos, D-262)
+- **Una tabla mínima para borrar lotes (T22, 0080).** El catálogo no tiene tarea donde anotar qué lote falta por borrar
+  y `devolver` pierde el `lote_id`: `lotes_por_borrar (lote_id, cancelar, creado_en)`, solo del sistema y sin datos de nadie.
+  Cambia el «descartado» del plan (una tabla de lotes con datos sigue descartada); sirve también para T23, que no necesita
+  `borrado_en`. Se anota tras recoger y guardar todo un lote y al devolverlo por 24 h (con `cancelar`); el borrado corre en
+  cada vuelta de `lotes`, también con la ingesta por lotes apagada; a las 24 h sin borrar, alerta `ingesta_lote_sin_borrar`.
 - **«Ha entrado» es `ultima_entrada`, apuntada también al abrir Ofertas.** Hoy solo se apunta al iniciar sesión, y la sesión
   dura 7 días: quien entra a diario parecería ausente. Sin columna ni dato nuevo.
 - **«Han llegado las ofertas del día» es el catálogo en calma:** ninguna pasada en cola o en marcha ni análisis por volver.
