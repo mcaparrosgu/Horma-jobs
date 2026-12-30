@@ -32,9 +32,9 @@ def _nombre(clave: str) -> str:
     return clave.rsplit("/", 1)[-1]
 
 
-def _avisar(engine: Engine, tipo: str, valor: float, umbral: float) -> None:
+def _avisar(engine: Engine, tipo: str, valor: float, umbral: float, detalle: str = "buzón") -> None:
     with sesion_sistema(engine) as s:
-        alertas.avisar_ingesta(s, tipo, "buzón", valor, umbral)
+        alertas.avisar_ingesta(s, tipo, detalle, valor, umbral)
 
 
 def procesar_correo(engine: Engine, buzon: Buzon, clave: str, crudo: bytes,
@@ -70,7 +70,9 @@ def _de_una(engine: Engine, buzon: Buzon, clave: str, crudo: bytes, correo: Corr
     try:
         ofertas = alertas_empleo.leer(portal, crudo) if portal else []
         if ofertas:
-            alertas_empleo.guardar(engine, usuaria_id, ofertas)
+            alertas_empleo.guardar(engine, usuaria_id, ofertas, a.limite_alertas_dia)
+        elif portal:   # cambió el diseño del portal o no es una alerta (RF-11.36h): solo portal y tamaño
+            _avisar(engine, "alerta_sin_ofertas", len(crudo) / 1024, 0, portal)
         copiado = not ofertas and _copiar(engine, buzon, crudo, correo, direccion, destino, copias, a)
     except Exception:
         with sesion_de(engine, usuaria_id) as s:

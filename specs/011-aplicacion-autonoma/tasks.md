@@ -351,11 +351,8 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
   *(30-dic, `tests/test_s11_t52_alertas_ver.py` y `test_s11_t52_alertas_puntuar.py`. El tope de puntuar es el de las del
   catálogo (flujo `recomendar`).)*
 
-  **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan T55, T53, T54, la política (D-311) y T56, en ese
+  **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan T53, T54, la política (D-311) y T56, en ese
   orden (T54a, capturas de Mar, sin llegar; avisa la coordinadora).
-  - **T55:** la 0075 ya trae los tipos `alerta_sin_ofertas` y `alerta_tope`. Falta su texto en `web/alertas.py`
-    (`_formato`), mirar si Admin nombra los tipos, avisar en `services/correo.py` (portal reconocido y ninguna oferta:
-    portal y tamaño, sin datos personales) y el tope de 200 al día por usuaria en `services/alertas.guardar`.
   - **T53:** las de alertas son «propias» en la base (`usuaria_id`) y llevan `alerta_portal`. Para pintar, `matches.listado`
     y `COLUMNAS_LISTA` deben dar el portal y no contarlas como «Añadidas por mí»; la del catálogo cruzada es la que
     tiene una suya con `repetida_de` apuntándole. **No cambiar `propia` en `para_original`:** con `false`,
@@ -386,9 +383,10 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     llevan texto alternativo; la política sube de versión con el párrafo de las alertas.
   - **Navegador:** Configuración, con las tres pestañas y el aviso, a 1280 y 390 px. Mira también que las capturas no
     enseñan ningún dato personal.
-- [ ] T55 — Aviso a la administradora y tope diario (RF-11.36h).
+- [x] T55 — Aviso a la administradora y tope diario (RF-11.36h).
   - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
     las demás se descartan y se avisa.
+  *(30-dic, `tests/test_s11_t55_alertas_avisos.py`; el tope, en `LIMITE_ALERTAS_DIA`.)*
 - [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
   «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio.
 

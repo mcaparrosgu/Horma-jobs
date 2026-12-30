@@ -331,9 +331,24 @@ def guardar(s: Session, oferta_id: int, o: Oferta, origenes: list[tuple[str, str
     borrar_texto_sin_copiar(s, oferta_id)
 
 
-def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[str, str]]) -> None:
+def alertas_de_hoy(s: Session, usuaria_id: int) -> int:
+    """Las ofertas de alertas que le han entrado hoy (hora de Madrid). Solo en modo sistema."""
+    return s.execute(text(
+        "select count(*) from ofertas where usuaria_id = :u and alerta_portal is not null and "
+        "(creada_en at time zone 'Europe/Madrid')::date = (now() at time zone 'Europe/Madrid')::date"),
+        {"u": usuaria_id}).scalar_one()
+
+
+def tiene_alerta(s: Session, usuaria_id: int, portal: str, id_externo: str) -> bool:
+    return s.execute(text(
+        "select 1 from ofertas where usuaria_id = :u and alerta_portal = :p and id_externo = :i"),
+        {"u": usuaria_id, "p": portal, "i": id_externo}).first() is not None
+
+
+def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[str, str]]) -> bool:
     """La oferta de una alerta (spec 011, RF-11.36d): privada de su dueña, «sin texto completo», ya procesada
-    y sin sector, familia ni nivel. Si ya la tenía, vuelve a abrirse 30 días. Solo en modo sistema."""
+    y sin sector, familia ni nivel. Si ya la tenía, vuelve a abrirse 30 días. Devuelve si es nueva. Solo en
+    modo sistema."""
     fila = s.execute(text(
         "insert into ofertas (usuaria_id, alerta_portal, id_externo, texto_crudo, huella, url, estado, "
         "analisis, procesada_en, sin_texto_completo, fantasma, fraude, titulo, titulo_norm, empresa, "
@@ -351,6 +366,7 @@ def guardar_alerta(s: Session, usuaria_id: int, c: dict, origenes: list[tuple[st
         for campo, fragmento in origenes:
             s.execute(text("insert into origen (entidad, entidad_id, campo, fragmento) "
                            "values ('oferta', :i, :c, :f)"), {"i": fila.id, "c": campo, "f": fragmento})
+    return fila.nueva
 
 
 # La del catálogo que es la misma que la de la alerta `a`: por su id en Indeed y LinkedIn (con el dominio de
