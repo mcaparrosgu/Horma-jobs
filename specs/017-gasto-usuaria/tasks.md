@@ -267,7 +267,7 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     ya no cuentan) y `textoBajoLaLista` (`textos.js`) pone su texto en lugar del de «Mañana»; en singular con 1. Tests:
     `test_s17_t24_lo_que_ve.py`. Capturas a 1280 y 390 px, claro y oscuro, de la CI (`ofertas-en-lote`, `ofertas-en-lote-una`
     en `tests/capturas.js`); la página para el OK de Mar, en `Extra Horma jobs\lotes-capturas\`. Workflow temporal borrado.
-- [ ] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
+- [x] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
   arnés (plan) en simulado. Cada pasada, con su tope; resultado y gasto, aquí.
   - **Test:** `--agente` cambia solo ese agente y no el código; varios `--solo` corren solo esos casos; una pasada con un
     agente cambiado queda marcada en el resultado y no cuenta para la puerta del set.
@@ -286,8 +286,10 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     para: no se hizo la segunda pasada sin pensar ni se repitió ninguna. `analizador-oferta` sigue pensando (RF-17.51).
   - **Tramo 1b, los 9 casos del juez × 3 pasadas (30-dic, 0,049 USD de 0,10):** `juez-candidatura:modelo=pequeno`. Pasada 1: 0,0172 USD,
     `rechazados` 0,89 (rechazó `38-sembrado-carta-conforme-pasa`, que era correcto; ningún sembrado pasó). Pasadas 2 y 3: 0,0161 y
-    0,0159 USD, 100 %. Falta el criterio «deja pasar los correctos» en la primera. Las 6 candidaturas (~0,73 USD) **no se han
-    hecho**: esperan a que la coordinadora vea estos resultados. Gasto de T25 hasta ahora: 0,132 USD.
+    0,0159 USD, 100 %. **No vale:** RF-17.50 manda las 6 candidaturas «solo si acierta todo» y la pasada 1 rechazó un caso
+    correcto (el 38); no se repite ninguna pasada. Las 6 candidaturas **no se hacen** (decidido por la coordinadora, 30-dic).
+  - **Cierre de T25 (30-dic):** 1a y 1b no valen; gasto, 0,132 USD de 1,0; **producción sin cambios** (`analizador-oferta` sigue
+    pensando y el juez, en su modelo de hoy). RF-17.51: nada que cambiar.
 - [ ] T26 — 🛑 Medida, tramos 2 y 3 (≤ 2,0 USD), solo lo que digan las reglas de parada. Lo que valga, a Mar con las cifras
   y el coste de confirmarlo (RF-17.51). F1-E6, cerrada o reabierta, en la 012.
 - [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes:** la política publicada con las dos
