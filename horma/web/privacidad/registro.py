@@ -19,7 +19,8 @@ class Tabla:
 # De las hojas a la raíz: ninguna fila queda apuntada por otra al borrarla.
 TABLAS: tuple[Tabla, ...] = (
     *(Tabla(n, "usuaria_id") for n in (
-        "tandas_envio", "datos_envio", "correos_entrantes", "correos_vistos", "direcciones_horma", "envios",
+        "trazas", "tandas_envio", "datos_envio", "correos_entrantes", "correos_vistos", "direcciones_horma",
+        "envios",
         "puestos_envio", "envio_usuaria",
         "respuestas", "entrevistas", "candidatura_eventos", "cv_base_versiones", "descartes", "matches",
         "importaciones", "ideas_logros", "estilo", "origen", "avisos_vistos", "ajustes_perfil",
