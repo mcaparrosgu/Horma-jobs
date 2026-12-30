@@ -323,18 +323,19 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     anota aquí (D-214).
     *(9-dic: 77 de 77 ofertas de los 15 correos (100 %), con enlace; sin salario ni extracto: el correo no los trae.
     LinkedIn entra.)*
-- [ ] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
-  *(29-dic, a medias: hecho `tools/alertas/reconocer.py` y `Correo.autenticacion`, con tests puros (6). Falta cablearlo en
-  `procesar_correo` (alerta con ofertas no se copia; sin ofertas, sí) y sus tests de BD, junto con T51; 0075 irá tras la última de main.)*
+- [x] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
+  *(30-dic, `tests/test_s11_t50_reconocer.py` y `test_s11_t51_alertas_guardar.py`. Una alerta reconocida sin ofertas se
+  copia y, como cualquier correo, se intenta casar con un envío.)*
   - **Test:** las alertas inventadas con DMARC «pass» se reconocen; con el `From` de un portal y DMARC «fail»
     (falsificada), sigue RF-11.19 y no crea ofertas; un dominio parecido (`indeed.com.ejemplo.net`) no pasa; un portal
     sin lector activo sigue RF-11.19. Copia (D-308): una alerta reconocida con ofertas no se copia; sin ofertas, sí;
     lo no reconocido y el código de confirmación de Gmail, también.
-- [ ] T51 — Migración (`ofertas.alerta_portal` e índice único) y `alertas.guardar` (RF-11.36b, 11.36d).
+- [x] T51 — Migración (`ofertas.alerta_portal` e índice único) y `alertas.guardar` (RF-11.36b, 11.36d).
   - **Test:** las ofertas son privadas de esa usuaria (otra no las ve; no salen en el catálogo común); el mismo correo
     otra vez no duplica, con id y sin él; leer y guardar no llama al modelo ni a la red (un proveedor y una red de pega
     fallan si se llaman); el correo en bruto no se guarda; su puesto no entra en «Qué buscas» (RF-10.6h); el test de
     tablas con dueña de la 015 las sigue cubriendo.
+  *(30-dic: migración 0075, tras la 0070, con los dos tipos de aviso de T55.)*
 - [ ] T51b — Cruce con el catálogo común (RF-11.36e2, D-307): `alertas.cruzar`, al llegar y en la tarea diaria tras la
   pasada (RF-14.8).
   - **Test:** una alerta de Indeed o LinkedIn cuyo id y dominio están en una oferta abierta del catálogo queda
