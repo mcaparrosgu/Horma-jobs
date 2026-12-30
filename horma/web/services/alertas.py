@@ -7,6 +7,7 @@ from email import message_from_bytes, policy
 
 from sqlalchemy import Engine
 
+from horma.config import ajustes
 from horma.schemas.oferta import OfertaExtraida, Salario
 from horma.tools import huella_blanda, lugar
 from horma.tools.alertas import LECTORES
@@ -14,6 +15,7 @@ from horma.tools.alertas.base import OfertaAlerta
 from horma.tools.normalizar import huella
 from horma.tools.normalizar_oferta import normalizar_oferta
 from horma.tools.normalizar_titulo import normalizar_titulo
+from horma.web import alertas as avisos
 from horma.web.db import sesion_sistema
 from horma.web.repositories import ofertas as repo
 
@@ -31,13 +33,22 @@ def leer(portal: str, crudo: bytes) -> list[OfertaAlerta]:
     return [o for o in ofertas if o.titulo]
 
 
-def guardar(engine: Engine, usuaria_id: int, ofertas: list[OfertaAlerta]) -> None:
+def guardar(engine: Engine, usuaria_id: int, ofertas: list[OfertaAlerta], tope: int | None = None) -> None:
     """Una fila por oferta. Repetida (mismo portal e id o, sin id, mismo título, empresa y lugar) no se
-    duplica: se renueva su fecha. La que ya está en el catálogo queda cruzada con la del catálogo."""
+    duplica: se renueva su fecha. La que ya está en el catálogo queda cruzada con la del catálogo. Pasadas
+    `tope` nuevas en el día, las demás se descartan y se avisa (RF-11.36h)."""
+    tope = ajustes().limite_alertas_dia if tope is None else tope
+    descartadas: dict[str, int] = {}
     with sesion_sistema(engine) as s:
+        quedan = tope - repo.alertas_de_hoy(s, usuaria_id)
         for o in ofertas:
             campos, origenes = _componer(o)
-            repo.guardar_alerta(s, usuaria_id, campos, origenes)
+            if quedan <= 0 and not repo.tiene_alerta(s, usuaria_id, o.portal, campos["id_externo"]):
+                descartadas[o.portal] = descartadas.get(o.portal, 0) + 1
+                continue
+            quedan -= repo.guardar_alerta(s, usuaria_id, campos, origenes)
+        for portal, n in descartadas.items():
+            avisos.avisar_ingesta(s, "alerta_tope", portal, n, tope)
         repo.cruzar_alertas(s)
 
 

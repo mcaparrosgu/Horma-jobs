@@ -51,6 +51,10 @@ def _formato(tipo: str, valor: float, umbral: float) -> tuple[str, str]:
     if tipo == "cobro_disputa":
         en = f"{valor:.2f} € en disputa: se atiende en el panel de Stripe"
         return "Una compra está en disputa", en.replace(".", ",")
+    if tipo == "alerta_sin_ofertas":   # `valor`, el tamaño del correo en KB
+        return "Una alerta de empleo sin ofertas", f"correo de {valor:.0f} KB"
+    if tipo == "alerta_tope":
+        return "Tope de ofertas de alertas", f"{valor:.0f} descartadas (tope {umbral:.0f} al día)"
     if tipo == "gasto_dia":
         return "Gasto del día", f"{valor:.4f} USD (umbral {umbral:.4f} USD)"
     if tipo == "tope_usuarias":
@@ -137,7 +141,7 @@ def _enviar_pendientes_de_ingesta(s, a: Ajustes, enviar: Enviar) -> None:
         return
     for f in s.execute(text("select id, tipo, valor, umbral, detalle from alertas "
                             "where (tipo like 'ingesta%' or tipo like 'envio%' or tipo like 'cobro%' "
-                            "or tipo = 'pdf_ilegible') "
+                            "or tipo like 'alerta%' or tipo = 'pdf_ilegible') "
                             "and not correo_enviado and creada_en > now() - interval '1 day'")
                        ).mappings().all():
         asunto, cuerpo = _texto_correo(f["tipo"], float(f["valor"]), float(f["umbral"]), a)

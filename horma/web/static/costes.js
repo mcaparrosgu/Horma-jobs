@@ -54,7 +54,8 @@ const CIFRAS = [
   { titulo: "Errores", clave: "tasa_errores", formato: porcentaje },
 ];
 
-const NOMBRE_ALERTA = { gasto_dia: "Gasto del día", tasa_errores: "Tasa de errores", tope_usuarias: "Usuarios en su tope" };
+const NOMBRE_ALERTA = { gasto_dia: "Gasto del día", tasa_errores: "Tasa de errores", tope_usuarias: "Usuarios en su tope",
+  alerta_sin_ofertas: "Alerta de empleo sin ofertas", alerta_tope: "Tope de ofertas de alertas" };
 
 function pintar(r) {
   tabla("dias", [{ titulo: "Día", clave: "dia" }, ...CIFRAS], r.dias);
@@ -70,6 +71,8 @@ function pintar(r) {
     const fecha = new Date(a.creada_en).toLocaleString("es-ES");
     // En «tope_usuarias» son recuentos: del día y del periodo (RF-17.26).
     const cifras = a.tipo === "tope_usuarias" ? `${a.valor} al del día y ${a.umbral} al del periodo`
+      : a.tipo === "alerta_sin_ofertas" ? `correo de ${Math.round(a.valor)} KB`
+      : a.tipo === "alerta_tope" ? `${a.valor} descartadas (tope ${a.umbral} al día)`
       : `${valor} (umbral ${umbral})`;
     const li = nodo("li", `${NOMBRE_ALERTA[a.tipo] || a.tipo}: ${cifras} · ${fecha}` +
       (a.correo_enviado ? " · correo enviado" : " · sin correo"), "tarjeta alerta");
