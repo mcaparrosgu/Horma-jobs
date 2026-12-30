@@ -202,13 +202,17 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
   - **Test:** con una respuesta que trae 700 tokens de pensamiento de 1.500, se guardan los dos; sin el desglose, nulo; una
     tanda del `matcher` guarda sus ofertas y los demás agentes, nulo; `primeras_notas_en` es la de la primera tanda y no
     cambia con la segunda; una tarea sin notas la deja nula; en un lote del catálogo también se guarda el pensamiento.
-  - Hecha (29-dic): columnas en la migración **0076**. El lote del catálogo ya lo guardaba por la puerta única.
-- [ ] T22 — Borrar y cancelar lotes (RF-17.45), primero con los del catálogo, que no llevan datos de usuarias.
+  - Hecha y fusionada (29-dic, #77, `b3755229`): columnas en la migración **0076**. El lote del catálogo ya lo guardaba por la puerta única.
+- [x] T22 — Borrar y cancelar lotes (RF-17.45), primero con los del catálogo, que no llevan datos de usuarias.
   - **Test (cliente falso):** lo recogido y guardado se borra; si guardar falla, no se borra; un borrado que falla se
     repite en la vuelta siguiente y a las 24 h sale la alerta, sin identificadores; un lote en marcha se cancela y solo se
     borra cuando ha terminado; el barrido borra uno sin anotar de más de 1 h y no toca los anotados ni los recientes; con
     `LOTES_USUARIAS` apagado no hay barrido.
-- [ ] T23 — Puntuar por lotes (RF-17.39 a 17.42, 17.44 y 17.46): la puerta prepara la petición, `puntuar_lote`, el estado
+  - Hecha (30-dic): migración **0080** (`lotes_por_borrar` y el tipo de alerta `ingesta_lote_sin_borrar`, con los valores de la
+    0070); `ClienteLotes` con `cancelar`, `borrar` y `listar`; `borrar_pendientes` en cada vuelta de `lotes` (también con la
+    ingesta por lotes apagada) y `barrido` diario (cerrojo 1800116, solo con `LOTES_USUARIAS`). Sin tocar `tests/` de la 014:
+    `avanzar` solo anota. T23 reutiliza la tabla.
+- [x] T23 — Puntuar por lotes (RF-17.39 a 17.42, 17.44 y 17.46): la puerta prepara la petición, `puntuar_lote`, el estado
   `en_lote`, la reserva en el margen, la recogida, la baja y los dos disparadores (ofertas del día y abrir Ofertas).
   - **Test del disparador (reloj falso):** con una pasada en cola o en marcha, o un análisis por volver, no sale nada; en
     calma, un lote para quien entró hace 2 días y ninguno para quien entró hace 4, ni en el gratuito, ni sin perfil, ni con
@@ -223,10 +227,46 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     buscas» no repite las del lote; a las 24 h vuelven a «Sin puntuar» sin llamar al modelo; con un perfil nuevo mientras
     tanto, las notas no salen como del perfil nuevo; tras pedir la baja no se guarda nada y el lote se cancela y se borra;
     otra tarea de la misma usuaria corre con un lote en marcha; gratuito, «Cómo escribes» y «Preparar mañana», en vivo.
-- [ ] T24 — Lo que ve (RF-17.43).
+  - **Relevo (30-dic, tras T22; sin código de T23):** `puntuar-lotes` en `706b4f63`, con `main` traído. La **0080** (T22) solo
+    trae `lotes_por_borrar` y el tipo de alerta; no está en `main`, así que T23 puede ampliarla (tareas: estado `en_lote`, `lote`
+    jsonb; `ajustes_sistema.puntuar_dias_activa`; `GRANT UPDATE (ultima_entrada)`; las tres funciones de gasto con el estimado;
+    `pedir_baja_cuenta`) o abrir la 0081 si la 0080 ya se fusionó. La 0076 ya tiene `primeras_notas_en` y las dos columnas de
+    `llm_llamadas`. Para anotar lotes de usuarias: `repo.anotar_por_borrar(s, lote_id, cancelar=…)` y `ClienteLotes` ya tiene
+    `cancelar`, `borrar` y `listar`; el barrido (`barrido`) debe contar también los lotes de las `tareas` en lote como
+    «conocidos» (`repositories/lotes.conocidos`). `worker._lotes` ya corre aunque la ingesta por lotes esté apagada. Orden
+    sugerido: puerta (`gateway`: sacar la preparación de la entrada) → `puntuar_lote` y `en_lote` → topes SQL → recogida y baja
+    → disparadores. En local hace falta `uv sync --system-certs` (faltaba `stripe`).
+  - **Avance (30-dic):** hecha la **puerta** (`23f624de`): `gateway.preparar` (tapa y vigila, sin llamar) la usan `completar` y
+    `lotes.peticion_de_usuaria` (dentro de `contexto.de_usuaria`; test `test_s17_t23_puerta.py`). PR en borrador #78. Falta, en
+    orden: `puntuar_lote` y `en_lote` (la recogida repite `preparar` con el mismo contexto y `YaRespondida`; el reintento de citas
+    de `flows/recomendar.py` usa el proveedor normal) → topes SQL → recogida y baja → disparadores.
+  - **Avance 2 (30-dic):** hecha `puntuar_lote` y `en_lote` (ampliada la **0080**: estado `en_lote` y `tareas.lote` jsonb;
+    `_PuntuarLote` en el worker: tandas de 30 por `peticion_de_usuaria`, id de petición = orden, `estado_final` en el cierre;
+    `repo_tareas.poner_en_lote` y `ofertas_en_lote`). Aún sin topes (ni la reserva en el margen) y sin quien la encole; no
+    hay recogida. Falta: topes SQL → recogida y baja → disparadores.
+  - **Avance 3 (30-dic):** hechos los **topes** (`99cfc190`): la 0080 reescribe `gastos_usuaria` y `gasto_hoy_usuaria` (lo estimado
+    de una tarea `en_lote` cuenta en día, periodo y «sola»), suma `ajustes_sistema.puntuar_dias_activa` (3) y `GRANT UPDATE
+    (ultima_entrada)`; `Dependencias.restante` recorta el lote a las ofertas que caben. Y la **recogida y la baja**
+    (`ddd824ac`): `queue/lotes.recoger_de_usuarias` (la llama `worker._lotes`), `pedir_baja_cuenta` cancela los lotes
+    (0080), `repo.conocidos` cuenta los de las tareas, `recomendar.crear(primera=…)`. Tests: `test_s17_t23_topes.py` y
+    `test_s17_t23_recogida.py`. Faltaban solo los dos disparadores (hechos abajo).
+  - **Hecho (30-dic): los dos disparadores.** *Ofertas del día:* `services/lotes_usuarias.encolar_del_dia` (la llama
+    `worker._lotes` con `lotes_usuarias`): «han llegado» = ninguna pasada de ingesta en cola o en marcha y ningún análisis
+    del catálogo por volver (`repo_lotes.han_llegado_las_del_dia`); elegibles = pase, entrada en los `puntuar_dias_activa`
+    días (`usuarias_que_han_entrado`, función de la 0080), perfil hecho, sin lote en marcha y con ofertas analizadas tras su
+    última tarea «sola» no fallida. Encola `puntuar_lote` «sola» con `tope_coste_puntuar_lote` (1 USD); sin margen, calla.
+    *Abrir Ofertas* (`recomendaciones.recomendar`, motivo `abrir`): anota `ultima_entrada`; con pase y `lotes_usuarias`,
+    `recomendar` de 10 (`tareas.limite`, nueva en la 0080) que **no** es «sola» y, detrás, el `puntuar_lote`; con un lote
+    sin volver, solo las 10 y una vez (`tareas.lote.vivo`). Tests: `test_s17_t23_disparadores.py`. Las periódicas siguen
+    siendo 14.
+- [x] T24 — Lo que ve (RF-17.43).
   - **Test:** con el lote del día ya recogido, todas con nota y sin texto bajo la lista; con 26 en un lote sale su texto y
     no el de «Mañana puntuamos más ofertas»; con 1, en singular; al volver, desaparece; `test_textos_usuaria` en verde.
     Capturas a 1280 y 390 px, claro y oscuro.
+  - **Hecho (30-dic):** `GET /api/uso` trae `en_lote` (ofertas del lote sin compatibilidad para su perfil; las 10 en vivo
+    ya no cuentan) y `textoBajoLaLista` (`textos.js`) pone su texto en lugar del de «Mañana»; en singular con 1. Tests:
+    `test_s17_t24_lo_que_ve.py`. Capturas a 1280 y 390 px, claro y oscuro, de la CI (`ofertas-en-lote`, `ofertas-en-lote-una`
+    en `tests/capturas.js`); la página para el OK de Mar, en `Extra Horma jobs\lotes-capturas\`. Workflow temporal borrado.
 - [ ] T25 — 🛑 Medida, tramos 0 y 1 (RF-17.50; ≤ 1,0 USD), con el «adelante» de la coordinadora. Antes, las opciones del
   arnés (plan) en simulado. Cada pasada, con su tope; resultado y gasto, aquí.
   - **Test:** `--agente` cambia solo ese agente y no el código; varios `--solo` corren solo esos casos; una pasada con un

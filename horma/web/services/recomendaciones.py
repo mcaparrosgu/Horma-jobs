@@ -23,6 +23,7 @@ from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.services import presupuesto
 
 CATALOGO_MAX = 150
+EN_VIVO_AL_ABRIR = 10   # RF-17.39b: con pase y lotes, lo que se puntúa en vivo al abrir Ofertas (D-378)
 
 
 class SinPerfil(Exception):
@@ -53,6 +54,8 @@ def recomendar(engine: Engine, usuaria_id: int, motivo_pedido: str) -> dict:
     """Puntúa lo que falta sin botón (RF-8.5). Devuelve `{tarea_id}` o `{tarea_id: None, motivo}`."""
     a = ajustes()
     with sesion_de(engine, usuaria_id) as s:
+        if motivo_pedido == "abrir":   # abrir Ofertas es entrar (RF-17.39): cuenta para los lotes del día
+            s.execute(text("update usuarias set ultima_entrada = now() where id = :u"), {"u": usuaria_id})
         fila = perfiles.vigente(s)
         if fila is None:
             return {"tarea_id": None, "motivo": "sin_perfil"}
@@ -74,16 +77,38 @@ def recomendar(engine: Engine, usuaria_id: int, motivo_pedido: str) -> dict:
         if gratuito and s.execute(text("select puntuadas_gratis_en from usuarias where id = :u"),
                                   {"u": usuaria_id}).scalar_one():
             return {"tarea_id": None, "motivo": "sin_plan"}
+        con_lotes = (motivo_pedido == "abrir" and a.lotes_usuarias
+                     and presupuesto.periodo(s, usuaria_id).plan == "pase")
+        lote = tareas.lote_activo(s) if con_lotes else None
+        if lote and (lote["estado"] != "en_lote" or lote["vivo"]):   # RF-17.42: las 10, una vez por lote
+            return {"tarea_id": None, "motivo": "en_lote"}
         try:
-            tarea = presupuesto.encolar(s, usuaria_id, "recomendar", fila["id"], a.tope_coste_recomendar,
-                                        a.tope_reintentos_tarea, sola=gratuito or motivo_pedido == "abrir")
+            tarea = presupuesto.encolar(
+                s, usuaria_id, "recomendar", fila["id"], a.tope_coste_recomendar, a.tope_reintentos_tarea,
+                sola=gratuito or (motivo_pedido == "abrir" and not con_lotes),   # las 10 con lotes, no «sola»
+                limite=EN_VIVO_AL_ABRIR if con_lotes else None)
         except presupuesto.SinPresupuesto as e:
             # Agotado solo el tope de lo que hace sola, no hay mensaje de bloqueo (RF-17.13).
             return {"tarea_id": None, "motivo": "tope_propio" if e.motivo == "sola" else "presupuesto"}
         if gratuito:
             s.execute(text("update usuarias set puntuadas_gratis_en = now() where id = :u"),
                       {"u": usuaria_id})
+        if con_lotes:
+            _lote_tras_las_diez(s, usuaria_id, lote, a)
     return {"tarea_id": tarea, "perfil_version": fila["version"]}
+
+
+def _lote_tras_las_diez(s, usuaria_id: int, lote: dict | None, a) -> None:
+    """RF-17.39b y 17.42: tras las 10 en vivo, lo demás va por lote; con uno sin volver, se anota que ya se
+    hicieron. Sin margen en «lo que Horma hace sola», no hay mensaje (RF-17.13): solo no sale el lote."""
+    if lote:
+        tareas.marcar_vivo(s)
+        return
+    try:
+        presupuesto.encolar(s, usuaria_id, "puntuar_lote", usuaria_id, a.tope_coste_puntuar_lote,
+                            a.tope_reintentos_tarea, sola=True)
+    except presupuesto.SinPresupuesto:
+        pass
 
 
 def puntuar_ahora(engine: Engine, usuaria_id: int, oferta_id: int) -> int:

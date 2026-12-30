@@ -335,7 +335,7 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     otra vez no duplica, con id y sin él; leer y guardar no llama al modelo ni a la red (un proveedor y una red de pega
     fallan si se llaman); el correo en bruto no se guarda; su puesto no entra en «Qué buscas» (RF-10.6h); el test de
     tablas con dueña de la 015 las sigue cubriendo.
-  *(30-dic: migración 0075, tras la 0070, con los dos tipos de aviso de T55.)*
+  *(30-dic: migración 0075, tras la 0080, con los dos tipos de aviso de T55.)*
 - [x] T51b — Cruce con el catálogo común (RF-11.36e2, D-307): `alertas.cruzar`, al llegar y en la tarea diaria tras la
   pasada (RF-14.8).
   - **Test:** una alerta de Indeed o LinkedIn cuyo id y dominio están en una oferta abierta del catálogo queda
