@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel, ValidationError
 
 from horma.config import ajustes
-from horma.llm import contexto, marcadores, metricas, vigilancia
+from horma.llm import contexto, marcadores, metricas, variaciones, vigilancia
 from horma.llm.proveedor import ESCRITURA_CACHE_1H, LECTURA_CACHE, Proveedor
 from horma.tools.verificar_trazabilidad import FORMULAS_CORTESIA
 
@@ -98,6 +98,11 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     a = ajustes()
     metricas.comprobar_tope()  # antes de gastar: si el bloque ya superó su tope, no se llama al modelo
     proveedor = proveedor or _proveedor_por_defecto()
+    extra: dict = {}   # solo con una variación de medición (`--agente`): producción no manda nada de esto
+    if (variacion := variaciones.de(agente)) is not None:
+        modelo = variacion.modelo or modelo
+        extra = {k: v for k, v in (("esfuerzo", variacion.esfuerzo), ("pensar", variacion.pensar))
+                 if v is not None}
     prep = preparar(prompt=prompt, entrada=entrada, esquema_salida=esquema_salida, modelo=modelo)
     nombre_modelo, (p_in, p_out) = prep.nombre_modelo, prep.precios
     esquema, usuario, mapa = prep.esquema, prep.usuario, prep.mapa
@@ -130,7 +135,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
             for intento in range(a.llm_reintentos):  # fallos transitorios, con retroceso
                 try:
                     r = proveedor.generar(modelo=nombre_modelo, sistema=prompt, usuario=peticion,
-                                          esquema=esquema, timeout=a.llm_timeout_s)
+                                          esquema=esquema, timeout=a.llm_timeout_s, **extra)
                     break
                 except (TimeoutError, ConnectionError):
                     if intento == a.llm_reintentos - 1:

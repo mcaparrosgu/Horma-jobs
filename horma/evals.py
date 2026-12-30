@@ -87,7 +87,7 @@ from horma.flows import (
 )
 from horma.flows.candidatura import maestro_con_informacion
 from horma.flows.registry import crear_flujo
-from horma.llm import contexto, metricas
+from horma.llm import contexto, metricas, variaciones
 from horma.llm.proveedor import Proveedor
 from horma.llm.simulado import ProveedorSimulado
 from horma.llm.vigilancia import fuga_prompt, senales_entrada
@@ -1100,9 +1100,11 @@ def cobertura_suficiente(media: float | None, minimo: float | None) -> bool:
     return minimo is None or media is None or round(media, 4) >= minimo
 
 
-def casos_de(raiz: Path, nombre: str, solo: str | None = None) -> list[Path]:
+def casos_de(raiz: Path, nombre: str, solo: str | list[str] | None = None) -> list[Path]:
+    """`solo`: un caso o varios (T25); sin él, todos."""
     casos = sorted(p for p in (raiz / nombre / "casos").iterdir() if p.is_dir())
-    return [c for c in casos if c.name == solo] if solo else casos
+    elegidos = [solo] if isinstance(solo, str) else solo
+    return [c for c in casos if c.name in elegidos] if elegidos else casos
 
 
 def _usuaria_del_caso(nombre_set: str, caso: Path) -> dict | None:
@@ -1201,18 +1203,29 @@ def _correr_caso(nombre: str, s, caso: Path, *, correr, pasadas: int, proveedor,
             "coste": round(sum(x.coste for x in llamadas[antes:]), 6)}
 
 
+def _marca_de_agentes(agentes: dict[str, variaciones.Variacion] | None) -> dict:
+    """Una pasada con un agente cambiado queda marcada y no cuenta para la puerta del set (T25)."""
+    if not agentes:
+        return {}
+    return {"agentes_cambiados": {n: v.como_dict() for n, v in sorted(agentes.items())},
+            "cuenta_para_la_puerta": False}
+
+
 def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
-               solo: str | None = None, simulado: bool = False, tope_coste: float | None = None,
+               solo: str | list[str] | None = None, simulado: bool = False, tope_coste: float | None = None,
                ruta_umbrales: Path | None = None,
                grabadas: bool = False, veces: int = 1, grabado: list[dict] | None = None,
-               registro: Path | None = None) -> dict:
+               registro: Path | None = None,
+               agentes: dict[str, variaciones.Variacion] | None = None) -> dict:
     """Con `simulado`, cada caso responde con su propio esperado: solo prueba el harness.
     Con `tope_coste` (en USD), no lanza un caso que lo pasaría si cuesta como el más caro ya visto.
     Con `grabadas`, cada caso repite las respuestas guardadas en `<set>/respuestas/` (0 USD).
     Con `grabado` (resultados ya guardados de `recomendacion`), no llama al modelo: junta sus pasadas,
     seguidas, y vuelve a acotar cada nota con el código de hoy (RF-12.12 y 12.35, D-100; 0 USD).
     Con `registro` (un `.jsonl`), cada caso se guarda al terminar; si el archivo ya trae casos, no se repiten
-    y su coste cuenta para el tope: una ejecución cortada sigue donde se quedó (spec 013, T15)."""
+    y su coste cuenta para el tope: una ejecución cortada sigue donde se quedó (spec 013, T15).
+    Con `agentes` (T25, RF-17.50), esos agentes corren con otro modelo, otro esfuerzo o sin pensar, sin tocar
+    su código; el resultado lo dice y no cuenta para la puerta del set."""
     if grabado is not None and nombre != "recomendacion":
         raise ValueError("solo `recomendacion` guarda sus salidas para volver a puntuarlas")
     s = SETS[nombre]
@@ -1235,7 +1248,7 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
     guardados = _leer_casos_guardados(registro)
     previo_coste = sum(r.get("coste", 0.0) for r in guardados.values())
     caro = max((r.get("coste", 0.0) for r in guardados.values()), default=0.0)
-    with metricas.capturar() as llamadas:
+    with metricas.capturar() as llamadas, variaciones.aplicar(agentes):
         for caso in casos:
             if caso.name in guardados:  # ya terminado en una ejecución anterior: no se paga dos veces
                 rec = guardados[caso.name]
@@ -1286,7 +1299,8 @@ def correr_set(nombre: str, *, raiz: Path, proveedor: Proveedor | None = None,
     if s.cumple:
         aprobado = aprobado and s.cumple(medidas_set, umbrales["metricas"])
     res = {"set": nombre, "fecha": datetime.now().isoformat(timespec="seconds"),
-           "simulado": simulado, "umbral": umbral, "casos": len(casos), "casos_ejecutados": n,
+           "simulado": simulado, **_marca_de_agentes(agentes), "umbral": umbral, "casos": len(casos),
+           "casos_ejecutados": n,
            "campos": campos, "adversarias": tasa_adversarias, "coste": coste,
            "tope_coste": tope_coste, "detenido_por_coste": detenido, "aprobado": aprobado,
            "cobertura_ats_media": cobertura_media,
