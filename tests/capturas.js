@@ -362,7 +362,13 @@ const pantallas = (candidatura) => [
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
   ['aviso-legal', '/aviso-legal', { anonima: true }],
-  ['recuperar', '/recuperar', { anonima: true }],
+  // «Tu cuenta se va a borrar»: el servidor solo la sirve a una cuenta en baja. Sin tocar la base, se sirve la página y la baja se simula.
+  ['recuperar', '/recuperar', { anonima: true, preparar: async (ctx) => {
+    await ctx.route(/\/recuperar$/, (r) => r.request().resourceType() === 'document'
+      ? r.fulfill({ path: path.join(__dirname, '..', 'horma', 'web', 'static', 'recuperar.html'), contentType: 'text/html; charset=utf-8' })
+      : r.fallback());
+    await ctx.route('**/api/cuenta/baja', (r) => r.fulfill({ json: { cerrada: true, se_borra_el: '2027-01-29', csrf: 'prueba' } }));
+  } }],
   ['admin-ingesta', '/ingesta'],
   ['admin-ingesta-datos', '/ingesta', { ventana: true, accion: async (p) => { await p.fill('#buscar-fuente', 'arbeitnow'); await p.locator('#t-fuentes').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
   ['admin-ingesta-excluidos', '/ingesta', { excluidos: true, ventana: true, accion: async (p) => { await p.locator('#t-exclusiones').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
