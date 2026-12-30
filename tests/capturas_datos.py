@@ -17,7 +17,8 @@ from horma.tools.buscar_ofertas import buscar_ofertas
 from horma.web import cifrado, entidades, legal
 from horma.web.buzon.local import Local
 from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
-from horma.web.repositories import cv, matches, perfiles
+from horma.llm.metricas import Llamada
+from horma.web.repositories import cv, matches, perfiles, tareas, trazas
 from horma.web.services import cuenta
 from horma.web.services.correo import procesar_correo
 from horma.web.services.cv import carpeta
@@ -128,6 +129,23 @@ with sesion_de(motor, u) as s:
             "insert into candidaturas (usuaria_id, oferta_id, perfil_version, preparacion, cv_contenido,"
             " carta_contenido, cv_traza, carta_traza) values (:u, :o, :v, 'lista', :c, :k, '[]', '[]')"
             " returning id"), {"u": u, "o": oferta, "v": version, "c": CV, "k": CARTA}).scalar_one()
+
+# Spec 017, bloque Y (RF-17.56): la traza inventada de la última candidatura de la cuenta de prueba (que es
+# administradora): cuatro llamadas con textos largos, una con pensamiento y otra con un `<script>` de mentira.
+LARGO = "Camarera de sala y barra en Restaurante Bar Sol de la Plaza, con atención al público en terraza y salón. " * 6
+LLAMADAS = (
+    ("redactor-cv", "mayor", 4210, 1380, 640, 0.0412, 8400, {"contenido": LARGO, "traza": []}),
+    ("redactor-carta", "mayor", 3980, 910, 380, 0.0301, 6100, {"carta": LARGO}),
+    ("lector-ia", "pequeno", 820, 120, None, 0.0006, 900, {"criterios": []}),
+    ("juez-candidatura", "mayor", 5300, 260, None, 0.0188, 3200,
+     {"veredicto_cv": "aprobado", "veredicto_carta": "aprobado", "problemas": ["<script>alert(1)</script>"]}))
+with sesion_de(motor, u) as s:
+    for agente, modelo, t_in, t_out, pensado, coste, ms, salida in LLAMADAS:
+        tareas.registrar_llamadas(s, None, [Llamada(agente, modelo, t_in, t_out, coste, ms, "ok",
+                                                     tokens_pensamiento=pensado)])
+        entrada = json.dumps({"cv_maestro": "# [NOMBRE_1]\n" + LARGO, "contacto": "[CORREO_1] · [TELEFONO_1]"},
+                             ensure_ascii=False)
+        trazas.guardar(s, u, candidatura, entrada, json.dumps(salida, ensure_ascii=False))
 
 # «Horma envía por ti» (011): correo, el envío encendido con filtros antiguos (sale la pregunta) y un permiso.
 with sesion_de(motor, u) as s:
