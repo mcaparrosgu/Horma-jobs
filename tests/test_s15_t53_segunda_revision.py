@@ -243,6 +243,7 @@ def test_borrar_el_cv_dice_cuantas_copias_no_se_abren(monkeypatch, tmp_path):
     monkeypatch.setattr(cv, "sesion_de", lambda e, u: contextlib.nullcontext())
     monkeypatch.setattr(cv.repo, "uno", lambda s, i: {"clase": "carta", "ruta": "x"})
     monkeypatch.setattr(cv.repo, "eliminar", lambda s, i: True)
+    monkeypatch.setattr(cv.repo_trazas, "borrar_todas", lambda s: 0)
     monkeypatch.setattr(cv, "_quitar_nombres_de", lambda s, u, i: 2)
     monkeypatch.setattr(cv.perfiles, "cvs_fuente", lambda s: [1])
     monkeypatch.setattr(cv, "carpeta", lambda: tmp_path)

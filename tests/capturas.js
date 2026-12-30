@@ -455,6 +455,9 @@ const pantallas = (candidatura) => [
     datos.topes.avisos = ['Con el coste de ahora, 20 candidaturas y lo que Horma puntúa sola cuestan 9,40 USD por pase: más que el tope del pase (8 USD).'];
     await r.fulfill({ response: respuesta, json: datos });
   }) }],
+  // Spec 017, bloque Y (RF-17.56): «Tus candidaturas, paso a paso», con la traza inventada de capturas_datos.py.
+  ['admin-costes-traza', '/costes', { ventana: true, accion: async (p) => { await p.locator('#t-traza').scrollIntoViewIfNeeded(); await p.waitForTimeout(600); } }],
+  ['admin-costes-traza-abierta', '/costes', { ventana: true, accion: async (p) => { await p.locator('#t-traza').scrollIntoViewIfNeeded(); await p.locator('#traza summary').first().click(); await p.locator('#traza summary').nth(3).click(); await p.waitForTimeout(600); } }],
   // «Avisar a quien lo pidió» (spec 021, T12): con la venta abierta, antes y después de la primera pulsación.
   ['admin-costes-venta', '/costes', { preparar: ventaAbierta, ventana: true, accion: async (p) => { await p.locator('#t-avisame').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
   ['admin-costes-venta-confirmar', '/costes', { preparar: ventaAbierta, ventana: true, accion: async (p) => { await pulsar('#avisar-venta')(p); await p.locator('#t-avisame').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
