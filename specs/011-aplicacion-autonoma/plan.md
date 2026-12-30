@@ -319,4 +319,5 @@ con su candidatura, dentro del tope diario.
 
 **Qué queda para el envío real** (PRD, paso 10): «sí» del abogado (DEP-04), evaluación de impacto (DEP-03), OK de Mar, añadir
 Teamtailor a `PORTALES_REALES`, sus pasos contra la dirección real, reconocer su «gracias», vigilar el formulario real y el
-ensayo con ella.
+ensayo con ella. Además, **decidir qué hacer con la subida:** el CV sale hacia el portal al elegirlo, antes de pulsar y
+del último «¿sigo?» (parar o apagado general).

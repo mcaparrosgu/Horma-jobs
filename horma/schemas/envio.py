@@ -5,9 +5,19 @@ from pydantic import BaseModel, ConfigDict, Field
 
 # El portal de mentira. `.prueba` no resuelve: aunque algo saltara el guardia, no saldría de la máquina.
 PORTAL = "http://portal.prueba/_portal-prueba/"
+# Dónde vive la copia de cada portal dentro del portal de prueba (RF-11.38); la variante va detrás.
+COPIAS = {"mentira": "", "teamtailor": "teamtailor/"}
+
+
+def portal_de_url(url: str) -> str:
+    """De qué portal es una dirección del portal de prueba."""
+    return "teamtailor" if url.startswith(PORTAL + COPIAS["teamtailor"]) else "mentira"
+
 
 TipoCampo = Literal["texto", "texto_largo", "correo", "telefono", "fecha", "seleccion", "si_no", "casilla",
                     "archivo"]
+# Un campo que el adaptador reconoce por su nombre interno, sin mirar la etiqueta (RF-11.39).
+Fijo = Literal["nombre_pila", "apellidos", "correo", "telefono", "ciudad", "cv", "carta", "carta_texto"]
 # De dónde sale cada valor: sin origen no se escribe nada.
 Origen = Literal["contacto", "direccion", "documento", "regla", "permiso", "datos", "guardada", "perfil",
                  "tuya"]
@@ -26,6 +36,7 @@ class Campo(BaseModel):
     obligatorio: bool = False
     opciones: list[str] = Field(default_factory=list)
     enlace: str | None = Field(default=None, description="La política que enlaza una casilla.")
+    fijo: Fijo | None = None
 
 
 class Formulario(BaseModel):
@@ -34,6 +45,7 @@ class Formulario(BaseModel):
     portal: str
     campos: list[Campo]
     captcha: bool = False
+    sin_soporte: bool = Field(default=False, description="Pide algo obligatorio que Horma no sabe rellenar.")
 
 
 class Respuesta(BaseModel):

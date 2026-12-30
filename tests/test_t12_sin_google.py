@@ -13,7 +13,7 @@ def test_sin_credenciales_de_google_la_app_arranca_y_el_login_da_503(monkeypatch
     try:
         app = crear_app(engine=create_engine("sqlite://"))  # el login no toca la base de datos
         c = TestClient(app, follow_redirects=False)
-        assert c.get("/").status_code == 200
+        assert c.get("/privacidad").status_code == 200   # la portada lee los precios de la base
         assert c.get("/auth/google/login").status_code == 503
         assert c.get("/auth/google/callback?code=x").status_code == 503
         assert c.get("/api/ofertas").status_code == 401

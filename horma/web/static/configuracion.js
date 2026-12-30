@@ -129,8 +129,46 @@ async function pintarEnvio() {
   $("envio-estado").textContent = `· ${!r.datos.activo ? "apagado" : r.datos.pausado ? "en pausa" : "encendido"}`;
 }
 
+// «Tus compras» (spec 019, RF-19.14): solo si ha comprado algo. El botón de desistir va a la vista, sin plegar.
+async function pintarCompras() {
+  const r = await api("/api/compras");
+  if (!r.ok || !r.datos.length) return;
+  const lista = $("lista-compras");
+  for (const c of r.datos) {
+    const fila = nodo("li", null, "compra");
+    const dato = nodo("p", c.titulo, "dato");
+    dato.append(nodo("span", ` · ${fechaCorta(c.fecha)} · ${c.precio} · ${c.estado}`, "suave"));
+    fila.append(dato);
+    const acciones = nodo("div", null, "fila");
+    if (c.factura_url) {
+      const ver = nodo("a", "Ver la factura", "boton boton-texto");
+      ver.href = c.factura_url;
+      ver.target = "_blank";
+      ver.rel = "noopener";
+      acciones.append(ver);
+    }
+    if (c.desistir_url) {
+      const desistir = nodo("a", "Desistir del contrato aquí", "boton secundario");
+      desistir.href = c.desistir_url;
+      acciones.append(desistir);
+    }
+    if (acciones.children.length) fila.append(acciones);
+    if (c.sin_devolucion) fila.append(nodo("p", c.sin_devolucion, "suave"));
+    lista.append(fila);
+  }
+  $("compras").hidden = false;
+}
+
 function activarBorrado() {
-  $("borrar").addEventListener("click", () => { $("confirmar").hidden = false; $("borrar").hidden = true; $("palabra").focus(); });
+  $("borrar").addEventListener("click", async () => {
+    $("confirmar").hidden = false;
+    $("borrar").hidden = true;
+    $("palabra").focus();
+    const r = await api("/api/cuenta/baja");   // lo comprado que perdería (spec 019, RF-19.26)
+    const texto = r.ok ? r.datos.pierdes : null;
+    $("pierdes").textContent = texto || "";
+    $("pierdes").hidden = !texto;
+  });
   $("cancelar").addEventListener("click", () => { $("confirmar").hidden = true; $("borrar").hidden = false; $("palabra").value = ""; });
   $("confirmar-borrar").addEventListener("click", async () => {
     const r = await api("/api/cuenta/baja", { metodo: "POST", cuerpo: { confirmacion: $("palabra").value } });
@@ -146,6 +184,7 @@ function activarBorrado() {
   if (!yo) return;
   pintarQuien(yo.correo);
   pintarEnvio();
+  pintarCompras();
   pintarCorreoOfertas();
   activarBorrado();
   $("salir").addEventListener("click", async () => {

@@ -53,55 +53,72 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   suite en verde y PR.
 
 ### C · `cobro` (RF-19.1 a 19.19, 19.26 a 19.29) · del 8 al 14-ene
-- [ ] T06 — Modos del cobro y arranque (RF-19.1): `HORMA_COBRO_MODO`, claves en `config.py` y `.env.example`.
+- [x] T06 — Modos del cobro y arranque (RF-19.1): `HORMA_COBRO_MODO`, claves en `config.py` y `.env.example`.
   - **Test:** `apagado` de fábrica: `compra` nulo y rutas de compra 404; `prueba`: solo administradoras; `real` no
     arranca con `sk_test_`, sin secreto del aviso o sin datos de la responsable; `prueba` no arranca con `sk_live_`; el
     registro dice qué falta.
-- [ ] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
+
+- [x] T07 — Migración `0070_s19_cobro`: `compras`, `paquetes.desistido_en`, precios en
   `ajustes_sistema`, `avisos_fin_pase` en `usuarias` y `confirmar_compra`; `compras` en el registro de tablas con
   dueña, con RLS (RF-19.26).
   - **Test:** el de RT-22 (la base frente al registro) en verde; una usuaria no lee las compras de otra; `CHECK` de
     producto y estado.
-- [ ] T08 — `web/cobro_stripe.py`, su simulado y `scripts/stripe_preparar.py` (RF-19.27; S30, S31).
+  - La migración que se fusione después de la 0070 conserva los `cobro_*` del CHECK de `alertas` (la 0075 también lo toca).
+- [x] T08 — `web/cobro_stripe.py`, su simulado y `scripts/stripe_preparar.py` (RF-19.27; S30, S31).
   - **Test:** `import-linter` impide importar `stripe` fuera del módulo; la sesión lleva `mode = payment`, EUR,
     `submit_type = pay`, `locale = es`, el tipo de IVA, `invoice_creation`, `client_reference_id` y caducidad, y no
     lleva `customer`, correo ni `setup_future_usage`; `leer_aviso` rechaza una firma mala; el guion es idempotente
     (simulado).
-- [ ] T09 — Precios en Admin y botones de compra (RF-19.2, RF-19.4).
+- [x] T09 — Precios en Admin y botones de compra (RF-19.2, RF-19.4).
   - **Test:** cambiar y volver al de fábrica; un precio nuevo vale para la compra siguiente y no cambia las hechas;
     `GET /api/uso` devuelve en `compra` los productos de cada caso de RF-19.4 con su precio, y nulo con el cobro
     apagado; los botones llevan a `/comprar/…`.
-- [ ] T10 — Pantalla antes de pagar y crear la compra (RF-19.3, 19.5, 19.6, 19.9; D-341).
+- [x] T10 — Pantalla antes de pagar y crear la compra (RF-19.3, 19.5, 19.6, 19.9; D-341).
   - **Test:** los textos de RF-19.5 con los valores de Admin y de la 017, y el de «Empieza el…» con un pase en vigor;
     «Ir al pago» desactivado hasta marcar las dos; la API rechaza la compra sin las dos; el importe sale del servidor
     aunque la página mande otro; se guardan los textos y versiones de las casillas y de las condiciones; CSRF y límite
     de ritmo; capturas.
-- [ ] T11 — Confirmar el pago por el aviso firmado y a la vuelta (RF-19.7, 19.8).
+- [x] T11 — Confirmar el pago por el aviso firmado y a la vuelta (RF-19.7, 19.8).
   - **Test:** el aviso activa el pase (encadenado si hay otro) o suma el paquete una sola vez, también repetido o fuera
     de orden; la vuelta antes del aviso activa y el aviso después no repite; firma mala, 400; importe o moneda
     distintos, nada y alerta; cancelada, fallida o caducada, «No se ha cobrado nada.»; la pendiente caduca a los 30
     minutos; capturas de la vuelta.
-- [ ] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
-  - **Test:** sale una vez por compra, con todo lo de RF-19.10 (también el modelo de formulario y el enlace a la
-    factura); con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
+  - Nota: el aviso no pasa por `exigir_cobro`; `/comprar/hecho` va antes de `/comprar/{producto}`; confirmar con `confirmar_compra` en sesión de sistema. Capturas de la vuelta hechas el 29-dic.
+- [x] T12 — Correo de confirmación y factura (RF-19.10, 19.11, 19.13).
+  - **Test:** sale una vez por compra, corto y sin datos de la responsable, con el PDF adjunto con todo lo de RF-19.10
+    (también el modelo de formulario y el enlace a la factura; D-450); sin PDF no sale, se reintenta y crea la
+    alerta; con el cobro en `prueba` solo va a la lista de pruebas y en `real`, a la dirección de la cuenta aunque
     `HORMA_ENVIO_MODO` siga en `prueba`; `invoice.finalized` guarda el enlace si llega después.
-- [ ] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).
+  - El enlace «Ver la factura» de «Tus compras», en T13. Sin enlace de factura, el correo espera 10 minutos.
+- [x] T13 — «Tus compras» y desistir (RF-19.14 a 19.17, 19.19).
   - **Test:** «Tus compras» tras «Esta sesión», solo con compras; «Desistir del contrato aquí» los días 1 a 14 y no el
     15; la cuenta de RF-19.17 con 0, 1, 3, 19 y 20 usadas y con dos paquetes (del más antiguo al más nuevo); con 0 €,
     la frase de S16 en lugar del botón; confirmar acaba el pase y adelanta el encadenado, o recorta el paquete; pide la
     devolución con clave de idempotencia; el acuse sale con fecha y hora; los códigos de pase no tienen desistimiento;
     capturas.
-- [ ] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
+  - Nota: en los tests del cobro, no uses `ana@ejemplo.test` (choca con los de «Avísame»). Al volver de Stripe, una
+    compra `desistida` va a `/cuenta`. Ver si tras comprar se retoman las candidaturas en espera o guardadas, como al canjear.
+- [x] T14 — Devoluciones y disputas desde Stripe; la periódica (RF-19.16, 19.18).
   - **Test:** una devolución que falla se reintenta y a las 24 h crea la alerta; `charge.refunded` hecho en el panel
     acaba el pase o quita el paquete sin otro correo; `charge.dispute.created` crea una alerta sin identificadores.
-- [ ] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
+  - Nota: los textos de `cobro_devolucion` y `cobro_disputa` están en `alertas._formato`; supuestos en S40.
+- [x] T15 — Aviso de tres días antes de acabar el pase y su baja (RF-19.12).
   - **Test:** con el reloj falso, sale una vez por pase comprado; no sale con otro encadenado, con pase de código ni
     tras «No quiero estos avisos»; la baja funciona sin sesión con el enlace firmado y falla con uno manipulado.
-- [ ] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
+  - Nota: la baja es la página `/aviso#fin-pase=…` (S42); sus capturas, en T18.
+
+- [x] T16 — Borrar la cuenta y descargar los datos con compras (RF-19.26).
   - **Test:** la confirmación de borrar dice lo que se pierde con pase o saldo de paquete; borrar quita las compras;
     «Descargar mis datos» las incluye sin identificadores de Stripe que no sean los suyos.
-- [ ] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
+
+- [x] T18 — Cierre del bloque: capturas de RF-19.28; suite en verde; `specs/system.md` (tabla `compras`, el módulo de
   Stripe y RT-20 matizado), README, PRD (paso 8b) y `specs/index.md`; PR.
+  - Nota: los precios de la portada y de «Avísame» salen ya de Admin; la base del carril, con la 0070 tras la
+    0076.
+  - Relevo (29-dic): el #71, sin fusionar, espera el OK de Mar a las pantallas y al correo de T15 y T18
+    (`Extra Horma jobs\cobro-capturas\t18`) y el aviso de la coordinadora; puede cambiar la frase de lo que se
+    pierde al borrar la cuenta (`services/cobro.py`, `al_borrar`; test de T16). En la CI no hay `HORMA_CLAVE_DATOS`:
+    los tests que cifren la ponen ellos. Alertas (011, I: T50 a T56), sin empezar.
 - [ ] T19 — Recorrido en local con Stripe en modo de prueba, con Playwright (0 €): compra de un pase y de un paquete
   con la tarjeta de prueba; el botón final de Stripe dice «Pagar 12,99 €» (captura); la vuelta activa; desistir y ver la
   devolución en el modo de prueba de Stripe. Lo que falle se anota aquí como tarea.

@@ -7,6 +7,16 @@ async function leerUso() {
   return usoActual;
 }
 
+// Los botones de compra que manda el servidor (spec 019, RF-19.4); con el cobro apagado, nada. Grises: el botón
+// de color de la vista es el de la tarea (RF-21.6).
+function botonesDeCompra(u) {
+  return ((u && u.compra) || []).map((p) => {
+    const a = nodo("a", p.texto, "boton secundario");
+    a.href = p.url;
+    return a;
+  });
+}
+
 // «Tengo un código» (RF-17.24c): el botón, su formulario y lo que responde. `alCanjear` repinta la pantalla.
 function formularioCodigo(alCanjear) {
   const tengo = nodo("button", USO.tengoCodigo, "secundario");
@@ -50,6 +60,7 @@ function accionesGratuito(alCanjear, { ejemplo = true } = {}) {
   const caja = nodo("div", null, "acciones-ahora");
   const botones = nodo("div", null, "acciones-datos");
   const { tengo, forma, estado } = formularioCodigo(alCanjear);
+  botones.append(...botonesDeCompra(usoActual));   // los primeros (RF-19.4)
   if (ejemplo) {
     const ver = nodo("a", USO.verEjemplo, "boton secundario");
     ver.href = "/candidaturas/ejemplo?ejemplo";

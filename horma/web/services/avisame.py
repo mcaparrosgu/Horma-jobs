@@ -19,10 +19,11 @@ from horma.web.db import sesion_sistema
 from horma.web.legal import AVISAME
 from horma.web.limites import Limitador
 from horma.web.repositories import avisame as repo
+from horma.web.services import cobro
 
 log = logging.getLogger("horma.avisame")
 
-PLANES = {"pase": ("el pase de 30 días", "12,99 €"), "paquete": ("el paquete de 5 candidaturas", "3,99 €")}
+PLANES = {"pase": "el pase de 30 días", "paquete": "el paquete de 5 candidaturas"}
 CADUCA_S = 48 * 3600
 TOPE_DIA = 100
 DIA_S = 24 * 3600
@@ -94,7 +95,7 @@ def pedir(engine: Engine, correo: str, plan: str, limitador: Limitador) -> None:
         raise SinSitio
     cuerpo = (
         "Hola:\n\n"
-        f"Alguien ha pedido en hormajobs.com que te escribamos cuando se pueda comprar {PLANES[plan][0]}. "
+        f"Alguien ha pedido en hormajobs.com que te escribamos cuando se pueda comprar {PLANES[plan]}. "
         "Si has sido tú, confírmalo aquí (el enlace vale 48 horas): "
         f"{_enlace('confirmar', correo, plan, a)}\n\n"
         "Si no has sido tú, no hagas nada: no hemos guardado tu correo.\n\n"
@@ -155,7 +156,7 @@ def escribir_al_confirmado(engine: Engine, aviso_id: int) -> bool:
     if fila is None:
         return False
     correo, plan = cifrado.descifrar(fila.correo_cifrado), fila.plan
-    nombre, precio = PLANES[plan]
+    nombre, precio = PLANES[plan], cobro.precios_publicos(engine)[f"precio_{plan}"]
     cuerpo = (
         "Hola:\n\n"
         f"Nos pediste que te avisáramos: ya se puede comprar {nombre}, {precio}, IVA incluido. "
