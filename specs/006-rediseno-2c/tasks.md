@@ -90,7 +90,7 @@ stale_after: null
 - [x] T17 — Accesibilidad (RF-6.7-6.7g): axe o Lighthouse en Recomendadas, Perfil y Candidatura, con los dos
   temas, a 390 y 1280 px; se corrige lo que salga, como el contraste de los tonos de puesto o los 44 px. También
   se recorren las 11 pantallas sin desplazamiento horizontal. *(Hecha a 1280 px con auditoría propia, porque axe no
-  cargó; 390 px pendiente: ver el índice.)*
+  cargó; 390 px, hecho el 30-dic en `repaso-390`, con las capturas de la CI.)*
   - Test: el informe, sin fallos de contraste, nombre ni tamaño de objetivo.
 - [x] T17b — Revisión de usabilidad (apoyo a los criterios de aceptación y a T19): las 11 pantallas, en móvil y en
   escritorio, con los criterios estándar de usabilidad (claridad de lo que se puede hacer, pasos de más, mensajes
