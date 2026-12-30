@@ -50,3 +50,21 @@ def test_admin_sin_botones_de_color_y_titulos_de_tarjeta_sin_linea_gruesa():
     css = leer("estilo.css")
     assert "body:has(.cabecera-admin) :is(main, dialog) :is(button, a.boton):not(" in css
     assert ".tarjeta a.titulo-oferta{ text-decoration: none; }" in css
+
+
+def test_los_avisos_de_costes_llegan_con_su_texto_y_no_se_pintan_como_porcentaje():
+    from horma.web.services.costes import con_texto
+
+    filas = [
+        {"tipo": "envio_tanda", "valor": 2, "umbral": 1},
+        {"tipo": "cobro_importe", "valor": 9.5, "umbral": 12},
+        {"tipo": "gasto_dia", "valor": 1.5, "umbral": 1},
+        {"tipo": "tasa_errores", "valor": 0.2, "umbral": 0.1},
+    ]
+    r = con_texto(filas)
+    assert r[0]["nombre"] == "La tanda de envíos no ha salido" and r[0]["cifras"] == "2 tanda(s) con fallo"
+    assert r[1]["nombre"] == "Un cobro no coincide con su compra" and "%" not in r[1]["cifras"]
+    assert r[2]["cifras"] == "1.5000 USD (umbral 1.0000 USD)"
+    assert r[3]["cifras"] == "20.0 % (umbral 10.0 %)"
+    js = leer("costes.js")
+    assert "a.nombre" in js and "a.cifras" in js and "NOMBRE_ALERTA" not in js
