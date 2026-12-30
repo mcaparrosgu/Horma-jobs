@@ -227,6 +227,35 @@ function pintarAvisame(r) {
   const PLAN = { pase: "Pase de 30 días", paquete: "Paquete de 5 candidaturas" };
   filasDeTabla("avisame", ["Plan", "Clics", "Correos enviados", "Confirmados"],
     r.avisame.map((f) => [PLAN[f.plan], entero(f.clics), entero(f.correos), entero(f.confirmados)]), "");
+  pintarVenta(r.avisame_venta);
+}
+
+// «Avisar a quien lo pidió» (RF-21.54): dos pulsaciones, porque los correos no se pueden retirar.
+function pintarVenta(v) {
+  const boton = $("avisar-venta");
+  const cancelar = $("avisar-venta-no");
+  const correos = v.por_avisar === 1 ? "1 correo" : `${entero(v.por_avisar)} correos`;
+  const frases = [v.abierta ? `Confirmados por avisar: ${entero(v.por_avisar)}. Cada uno recibe un solo correo y se borra su dirección.`
+    : `Confirmados por avisar: ${entero(v.por_avisar)}. Se les podrá avisar cuando abras la venta.`];
+  if (v.sin_salir) frases.push(`En camino o sin salir: ${entero(v.sin_salir)}. No se reintentan y se borran a los 6 meses.`);
+  $("venta").textContent = frases.join(" ");
+  boton.textContent = "Avisar a quien lo pidió";
+  boton.hidden = !v.abierta || !v.por_avisar;
+  cancelar.hidden = true;
+  cancelar.onclick = () => pintarVenta(v);
+  boton.onclick = () => {
+    boton.textContent = `Sí, enviar ${correos}`;
+    cancelar.hidden = false;
+    boton.onclick = async () => {
+      boton.disabled = true;
+      const r = await api("/api/costes/avisar-venta", { metodo: "POST" });
+      boton.disabled = false;
+      if (!r.ok) return avisar(r.motivo, true);
+      boton.hidden = true;
+      cancelar.hidden = true;
+      $("venta").textContent = "Enviando. Recarga en un momento para ver cuántos quedan.";
+    };
+  };
 }
 
 async function refrescar() {
