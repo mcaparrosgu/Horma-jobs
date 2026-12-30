@@ -2,6 +2,7 @@
 import json
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from pydantic import BaseModel, ValidationError
 
@@ -60,14 +61,24 @@ def _cadenas(valor) -> str:
     return ""
 
 
-def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: type[BaseModel],
-              modelo: str = "pequeno", proveedor: Proveedor | None = None,
-              dormir: Callable[[float], None] = time.sleep, unidades: int | None = None) -> BaseModel:
-    a = ajustes()
-    metricas.comprobar_tope()  # antes de gastar: si el bloque ya superó su tope, no se llama al modelo
-    proveedor = proveedor or _proveedor_por_defecto()
-    nombre_modelo, (p_in, p_out) = _modelo_real(modelo)
-    esquema = esquema_salida.model_json_schema()
+@dataclass(frozen=True)
+class Preparada:
+    """Lo que la puerta entrega al modelo: la entrada ya tapada (RF-15.4) y las señales de RF-4.5. La usan por
+    igual la llamada en vivo y la petición de un lote (RF-17.41)."""
+    nombre_modelo: str
+    precios: tuple[float, float]
+    esquema: dict
+    usuario: str
+    mapa: dict[str, str]
+    senales: tuple[str, ...]
+    tapador: marcadores.Tapador
+
+
+def preparar(*, prompt: str, entrada: BaseModel, esquema_salida: type[BaseModel],
+             modelo: str = "pequeno") -> Preparada:
+    """Tapa nombre y contacto con los datos de la usuaria en curso y marca las órdenes embebidas. No llama al
+    modelo ni escribe nada. `prompt` solo se acepta para que la firma sea la de `completar`."""
+    nombre_modelo, precios = _modelo_real(modelo)
     tapador = marcadores.Tapador(contexto.actuales())   # RF-15.4: el modelo no recibe nombre ni contacto
     datos_entrada = tapador.objeto(entrada.model_dump(mode="json"))
     mapa = tapador.mapa
@@ -77,6 +88,20 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     # es la secuencia «barra n» y una orden al principio de línea no casaría con el límite de palabra.
     senales = tuple(dict.fromkeys(
         [*vigilancia.senales_entrada(usuario), *vigilancia.senales_entrada(_cadenas(datos_entrada))]))
+    return Preparada(nombre_modelo, precios, esquema_salida.model_json_schema(), usuario, mapa, senales,
+                     tapador)
+
+
+def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: type[BaseModel],
+              modelo: str = "pequeno", proveedor: Proveedor | None = None,
+              dormir: Callable[[float], None] = time.sleep, unidades: int | None = None) -> BaseModel:
+    a = ajustes()
+    metricas.comprobar_tope()  # antes de gastar: si el bloque ya superó su tope, no se llama al modelo
+    proveedor = proveedor or _proveedor_por_defecto()
+    prep = preparar(prompt=prompt, entrada=entrada, esquema_salida=esquema_salida, modelo=modelo)
+    nombre_modelo, (p_in, p_out) = prep.nombre_modelo, prep.precios
+    esquema, usuario, mapa = prep.esquema, prep.usuario, prep.mapa
+    senales, tapador = prep.senales, prep.tapador
     t_in = t_out = 0
     pensamiento: int | None = None  # nulo mientras ninguna respuesta traiga el desglose
     gastado = 0.0  # tokens por precio, ya con el factor de cada respuesta

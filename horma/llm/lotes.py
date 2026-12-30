@@ -6,7 +6,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Protocol
 
-from horma.llm.gateway import _modelo_real
+from horma.llm.gateway import _modelo_real, preparar
 from horma.llm.proveedor import Proveedor, Respuesta
 
 DESCUENTO = 0.5
@@ -41,6 +41,16 @@ def peticion(agente, entrada, identificador: str) -> dict:
     return {"id": identificador, "alias": agente.modelo, "modelo": _modelo_real(agente.modelo)[0],
             "sistema": agente.prompt(), "usuario": entrada.model_dump_json(),
             "esquema": agente.salida.model_json_schema()}
+
+
+def peticion_de_usuaria(agente, entrada, identificador: str) -> dict:
+    """La petición de un lote con datos de una usuaria: sale por la puerta única, como en vivo (RF-17.41).
+    Se llama dentro de `contexto.de_usuaria`, para que no lleve su nombre ni su contacto. El identificador es
+    un número de orden del lote, nunca el de la usuaria."""
+    p = preparar(prompt=agente.prompt(), entrada=entrada, esquema_salida=agente.salida,
+                 modelo=agente.modelo)
+    return {"id": identificador, "alias": agente.modelo, "modelo": p.nombre_modelo,
+            "sistema": agente.prompt(), "usuario": p.usuario, "esquema": p.esquema}
 
 
 def estimar(p: dict) -> float:
