@@ -138,15 +138,18 @@ async function pintarCompras() {
     const fila = nodo("li", null, "compra");
     const dato = nodo("p", c.titulo, "dato");
     dato.append(nodo("span", ` · ${fechaCorta(c.fecha)} · ${c.precio} · ${c.estado}`, "suave"));
-    fila.append(dato);
-    const acciones = nodo("div", null, "fila");
-    if (c.factura_url) {
+    if (c.factura_url) {   // la compra a la izquierda y su factura a la derecha, como «Ajustar» o «Usarlo»
+      const linea = nodo("div", null, "linea");
       const ver = nodo("a", "Ver la factura", "boton boton-texto");
       ver.href = c.factura_url;
       ver.target = "_blank";
       ver.rel = "noopener";
-      acciones.append(ver);
+      linea.append(dato, ver);
+      fila.append(linea);
+    } else {
+      fila.append(dato);
     }
+    const acciones = nodo("div", null, "fila");
     if (c.desistir_url) {
       const desistir = nodo("a", "Desistir del contrato aquí", "boton secundario");
       desistir.href = c.desistir_url;

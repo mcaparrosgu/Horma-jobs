@@ -37,9 +37,15 @@ def enviar(destino: str, asunto: str, cuerpo: str, a: Ajustes | None = None,
 
 
 def enviar_de_avisame(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> bool:
-    """La excepción de RT-20 (spec 021, RF-21.57): solo los dos correos de «Avísame», que compone
+    """La excepción de RT-20 (spec 021, RF-21.57) para la confirmación de «Avísame», que compone
     `services/avisame.py`, y solo con «Avísame» encendido. Nada más puede usarla."""
     return a.horma_avisame and _entregar(destino, asunto, cuerpo, a, None)
+
+
+def enviar_de_la_venta(destino: str, asunto: str, cuerpo: str, a: Ajustes) -> bool:
+    """La misma excepción para el aviso de que ya se vende (RF-21.54), solo a quien confirmó: con el cobro en
+    `real`, tenga o no «Avísame» encendido."""
+    return a.horma_cobro_modo.strip().lower() == "real" and _entregar(destino, asunto, cuerpo, a, None)
 
 
 def enviar_del_cobro(destino: str, asunto: str, cuerpo: str, a: Ajustes,

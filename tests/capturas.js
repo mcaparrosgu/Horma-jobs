@@ -21,6 +21,14 @@ const elegida = (n) => !solo.length || solo.some((x) => n.startsWith(x));
 const docker = (args, input) => execFileSync('docker', args, { input, encoding: 'utf8' }).trim();
 const pulsar = (selector) => async (p) => { await p.locator(selector).first().click(); await p.waitForTimeout(800); };
 
+// Costes con la venta abierta y gente por avisar (021, T12), sin encender el cobro.
+const ventaAbierta = (ctx) => ctx.route('**/api/costes', async (r) => {
+  const respuesta = await r.fetch();
+  const datos = await respuesta.json();
+  datos.avisame_venta = { abierta: true, por_avisar: 12, sin_salir: 1 };
+  await r.fulfill({ response: respuesta, json: datos });
+});
+
 // «Envíala por mí» (011) vive en el detalle: se despliega una oferta con candidatura.
 const abrirConCandidatura = async (p) => { await p.locator('#chips [data-estado="candidatura"]').click(); await pulsar('button.chevron')(p); };
 
@@ -426,7 +434,13 @@ const pantallas = (candidatura) => [
   ['privacidad', '/privacidad', { anonima: true }],
   ['proveedores', '/proveedores', { anonima: true }],
   ['aviso-legal', '/aviso-legal', { anonima: true }],
-  ['recuperar', '/recuperar', { anonima: true }],
+  // «Tu cuenta se va a borrar»: el servidor solo la sirve a una cuenta en baja. Sin tocar la base, se sirve la página y la baja se simula.
+  ['recuperar', '/recuperar', { anonima: true, preparar: async (ctx) => {
+    await ctx.route(/\/recuperar$/, (r) => r.request().resourceType() === 'document'
+      ? r.fulfill({ path: path.join(__dirname, '..', 'horma', 'web', 'static', 'recuperar.html'), contentType: 'text/html; charset=utf-8' })
+      : r.fallback());
+    await ctx.route('**/api/cuenta/baja', (r) => r.fulfill({ json: { cerrada: true, se_borra_el: '2027-01-29', csrf: 'prueba' } }));
+  } }],
   ['admin-ingesta', '/ingesta'],
   ['admin-ingesta-datos', '/ingesta', { ventana: true, accion: async (p) => { await p.fill('#buscar-fuente', 'arbeitnow'); await p.locator('#t-fuentes').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
   ['admin-ingesta-excluidos', '/ingesta', { excluidos: true, ventana: true, accion: async (p) => { await p.locator('#t-exclusiones').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); } }],
@@ -441,6 +455,12 @@ const pantallas = (candidatura) => [
     datos.topes.avisos = ['Con el coste de ahora, 20 candidaturas y lo que Horma puntúa sola cuestan 9,40 USD por pase: más que el tope del pase (8 USD).'];
     await r.fulfill({ response: respuesta, json: datos });
   }) }],
+  // Spec 017, bloque Y (RF-17.56): «Tus candidaturas, paso a paso», con la traza inventada de capturas_datos.py.
+  ['admin-costes-traza', '/costes', { ventana: true, accion: async (p) => { await p.locator('#t-traza').scrollIntoViewIfNeeded(); await p.waitForTimeout(600); } }],
+  ['admin-costes-traza-abierta', '/costes', { ventana: true, accion: async (p) => { await p.locator('#t-traza').scrollIntoViewIfNeeded(); await p.locator('#traza summary').first().click(); await p.locator('#traza summary').nth(3).click(); await p.waitForTimeout(600); } }],
+  // «Avisar a quien lo pidió» (spec 021, T12): con la venta abierta, antes y después de la primera pulsación.
+  ['admin-costes-venta', '/costes', { preparar: ventaAbierta, ventana: true, accion: async (p) => { await p.locator('#t-avisame').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
+  ['admin-costes-venta-confirmar', '/costes', { preparar: ventaAbierta, ventana: true, accion: async (p) => { await pulsar('#avisar-venta')(p); await p.locator('#t-avisame').evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(500); } }],
   ['admin-envios', '/envios'],
   ...PANTALLAS_ALERTAS,
 ];

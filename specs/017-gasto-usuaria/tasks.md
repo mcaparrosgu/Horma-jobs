@@ -310,7 +310,7 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
 ### Y · `traza` (RF-17.53 a 17.59; D-298, D-426 y D-427) — carril B, ~1 día; 0 USD
 Una rama y un PR. 🔒 T21 en `main` (misma puerta, mismo `worker`). No espera a T22. Proveedor simulado en todos los tests.
 - [x] T28 — 🛑 Aclaraciones, spec, plan y tareas del bloque Y, firmadas por Mar el 28-dic con su resumen de una página (D-428).
-- [ ] T29 — Guardar (RF-17.53 a 17.55, 17.58 y 17.59): migración 0077, `textos` en la puerta, `guardar_llamada`, registro de
+- [x] T29 — Guardar (RF-17.53 a 17.55, 17.58 y 17.59): migración 0077, `textos` en la puerta, `guardar_llamada`, registro de
   tablas y borrados.
   - **Test (qué guarda):** una candidatura de un administrador deja una traza por llamada, enlazada a su fila de
     `llm_llamadas`; «Volver a leer» y el envío, también; una puntuación, ninguna; la misma candidatura de quien no es administrador,
@@ -321,10 +321,20 @@ Una rama y un PR. 🔒 T21 en `main` (misma puerta, mismo `worker`). No espera a
   - **Test (borrar):** a los 31 días no está y a los 29 sí; desaparece al borrar la candidatura, un CV o la cuenta; sale en
     «Descargar mis datos»; `test_registro_duenas` en verde; `downgrade` y `upgrade` seguidos funcionan.
   - **Test (no estorba):** si guardar la traza falla, la candidatura acaba `lista` y su gasto queda guardado una sola vez.
-- [ ] T30 — Ver (RF-17.56 y 17.57): las dos rutas y el apartado en Costes.
+  - **Hecho (30-dic, rama `traza`):** migración 0077 (`trazas`, `traza_de_candidatura`, `borrar_vencidos` con 4 columnas);
+    `metricas.capturar(con_textos=…)` y `Llamada.textos` (fuera del `repr` y del registro en memoria); la puerta los adjunta,
+    tapados y sin reponer; `worker._candidatura_trazada` y la traza en `guardar_llamada`, en un punto de guardado propio
+    (si falla, el gasto de la llamada ya está escrito); `repositories/trazas.py`; `trazas` en el registro de tablas;
+    `services/cv.eliminar` las borra todas. Tests: `test_s17_y_traza_puerta.py` y `test_s17_y_traza_bd.py`. Una candidatura
+    hace 4 llamadas (CV, carta, `lector-ia` y juez) y deja 4 trazas.
+- [x] T30 — Ver (RF-17.56 y 17.57): las dos rutas y el apartado en Costes.
   - **Test:** 403 sin ser administrador; 404 con la candidatura de otro, aunque quien mire sea administrador; filas en orden, con
     su suma; un texto con `<script>` se ve como texto; sin trazas, su mensaje. Capturas a 1280 y 390 px, claro y oscuro, con una
     traza inventada en `tests/capturas_datos.py`, cerrada y abierta.
+  - **Hecho (30-dic):** `GET /api/costes/trazas` y `/{candidatura}` (`exigir_admin` y la RLS del propio administrador),
+    apartado «Tus candidaturas, paso a paso» en `costes.html` y `costes.js` (texto con `textContent`, filas que se abren).
+    Tests: `test_s17_y_traza_ver.py`. Capturas `admin-costes-traza` y `admin-costes-traza-abierta` en `tests/capturas.js`;
+    la página para el OK de Mar, en `Extra Horma jobs\traza-capturas\`. Workflow temporal borrado antes del PR.
 - [ ] T31 — Cierre: `specs/system.md` (tabla `trazas`; RT-06, dónde vive el texto), la nota de RF-15.24 y `specs/index.md` al día;
   suite en verde y PR. Tras publicarla, con la siguiente candidatura que Mar prepare: se ve entera, se abre en menos de 2 s y se
   anota aquí cuánto ocupa.
