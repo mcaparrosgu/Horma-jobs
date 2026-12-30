@@ -28,6 +28,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy import Engine, text
 
+from horma.agents.matcher.agent import Matcher
+from horma.agents.matcher.schemas import MAX_OFERTAS, EntradaMatcher, OfertaCandidata
 from horma.agents.sinonimos_puestos.agent import SinonimosPuestos
 from horma.agents.sinonimos_puestos.schemas import EntradaSinonimos
 from horma.config import ajustes
@@ -44,6 +46,7 @@ from horma.flows import (
 from horma.flows.candidatura import maestro_con_informacion
 from horma.flows.registry import crear_flujo
 from horma.llm import contexto, metricas
+from horma.llm import lotes as lotes_llm
 from horma.llm.proveedor import Proveedor
 from horma.logs import configurar_logs, motivo_seguro
 from horma.schemas.estilo import GuiaEstilo
@@ -53,6 +56,7 @@ from horma.schemas.perfil import Perfil
 from horma.schemas.preferencias import Preferencias
 from horma.tools import descargar, dominio, sigue_abierta
 from horma.tools.buscar_ofertas import buscar_ofertas
+from horma.tools.copia_ciega import copia_ciega
 from horma.tools.datos_delicados import filtrar
 from horma.tools.huella_perfil import huella_compatibilidad
 from horma.tools.leer_enlace import leer_enlace
@@ -122,6 +126,7 @@ class Dependencias:
     usuaria_id: int | None = None
     tarea_id: int | None = None
     avanzar: Callable[[int], None] | None = None  # RF-8.7: sube el avance de la tarea (nunca baja)
+    cliente_lotes: lotes_llm.ClienteLotes | None = None  # el de Anthropic si no se da (spec 017, T23)
 
 
 def con_avance(flujo, d: Dependencias, desde: int = 0):
@@ -387,6 +392,47 @@ class _PuntuarUna(_Recomendar):
                 "_huella": huella_compatibilidad(perfil)}
 
 
+class _PuntuarLote(_Recomendar):
+    """Puntúa por lotes lo que Horma hace sola (RF-17.39): las ofertas que pasan «Qué buscas» sin nota,
+    sin las que ya van en otro lote (RF-17.42), en peticiones de hasta 30 por la puerta única (RF-17.41). No
+    llama al modelo: manda el lote y la tarea queda «en_lote» hasta que vuelva. Entidad = id de la usuaria."""
+
+    estado_final = staticmethod(lambda estado: "en_lote" if estado.get("lote") else "hecha")
+
+    def cargar(self, s, tarea: dict) -> dict:
+        if repo_perfiles.vigente(s) is None:
+            return {"candidatas": []}
+        estado = super().cargar(s, tarea)
+        en_lote = set(repo_tareas.ofertas_en_lote(s))
+        estado["candidatas"] = [c for c in estado["candidatas"] if c["oferta_id"] not in en_lote]
+        return estado
+
+    def ejecutar(self, estado: dict, d: Dependencias) -> dict:
+        candidatas = estado["candidatas"][:recomendar.MAX_PUNTUADAS]
+        if not candidatas:
+            return {"lote": None}
+        perfil = copia_ciega(Perfil.model_validate(estado["perfil"]), con_taxonomia=True)
+        tandas = [candidatas[i:i + MAX_OFERTAS] for i in range(0, len(candidatas), MAX_OFERTAS)]
+        peticiones = [lotes_llm.peticion_de_usuaria(
+            Matcher, EntradaMatcher(perfil=perfil, ofertas=[OfertaCandidata.model_validate(c) for c in t]),
+            str(i)) for i, t in enumerate(tandas)]   # el identificador es el orden, nunca la usuaria
+        cliente = d.cliente_lotes or lotes.cliente_por_defecto()
+        if cliente is None:
+            raise RuntimeError("Falta ANTHROPIC_API_KEY para mandar el lote.")
+        lote_id = cliente.enviar(peticiones)
+        return {"lote": {"id": lote_id, "ofertas": [[c["oferta_id"] for c in t] for t in tandas],
+                         "estimado": round(sum(lotes_llm.estimar(p) for p in peticiones), 6),
+                         "version": estado["_version"], "huella": estado["_huella"],
+                         "enviado": datetime.now(UTC).isoformat()}}
+
+    def guardar(self, s, tarea: dict, estado: dict) -> None:
+        if estado.get("lote"):
+            repo_tareas.poner_en_lote(s, tarea["id"], estado["lote"])
+
+    def marcar_error(self, s, tarea: dict, motivo: str) -> None:
+        pass
+
+
 class _PuntuarCorreo(_PuntuarPropias):
     """Antes del correo con tus ofertas nuevas (spec 015, RF-15.31): puntúa las que entrarían en él y aún no
     tienen nota. Es de lo que Horma hace sola (RF-17.12). Entidad = el día del envío."""
@@ -618,6 +664,7 @@ MANEJADORES = {"envio": _Envio(), "sinonimos": _Sinonimos(),
                "calificar_fuente": _CalificarFuente(), "perfilar": _Perfilar(),
                "clasificar_perfil": _ClasificarPerfil(),
                "recomendar": _Recomendar(), "puntuar_propias": _PuntuarPropias(),
+               "puntuar_lote": _PuntuarLote(),
                "puntuar_una": _PuntuarUna(),
                "puntuar_correo": _PuntuarCorreo(),
                "candidatura": _Candidatura(), "releer": _Releer(), "leer_url": _LeerUrl(),
@@ -641,7 +688,8 @@ def _margen_de_la_duena(engine: Engine, tarea: dict) -> presupuesto.Margen | Non
 def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                  resolver: dominio.Resolvedor | None = dominio.resuelve,
                  descargador: descargar.Descargador = descargar.descargar_http,
-                 lector: Callable[[str], str] = leer_enlace) -> str | None:
+                 lector: Callable[[str], str] = leer_enlace,
+                 cliente_lotes: lotes_llm.ClienteLotes | None = None) -> str | None:
     """Procesa una tarea. Devuelve el estado final de la tarea o None si no había ninguna."""
     tarea = cola.reclamar(engine)
     if tarea is None:
@@ -685,7 +733,7 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                     repo_tareas.avanzar(s2, tarea["id"], p)
 
             deps = Dependencias(proveedor, resolver, descargador, engine, tarea["entidad_id"], lector,
-                                usuaria, tarea["id"], avanzar)
+                                usuaria, tarea["id"], avanzar, cliente_lotes)
             with contexto.de_usuaria(de_la_usuaria):   # RF-15.4: la puerta única tapa su nombre
                 estado = manejador.ejecutar(entrada, deps)
         except Exception as e:  # noqa: BLE001 - cualquier fallo cuenta como intento fallido
@@ -732,8 +780,10 @@ def _cerrar_tarea(sesion, manejador, tarea: dict, estado, error, acumulado: floa
         try:
             with sesion() as s:
                 manejador.guardar(s, tarea, estado)
-                repo_tareas.actualizar(s, tarea["id"], "hecha")
-            return "hecha"
+                final = manejador.estado_final(estado) if hasattr(manejador, "estado_final") else "hecha"
+                if final == "hecha":   # «en_lote» ya lo dejó `guardar`; espera a que vuelva (spec 017, T23)
+                    repo_tareas.actualizar(s, tarea["id"], "hecha")
+            return final
         except Exception as e:  # noqa: BLE001 - un fallo al guardar no tumba al worker (RF-18.7)
             error = e
             motivo = f"no se pudo guardar el resultado: {motivo_seguro(e)}"

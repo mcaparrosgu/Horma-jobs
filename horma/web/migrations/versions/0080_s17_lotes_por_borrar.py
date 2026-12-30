@@ -1,5 +1,7 @@
 """Spec 017 (T22, RF-17.45): los lotes de Anthropic que hay que cancelar o borrar. Una fila por lote, solo
-para la sesión del sistema: no cuelga de ninguna cuenta ni lleva datos de nadie. Sirve también para T23.
+para la sesión del sistema: no cuelga de ninguna cuenta ni lleva datos de nadie. Sirve también para T23, que
+suma el estado `en_lote` de las tareas y su columna `lote` (el id del lote, las ofertas de cada petición y lo
+estimado; solo ids y números).
 
 Revision ID: 0080
 Revises: 0070
@@ -35,9 +37,21 @@ def upgrade() -> None:
     GRANT SELECT, INSERT, UPDATE, DELETE ON lotes_por_borrar TO horma_app;
     """)
     _tipos_de_alerta(f"{ALERTAS}, {NUEVA}")
+    op.execute("""
+    ALTER TABLE tareas ADD COLUMN lote jsonb;
+    ALTER TABLE tareas DROP CONSTRAINT tareas_estado_check,
+        ADD CONSTRAINT tareas_estado_check
+        CHECK (estado IN ('pendiente', 'en_curso', 'en_lote', 'hecha', 'error'));
+    """)
 
 
 def downgrade() -> None:
+    op.execute("""
+    UPDATE tareas SET estado = 'error', motivo_error = 'lote retirado' WHERE estado = 'en_lote';
+    ALTER TABLE tareas DROP CONSTRAINT tareas_estado_check,
+        ADD CONSTRAINT tareas_estado_check CHECK (estado IN ('pendiente', 'en_curso', 'hecha', 'error'));
+    ALTER TABLE tareas DROP COLUMN lote;
+    """)
     op.execute(f"DELETE FROM alertas WHERE tipo = {NUEVA}")
     _tipos_de_alerta(ALERTAS)
     op.execute("DROP TABLE lotes_por_borrar")
