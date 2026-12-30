@@ -148,12 +148,10 @@ input[type="radio"]{ border-radius: var(--radius-round); }
 :root[data-theme="dark"] :is(input[type="checkbox"], input[type="radio"]):not(:checked){
   appearance: none; -webkit-appearance: none; background: var(--surface-2); border: 2px solid var(--muted);
 }
-:root[data-theme="dark"] input[type="checkbox"]:not(:checked){ border-radius: var(--radius-field); }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) :is(input[type="checkbox"], input[type="radio"]):not(:checked){
     appearance: none; -webkit-appearance: none; background: var(--surface-2); border: 2px solid var(--muted);
   }
-  :root:not([data-theme="light"]) input[type="checkbox"]:not(:checked){ border-radius: var(--radius-field); }
 }
 input.corto{ width: 7rem; }
 label input.corto{ width: 7rem; }
