@@ -153,7 +153,7 @@ def que_entraria(engine: Engine, usuaria_id: int, minimo: int | None = None,
         if perfil is None or not any(p.activo for p in puestos):
             return []
         taxonomia = perfil.taxonomia
-        ids = repo_matches.ids_candidatas(s, buscar_ofertas(prefs, taxonomia))
+        ids = repo_matches.ids_candidatas(s, buscar_ofertas(prefs, taxonomia, alertas=False))
         filas = repo_matches.listado(s, ids, huella_compatibilidad(perfil))
 
         def nota(f: dict) -> int | None:

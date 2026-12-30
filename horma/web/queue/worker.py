@@ -789,6 +789,7 @@ def _programadas(engine: Engine, reloj: Callable[[], datetime]) -> None:
         log.info("%s ejecución(es) de ingesta programadas", n)
     with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
         repo_vigencia.cerrar_caducadas(s)
+        repo_vigencia.cerrar_alertas(s)
         repo_vigencia.borrar_cerradas(s)
     servicio_alertas.cruzar(engine)   # lo que la pasada trajo y ya estaba en una alerta (RF-11.36e2)
 

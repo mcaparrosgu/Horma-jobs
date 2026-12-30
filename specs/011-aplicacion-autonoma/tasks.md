@@ -343,11 +343,30 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     sin municipio no casa; si el catálogo la trae después, la tarea diaria la cruza; mientras la del catálogo sigue
     abierta, la suya no sale ni se puntúa y la del catálogo sale con su marca de alerta solo para ella; al cerrarse la
     del catálogo, vuelve la suya; ninguna llamada al modelo.
-- [ ] T52 — Ver y puntuar (RF-11.36e) y vigencia.
+- [x] T52 — Ver y puntuar (RF-11.36e) y vigencia.
   - **Test:** pasan los filtros de «Qué buscas» como las del catálogo (fuera de sus lugares no salen; sin «Incluir las
     ofertas que añado», salen); sin sector, familia ni nivel, pasan; se puntúan dentro del tope de lo que Horma puntúa
     sola y, en el gratuito, quedan «Sin puntuar»; a los 30 días sin volver a llegar se cierran, y 30 días después se
     borran si no tienen candidatura.
+  *(30-dic, `tests/test_s11_t52_alertas_ver.py`. El tope de puntuar es el de las del catálogo (flujo `recomendar`), sin
+  test propio para las de alertas ni para el gratuito.)*
+
+  **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan T55, T53, T54, la política (D-311) y T56, en ese
+  orden (T54a, capturas de Mar, sin llegar; avisa la coordinadora). De T52 no queda nada salvo el test dicho arriba.
+  - **T55:** la 0075 ya trae los tipos `alerta_sin_ofertas` y `alerta_tope`. Falta su texto en `web/alertas.py`
+    (`_formato`), mirar si Admin nombra los tipos, avisar en `services/correo.py` (portal reconocido y ninguna oferta:
+    portal y tamaño, sin datos personales) y el tope de 200 al día por usuaria en `services/alertas.guardar`.
+  - **T53:** las de alertas son «propias» en la base (`usuaria_id`) y llevan `alerta_portal`. Para pintar, `matches.listado`
+    y `COLUMNAS_LISTA` deben dar el portal y no contarlas como «Añadidas por mí»; la del catálogo cruzada es la que
+    tiene una suya con `repetida_de` apuntándole. **No cambiar `propia` en `para_original`:** con `false`,
+    `services/candidaturas.py` leería el portal (prohibido, RF-11.36f). `propias_con_url` sí las incluye a propósito
+    (pegar su URL enseña «Ver oferta»). `ofertas.js` lo toca también B (017, T24).
+  - **T54:** la guía debe filtrar el reenvío por la **dirección del remitente de las alertas**, no por el dominio: otro
+    correo del portal con ofertas recomendadas se reconocería como alerta y no se copiaría.
+  - **Antes de fusionar:** la 0075 apunta a la última migración de `main`; si la 0080 (B) entra antes, conservar sus
+    valores en `alertas_tipo_check`.
+  - **Tests:** contenedor `horma-carril-a-postgres-1`, parado al acabar. Los que crean una tabla temporal `ofertas`
+    necesitan la columna `alerta_portal`. La suite entera no se ha corrido (CI, al abrir el PR).
 - [ ] T53 — Ofertas: «De tu alerta de <portal>», «Mostrar: De mis alertas (N)», «Sin enlace: búscala en <portal> por
   su título» y «Preparar candidatura», que pide el texto (RF-11.36c, 11.36f).
   - **Test:** el texto pegado pasa por `procesar_oferta` y la candidatura se prepara sobre él; sin texto, prepara con
