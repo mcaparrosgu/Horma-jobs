@@ -146,11 +146,11 @@ input[type="checkbox"], input[type="radio"]{ width: 22px; height: 22px; flex: no
 input[type="radio"]{ border-radius: var(--radius-round); }
 /* En oscuro, el contorno nativo de lo no marcado casi no se ve (~1,4:1): contorno gris propio (RF-21.2). */
 :root[data-theme="dark"] :is(input[type="checkbox"], input[type="radio"]):not(:checked){
-  appearance: none; -webkit-appearance: none; background: var(--surface-2); border: 2px solid var(--muted);
+  appearance: none; -webkit-appearance: none; padding: 2px; background: linear-gradient(var(--surface-2) 0 0) content-box, var(--muted);   /* aro gris sin `border` */
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) :is(input[type="checkbox"], input[type="radio"]):not(:checked){
-    appearance: none; -webkit-appearance: none; background: var(--surface-2); border: 2px solid var(--muted);
+    appearance: none; -webkit-appearance: none; padding: 2px; background: linear-gradient(var(--surface-2) 0 0) content-box, var(--muted);   /* aro gris sin `border` */
   }
 }
 input.corto{ width: 7rem; }
