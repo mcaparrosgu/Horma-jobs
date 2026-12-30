@@ -12,7 +12,7 @@ ESTATICOS = Path(__file__).resolve().parent.parent / "horma" / "web" / "static"
 DESTINOS = [("Ofertas", "/ofertas"), ("Candidaturas", "/candidaturas"), ("Entrevista", "/entrevista"),
             ("Perfil", "/perfil"), ("Cuenta", "/cuenta")]
 CON_MENU = ("ofertas.html", "candidaturas.html", "candidatura.html", "perfil.html", "configuracion.html",
-            "entrevista.html", "envio-automatico.html")
+            "entrevista.html", "envio-automatico.html", "alertas-empleo.html")
 
 
 def _leer(nombre: str) -> str:
