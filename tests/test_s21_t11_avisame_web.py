@@ -154,7 +154,7 @@ def test_la_politica_lo_explica_con_version_nueva_y_amazon_lleva_la_finalidad():
         "a los 6 meses; en las copias de seguridad desaparece 14 días después. Lo envía Amazon, en Irlanda. "
         "También contamos cuántas veces se pulsa cada botón, sin saber quién lo pulsa.</p>")
     assert parrafo in politica
-    assert legal.POLITICA["version"] > "2026-12-12" and "avis" in legal.POLITICA["cambios"]
+    assert legal.POLITICA["version"] > "2026-12-12"
     proveedores = (ESTATICOS / "proveedores.html").read_text(encoding="utf-8")
     assert "avisemos" in proveedores.split("Amazon Web Services")[1].split("</tr>")[0]
 

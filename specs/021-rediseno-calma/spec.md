@@ -99,7 +99,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 ### C · Cuenta y «Envío automático» (R29 y R30; cambia RF-20.25, RF-11.2b, 11.5 y RF-16.7b)
 - **RF-21.21** *(D-432.)* «Cuenta» DEBERÁ tener, en este orden: quién ha entrado (el nombre guardado y el correo; sin
   nombre, solo el correo), con «entras con Google» y «Salir»; **Tu Horma** (envío automático con su estado y su enlace,
-  y «Tengo un código»); y **Privacidad y datos** (consentimientos, descargar, borrar y, en una fila al final, los
+  el enlace a «Alertas de empleo» (spec 011, RF-11.36j) y «Tengo un código»); y **Privacidad y datos** (consentimientos, descargar, borrar y, en una fila al final, los
   enlaces legales). Una línea por cosa. «Tus compras» (RF-19.14) y «Correo con tus ofertas nuevas» (RF-15.29) DEBERÁN
   ir entre «Tu Horma» y «Privacidad y datos» cuando existan.
 - **RF-21.22** «Envío automático» DEBERÁ tener su página, enlazada desde Cuenta y Candidaturas, con tres secciones:

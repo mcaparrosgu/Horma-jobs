@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertas de empleo · Horma</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/iconos/icono.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/static/iconos/apple-touch-icon.png?v=2">
+  <meta name="theme-color" content="#fbfbfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/tema.js"></script>
+</head>
+<body>
+  <header id="cabecera" class="cabecera con-menu">
+    <a class="marca" href="/">Horma</a>
+    <nav id="pestanas" class="pestanas" aria-label="Principal"></nav>
+  </header>
+  <main class="ancho">
+    <h1 class="titulo-pantalla">Alertas de empleo</h1>
+    <p id="aviso" role="status"></p>
+
+    <div id="alertas" hidden>
+      <section class="panel" aria-labelledby="t-direccion">
+        <h2 id="t-direccion" class="etiqueta-mono">Tu dirección de Horma</h2>
+        <div id="direccion-cuerpo"></div>
+      </section>
+
+      <section class="panel" id="guia" aria-labelledby="t-guia" hidden>
+        <h2 id="t-guia" class="etiqueta-mono">Trae tus alertas</h2>
+        <div id="portales" class="pestanas pestanas-ventana" role="tablist" aria-label="Portal de la alerta"></div>
+        <div id="guia-cuerpo"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/static/textos.js"></script>
+  <script src="/static/comun.js"></script>
+  <script src="/static/alertas-empleo.js"></script>
+  <script src="/static/pwa.js"></script>
+</body>
+</html>
