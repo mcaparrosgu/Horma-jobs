@@ -90,6 +90,7 @@ from horma.web.services import cv as servicio_cv
 from horma.web.services import entrevista as servicio_entrevista
 from horma.web.services import estilo as servicio_estilo
 from horma.web.services import ingesta as servicio_ingesta
+from horma.web.services import lotes_usuarias as servicio_lotes_usuarias
 from horma.web.services import ofertas as servicio_ofertas
 from horma.web.services import presupuesto, recalcular_notas, vigia_candidatas
 from horma.web.services import respuestas as servicio_respuestas
@@ -304,7 +305,7 @@ class _Recomendar:
             update={"rango_min": 40, "rango_max": 100, "orden": "compatibles"})
         huella = huella_compatibilidad(perfil)
         ya = repo_matches.puntuadas(s, huella)
-        limite = recomendar.MAX_PUNTUADAS
+        limite = min(recomendar.MAX_PUNTUADAS, tarea.get("limite") or recomendar.MAX_PUNTUADAS)
         if tarea["sola"] and (las_10 := presupuesto.las_del_gratuito(s, tarea["usuaria_id"])) is not None:
             limite = las_10   # RF-17.11b
         consulta = buscar_ofertas(prefs, perfil.taxonomia, excluir_ids=ya + repo_descartes.ids(s),  # RF-8.5d
@@ -868,6 +869,8 @@ def _lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
         if ajustes().horma_ingesta_lotes:
             lotes.avanzar(engine, cliente)
         lotes.recoger_de_usuarias(engine, cliente)   # los de las usuarias, vaya o no la ingesta por lotes
+        if ajustes().lotes_usuarias and (n := servicio_lotes_usuarias.encolar_del_dia(engine)):
+            log.info("%s lote(s) del día encolados para usuarias", n)
         lotes.borrar_pendientes(engine, cliente)   # lo anotado se borra aunque no se mande más (RF-17.45)
 
 
