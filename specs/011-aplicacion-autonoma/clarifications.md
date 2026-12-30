@@ -164,6 +164,8 @@ Las alertas (bloque I, T50 a T56, con T54a), seguir las respuestas (T37, T38 y T
   no cambia nada: ningún modelo lee correos.
 - **La política de privacidad** es una sola versión nueva (D-311, D-321): la sube el PR de las alertas, con todos los
   textos juntos.
+- **Las ofertas de alertas** no entran en el envío solo (RF-11.36f) ni en el correo de ofertas nuevas (spec 015): ya las
+  conoce por su portal (30-dic).
 
 ## Fuera de esta parte (parte 3 o más adelante)
 Modo real (el primer portal y sus condiciones, en el bloque J); escribir a empresas por correo (RES-05); confirmar las primeras

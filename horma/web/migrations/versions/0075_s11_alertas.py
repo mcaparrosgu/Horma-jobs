@@ -30,12 +30,16 @@ def upgrade() -> None:
                "WHERE alerta_portal IS NOT NULL")
     op.execute("CREATE INDEX ofertas_catalogo_externo_idx ON ofertas (id_externo) "
                "WHERE usuaria_id IS NULL AND id_externo IS NOT NULL")   # el cruce con las alertas
+    # La purga (RF-11.36e) borra también las suyas de alertas, ya cerradas y sin candidatura.
+    op.execute("CREATE POLICY caducada_alerta ON ofertas FOR DELETE USING (app_sistema() AND "
+               "alerta_portal IS NOT NULL AND cerrada_en < now() - interval '30 days')")
     _tipos_de_alerta(f"{ALERTAS}, {DE_ALERTAS}")
 
 
 def downgrade() -> None:
     op.execute(f"DELETE FROM alertas WHERE tipo IN ({DE_ALERTAS})")
     _tipos_de_alerta(ALERTAS)
+    op.execute("DROP POLICY caducada_alerta ON ofertas")
     op.execute("DROP INDEX ofertas_catalogo_externo_idx")
     op.execute("DROP INDEX ofertas_alerta_uq")
     op.execute("ALTER TABLE ofertas DROP COLUMN alerta_portal")

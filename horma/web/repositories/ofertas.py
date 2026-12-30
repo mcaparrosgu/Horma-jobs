@@ -232,10 +232,10 @@ def caducar_notas(s: Session, oferta_id: int) -> None:
 
 
 def vigencia_para_redactar(s: Session, oferta_id: int) -> dict:
-    """Lo que se mira antes de puntuar una o redactar (RF-14.20): las propias no caducan solas."""
+    """Lo que se mira antes de puntuar una o redactar (RF-14.20): las añadidas no caducan solas."""
     return dict(s.execute(text(
         "select usuaria_id is not null as propia, url, cerrada_en is not null "
-        "or (usuaria_id is null and (coalesce(vigente_hasta < now(), false) "
+        "or ((usuaria_id is null or alerta_portal is not null) and (coalesce(vigente_hasta < now(), false) "
         "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
         {"i": oferta_id}).mappings().one())
 
@@ -257,7 +257,8 @@ def para_original(s: Session, oferta_id: int) -> dict | None:
     extracto o «sin copiar», si es propia y si ya no está abierta."""
     f = s.execute(text(
         "select usuaria_id is not null as propia, url, sin_texto_completo, sin_copiar, "
-        "cerrada_en is not null or (usuaria_id is null and (coalesce(vigente_hasta < now(), false) "
+        "cerrada_en is not null or ((usuaria_id is null or alerta_portal is not null) "
+        "and (coalesce(vigente_hasta < now(), false) "
         "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
         {"i": oferta_id}).mappings().first()
     return dict(f) if f else None
@@ -531,15 +532,17 @@ def titulo_y_familia(s: Session, oferta_id: int) -> tuple[str | None, str | None
 
 
 def hay_propias(s: Session) -> bool:
-    """¿La usuaria de la sesión tiene ofertas propias ya procesadas? (la RLS deja ver solo las suyas)"""
-    return s.execute(text("select 1 from ofertas where usuaria_id is not null and estado = 'procesada' "
-                          "limit 1")).first() is not None
+    """¿La usuaria de la sesión tiene ofertas añadidas ya procesadas? (la RLS deja ver solo las suyas; las de
+    alertas se puntúan como las del catálogo, RF-11.36e)"""
+    return s.execute(text("select 1 from ofertas where usuaria_id is not null and alerta_portal is null "
+                          "and estado = 'procesada' limit 1")).first() is not None
 
 
 def propias_sin_nota(s: Session, usuaria_id: int, huella: str, limite: int) -> list[int]:
     """Las propias procesadas que aún no tienen nota para esa huella del perfil (RF-10.10c)."""
     return list(s.execute(text(
-        "select o.id from ofertas o where o.usuaria_id = :u and o.estado = 'procesada' "
+        "select o.id from ofertas o where o.usuaria_id = :u and o.alerta_portal is null "
+        "and o.estado = 'procesada' "
         "and not exists (select 1 from matches m where m.oferta_id = o.id and m.huella_perfil = :h) "
         "and not exists (select 1 from descartes d where d.oferta_id = o.id) "
         "order by o.id limit :l"), {"u": usuaria_id, "h": huella, "l": limite}).scalars())
@@ -585,7 +588,8 @@ def propias(s: Session, usuaria_id: int, limite: int = 10) -> list[dict]:
     """Las ofertas añadidas por la usuaria, de la más nueva a la más antigua."""
     filas = s.execute(text(
         f"select {COLUMNAS_LISTA} from ofertas o left join fuentes f on f.id = o.fuente_id "
-        "where o.usuaria_id = :u order by o.id desc limit :l"), {"u": usuaria_id, "l": limite}).mappings().all()  # noqa: E501
+        "where o.usuaria_id = :u and o.alerta_portal is null order by o.id desc limit :l"),
+        {"u": usuaria_id, "l": limite}).mappings().all()
     return [dict(f) for f in filas]
 
 

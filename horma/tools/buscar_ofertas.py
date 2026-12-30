@@ -72,7 +72,8 @@ class Consulta:
 
 
 def buscar_ofertas(prefs: Preferencias, taxonomia: Taxonomia | None = None, *,
-                   excluir_ids: list[int] | tuple[int, ...] = (), limite: int | None = None) -> Consulta:
+                   excluir_ids: list[int] | tuple[int, ...] = (), limite: int | None = None,
+                   alertas: bool = True) -> Consulta:
     condiciones: list[str] = []
     p: dict = {}
 
@@ -140,9 +141,13 @@ def buscar_ofertas(prefs: Preferencias, taxonomia: Taxonomia | None = None, *,
         condiciones.append(_casa_algun_lugar(prefs, lista))
     # RF-10.6g (sustituye a RF-7.1f): con «Incluir las ofertas que añado», las propias pasan siempre, sin
     # filtros ni «recomendable» (llevan el aviso del auditor, RF-5.3e); sin ella, no salen.
-    del_catalogo = " AND ".join(["usuaria_id IS NULL", "recomendable", *VIGENTE, *condiciones])
+    # RF-11.36e: las de sus alertas pasan los filtros como las del catálogo, no la regla de las añadidas (la
+    # RLS solo le deja ver las suyas). Sin `alertas` quedan fuera: no se envían solas (RF-11.36f).
+    origen = "(usuaria_id IS NULL OR alerta_portal IS NOT NULL)" if alertas else "usuaria_id IS NULL"
+    del_catalogo = " AND ".join([origen, "recomendable", *VIGENTE, *condiciones])
+    anadidas = "(usuaria_id IS NOT NULL AND alerta_portal IS NULL)"
     donde = ["estado = 'procesada'",
-             f"(usuaria_id IS NOT NULL OR ({del_catalogo}))" if prefs.incluir_propias else del_catalogo]
+             f"({anadidas} OR ({del_catalogo}))" if prefs.incluir_propias else del_catalogo]
     if excluir_ids:
         p["excluir_ids"] = list(excluir_ids)
         donde.append("NOT (id = ANY(CAST(:excluir_ids AS int[])))")
