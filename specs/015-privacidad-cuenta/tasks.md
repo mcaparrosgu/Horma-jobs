@@ -269,11 +269,10 @@ T41 es del carril A (H5). Orden: T43, T48, T44, T49, T45, T46 y T47: primero lo 
 - [x] T27 — Plantilla y baja (RF-15.32, 15.33).
   - **Test:** una oferta con HTML o instrucciones en el título sale escapada; sin datos del CV; el enlace de baja sin
     sesión retira el consentimiento y enseña su texto; `List-Unsubscribe-Post` hace lo mismo; un token cambiado no vale.
-- [ ] T28 — Rebotes y quejas (RF-15.34) y política nueva (RF-15.35).
+- [x] T28 — Rebotes y quejas (RF-15.34) y política nueva (RF-15.35).
   - **Test:** un rebote simulado apaga el correo de esa usuaria y lo dice en «Cuenta»; la política sube de versión y la
     explica.
-  - **Estado (29-dic):** rebotes hechos y en CI; el texto está en `clarifications.md` y la versión la sube el PR de las
-    alertas (D-311). Se marca con ella.
+  - *(30-dic: la versión `2026-12-30`, en el PR de las alertas, D-311.)*
 - [ ] T29 — 🛑 En la puerta del paso 7: Mar recibe un correo real, lo lee en el móvil y se da de baja desde él.
 
 ### O · `cv-original` (RF-15.6 y RF-15.36 a 15.42; D-336, D-353) — carril A, ~2,5 días, 0 USD

@@ -101,7 +101,7 @@ def _nuevas(s: Session, perfil: Perfil | None) -> list[int]:
     prefs = perfiles.preferencias(s).model_copy(
         update={"orden": "compatibles", "incluir_propias": False, "rango_min": 0, "rango_max": 100})
     consulta = buscar_ofertas(prefs, perfil.taxonomia if perfil else None,
-                              excluir_ids=descartes.ids(s) + enviadas)
+                              excluir_ids=descartes.ids(s) + enviadas, alertas=False)
     return repo.nuevas_entre(s, repo_matches.ids_candidatas(s, consulta), desde)
 
 

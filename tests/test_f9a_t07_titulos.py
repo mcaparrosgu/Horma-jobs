@@ -24,7 +24,8 @@ TABLA = """
 CREATE TEMP TABLE ofertas (
     id int PRIMARY KEY, titulo_norm text, estado text, recomendable boolean, familia text,
     creada_en timestamptz, usuaria_id int, salario_anual_eur_min numeric, salario_anual_eur_max numeric,
-    cerrada_en timestamptz, vigente_hasta timestamptz, caduca_en timestamptz, repetida_de int
+    cerrada_en timestamptz, vigente_hasta timestamptz, caduca_en timestamptz, repetida_de int,
+    alerta_portal text
 ) ON COMMIT DROP
 """
 

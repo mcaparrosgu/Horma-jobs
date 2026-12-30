@@ -1,7 +1,7 @@
 ---
 type: tasks
 title: aplicacion-autonoma — Desglose de tareas
-description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6, o a la prueba con las cinco personas (D-355), marcado 🔒; parte 3 (paso 10), solo el bloque J, el canal de Teamtailor sobre una copia (D-429). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
+description: Tareas pequeñas y comprobables de la spec 011 — parte 1 (paso 1, cerrada), medición de destinos y mejoras pequeñas; parte 2 (paso 7, firmada el 1-dic; D-178), envío y correo en modo prueba, por bloques B a I, con lo que espera a los pasos 3, 4, 5 y 6 marcado 🔒; parte 3 (paso 10), solo el bloque J, el canal de Teamtailor sobre una copia (D-429). Cada una empieza con un test que falla; las de pantalla se comprueban a 1280 y 390 px, en claro y en oscuro.
 tags: [tareas, envio, medicion, correo, frontend]
 status: active
 sources: [./plan.md]
@@ -114,7 +114,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
 ## Forma de trabajo
 - **Orden:** carril A, tras los pasos 3, 4 y 6, con Horma ya en el servidor (paso 11; D-095, D-260 y D-261). Una rama por
   bloque, desde `main` al día, en dos carriles: B → C → D → H → F en el A y, a la vez, G en el B (D-312). Seguir las
-  respuestas (G2) y las alertas (bloque I), después de la prueba con las cinco personas (D-355).
+  respuestas (G2) y las alertas (bloque I), antes del 6-ene (D-422).
   Cada bloque entero, sin parar entre tareas, salvo en las 🛑.
 - **🔒** = espera a que otro paso esté construido; el bloqueo dice cuál. Sin 🔒 explícito, lo que pide el bloque.
 - **Modo:** `HORMA_ENVIO_MODO=prueba` en todas. Ninguna tarea envía nada a una empresa ni escribe a nadie fuera de la
@@ -127,7 +127,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   B, C y D), y en la puerta (T47: F, G y H, y el recorrido completo). Los demás cierres de bloque, suite en
   verde y PR.
 - **Tests:** `UV_NO_SYNC=1 uv run pytest`.
-- **Bloque I** (D-355): después de la prueba con las cinco personas. Sus lectores (T48 y T49) están en `main`, sin uso
+- **Bloque I** (D-422): antes del 6-ene. Sus lectores (T48 y T49) están en `main`, sin uso
   todavía. Al construirlo, «Configuración» ya es «Cuenta» (spec 020).
 
 ### Spec
@@ -271,7 +271,7 @@ mismo tema; y en `.env.produccion`, `HORMA_BUZON=ses`, las claves, `HORMA_S3_COR
   - **Test:** la política sube de versión una sola vez y nombra el envío, la dirección de Horma, su copia, los 30 días y
     los signos del dictado; a quien ya entró se le enseña la nueva.
 
-### G2 · Seguir las respuestas (RF-11.19b, 11.20 y 11.20b) 🔒 después de la prueba con las cinco personas, con el paso 10 (D-355)
+### G2 · Seguir las respuestas (RF-11.19b, 11.20 y 11.20b) (D-422)
 En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del envío real.
 - [x] T37 — `clasificador-respuesta` con «confirmación»; estado, aviso y «Deshacer».
   - **Test:** cada etiqueta mueve el estado que toca (en modo prueba, el resultado del envío); «Deshacer» lo devuelve;
@@ -305,11 +305,10 @@ En modo prueba ninguna empresa contesta: no se puede probar de verdad antes del 
     siempre). El aviso sale una vez por envío, a su correo de Perfil, con el enlace de la oferta. *Supuesto:* asunto
     «Comprueba si tu candidatura ha llegado».
 
-### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) 🔒 desde T50, después de la prueba con las cinco personas (D-355)
+### I · Alertas de empleo (rama `envio-i`; RF-11.36 a 11.36j; D-214, D-215, D-307 a D-309) (D-422)
 Sin modelo ni gasto: lectores de código, ofertas que no pasan por el analizador al llegar y cruce con el catálogo
 común por SQL (D-307). El único trabajo de Mar antes de construir, las capturas de T54a (~30 min).
-*(9-dic: hechas T48 y T49 (#127). 12-dic, D-355: de T50 a T56, con T54a, después de la prueba con las cinco personas.
-Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
+*(9-dic: hechas T48 y T49 (#127). De T50 a T56 y T54a, antes del 6-ene (D-422). Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
 - [x] T48 — Lectores de Indeed e InfoJobs (`tools/alertas/`) y `scripts/medir_alertas.py`.
   - **Test:** con correos inventados de cada portal (HTML y texto plano, `quoted-printable`), salen título, empresa,
     lugar y, si vienen, salario y extracto; Indeed con id da `viewjob?jk=<id>` y sin id, sin enlace; InfoJobs, sin
@@ -324,40 +323,47 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
     anota aquí (D-214).
     *(9-dic: 77 de 77 ofertas de los 15 correos (100 %), con enlace; sin salario ni extracto: el correo no los trae.
     LinkedIn entra.)*
-- [ ] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
+- [x] T50 — Reconocer la alerta en `procesar_correo`, antes de emparejarla con un envío (RF-11.36).
+  *(30-dic, `tests/test_s11_t50_reconocer.py` y `test_s11_t51_alertas_guardar.py`. Una alerta reconocida sin ofertas se
+  copia y, como cualquier correo, se intenta casar con un envío.)*
   - **Test:** las alertas inventadas con DMARC «pass» se reconocen; con el `From` de un portal y DMARC «fail»
     (falsificada), sigue RF-11.19 y no crea ofertas; un dominio parecido (`indeed.com.ejemplo.net`) no pasa; un portal
     sin lector activo sigue RF-11.19. Copia (D-308): una alerta reconocida con ofertas no se copia; sin ofertas, sí;
     lo no reconocido y el código de confirmación de Gmail, también.
-- [ ] T51 — Migración (`ofertas.alerta_portal` e índice único) y `alertas.guardar` (RF-11.36b, 11.36d).
+- [x] T51 — Migración (`ofertas.alerta_portal` e índice único) y `alertas.guardar` (RF-11.36b, 11.36d).
   - **Test:** las ofertas son privadas de esa usuaria (otra no las ve; no salen en el catálogo común); el mismo correo
     otra vez no duplica, con id y sin él; leer y guardar no llama al modelo ni a la red (un proveedor y una red de pega
     fallan si se llaman); el correo en bruto no se guarda; su puesto no entra en «Qué buscas» (RF-10.6h); el test de
     tablas con dueña de la 015 las sigue cubriendo.
-- [ ] T51b — Cruce con el catálogo común (RF-11.36e2, D-307): `alertas.cruzar`, al llegar y en la tarea diaria tras la
+  *(30-dic: migración 0075, tras la 0080, con los dos tipos de aviso de T55.)*
+- [x] T51b — Cruce con el catálogo común (RF-11.36e2, D-307): `alertas.cruzar`, al llegar y en la tarea diaria tras la
   pasada (RF-14.8).
   - **Test:** una alerta de Indeed o LinkedIn cuyo id y dominio están en una oferta abierta del catálogo queda
     repetida de ella; una de InfoJobs casa por la huella blanda (empresa, título y municipio, 30 días) y sin empresa o
     sin municipio no casa; si el catálogo la trae después, la tarea diaria la cruza; mientras la del catálogo sigue
     abierta, la suya no sale ni se puntúa y la del catálogo sale con su marca de alerta solo para ella; al cerrarse la
     del catálogo, vuelve la suya; ninguna llamada al modelo.
-- [ ] T52 — Ver y puntuar (RF-11.36e) y vigencia.
+- [x] T52 — Ver y puntuar (RF-11.36e) y vigencia.
   - **Test:** pasan los filtros de «Qué buscas» como las del catálogo (fuera de sus lugares no salen; sin «Incluir las
     ofertas que añado», salen); sin sector, familia ni nivel, pasan; se puntúan dentro del tope de lo que Horma puntúa
     sola y, en el gratuito, quedan «Sin puntuar»; a los 30 días sin volver a llegar se cierran, y 30 días después se
     borran si no tienen candidatura.
-- [ ] T53 — Ofertas: «De tu alerta de <portal>», «Mostrar: De mis alertas (N)», «Sin enlace: búscala en <portal> por
+  *(30-dic, `tests/test_s11_t52_alertas_ver.py` y `test_s11_t52_alertas_puntuar.py`. El tope de puntuar es el de las del
+  catálogo (flujo `recomendar`).)*
+
+- [x] T53 — Ofertas: «De tu alerta de <portal>», «Mostrar: De mis alertas (N)», «Sin enlace: búscala en <portal> por
   su título» y «Preparar candidatura», que pide el texto (RF-11.36c, 11.36f).
   - **Test:** el texto pegado pasa por `procesar_oferta` y la candidatura se prepara sobre él; sin texto, prepara con
     el extracto y lo avisa; «De mis alertas» cuenta también las del catálogo cruzadas (T51b), que no piden el texto;
     la regla de envío no la toma (si T13 ya está, el test va en `regla_envio`); los textos, en `textos.js` y sin
     palabras prohibidas.
   - **Navegador:** Ofertas y el detalle de una oferta de alerta con enlace, sin él y cruzada con el catálogo.
+  *(30-dic, `tests/test_s11_t53_alertas_ofertas.py`; mirado a 1280 y 390 px, en claro y oscuro, con capturas en la CI.)*
 - [ ] T54a — 🛑 Mar: capturas para el reenvío guiado (D-309), desde sus cuentas: crear una alerta de Indeed con otra
   dirección; en Gmail, crear el filtro que reenvía y confirmar la dirección de destino; en Outlook, la regla de reenvío
   (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; antes de T54. Se dejan fuera del
   repo (`Extra Horma jobs\capturas-alertas`) y Sonnet tapa todo dato personal antes de subirlas.
-- [ ] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
+- [x] T54 — «Tu dirección de Horma» y «Trae tus alertas» en Configuración (RF-11.36i, 11.36j) y política de
   privacidad (RF-15.21).
   - **Test:** crearla no activa el envío ni guarda el consentimiento `envio`; activar el envío después usa la misma
     dirección; cada portal enseña sus pasos y su estado («Esperando tu primera alerta» o «Llega: última, el DD/MM»);
@@ -365,11 +371,14 @@ Necesitan el bloque G: buzón, `procesar_correo` y `direcciones_horma`.)*
     llevan texto alternativo; la política sube de versión con el párrafo de las alertas.
   - **Navegador:** Configuración, con las tres pestañas y el aviso, a 1280 y 390 px. Mira también que las capturas no
     enseñan ningún dato personal.
-- [ ] T55 — Aviso a la administradora y tope diario (RF-11.36h).
+  *(30-dic, `tests/test_s11_t54_alertas_guia.py`; en la página «Alertas de empleo». La guía, sin imágenes hasta T54a.)*
+- [x] T55 — Aviso a la administradora y tope diario (RF-11.36h).
   - **Test:** una alerta reconocida sin ofertas avisa sin datos personales; pasadas 200 ofertas de alerta en el día,
     las demás se descartan y se avisa.
-- [ ] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
-  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio (D-355).
+  *(30-dic, `tests/test_s11_t55_alertas_avisos.py`; el tope, en `LIMITE_ALERTAS_DIA`.)*
+- [x] T56 — Cierre de I: suite en verde y PR. Lo de Mar (seguir el reenvío guiado con una alerta real, ver el aviso
+  «Ya llega…» y sus ofertas, y que la alerta no le llega copiada), en un lote propio.
+  *(30-dic: el lote, en el plan de pruebas manuales.)*
 
 ### H · Tanda, control y vigilancia (rama `envio-h`; RF-11.21 a 11.23b y 11.35) 🔒 paso 5 (programador, RF-14.8)
 - [x] T41 — Tareas `aviso_vispera` y `tanda`. Incluye preparar la candidatura de lo que entra por la regla (aún no la
