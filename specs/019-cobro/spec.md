@@ -95,12 +95,16 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
   solo los identificadores de la sesión, del pago y de la factura.
 
 ### F · Confirmación, factura y aviso de fin (arts. 98.7 TRLGDCU y 28 LSSI; RD 1619/2012)
-- **RF-19.10** CUANDO una compra quede pagada, Horma DEBERÁ enviar al momento a la dirección de su cuenta un correo de
-  confirmación, «Tu compra en Horma: pase de 30 días» (o «: 5 candidaturas»), con: quién vende (datos de la
-  responsable, RF-15.21), lo comprado, el precio con IVA, la fecha y la hora, el texto de las dos casillas que marcó,
-  la parte del pago de las condiciones en esa versión (RF-19.21), cómo desistir (14 días; «Desistir del contrato aquí»
-  en «Cuenta» o por correo a la responsable), cuánto se devuelve con un ejemplo (RF-19.17), el modelo de formulario de
-  desistimiento (anexo B del TRLGDCU) y el enlace a la factura.
+- **RF-19.10** *(D-450.)* CUANDO una compra quede pagada, Horma DEBERÁ enviar al momento a la dirección de su cuenta un
+  correo corto, «Tu compra en Horma: pase de 30 días» (o «: 5 candidaturas»), firmado «Horma», sin nombre, NIF ni
+  domicilio: lo comprado y hasta cuándo vale, el precio con IVA, «Ver factura» e «Ir a tu cuenta», y que en el PDF
+  adjunto tiene los datos de su compra, las condiciones y la información sobre el desistimiento. El PDF, adjunto y no
+  un enlace (soporte duradero, arts. 59 bis y 98.7 TRLGDCU), DEBERÁ llevar: quién vende (datos de la responsable,
+  RF-15.21), lo comprado, el precio con IVA, la fecha y la hora, el texto de las dos casillas que marcó, la parte del
+  pago de las condiciones en esa versión (RF-19.21), cómo desistir (14 días; «Desistir del contrato aquí» en «Cuenta»
+  o por correo a la responsable), cuánto se devuelve con un ejemplo (RF-19.17), el modelo de formulario de
+  desistimiento (anexo B del TRLGDCU) y el enlace a la factura. SI el PDF no se puede preparar, el correo NO DEBERÁ
+  salir sin él: se reintenta y se crea una alerta.
 - **RF-19.11** Cada cobro DEBERÁ tener su factura simplificada (RD 1619/2012, art. 4): la crea Stripe con el pago, con
   numeración correlativa, el nombre y el NIF de la responsable, el concepto, el tipo de IVA (21 %, incluido) y el total
   (S9, S10). Horma DEBERÁ guardar su enlace y enseñarlo en el correo y en «Tus compras». ⚖️ Se confirma antes de
@@ -183,9 +187,10 @@ abogado (DEP-04), los trámites previos y la cuenta de Stripe verificada (DEP-10
 ### A · Privacidad y pantallas (RT-22)
 - **RF-19.26** La tabla de compras DEBERÁ estar en el registro de tablas con dueña y tener RLS (RT-22): «Descargar mis
   datos» la incluye y «Borrar mi cuenta» la borra (S26). SI al borrar la cuenta tiene un pase en vigor comprado o
-  saldo de paquete, la confirmación DEBERÁ decir: «Tienes 3 candidaturas de paquete sin usar y tu pase hasta el 7 de
-  enero: se pierden al borrar tu cuenta. Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".»
-  (S27).
+  saldo de paquete, la confirmación DEBERÁ decir: «Si borras tu cuenta, pierdes tu pase, activo hasta el 7 de enero, y las 3
+  candidaturas que te quedan del paquete. Si compraste hace menos de 14 días, puedes desistir antes en "Tus compras".»
+  (S27; D-457). Solo pase: «…pierdes tu pase, activo hasta el 7 de enero.»; solo paquete: «…pierdes las 3 candidaturas
+  que te quedan del paquete.»; con una: «la candidatura que te queda».
 - **RF-19.27** Solo `horma/web/cobro_stripe.py` DEBERÁ importar el SDK de Stripe (S30), como RT-02 con el modelo.
 - **RF-19.28** Las pantallas nuevas (antes de pagar, vuelta de Stripe, desistir y condiciones) DEBERÁN cumplir RF-6.9
   y verse bien a 1280 y 390 px, en claro y en oscuro (NFR-09), sin componente nuevo: casillas, botones y avisos de la

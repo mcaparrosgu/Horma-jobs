@@ -70,4 +70,5 @@ limite_url = limitar("url", lambda a: a.limite_url_hora, "usuaria", ventana=3600
                      mensaje="Has pedido demasiadas lecturas. Espera un rato o pega el texto de la oferta.")
 # Los códigos son de 10 caracteres: con este ritmo no se adivinan (RF-17.24c).
 limite_codigos = limitar("codigos", lambda a: a.limite_codigos_por_minuto, "usuaria")
+limite_compras = limitar("compras", lambda a: a.limite_compras_por_minuto, "usuaria")
 limite_candidaturas = limitar("candidaturas", lambda a: a.limite_candidaturas_por_minuto, "usuaria")

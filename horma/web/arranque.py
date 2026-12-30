@@ -1,4 +1,4 @@
-"""Comprobaciones de arranque en producción (RF-4.6c): secretos distintos por entorno."""
+"""Comprobaciones de arranque: las de producción (RF-4.6c) y, en todo entorno, las del cobro (RF-19.1)."""
 from sqlalchemy.engine import make_url
 
 from horma.config import Ajustes
@@ -27,4 +27,25 @@ def problemas_de_arranque(a: Ajustes) -> list[str]:
         problemas.append("La contraseña de DATABASE_URL está vacía o es la del ejemplo")
     if not a.google_redirect_uri.startswith("https://"):
         problemas.append("GOOGLE_REDIRECT_URI debe empezar por https://")
+    return problemas
+
+
+def problemas_del_cobro(a: Ajustes) -> list[str]:
+    """Lo que falta o sobra para el modo de `HORMA_COBRO_MODO`: mezclar claves de prueba y reales es el
+    error caro. Con el cobro apagado no se mira nada."""
+    modo = a.horma_cobro_modo.strip().lower()
+    clave = a.stripe_clave_secreta.strip()
+    if modo == "prueba":
+        if clave.startswith(("sk_live_", "rk_live_")):
+            return ["STRIPE_CLAVE_SECRETA es real y el cobro está en «prueba»"]
+        return []
+    if modo != "real":
+        return []
+    problemas = []
+    if not clave.startswith(("sk_live_", "rk_live_")):
+        problemas.append("STRIPE_CLAVE_SECRETA debe ser una clave real (sk_live_…)")
+    for nombre in ("stripe_secreto_aviso", "stripe_iva", "horma_responsable_nombre", "horma_responsable_nif",
+                   "horma_responsable_domicilio", "horma_responsable_correo"):
+        if not getattr(a, nombre).strip():
+            problemas.append(f"Falta {nombre.upper()}")
     return problemas
