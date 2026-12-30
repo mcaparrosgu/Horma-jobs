@@ -24,6 +24,15 @@ COLUMNAS_LISTA = (
     "o.usuaria_id is not null as propia, f.nombre as fuente")
 
 
+# La oferta `o` y las alertas (spec 011, RF-11.36): la de una alerta no cuenta como «Añadida por ti», y la del
+# catálogo que casa con una suya lleva su portal (la RLS solo le deja ver las suyas).
+COLUMNAS_ALERTA = (
+    "o.usuaria_id is not null and o.alerta_portal is null as propia, "
+    "o.alerta_portal is not null as resumen_de_alerta, "
+    "coalesce(o.alerta_portal, (select x.alerta_portal from ofertas x where x.repetida_de = o.id "
+    "and x.alerta_portal is not null order by x.id limit 1)) as alerta_portal")
+
+
 def _dominio(url: str | None) -> str | None:
     m = re.match(r"https?://([^/:?#]+)", url or "", re.I)
     return re.sub(r"^www\.", "", m.group(1).lower()) if m else None
@@ -256,7 +265,8 @@ def para_original(s: Session, oferta_id: int) -> dict | None:
     """Lo que decide si se lee la original al preparar una candidatura (RF-13.36): dirección, marcas de
     extracto o «sin copiar», si es propia y si ya no está abierta."""
     f = s.execute(text(
-        "select usuaria_id is not null as propia, url, sin_texto_completo, sin_copiar, "
+        "select usuaria_id is not null as propia, alerta_portal is not null as de_alerta, url, "
+        "sin_texto_completo, sin_copiar, "
         "cerrada_en is not null or ((usuaria_id is null or alerta_portal is not null) "
         "and (coalesce(vigente_hasta < now(), false) "
         "or coalesce(caduca_en < now(), false))) as cerrada from ofertas where id=:i"),
@@ -623,7 +633,7 @@ def progreso_de_analisis(s: Session, ids: list[int]) -> dict[int, int]:
 def original(s: Session, oferta_id: int) -> dict | None:
     """El texto completo y su origen; la URL solo si es http(s) (RF-8.3b)."""
     f = s.execute(text(
-        "select o.titulo, o.empresa, o.atribucion, o.usuaria_id is not null as propia, "
+        f"select o.titulo, o.empresa, o.atribucion, {COLUMNAS_ALERTA}, "
         "o.fecha_publicacion, o.url, case when o.sin_copiar then '' else o.texto_crudo end as texto, "
         "f.nombre as fuente, o.sin_texto_completo, o.sin_copiar, o.empleo_publico "
         "from ofertas o left join fuentes f on f.id = o.fuente_id where o.id = :i"),
@@ -632,7 +642,8 @@ def original(s: Session, oferta_id: int) -> dict | None:
         return None
     url = f["url"] if f["url"] and f["url"].lower().startswith(("http://", "https://")) else None
     return {"titulo": f["titulo"], "empresa": f["empresa"], "atribucion": f["atribucion"],
-            "fuente": f["fuente"], "propia": f["propia"], "fecha_publicacion": f["fecha_publicacion"],
+            "fuente": f["fuente"], "propia": f["propia"], "alerta_portal": f["alerta_portal"],
+            "resumen_de_alerta": f["resumen_de_alerta"], "fecha_publicacion": f["fecha_publicacion"],
             "url": url, "texto": f["texto"], "sin_texto_completo": f["sin_texto_completo"],
             "sin_copiar": f["sin_copiar"],
             "empleo_publico": f["empleo_publico"]}

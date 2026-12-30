@@ -163,6 +163,12 @@ const TEXTOS = {
   leelaEnLaWeb: (empresa) => `Léela en la web de ${empresa || "origen"}.`,
   empleoPublico: "Empleo público",
   anadidaPorTi: "Añadida por ti",
+  // Alertas de empleo (RF-11.36): la marca, el filtro y lo que la alerta no trae.
+  portales: { indeed: "Indeed", infojobs: "InfoJobs", linkedin: "LinkedIn" },
+  deAlerta: (portal) => `De tu alerta de ${TEXTOS.portales[portal]}`,
+  sinEnlaceAlerta: (portal) => `Sin enlace: búscala en ${TEXTOS.portales[portal]} por su título.`,
+  resumenDeAlerta: "La alerta solo trae un resumen. Léela entera en la web de origen.",
+  deMisAlertas: (n) => `De mis alertas (${n})`,
   corregirMotivo: "¿En qué nos hemos equivocado? Corrígenos (opcional)",
   corregirNota: "Compatibilidad que te parece justa (opcional)",
   correccionRango: "La compatibilidad va de 0 a 100. Si no rellenas nada más, escribe al menos un motivo o información nueva.",
