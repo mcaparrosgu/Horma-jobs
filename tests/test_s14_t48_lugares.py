@@ -128,7 +128,8 @@ CREATE TEMP TABLE ofertas (
     familia text, nivel text, pais text, tipo_contrato text, idiomas_norm text[], salario_publicado boolean,
     salario_anual_eur_min numeric, salario_anual_eur_max numeric, creada_en timestamptz,
     usuaria_id int, cerrada_en timestamptz, vigente_hasta timestamptz, caduca_en timestamptz, repetida_de int,
-    titulo_norm text, municipio_ine text, provincia_ine text, comunidad_ine text
+    titulo_norm text, municipio_ine text, provincia_ine text, comunidad_ine text,
+    alerta_portal text
 ) ON COMMIT DROP
 """
 OFERTAS = {

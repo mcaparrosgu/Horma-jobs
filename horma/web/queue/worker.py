@@ -78,6 +78,7 @@ from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
 from horma.web.repositories import vigencia as repo_vigencia
+from horma.web.services import alertas as servicio_alertas
 from horma.web.services import aplicar as servicio_aplicar
 from horma.web.services import avisame as servicio_avisame
 from horma.web.services import candidaturas as servicio_candidaturas
@@ -861,7 +862,9 @@ def _programadas(engine: Engine, reloj: Callable[[], datetime]) -> None:
         log.info("%s ejecución(es) de ingesta programadas", n)
     with sesion_sistema(engine) as s:  # lo que caduca no espera a la pasada de su fuente
         repo_vigencia.cerrar_caducadas(s)
+        repo_vigencia.cerrar_alertas(s)
         repo_vigencia.borrar_cerradas(s)
+    servicio_alertas.cruzar(engine)   # lo que la pasada trajo y ya estaba en una alerta (RF-11.36e2)
 
 
 def _lotes(engine: Engine, reloj: Callable[[], datetime]) -> None:
