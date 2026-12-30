@@ -33,7 +33,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
 - **RF-21.1** Todo lo que lleve color (barras de compatibilidad y de avance, deslizador, etiquetas, botones, pestaña
   activa y casillas marcadas) DEBERÁ usar un solo acento, el token `--accent` (`#2BDFE1`, D-416), con texto oscuro
   encima. Ningún otro token ni archivo de la web DEBERÁ repetir ese valor (salvo el logo y los iconos). Los textos y
-  enlaces DEBERÁN ir en el color del texto, y los errores, en rojo. *(Cambia RF-6.1b y 6.1c.)*
+  enlaces DEBERÁN ir en el color del texto, y los errores, en rojo; el mismo rojo, solo en el texto de «Sí, borrar» al confirmar un borrado (D-460). *(Cambia RF-6.1b y 6.1c.)*
 - **RF-21.1b** *(Logo, D-417, D-420 y D-423.)* La marca DEBERÁ ser la H sin borde en el acento, sobre claro y sobre
   oscuro, junto a «Horma» en la cabecera de todas las pantallas: el nombre a 32 px y la H a 30. En la portada, a 60 y
   54 px (44 y 40 por debajo de 900 px), alineados con el borde izquierdo del texto (D-432). Los iconos (pestaña, app instalada y iPhone) DEBERÁN ser todos
@@ -57,7 +57,7 @@ del envío en «Qué buscas», los subtítulos de pantalla y los datos vacíos (
   la sombra mayor. Las dos, desde un token.
 - **RF-21.5** *(Cambia RF-6.2 y 6.2c.)* El título de pantalla DEBERÁ medir 36 px (28 en móvil) y las etiquetas, 13 px, sin
   mayúsculas ni letra monoespaciada. La monoespaciada DEBERÁ quedar para cifras y Admin.
-- **RF-21.6** Cada vista DEBERÁ tener como mucho un botón de color a la vez. Los demás, secundarios o de texto.
+- **RF-21.6** Cada vista DEBERÁ tener como mucho un botón de color a la vez. Los demás, secundarios o de texto. Los botones de borrar DEBERÁN ser secundarios (grises), Admin incluido; en la ventana de confirmar, solo «Sí, borrar» DEBERÁ llevar el texto en rojo (4,5:1 en los dos temas) y «Cancelar», gris (D-460).
 - **RF-21.7** El aviso de error (`#aviso`) DEBERÁ verse entero, sin tapar ni cortar lo que tiene debajo, a 1280 y 390 px.
 - **RF-21.8** Admin DEBERÁ recibir los tokens nuevos sin cambiar de estructura.
 - **RF-21.9** Los componentes nuevos (menú flotante, chips, panel lateral, tarjeta de oferta, conversación y pestañas de

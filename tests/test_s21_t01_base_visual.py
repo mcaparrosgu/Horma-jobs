@@ -154,7 +154,7 @@ def test_dos_sombras_la_de_lo_que_flota_y_la_leve_de_las_tarjetas_en_claro():
     css = reglas(leer("estilo.css"))
     for s, c in css:
         for valor in re.findall(r"box-shadow\s*:\s*([^;]+)", c):
-            assert valor.strip() in ({"var(--shadow)"} if s in flotan else {"var(--shadow-card)"}), s
+            assert valor.strip() in ({"var(--shadow)"} if s in flotan else {"var(--shadow-card)", "none"}), s
     for selector in (".panel", ".tarjeta-oferta", "fieldset.grupo"):
         assert any("var(--shadow-card)" in c for s, c in css if s == selector), selector
 
