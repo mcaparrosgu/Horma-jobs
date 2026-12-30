@@ -229,6 +229,79 @@ function pintarAvisame(r) {
     r.avisame.map((f) => [PLAN[f.plan], entero(f.clics), entero(f.correos), entero(f.confirmados)]), "");
 }
 
+// --- La traza por candidatura (RF-17.56): solo las del propio administrador, 30 días ----------------------------------
+const segundos = (ms) => `${(Number(ms) / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} s`;
+
+// El texto que entró o salió: JSON sangrado si lo es; si no, tal cual. Siempre como texto, nunca como HTML.
+function sangrar(texto) {
+  if (texto === null) return "Sin respuesta: la llamada falló antes de recibirla.";
+  try {
+    return JSON.stringify(JSON.parse(texto), null, 2);
+  } catch (e) {
+    return texto;
+  }
+}
+
+function textoAbierto(titulo, texto) {
+  const pre = nodo("pre", sangrar(texto));
+  pre.className = "cv-texto";
+  const bloque = nodo("div");
+  bloque.append(nodo("h3", titulo), pre);
+  return bloque;
+}
+
+function pintarTraza(d) {
+  const t = d.total;
+  $("traza-suma").textContent = `${entero(t.llamadas)} llamadas · ${segundos(t.latencia_ms)} · ${usd(t.coste)}`;
+  const cabecera = nodo("tr");
+  ["Agente", "Modelo", "Duración", "Tokens ent.", "Tokens sal. (de ellos, pensamiento)", "Coste", "Resultado"]
+    .forEach((c) => cabecera.append(nodo("th", c)));
+  const encabezado = nodo("thead");
+  encabezado.append(cabecera);
+  const cuerpo = nodo("tbody");
+  d.llamadas.forEach((ll) => {
+    const pensado = ll.tokens_pensamiento === null ? "" : ` (${entero(ll.tokens_pensamiento)})`;
+    const fila = nodo("tr");
+    [ll.agente, ll.modelo, segundos(ll.latencia_ms), entero(ll.tokens_entrada),
+     `${entero(ll.tokens_salida)}${pensado}`, usd(ll.coste), ll.resultado].forEach((c) => fila.append(nodo("td", c)));
+    const abierto = nodo("details");
+    abierto.className = "leer";
+    abierto.append(nodo("summary", "Leer la entrada y la salida"), textoAbierto("Entrada", ll.entrada),
+                   textoAbierto("Salida", ll.salida));
+    const celda = nodo("td");
+    celda.colSpan = 7;
+    celda.append(abierto);
+    const detalle = nodo("tr");
+    detalle.append(celda);
+    cuerpo.append(fila, detalle);
+  });
+  $("traza").replaceChildren(encabezado, cuerpo);
+}
+
+async function elegirTraza() {
+  const r = await api(`/api/costes/trazas/${$("traza-candidatura").value}`);
+  if (!r.ok) return avisar(r.motivo, true);
+  pintarTraza(r.datos);
+}
+
+async function cargarTrazas() {
+  const r = await api("/api/costes/trazas");
+  if (!r.ok) return avisar(r.motivo, true);
+  const lista = r.datos.candidaturas;
+  $("sin-traza").hidden = lista.length > 0;
+  $("traza-panel").hidden = lista.length === 0;
+  if (!lista.length) return;
+  const dia = (iso) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+  $("traza-candidatura").replaceChildren(...lista.map((c) => {
+    const o = nodo("option", `${c.titulo || "Sin puesto"} · ${c.empresa || "Sin empresa"} · ${dia(c.creada_en)}`);
+    o.value = c.id;
+    return o;
+  }));
+  await elegirTraza();
+}
+
+$("traza-candidatura").addEventListener("change", elegirTraza);
+
 async function refrescar() {
   const r = await api("/api/costes");
   if (!r.ok) return avisar(r.motivo, true);
@@ -251,6 +324,7 @@ async function cargar() {
   pintarUsoAgregado(datos.uso);
   pintarAvisame(datos);
   await pintarCodigos();
+  await cargarTrazas();
 }
 
 cargar();
