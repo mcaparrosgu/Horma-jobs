@@ -351,8 +351,9 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
   *(30-dic, `tests/test_s11_t52_alertas_ver.py` y `test_s11_t52_alertas_puntuar.py`. El tope de puntuar es el de las del
   catálogo (flujo `recomendar`).)*
 
-  **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan el navegador de T53, T54, la política (D-311) y T56, en ese
-  orden (T54a, capturas de Mar, sin llegar; avisa la coordinadora).
+  **Relevo (30-dic, rama `envio-i`, PR #79 en borrador; T50 a T53 y T55 subidas).** Quedan, en este orden:
+  mirar la CI de `e0fa8925`, las capturas de T53 (en la CI, con un workflow temporal), T54 sin las capturas (T54a, sin
+  llegar; avisa la coordinadora), la política (D-311, con T28 de la 015) y T56 (con el lote de Mar).
   - **T54:** la guía debe filtrar el reenvío por la **dirección del remitente de las alertas**, no por el dominio: otro
     correo del portal con ofertas recomendadas se reconocería como alerta y no se copiaría.
   - **Antes de fusionar:** la 0075 apunta a la última migración de `main`; si la 0080 (B) entra antes, conservar sus
