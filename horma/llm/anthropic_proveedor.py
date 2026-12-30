@@ -19,8 +19,9 @@ class ProveedorAnthropic:
         self._cliente = _cliente(api_key)
 
     def generar(self, *, modelo: str, sistema: str, usuario: str, esquema: dict,
-                timeout: float) -> Respuesta:
-        r = self._cliente.messages.create(timeout=timeout, **_parametros(modelo, sistema, usuario, esquema))
+                timeout: float, esfuerzo: str | None = None, pensar: bool | None = None) -> Respuesta:
+        r = self._cliente.messages.create(timeout=timeout, **_parametros(modelo, sistema, usuario, esquema),
+                                          **_variacion(modelo, esfuerzo, pensar))
         if r.stop_reason == "max_tokens":  # respuesta cortada: la herramienta llega vacía o a medias
             raise RuntimeError("El modelo agotó max_tokens antes de terminar la salida.")
         return _respuesta(r)
@@ -38,6 +39,24 @@ def _parametros(modelo: str, sistema: str, usuario: str, esquema: dict, cache: b
             "messages": [{"role": "user", "content": usuario}],
             "tools": [{"name": "salida", "description": "Devuelve el resultado.", "input_schema": esquema}],
             "tool_choice": {"type": "auto"}}
+
+
+def _variacion(modelo: str, esfuerzo: str | None, pensar: bool | None) -> dict:
+    """Solo para medir (spec 017, T25): el esfuerzo (`output_config.effort`) y apagar el pensamiento previo.
+    Según la documentación, Haiku 5.5 lo apaga con `disabled` y Sonnet 5.5, con `between_tools`; ambos, solo
+    hasta `high`. Con otro modelo no se sabe cómo, y no se adivina."""
+    extra: dict = {}
+    if esfuerzo is not None:
+        extra["output_config"] = {"effort": esfuerzo}
+    if pensar is False:
+        tipo = "disabled" if modelo.startswith("claude-haiku-5-5") else (
+            "between_tools" if modelo.startswith("claude-sonnet-5-5") else None)
+        if tipo is None:
+            raise ValueError(f"No se sabe apagar el pensamiento de {modelo}.")
+        if esfuerzo in ("xhigh", "max"):
+            raise ValueError("Sin pensar solo vale con esfuerzo de low a high.")
+        extra["thinking"] = {"type": tipo}
+    return extra
 
 
 def _respuesta(r) -> Respuesta:
