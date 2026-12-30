@@ -351,13 +351,8 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
   *(30-dic, `tests/test_s11_t52_alertas_ver.py` y `test_s11_t52_alertas_puntuar.py`. El tope de puntuar es el de las del
   catálogo (flujo `recomendar`).)*
 
-  **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan T53, T54, la política (D-311) y T56, en ese
+  **Relevo (30-dic, rama `envio-i`, sin PR; T50 a T52 subidas).** Quedan el navegador de T53, T54, la política (D-311) y T56, en ese
   orden (T54a, capturas de Mar, sin llegar; avisa la coordinadora).
-  - **T53:** las de alertas son «propias» en la base (`usuaria_id`) y llevan `alerta_portal`. Para pintar, `matches.listado`
-    y `COLUMNAS_LISTA` deben dar el portal y no contarlas como «Añadidas por mí»; la del catálogo cruzada es la que
-    tiene una suya con `repetida_de` apuntándole. **No cambiar `propia` en `para_original`:** con `false`,
-    `services/candidaturas.py` leería el portal (prohibido, RF-11.36f). `propias_con_url` sí las incluye a propósito
-    (pegar su URL enseña «Ver oferta»). `ofertas.js` lo toca también B (017, T24).
   - **T54:** la guía debe filtrar el reenvío por la **dirección del remitente de las alertas**, no por el dominio: otro
     correo del portal con ofertas recomendadas se reconocería como alerta y no se copiaría.
   - **Antes de fusionar:** la 0075 apunta a la última migración de `main`; si la 0080 (B) entra antes, conservar sus
@@ -371,6 +366,7 @@ común por SQL (D-307). El único trabajo de Mar antes de construir, las captura
     la regla de envío no la toma (si T13 ya está, el test va en `regla_envio`); los textos, en `textos.js` y sin
     palabras prohibidas.
   - **Navegador:** Ofertas y el detalle de una oferta de alerta con enlace, sin él y cruzada con el catálogo.
+  *(30-dic, `tests/test_s11_t53_alertas_ofertas.py`; falta mirarlo en el navegador.)*
 - [ ] T54a — 🛑 Mar: capturas para el reenvío guiado (D-309), desde sus cuentas: crear una alerta de Indeed con otra
   dirección; en Gmail, crear el filtro que reenvía y confirmar la dirección de destino; en Outlook, la regla de reenvío
   (si no usa Outlook, esos pasos van solo en texto). ~30 min, 0 USD; antes de T54. Se dejan fuera del

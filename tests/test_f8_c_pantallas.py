@@ -196,8 +196,9 @@ def test_cambiar_la_vista_no_hace_ninguna_peticion_y_el_almacenamiento_va_con_tr
         cuerpo = js[i:js.index("\n}\n", i)]
         assert "try {" in cuerpo and "catch" in cuerpo and "localStorage" in cuerpo, nombre
     assert ('VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas", '
-            "propias: false, publico: false }") in js
-    assert 'for (const id of ["nota-min", "nota-max", "orden", "ver-propias", "ver-publico"])' in js
+            "propias: false, publico: false, alertas: false }") in js
+    assert ('for (const id of ["nota-min", "nota-max", "orden", "ver-propias", "ver-publico", '
+            '"ver-alertas"])') in js
     html = leer("ofertas.html")
     for texto in ("Compatibilidad mínima", "Compatibilidad máxima", "Ordenar por", "Mostrar"):
         assert texto in html

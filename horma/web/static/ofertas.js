@@ -1,7 +1,7 @@
 // Pantalla de Ofertas (RF-2.8, 6.5, 8.4 a 8.7, 10.6). «Qué buscas» se guarda y vuelve a buscar y puntuar;
 // la vista (compatibilidad, orden y estado) se aplica aquí, en el navegador, sin pedir nada al servidor ni al modelo.
 const CLAVE_VISTA = "horma.vista.recomendadas";   // la clave no cambia: conserva la vista de quien ya la guardó
-const VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas", propias: false, publico: false };
+const VISTA_POR_DEFECTO = { min: 40, max: 100, orden: "recientes", estado: "nuevas", propias: false, publico: false, alertas: false };
 // Los cuatro chips (RF-21.25). «Añadidas por mí» y «Empleo público» son filtros del panel (S7).
 const ESTADOS_VISTA = [["nuevas", "Nuevas"], ["guardadas", "Guardadas"], ["candidatura", "Con candidatura"],
                        ["descartadas", "Descartadas"]];
@@ -235,7 +235,7 @@ function accionesCandidatura(o, contenedor) {
     if (sinCarta === null) return;
     boton.disabled = true;
     const texto = boton.textContent;
-    if (o.sin_texto_completo) boton.textContent = TEXTOS.leyendoOriginal;
+    if (o.sin_texto_completo && !o.resumen_de_alerta) boton.textContent = TEXTOS.leyendoOriginal;
     const r = await prepararSobre(o, repetir, false, sinCarta, guardar);
     boton.textContent = texto;
     if (r.ok && r.pedir) {
@@ -324,9 +324,10 @@ function enVista(o, cual = vista.estado) {
   return estadoDe(o) === cual;
 }
 
-// Los dos filtros del panel que miran la lista ya cargada (S7).
+// Los filtros del panel que miran la lista ya cargada (S7).
 function enFiltros(o) {
-  return (!vista.propias || !!o.propia) && (!vista.publico || !!o.empleo_publico);
+  return (!vista.propias || !!o.propia) && (!vista.publico || !!o.empleo_publico)
+    && (!vista.alertas || !!o.alerta_portal);
 }
 
 // Las propias solo llegan si ella las incluye, y entonces se ven siempre (RF-10.6g).
@@ -373,6 +374,10 @@ function pintarVista() {
   $("orden").value = vista.orden;
   $("ver-propias").checked = vista.propias;
   $("ver-publico").checked = vista.publico;
+  $("ver-alertas").checked = vista.alertas;
+  const deAlertas = todas.filter((o) => aLaVista(o) && o.alerta_portal).length;   // RF-11.36c
+  $("ver-alertas-texto").textContent = TEXTOS.deMisAlertas(deAlertas);
+  $("casilla-alertas").hidden = !deAlertas && !vista.alertas;   // sin alertas, no ocupa sitio
   const visibles = todas.filter((o) => aLaVista(o) && enFiltros(o));
   $("chips").replaceChildren(...ESTADOS_VISTA.map(([valor, texto]) => {
     const b = nodo("button", `${texto} (${visibles.filter((o) => enVista(o, valor)).length})`, "secundario chip");
@@ -393,6 +398,7 @@ function filtrosQueEsconden(lista) {
   }
   if (vista.propias) puestos.push({ texto: "Añadidas por mí", quitar: { propias: false } });
   if (vista.publico) puestos.push({ texto: "Empleo público", quitar: { publico: false } });
+  if (vista.alertas) puestos.push({ texto: "De mis alertas", quitar: { alertas: false } });
   return puestos;
 }
 
@@ -431,7 +437,7 @@ function leerCamposVista() {
   descarteReciente = null;
   corregidas.clear();
   vista = { min: num("nota-min", 0), max: num("nota-max", 100), orden: $("orden").value, estado: vista.estado,
-            propias: $("ver-propias").checked, publico: $("ver-publico").checked };
+            propias: $("ver-propias").checked, publico: $("ver-publico").checked, alertas: $("ver-alertas").checked };
   if (vista.min > vista.max) [vista.min, vista.max] = [vista.max, vista.min];
   guardarVista();
   pintarLista();
@@ -714,6 +720,8 @@ function tarjeta(o) {
   const estado = (texto, clase = "") => li.append(nodo("span", texto, `estado ${clase} bloque`));
   if (o.empleo_publico) estado(TEXTOS.empleoPublico);
   if (o.sin_texto_completo) estado(TEXTOS.sinTextoCompleto, "apagado");
+  if (o.alerta_portal) estado(TEXTOS.deAlerta(o.alerta_portal), "bien");
+  if (o.resumen_de_alerta && !o.url) estado(TEXTOS.sinEnlaceAlerta(o.alerta_portal), "apagado");
   if (o.propia) {   // las que añade la usuaria llevan su marca y lo que Horma vio en ellas (RF-5.3e)
     estado(`${TEXTOS.anadidaPorTi} · analizada el ${fecha(o.analizada_en)}`, "bien");
     if (o.fuente_desconocida) estado(textoFuenteDesconocida(o), "apagado");
@@ -1115,7 +1123,7 @@ $("formulario-busca").addEventListener("submit", async (e) => {
 });
 
 // La vista cambia en el navegador: ninguna petición (RF-8.4c).
-for (const id of ["nota-min", "nota-max", "orden", "ver-propias", "ver-publico"]) $(id).addEventListener("change", leerCamposVista);
+for (const id of ["nota-min", "nota-max", "orden", "ver-propias", "ver-publico", "ver-alertas"]) $(id).addEventListener("change", leerCamposVista);
 $("vista").addEventListener("submit", (e) => e.preventDefault());
 $("busqueda").addEventListener("input", () => { busqueda = $("busqueda").value; pintarLista(); });
 
