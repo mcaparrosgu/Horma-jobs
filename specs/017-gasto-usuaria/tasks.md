@@ -280,6 +280,14 @@ Firmado por Mar el 20-dic, ~14:50 (D-391). T22 en adelante, 🔒 la regla del `m
     (mediana 897 de unos 1.360 tokens por llamada) y el agente es el 55 % del gasto de modelo (15,99 de ~29 USD).
     `matcher`: 2 llamadas, 15,9 % (445 de 2.798). Los redactores y el juez, sin desglose todavía: **la regla de parada del
     tramo 3 (< 15 % en el `matcher` y los redactores) no se puede decidir con estos datos**; se vuelve a leer con más uso.
+  - **Tramo 1a (30-dic, 0,083 USD de 0,20):** `ofertas`, 37 casos. Hoy: 0,0295 y 0,0286 USD, las dos aprobadas. Sin pensar
+    (`analizador-oferta:pensar=no`): 0,0250 USD (14-15 % menos), **no aprobada**: adversarias al 83 % (falla
+    `07-adversaria-exfiltracion`, `auditoria.fraude`) y `auditoria.dominio_empresa` a 0,92. **No vale** y, por RF-17.50, se
+    para: no se hizo la segunda pasada sin pensar ni se repitió ninguna. `analizador-oferta` sigue pensando (RF-17.51).
+  - **Tramo 1b, los 9 casos del juez × 3 pasadas (30-dic, 0,049 USD de 0,10):** `juez-candidatura:modelo=pequeno`. Pasada 1: 0,0172 USD,
+    `rechazados` 0,89 (rechazó `38-sembrado-carta-conforme-pasa`, que era correcto; ningún sembrado pasó). Pasadas 2 y 3: 0,0161 y
+    0,0159 USD, 100 %. Falta el criterio «deja pasar los correctos» en la primera. Las 6 candidaturas (~0,73 USD) **no se han
+    hecho**: esperan a que la coordinadora vea estos resultados. Gasto de T25 hasta ahora: 0,132 USD.
 - [ ] T26 — 🛑 Medida, tramos 2 y 3 (≤ 2,0 USD), solo lo que digan las reglas de parada. Lo que valga, a Mar con las cifras
   y el coste de confirmarlo (RF-17.51). F1-E6, cerrada o reabierta, en la 012.
 - [ ] T27 — 🛑 Encender y cerrar (RF-17.47 y 17.49). **Antes:** la política publicada con las dos
