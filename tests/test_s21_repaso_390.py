@@ -74,14 +74,17 @@ def test_los_avisos_de_costes_llegan_con_su_texto_y_no_se_pintan_como_porcentaje
 def test_repaso_390_b_estructura_y_espacios():
     css = leer("estilo.css")
     # «Días» y compañía: sin caja dentro de la caja a cualquier ancho (no solo en móvil)
-    assert "\n.panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0; }" in css
+    assert (
+        "\n.panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0; padding-bottom: 0; }"
+        in css
+    )
     assert ".panel fieldset.grupo legend{ padding-inline: 0; }" in css
     assert ".fila > form.editor{ flex: 1 1 100%; min-width: 0; }" in css  # 12
     assert ".aun-vacio > button.boton-texto{ padding-inline: 0; }" in css  # 24
     assert ".fila:has(> details) > :is(button, .boton){ flex: 1 1 100%; }" in css  # 27
     assert "#subir-doc > label{ flex: 1 1 100%; }" in css
     assert ".tarjeta-detalle form.editor > p.suave{ margin-bottom: 1.4rem; }" in css  # 34
-    assert ".ideas-medir > p{ margin: 12px 0 0; }" in css  # 36
+    assert ".ideas-medir > p{ margin: 12px 0; }" in css  # 36
     assert ".cv-hoja{ padding-inline: 16px; }" in css  # 39
     assert "#vigia > li{ min-height: 0; padding-block: 6px; }" in css  # 40
 

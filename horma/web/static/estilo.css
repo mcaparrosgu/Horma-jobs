@@ -319,7 +319,7 @@ button.ayuda:hover{ background: var(--surface-2); filter: none; color: var(--ink
 .detalle .acciones .aviso-gratuito, .detalle .acciones .aviso-gratuito .acciones-datos{ gap: 12px; }   /* la misma separación que el resto de botones (017) */
 fieldset.grupo{ background: var(--surface); box-shadow: var(--shadow-card); border-radius: var(--radius-panel); padding: 0.6rem 1rem 0.9rem; min-width: 0; margin: 0; }
 /* Dentro de un panel, el grupo no es una caja dentro de otra caja (repaso a 390 px, fila 10; también a 1280 px). */
-.panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0; }
+.panel fieldset.grupo{ background: transparent; box-shadow: none; padding-inline: 0; padding-bottom: 0; }
 .panel fieldset.grupo legend{ padding-inline: 0; }
 fieldset.grupo legend{ font-size: var(--fs-label); font-weight: 600; color: var(--muted); padding: 0 0.4rem; display: flex; gap: 0.5rem; align-items: center; }
 /* El título, dentro de su zona: un legend flotado deja de dibujarse a caballo del canto. */
@@ -662,6 +662,7 @@ ol.pasos > li::before{ content: counter(paso); display: inline-grid; place-items
 /* El motivo, junto al dato solo al llegar desde «Por hacer» (RF-20.12). */
 .motivo-aviso{ background: var(--surface-2); border-radius: var(--radius-field); padding: 10px 12px; margin-bottom: 10px; }
 .motivo-aviso > p{ margin: 0 0 4px; }
+.lista + .motivo-aviso{ margin-top: 12px; }   /* el motivo de «Añadir», separado de la fila de arriba */
 .motivo-aviso textarea{ background: var(--surface); }
 /* Aviso con elección de longitud: las dos opciones a partes iguales. */
 .aviso-accion.aviso-longitud > .acciones-aviso > button{ flex: 1 1 14rem; max-width: 20rem; }
@@ -781,7 +782,8 @@ main.ancho.lectura{ max-width: 40rem; }
 .sugerencia .panel{ margin-top: 0.75rem; }
 .sugerencia .hueco{ font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 /* El mensaje de estado, separado del botón de arriba (fila 36). */
-.ideas-medir > p{ margin: 12px 0 0; }
+.ideas-medir > p{ margin: 12px 0; }
+.ideas-medir > p:first-child{ margin-top: 0; }
 .ideas-medir textarea{ display: block; width: 100%; margin: 6px 0 10px; }   /* D-301: cada idea, con su cuadro */
 
 /* «Horma envía por ti» (spec 011): el interruptor, aparte de «Guardar y buscar», y los botones de la ventana. */
