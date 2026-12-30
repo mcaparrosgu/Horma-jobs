@@ -77,6 +77,7 @@ from horma.web.repositories import matches as repo_matches
 from horma.web.repositories import ofertas as repo_ofertas
 from horma.web.repositories import perfiles as repo_perfiles
 from horma.web.repositories import tareas as repo_tareas
+from horma.web.repositories import trazas as repo_trazas
 from horma.web.repositories import vigencia as repo_vigencia
 from horma.web.services import alertas as servicio_alertas
 from horma.web.services import aplicar as servicio_aplicar
@@ -709,6 +710,23 @@ def _margen_de_la_duena(engine: Engine, tarea: dict) -> presupuesto.Margen | Non
                                   tarea["entidad_id"] if tarea["tipo"] == "candidatura" else None)
 
 
+def _candidatura_trazada(engine: Engine, tarea: dict) -> int | None:
+    """La candidatura cuyo texto se guarda al correr esta tarea (RF-17.53 y 17.54): la de una tarea
+    `candidatura`, `releer` o `envio`, y solo si su dueña es administradora. Cualquier otra, ninguna."""
+    usuaria = tarea["usuaria_id"]
+    if not usuaria or tarea["tipo"] not in ("candidatura", "releer", "envio"):
+        return None
+    with sesion_de(engine, usuaria) as s:
+        sub = s.execute(text("select google_sub from usuarias where id = :u"),
+                        {"u": usuaria}).scalar_one_or_none()
+        if not sub or sub not in ajustes().admins():
+            return None
+        if tarea["tipo"] == "envio":
+            return s.execute(text("select candidatura_id from envios where id = :e"),
+                             {"e": tarea["entidad_id"]}).scalar_one_or_none()
+    return tarea["entidad_id"]
+
+
 def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
                  resolver: dominio.Resolvedor | None = dominio.resuelve,
                  descargador: descargar.Descargador = descargar.descargar_http,
@@ -731,6 +749,7 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
     if margen is not None:
         restante = min(restante, margen.usd)
     sin_guardar: list = []  # llamadas cuyo guardado al terminar falló: se reintentan al final
+    trazada = _candidatura_trazada(engine, tarea)
 
     def guardar_llamada(ll) -> None:
         """RF-18.7: el gasto de cada llamada queda escrito al terminarla, no al final de la tarea."""
@@ -738,11 +757,17 @@ def procesar_una(engine: Engine, proveedor: Proveedor | None = None, *,
             with sesion() as s:
                 repo_tareas.registrar_llamadas(s, tarea["id"], [ll])
                 repo_tareas.sumar_coste(s, tarea["id"], ll.coste)
+                if trazada is not None and ll.traza is not None:
+                    try:   # RF-17.59: si la traza falla, el gasto ya está y la candidatura sigue
+                        with s.begin_nested():
+                            repo_trazas.guardar(s, usuaria, trazada, *ll.traza)
+                    except Exception as e:  # noqa: BLE001
+                        log.error("no se pudo guardar la traza de una llamada (%s)", type(e).__name__)
         except Exception as e:  # noqa: BLE001 - no se pierde: se guarda al terminar
             log.error("no se pudo guardar el gasto de una llamada (%s)", type(e).__name__)
             sin_guardar.append(ll)
 
-    captura = metricas.capturar(tope=restante, al_cerrar=guardar_llamada)
+    captura = metricas.capturar(tope=restante, al_cerrar=guardar_llamada, con_textos=trazada is not None)
     with captura as llamadas, Latido(engine, tarea["id"]):
         try:
             if manejador is None:
@@ -893,10 +918,11 @@ def _vigia(engine: Engine, reloj: Callable[[], datetime]) -> None:
 
 def _plazos(engine: Engine, reloj: Callable[[], datetime]) -> None:
     """Borra lo que pasó su plazo: llamadas al modelo de más de 12 meses; tareas e importaciones terminadas
-    de más de 90 días (RF-15.26). Solo cuenta lo borrado, nunca el contenido."""
+    de más de 90 días (RF-15.26); trazas de más de 30 días (RF-17.58). Solo cuenta lo borrado, nunca el
+    contenido."""
     with sesion_sistema(engine) as s:
         n = s.execute(text("select * from borrar_vencidos(:a)"), {"a": reloj()}).one()
-    log.info("Plazos: %s llamadas, %s tareas, %s importaciones borradas", *n)
+    log.info("Plazos: %s llamadas, %s tareas, %s importaciones, %s trazas borradas", *n)
     if m := servicio_avisame.borrar_vencidos(engine, reloj()):  # a los 6 meses (spec 021, RF-21.55)
         log.info("Plazos: %s correos de «Avísame» borrados", m)
 

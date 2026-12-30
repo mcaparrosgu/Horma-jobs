@@ -40,6 +40,24 @@ def leer(s, aviso_id: int):
                      {"i": aviso_id}).one_or_none()
 
 
+def reclamar(s) -> int | None:
+    """La siguiente sin intentar, marcada antes de enviar: nunca se intenta dos veces (RF-21.54)."""
+    return s.execute(text(
+        "update avisos_venta set enviando_en = now() where id = (select id from avisos_venta "
+        "where enviando_en is null order by id limit 1 for update skip locked) "
+        "returning id")).scalar_one_or_none()
+
+
+def borrar_avisado(s, aviso_id: int) -> None:
+    s.execute(text("delete from avisos_venta where id = :i"), {"i": aviso_id})
+
+
+def por_avisar(s) -> dict:
+    return dict(s.execute(text(
+        "select count(*) filter (where enviando_en is null) as por_avisar, "
+        "count(*) filter (where enviando_en is not null) as sin_salir from avisos_venta")).mappings().one())
+
+
 def borrar(s, huella: str) -> None:
     s.execute(text("delete from avisos_venta where correo_huella = :h"), {"h": huella})
 

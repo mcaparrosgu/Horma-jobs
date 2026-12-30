@@ -110,6 +110,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
     t_in = t_out = 0
     pensamiento: int | None = None  # nulo mientras ninguna respuesta traiga el desglose
     gastado = 0.0  # tokens por precio, ya con el factor de cada respuesta
+    ultimo_texto: str | None = None  # la última respuesta del modelo, tal cual llegó (con marcadores)
     t0 = time.monotonic()
 
     cerrada = False
@@ -121,7 +122,9 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
             agente=agente, modelo=nombre_modelo, tokens_entrada=t_in, tokens_salida=t_out,
             coste=round(gastado / 1_000_000, 6),
             latencia_ms=int((time.monotonic() - t0) * 1000), resultado=resultado,
-            senales_entrada=senales, tokens_pensamiento=pensamiento, ofertas=unidades))
+            senales_entrada=senales, tokens_pensamiento=pensamiento, ofertas=unidades,
+            # RF-17.53 y 17.55: lo que recibió y devolvió el modelo, con marcadores y sin reponer
+            traza=(usuario, ultimo_texto) if metricas.piden_textos() else None))
 
     try:
         error_validacion = ""
@@ -139,6 +142,7 @@ def completar(*, agente: str, prompt: str, entrada: BaseModel, esquema_salida: t
                         cerrar("error")
                         raise
                     dormir(2 ** intento)
+            ultimo_texto = r.texto
             t_in += r.tokens_entrada + r.tokens_cache_lectura + r.tokens_cache_escritura
             t_out += r.tokens_salida
             if r.tokens_pensamiento is not None:

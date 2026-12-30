@@ -119,10 +119,11 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
     (pedir, confirmar, borrarse) con él encendido (D-459).
   - **Test:** sin casilla no se envía; abrir el enlace no confirma ni borra; el plan elegido llega hasta la fila; el clic se
     cuenta una vez por carga; el foco va al mensaje de resultado; el consentimiento enseñado es el de la versión guardada.
-- [ ] T12 — `avisame-venta` · antes de abrir la venta (019). «Avisar a quien lo pidió» en Costes (RF-21.54). No bloquea la
+- [x] T12 — `avisame-venta` · antes de abrir la venta (019). «Avisar a quien lo pidió» en Costes (RF-21.54). No bloquea la
   puerta de este paso.
   - **Test:** con el cobro apagado, no se puede; dos pulsaciones a la vez, un correo por persona; un corte a medias no repite;
     al salir, la fila se borra y los números quedan.
+  - *(30-dic: hecha, `tests/test_s21_avisame.py`; S51. Sin encender: ningún correo real. Pendiente: el OK de Mar a las capturas. Al abrir la venta, la portada aún dice «Todavía no se vende» (019).)*
 
 ### X · Demo pública · carril B
 - [x] T15 — `demo` · 28 y 29-dic. El comando, los datos inventados y su comprobación (RF-21.64 a 21.69, con 21.68b; las capturas de `capturas.js`, también con la

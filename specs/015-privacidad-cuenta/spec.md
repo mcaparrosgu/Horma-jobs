@@ -121,7 +121,7 @@ impacto (DEP-03) y la asesoría legal (DEP-04) no bloquean construir: bloquean e
   *(Sustituido por RF-10.19: no hay puntos de control.)*
 - **RF-15.24** La conexión de la app solo DEBERÁ poder añadir filas a `llm_llamadas`. `/costes` y las alertas DEBERÁN
   leer solo agregados sin identificadores de tareas ni de usuarias.
-  *(Spec 017, RF-17.57, D-428: una excepción al construirse su bloque Y; un administrador lee las llamadas de sus propias candidaturas.)*
+  *(Spec 017, RF-17.57, D-428: excepción construida en su bloque Y (T29 y T30): un administrador lee, una a una, las llamadas de sus propias candidaturas, por `traza_de_candidatura`; la conexión de la app sigue sin leer `llm_llamadas`.)*
 - **RF-15.25** La cookie de sesión NO DEBERÁ llevar el identificador de Google; ser administradora se comprueba en la
   base en cada petición de administración.
 - **RF-15.26** Una tarea periódica DEBERÁ borrar: `llm_llamadas` de más de 12 meses; tareas e importaciones terminadas
