@@ -8,7 +8,7 @@ from email import message_from_bytes, policy
 from sqlalchemy import Engine
 
 from horma.schemas.oferta import OfertaExtraida, Salario
-from horma.tools import lugar
+from horma.tools import huella_blanda, lugar
 from horma.tools.alertas import LECTORES
 from horma.tools.alertas.base import OfertaAlerta
 from horma.tools.normalizar import huella
@@ -33,11 +33,18 @@ def leer(portal: str, crudo: bytes) -> list[OfertaAlerta]:
 
 def guardar(engine: Engine, usuaria_id: int, ofertas: list[OfertaAlerta]) -> None:
     """Una fila por oferta. Repetida (mismo portal e id o, sin id, mismo título, empresa y lugar) no se
-    duplica: se renueva su fecha."""
+    duplica: se renueva su fecha. La que ya está en el catálogo queda cruzada con la del catálogo."""
     with sesion_sistema(engine) as s:
         for o in ofertas:
             campos, origenes = _componer(o)
             repo.guardar_alerta(s, usuaria_id, campos, origenes)
+        repo.cruzar_alertas(s)
+
+
+def cruzar(engine: Engine) -> int:
+    """El catálogo suele traerla más tarde que la alerta: lo repite el `worker` (RF-14.8)."""
+    with sesion_sistema(engine) as s:
+        return repo.cruzar_alertas(s)
 
 
 def _modalidad(sitio: str) -> str | None:
@@ -83,6 +90,7 @@ def _componer(o: OfertaAlerta) -> tuple[dict, list[tuple[str, str]]]:
         "portal": o.portal,
         "id_externo": o.id_externo or f"sin-id:{huella(f'{o.titulo}|{o.empresa}|{o.lugar}')}",
         "texto": texto, "huella": huella(texto), "url": o.enlace or None,
+        "huella_blanda": huella_blanda.clave(texto, sitio.municipio),
         "titulo": o.titulo, "titulo_norm": normalizar_titulo(o.titulo),
         "empresa": extraida.empresa, "ubicacion": extraida.ubicacion,
         "modalidad": extraida.modalidad, "remoto": extraida.remoto,

@@ -28,11 +28,14 @@ def upgrade() -> None:
                "CHECK (alerta_portal IN ('indeed', 'infojobs', 'linkedin'))")
     op.execute("CREATE UNIQUE INDEX ofertas_alerta_uq ON ofertas (usuaria_id, alerta_portal, id_externo) "
                "WHERE alerta_portal IS NOT NULL")
+    op.execute("CREATE INDEX ofertas_catalogo_externo_idx ON ofertas (id_externo) "
+               "WHERE usuaria_id IS NULL AND id_externo IS NOT NULL")   # el cruce con las alertas
     _tipos_de_alerta(f"{ALERTAS}, {DE_ALERTAS}")
 
 
 def downgrade() -> None:
     op.execute(f"DELETE FROM alertas WHERE tipo IN ({DE_ALERTAS})")
     _tipos_de_alerta(ALERTAS)
+    op.execute("DROP INDEX ofertas_catalogo_externo_idx")
     op.execute("DROP INDEX ofertas_alerta_uq")
     op.execute("ALTER TABLE ofertas DROP COLUMN alerta_portal")
