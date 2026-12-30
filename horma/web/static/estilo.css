@@ -88,6 +88,10 @@ main:has(.editor:not([hidden]):not(.tarjeta), .ideas-medir:not([hidden]) button,
 }
 /* Borrar (D-460): botón gris; solo «Sí, borrar» al confirmar lleva el texto en el rojo de los errores. */
 button.secundario.peligro, button.secundario.peligro:hover{ color: var(--error); }
+/* Admin: ningún botón de color (RF-21.6: como mucho uno por vista; los demás, secundarios). */
+body:has(.cabecera-admin) :is(main, dialog) :is(button, a.boton):not(.secundario, .boton-texto, .enlace, .chevron, .icono, .ayuda, .pestana, :disabled){
+  background: var(--surface-2); color: var(--ink); font-weight: 600;
+}
 button.boton-texto, button.enlace, .boton-texto{
   background: transparent; color: var(--ink); border: 0; padding: 0 8px; font-weight: 600;
   text-decoration: underline; text-underline-offset: 4px;
@@ -286,6 +290,9 @@ details[open] > summary::after, [aria-expanded="true"] > .chevron::after, .chevr
 .linea-compat.veredicto{ color: var(--ink); font-weight: 600; }
 .titulo-oferta{ font-family: var(--f-head); font-size: var(--fs-title); font-weight: var(--fw-head); letter-spacing: var(--ls-head); color: var(--ink); }
 a.titulo-oferta:hover{ color: var(--muted); }
+/* Candidaturas: el título de la tarjeta no lleva línea gruesa debajo (RF-21.2); se subraya solo al apuntarlo o enfocarlo. */
+.tarjeta a.titulo-oferta{ text-decoration: none; }
+.tarjeta a.titulo-oferta:is(:hover, :focus-visible){ text-decoration: underline; text-decoration-thickness: 1px; }
 
 /* ── Ayuda «?» ── */
 button.ayuda{ position: relative; width: var(--tap); height: var(--tap); padding: 0; background: transparent; color: var(--muted); border: 0; font-weight: 600; }

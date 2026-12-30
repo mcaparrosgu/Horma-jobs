@@ -44,3 +44,9 @@ def test_borrar_va_en_gris_y_solo_el_si_borrar_en_rojo_d460():
     assert '"Sí, borrar", async' in leer("candidatura.js")
     assert '"secundario peligro"' in leer("candidatura.js")
     assert leer("perfil.js").count('"secundario peligro"') == 2
+
+
+def test_admin_sin_botones_de_color_y_titulos_de_tarjeta_sin_linea_gruesa():
+    css = leer("estilo.css")
+    assert "body:has(.cabecera-admin) :is(main, dialog) :is(button, a.boton):not(" in css
+    assert ".tarjeta a.titulo-oferta{ text-decoration: none; }" in css
