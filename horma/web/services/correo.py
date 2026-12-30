@@ -1,16 +1,18 @@
 """Lo que llega a una dirección de Horma (spec 011, bloque G: RF-11.18b a 11.19d).
 
-Se le copia a su correo y, si casa por código con un envío suyo, se guarda junto a él con un evento de origen
-`correo`. Lo que no casa no se guarda ni llega a ningún modelo. Etiquetarlo es de `respuestas` (bloque G2),
-apagado de fábrica."""
+Una alerta de empleo reconocida deja sus ofertas y no se copia (bloque I; D-308). Lo demás se le copia a su
+correo y, si casa por código con un envío suyo, se guarda junto a él con un evento de origen `correo`. Lo que
+no casa no se guarda ni llega a ningún modelo. Etiquetarlo es de `respuestas` (bloque G2), apagado de
+fábrica."""
 import logging
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Engine, text
 
 from horma.config import Ajustes, ajustes
+from horma.tools.alertas.reconocer import reconocer
 from horma.tools.emparejar_correo import emparejar
-from horma.web import alertas
+from horma.web import alertas, correo_usuaria
 from horma.web.buzon import crear
 from horma.web.buzon.base import Buzon, Correo, componer_copia, leer_correo
 from horma.web.canales.guardia import EnvioBloqueado, exigir_correo
@@ -18,6 +20,7 @@ from horma.web.db import sesion_de, sesion_sin_usuaria, sesion_sistema
 from horma.web.repositories import candidaturas as repo_candidaturas
 from horma.web.repositories import contacto as repo_contacto
 from horma.web.repositories import correo as repo
+from horma.web.services import alertas as alertas_empleo
 from horma.web.services import respuestas
 
 log = logging.getLogger("horma.correo")
@@ -29,9 +32,9 @@ def _nombre(clave: str) -> str:
     return clave.rsplit("/", 1)[-1]
 
 
-def _avisar(engine: Engine, tipo: str, valor: float, umbral: float) -> None:
+def _avisar(engine: Engine, tipo: str, valor: float, umbral: float, detalle: str = "buzón") -> None:
     with sesion_sistema(engine) as s:
-        alertas.avisar_ingesta(s, tipo, "buzón", valor, umbral)
+        alertas.avisar_ingesta(s, tipo, detalle, valor, umbral)
 
 
 def procesar_correo(engine: Engine, buzon: Buzon, clave: str, crudo: bytes,
@@ -61,14 +64,24 @@ def _de_una(engine: Engine, buzon: Buzon, clave: str, crudo: bytes, correo: Corr
             return
         destino = repo_contacto.ver(s).correo
         copias = repo.copias_en_la_ultima_hora(s, ahora)
+    portal = None
+    if not duena["de_baja"] and not correo.virus:   # con la baja pedida se le copia y no se guarda nada
+        portal = reconocer(correo.remitente, correo.autenticacion)
     try:
-        copiado = _copiar(engine, buzon, crudo, correo, direccion, destino, copias, a)
+        ofertas = alertas_empleo.leer(portal, crudo) if portal else []
+        if ofertas:
+            alertas_empleo.guardar(engine, usuaria_id, ofertas, a.limite_alertas_dia)
+            if alertas_empleo.llegada(engine, usuaria_id, portal) and destino:   # RF-11.36j
+                correo_usuaria.enviar(destino, *alertas_empleo.texto_de_llegada(portal, a.horma_dominio), a)
+        elif portal:   # cambió el diseño del portal o no es una alerta (RF-11.36h): solo portal y tamaño
+            _avisar(engine, "alerta_sin_ofertas", len(crudo) / 1024, 0, portal)
+        copiado = not ofertas and _copiar(engine, buzon, crudo, correo, direccion, destino, copias, a)
     except Exception:
         with sesion_de(engine, usuaria_id) as s:
             repo.soltar(s, clave)
         raise
     with sesion_de(engine, usuaria_id) as s:
-        if not duena["de_baja"]:   # con la baja pedida se le copia, pero ya no se guarda nada
+        if not ofertas and not duena["de_baja"]:
             _casar(s, usuaria_id, correo, ahora)
         repo.cerrar(s, clave, ahora, copiado)
 

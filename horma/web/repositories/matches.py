@@ -5,6 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from horma.tools.buscar_ofertas import Consulta
+from horma.web.repositories.ofertas import COLUMNAS_ALERTA
 
 
 def puntuadas(s: Session, huella: str) -> list[int]:
@@ -32,10 +33,11 @@ def listado(s: Session, ids: list[int], huella: str | None = None) -> list[dict]
     if not ids:
         return []
     filas = s.execute(text(
-        "select o.id, o.titulo, o.empresa, o.ubicacion, o.pais, o.remoto, o.modalidad, o.sector, o.familia, "
+        f"select {COLUMNAS_ALERTA}, o.id, o.titulo, o.empresa, o.ubicacion, o.pais, o.remoto, o.modalidad, "
+        "o.sector, o.familia, "
         "o.nivel, "
         "o.salario_publicado, o.salario_rango, o.salario_minimo, o.salario_maximo, o.salario_moneda, "
-        "o.fecha_publicacion, o.url, o.atribucion, o.creada_en, o.usuaria_id is not null as propia, "
+        "o.fecha_publicacion, o.url, o.atribucion, o.creada_en, "
         "o.sin_texto_completo, o.empleo_publico, "
         "o.procesada_en as analizada_en, o.fantasma, o.motivos_fantasma, o.fraude, o.senales_fraude, "
         "(o.salario_anual_eur_min is not null or o.salario_anual_eur_max is not null) "

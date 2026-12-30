@@ -29,6 +29,7 @@ class Correo:
     cuerpo: str              # el texto, sin adjuntos
     destinatarios: tuple[str, ...]
     virus: bool
+    autenticacion: str = ""  # el primer `Authentication-Results`: el que antepone SES (RF-11.36)
 
 
 def _texto(valor) -> str:
@@ -63,7 +64,8 @@ def leer_correo(crudo: bytes) -> Correo:
         remitente=remitente, nombre=_texto(nombre), responder_a=responder or remitente,
         asunto=_texto(m.get("Subject")), cuerpo=_cuerpo(crudo),
         destinatarios=tuple(dict.fromkeys(d.casefold() for d in destinos)),
-        virus=str(m.get("X-SES-Virus-Verdict", "")).strip().upper() == "FAIL")
+        virus=str(m.get("X-SES-Virus-Verdict", "")).strip().upper() == "FAIL",
+        autenticacion=" ".join(str(m.get("Authentication-Results", "")).split()))
 
 
 def componer_copia(crudo: bytes, direccion_horma: str, destino: str) -> bytes:
