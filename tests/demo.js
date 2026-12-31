@@ -108,17 +108,26 @@ function paginas(candidaturas) {
 }
 
 // Lo de `static/` que no va en la demo (RF-21.69): la portada, las legales, Admin y la entrada.
-const FUERA = /(\.html|^portada|^(sw|recuperar|politica-nueva|ingesta|costes|catalogo|envios)\.js)$/;
+const FUERA = /(\.html|^portada|^(sw|recuperar|politica-nueva|ingesta|costes|catalogo|envios|alertas-empleo)\.js)$/;
+
+// Remitentes de las alertas de empleo: van en `textos.js`, pero su pantalla no está en la demo (RF-21.68).
+const REMITENTES = /donotreply@jobalert\.indeed\.com|jobalerts-noreply@linkedin\.com|ofertas@push\.infojobs\.net/g;
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
   + "object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'";
 
-function escribir(grabado, rutas) {
-  fs.mkdirSync(SALIDA, { recursive: true });
-  fs.cpSync(ESTATICOS, path.join(SALIDA, 'static'), { recursive: true,
+function copiarPantallas(destino) {
+  fs.mkdirSync(destino, { recursive: true });
+  fs.cpSync(ESTATICOS, path.join(destino, 'static'), { recursive: true,
     filter: (origen) => !FUERA.test(path.relative(ESTATICOS, origen)) });
-  fs.copyFileSync(path.join(ESTATICOS, 'manifest.webmanifest'), path.join(SALIDA, 'manifest.webmanifest'));
-  fs.copyFileSync(path.join(ESTATICOS, 'iconos', 'favicon.ico'), path.join(SALIDA, 'favicon.ico'));
+  const textos = path.join(destino, 'static', 'textos.js');
+  fs.writeFileSync(textos, fs.readFileSync(textos, 'utf8').replace(REMITENTES, 'alertas@ejemplo.test'));
+  fs.copyFileSync(path.join(ESTATICOS, 'manifest.webmanifest'), path.join(destino, 'manifest.webmanifest'));
+  fs.copyFileSync(path.join(ESTATICOS, 'iconos', 'favicon.ico'), path.join(destino, 'favicon.ico'));
+}
+
+function escribir(grabado, rutas) {
+  copiarPantallas(SALIDA);
   fs.copyFileSync(path.join(__dirname, 'demo_respuestas.js'), path.join(SALIDA, 'demo_respuestas.js'));
   fs.writeFileSync(path.join(SALIDA, 'grabado.js'), `window.DEMO_GRABADO = ${JSON.stringify(grabado, null, 1)};\n`);
   const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP}">`;
@@ -302,5 +311,5 @@ async function main() {
   } else console.log(`Demo lista en ${SALIDA}`);
 }
 
-module.exports = { comprobar, servir };
+module.exports = { comprobar, copiarPantallas, servir };
 if (require.main === module) main();

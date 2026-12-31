@@ -1,11 +1,17 @@
 """Spec 021, T15: la demo pública (RF-21.64 a 21.69). Sin Docker ni navegador: se prueban la
 comprobación de lo generado y el fichero que contesta con lo grabado."""
+import importlib.util
 import json
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+
+from horma.schemas.candidatura import TrazaFrase
+from horma.schemas.perfil import Perfil
+from horma.tools.eliminatorios import eliminatorios
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -105,3 +111,46 @@ def test_contesta_con_lo_grabado_y_no_guarda_nada():
     assert puntuar == [200, {"motivo": "sin_pendientes", "tarea_id": None}]   # sale sola al abrir Ofertas
     assert falta[0] == 404
     assert r["avisos"] == ["DEMO sin grabar: /api/sin-grabar"]
+
+
+def test_las_pantallas_copiadas_pasan_la_comprobacion(tmp_path):
+    """Un correo o un dominio nuevo en `static/` se ve aquí, sin esperar a generar la demo."""
+    _demo(tmp_path)
+    _node("require('./tests/demo.js').copiarPantallas(process.argv[1]); console.log(0)", str(tmp_path))
+    assert _comprobar(tmp_path) == []
+    assert not (tmp_path / "static" / "alertas-empleo.js").exists()
+
+
+def _datos():
+    """`demo_datos.py` sin su parte de base de datos, que solo corre como programa."""
+    spec = importlib.util.spec_from_file_location("demo_datos", RAIZ / "tests" / "demo_datos.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def test_cada_oferta_inventada_pide_solo_lo_que_dice_su_texto():
+    d = _datos()
+    perfil = Perfil.model_validate(d.perfil(1)).model_dump(mode="json")
+    for titulo, _, _, _, _, texto, _, requisitos in d.OFERTAS:
+        pide = SimpleNamespace(requisitos=[r for r, _, _ in requisitos], idiomas=[])
+        for aviso in eliminatorios(pide, perfil, d.CV):
+            clave = "inglés" if "inglés" in aviso["requisito"].lower() else "carné"
+            assert clave in texto.lower(), f"{titulo}: {aviso['mensaje']}"
+
+
+def test_cada_cita_inventada_sale_del_cv_y_esta_en_su_documento():
+    d = _datos()
+    for documento, traza in ((d.CV, d.TRAZA_CV), (d.CARTA, d.TRAZA_CARTA)):
+        assert traza
+        for t in traza:
+            linea = TrazaFrase.model_validate(t)
+            assert linea.frase in documento
+            assert all(c in d.CV for c in linea.citas), linea.frase
+
+
+def test_la_cita_de_cada_oferta_es_una_frase_suya():
+    d = _datos()
+    for oferta in d.OFERTAS:
+        cita = d.cita_de_oferta(oferta[5])
+        assert cita in oferta[5] and len(cita.split()) > 1, oferta[0]

@@ -135,6 +135,7 @@ El estado está en [specs/index.md](../index.md); aquí solo van las casillas.
   - La CI prueba la comprobación y el fichero de respuestas; el recorrido con navegador lo hace el propio comando, que
     necesita Docker y Chrome.
 - [ ] T16 — `demo-final` · 3-ene, tras T13. Regenerarla con el diseño final y prepararla para el 4-ene.
+  - Nota (31-dic): regenerada con el diseño actual; corregidos los remitentes de alertas que la hacían fallar y los datos inventados (requisitos, citas y gasto del pase).
   - 🛑 Mar la recorre y da permiso para publicarla en el portfolio.
 - [ ] T17 — 🛑 Vídeo de 2 minutos en YouTube (Mar), grabado solo sobre la demo (RF-21.68b), con un guion corto que se le da hecho.
 
