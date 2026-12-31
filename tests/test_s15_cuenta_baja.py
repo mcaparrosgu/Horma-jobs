@@ -138,6 +138,6 @@ def test_inactividad_avisa_a_los_12_meses_se_anula_al_entrar_y_borra_al_mes(app,
     c2 = TestClient(app, follow_redirects=False)
     c2.get("/auth/google/callback?code=ana")   # entra: el aviso se anula
     assert aviso() is None
-    poner(entrada=ahora - timedelta(days=400), aviso=ahora - timedelta(days=31))   # sin reaccionar un mes
+    poner(entrada=ahora - timedelta(days=400), aviso=ahora - timedelta(days=32))   # más de un mes, sea cual sea
     assert worker.comprobar("bajas", motor_app, None, 0.0, reloj=lambda: ahora) == 0.0
     assert _filas(motor_migrador, u) == 0
