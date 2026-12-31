@@ -215,5 +215,12 @@ publica en los registros); T11 prueba la vuelta atrás con `docker` simulado y c
 - [ ] T20 — 🔒 Puerta del paso 9 (D-261). 🛑 Mar elige el entorno de pruebas: otro proyecto de Compose en el mismo
   servidor, con su base y su subdominio (0 €), o un servidor pequeño aparte (precio, el de entonces). Solo datos inventados. Y,
   antes de la primera usuaria, otra restauración de prueba (RF-18.19).
+  - **29-dic (D-435):** Mar elige el mismo servidor, 0 €: «Mismo servidor, 0 €». Construido
+    (`tests/test_s18_entorno_pruebas.py`): `docker-compose.pruebas.yml` (proyecto `horma-pruebas`, sus servicios, su base
+    y límites de memoria; sin ingesta, envío, correo ni clave del modelo), `deploy/pruebas.sh`, el bloque de
+    `pruebas.hormajobs.com` en el `Caddyfile` y la red `horma-borde` en el Compose de producción. Comparte máquina,
+    disco y memoria con la Horma real (riesgo asumido frente al servidor aparte).
+  - **Sin montar:** falta, de Mar, el DNS y la URI de Google, y entrar al servidor con su clave. El disco ya no es un
+    problema: del 94 % bajó al ~20 % el 29-dic (#69, `publicar.sh` borra las imágenes de más de 48 h). Pasos en [deploy/README.md](../../deploy/README.md). La restauración de prueba, sin hacer.
 
 - [x] T21 — Construir las imágenes tras un antivirus que intercepta el TLS (8-dic, D-216; `docker/con-ca-local.sh`, `docker-compose.override.example.yml`): el certificado raíz del antivirus entra como secreto de BuildKit `ca_local`, solo en los `uv sync`, `apt` y `playwright install`, y no queda en la imagen. Sin el secreto (CI, OVH) todo se construye igual que antes.

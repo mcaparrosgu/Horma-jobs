@@ -37,3 +37,25 @@
 www.{$HORMA_DOMINIO:localhost} {
 	redir https://{$HORMA_DOMINIO:localhost}{uri} permanent
 }
+
+# Entorno de pruebas (spec 018, T20; D-435): mismo servidor, otro proyecto y otra base. Sin registro de accesos
+# (solo hay datos inventados). La trastienda, igual de cerrada que la real.
+{$HORMA_DOMINIO_PRUEBAS:pruebas.localhost} {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	@admin {
+		path /costes /costes/* /envios /envios/* /ingesta /ingesta/* /catalogo /catalogo/*
+		path /api/costes /api/costes/* /api/admin/* /api/ingesta/* /api/fuentes /api/fuentes/* /api/claves /api/claves/*
+		path /api/catalogo /api/catalogo/* /api/ofertas /api/ofertas/total /api/matches/*/exportar
+	}
+	@fuera_del_tunel {
+		not remote_ip 10.77.0.0/24
+	}
+	handle @admin {
+		respond @fuera_del_tunel 404
+		reverse_proxy pruebas-api:8000
+	}
+	handle {
+		reverse_proxy pruebas-api:8000
+	}
+}

@@ -1,0 +1,75 @@
+# Entorno de pruebas en el mismo servidor (spec 018, T20; D-435). Es un proyecto aparte, con su base y sus secretos
+# (`.env.pruebas`), solo con datos inventados. Lo maneja `deploy/pruebas.sh`.
+# Los servicios se llaman `pruebas-*`: `pruebas-api` comparte con Caddy la red `horma-borde`, y un segundo `api` allí
+# podría recibir el tráfico real. No hay ingesta ni envío.
+name: horma-pruebas
+
+# Con poca memoria, el sistema corta esto antes que la Horma real.
+x-comun: &comun
+  restart: unless-stopped
+  oom_score_adj: 500
+  cpus: 1
+  security_opt: ["no-new-privileges:true"]
+
+x-horma: &horma
+  <<: *comun
+  image: ghcr.io/${HORMA_REGISTRO:-mcaparrosgu}/horma:${HORMA_VERSION:?HORMA_VERSION lo pone deploy/pruebas.sh}
+  env_file:
+    - path: .env.pruebas
+      required: false
+  depends_on:
+    pruebas-postgres:
+      condition: service_healthy
+
+services:
+  pruebas-postgres:
+    <<: *comun
+    image: postgres:16
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      HORMA_APP_PASSWORD: ${HORMA_APP_PASSWORD}
+      HORMA_MIGRADOR_PASSWORD: ${HORMA_MIGRADOR_PASSWORD}
+    volumes:
+      - pruebas_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  pruebas-api:
+    <<: *horma
+    mem_limit: 768m
+    environment:
+      APP_ENV: produccion
+      DATABASE_URL: postgresql+psycopg://horma_app:${HORMA_APP_PASSWORD}@pruebas-postgres:5432/${POSTGRES_DB}
+    # A la API solo llegan su proyecto y Caddy: no publica puertos.
+    command: >-
+      uvicorn horma.web.main:crear_app --factory --host 0.0.0.0 --port 8000
+      --proxy-headers --forwarded-allow-ips * --no-access-log
+    volumes:
+      - pruebas_archivos:/app/data/archivos
+    networks: [default, borde]
+
+  pruebas-worker:
+    <<: *horma
+    mem_limit: 1g
+    environment:
+      APP_ENV: produccion
+      DATABASE_URL: postgresql+psycopg://horma_app:${HORMA_APP_PASSWORD}@pruebas-postgres:5432/${POSTGRES_DB}
+      DB_CONEXIONES: "3"
+    command: python -m horma.web.queue.worker
+    stop_grace_period: 2m
+
+networks:
+  borde:
+    external: true  # la crea la Horma real (docker-compose.prod.yml)
+    name: horma-borde
+
+volumes:
+  pruebas_pgdata:
+  pruebas_archivos:

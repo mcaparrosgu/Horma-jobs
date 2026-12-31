@@ -78,6 +78,8 @@ services:
     restart: unless-stopped
     environment:
       HORMA_DOMINIO: ${HORMA_DOMINIO:-localhost}
+      # Entorno de pruebas (T20): sin poner nada, un nombre local y sin certificado de fuera.
+      HORMA_DOMINIO_PRUEBAS: ${HORMA_DOMINIO_PRUEBAS:-pruebas.localhost}
     ports:
       # En un servidor, déjalo por defecto (todas las IP). En local, si otro programa (p. ej.
       # Tailscale) ocupa el 443, pon HORMA_IP_PUBLICA=127.0.0.1.
@@ -95,6 +97,7 @@ services:
     networks:
       default:
         ipv4_address: 172.29.77.200
+      borde: {}  # solo para llegar a `pruebas-api` (docker-compose.pruebas.yml)
     depends_on:
       api:
         condition: service_healthy
@@ -108,6 +111,8 @@ networks:
         # Docker reparte las IP automáticas solo en la mitad baja; Caddy usa una fija de la alta
         - subnet: 172.29.77.0/24
           ip_range: 172.29.77.0/25
+  borde:
+    name: horma-borde
 
 volumes:
   caddy_datos:
